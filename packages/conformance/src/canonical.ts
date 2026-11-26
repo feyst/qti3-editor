@@ -1,4 +1,4 @@
-import { validateXML } from 'xmllint-wasm';
+import { runXmllint } from '@qti3-editor/xmllint-runner';
 
 export interface CanonicalOptions {
   /**
@@ -16,7 +16,7 @@ export interface CanonicalOptions {
  */
 export async function canonicalXml(xml: string, options: CanonicalOptions = {}): Promise<string> {
   const input = options.ignoreInterElementWhitespace ? xml.replace(/>\s+</g, '><') : xml;
-  const r = await validateXML({ xml: input, normalization: 'c14n' });
+  const r = await runXmllint({ xml: input, normalization: 'c14n' });
   if (r.errors.length > 0) {
     throw new Error(`cannot canonicalise: ${r.errors.map((e) => e.message.trim()).join('; ')}`);
   }

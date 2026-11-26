@@ -31,7 +31,7 @@ Eerder ook gezien in `packages/qti-model/test/xsd.test.ts`. Ongeveer 1 op 12 vol
   direct na het resultaat `worker.terminate()`. Dat is de enige plek waar deze stack threads maakt en
   stopt. Een terminate terwijl V8 nog wasm-taken op achtergrondthreads heeft lopen past bij het beeld.
 - Vitest laat een gecrashte fork altijd falen: exitcode 1, "Worker exited unexpectedly with signal SIGSEGV"
-  onder "Unhandled Errors". Dat is nu met een test vastgelegd (`src/xmllint-run.test.ts`). Het wordt dus niet
+  onder "Unhandled Errors". Dat is nu met een test vastgelegd (`packages/xmllint-runner/test/xmllint-runner.test.ts`). Het wordt dus niet
   stil groen; wel kost een crash de hele testfile.
 
 **Wat niet is aangetoond.** Ik heb het niet op commando kunnen reproduceren: 36 runs van
@@ -42,17 +42,17 @@ niet bewezen. Niet de oorzaak, voor zover getest: geheugengroei (de runs gebruik
 vitest `pool` (forks is de standaard en blijft zo). `--liftoff-only` (geen TurboFan-taken) is bijna twee keer
 zo traag en is daarom niet gekozen.
 
-**Wat is gedaan.** xmllint draait nu in een eigen kindproces per batch (`src/xmllint-run.ts`,
-`src/xmllint-child.mjs`), niet meer in de vitest-worker. Een crash kost dan alleen dat kindproces: de batch
+**Wat is gedaan.** xmllint draait nu in een eigen kindproces per batch (`packages/xmllint-runner/src`), niet meer in de vitest-worker. Een crash kost dan alleen dat kindproces: de batch
 wordt opnieuw gestart (maximaal 3 pogingen, elke poging wordt als waarschuwing gelogd en geteld in
 `childCrashes`). Blijft het misgaan, dan gooit de validator `XmllintCrashError` en faalt de test; dat wordt
 nooit als "document ongeldig" gelezen. Dit is een vangnet rond een bug in Node of V8, geen oplossing van die
 bug. Meet je het over een tijd: een waarschuwing "xmllint-wasm child crashed" in een CI-log betekent dat het
 vangnet gewerkt heeft.
 
-**Open.** `packages/qti-model/test/xsd.test.ts` en `spec/tools` roepen xmllint-wasm nog zelf aan, dus daar
-speelt het risico nog. Hergebruik is mogelijk door `runXmllint` over te nemen of naar een gedeeld package te
-verhuizen (ADR 0017: qti-model importeert conformance niet, dus kopiëren of apart package). Beslissing van de lead.
+**Gedeeld package.** De runner staat in `packages/xmllint-runner` (besluit lead, aanvulling op ADR 0017) en
+wordt gebruikt door `packages/conformance` (validator en C14N), `packages/qti-model/test/helpers/validate.ts` en
+`spec/tools/validate.mjs`. ESLint verbiedt `packages/qti-model/src` de import. `validate-xerces.mjs` gebruikt
+Java en valt er niet onder.
 
 ## Werkwijze
 - Spec-twijfel gaat naar de qti-spec-analist; ik beslis niet over interpretaties.
@@ -61,6 +61,5 @@ verhuizen (ADR 0017: qti-model importeert conformance niet, dus kopiëren of apa
 - `rm` vraagt in deze omgeving om bevestiging; gebruik `rm -f`.
 
 ## Aandachtspunten
-- AUTH-11 (ADR 0026) meldt `qti-examples/qtiv3-examples/packaging/items/media_coords.xml` (graphic gap match
-  met drie gelijke paren, `max-associations` ontbreekt). ADR 0026 punt 3 zegt dat de officiële voorbeelden
-  daar geen fout op geven; de baseline staat op `unreviewed`. Spec-analist: regel te streng of fout in het voorbeeld?
+- AUTH-11 meldt `media_coords.xml` om de omgekeerde sleutel `C1 squirrel` (info §5.60); baseline
+  `example-violates-spec`, bevestigd door de spec-analist.

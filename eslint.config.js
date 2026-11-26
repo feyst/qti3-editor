@@ -31,6 +31,7 @@ const uiAndEditor = {
     'prosemirror-*',
     '@qti3-editor/*',
     '!@qti3-editor/conformance', // reported by its own pattern below, with the ADR 0017 message
+    '!@qti3-editor/xmllint-runner', // allowed in tests, banned in src by the pattern below
   ],
   message: 'packages/qti-model must stay free of UI, editor and app dependencies (ADR 0002).',
 };
@@ -38,6 +39,11 @@ const conformance = {
   group: ['@qti3-editor/conformance', '@qti3-editor/conformance/*'],
   message:
     'packages/qti-model must not depend on the conformance harness; the dependency runs from conformance to qti-model only (ADR 0017).',
+};
+const xmllintRunner = {
+  group: ['@qti3-editor/xmllint-runner', '@qti3-editor/xmllint-runner/*'],
+  message:
+    'packages/qti-model/src must not import the xmllint runner: it is for tests and tools only (ADR 0017, addendum).',
 };
 const restrict = (...patterns) => ['error', { patterns }];
 
@@ -89,6 +95,12 @@ export default defineConfig(
   {
     files: ['packages/qti-model/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': restrict(citolab, tauri, uiAndEditor, conformance) },
+  },
+  {
+    files: ['packages/qti-model/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': restrict(citolab, tauri, uiAndEditor, conformance, xmllintRunner),
+    },
   },
   {
     files: ['packages/preview-citolab/**/*.{ts,tsx}'],

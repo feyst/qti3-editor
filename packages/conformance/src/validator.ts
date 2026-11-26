@@ -1,10 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { memoryPages } from 'xmllint-wasm';
+import { XmllintCrashError, memoryPages, runXmllint } from '@qti3-editor/xmllint-runner';
 import { XSD_DIR, xsdAvailable } from './paths';
 import { readXmlText, rootInfo } from './xml-text';
-import { XmllintCrashError, runXmllint } from './xmllint-run';
 
 /** QTI version to validate against. The editor targets 3.0.1; 3.0.0 is for old material. */
 export type QtiVersion = '3.0.0' | '3.0.1';
@@ -142,8 +141,8 @@ function loadSchemaSet(id: SchemaId): SchemaSet {
 async function runBatch(id: SchemaId, docs: readonly string[]): Promise<ValidationResult[]> {
   const { schema, preload } = loadSchemaSet(id);
   const names = docs.map((_, i) => `doc${String(i)}.xml`);
-  // In a child process: see xmllint-run.ts (xmllint-wasm's worker threads crash Node now and then).
-  const allErrors = await runXmllint({
+  // In a child process: see @qti3-editor/xmllint-runner (xmllint-wasm's worker threads crash Node now and then).
+  const { errors: allErrors } = await runXmllint({
     xml: docs.map((contents, i) => ({ fileName: names[i] ?? '', contents })),
     schema,
     preload,

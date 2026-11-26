@@ -131,6 +131,11 @@
       "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/hotspot.xml"
     ]
   },
+  "AUTH-11": {
+    "status": "example-violates-spec",
+    "note": "Correct response 'C1 squirrel' is reversed: in graphic gap match the choice is the source and the hotspot the target (info §5.60). The pair count without max-associations is not a violation (ADR 0026, correction). Confirmed by the spec-analist.",
+    "documents": ["qti-examples/qtiv3-examples/packaging/items/media_coords.xml"]
+  },
   "BIND-04": {
     "status": "warning-confirmed",
     "note": "Correct warning, confirmed by the spec-analist; the XSD allows the example.",

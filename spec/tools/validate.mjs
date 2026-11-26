@@ -9,7 +9,8 @@
 //   Directories are searched recursively for *.xml.
 
 import { basename, join } from 'node:path';
-import { memoryPages, validateXML } from 'xmllint-wasm';
+// xmllint-wasm crashes Node now and then; the runner restarts it in a child process (see its README).
+import { XmllintCrashError, memoryPages, runXmllint } from '../../packages/xmllint-runner/src/index.mjs';
 import { readText } from './read-text.mjs';
 import { NS_ROOT, XSD_DIR, collect, loadCatalog, loadRoots, parseArgs, report, requireXsd, rootNamespace, schemaFromHint } from './schema-select.mjs';
 
@@ -66,7 +67,7 @@ async function runBatch(id, docs) {
   if (!schemaCache.has(id)) schemaCache.set(id, loadSchemaSet(roots[id]));
   const { schema, preload } = schemaCache.get(id);
   const names = docs.map((_, i) => `doc${i}.xml`);
-  const r = await validateXML({
+  const r = await runXmllint({
     xml: docs.map((d, i) => ({ fileName: names[i], contents: d.xml })),
     schema,
     preload,
@@ -86,11 +87,14 @@ for (const [id, docs] of groups) {
     const chunk = docs.slice(i, i + BATCH);
     try {
       results.push(...(await runBatch(id, chunk)));
-    } catch {
+    } catch (batchError) {
+      // A crashing xmllint is not an invalid document: fail instead of blaming the files.
+      if (batchError instanceof XmllintCrashError) throw batchError;
       for (const d of chunk) {
         try {
           results.push(...(await runBatch(id, [d])));
         } catch (e) {
+          if (e instanceof XmllintCrashError) throw e;
           results.push({ file: d.file, schema: id, valid: false, errors: [String(e.message).trim()] });
         }
       }

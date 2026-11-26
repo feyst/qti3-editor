@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { XmllintCrashError, childCrashes, runXmllint, type XmllintJob } from './xmllint-run';
+import { XmllintCrashError, childCrashes, runXmllint, type XmllintJob } from '../src/index.mjs';
 
 const SCHEMA = `<?xml version="1.0"?><xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a" type="xs:string"/></xs:schema>`;
 const job = (xml: string): XmllintJob => ({
@@ -15,9 +15,9 @@ const job = (xml: string): XmllintJob => ({
   initialMemoryPages: 256,
   maxMemoryPages: 512,
 });
-const crashScript = fileURLToPath(new URL('../fixtures/crash-child.mjs', import.meta.url));
+const crashScript = fileURLToPath(new URL('./fixtures/crash-child.mjs', import.meta.url));
 
-// Harness self-tests (06-teststrategie: the tooling is tested, not the editor): no spec ref.
+// Tooling self-tests (06-teststrategie: the tooling is tested, not the editor): no spec ref.
 describe('xmllint child process', () => {
   const dirs: string[] = [];
   afterEach(() => {
@@ -35,10 +35,15 @@ describe('xmllint child process', () => {
   };
 
   it('validates a document and reports errors with their file and line', async () => {
-    expect(await runXmllint(job('<a>x</a>'))).toEqual([]);
-    const errors = await runXmllint(job('<b/>'));
+    expect((await runXmllint(job('<a>x</a>'))).errors).toEqual([]);
+    const { errors } = await runXmllint(job('<b/>'));
     expect(errors[0]?.loc?.fileName).toBe('a.xml');
     expect(errors[0]?.message).toMatch(/element/i);
+  });
+
+  it('canonicalises a document (C14N)', async () => {
+    const r = await runXmllint({ xml: "<a  b='1'/>", normalization: 'c14n' });
+    expect(r.normalized.trim()).toBe('<a b="1"></a>');
   });
 
   it('rejects a schema xmllint cannot compile, without calling it a crash', async () => {
@@ -52,7 +57,7 @@ describe('xmllint child process', () => {
     const file = counter(2);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const before = childCrashes.count;
-    expect(await runXmllint(job('<a/>'), { script: crashScript })).toEqual([]);
+    expect((await runXmllint(job('<a/>'), { script: crashScript })).errors).toEqual([]);
     expect(readFileSync(file, 'utf8')).toBe('3'); // two crashes, one success
     expect(childCrashes.count - before).toBe(2);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('SIGSEGV'));
@@ -73,7 +78,7 @@ describe('a crashed vitest worker', () => {
       dirname(createRequire(import.meta.url).resolve('vitest/package.json')),
       'vitest.mjs',
     );
-    const root = fileURLToPath(new URL('../fixtures/crash', import.meta.url));
+    const root = fileURLToPath(new URL('./fixtures/crash', import.meta.url));
     const r = spawnSync(process.execPath, [vitest, 'run', '--root', root], {
       encoding: 'utf8',
       timeout: 60_000,

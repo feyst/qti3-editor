@@ -17,10 +17,10 @@
     "generate:rule-tests": "GENERATE_RULE_TESTS=1 vitest run test/validation/generate-rule-tests.test.ts"
   },
   "devDependencies": {
+    "@qti3-editor/xmllint-runner": "workspace:*",
     "@types/node": "24.19.2",
     "@xmldom/xmldom": "0.9.12",
     "typescript": "6.0.3",
-    "vitest": "5.1.1",
-    "xmllint-wasm": "5.3.0"
+    "vitest": "5.1.1"
   }
 }

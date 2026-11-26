@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { memoryPages, validateXML } from 'xmllint-wasm';
+import { memoryPages, runXmllint } from '@qti3-editor/xmllint-runner';
 import { repoRoot } from './examples';
 
 export interface ValidationResult {
@@ -12,8 +12,10 @@ export interface ValidationResult {
 /**
  * XSD validation with libxml2/wasm (xmllint-wasm), offline against the schemas that
  * `spec/fetch.sh` put in `spec/xsd`. Same schema loading as `spec/tools/validate.mjs`, but in
- * process and in batches that do not fall back to one document at a time when a document is
- * invalid (that fallback makes `validate.mjs` 40 times slower on a batch with one invalid file).
+ * batches that do not fall back to one document at a time when a document is invalid (that
+ * fallback makes `validate.mjs` 40 times slower on a batch with one invalid file). xmllint runs
+ * in a child process through `@qti3-editor/xmllint-runner`, so a crash of xmllint-wasm does not
+ * take the test worker down.
  */
 const xsdDir = join(repoRoot, 'spec/xsd');
 
@@ -125,7 +127,8 @@ export async function validateXsd(
     for (let i = 0; i < todo.length; i += BATCH) {
       const chunk = todo.slice(i, i + BATCH);
       const names = chunk.map((_, n) => `doc${String(n)}.xml`);
-      const r = await validateXML({
+      // In a child process that is restarted after a crash (xmllint-wasm's workers crash Node now and then).
+      const r = await runXmllint({
         xml: chunk.map(([ident], n) => ({
           fileName: names[n] ?? '',
           contents: ident.slice(ident.indexOf('\n') + 1),

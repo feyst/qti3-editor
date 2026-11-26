@@ -7,5 +7,8 @@ process.once('message', () => {
   const runs = existsSync(file) ? Number(readFileSync(file, 'utf8')) : 0;
   writeFileSync(file, String(runs + 1));
   if (runs < Number(process.env.XMLLINT_TEST_CRASHES)) process.kill(process.pid, 'SIGSEGV');
-  process.send({ ok: true, errors: [] }, () => process.exit(0));
+  process.send(
+    { ok: true, result: { valid: true, errors: [], normalized: '', rawOutput: '' } },
+    () => process.exit(0),
+  );
 });
