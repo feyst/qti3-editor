@@ -58,8 +58,8 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (582/7705)*
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1272; linked to at least one matrix row: 1139.
-- References to a section without a matrix row: 22.
+- Tests that name a spec reference: 1274; linked to at least one matrix row: 1139.
+- References to a section without a matrix row: 23.
 - References that match no matrix row (typo or stale anchor): 63.
   - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 deviation: zip-slip: entries that climb out of the extraction folder (added to the XXE rule))`
   - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 negative: document with a DOCTYPE)`

@@ -61,4 +61,7 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     geselecteerde items bevat, of `weight-identifier` op `qti-outcome-maximum`/`-minimum` de
     normal-maximum/-minimum weegt (de tekst noemt alleen variabelewaarden), en of een item zonder
     responsvariabelen meetelt in `qti-number-correct` (letterlijk wel, voor nul variabelen).
+    Op `track` botst de QTI-betekenis van `label` (authoring-label, met de eis van `tool-name`)
+    met de HTML-betekenis (zichtbare naam van de ondertitelspoor); letterlijk schendt
+    `audio-video.xml` daardoor LABEL-01.
     Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018/0021.

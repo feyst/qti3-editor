@@ -46,7 +46,7 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 | [ARIA-02](#aria-02) | Beperkte role op h1 | h1 | error | opmerking |
 | [PCI-01](#pci-01) | Contextvariabele van een PCI bestaat | qti-portable-custom-interaction/qti-context-variable | error | – |
 | [PCI-02](#pci-02) | Templatevariabele van een PCI bestaat | qti-portable-custom-interaction/qti-template-variable | error | attribuutnaam |
-| [LABEL-01](#label-01) | label vraagt tool-name en tool-version | qti-assessment-item met een nakomeling (of zichzelf) met @label | error | – |
+| [LABEL-01](#label-01) | label vraagt tool-name en tool-version | qti-item-body en zijn nakomelingen met @label, behalve qti-printed-variable; … | error | – |
 | [DECL-01](#decl-01) | Variabele-identifiers zijn uniek en niet gereserveerd | qti-context-declaration, qti-response-declaration, qti-outcome-declaration, q… | error | – |
 | [DECL-02](#decl-02) | Base-type hoort bij de cardinality | alle vier soorten declaraties | error | – |
 | [VAL-01](#val-01) | Waarden passen bij de declaratie | qti-correct-response, qti-default-value (in alle declaraties) | error | – |
@@ -422,10 +422,10 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 
 ## LABEL-01
 
-**label vraagt tool-name en tool-version.** Gebruikt een item ergens het attribuut label, dan moeten tool-name en tool-version op qti-assessment-item gezet zijn.
+**label vraagt tool-name en tool-version.** Gebruikt een item het label-attribuut van de inhoudselementen (BaseSequence*, BasePromptInteraction, ItemBody), dan moeten tool-name en tool-version op qti-assessment-item gezet zijn. Niet bedoeld: het label van qti-assessment-item en qti-assessment-stimulus zelf (leesbare naam), van qti-digital-material (ItemFileInfo: beschrijving van het bestand) en van qti-printed-variable (tooltip); die hebben elk een eigen definitie zonder deze eis.
 
-- Context: qti-assessment-item met een nakomeling (of zichzelf) met @label
-- Controle: `//@label ⇒ /qti-assessment-item/@tool-name and /qti-assessment-item/@tool-version.`
+- Context: qti-item-body en zijn nakomelingen met @label, behalve qti-printed-variable; qti-digital-material valt erbuiten
+- Controle: `//qti-item-body/descendant-or-self::*[@label][not(self::qti-printed-variable)] ⇒ /qti-assessment-item/@tool-name and /qti-assessment-item/@tool-version.`
 - Ernst: error
 - specRef: `info§5.20.5#DataCharacteristic_BaseSequenceXBase.Attr_label`
 - Bron: info-model
