@@ -12,6 +12,10 @@ Drie opdrachten van de lead, in deze volgorde; na elke opdracht apart rapportere
 3. **3c variant C** (overige interacties), brief `brief-3c.md`, in `3c/variant-c/` met `bron/`.
 
 ## Klaar
+- **0b variant C "Inktband"**: compleet in `docs/ontwerpen/00b-visuele-herziening/variant-c/`
+  (`tokens.json`, `tokens.css`, `overrides.css`, `index.html`, `rationale.md`, `screenshots/` licht +
+  donker + forced colors + `base/`, `bron/` met build-, stijlpagina- en fotoscript). Gerapporteerd
+  aan de lead. Twee lay-outfouten in de app gemeld (staan in `rationale.md`).
 - 3b/variant-c (prototype, kaart, rationale, bron) — gecommit door de lead.
 - 3b/definitief, **bijna af**:
   - `bron/part1.html`, `part2.js`, `part3.js` + gebouwde `index.html`: alle overnames, herstelpunten
@@ -21,7 +25,6 @@ Drie opdrachten van de lead, in deze volgorde; na elke opdracht apart rapportere
   - `grafisch.md` (bouwspec) is geschreven.
 
 ## Bezig
-- **0b variant C**: nog niet begonnen.
 - **3b/definitief, nog onaf:**
   - `kaart.md` ontbreekt. Basis: `3b/variant-c/kaart.md`; bijwerken naar ADR 0027 (geen
     "Decorative only"; leesvolgorde op tab Accessibility; juist punt met `T`; Snap/Zoom; 1–9;
@@ -32,6 +35,7 @@ Drie opdrachten van de lead, in deze volgorde; na elke opdracht apart rapportere
   - Daarna rapporteren aan de lead (wat gedaan, wat bewust niet, spec-paragrafen, hoe getest).
 
 ## Volgende stap
-1. `00b-visuele-herziening/brief.md` en ADR 0028 lezen; variant C maken op de echte app.
-2. Terug naar 3b/definitief: de drie punten onder Bezig, dan rapporteren.
-3. 3c variant C.
+1. 3b/definitief: de drie punten onder Bezig, dan rapporteren.
+2. 3c variant C (`brief-3c.md`, `spec-brief.md` familie 4, in `3c/variant-c/` met `bron/`).
+3. Jury 0b afwachten; bij winst de overname met frontend afstemmen (zie `rationale.md`, "Overnemen
+   vraagt drie dingen").

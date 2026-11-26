@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink band — style page</title>
+<link rel="stylesheet" href="../../../../packages/ui/src/styles/shell.css">
+<link rel="stylesheet" href="../../../../apps/web/src/app.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="overrides.css">
+<style>
+/* page furniture only; the components below use the real class names of packages/ui */
+html { height: auto; } body { height: auto; background: var(--qe-canvas); padding: 0 0 48px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+header.top { background: var(--qe-band); color: var(--qe-on-band); padding: 14px 0; margin-bottom: 20px; }
+header.top h1 { font-size: 1.3846rem; font-weight: 650; letter-spacing: -.01em; }
+header.top p { color: var(--qe-on-band-muted); max-width: 80ch; margin-top: 4px; }
+header.top .qe-segment { margin-top: 10px; color: var(--qe-text); }
+section.card { background: var(--qe-panel); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); padding: 16px; margin-bottom: 16px; }
+section.card > h2 { font-size: var(--qe-fs-l); font-weight: 650; margin-bottom: 10px; }
+section.card > h3 { font-size: var(--qe-fs-m); color: var(--qe-text-muted); font-weight: 600; margin: 14px 0 6px; }
+.sws { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 14px; }
+.sw { display: grid; grid-template-columns: 34px 1fr; gap: 0 8px; align-items: center; }
+.sw .chip { grid-row: span 3; width: 34px; height: 34px; border-radius: var(--qe-radius); border: 1px solid var(--qe-ctrl-border); }
+.sw code { color: var(--qe-text-muted); } .sw small { color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+table.ct { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); }
+table.ct th, table.ct td { text-align: left; padding: 3px 10px 3px 0; border-bottom: 1px solid var(--qe-rule); font-variant-numeric: tabular-nums; }
+table.ct th { color: var(--qe-text-muted); font-weight: 600; }
+.demo { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; }
+.demo .qe-menu, .demo .qe-dialog { position: static; }
+.frame { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); overflow: hidden; }
+.type-row { display: grid; grid-template-columns: 150px 1fr; gap: 4px 12px; align-items: baseline; }
+.type-row code { color: var(--qe-text-muted); }
+.pagebit { background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); padding: 28px 36px; font: var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page); font-size: 16px; max-width: 620px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Ink band · step 0b, variant C</h1>
+  <p>One dark band of ink carries the menu and the search field. Everything under it is cool daylight: tinted neutrals in one hue, a single cobalt for selection, focus and the default action. Controls have 5 px corners, floating layers 8 px and a soft shadow; nothing else has depth.</p>
+  <div class="qe-segment" role="group" aria-label="Theme"><button type="button" aria-pressed="true" data-t="">System</button><button type="button" aria-pressed="false" data-t="light">Light</button><button type="button" aria-pressed="false" data-t="dark">Dark</button></div>
+</div></header>
+<div class="wrap">
+
+<section class="card"><h2>Colour</h2>
+  <h3>Tool</h3><div class="sws"><div class="sw"><span class="chip" style="background:var(--qe-band)"></span><b>band</b><code>#18202B · #0C1016</code><small>The ink band: menu bar with search. The only dark surface in the light theme</small></div><div class="sw"><span class="chip" style="background:var(--qe-on-band)"></span><b>on-band</b><code>#F2F4F7 · #E6EAF0</code><small>Text and icons on the band</small></div><div class="sw"><span class="chip" style="background:var(--qe-on-band-muted)"></span><b>on-band-muted</b><code>#B4BDCA · #9AA5B4</code><small>Placeholder and shortcut text on the band</small></div><div class="sw"><span class="chip" style="background:var(--qe-band-hover)"></span><b>band-hover</b><code>#2A3441 · #1C232D</code><small>Hover on the band; background of the search field</small></div><div class="sw"><span class="chip" style="background:var(--qe-band-pressed)"></span><b>band-pressed</b><code>#3A4656 · #2A3340</code><small>Open menu title</small></div><div class="sw"><span class="chip" style="background:var(--qe-band-rule)"></span><b>band-rule</b><code>#7C8797 · #7C8797</code><small>Boundary of the search field on the band (>= 3:1)</small></div><div class="sw"><span class="chip" style="background:var(--qe-canvas)"></span><b>canvas</b><code>#E3E7ED · #0F1318</code><small>Desk behind the page</small></div><div class="sw"><span class="chip" style="background:var(--qe-chrome)"></span><b>chrome</b><code>#F2F4F7 · #1B2028</code><small>Toolbar, tab strips, status bar</small></div><div class="sw"><span class="chip" style="background:var(--qe-panel)"></span><b>panel</b><code>#FAFBFC · #171B22</code><small>Side panels, property forms, problems list</small></div><div class="sw"><span class="chip" style="background:var(--qe-surface)"></span><b>surface</b><code>#FFFFFF · #222832</code><small>Input fields, menus, dialogs</small></div><div class="sw"><span class="chip" style="background:var(--qe-text)"></span><b>text</b><code>#171C24 · #E7EBF1</code><small>Primary text in the tool</small></div><div class="sw"><span class="chip" style="background:var(--qe-text-muted)"></span><b>text-muted</b><code>#55606E · #A6B0BD</code><small>Labels, hints, shortcuts, QTI names</small></div><div class="sw"><span class="chip" style="background:var(--qe-rule)"></span><b>rule</b><code>#DEE2E8 · #2B323C</code><small>Hairline between rows (decorative)</small></div><div class="sw"><span class="chip" style="background:var(--qe-rule-strong)"></span><b>rule-strong</b><code>#C9CFD8 · #3A424E</code><small>Divider between regions (decorative)</small></div><div class="sw"><span class="chip" style="background:var(--qe-ctrl-border)"></span><b>ctrl-border</b><code>#7A8494 · #7F8A9A</code><small>Boundary of inputs and bordered buttons (>= 3:1)</small></div><div class="sw"><span class="chip" style="background:var(--qe-hover)"></span><b>hover</b><code>#E6EAF0 · #272E38</code><small>Hover background</small></div><div class="sw"><span class="chip" style="background:var(--qe-pressed)"></span><b>pressed</b><code>#D7DDE6 · #343C48</code><small>Pressed / toggled-on background (always with a border or bar)</small></div><div class="sw"><span class="chip" style="background:var(--qe-accent)"></span><b>accent</b><code>#1557C0 · #84B4FF</code><small>Cobalt: selection, focus ring, current item, default button</small></div><div class="sw"><span class="chip" style="background:var(--qe-accent-weak)"></span><b>accent-weak</b><code>#DEE9FB · #1C3257</code><small>Selected row tint (always with a bar or outline)</small></div><div class="sw"><span class="chip" style="background:var(--qe-sel-text)"></span><b>sel-text</b><code>#0E3A80 · #D9E7FF</code><small>Text on accent-weak</small></div><div class="sw"><span class="chip" style="background:var(--qe-on-accent)"></span><b>on-accent</b><code>#FFFFFF · #0A1A33</code><small>Text on a filled accent</small></div><div class="sw"><span class="chip" style="background:var(--qe-focus)"></span><b>focus</b><code>#1557C0 · #84B4FF</code><small>Keyboard focus ring</small></div><div class="sw"><span class="chip" style="background:var(--qe-error)"></span><b>error</b><code>#B3261E · #FF9085</code><small>Error text, icon, invalid-field border</small></div><div class="sw"><span class="chip" style="background:var(--qe-error-weak)"></span><b>error-weak</b><code>#FBE5E2 · #4A2320</code><small>Error flag background</small></div><div class="sw"><span class="chip" style="background:var(--qe-warn)"></span><b>warn</b><code>#7A4D00 · #EDBD5E</code><small>Warning text and icon</small></div><div class="sw"><span class="chip" style="background:var(--qe-warn-weak)"></span><b>warn-weak</b><code>#FBEFD3 · #40321A</code><small>Warning flag background</small></div><div class="sw"><span class="chip" style="background:var(--qe-ok)"></span><b>ok</b><code>#1E6B36 · #7FD193</code><small>Correct-answer marking, 'no problems'</small></div><div class="sw"><span class="chip" style="background:var(--qe-note)"></span><b>note</b><code>#55606E · #A6B0BD</code><small>Note-level problems (same as text-muted)</small></div></div>
+  <h3>Page (stays light in the dark theme)</h3><div class="sws"><div class="sw"><span class="chip" style="background:var(--qe-page-bg)"></span><b>page-bg</b><code>#FFFFFF · #F1F3F6</code><small>The page (document plane and preview)</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-text)"></span><b>page-text</b><code>#171C24 · #171C24</code><small>Item text</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-muted)"></span><b>page-muted</b><code>#55606E · #525C6A</code><small>Editor-only labels on the page (object tab)</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-rule)"></span><b>page-rule</b><code>#DEE2E8 · #CDD3DB</code><small>Decorative lines on the page</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-object-rule)"></span><b>page-object-rule</b><code>#808A98 · #7A8492</code><small>Frame of an unselected inserted object (>= 3:1)</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-control)"></span><b>page-control</b><code>#6B7583 · #677180</code><small>Candidate radio/checkbox outline (>= 3:1)</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-accent)"></span><b>page-accent</b><code>#1557C0 · #1557C0</code><small>Selection frame and filled tab on the page</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-on-accent)"></span><b>page-on-accent</b><code>#FFFFFF · #FFFFFF</code><small>Text on the filled tab</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-focus)"></span><b>page-focus</b><code>#1557C0 · #1557C0</code><small>Focus ring on the page</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-error)"></span><b>page-error</b><code>#B3261E · #A8231B</code><small>Error flag and invalid object on the page</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-error-weak)"></span><b>page-error-weak</b><code>#FBE5E2 · #F3D9D5</code><small>Error flag background on the page</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-warn)"></span><b>page-warn</b><code>#7A4D00 · #704700</code><small>Warning flag on the page</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-warn-weak)"></span><b>page-warn-weak</b><code>#FBEFD3 · #F1E3C2</code><small>Warning flag background on the page</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-ok)"></span><b>page-ok</b><code>#1E6B36 · #1B6131</code><small>'Correct' marking on the page (editor-only)</small></div><div class="sw"><span class="chip" style="background:var(--qe-page-ok-weak)"></span><b>page-ok-weak</b><code>#E1F1E5 · #D6E8DA</code><small>Tint behind the correct choice (editor-only)</small></div></div>
+</section>
+
+<section class="card"><h2>Contrast (WCAG 2.2: text ≥ 4.5, non-text ≥ 3)</h2>
+  <table class="ct"><thead><tr><th scope="col">Foreground</th><th scope="col">Background</th><th scope="col">Where</th><th scope="col">Needs</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody>
+  <tr><td><code>text</code></td><td><code>chrome</code></td><td>tool text on toolbar, tabs, status bar</td><td>4.5</td><td>15.52</td><td>13.67</td></tr>
+  <tr><td><code>text</code></td><td><code>panel</code></td><td>tool text on panels</td><td>4.5</td><td>16.51</td><td>14.43</td></tr>
+  <tr><td><code>text</code></td><td><code>surface</code></td><td>text in fields, menus, dialogs</td><td>4.5</td><td>17.10</td><td>12.38</td></tr>
+  <tr><td><code>text</code></td><td><code>canvas</code></td><td>text on the desk (Start tab)</td><td>4.5</td><td>13.78</td><td>15.58</td></tr>
+  <tr><td><code>text-muted</code></td><td><code>chrome</code></td><td>muted text on toolbar and status bar</td><td>4.5</td><td>5.80</td><td>7.45</td></tr>
+  <tr><td><code>text-muted</code></td><td><code>panel</code></td><td>labels and hints on panels</td><td>4.5</td><td>6.17</td><td>7.87</td></tr>
+  <tr><td><code>text-muted</code></td><td><code>surface</code></td><td>shortcuts in menus</td><td>4.5</td><td>6.39</td><td>6.75</td></tr>
+  <tr><td><code>text-muted</code></td><td><code>canvas</code></td><td>muted text on the desk</td><td>4.5</td><td>5.15</td><td>8.49</td></tr>
+  <tr><td><code>text-muted</code></td><td><code>hover</code></td><td>muted text on a hovered row</td><td>4.5</td><td>5.30</td><td>6.24</td></tr>
+  <tr><td><code>on-band</code></td><td><code>band</code></td><td>menu titles on the band</td><td>4.5</td><td>14.89</td><td>15.79</td></tr>
+  <tr><td><code>on-band</code></td><td><code>band-hover</code></td><td>hovered menu title, text in the search field</td><td>4.5</td><td>11.44</td><td>13.10</td></tr>
+  <tr><td><code>on-band</code></td><td><code>band-pressed</code></td><td>open menu title</td><td>4.5</td><td>8.70</td><td>10.57</td></tr>
+  <tr><td><code>on-band-muted</code></td><td><code>band-hover</code></td><td>placeholder in the search field</td><td>4.5</td><td>6.65</td><td>6.34</td></tr>
+  <tr><td><code>band-rule</code></td><td><code>band</code></td><td>boundary of the search field</td><td>3</td><td>4.51</td><td>5.24</td></tr>
+  <tr><td><code>sel-text</code></td><td><code>accent-weak</code></td><td>selected row, pressed toggle</td><td>4.5</td><td>8.86</td><td>10.24</td></tr>
+  <tr><td><code>on-accent</code></td><td><code>accent</code></td><td>default button</td><td>4.5</td><td>6.65</td><td>8.24</td></tr>
+  <tr><td><code>accent</code></td><td><code>surface</code></td><td>focus ring and selection bar on fields and menus</td><td>3</td><td>6.65</td><td>7.02</td></tr>
+  <tr><td><code>accent</code></td><td><code>chrome</code></td><td>focus ring and tab underline on chrome</td><td>3</td><td>6.04</td><td>7.75</td></tr>
+  <tr><td><code>accent</code></td><td><code>panel</code></td><td>focus ring on panels</td><td>3</td><td>6.42</td><td>8.18</td></tr>
+  <tr><td><code>accent</code></td><td><code>canvas</code></td><td>focus ring on the desk</td><td>3</td><td>5.36</td><td>8.83</td></tr>
+  <tr><td><code>accent</code></td><td><code>accent-weak</code></td><td>selection bar on the tint</td><td>3</td><td>5.43</td><td>6.06</td></tr>
+  <tr><td><code>ctrl-border</code></td><td><code>surface</code></td><td>boundary of inputs and buttons</td><td>3</td><td>3.78</td><td>4.24</td></tr>
+  <tr><td><code>ctrl-border</code></td><td><code>panel</code></td><td>boundary of inputs on panels</td><td>3</td><td>3.65</td><td>4.94</td></tr>
+  <tr><td><code>ctrl-border</code></td><td><code>chrome</code></td><td>boundary of toolbar buttons with text</td><td>3</td><td>3.43</td><td>4.68</td></tr>
+  <tr><td><code>error</code></td><td><code>panel</code></td><td>error text in the problems list</td><td>4.5</td><td>6.31</td><td>7.88</td></tr>
+  <tr><td><code>error</code></td><td><code>chrome</code></td><td>error counter in the status bar</td><td>4.5</td><td>5.93</td><td>7.46</td></tr>
+  <tr><td><code>error</code></td><td><code>error-weak</code></td><td>error flag</td><td>4.5</td><td>5.42</td><td>6.17</td></tr>
+  <tr><td><code>warn</code></td><td><code>panel</code></td><td>warning text</td><td>4.5</td><td>7.02</td><td>9.90</td></tr>
+  <tr><td><code>warn</code></td><td><code>chrome</code></td><td>warning counter</td><td>4.5</td><td>6.60</td><td>9.38</td></tr>
+  <tr><td><code>warn</code></td><td><code>warn-weak</code></td><td>warning flag</td><td>4.5</td><td>6.37</td><td>7.13</td></tr>
+  <tr><td><code>ok</code></td><td><code>panel</code></td><td>'no problems'</td><td>4.5</td><td>6.31</td><td>9.41</td></tr>
+  <tr><td><code>ok</code></td><td><code>chrome</code></td><td>'no problems' in the status bar</td><td>4.5</td><td>5.93</td><td>8.91</td></tr>
+  <tr><td><code>page-text</code></td><td><code>page-bg</code></td><td>item text</td><td>4.5</td><td>17.10</td><td>15.38</td></tr>
+  <tr><td><code>page-muted</code></td><td><code>page-bg</code></td><td>object tab on the page</td><td>4.5</td><td>6.39</td><td>6.10</td></tr>
+  <tr><td><code>page-on-accent</code></td><td><code>page-accent</code></td><td>filled tab of the selected object</td><td>4.5</td><td>6.65</td><td>6.65</td></tr>
+  <tr><td><code>page-accent</code></td><td><code>page-bg</code></td><td>selection frame and focus ring on the page</td><td>3</td><td>6.65</td><td>5.99</td></tr>
+  <tr><td><code>page-object-rule</code></td><td><code>page-bg</code></td><td>frame of an inserted object</td><td>3</td><td>3.50</td><td>3.41</td></tr>
+  <tr><td><code>page-control</code></td><td><code>page-bg</code></td><td>radio and checkbox outline</td><td>3</td><td>4.67</td><td>4.44</td></tr>
+  <tr><td><code>page-error</code></td><td><code>page-error-weak</code></td><td>error flag on the page</td><td>4.5</td><td>5.42</td><td>5.37</td></tr>
+  <tr><td><code>page-warn</code></td><td><code>page-warn-weak</code></td><td>warning flag on the page</td><td>4.5</td><td>6.37</td><td>6.37</td></tr>
+  <tr><td><code>page-ok</code></td><td><code>page-ok-weak</code></td><td>'correct' on its tint</td><td>4.5</td><td>5.58</td><td>5.86</td></tr>
+  <tr><td><code>page-ok</code></td><td><code>page-bg</code></td><td>'correct' on the page</td><td>4.5</td><td>6.54</td><td>6.74</td></tr>
+  </tbody></table>
+</section>
+
+<section class="card"><h2>Type, corners, depth</h2>
+  <div class="type-row"><code>fs-l 14 / 650</code><span style="font-size:var(--qe-fs-l);font-weight:650">Panel title · Properties</span>
+  <code>fs-ui 13</code><span>Default tool text · Students pick one answer</span>
+  <code>fs-m 12 / 600</code><span style="font-size:var(--qe-fs-m);font-weight:600">Section title · How students answer</span>
+  <code>fs-s 11.5</code><span style="font-size:var(--qe-fs-s);color:var(--qe-text-muted)">Hint and status · Unsaved changes · kept for recovery</span>
+  <code>fs-xs 11 mono</code><span><code>max-choices · qti-choice-interaction</code></span>
+  <code>page 16 / 1.5</code><span style="font:16px/1.5 var(--qe-font-page)">Item text in the system sans, as most players show it.</span></div>
+  <h3>Corners and depth</h3>
+  <div class="demo">
+    <span class="qe-btn" style="display:inline-flex;align-items:center">radius 5 · controls</span>
+    <span class="qe-menuitem-tag">radius-s 3 · tags</span>
+    <span style="padding:10px 14px;background:var(--qe-surface);border:1px solid var(--qe-rule-strong);border-radius:var(--qe-radius-l);box-shadow:var(--qe-menu-shadow)">radius-l 8 + menu-shadow · menus, popovers</span>
+    <span style="padding:10px 14px;background:var(--qe-surface);border:1px solid var(--qe-rule-strong);border-radius:var(--qe-radius-l);box-shadow:var(--qe-dialog-shadow)">dialog-shadow · dialogs</span>
+  </div>
+</section>
+
+<section class="card"><h2>Band, toolbar, tabs</h2>
+  <div class="frame">
+    <div class="qe-topbar"><div class="qe-menubar"><span class="qe-menutitle">File</span><span class="qe-menutitle">Edit</span><span class="qe-menutitle" aria-expanded="true">Insert</span><span class="qe-menutitle">Format</span><span class="qe-menutitle">Help</span></div>
+      <div class="qe-search"><svg class="qe-icon qe-search-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25l3.5 3.5"/></svg><input class="qe-search-input" placeholder="Search commands…" aria-label="Search commands"></div></div>
+    <div class="qe-toolbar"><button class="qe-tbtn" type="button" aria-label="Save"><svg class="qe-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.75 2.75h8.5l2 2v8.5H2.75z"/><path d="M5.25 2.75v3.5h5v-3.5M5.25 13.25v-4h5.5v4"/></svg></button><span class="qe-toolbar-sep"></span><button class="qe-tbtn" type="button" aria-pressed="true" aria-label="Bold"><b>B</b></button><button class="qe-tbtn" type="button" aria-label="Italic"><i>I</i></button><button class="qe-tbtn" type="button" data-disabled aria-disabled="true" aria-label="Underline, not available"><u>U</u></button><span class="qe-toolbar-sep"></span><button class="qe-tbtn qe-tbtn-text" type="button">Insert question</button><span class="qe-toolbar-spacer"></span><button class="qe-tbtn qe-tbtn-text" type="button"><svg class="qe-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.75 8.25l3.5 3.5 7-7.5"/></svg>Check</button><button class="qe-tbtn qe-tbtn-text" type="button">Preview as student</button></div>
+    <div class="qe-doctabs" role="tablist" aria-label="Open documents (sample)"><div class="qe-doctab-wrap" style="display:flex;align-items:center"><div class="qe-doctab" role="tab" aria-selected="false" tabindex="-1">Start</div></div><div class="qe-doctab-wrap" data-selected="true" style="display:flex;align-items:center"><div class="qe-doctab" role="tab" aria-selected="true" tabindex="0">Light and growth •</div><span class="qe-doctab-close" aria-hidden="true">×</span></div></div>
+  </div>
+</section>
+
+<section class="card"><h2>Menu, form, buttons, dialog</h2>
+  <div class="demo">
+    <ul class="qe-menu" role="menu" aria-label="Sample menu" style="min-width:230px">
+      <li class="qe-menu-li"><div class="qe-menuitem" role="menuitem" tabindex="-1"><span class="qe-menuitem-label">Picture…</span></div></li>
+      <li class="qe-menu-li"><div class="qe-menuitem" role="menuitem" tabindex="-1" aria-expanded="true"><span class="qe-menuitem-label">Question</span><span class="qe-menuitem-shortcut">Alt+Q</span></div></li>
+      <li class="qe-menu-sep" role="separator"></li>
+      <li class="qe-menu-li"><div class="qe-menuitem" role="menuitem" tabindex="-1" aria-disabled="true"><span class="qe-menuitem-label">Shared stimulus…</span><span class="qe-menuitem-tag">later</span></div></li>
+    </ul>
+    <div style="width:330px;background:var(--qe-panel);border:1px solid var(--qe-rule-strong);border-radius:var(--qe-radius-l);overflow:hidden">
+      <div class="qe-panelhead"><h3 class="qe-panelhead-title">Properties</h3></div>
+      <div class="qe-tablist"><div class="qe-tab" data-selected>Properties</div><div class="qe-tab">Item</div><div class="qe-tab">Accessibility</div></div>
+      <div class="qe-section"><div class="qe-section-toggle"><svg class="qe-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.75 6.25l4.25 4.25 4.25-4.25"/></svg><span class="qe-section-title">How students answer</span><span class="qe-section-count">3</span></div>
+        <div class="qe-section-body">
+          <div class="qe-prop"><label class="qe-prop-label" for="sp1">Students pick</label><select class="qe-input" id="sp1"><option>One answer</option><option>Up to…</option></select></div>
+          <div class="qe-prop"><label class="qe-prop-label" for="sp2">Answer name</label><div><input class="qe-input" id="sp2" value="RESPONSE"><div class="qe-prop-hint">Follows from the settings above.</div></div></div>
+          <div class="qe-prop"><label class="qe-prop-label" for="sp3">Maximum</label><div><input class="qe-input" id="sp3" value="0" aria-invalid="true"><div class="qe-prop-error">Must be at least 1.</div></div></div>
+          <div class="qe-prop"><label class="qe-prop-label" for="sp4">Shuffle</label><input class="qe-checkbox" id="sp4" type="checkbox" checked></div>
+        </div></div>
+    </div>
+    <div class="qe-dialog" role="group" aria-label="Sample dialog" style="width:330px"><div class="qe-dialog-title">Save changes?</div><div class="qe-dialog-body"><p>“Light and growth” has changes that are not saved yet.</p></div><div class="qe-dialog-buttons"><button class="qe-btn qe-btn-default" type="button">Save</button><button class="qe-btn" type="button">Don’t save</button><button class="qe-btn" type="button">Cancel</button></div></div>
+  </div>
+</section>
+
+<section class="card"><h2>Problems and status bar</h2>
+  <div class="frame">
+    <div class="qe-problems"><button class="qe-problem" type="button"><span class="qe-problem-sev qe-sev-error"><svg class="qe-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z" fill="currentColor"/></svg>Error</span><span class="qe-problem-msg">The picture is not described yet. Export is blocked until you describe it.</span><span class="qe-problem-place">in picture</span></button><button class="qe-problem" type="button"><span class="qe-problem-sev qe-sev-warning"><svg class="qe-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></svg>Warning</span><span class="qe-problem-msg">No correct answer marked.</span><span class="qe-problem-place">in question 1</span></button></div>
+    <div class="qe-statusbar"><span class="qe-status-seg">Item 1 of 1</span><span class="qe-problem-counter qe-sev-error"><svg class="qe-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z" fill="currentColor"/></svg>1 error</span><span class="qe-problem-counter qe-sev-warning"><svg class="qe-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></svg>1 warning</span><span class="qe-status-grow"></span><span class="qe-segment"><button type="button" aria-pressed="true">Page</button><button type="button" aria-pressed="false">Structure</button><button type="button" aria-pressed="false">XML</button></span></div>
+  </div>
+</section>
+
+<section class="card"><h2>Object on the page</h2>
+  <div class="pagebit">
+    <p>Leaves are green because of a pigment.</p>
+    <div class="qe-object" data-selected="true" style="margin-top:22px"><span class="qe-object-tab">Multiple choice question, 3 answers</span><div class="qe-prompt">Which pigment makes leaves green?</div><p style="font-size:14px;color:var(--qe-page-muted)">Selected: 2 px cobalt frame and a filled tab. Focus is a separate ring with a gap.</p></div>
+    <div class="qe-object" style="margin-top:22px"><span class="qe-object-tab">Feedback, shown when the answer is wrong</span><p>Not selected: a thin solid frame; the tab names the object in plain words.</p></div>
+  </div>
+</section>
+</div>
+<script>
+document.querySelectorAll('[data-t]').forEach(function (b) { b.addEventListener('click', function () { var t = b.dataset.t; if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; document.querySelectorAll('[data-t]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }); });
+</script>
+</body>
+</html>

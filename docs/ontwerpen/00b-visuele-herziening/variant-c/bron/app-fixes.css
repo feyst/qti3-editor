@@ -1,0 +1,4 @@
+/* Two layout faults in the app as it is today (work in progress, reported to the lead). They are not part of
+   the variant; shoot.mjs adds them to the base shots and to the variant shots alike, so both show a whole window. */
+.qe-shell { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.qe-doctab-wrap { display: flex; align-items: center; }

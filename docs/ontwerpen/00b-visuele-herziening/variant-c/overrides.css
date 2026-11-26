@@ -1,0 +1,152 @@
+/* Step 0b, variant C "Ink band" (ADR 0028). Loaded after tokens.css, shell.css and app.css.
+   Only component style: no structure, no behaviour. Every colour is a token. */
+
+/* ---------- forced colours for the new tokens ---------- */
+@media (forced-colors: active) {
+  :root {
+    --qe-band: Canvas; --qe-on-band: CanvasText; --qe-on-band-muted: CanvasText;
+    --qe-band-hover: Canvas; --qe-band-pressed: Canvas; --qe-band-rule: ButtonBorder;
+    --qe-dialog-shadow: none;
+  }
+  .qe-topbar { border-bottom: 1px solid CanvasText; }
+  .qe-doctab[aria-selected='true'], .qe-tab[data-selected] { border-top: 0; text-decoration: underline; }
+  .qe-tab[data-selected], .qe-doctab-wrap[data-selected='true'] { border-bottom: 0.2308rem solid Highlight; }
+}
+
+/* ---------- base ---------- */
+html { scrollbar-color: var(--qe-rule-strong) transparent; }
+body { -webkit-font-smoothing: antialiased; }
+.qe-icon { stroke-linecap: round; stroke-linejoin: round; }
+* { scrollbar-width: thin; }
+
+/* ---------- the ink band: menu bar + search ---------- */
+.qe-topbar {
+  background: var(--qe-band);
+  color: var(--qe-on-band);
+  border-bottom: 0;
+  padding: 0 var(--qe-space-1);
+}
+.qe-menutitle { margin: 3px 0; height: calc(var(--qe-h-bar) - 6px); padding: 0 0.6923rem; border-radius: var(--qe-radius); color: var(--qe-on-band); }
+.qe-menutitle:hover { background: var(--qe-band-hover); }
+.qe-menutitle[aria-expanded='true'] { background: var(--qe-band-pressed); }
+.qe-topbar :focus-visible, .qe-menutitle:focus-visible { outline-color: var(--qe-on-band); }
+.qe-search-input {
+  background: var(--qe-band-hover);
+  border-color: var(--qe-band-rule);
+  color: var(--qe-on-band);
+  height: calc(var(--qe-h-bar) - 6px);
+  border-radius: var(--qe-radius);
+}
+.qe-search-input::placeholder, .qe-search-icon { color: var(--qe-on-band-muted); }
+.qe-search-input:focus-visible { outline-offset: 1px; }
+
+/* ---------- floating layers: menus, search results, tooltip ---------- */
+.qe-menu, .qe-search-list, .qe-objectmenu, .qe-popover {
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  border: 1px solid var(--qe-rule-strong);
+  border-radius: var(--qe-radius-l);
+  box-shadow: var(--qe-menu-shadow);
+}
+.qe-menu { padding: var(--qe-space-1); margin-top: 2px; }
+.qe-menu .qe-menu { top: calc(var(--qe-space-1) * -1 - 1px); margin: 0 0 0 2px; }
+.qe-menuitem { border-left: 0; border-radius: var(--qe-radius); padding: 0 0.7692rem 0 0.4615rem; }
+.qe-search-opt { border-left: 0; border-radius: var(--qe-radius); margin: 0 var(--qe-space-1); }
+.qe-search-list { padding: var(--qe-space-1) 0; margin-top: 4px; }
+/* selection = tint + a bar on the left (never a fill alone) */
+.qe-menuitem:hover, .qe-menuitem:focus-visible, .qe-menuitem[aria-expanded='true'], .qe-search-opt[aria-selected='true'] {
+  background: var(--qe-accent-weak);
+  color: var(--qe-sel-text);
+  box-shadow: inset 3px 0 0 var(--qe-accent);
+}
+.qe-menu-sep { background: var(--qe-rule); margin: var(--qe-space-1) calc(var(--qe-space-1) * -1); }
+.qe-menuitem-tag { border-style: solid; border-color: var(--qe-rule-strong); border-radius: var(--qe-radius-s); }
+.qe-tooltip { background: var(--qe-band); color: var(--qe-on-band); border: 0; border-radius: var(--qe-radius); padding: 3px 0.6154rem; }
+
+/* ---------- toolbar ---------- */
+.qe-toolbar { background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule); gap: 1px; }
+.qe-toolbar-sep { background: var(--qe-rule-strong); margin: 0.6154rem 0.4615rem; }
+.qe-tbtn { border-radius: var(--qe-radius); }
+.qe-tbtn-text { background: var(--qe-surface); border-color: var(--qe-ctrl-border); font-weight: 500; }
+.qe-tbtn[data-pressed], .qe-tbtn[aria-pressed='true'] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-color: var(--qe-accent); }
+/* disabled: quiet, no dashes; the reason is in the tooltip and in the menu (schil.md) */
+.qe-tbtn[data-disabled] { border-style: solid; border-color: transparent; background: transparent; color: var(--qe-text-muted); opacity: .62; }
+.qe-tbtn-text[data-disabled] { border-color: var(--qe-rule-strong); }
+.qe-contextgroup { border-left-color: var(--qe-rule-strong); }
+
+/* ---------- tab strips: underline instead of a lifted tab ---------- */
+.qe-doctabs, .qe-tablist { background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); align-items: stretch; }
+.qe-doctab, .qe-tab { border-top: 0; color: var(--qe-text-muted); background: transparent; }
+.qe-tab, .qe-doctab-wrap { border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.qe-doctab:hover, .qe-tab[data-hovered]:not([data-selected]) { background: var(--qe-hover); color: var(--qe-text); }
+.qe-doctab[aria-selected='true'], .qe-tab[data-selected] { background: transparent; color: var(--qe-text); font-weight: 600; }
+.qe-tab[data-selected], .qe-doctab-wrap[data-selected='true'] { border-bottom-color: var(--qe-accent); }
+.qe-doctab-close { border-radius: var(--qe-radius-s); margin-right: var(--qe-space-1); line-height: 1.4; }
+
+/* ---------- panels and property form ---------- */
+.qe-side-left, .qe-side-right { border-color: var(--qe-rule-strong); }
+.qe-panelhead { background: var(--qe-panel); border-bottom: 0; padding-top: 2px; }
+.qe-panelhead-title, .qe-pkg-title { font-size: var(--qe-fs-ui); font-weight: 650; letter-spacing: .01em; }
+.qe-iconbtn { border-radius: var(--qe-radius); }
+.qe-section-toggle { border-radius: 0; }
+.qe-section-toggle:hover { background: var(--qe-hover); }
+.qe-input, .qe-btn, .qe-segment, .qe-problem-counter { border-radius: var(--qe-radius); }
+.qe-input { padding: 0 0.5385rem; }
+.qe-input:hover:not(:disabled):not(:focus-visible) { border-color: var(--qe-text-muted); }
+.qe-checkbox, input[type='checkbox'] { border-radius: var(--qe-radius-s); }
+.qe-btn { padding: 0 0.9231rem; font-weight: 500; }
+.qe-btn-default { box-shadow: none; }
+.qe-btn-default:hover { filter: none; background: color-mix(in srgb, var(--qe-accent) 88%, var(--qe-text)); }
+.qe-segment { overflow: hidden; }
+.qe-segment button[aria-pressed='true'] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 0 -2px 0 var(--qe-accent); }
+.qe-treeitem { border-left: 0; }
+.qe-treeitem[data-selected] { box-shadow: inset 3px 0 0 var(--qe-accent); }
+.qe-splitter:hover { background: var(--qe-accent); }
+
+/* ---------- start tab ---------- */
+.qe-start { background: var(--qe-canvas); }
+.qe-start-title { font-size: 1.3846rem; font-weight: 650; letter-spacing: -.01em; }
+.qe-start-block { border-top-color: var(--qe-rule-strong); }
+.qe-tile { border-radius: var(--qe-radius-l); border-color: var(--qe-rule-strong); box-shadow: 0 1px 0 var(--qe-rule-strong); font-weight: 500; }
+.qe-tile:hover:not(:disabled) { background: var(--qe-surface); border-color: var(--qe-accent); box-shadow: 0 0 0 1px var(--qe-accent); }
+.qe-tile:disabled { border-style: solid; background: transparent; box-shadow: none; }
+
+/* ---------- status bar and problems ---------- */
+.qe-statusbar { background: var(--qe-chrome); border-top: 1px solid var(--qe-rule-strong); }
+.qe-problems-panel { border-top: 1px solid var(--qe-rule-strong); }
+.qe-problem { border-bottom-color: var(--qe-rule); padding-top: 0.3846rem; padding-bottom: 0.3846rem; }
+.qe-infobar { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-bottom-color: var(--qe-rule-strong); box-shadow: inset 3px 0 0 var(--qe-accent); }
+
+/* ---------- dialog ---------- */
+.qe-overlay { background: rgba(12, 16, 22, .5); }
+.qe-dialog { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); box-shadow: var(--qe-dialog-shadow); }
+.qe-dialog-title { background: var(--qe-surface); border-bottom: 0; font-size: 1.1538rem; font-weight: 650; padding-bottom: 0; }
+.qe-dialog-buttons { background: var(--qe-surface); border-top: 0; padding-top: 0; padding-bottom: var(--qe-space-4); }
+
+/* ---------- the page and its objects ---------- */
+.qe-page, .qe-sheet-host > .qe-page { border-radius: 2px; }
+.qe-object { border: 1px solid var(--qe-page-object-rule); border-radius: var(--qe-radius); }
+.qe-object:hover { border-color: var(--qe-page-text); }
+.qe-object[data-selected='true'], .qe-sheet .qe-object.qe-selected, .qe-sheet .ProseMirror-selectednode { border: 2px solid var(--qe-page-accent); }
+.qe-object-tab { border-radius: var(--qe-radius-s); font-weight: 500; }
+.qe-page .qe-btn, .qe-markcorrect, .qe-addanswer { border-radius: var(--qe-radius); }
+.qe-prompt, .qe-ix .qe-ix-prompt { font-weight: 600; }
+.qe-flagged::after { border-radius: var(--qe-radius-s); }
+.qe-chip, .qe-atom { border-radius: var(--qe-radius-s); }
+
+/* fields and buttons that sit on the page keep the page colours, also in the dark theme (the page stays light) */
+.qe-sheet .qe-input, .qe-sheet input[type='text'], .qe-page .qe-input, .qe-sheet select {
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+}
+.qe-sheet .qe-input, .qe-page .qe-input, .qe-sheet .qe-ix-row input, .qe-sheet select {
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-sheet input::placeholder { color: var(--qe-page-muted); opacity: 1; }
+.qe-sheet .qe-btn, .qe-page .qe-btn, .qe-sheet .qe-markcorrect, .qe-sheet .qe-addanswer {
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border-color: var(--qe-page-control);
+}
+.qe-tablist { background: var(--qe-panel); }
