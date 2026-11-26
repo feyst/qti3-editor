@@ -1,0 +1,28 @@
+{
+  "source": "Google Docs",
+  "kept": {
+    "tables": 1
+  },
+  "changed": {
+    "underline → Underline style (qti-underline)": 2,
+    "bold → strong": 3,
+    "italic → em": 1,
+    "raised/lowered text → sup/sub": 1,
+    "headings → Heading 1-3 (h2-h4)": 1
+  },
+  "removed": {
+    "strike-through (text kept)": 1,
+    "colours": 2,
+    "highlight (text kept)": 2,
+    "fonts and sizes": 25
+  },
+  "needDescription": 1,
+  "missingData": 0,
+  "notes": 1,
+  "counts": {
+    "paragraphs": 10,
+    "lists": 2,
+    "listItems": 3,
+    "tables": 1
+  }
+}

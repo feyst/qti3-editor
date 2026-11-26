@@ -1,0 +1,60 @@
+# 07 — Open vragen aan de opdrachtgever
+
+Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn beantwoord in
+[0001](../besluiten/0001-uitgangspunten-opdrachtgever.md).
+
+## Gebruikers en scope
+
+1. **Wie is de primaire gebruiker?** Docenten zonder QTI-kennis, professionele
+   toetsconstructeurs, of beide (met een "eenvoudig/expert"-modus)? Dit bepaalt veel
+   UX-keuzes.
+2. **Volgorde van oplevering.** Eerst items (met alle interacties) en daarna toetsen en
+   pakketten, of vanaf het begin de hele keten in een dunne versie?
+3. **QTI 2.1/2.2 importeren?** Veel bestaand materiaal is QTI 2.x. Importeren en omzetten
+   naar QTI 3 is waardevol maar is een eigen project.
+4. **Taal van de UI.** Alleen Nederlands, of Nederlands + Engels (i18n vanaf dag één)?
+5. **Zijn er testgebruikers** (docenten) beschikbaar voor korte hardop-denk-tests?
+
+## Techniek
+
+6. **Preview-renderer.** Citolab `qti-components` gebruiken (open source, QTI 3, Nederlands)
+   of een eigen renderer bouwen? Eigen is meer werk maar geeft volledige controle.
+7. **UI-framework.** Voorkeur voor React, Svelte, Vue of geen voorkeur (architect adviseert)?
+8. **Koppeling met andere systemen.** Alleen lokale bestanden/zip, of ook opslaan naar/laden
+   uit een itembank of platform (bijv. via een API)?
+9. **Code-ondertekening.** Is er een Windows-code-signing-certificaat en een Apple Developer-
+   account (± €99/jaar, nodig voor notarisatie)? Zonder krijgen gebruikers
+   waarschuwingen of kan macOS de app weigeren.
+10. **CI en hosting.** GitHub of GitLab? Daar hangen de build-runners voor macOS/Windows aan.
+11. **Rust-toolchain** installeren in WSL voor lokale Tauri-builds (Linux)? Mag het team dat
+    zelf doen?
+12. **Licentie.** Open source (welke licentie) of gesloten?
+
+## Proces
+
+13. **Hoe vaak wil je meekijken?** Na elke ontwerpstap een keuze voorleggen (zoals nu
+    beschreven), of mag het team zelf kiezen en jij bekijkt het resultaat per mijlpaal?
+14. **Budget aan tokens/tijd.** Drie ontwerpvarianten per stap × 12 stappen is fors. Mogen
+    kleinere stappen met twee varianten toe?
+
+## Vóór de repo publiek wordt
+
+15. **Licentie van 1EdTech-afgeleid materiaal.** De 1EdTech-XSD's, specdocumenten en
+    voorbeelden mogen niet in de repo (ze worden opgehaald door `spec/fetch.sh`). Open is of
+    onze gegenereerde dekkingsmatrix (namen, typen, anchors, geen spec-tekst) een "derivative"
+    is, en of niet-leden de voorbeelden in CI mogen gebruiken. Bevestigen, eventueel bij
+    1EdTech, voordat de repo publiek wordt. Zie `docs/spec-inventaris.md`, twijfelpunten 1–2.
+16. **Melden bij 1EdTech** (externe communicatie, alleen met akkoord): fouten in de XSD en
+    ingebedde Schematron (`aria-keyshorts`, niet-negatieve slider-grenzen, typfouten in
+    regels, `fallback-configuration`), `target-value` van match tables (ADR 0014), en uit
+    ronde 3 (ADR 0015): tegenstrijdige eis aan het identifier van een item-ref (gelijk aan het
+    item versus vrij per verwijzing), "interacties" in een stimulus body (Information Model ja,
+    XSD nee), AfA DRD-metadata die in een CP 3.0.1-manifest niet uit te drukken is,
+    `schemaversion` 3.0.0 (Implementation Guide) versus 3.0.1 (CP 3.0.1-XSD), en afwijkende
+    resource-typenamen (`imsqti_responseprocessing_xmlv3p0`/`imsqti_usagedata_xmlv3p0` in het
+    Implementation Guide versus `imsqti_resprocessing_xmlv3p0`/`qtiusagedata/xml` in de XSD).
+    Uit de RP-interpretaties (ADR 0018): ±INF als uitkomst van `qti-round`/`qti-truncate` terwijl het
+    resultaat integer is, het omgekeerde interval bij relatieve tolerantie met negatieve waarden,
+    de vage operandvolgorde in de beschrijving van `qti-substring` (§5.139.2), en het ontbrekende
+    scheidingsteken voor twee `tolerance`-waarden.
+    Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018.

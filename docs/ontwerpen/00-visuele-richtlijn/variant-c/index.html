@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual guideline C — Galley</title>
+<style>
+/* ---------- Tokens ---------- */
+.t-light{
+  color-scheme:light;
+  --chrome:#ECE9E3; --chrome-2:#E2DED6; --panel:#F5F3EE; --field:#FFFFFF; --desk:#D5D1C8;
+  --ink:#1D1C1A; --ink-2:#55524C; --ink-3:#6A665E;
+  --rule:#C4BFB4; --border:#857F74;
+  --accent:#1F3F7A; --on-accent:#FFFFFF; --wash:#DCE4F2;
+  --ok:#1E6B3A; --warn:#7A4F00; --error:#A3261C;
+  --hover:rgba(29,28,26,.08);
+  --paper:#FDFCF9; --paper-wash:#DCE4F2;
+}
+.t-dark{
+  color-scheme:dark;
+  --chrome:#2B2A27; --chrome-2:#232220; --panel:#302F2C; --field:#1E1D1B; --desk:#1A1917;
+  --ink:#ECE9E2; --ink-2:#B9B4AA; --ink-3:#A39E94;
+  --rule:#45433E; --border:#8A857A;
+  --accent:#9DB7EE; --on-accent:#14213D; --wash:#2C3A57;
+  --ok:#7CC796; --warn:#E0B050; --error:#F0958A;
+  --hover:rgba(236,233,226,.10);
+  --paper:#E9E6DF; --paper-wash:#D3DCEC;
+}
+/* The page keeps its own ink in both themes: what the author sees is the candidate's page. */
+.t-light,.t-dark{
+  --paper-ink:#1D1C1A; --paper-ink-2:#55524C; --paper-border:#6F6A60; --paper-rule:#C4BFB4;
+  --paper-accent:#1F3F7A; --paper-ok:#1E6B3A; --paper-error:#A3261C;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Ubuntu,Cantarell,sans-serif;
+  --doc:Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  --u:4px; --ctl:26px; --r:2px;
+}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:13px/18px var(--ui)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.paper :focus-visible{outline-color:var(--paper-accent)}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter}
+kbd{font:11px/1 var(--ui);color:var(--ink-2)}
+code,.mono{font:11px/16px var(--mono)}
+.os-win .mac,.os-mac .win{display:none}
+.os-mac u{text-decoration:none}
+
+/* ---------- Guideline page (the manual itself) ---------- */
+.manual{max-width:1220px;margin:0 auto;padding:16px}
+.masthead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.masthead h1{font:600 20px/26px var(--ui);margin:0}
+.masthead p{margin:2px 0 0;color:var(--ink-2);max-width:68ch}
+.switches{display:flex;flex-wrap:wrap;gap:12px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--field);padding:0 10px;height:var(--ctl);cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg button:focus-visible{outline-offset:-3px;outline-color:currentColor}
+.seg-label{font-size:11px;color:var(--ink-2);display:block;margin-bottom:2px}
+section{margin-top:28px}
+section>h2{font:600 13px/18px var(--ui);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px;padding-bottom:4px;border-bottom:1px solid var(--rule);display:flex;gap:10px}
+section>h2 span{font-family:var(--mono);font-weight:400;color:var(--ink-3);letter-spacing:0}
+h3{font:600 13px/18px var(--ui);margin:16px 0 6px}
+.note{color:var(--ink-2);max-width:78ch;margin:0 0 10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px 24px}
+.spec{border:1px solid var(--rule);background:var(--chrome);padding:12px}
+.spec>h3:first-child{margin-top:0}
+table.t{border-collapse:collapse;width:100%}
+table.t th,table.t td{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+table.t th{font-weight:600;color:var(--ink-2);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.scroll-x{overflow-x:auto}
+
+/* swatches */
+.sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.sw{border:1px solid var(--rule);background:var(--panel);color:var(--ink)}
+.sw i{display:block;height:34px;border-bottom:1px solid var(--rule)}
+.sw b{display:block;font-weight:600;padding:3px 6px 0}
+.sw code{display:block;padding:0 6px 4px;color:var(--ink-2)}
+.themebox{padding:12px;background:var(--panel);color:var(--ink);border:1px solid var(--rule)}
+.themebox h3{margin-top:0}
+
+/* ---------- Application chrome ---------- */
+.window{border:1px solid var(--border);background:var(--chrome);color:var(--ink);display:flex;flex-direction:column;min-width:1040px}
+.menubar{display:flex;align-items:center;height:28px;background:var(--chrome-2);border-bottom:1px solid var(--rule);padding:0 4px;position:relative}
+.menubar>button{border:0;background:none;height:24px;padding:0 8px;border-radius:var(--r);cursor:default}
+.menubar>button:hover{background:var(--hover)}
+.menubar>button[aria-expanded="true"]{background:var(--accent);color:var(--on-accent)}
+.doc-title{margin-left:auto;padding-right:8px;color:var(--ink-2)}
+.mac-note{display:none;height:28px;align-items:center;padding:0 10px;background:var(--chrome-2);border-bottom:1px solid var(--rule);color:var(--ink-2)}
+.os-mac .window>.menubar{display:none}
+.os-mac .window>.mac-note{display:flex}
+.menu{position:absolute;top:27px;left:124px;z-index:5;min-width:264px;background:var(--panel);border:1px solid var(--border);box-shadow:2px 2px 0 rgba(0,0,0,.18);padding:4px 0;margin:0;list-style:none}
+.menu[hidden]{display:none}
+.menu.static{position:static;display:inline-block;vertical-align:top}
+.menu li{display:flex;align-items:center;gap:8px;height:24px;padding:0 12px 0 8px}
+.menu li:hover,.menu li.is-active{background:var(--accent);color:var(--on-accent)}
+.menu li:hover kbd,.menu li.is-active kbd{color:inherit}
+.menu li kbd{margin-left:auto;padding-left:24px}
+.menu li.sep{height:1px;padding:0;margin:4px 0;background:var(--rule)}
+.menu li.sep:hover{background:var(--rule)}
+.menu li.head{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);height:20px}
+.menu li.head:hover{background:none;color:var(--ink-3)}
+
+.toolbar{display:flex;align-items:center;gap:2px;min-height:36px;padding:4px 6px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.tb{display:inline-flex;align-items:center;gap:5px;height:var(--ctl);min-width:var(--ctl);justify-content:center;padding:0 5px;border:1px solid transparent;border-radius:var(--r);background:none;cursor:pointer}
+.tb:hover,.tb.is-hover{background:var(--hover)}
+.tb[aria-pressed="true"]{background:var(--wash);border-color:var(--accent)}
+.tb:disabled{color:var(--ink-3);opacity:.55;cursor:default;background:none}
+.tb.glyph{font:600 14px/1 var(--doc);width:var(--ctl);padding:0}
+.tb.is-focus,.btn.is-focus,.in.is-focus{outline:2px solid var(--accent);outline-offset:1px}
+.tsep{width:1px;height:20px;background:var(--rule);margin:0 5px}
+.tgroup-label{font-size:11px;color:var(--ink-2);margin:0 4px 0 2px}
+
+.in,select.in{height:var(--ctl);border:1px solid var(--border);border-radius:var(--r);background:var(--field);padding:0 6px;min-width:0;width:100%}
+.in:disabled{background:var(--chrome);color:var(--ink-3);border-color:var(--rule)}
+.in[aria-invalid="true"]{border-color:var(--error);border-width:2px;padding:0 5px}
+.in::placeholder{color:var(--ink-3);opacity:1}
+.toolbar select.in{width:auto}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:14px;height:14px;margin:0}
+.btn{height:var(--ctl);padding:0 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--field);cursor:pointer}
+.btn:hover{background:var(--chrome)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.primary:focus-visible{outline-offset:2px}
+.btn:disabled{color:var(--ink-3);border-color:var(--rule);background:var(--chrome);cursor:default}
+
+.work{display:grid;grid-template-columns:184px minmax(0,1fr) 292px;min-height:0}
+.side{background:var(--panel);min-width:0}
+.side.left{border-right:1px solid var(--rule)}
+.side.right{border-left:1px solid var(--rule)}
+.side-head{display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 8px;border-bottom:1px solid var(--rule);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.outline{list-style:none;margin:0;padding:4px 0}
+.outline button{display:flex;gap:6px;align-items:center;width:100%;height:24px;border:0;background:none;padding:0 8px;text-align:left;cursor:pointer;border-left:3px solid transparent}
+.outline button:hover{background:var(--hover)}
+.outline button[aria-current="true"]{background:var(--wash);border-left-color:var(--accent);font-weight:600}
+.outline .lvl2 button{padding-left:22px}
+.outline .err{margin-left:auto;color:var(--error)}
+
+/* properties form */
+.prop-target{padding:8px;border-bottom:1px solid var(--rule)}
+.prop-target strong{display:block}
+.prop-target .mono{color:var(--ink-2)}
+details.sec{border-bottom:1px solid var(--rule)}
+details.sec>summary{display:flex;align-items:center;gap:4px;height:28px;padding:0 6px;font-weight:600;cursor:pointer;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary:hover{background:var(--hover)}
+details.sec>summary:focus-visible{outline-offset:-2px}
+details.sec>summary svg{transition:transform .1s}
+details.sec[open]>summary svg{transform:rotate(90deg)}
+details.sec>summary small{margin-left:auto;font-weight:400;color:var(--ink-2)}
+.rows{display:grid;grid-template-columns:124px minmax(0,1fr);gap:6px 8px;padding:4px 8px 10px;align-items:start}
+.rows label,.rows .lab{padding-top:4px}
+.rows .qti{display:block;color:var(--ink-3);font:10.5px/13px var(--mono)}
+.hide-qti .qti{display:none}
+.rows .check{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;padding-top:2px}
+.rows .check input{margin-top:2px}
+.rows .hint{grid-column:2;margin:-2px 0 0;color:var(--ink-2);font-size:11px;line-height:15px}
+.rows .hint.err{color:var(--error);display:flex;gap:4px}
+.with-unit{display:flex;gap:6px;align-items:center}
+.with-unit .in{width:64px}
+
+/* problems + status */
+.problems{border-top:1px solid var(--rule);background:var(--panel)}
+.problems ul{list-style:none;margin:0;padding:0}
+.problems li+li{border-top:1px solid var(--rule)}
+.prob{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:26px;padding:3px 8px;border:0;border-left:3px solid transparent;background:none;text-align:left;cursor:pointer}
+.prob:hover{background:var(--hover)}
+.prob[aria-current="true"]{background:var(--wash);border-left-color:var(--accent)}
+.prob:focus-visible{outline-offset:-2px}
+.prob .where{color:var(--ink-2);font-size:11px}
+.sev-error{color:var(--error)} .sev-warn{color:var(--warn)} .sev-info{color:var(--accent)}
+.prob .msg{color:var(--ink)}
+.statusbar{display:flex;align-items:center;height:24px;background:var(--chrome-2);border-top:1px solid var(--rule);font-size:12px}
+.statusbar>*{display:inline-flex;align-items:center;gap:5px;height:100%;padding:0 10px;border:0;border-right:1px solid var(--rule);background:none}
+.statusbar button{cursor:pointer}
+.statusbar button:hover{background:var(--hover)}
+.statusbar button:focus-visible{outline-offset:-2px}
+.statusbar .push{margin-left:auto;border-left:1px solid var(--rule)}
+.statusbar .bad{color:var(--error);font-weight:600}
+
+/* ---------- Document surface ---------- */
+.desk{background:var(--desk);padding:16px;overflow:auto;min-width:0}
+.paper{background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-rule);max-width:720px;margin:0 auto;padding:28px 40px 36px 0;font:16px/25px var(--doc)}
+.blk{display:grid;grid-template-columns:96px minmax(0,1fr);position:relative}
+.blk+.blk{margin-top:14px}
+.tag{justify-self:end;align-self:start;margin:3px 10px 0 0;padding:1px 5px;border:1px solid transparent;border-radius:var(--r);background:none;color:var(--paper-ink-2);font:10.5px/14px var(--mono);text-align:right;cursor:pointer;max-width:82px;min-height:24px;min-width:24px}
+.tag b{display:block;font:600 11px/14px var(--ui);letter-spacing:.02em}
+.tag:hover{border-color:var(--paper-border)}
+.tag .flag{display:inline-flex;align-items:center;gap:3px;color:var(--paper-error);font:600 11px/14px var(--ui)}
+.body{min-width:0;padding:2px 10px;border:1px solid transparent;border-left:3px solid transparent}
+.body p{margin:0 0 8px}
+.body p:last-child{margin-bottom:0}
+.blk.is-selected .tag{background:var(--paper-accent);color:#fff}
+.blk.is-selected .tag .flag{color:#fff}
+.blk.is-selected .body{border-color:var(--paper-accent);border-left-color:var(--paper-accent)}
+.blk.has-error:not(.is-selected) .body{border-left-color:var(--paper-error)}
+.prompt{font-weight:600;margin:0 0 6px}
+.choices{list-style:none;margin:0;padding:0}
+.choices li{display:flex;align-items:center;gap:10px;min-height:32px;padding:2px 6px;margin:0 -6px}
+.choices .mark{width:16px;height:16px;flex:none;border:1.5px solid var(--paper-border);background:#fff}
+.choices .mark.radio{border-radius:50%}
+.choices .lbl{font-weight:600;width:1.2em}
+.choices .txt{flex:1;min-width:0}
+.choices .empty{color:var(--paper-ink-2);font-style:italic}
+.edit-only{display:none}
+.blk.is-selected .edit-only{display:inline-flex}
+.blk.is-selected .choices li{border-top:1px solid var(--paper-rule)}
+.blk.is-selected .choices li:last-child{border-bottom:1px solid var(--paper-rule)}
+.blk.is-selected .choices li.is-correct{background:var(--paper-wash)}
+.key{align-items:center;gap:4px;height:24px;padding:0 6px;border:1px solid var(--paper-border);border-radius:var(--r);background:#fff;color:var(--paper-ink-2);font:12px/1 var(--ui);cursor:pointer}
+.key[aria-pressed="true"]{border-color:var(--paper-ok);color:var(--paper-ok);font-weight:600}
+.key svg{display:none}
+.key[aria-pressed="true"] svg{display:block}
+.add{margin-top:6px;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px dashed var(--paper-border);border-radius:var(--r);background:none;color:var(--paper-accent);font:12px/1 var(--ui);cursor:pointer}
+.caret{display:inline-block;width:1.5px;height:1.05em;background:var(--paper-ink);vertical-align:-2px;margin-left:1px}
+.sel-text{background:var(--paper-wash)}
+
+/* type specimens */
+.ts-ui div,.ts-doc div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--rule)}
+.ts-ui small,.ts-doc small{font:11px/16px var(--mono);color:var(--ink-2)}
+.ts-doc{background:var(--paper);color:var(--paper-ink);padding:8px 12px;border:1px solid var(--rule)}
+.ts-doc div{border-color:var(--paper-rule)}
+.ts-doc small{color:var(--paper-ink-2)}
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.icon-grid div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 6px;border:1px solid var(--rule);background:var(--panel);font-size:11px;color:var(--ink-2)}
+.icon-grid svg{width:32px;height:32px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cap{font-size:11px;color:var(--ink-2);margin:2px 0 10px}
+.ruler{display:flex;align-items:flex-end;gap:10px}
+.ruler i{display:block;background:var(--accent);width:16px}
+.ruler span{font:11px/14px var(--mono);color:var(--ink-2);text-align:center;display:block}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (forced-colors:active){
+  .tb[aria-pressed="true"],.blk.is-selected .body,.outline button[aria-current="true"],.prob[aria-current="true"]{outline:2px solid Highlight;outline-offset:-2px}
+  .blk.is-selected .tag{forced-color-adjust:none;background:Highlight;color:HighlightText}
+}
+</style>
+</head>
+<body class="t-light os-win">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-new" viewBox="0 0 16 16"><path d="M3.75 1.75h5.5l3 3v9.5h-8.5zM9.25 1.75v3h3"/></symbol>
+  <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.75 12.75v-9.5h4l1.5 2h7v7.5z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.25 2.25h9.5l2 2v9.5h-11.5zM4.75 2.25v3.5h5.5v-3.5M4.75 13.75v-4.5h6.5v4.5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 3.5l-3 3 3 3M2.75 6.5h6.75a3.5 3.5 0 0 1 0 7h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.5 3.5l3 3-3 3M13.25 6.5h-6.75a3.5 3.5 0 0 0 0 7h3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M6 4h8.5M6 8h8.5M6 12h8.5M1.5 4h2M1.5 8h2M1.5 12h2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 11l3.5-3.5 3 3 2-2 4 4"/><circle cx="10.5" cy="5.75" r="1"/></symbol>
+  <symbol id="i-table" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 6.25h12.5M1.75 9.75h12.5M6 2.75v10.5"/></symbol>
+  <symbol id="i-math" viewBox="0 0 16 16"><path d="M12.5 4.5v-1.75h-9l4.5 5.25-4.5 5.25h9v-1.75"/></symbol>
+  <symbol id="i-choice" viewBox="0 0 16 16"><circle cx="3.5" cy="4" r="1.75"/><circle cx="3.5" cy="12" r="1.75"/><path d="M3.5 3.6v.8M8 4h6.5M8 12h6.5"/></symbol>
+  <symbol id="i-entry" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5zM4.5 6.75v2.5"/></symbol>
+  <symbol id="i-order" viewBox="0 0 16 16"><path d="M4.5 13.25v-10.5M2 5.25l2.5-2.5 2.5 2.5M11.5 2.75v10.5M9 10.75l2.5 2.5 2.5-2.5"/></symbol>
+  <symbol id="i-match" viewBox="0 0 16 16"><circle cx="3" cy="4" r="1.5"/><circle cx="3" cy="12" r="1.5"/><circle cx="13" cy="4" r="1.5"/><circle cx="13" cy="12" r="1.5"/><path d="M4.4 4.6l7.2 6.8M4.4 11.4l7.2-6.8"/></symbol>
+  <symbol id="i-preview" viewBox="0 0 16 16"><path d="M1.5 8c2-3.5 4.2-5 6.5-5s4.5 1.5 6.5 5c-2 3.5-4.2 5-6.5 5s-4.5-1.5-6.5-5z"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.25l6.25 11.25h-12.5zM8 6.5v3.5M8 11.25v1"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.25 1.75h5.5l3.5 3.5v5.5l-3.5 3.5h-5.5l-3.5-3.5v-5.5zM5.75 5.75l4.5 4.5M10.25 5.75l-4.5 4.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v4M8 4.5v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.25 3.25 6.75-7.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5-4.5 4.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+</svg>
+
+<div class="manual">
+
+<header class="masthead">
+  <div>
+    <h1>Visual guideline C — “Galley”</h1>
+    <p>The editor as a proof sheet on a typesetter’s desk: quiet warm-grey tools around a printed page, hairlines instead of cards, and a margin beside the page that carries structure, selection and problems.</p>
+  </div>
+  <div class="switches">
+    <div><span class="seg-label">Theme</span>
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" data-theme="t-light" aria-pressed="true">Light</button><button type="button" data-theme="t-dark" aria-pressed="false">Dark</button>
+      </div></div>
+    <div><span class="seg-label">Platform conventions</span>
+      <div class="seg" role="group" aria-label="Platform conventions">
+        <button type="button" data-os="os-win" aria-pressed="true">Windows / Linux</button><button type="button" data-os="os-mac" aria-pressed="false">macOS</button>
+      </div></div>
+  </div>
+</header>
+
+<!-- ============ 1 WINDOW ============ -->
+<section aria-labelledby="h-window">
+  <h2 id="h-window"><span>01</span>The whole window</h2>
+  <p class="note">Everything below is built from the tokens and components in this guideline. Click a margin tag to select a block, a problem to mark it current, <em>Insert</em> to open the menu, section headings in <em>Properties</em> to collapse them. The title bar is drawn by the operating system and is not part of this design.</p>
+  <div class="scroll-x">
+  <div class="window" id="app">
+    <div class="mac-note">On macOS the menu lives in the system menu bar (app menu, File, Edit, View, Insert, Format, Question, Window, Help). Nothing is drawn here.</div>
+    <div class="menubar" aria-label="Application menu">
+      <button type="button"><u>F</u>ile</button>
+      <button type="button"><u>E</u>dit</button>
+      <button type="button"><u>V</u>iew</button>
+      <button type="button" id="m-insert" aria-haspopup="true" aria-expanded="false" aria-controls="menu-insert"><u>I</u>nsert</button>
+      <button type="button">F<u>o</u>rmat</button>
+      <button type="button"><u>Q</u>uestion</button>
+      <button type="button"><u>T</u>ools</button>
+      <button type="button"><u>H</u>elp</button>
+      <span class="doc-title">rivers-of-europe.xml</span>
+      <ul class="menu" id="menu-insert" hidden>
+        <li class="head">Answer types</li>
+        <li class="is-active"><svg class="i"><use href="#i-choice"/></svg>Multiple choice<kbd><span class="win">Ctrl+Alt+C</span><span class="mac">⌥⌘C</span></kbd></li>
+        <li><svg class="i"><use href="#i-entry"/></svg>Text entry<kbd><span class="win">Ctrl+Alt+T</span><span class="mac">⌥⌘T</span></kbd></li>
+        <li><svg class="i"><use href="#i-order"/></svg>Ordering</li>
+        <li><svg class="i"><use href="#i-match"/></svg>Matching</li>
+        <li><svg class="i"><use href="#i-chev"/></svg>All answer types…</li>
+        <li class="sep" role="separator"></li>
+        <li><svg class="i"><use href="#i-image"/></svg>Image…</li>
+        <li><svg class="i"><use href="#i-table"/></svg>Table…</li>
+        <li><svg class="i"><use href="#i-math"/></svg>Formula…<kbd><span class="win">Alt+=</span><span class="mac">⌃=</span></kbd></li>
+      </ul>
+    </div>
+
+    <div class="toolbar" role="toolbar" aria-label="Main toolbar">
+      <button class="tb" type="button" aria-label="New question"><svg class="i"><use href="#i-new"/></svg></button>
+      <button class="tb" type="button" aria-label="Open"><svg class="i"><use href="#i-open"/></svg></button>
+      <button class="tb" type="button" aria-label="Save"><svg class="i"><use href="#i-save"/></svg></button>
+      <span class="tsep"></span>
+      <button class="tb" type="button" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+      <button class="tb" type="button" aria-label="Redo" disabled><svg class="i"><use href="#i-redo"/></svg></button>
+      <span class="tsep"></span>
+      <select class="in" aria-label="Paragraph style"><option>Paragraph</option><option>Heading</option><option>Quotation</option></select>
+      <button class="tb glyph" type="button" aria-label="Bold" aria-pressed="true">B</button>
+      <button class="tb glyph" type="button" aria-label="Italic" aria-pressed="false" style="font-style:italic">I</button>
+      <button class="tb glyph" type="button" aria-label="Underline" aria-pressed="false" style="text-decoration:underline">U</button>
+      <button class="tb" type="button" aria-label="Bulleted list" aria-pressed="false"><svg class="i"><use href="#i-list"/></svg></button>
+      <span class="tsep"></span>
+      <span class="tgroup-label">Insert</span>
+      <button class="tb" type="button"><svg class="i"><use href="#i-choice"/></svg>Choice</button>
+      <button class="tb" type="button"><svg class="i"><use href="#i-entry"/></svg>Text entry</button>
+      <button class="tb" type="button"><svg class="i"><use href="#i-order"/></svg>Order</button>
+      <button class="tb" type="button"><svg class="i"><use href="#i-match"/></svg>Match</button>
+      <button class="tb" type="button" aria-label="Image"><svg class="i"><use href="#i-image"/></svg></button>
+      <button class="tb" type="button" aria-label="Table"><svg class="i"><use href="#i-table"/></svg></button>
+      <button class="tb" type="button" aria-label="Formula"><svg class="i"><use href="#i-math"/></svg></button>
+      <span class="tsep"></span>
+      <button class="tb" type="button"><svg class="i"><use href="#i-preview"/></svg>Preview</button>
+    </div>
+
+    <div class="work">
+      <nav class="side left" aria-label="Question outline">
+        <div class="side-head">Outline</div>
+        <ul class="outline">
+          <li><button type="button">Rivers of Europe</button></li>
+          <li class="lvl2"><button type="button">Text</button></li>
+          <li class="lvl2"><button type="button" aria-current="true">Choice 1</button></li>
+          <li class="lvl2"><button type="button">Choice 2<svg class="i err" role="img" aria-label="has an error"><use href="#i-error"/></svg></button></li>
+          <li><button type="button">Scoring</button></li>
+          <li><button type="button">Feedback</button></li>
+        </ul>
+      </nav>
+
+      <div style="display:flex;flex-direction:column;min-width:0">
+        <div class="desk" style="flex:1">
+          <div class="paper" id="paper">
+            <div class="blk">
+              <button class="tag" type="button" aria-label="Select text block"><b>Text</b></button>
+              <div class="body">
+                <p>Europe’s large rivers have shaped where its cities were built. Read the two questions below and answer <span class="sel-text">from memory</span><span class="caret"></span></p>
+              </div>
+            </div>
+
+            <div class="blk is-selected" data-block>
+              <button class="tag" type="button" aria-label="Select Choice 1"><b>Choice</b>RESPONSE</button>
+              <div class="body">
+                <p class="prompt">Which river flows through Paris?</p>
+                <ul class="choices">
+                  <li class="is-correct"><span class="mark radio"></span><span class="lbl">A</span><span class="txt">Seine</span><button class="key edit-only" type="button" aria-pressed="true"><svg class="i"><use href="#i-check"/></svg>Correct answer</button></li>
+                  <li><span class="mark radio"></span><span class="lbl">B</span><span class="txt">Thames</span><button class="key edit-only" type="button" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg>Mark correct</button></li>
+                  <li><span class="mark radio"></span><span class="lbl">C</span><span class="txt">Danube</span><button class="key edit-only" type="button" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg>Mark correct</button></li>
+                </ul>
+                <button class="add edit-only" type="button"><svg class="i"><use href="#i-plus"/></svg>Add choice</button>
+              </div>
+            </div>
+
+            <div class="blk has-error" data-block>
+              <button class="tag" type="button" aria-label="Select Choice 2, has an error"><b>Choice</b>RESPONSE_2<span class="flag"><svg class="i" style="width:12px;height:12px"><use href="#i-error"/></svg>1 problem</span></button>
+              <div class="body">
+                <p class="prompt">Which two cities lie on the Danube?</p>
+                <ul class="choices">
+                  <li><span class="mark"></span><span class="lbl">A</span><span class="txt">Vienna</span><button class="key edit-only" type="button" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg>Mark correct</button></li>
+                  <li><span class="mark"></span><span class="lbl">B</span><span class="txt">Prague</span><button class="key edit-only" type="button" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg>Mark correct</button></li>
+                  <li><span class="mark"></span><span class="lbl">C</span><span class="txt">Budapest</span><button class="key edit-only" type="button" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg>Mark correct</button></li>
+                  <li><span class="mark"></span><span class="lbl">D</span><span class="txt empty">Empty choice</span><button class="key edit-only" type="button" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg>Mark correct</button></li>
+                </ul>
+                <button class="add edit-only" type="button"><svg class="i"><use href="#i-plus"/></svg>Add choice</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="problems" role="region" aria-label="Problems">
+          <div class="side-head"><span>Problems (3)</span><span style="text-transform:none;letter-spacing:0;font-weight:400"><kbd><span class="win">F8</span><span class="mac">F8</span></kbd> next problem</span></div>
+          <ul>
+            <li><button class="prob" type="button" aria-current="true"><svg class="i sev-error" role="img" aria-label="Error"><use href="#i-error"/></svg><span class="msg">No correct answer is marked for this question.</span><span class="where">Choice 2</span></button></li>
+            <li><button class="prob" type="button"><svg class="i sev-warn" role="img" aria-label="Warning"><use href="#i-warn"/></svg><span class="msg">Choice D has no text.</span><span class="where">Choice 2</span></button></li>
+            <li><button class="prob" type="button"><svg class="i sev-info" role="img" aria-label="Note"><use href="#i-info"/></svg><span class="msg">The question still has the default title “Untitled question”.</span><span class="where">Question</span></button></li>
+          </ul>
+        </div>
+      </div>
+
+      <aside class="side right" aria-label="Properties" id="props">
+        <div class="side-head"><span>Properties</span>
+          <label style="display:flex;gap:5px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="qti-toggle" checked>QTI names</label></div>
+        <div class="prop-target"><strong>Multiple choice</strong><span class="mono">qti-choice-interaction</span></div>
+
+        <details class="sec" open>
+          <summary><svg class="i"><use href="#i-chev"/></svg>Answering</summary>
+          <div class="rows">
+            <label for="p-max">Answers allowed<span class="qti">max-choices</span></label>
+            <div class="with-unit"><input class="in" id="p-max" type="number" min="0" value="1"><span>of 3</span></div>
+            <label for="p-labels">Choice labels<span class="qti">qti-labels-*</span></label>
+            <select class="in" id="p-labels"><option>A, B, C</option><option>a, b, c</option><option>1, 2, 3</option><option>None</option></select>
+            <label class="check"><input type="checkbox" checked><span>Shuffle choices<span class="qti">shuffle</span></span></label>
+          </div>
+        </details>
+
+        <details class="sec" open>
+          <summary><svg class="i"><use href="#i-chev"/></svg>Layout</summary>
+          <div class="rows">
+            <label for="p-orient">Direction<span class="qti">orientation</span></label>
+            <select class="in" id="p-orient"><option>Vertical</option><option>Horizontal</option></select>
+            <label for="p-cols">Columns<span class="qti">qti-choices-stacking-*</span></label>
+            <select class="in" id="p-cols"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </div>
+        </details>
+
+        <details class="sec" open>
+          <summary><svg class="i"><use href="#i-chev"/></svg>Advanced<small>4 options</small></summary>
+          <div class="rows">
+            <label for="p-id">Answer name<span class="qti">response-identifier</span></label>
+            <input class="in mono" id="p-id" type="text" value="RESPONSE">
+            <label for="p-min">Answers required<span class="qti">min-choices</span></label>
+            <div>
+              <input class="in" id="p-min" type="number" value="2" aria-invalid="true" aria-describedby="p-min-err" style="width:64px">
+            </div>
+            <p class="hint err" id="p-min-err"><svg class="i" style="width:12px;height:12px;margin-top:2px"><use href="#i-error"/></svg>Cannot be more than “Answers allowed” (1).</p>
+            <label for="p-msg">Message when too few<span class="qti">data-min-selections-message</span></label>
+            <input class="in" id="p-msg" type="text" placeholder="Renderer default">
+            <label for="p-class">Extra style classes<span class="qti">class</span></label>
+            <input class="in mono" id="p-class" type="text" value="">
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><svg class="i"><use href="#i-chev"/></svg>Accessibility<small>collapsed</small></summary>
+          <div class="rows">
+            <label for="p-aria">Spoken label<span class="qti">aria-label</span></label>
+            <input class="in" id="p-aria" type="text">
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <div class="statusbar">
+      <span>Question 1 of 1</span>
+      <button type="button" class="bad"><svg class="i"><use href="#i-error"/></svg>1 error, 1 warning</button>
+      <span>42 words</span>
+      <span class="push">English (en)</span>
+      <span>QTI 3.0</span>
+      <button type="button">100%</button>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- ============ 2 COLOUR ============ -->
+<section aria-labelledby="h-colour">
+  <h2 id="h-colour"><span>02</span>Colour tokens</h2>
+  <p class="note">Three layers of warm grey (desk, tools, panels), one ink-blue accent that means only “selected / focused / current”, and three status colours that always travel with a shape and a word. No gradients, no tints for decoration. The page keeps paper colours in the dark theme, slightly dimmed, because it shows what the candidate will see.</p>
+  <div class="cols">
+    <div class="themebox t-light">
+      <h3>Light</h3>
+      <div class="sw-grid">
+        <div class="sw"><i style="background:var(--desk)"></i><b>desk</b><code>#D5D1C8</code></div>
+        <div class="sw"><i style="background:var(--chrome-2)"></i><b>chrome-2</b><code>#E2DED6</code></div>
+        <div class="sw"><i style="background:var(--chrome)"></i><b>chrome</b><code>#ECE9E3</code></div>
+        <div class="sw"><i style="background:var(--panel)"></i><b>panel</b><code>#F5F3EE</code></div>
+        <div class="sw"><i style="background:var(--field)"></i><b>field</b><code>#FFFFFF</code></div>
+        <div class="sw"><i style="background:var(--paper)"></i><b>paper</b><code>#FDFCF9</code></div>
+        <div class="sw"><i style="background:var(--ink)"></i><b>ink</b><code>#1D1C1A</code></div>
+        <div class="sw"><i style="background:var(--ink-2)"></i><b>ink-2</b><code>#55524C</code></div>
+        <div class="sw"><i style="background:var(--ink-3)"></i><b>ink-3</b><code>#6A665E</code></div>
+        <div class="sw"><i style="background:var(--rule)"></i><b>rule</b><code>#C4BFB4</code></div>
+        <div class="sw"><i style="background:var(--border)"></i><b>border</b><code>#857F74</code></div>
+        <div class="sw"><i style="background:var(--accent)"></i><b>accent</b><code>#1F3F7A</code></div>
+        <div class="sw"><i style="background:var(--wash)"></i><b>wash</b><code>#DCE4F2</code></div>
+        <div class="sw"><i style="background:var(--ok)"></i><b>ok</b><code>#1E6B3A</code></div>
+        <div class="sw"><i style="background:var(--warn)"></i><b>warn</b><code>#7A4F00</code></div>
+        <div class="sw"><i style="background:var(--error)"></i><b>error</b><code>#A3261C</code></div>
+      </div>
+    </div>
+    <div class="themebox t-dark">
+      <h3>Dark</h3>
+      <div class="sw-grid">
+        <div class="sw"><i style="background:var(--desk)"></i><b>desk</b><code>#1A1917</code></div>
+        <div class="sw"><i style="background:var(--chrome-2)"></i><b>chrome-2</b><code>#232220</code></div>
+        <div class="sw"><i style="background:var(--chrome)"></i><b>chrome</b><code>#2B2A27</code></div>
+        <div class="sw"><i style="background:var(--panel)"></i><b>panel</b><code>#302F2C</code></div>
+        <div class="sw"><i style="background:var(--field)"></i><b>field</b><code>#1E1D1B</code></div>
+        <div class="sw"><i style="background:var(--paper)"></i><b>paper</b><code>#E9E6DF</code></div>
+        <div class="sw"><i style="background:var(--ink)"></i><b>ink</b><code>#ECE9E2</code></div>
+        <div class="sw"><i style="background:var(--ink-2)"></i><b>ink-2</b><code>#B9B4AA</code></div>
+        <div class="sw"><i style="background:var(--ink-3)"></i><b>ink-3</b><code>#A39E94</code></div>
+        <div class="sw"><i style="background:var(--rule)"></i><b>rule</b><code>#45433E</code></div>
+        <div class="sw"><i style="background:var(--border)"></i><b>border</b><code>#8A857A</code></div>
+        <div class="sw"><i style="background:var(--accent)"></i><b>accent</b><code>#9DB7EE</code></div>
+        <div class="sw"><i style="background:var(--wash)"></i><b>wash</b><code>#2C3A57</code></div>
+        <div class="sw"><i style="background:var(--ok)"></i><b>ok</b><code>#7CC796</code></div>
+        <div class="sw"><i style="background:var(--warn)"></i><b>warn</b><code>#E0B050</code></div>
+        <div class="sw"><i style="background:var(--error)"></i><b>error</b><code>#F0958A</code></div>
+      </div>
+    </div>
+  </div>
+  <h3>What each colour is allowed to mean</h3>
+  <div class="scroll-x">
+  <table class="t">
+    <tr><th>Token</th><th>Use</th><th>Never</th></tr>
+    <tr><td><code>accent</code> / <code>wash</code></td><td>Selection, keyboard focus, current row, pressed toggle, the one default button in a dialog</td><td>Decoration, headings, links in running UI text</td></tr>
+    <tr><td><code>ok</code></td><td>“Correct answer” marking, valid state in the status bar</td><td>Generic “success” banners</td></tr>
+    <tr><td><code>warn</code> / <code>error</code></td><td>Problems list, margin flag, invalid field (2px border + message)</td><td>Without an icon shape and words</td></tr>
+    <tr><td><code>rule</code></td><td>Hairlines between regions and rows (decorative, 1px)</td><td>As the only boundary of an input</td></tr>
+    <tr><td><code>border</code></td><td>Outline of inputs, buttons and menus (≥ 3:1 against its surface)</td><td></td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 3 TYPE ============ -->
+<section aria-labelledby="h-type">
+  <h2 id="h-type"><span>03</span>Typography</h2>
+  <p class="note">Two voices that never mix. The tools speak in the operating system’s own interface font; the page speaks in a book serif. A teacher can tell at a glance what belongs to the question and what belongs to the editor. QTI names appear in monospace, always secondary.</p>
+  <div class="cols">
+    <div>
+      <h3>Interface — system font</h3>
+      <div class="ts-ui">
+        <div><small>ui/body 13/18</small><span>Shuffle choices</span></div>
+        <div><small>ui/strong 13/18 600</small><strong>Multiple choice</strong></div>
+        <div><small>ui/caption 11/15</small><span style="font-size:11px;line-height:15px;color:var(--ink-2)">Cannot be more than “Answers allowed”.</span></div>
+        <div><small>ui/overline 11 600 caps</small><span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)">Properties</span></div>
+        <div><small>ui/status 12/16</small><span style="font-size:12px">1 error, 1 warning</span></div>
+        <div><small>mono 11/16</small><code>response-identifier</code></div>
+      </div>
+      <p class="cap">Segoe UI on Windows, San Francisco on macOS, the desktop font on Linux (Cantarell, Ubuntu, Noto Sans). Minimum size 11px, and only for captions.</p>
+    </div>
+    <div>
+      <h3>Page — book serif</h3>
+      <div class="ts-doc">
+        <div><small>doc/heading 20/28 600</small><span style="font:600 20px/28px var(--doc)">Rivers of Europe</span></div>
+        <div><small>doc/body 16/25</small><span style="font:16px/25px var(--doc)">Europe’s large rivers have shaped where its cities were built.</span></div>
+        <div><small>doc/prompt 16/25 600</small><span style="font:600 16px/25px var(--doc)">Which river flows through Paris?</span></div>
+        <div><small>doc/small 14/21</small><span style="font:14px/21px var(--doc)">Source: Atlas of Europe, p. 14</span></div>
+      </div>
+      <p class="cap">This prototype uses a local serif stack (Charter, Sitka, Cambria, Noto Serif). The product bundles one open-licensed serif so the page is identical on all platforms; an item’s own stylesheet overrides it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ICONS ============ -->
+<section aria-labelledby="h-icons">
+  <h2 id="h-icons"><span>04</span>Icons</h2>
+  <p class="note">Drawn on a 16px grid with a 1.5px stroke, square ends and mitred corners, no fills, <code>currentColor</code> only. They look like drafting marks, not app-store glyphs. Answer-type buttons always carry a text label; an icon stands alone only for commands everyone knows (save, undo, image, table). Severity is a shape: octagon = error, triangle = warning, circle = note.</p>
+  <div class="icon-grid">
+    <div><svg class="i"><use href="#i-new"/></svg>New</div>
+    <div><svg class="i"><use href="#i-open"/></svg>Open</div>
+    <div><svg class="i"><use href="#i-save"/></svg>Save</div>
+    <div><svg class="i"><use href="#i-undo"/></svg>Undo</div>
+    <div><svg class="i"><use href="#i-list"/></svg>List</div>
+    <div><svg class="i"><use href="#i-image"/></svg>Image</div>
+    <div><svg class="i"><use href="#i-table"/></svg>Table</div>
+    <div><svg class="i"><use href="#i-math"/></svg>Formula</div>
+    <div><svg class="i"><use href="#i-choice"/></svg>Choice</div>
+    <div><svg class="i"><use href="#i-entry"/></svg>Text entry</div>
+    <div><svg class="i"><use href="#i-order"/></svg>Order</div>
+    <div><svg class="i"><use href="#i-match"/></svg>Match</div>
+    <div><svg class="i"><use href="#i-preview"/></svg>Preview</div>
+    <div><svg class="i" style="color:var(--error)"><use href="#i-error"/></svg>Error</div>
+    <div><svg class="i" style="color:var(--warn)"><use href="#i-warn"/></svg>Warning</div>
+    <div><svg class="i" style="color:var(--accent)"><use href="#i-info"/></svg>Note</div>
+    <div><svg class="i"><use href="#i-check"/></svg>Correct</div>
+    <div><svg class="i"><use href="#i-plus"/></svg>Add</div>
+  </div>
+</section>
+
+<!-- ============ 5 DENSITY ============ -->
+<section aria-labelledby="h-density">
+  <h2 id="h-density"><span>05</span>Density and spacing</h2>
+  <div class="cols">
+    <div>
+      <p class="note">A 4px unit. Tools are dense; the page is generous. Regions are separated by a 1px rule, never by a gap, a card or a shadow. Corner radius is 2px everywhere; the only shadow is a hard 2px offset under menus.</p>
+      <div class="ruler" aria-hidden="true">
+        <div><i style="height:4px"></i><span>4</span></div>
+        <div><i style="height:8px"></i><span>8</span></div>
+        <div><i style="height:12px"></i><span>12</span></div>
+        <div><i style="height:16px"></i><span>16</span></div>
+        <div><i style="height:24px"></i><span>24</span></div>
+        <div><i style="height:28px"></i><span>28</span></div>
+        <div><i style="height:36px"></i><span>36</span></div>
+      </div>
+    </div>
+    <div class="scroll-x">
+      <table class="t">
+        <tr><th>Element</th><th>Size</th></tr>
+        <tr><td>Control height (input, button, toolbar button)</td><td>26px</td></tr>
+        <tr><td>Menu bar · panel header · section header</td><td>28px</td></tr>
+        <tr><td>Toolbar row</td><td>36px</td></tr>
+        <tr><td>Menu item · outline row · status bar</td><td>24px</td></tr>
+        <tr><td>Property row gap · panel padding</td><td>6px · 8px</td></tr>
+        <tr><td>Pointer target on the page (choice row)</td><td>≥ 32px high</td></tr>
+        <tr><td>Page margin (the gutter) · text measure</td><td>96px · ≤ 580px</td></tr>
+      </table>
+      <p class="cap">All UI targets are at least 24×24px (WCAG 2.2, 2.5.8).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 COMPONENTS ============ -->
+<section aria-labelledby="h-comp">
+  <h2 id="h-comp"><span>06</span>Components and their states</h2>
+  <div class="cols">
+    <div class="spec">
+      <h3>Toolbar buttons</h3>
+      <div class="row">
+        <button class="tb" type="button"><svg class="i"><use href="#i-choice"/></svg>Default</button>
+        <button class="tb is-hover" type="button"><svg class="i"><use href="#i-choice"/></svg>Hover</button>
+        <button class="tb" type="button" aria-pressed="true"><svg class="i"><use href="#i-list"/></svg>On</button>
+        <button class="tb is-focus" type="button"><svg class="i"><use href="#i-save"/></svg>Focus</button>
+        <button class="tb" type="button" disabled><svg class="i"><use href="#i-redo"/></svg>Disabled</button>
+      </div>
+      <p class="cap">“On” is a wash plus a border, so it does not rely on colour alone.</p>
+      <h3>Buttons</h3>
+      <div class="row">
+        <button class="btn primary" type="button">Insert</button>
+        <button class="btn" type="button">Cancel</button>
+        <button class="btn is-focus" type="button">Focus</button>
+        <button class="btn" type="button" disabled>Disabled</button>
+      </div>
+      <p class="cap">One filled button per dialog at most. Order follows the platform: <span class="win">default button left of Cancel (Windows/Linux)</span><span class="mac">default button rightmost (macOS)</span>.</p>
+    </div>
+
+    <div class="spec">
+      <h3>Fields</h3>
+      <div class="rows" style="padding:0">
+        <label for="s1">Text</label><input class="in" id="s1" type="text" value="Seine">
+        <label for="s2">Placeholder</label><input class="in" id="s2" type="text" placeholder="Renderer default">
+        <label for="s3">Focus</label><input class="in is-focus" id="s3" type="text" value="RESPONSE">
+        <label for="s4">Number</label><input class="in" id="s4" type="number" value="1" style="width:64px">
+        <label for="s5">Select</label><select class="in" id="s5"><option>Vertical</option><option>Horizontal</option></select>
+        <label for="s6">Invalid</label><input class="in" id="s6" type="number" value="2" aria-invalid="true" aria-describedby="s6e" style="width:64px">
+        <p class="hint err" id="s6e"><svg class="i" style="width:12px;height:12px;margin-top:2px"><use href="#i-error"/></svg>Cannot be more than 1.</p>
+        <label for="s7">Disabled</label><input class="in" id="s7" type="text" value="Not available" disabled>
+        <label class="check"><input type="checkbox" checked><span>Shuffle choices</span></label>
+        <label class="check"><input type="checkbox"><span>Keep last choice in place</span></label>
+      </div>
+      <p class="cap">Label left, control right, QTI name under the label when “QTI names” is on. Checkboxes, selects and number steppers use the native control, tinted with the accent.</p>
+    </div>
+
+    <div class="spec">
+      <h3>Menu</h3>
+      <ul class="menu static" aria-label="Menu specimen">
+        <li><svg class="i"><use href="#i-save"/></svg><span><u>S</u>ave</span><kbd><span class="win">Ctrl+S</span><span class="mac">⌘S</span></kbd></li>
+        <li class="is-active"><svg class="i"><use href="#i-undo"/></svg><span><u>U</u>ndo typing</span><kbd><span class="win">Ctrl+Z</span><span class="mac">⌘Z</span></kbd></li>
+        <li><svg class="i"><use href="#i-redo"/></svg><span><u>R</u>edo</span><kbd><span class="win">Ctrl+Y</span><span class="mac">⇧⌘Z</span></kbd></li>
+        <li class="sep" role="separator"></li>
+        <li><svg class="i"><use href="#i-preview"/></svg><span><u>P</u>review as candidate</span><kbd><span class="win">F5</span><span class="mac">⌘R</span></kbd></li>
+        <li><svg class="i"><use href="#i-info"/></svg><span><u>H</u>elp</span><kbd><span class="win">F1</span><span class="mac">⌘?</span></kbd></li>
+      </ul>
+      <p class="cap">Used for in-window menus (web, Windows, Linux) and all context menus. Square, bordered, hard 2px shadow. Mnemonic underlines show on Windows/Linux only.</p>
+    </div>
+
+    <div class="spec">
+      <h3>The margin (page gutter)</h3>
+      <table class="t">
+        <tr><th>Mark</th><th>Meaning</th></tr>
+        <tr><td><strong>Choice</strong><br><code>RESPONSE</code></td><td>Block type in plain words, its QTI name beneath. The tag is a button: click or <kbd>Enter</kbd> selects the block.</td></tr>
+        <tr><td><span style="display:inline-block;width:3px;height:22px;background:var(--accent);vertical-align:middle"></span> blue bar + frame</td><td>The selected block. Its properties are in the panel; inline editing aids appear.</td></tr>
+        <tr><td><span style="display:inline-block;width:3px;height:22px;background:var(--error);vertical-align:middle"></span> red bar + “1 problem”</td><td>The block has an entry in Problems. Same wording as the list.</td></tr>
+      </table>
+      <p class="cap">Unselected blocks show exactly what the candidate sees; only the margin is editor furniture.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 PLATFORMS ============ -->
+<section aria-labelledby="h-plat">
+  <h2 id="h-plat"><span>07</span>Platform conventions</h2>
+  <div class="scroll-x">
+  <table class="t">
+    <tr><th></th><th>Windows</th><th>macOS</th><th>Linux</th><th>Web</th></tr>
+    <tr><td><strong>Menu</strong></td><td>In-window bar, Alt mnemonics</td><td>System menu bar with app menu; no in-window bar</td><td>In-window bar, Alt mnemonics</td><td>In-window bar on every OS</td></tr>
+    <tr><td><strong>Shortcuts shown</strong></td><td>Ctrl+S, Ctrl+Y, F1</td><td>⌘S, ⇧⌘Z, ⌘?</td><td>Ctrl+S, Ctrl+Y, F1</td><td>Follows the visitor’s OS</td></tr>
+    <tr><td><strong>Interface font</strong></td><td>Segoe UI</td><td>San Francisco</td><td>Desktop font</td><td>system-ui</td></tr>
+    <tr><td><strong>Title bar, scrollbars, file dialogs</strong></td><td colspan="3">Native, untouched</td><td>Browser’s own</td></tr>
+    <tr><td><strong>Dialog button order</strong></td><td>OK · Cancel</td><td>Cancel · OK</td><td>Cancel · OK (GNOME)</td><td>Follows the visitor’s OS</td></tr>
+    <tr><td><strong>Theme, contrast, motion</strong></td><td colspan="4">Follows <code>prefers-color-scheme</code>, <code>prefers-reduced-motion</code> and Windows forced colours; selection and “on” states keep an outline when colours are forced</td></tr>
+  </table>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var b=document.body;
+  function swap(attr,list){
+    document.querySelectorAll('['+attr+']').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        list.forEach(function(c){b.classList.remove(c)});
+        b.classList.add(btn.getAttribute(attr));
+        document.querySelectorAll('['+attr+']').forEach(function(o){o.setAttribute('aria-pressed',String(o===btn))});
+      });
+    });
+  }
+  swap('data-theme',['t-light','t-dark']);
+  swap('data-os',['os-win','os-mac']);
+  if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches){document.querySelector('[data-theme="t-dark"]').click()}
+  if(/Mac|iPhone|iPad/.test(navigator.platform||'')){document.querySelector('[data-os="os-mac"]').click()}
+
+  var mi=document.getElementById('m-insert'),menu=document.getElementById('menu-insert');
+  function setMenu(open){menu.hidden=!open;mi.setAttribute('aria-expanded',String(open))}
+  mi.addEventListener('click',function(e){e.stopPropagation();setMenu(menu.hidden)});
+  document.addEventListener('click',function(){setMenu(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){setMenu(false)}});
+
+  var blocks=document.querySelectorAll('#paper [data-block]');
+  blocks.forEach(function(blk){
+    blk.querySelector('.tag').addEventListener('click',function(){
+      blocks.forEach(function(o){o.classList.toggle('is-selected',o===blk)});
+    });
+  });
+  document.querySelectorAll('.key').forEach(function(k){
+    k.addEventListener('click',function(){
+      var on=k.getAttribute('aria-pressed')!=='true';
+      k.setAttribute('aria-pressed',String(on));
+      k.lastChild.textContent=on?'Correct answer':'Mark correct';
+      k.closest('li').classList.toggle('is-correct',on);
+    });
+  });
+  document.querySelectorAll('#app .toolbar .tb[aria-pressed]').forEach(function(t){
+    t.addEventListener('click',function(){t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'))});
+  });
+  document.querySelectorAll('.prob').forEach(function(p){
+    p.addEventListener('click',function(){
+      document.querySelectorAll('.prob').forEach(function(o){o.removeAttribute('aria-current')});
+      p.setAttribute('aria-current','true');
+    });
+  });
+  document.getElementById('qti-toggle').addEventListener('change',function(e){
+    document.getElementById('props').classList.toggle('hide-qti',!e.target.checked);
+  });
+})();
+</script>
+</body>
+</html>

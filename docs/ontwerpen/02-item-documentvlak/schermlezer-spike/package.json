@@ -1,0 +1,17 @@
+{
+  "name": "schermlezer-spike",
+  "private": true,
+  "description": "Spike ADR 0019: three semantic variants of a Tiptap/ProseMirror sheet. Not part of the product; do not import from packages/.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --outfile=dist/bundle.js --format=iife",
+    "test": "node run.js && node nav.js"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.35.0",
+    "@tiptap/pm": "3.35.0",
+    "@tiptap/starter-kit": "3.35.0",
+    "axe-core": "*",
+    "esbuild": "*",
+    "playwright-core": "*"
+  }
+}

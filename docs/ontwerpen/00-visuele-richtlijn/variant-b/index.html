@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual guideline — variant B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   Variant B — "Paper on the desk"
+   Warm-grey office chrome, white paper, one ink colour.
+   ========================================================= */
+:root {
+  /* light (default) */
+  --chrome:        #E8E5DE;  /* menubar, toolbar, statusbar */
+  --panel:         #F4F2ED;  /* side panels, forms */
+  --canvas:        #CDC8BE;  /* desk behind the page */
+  --paper:         #FFFFFF;  /* the document */
+  --text:          #1F1E1B;
+  --text-muted:    #58544C;
+  --rule:          #CFC9BE;  /* decorative dividers (no contrast requirement) */
+  --rule-strong:   #B5AEA2;
+  --ctrl-border:   #827C70;  /* input borders: >= 3:1 on panel and paper */
+  --ctrl-bg:       #FFFFFF;
+  --hover:         #DCD8CF;
+  --pressed:       #CFCAC0;
+  --accent:        #1C5A61;  /* "ink": selection, focus, primary action */
+  --accent-weak:   #D2E5E4;  /* selected row / selected object tint */
+  --sel-text:      #12403F;
+  --on-accent:     #FFFFFF;
+  --error:         #A1281D;
+  --error-weak:    #F6E1DD;
+  --warn:          #7A5000;
+  --warn-weak:     #F5EAD2;
+  --ok:            #2B6631;
+  --object-rule:   #8F897D;  /* inserted-object frame, unselected */
+  --page-shadow:   0 1px 0 #B5AEA2, 0 2px 6px rgba(60,50,30,.18);
+  --mac-menubar:   #ECEAE6;
+
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", Cantarell, Ubuntu, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-doc: "Source Serif 4", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --font-mono: "Cascadia Mono", "SF Mono", ui-monospace, Menlo, "DejaVu Sans Mono", Consolas, monospace;
+
+  --u: 4px;            /* base unit */
+  --h-ctrl: 24px;      /* compact control height */
+  --h-row: 24px;       /* list/tree row */
+  --h-toolbar: 34px;
+  --radius: 2px;       /* the only radius */
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --chrome:#24231F; --panel:#2C2A26; --canvas:#181715; --paper:#302E2A;
+    --text:#ECE8DF; --text-muted:#B3ADA1; --rule:#3E3B35; --rule-strong:#55514A;
+    --ctrl-border:#8C8678; --ctrl-bg:#23221E; --hover:#3A3732; --pressed:#45423C;
+    --accent:#7CC3C2; --accent-weak:#1F4446; --sel-text:#D9F0EF; --on-accent:#10201F;
+    --error:#F08A7E; --error-weak:#4A2622; --warn:#E2B45A; --warn-weak:#433519; --ok:#8CCB8F;
+    --object-rule:#8C8678; --page-shadow: 0 0 0 1px #3E3B35, 0 2px 8px rgba(0,0,0,.5);
+    --mac-menubar:#2A2926;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --chrome:#24231F; --panel:#2C2A26; --canvas:#181715; --paper:#302E2A;
+  --text:#ECE8DF; --text-muted:#B3ADA1; --rule:#3E3B35; --rule-strong:#55514A;
+  --ctrl-border:#8C8678; --ctrl-bg:#23221E; --hover:#3A3732; --pressed:#45423C;
+  --accent:#7CC3C2; --accent-weak:#1F4446; --sel-text:#D9F0EF; --on-accent:#10201F;
+  --error:#F08A7E; --error-weak:#4A2622; --warn:#E2B45A; --warn-weak:#433519; --ok:#8CCB8F;
+  --object-rule:#8C8678; --page-shadow: 0 0 0 1px #3E3B35, 0 2px 8px rgba(0,0,0,.5);
+  --mac-menubar:#2A2926;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--panel); color: var(--text);
+  font: 13px/1.45 var(--font-ui);
+}
+/* One focus style for everything: 2px ink outline, 1px offset. */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.mono { font-family: var(--font-mono); font-size: 11.5px; }
+.muted { color: var(--text-muted); }
+kbd, .sc { font-family: var(--font-ui); font-size: 12px; color: var(--text-muted); }
+
+/* ---------- guideline page layout ---------- */
+.page-head {
+  background: var(--chrome); border-bottom: 1px solid var(--rule-strong);
+  padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center;
+}
+.page-head h1 { font-size: 15px; font-weight: 600; margin: 0; }
+.page-head p { margin: 0; color: var(--text-muted); max-width: 70ch; }
+.page-head .switches { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--ctrl-border); border-radius: var(--radius); background: var(--ctrl-bg); }
+.seg button {
+  font: inherit; font-size: 12px; color: var(--text); background: transparent; border: 0;
+  height: 22px; padding: 0 10px; cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--rule-strong); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg-label { font-size: 12px; color: var(--text-muted); margin-right: 6px; }
+
+main { max-width: 1280px; margin: 0 auto; padding: 0 16px 48px; }
+section.g { border-top: 1px solid var(--rule-strong); padding: 20px 0 8px; }
+section.g:first-of-type { border-top: 0; }
+section.g > h2 { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+section.g > h2 .num { color: var(--text-muted); font-weight: 400; margin-right: 6px; font-variant-numeric: tabular-nums; }
+section.g > p.lead { margin: 0 0 14px; color: var(--text-muted); max-width: 80ch; }
+h3 { font-size: 13px; font-weight: 600; margin: 16px 0 6px; }
+.cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.specimen { background: var(--chrome); border: 1px solid var(--rule-strong); padding: 12px; }
+.note { font-size: 12px; color: var(--text-muted); margin: 6px 0 0; }
+table.spec { border-collapse: collapse; width: 100%; font-size: 12px; }
+table.spec th, table.spec td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+table.spec th { font-weight: 600; color: var(--text-muted); background: var(--chrome); }
+table.spec td.num { font-variant-numeric: tabular-nums; text-align: right; }
+.scroll-x { overflow-x: auto; }
+
+/* ---------- icons ---------- */
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; vertical-align: -3px; }
+.i.fill { fill: currentColor; stroke: none; }
+
+/* ---------- swatches ---------- */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.sw { border: 1px solid var(--rule-strong); background: var(--ctrl-bg); font-size: 12px; }
+.sw .chip { height: 40px; border-bottom: 1px solid var(--rule-strong); display: flex; align-items: center; padding: 0 8px; font-weight: 600; }
+.sw .meta { padding: 4px 8px 6px; }
+.sw .meta b { display: block; font-weight: 600; }
+
+/* =========================================================
+   APPLICATION COMPONENTS (these are the actual proposal)
+   ========================================================= */
+.app { font: 13px/1.4 var(--font-ui); color: var(--text); }
+
+/* title bar */
+.titlebar { height: 32px; display: flex; align-items: center; background: var(--chrome); border-bottom: 1px solid var(--rule); font-size: 12px; user-select: none; }
+.titlebar .appicon { width: 16px; height: 16px; margin: 0 8px 0 10px; color: var(--accent); }
+.titlebar .ttl { flex: 1; text-align: left; }
+.titlebar .caps { display: flex; height: 100%; }
+.titlebar .caps span { width: 46px; display: grid; place-items: center; color: var(--text); }
+.titlebar .traffic { display: none; gap: 8px; margin-left: 12px; }
+.titlebar .traffic i { width: 12px; height: 12px; border-radius: 50%; background: #C9C4BA; border: 1px solid #A8A296; display: block; }
+.titlebar .gnome { display: none; }
+.titlebar .gnome span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--hover); margin-right: 6px; }
+[data-platform="mac"] .titlebar .traffic { display: flex; }
+[data-platform="mac"] .titlebar .caps, [data-platform="mac"] .titlebar .appicon { display: none; }
+[data-platform="mac"] .titlebar .ttl { text-align: center; margin-right: 64px; }
+[data-platform="linux"] .titlebar .caps { display: none; }
+[data-platform="linux"] .titlebar .gnome { display: flex; }
+[data-platform="linux"] .titlebar .ttl { text-align: center; font-weight: 600; }
+
+/* macOS system menu bar (outside the window) */
+.macbar { display: none; height: 24px; align-items: center; gap: 16px; padding: 0 12px; background: var(--mac-menubar); border-bottom: 1px solid var(--rule); font-size: 13px; }
+.macbar b { font-weight: 600; }
+[data-platform="mac"] .macbar { display: flex; }
+[data-platform="mac"] .menubar { display: none; }
+
+/* menu bar */
+.menubar { height: 26px; display: flex; align-items: stretch; background: var(--chrome); padding: 0 4px; position: relative; }
+.menubar > .mi { position: relative; display: flex; }
+.menubar button.top {
+  font: inherit; color: var(--text); background: transparent; border: 0; padding: 0 9px; cursor: default; border-radius: var(--radius);
+}
+.menubar button.top:hover, .menubar button.top[aria-expanded="true"] { background: var(--hover); }
+.menubar button.top[aria-expanded="true"] { background: var(--pressed); }
+.mn { text-decoration: none; }
+.show-mn .mn { text-decoration: underline; text-underline-offset: 2px; }
+.menu {
+  position: absolute; top: 100%; left: 0; z-index: 20; min-width: 248px; padding: 4px 0; margin: 0; list-style: none;
+  background: var(--ctrl-bg); border: 1px solid var(--rule-strong); box-shadow: 0 3px 8px rgba(40,30,10,.18);
+}
+.menu[hidden] { display: none; }
+.menu li[role="separator"] { height: 1px; background: var(--rule); margin: 4px 0; }
+.menu [role="menuitem"] {
+  display: grid; grid-template-columns: 24px 1fr auto 12px; align-items: center; height: 24px; padding: 0 8px 0 4px; cursor: default; color: var(--text);
+}
+.menu [role="menuitem"]:hover, .menu [role="menuitem"]:focus { background: var(--accent-weak); color: var(--sel-text); outline: none; }
+.menu [role="menuitem"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.menu [role="menuitem"][aria-disabled="true"] { color: var(--text-muted); }
+.menu .i { justify-self: center; }
+.menu .sc { padding-left: 24px; }
+
+/* toolbar */
+.toolbar { height: var(--h-toolbar); display: flex; align-items: center; gap: 2px; padding: 0 6px; background: var(--chrome); border-bottom: 1px solid var(--rule-strong); overflow: hidden; }
+.tb-sep { width: 1px; height: 20px; background: var(--rule-strong); margin: 0 6px; flex: none; }
+.tbtn {
+  font: inherit; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--radius);
+  height: 26px; min-width: 26px; padding: 0 5px; display: inline-flex; align-items: center; gap: 5px; cursor: default; flex: none;
+}
+.tbtn:hover { background: var(--hover); border-color: var(--rule-strong); }
+.tbtn:active, .tbtn[aria-pressed="true"] { background: var(--pressed); border-color: var(--ctrl-border); }
+.tbtn:disabled { color: var(--text-muted); opacity: .55; }
+.tbtn .caret { width: 8px; height: 8px; }
+.tbtn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); padding: 0 8px; }
+.tbtn.primary:hover { filter: brightness(1.08); }
+.tb-select { height: 24px; font: inherit; font-size: 12px; color: var(--text); background: var(--ctrl-bg); border: 1px solid var(--ctrl-border); border-radius: var(--radius); padding: 0 4px; }
+
+/* panels */
+.pane-head {
+  height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 12px; font-weight: 600;
+  background: var(--chrome); border-bottom: 1px solid var(--rule); color: var(--text);
+}
+.pane-head .spacer { flex: 1; }
+.pane-head .count { font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* tree / list */
+.tree { list-style: none; margin: 0; padding: 4px 0; }
+.tree li { height: var(--h-row); display: flex; align-items: center; gap: 6px; padding: 0 8px; cursor: default; white-space: nowrap; }
+.tree li:hover { background: var(--hover); }
+.tree li[aria-selected="true"] { background: var(--accent-weak); color: var(--sel-text); box-shadow: inset 2px 0 0 var(--accent); }
+.tree li .n { color: var(--text-muted); font-variant-numeric: tabular-nums; width: 14px; text-align: right; }
+.tree li[aria-selected="true"] .n { color: var(--sel-text); }
+.tree .badge { margin-left: auto; }
+
+/* properties form */
+.props { font-size: 12px; }
+.props-title { padding: 8px 10px 6px; border-bottom: 1px solid var(--rule); }
+.props-title b { font-size: 13px; display: block; }
+.qn { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+.hide-qn .qn { display: none; }
+details.sec { border-bottom: 1px solid var(--rule); }
+details.sec > summary {
+  list-style: none; height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 8px; font-weight: 600; cursor: default;
+}
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary:hover { background: var(--hover); }
+details.sec > summary .chev { transition: none; }
+details.sec[open] > summary .chev { transform: rotate(90deg); }
+details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--text-muted); }
+.fields { padding: 2px 10px 10px 28px; display: grid; gap: 8px; }
+.field { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 2px 8px; }
+.field > label, .field > .lbl { color: var(--text); }
+.field .qn { grid-column: 2; margin-top: -1px; }
+.field.check { grid-template-columns: 112px 1fr; }
+.inp, .sel, .num {
+  height: var(--h-ctrl); width: 100%; font: inherit; font-size: 12px; color: var(--text); background: var(--ctrl-bg);
+  border: 1px solid var(--ctrl-border); border-radius: var(--radius); padding: 0 6px; min-width: 0;
+}
+.inp.code { font-family: var(--font-mono); font-size: 11.5px; }
+.num { width: 72px; font-variant-numeric: tabular-nums; }
+.inp:hover, .sel:hover, .num:hover { border-color: var(--text-muted); }
+.inp:focus-visible, .sel:focus-visible, .num:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+.inp[aria-invalid="true"] { border-color: var(--error); box-shadow: inset 0 -2px 0 var(--error); }
+.inp:disabled, .num:disabled, .sel:disabled { background: transparent; color: var(--text-muted); border-style: dashed; }
+.err-msg { grid-column: 2; color: var(--error); font-size: 11.5px; display: flex; gap: 4px; align-items: center; }
+.chk { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+.chk input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); }
+.more-link { font: inherit; font-size: 12px; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; justify-self: start; }
+
+/* problems list */
+.problems { list-style: none; margin: 0; padding: 0; font-size: 12px; }
+.problems li { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 4px; min-height: var(--h-row); padding: 2px 8px; cursor: pointer; border-bottom: 1px solid var(--rule); }
+.problems li:hover { background: var(--hover); }
+.problems li[aria-selected="true"] { background: var(--accent-weak); color: var(--sel-text); }
+.problems li .where { color: var(--text-muted); white-space: nowrap; }
+.problems li[aria-selected="true"] .where { color: var(--sel-text); }
+.sev-error { color: var(--error); }
+.sev-warn { color: var(--warn); }
+.sev-ok { color: var(--ok); }
+
+/* status bar */
+.statusbar { height: 22px; display: flex; align-items: stretch; background: var(--chrome); border-top: 1px solid var(--rule-strong); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.statusbar > * { display: flex; align-items: center; gap: 4px; padding: 0 10px; border-right: 1px solid var(--rule); white-space: nowrap; }
+.statusbar button { font: inherit; color: inherit; background: transparent; border: 0; border-right: 1px solid var(--rule); cursor: default; }
+.statusbar button:hover { background: var(--hover); }
+.statusbar .grow { flex: 1; border-right: 0; }
+
+/* =========================================================
+   DOCUMENT PLANE
+   ========================================================= */
+.desk { background: var(--canvas); overflow: auto; padding: 24px 16px 32px; }
+.paper {
+  background: var(--paper); color: var(--text); box-shadow: var(--page-shadow);
+  max-width: 600px; margin: 0 auto; padding: 44px 56px 56px;
+  font-family: var(--font-doc); font-size: 16px; line-height: 1.55; font-optical-sizing: auto;
+}
+.paper h1 { font-size: 21px; font-weight: 600; line-height: 1.25; margin: 0 0 14px; }
+.paper p { margin: 0 0 12px; }
+.paper .figure { margin: 4px 0 14px; border: 1px solid var(--rule); background: repeating-linear-gradient(135deg, transparent 0 6px, var(--rule) 6px 7px); height: 88px; display: grid; place-items: center; font-family: var(--font-ui); font-size: 12px; color: var(--text-muted); }
+.paper .figure span { background: var(--paper); padding: 2px 6px; }
+
+/* Inserted interaction = "content control" (Word mental model) */
+.obj {
+  position: relative; margin: 18px -12px 16px; padding: 10px 12px 10px; border: 1px dashed var(--object-rule); border-radius: 0;
+  cursor: default;
+}
+.obj:hover { border-style: solid; }
+.obj .tab {
+  position: absolute; left: -1px; top: -19px; height: 18px; padding: 0 6px; display: flex; align-items: center; gap: 4px;
+  font: 11.5px/1 var(--font-ui); color: var(--text-muted); background: var(--paper); border: 1px dashed var(--object-rule); border-bottom: 0;
+}
+.obj:hover .tab { border-style: solid; }
+.obj[aria-selected="true"], .obj:focus-visible { border: 1px solid var(--accent); outline: 1px solid var(--accent); outline-offset: 0; }
+.obj[aria-selected="true"] .tab, .obj:focus-visible .tab { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
+.obj[aria-selected="true"] .tab .qn { color: var(--on-accent); }
+.obj .prompt { margin: 0 0 8px; }
+.choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.choice { display: grid; grid-template-columns: 22px 26px 1fr; align-items: center; min-height: 30px; padding: 0 8px 0 0; }
+.choice .key { font-family: var(--font-ui); font-size: 12px; width: 20px; height: 20px; display: grid; place-items: center; color: var(--ok); }
+.choice .radio { width: 16px; height: 16px; border: 1.5px solid var(--text-muted); border-radius: 50%; }
+.choice.correct { background: color-mix(in srgb, var(--ok) 9%, transparent); }
+.obj-foot { display: flex; gap: 12px; align-items: center; margin-top: 8px; font: 11.5px/1.3 var(--font-ui); color: var(--text-muted); }
+.obj-foot .sev-ok { display: inline-flex; gap: 4px; align-items: center; }
+.obj-foot button { margin-left: auto; }
+.btn {
+  font: 12px var(--font-ui); color: var(--text); background: var(--ctrl-bg); height: 24px; padding: 0 10px;
+  border: 1px solid var(--ctrl-border); border-radius: var(--radius); cursor: default; display: inline-flex; align-items: center; gap: 4px;
+}
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn:disabled { color: var(--text-muted); border-style: dashed; background: transparent; }
+
+/* inline text-entry interaction */
+.gap {
+  display: inline-block; min-width: 9em; border: 1px dashed var(--object-rule); border-radius: 0; height: 1.45em; vertical-align: -0.3em;
+  font: 11.5px/1.45em var(--font-ui); color: var(--text-muted); padding: 0 6px; position: relative;
+}
+.gap.problem { border-color: var(--error); border-style: solid; background: var(--error-weak); color: var(--error); text-decoration: underline wavy var(--error); text-underline-offset: 3px; }
+.gap[aria-selected="true"] { border: 1px solid var(--accent); outline: 1px solid var(--accent); }
+.gap:hover { border-style: solid; }
+
+/* =========================================================
+   WINDOW MOCKUP
+   ========================================================= */
+.window-wrap { border: 1px solid var(--rule-strong); overflow-x: auto; background: var(--canvas); }
+.window { min-width: 1080px; display: grid; grid-template-rows: auto auto auto auto 1fr auto; height: 760px; background: var(--chrome); box-shadow: 0 0 0 1px var(--rule-strong); }
+.work { display: grid; grid-template-columns: 196px 1fr 288px; min-height: 0; }
+.nav { background: var(--panel); border-right: 1px solid var(--rule-strong); min-height: 0; overflow: auto; }
+.center { display: grid; grid-template-rows: 1fr auto; min-height: 0; min-width: 0; }
+.center .desk { min-height: 0; }
+.bottom { border-top: 1px solid var(--rule-strong); background: var(--panel); height: 128px; display: grid; grid-template-rows: auto 1fr; }
+.bottom .problems { overflow: auto; }
+.inspector { background: var(--panel); border-left: 1px solid var(--rule-strong); min-height: 0; overflow: auto; }
+.tabs { display: flex; gap: 0; height: 26px; background: var(--chrome); border-bottom: 1px solid var(--rule); }
+.tabs [role="tab"] { font: inherit; font-size: 12px; color: var(--text-muted); background: transparent; border: 0; border-right: 1px solid var(--rule); padding: 0 10px; cursor: default; }
+.tabs [role="tab"][aria-selected="true"] { color: var(--text); background: var(--panel); box-shadow: inset 0 2px 0 var(--accent); font-weight: 600; }
+
+/* icon specimens */
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.icon-cell { border: 1px solid var(--rule-strong); background: var(--ctrl-bg); text-align: center; padding: 10px 4px 6px; font-size: 11px; color: var(--text-muted); }
+.icon-cell .big { width: 48px; height: 48px; stroke-width: 1.5; color: var(--text); display: block; margin: 0 auto 6px; }
+.icon-cell .row { display: flex; gap: 8px; justify-content: center; color: var(--text); margin-bottom: 4px; }
+.gridbg { background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 3px 3px; }
+
+/* spacing ruler */
+.ruler { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.ruler div { display: grid; gap: 4px; justify-items: center; font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ruler i { display: block; background: var(--accent); width: 12px; }
+
+/* type specimens */
+.ts { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; align-items: baseline; }
+.ts .k { font-size: 11.5px; color: var(--text-muted); }
+
+/* state row */
+.states { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.states figure { margin: 0; display: grid; gap: 4px; justify-items: start; }
+.states figcaption { font-size: 11px; color: var(--text-muted); }
+.force-hover { background: var(--hover) !important; border-color: var(--rule-strong) !important; }
+.force-focus { outline: 2px solid var(--accent) !important; outline-offset: 1px; }
+
+@media (max-width: 640px) {
+  .page-head .switches { margin-left: 0; }
+  .field { grid-template-columns: 1fr; }
+  .field .qn, .err-msg { grid-column: 1; }
+  .paper { padding: 28px 20px 32px; }
+  .obj { margin-left: -6px; margin-right: -6px; }
+}
+</style>
+</head>
+<body class="hide-qn">
+
+<!-- ================= ICON SPRITE: 16×16 grid, 1.5 px stroke, square caps, mitre joins ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-new" viewBox="0 0 16 16"><path d="M3.75 1.75h6l2.5 2.5v10h-8.5z"/><path d="M9.75 1.75v2.5h2.5"/></symbol>
+    <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.75 3.25h4.5l1.5 1.5h6.5v8.5h-12.5z"/><path d="M1.75 6.75h12.5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.25 2.25h9.5l2 2v9.5h-11.5z"/><path d="M4.75 2.25v3.5h5.5v-3.5"/><path d="M4.75 13.75v-4.5h6.5v4.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.25 3.25l-3 3 3 3"/><path d="M2.75 6.25h6.5a4 4 0 0 1 0 8h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.75 3.25l3 3-3 3"/><path d="M13.25 6.25h-6.5a4 4 0 0 0 0 8h3"/></symbol>
+    <symbol id="i-bold" viewBox="0 0 16 16"><path d="M4.25 2.25h4.5a2.75 2.75 0 0 1 0 5.5h-4.5z" stroke-width="2"/><path d="M4.25 7.75h5.25a3 3 0 0 1 0 6h-5.25z" stroke-width="2"/></symbol>
+    <symbol id="i-italic" viewBox="0 0 16 16"><path d="M6.75 2.25h6M3.25 13.75h6M9.75 2.25l-3.5 11.5"/></symbol>
+    <symbol id="i-underline" viewBox="0 0 16 16"><path d="M4.25 1.75v6a3.75 3.75 0 0 0 7.5 0v-6"/><path d="M3.25 14.25h9.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 16 16"><path d="M6.25 3.75h7.5M6.25 8h7.5M6.25 12.25h7.5"/><path d="M2.5 3.75h1M2.5 8h1M2.5 12.25h1" stroke-width="2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M1.75 11.25l4-4 3 3 2-2 3.5 3.5"/><path d="M10.25 5.25h1" stroke-width="2"/></symbol>
+    <symbol id="i-table" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 6.25h12.5M1.75 9.75h12.5M6.25 2.75v10.5"/></symbol>
+    <symbol id="i-math" viewBox="0 0 16 16"><path d="M1.75 9.25l2 0 2 4.5 3-11.5h5.5"/><path d="M9.75 7.25l3.5 4.5M13.25 7.25l-3.5 4.5"/></symbol>
+    <symbol id="i-choice" viewBox="0 0 16 16"><circle cx="3.75" cy="4.25" r="2"/><circle cx="3.75" cy="11.75" r="2"/><path d="M8.25 4.25h6M8.25 11.75h6"/><circle cx="3.75" cy="4.25" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-textentry" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5z"/><path d="M5.25 6.75v2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.75 8.25l3.5 3.5 7-7.5"/></symbol>
+    <symbol id="i-error" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.75 5.75l4.5 4.5M10.25 5.75l-4.5 4.5"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5"/><path d="M8 11.5v.5" stroke-width="1.75"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v4.25"/><path d="M8 4.75v.5" stroke-width="1.75"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 16 16"><path d="M6.25 3.75l4.25 4.25-4.25 4.25"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 16 16"><path d="M3.75 6.25l4.25 4.25 4.25-4.25"/></symbol>
+    <symbol id="i-preview" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v8.5h-12.5z"/><path d="M5.25 14.25h5.5M8 11.25v3"/><path d="M6.75 5.25l3 1.75-3 1.75z"/></symbol>
+    <symbol id="i-validate" viewBox="0 0 16 16"><path d="M3.25 1.75h7l2.5 2.5v4"/><path d="M3.25 1.75v12.5h4.5"/><path d="M8.75 12.25l2 2 3.5-4"/></symbol>
+    <symbol id="i-item" viewBox="0 0 16 16"><path d="M3.25 1.75h9.5v12.5h-9.5z"/><path d="M5.75 5.25h4.5M5.75 8h4.5M5.75 10.75h2.5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.75 3.25h4.5l1.5 1.5h6.5v8.5h-12.5z"/></symbol>
+    <symbol id="i-insert" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M8 5.25v5.5M5.25 8h5.5"/></symbol>
+    <symbol id="i-min" viewBox="0 0 16 16"><path d="M3.5 8h9" stroke-width="1"/></symbol>
+    <symbol id="i-max" viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z" stroke-width="1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke-width="1"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 16 16"><path d="M2.25 1.75h11.5v12.5h-11.5z"/><path d="M4.75 9.25l2 2 4.5-5.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="page-head">
+  <div>
+    <h1>QTI 3 Editor — visual guideline, variant B: “Paper on the desk”</h1>
+    <p>Warm-grey office chrome, a white page you write on, and a single ink colour that only ever means “selected”, “focus” or “do this”.</p>
+  </div>
+  <div class="switches">
+    <div><span class="seg-label" id="lbl-theme">Theme</span>
+      <span class="seg" role="group" aria-labelledby="lbl-theme" data-switch="theme">
+        <button type="button" data-val="auto" aria-pressed="true">Auto</button><button type="button" data-val="light" aria-pressed="false">Light</button><button type="button" data-val="dark" aria-pressed="false">Dark</button>
+      </span></div>
+    <div><span class="seg-label" id="lbl-plat">Platform</span>
+      <span class="seg" role="group" aria-labelledby="lbl-plat" data-switch="platform">
+        <button type="button" data-val="win" aria-pressed="true">Windows</button><button type="button" data-val="mac" aria-pressed="false">macOS</button><button type="button" data-val="linux" aria-pressed="false">Linux</button>
+      </span></div>
+    <div><label class="chk" style="font-size:12px"><input type="checkbox" id="toggle-qn"> Show QTI names</label></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================================================================ 1. WINDOW ================================================================ -->
+<section class="g" aria-labelledby="h-window">
+  <h2 id="h-window"><span class="num">1</span>The whole window</h2>
+  <p class="lead">Everything below in one place, at real size. Click the multiple-choice block or the gap to select it, open the <em>File</em> menu, click a problem, fold a section in the properties panel. Press <kbd>Alt</kbd> to show menu mnemonics (Windows/Linux).</p>
+
+  <div class="window-wrap">
+  <div class="window app" id="win" data-platform="win">
+    <div class="macbar" aria-hidden="true"><svg class="i" viewBox="0 0 16 16" style="stroke-width:1.5"><circle cx="8" cy="8" r="5"/></svg><b>QTI Editor</b><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Item</span><span>Window</span><span>Help</span></div>
+
+    <div class="titlebar">
+      <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+      <svg class="i appicon" aria-hidden="true"><use href="#i-mark"/></svg>
+      <div class="ttl">Photosynthesis.xml — Biology unit 3 — QTI Editor</div>
+      <div class="gnome" aria-hidden="true"><span><svg class="i"><use href="#i-min"/></svg></span><span><svg class="i"><use href="#i-close"/></svg></span></div>
+      <div class="caps" aria-hidden="true"><span><svg class="i"><use href="#i-min"/></svg></span><span><svg class="i"><use href="#i-max"/></svg></span><span><svg class="i"><use href="#i-close"/></svg></span></div>
+    </div>
+
+    <nav class="menubar" role="menubar" aria-label="Main menu">
+      <div class="mi">
+        <button class="top" role="menuitem" aria-haspopup="true" aria-expanded="false" id="m-file"><span class="mn">F</span>ile</button>
+        <ul class="menu" role="menu" aria-labelledby="m-file" hidden>
+          <li role="menuitem" tabindex="-1"><svg class="i"><use href="#i-new"/></svg><span>New item</span><span class="sc" data-sc="N"></span><span></span></li>
+          <li role="menuitem" tabindex="-1"><svg class="i"><use href="#i-open"/></svg><span>Open…</span><span class="sc" data-sc="O"></span><span></span></li>
+          <li role="menuitem" tabindex="-1"><span></span><span>Open recent</span><span></span><svg class="i" style="width:12px;height:12px"><use href="#i-chev-r"/></svg></li>
+          <li role="separator"></li>
+          <li role="menuitem" tabindex="-1"><svg class="i"><use href="#i-save"/></svg><span>Save</span><span class="sc" data-sc="S"></span><span></span></li>
+          <li role="menuitem" tabindex="-1"><span></span><span>Save as…</span><span class="sc" data-sc="Shift+S"></span><span></span></li>
+          <li role="menuitem" tabindex="-1"><span></span><span>Export package (.zip)…</span><span></span><span></span></li>
+          <li role="separator"></li>
+          <li role="menuitem" tabindex="-1" aria-disabled="true"><span></span><span>Revert to saved</span><span></span><span></span></li>
+          <li role="separator"></li>
+          <li role="menuitem" tabindex="-1"><span></span><span>Exit</span><span class="sc" data-sc-raw="Alt+F4"></span><span></span></li>
+        </ul>
+      </div>
+      <div class="mi"><button class="top" role="menuitem" tabindex="-1"><span class="mn">E</span>dit</button></div>
+      <div class="mi"><button class="top" role="menuitem" tabindex="-1"><span class="mn">V</span>iew</button></div>
+      <div class="mi"><button class="top" role="menuitem" tabindex="-1"><span class="mn">I</span>nsert</button></div>
+      <div class="mi"><button class="top" role="menuitem" tabindex="-1">F<span class="mn">o</span>rmat</button></div>
+      <div class="mi"><button class="top" role="menuitem" tabindex="-1">I<span class="mn">t</span>em</button></div>
+      <div class="mi"><button class="top" role="menuitem" tabindex="-1"><span class="mn">H</span>elp</button></div>
+    </nav>
+
+    <div class="toolbar" role="toolbar" aria-label="Formatting and insert">
+      <button class="tbtn" title="Save"><svg class="i"><use href="#i-save"/></svg></button>
+      <button class="tbtn" title="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+      <button class="tbtn" title="Redo" disabled><svg class="i"><use href="#i-redo"/></svg></button>
+      <span class="tb-sep"></span>
+      <select class="tb-select" aria-label="Paragraph style"><option>Normal text</option><option>Heading</option><option>Prompt</option></select>
+      <button class="tbtn" title="Bold" aria-pressed="false"><svg class="i"><use href="#i-bold"/></svg></button>
+      <button class="tbtn" title="Italic" aria-pressed="true"><svg class="i"><use href="#i-italic"/></svg></button>
+      <button class="tbtn" title="Underline" aria-pressed="false"><svg class="i"><use href="#i-underline"/></svg></button>
+      <button class="tbtn" title="Bulleted list"><svg class="i"><use href="#i-list"/></svg></button>
+      <span class="tb-sep"></span>
+      <button class="tbtn" title="Picture"><svg class="i"><use href="#i-image"/></svg></button>
+      <button class="tbtn" title="Table"><svg class="i"><use href="#i-table"/></svg></button>
+      <button class="tbtn" title="Equation"><svg class="i"><use href="#i-math"/></svg></button>
+      <span class="tb-sep"></span>
+      <button class="tbtn" aria-haspopup="true"><svg class="i"><use href="#i-choice"/></svg>Insert question<svg class="i caret"><use href="#i-chev-d"/></svg></button>
+      <span style="flex:1"></span>
+      <button class="tbtn"><svg class="i"><use href="#i-validate"/></svg>Check</button>
+      <button class="tbtn primary"><svg class="i"><use href="#i-preview"/></svg>Preview as student</button>
+    </div>
+
+    <div class="work">
+      <!-- left: navigator -->
+      <aside class="nav" aria-label="Items">
+        <div class="pane-head"><svg class="i"><use href="#i-folder"/></svg>Biology unit 3<span class="spacer"></span><span class="count">4 items</span></div>
+        <ul class="tree" role="listbox" aria-label="Items in this test">
+          <li role="option" aria-selected="true"><span class="n">1</span><svg class="i"><use href="#i-item"/></svg>Photosynthesis<span class="badge sev-error" title="1 error"><svg class="i"><use href="#i-error"/></svg></span></li>
+          <li role="option" aria-selected="false"><span class="n">2</span><svg class="i"><use href="#i-item"/></svg>Cell structure</li>
+          <li role="option" aria-selected="false"><span class="n">3</span><svg class="i"><use href="#i-item"/></svg>Respiration<span class="badge sev-warn" title="1 warning"><svg class="i"><use href="#i-warn"/></svg></span></li>
+          <li role="option" aria-selected="false"><span class="n">4</span><svg class="i"><use href="#i-item"/></svg>Food chains</li>
+        </ul>
+        <div class="pane-head" style="margin-top:8px">Shared material</div>
+        <ul class="tree"><li><svg class="i"><use href="#i-new"/></svg>Leaf diagram (stimulus)</li></ul>
+      </aside>
+
+      <!-- centre: desk + problems -->
+      <div class="center">
+        <div class="desk" id="desk">
+          <article class="paper" aria-label="Item: Photosynthesis">
+            <h1>Photosynthesis</h1>
+            <p>Plants use light energy to turn water and carbon dioxide into glucose. The diagram shows a leaf in sunlight.</p>
+            <div class="figure"><span>leaf-diagram.png — 480 × 200</span></div>
+
+            <div class="obj" tabindex="0" role="group" aria-selected="true" aria-label="Multiple choice question, selected" data-sel>
+              <div class="tab"><svg class="i" style="width:12px;height:12px"><use href="#i-choice"/></svg>Multiple choice <span class="qn">qti-choice-interaction</span></div>
+              <p class="prompt">Which gas do plants release during photosynthesis?</p>
+              <ol class="choices">
+                <li class="choice correct"><span class="key" title="Correct answer"><svg class="i"><use href="#i-check"/></svg></span><span class="radio" aria-hidden="true"></span><span>Oxygen</span></li>
+                <li class="choice"><span class="key"></span><span class="radio" aria-hidden="true"></span><span>Carbon dioxide</span></li>
+                <li class="choice"><span class="key"></span><span class="radio" aria-hidden="true"></span><span>Nitrogen</span></li>
+                <li class="choice"><span class="key"></span><span class="radio" aria-hidden="true"></span><span>Hydrogen</span></li>
+              </ol>
+              <div class="obj-foot"><span class="sev-ok"><svg class="i"><use href="#i-check"/></svg>Correct answer set · 1 point</span><span>Choices shuffled</span><button class="btn" type="button">+ Add choice</button></div>
+            </div>
+
+            <p>Explain in one word what the green pigment in the leaf is called:
+              <span class="gap problem" tabindex="0" role="button" aria-label="Text entry, no correct answer set" data-sel>no answer set</span>.</p>
+          </article>
+        </div>
+
+        <div class="bottom">
+          <div class="tabs" role="tablist" aria-label="Bottom panel">
+            <button role="tab" aria-selected="true">Problems <span class="count">(2)</span></button>
+            <button role="tab" aria-selected="false" tabindex="-1">Scoring test</button>
+          </div>
+          <ul class="problems" role="listbox" aria-label="Problems in this item">
+            <li role="option" aria-selected="false" tabindex="0" data-goto="gap"><svg class="i sev-error" aria-label="Error"><use href="#i-error"/></svg><span>Text entry has no correct answer — students can never score this point.</span><span class="where">Photosynthesis · paragraph 3</span></li>
+            <li role="option" aria-selected="false" tabindex="-1" data-goto="fig"><svg class="i sev-warn" aria-label="Warning"><use href="#i-warn"/></svg><span>Picture has no description for screen-reader users.</span><span class="where">Photosynthesis · leaf-diagram.png</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- right: inspector -->
+      <aside class="inspector props" aria-label="Properties">
+        <div class="tabs" role="tablist" aria-label="Side panel">
+          <button role="tab" aria-selected="true">Properties</button>
+          <button role="tab" aria-selected="false" tabindex="-1">Item</button>
+          <button role="tab" aria-selected="false" tabindex="-1">Accessibility</button>
+        </div>
+        <div class="props-title"><b>Multiple choice</b><span class="qn">qti-choice-interaction</span></div>
+
+        <details class="sec" open>
+          <summary><svg class="i chev"><use href="#i-chev-r"/></svg>Answers</summary>
+          <div class="fields">
+            <div class="field"><label for="w-type">Students may pick</label>
+              <select id="w-type" class="sel"><option>One answer</option><option>Several answers</option></select>
+              <span class="qn">max-choices="1"</span></div>
+            <div class="field check"><span class="lbl"></span>
+              <label class="chk"><input type="checkbox" checked> Shuffle choices</label>
+              <span class="qn">shuffle="true"</span></div>
+          </div>
+        </details>
+
+        <details class="sec" open>
+          <summary><svg class="i chev"><use href="#i-chev-r"/></svg>Scoring<span class="hint">1 pt</span></summary>
+          <div class="fields">
+            <div class="field"><label for="w-correct">Correct answer</label>
+              <select id="w-correct" class="sel"><option>Oxygen</option><option>Carbon dioxide</option><option>Nitrogen</option><option>Hydrogen</option></select>
+              <span class="qn">qti-correct-response</span></div>
+            <div class="field"><label for="w-pts">Points</label>
+              <input id="w-pts" class="num" type="number" value="1" min="0" step="1">
+              <span class="qn">match_correct → SCORE</span></div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><svg class="i chev"><use href="#i-chev-r"/></svg>More options<span class="hint">7</span></summary>
+          <div class="fields">
+            <div class="field"><label for="w-min">Minimum answers</label><input id="w-min" class="num" type="number" value="0" min="0"><span class="qn">min-choices</span></div>
+            <div class="field"><label for="w-ori">Layout</label><select id="w-ori" class="sel"><option>Below each other</option><option>Next to each other</option></select><span class="qn">orientation</span></div>
+            <div class="field"><label for="w-id">Answer name</label><input id="w-id" class="inp code" value="RESPONSE"><span class="qn">response-identifier</span></div>
+            <div class="field"><label for="w-cls">Style class</label><input id="w-cls" class="inp code" placeholder="none"><span class="qn">class</span></div>
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <footer class="statusbar">
+      <span>Item 1 of 4</span>
+      <button type="button" class="sev-error" data-goto="gap"><svg class="i" style="width:12px;height:12px"><use href="#i-error"/></svg>1 error</button>
+      <button type="button" class="sev-warn" data-goto="fig"><svg class="i" style="width:12px;height:12px"><use href="#i-warn"/></svg>1 warning</button>
+      <span class="grow muted">Saved 14:02</span>
+      <span>English (UK)</span>
+      <span>QTI 3.0</span>
+      <span>100 %</span>
+    </footer>
+  </div>
+  </div>
+  <p class="note">Title bar and menus change with the platform switch at the top: Windows keeps the menu bar in the window with caption buttons on the right; macOS moves the menus to the system menu bar and uses traffic lights; Linux (GNOME) uses a centred title with header-bar buttons. Shortcuts change between Ctrl and ⌘.</p>
+</section>
+
+<!-- ================================================================ 2. COLOUR ================================================================ -->
+<section class="g" aria-labelledby="h-colour">
+  <h2 id="h-colour"><span class="num">2</span>Colour</h2>
+  <p class="lead">Three neutral layers (desk, chrome, panel) and white paper. Colour appears only when it means something: <b>ink</b> for selection, focus and the one primary action; <b>brick</b> for errors; <b>ochre</b> for warnings; <b>leaf</b> for a correct answer. No gradients, no glow, no second accent. Use the theme switch to see the dark values; the swatches show the live token.</p>
+  <div class="swatches" id="swatches"></div>
+  <h3>Contrast of the main pairs</h3>
+  <div class="scroll-x"><table class="spec">
+    <thead><tr><th>Text</th><th>on background</th><th>Light</th><th>Dark</th><th>Requirement</th></tr></thead>
+    <tbody>
+      <tr><td>text</td><td>paper</td><td class="num">16.7</td><td class="num">11.1</td><td>AA 4.5</td></tr>
+      <tr><td>text</td><td>panel</td><td class="num">14.9</td><td class="num">11.7</td><td>AA 4.5</td></tr>
+      <tr><td>text</td><td>chrome</td><td class="num">13.3</td><td class="num">12.9</td><td>AA 4.5</td></tr>
+      <tr><td>text-muted</td><td>panel</td><td class="num">6.7</td><td class="num">6.4</td><td>AA 4.5</td></tr>
+      <tr><td>text-muted</td><td>chrome</td><td class="num">6.0</td><td class="num">7.1</td><td>AA 4.5</td></tr>
+      <tr><td>accent (links, focus)</td><td>paper</td><td class="num">7.8</td><td class="num">6.7</td><td>AA 4.5 / 3.0 non-text</td></tr>
+      <tr><td>on-accent</td><td>accent (primary button)</td><td class="num">7.8</td><td class="num">8.4</td><td>AA 4.5</td></tr>
+      <tr><td>sel-text</td><td>accent-weak (selected row)</td><td class="num">8.8</td><td class="num">9.0</td><td>AA 4.5</td></tr>
+      <tr><td>error</td><td>paper / panel</td><td class="num">7.4 / 6.6</td><td class="num">5.6 / 5.9</td><td>AA 4.5</td></tr>
+      <tr><td>warning</td><td>panel</td><td class="num">6.3</td><td class="num">7.4</td><td>AA 4.5</td></tr>
+      <tr><td>correct (leaf)</td><td>panel</td><td class="num">6.2</td><td class="num">7.5</td><td>AA 4.5</td></tr>
+      <tr><td>control border</td><td>panel / paper</td><td class="num">3.7 / 4.2</td><td class="num">4.0 / 3.7</td><td>3.0 non-text (1.4.11)</td></tr>
+      <tr><td>focus ring (accent)</td><td>desk</td><td class="num">4.7</td><td class="num">8.9</td><td>3.0 non-text (2.4.13)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================================================================ 3. TYPE ================================================================ -->
+<section class="g" aria-labelledby="h-type">
+  <h2 id="h-type"><span class="num">3</span>Typography</h2>
+  <p class="lead">Two voices. The <b>tool</b> speaks in the platform’s own UI font (Segoe UI on Windows, SF on macOS, Cantarell/Ubuntu/Noto on Linux), small and steady. The <b>page</b> speaks in a reading serif, so you can tell at a glance what the student will see and what is just the tool. A monospace appears only for QTI names, which are hidden unless you ask for them.</p>
+  <div class="cols">
+    <div class="specimen">
+      <h3 style="margin-top:0">Tool (UI) — system font</h3>
+      <div class="ts">
+        <span class="k">14 / 600 — panel title</span><span style="font-size:14px;font-weight:600">Multiple choice</span>
+        <span class="k">13 / 400 — default</span><span style="font-size:13px">Shuffle choices</span>
+        <span class="k">12 / 600 — section</span><span style="font-size:12px;font-weight:600">Scoring</span>
+        <span class="k">12 / 400 — form label</span><span style="font-size:12px">Correct answer</span>
+        <span class="k">11.5 — status, hints</span><span style="font-size:11.5px" class="muted">Saved 14:02 · 1 error</span>
+        <span class="k">11 mono — QTI name</span><span class="mono" style="font-size:11px">qti-choice-interaction</span>
+      </div>
+      <p class="note">Nothing in the chrome is larger than 14 px. No display sizes, no hero headings. Numbers in panels and the status bar use tabular figures.</p>
+    </div>
+    <div class="specimen" style="background:var(--paper)">
+      <h3 style="margin-top:0">Page (document) — Source Serif 4</h3>
+      <div class="ts" style="font-family:var(--font-doc)">
+        <span class="k" style="font-family:var(--font-ui)">21 / 600 — title</span><span style="font-size:21px;font-weight:600">Photosynthesis</span>
+        <span class="k" style="font-family:var(--font-ui)">16 / 1.55 — body</span><span style="font-size:16px;line-height:1.55">Plants use light energy to turn water and carbon dioxide into glucose.</span>
+        <span class="k" style="font-family:var(--font-ui)">16 italic</span><span style="font-size:16px;font-style:italic">Read the text, then answer.</span>
+      </div>
+      <p class="note">This is the editor’s default page face when an item has no stylesheet of its own. When an item carries a stylesheet, the page shows that instead (WYSIWYG wins). Fallbacks: Charter, Sitka, Cambria, Georgia.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ 4. ICONS ================================================================ -->
+<section class="g" aria-labelledby="h-icons">
+  <h2 id="h-icons"><span class="num">4</span>Icons</h2>
+  <p class="lead">Drawn by hand on a 16 × 16 grid, 1.5 px stroke, square ends and mitred corners — the look of a technical drawing, not a rounded consumer set. One colour (<code>currentColor</code>), no fills except a single dot where needed. Icons that might be unclear always get a text label next to them (“Insert question”, “Check”, “Preview as student”); formatting icons Word users know (B, I, U) stand alone with a tooltip.</p>
+  <div class="icon-grid">
+    <div class="icon-cell"><svg class="i big gridbg" viewBox="0 0 16 16"><use href="#i-choice"/></svg>Multiple choice</div>
+    <div class="icon-cell"><svg class="i big gridbg" viewBox="0 0 16 16"><use href="#i-textentry"/></svg>Text entry</div>
+    <div class="icon-cell"><svg class="i big gridbg" viewBox="0 0 16 16"><use href="#i-math"/></svg>Equation</div>
+    <div class="icon-cell"><svg class="i big gridbg" viewBox="0 0 16 16"><use href="#i-validate"/></svg>Check</div>
+    <div class="icon-cell"><svg class="i big gridbg" viewBox="0 0 16 16"><use href="#i-preview"/></svg>Preview</div>
+    <div class="icon-cell"><svg class="i big gridbg" viewBox="0 0 16 16"><use href="#i-save"/></svg>Save</div>
+  </div>
+  <h3>At working size (16 px)</h3>
+  <div class="specimen" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+    <svg class="i"><use href="#i-new"/></svg><svg class="i"><use href="#i-open"/></svg><svg class="i"><use href="#i-save"/></svg><svg class="i"><use href="#i-undo"/></svg><svg class="i"><use href="#i-redo"/></svg>
+    <svg class="i"><use href="#i-bold"/></svg><svg class="i"><use href="#i-italic"/></svg><svg class="i"><use href="#i-underline"/></svg><svg class="i"><use href="#i-list"/></svg>
+    <svg class="i"><use href="#i-image"/></svg><svg class="i"><use href="#i-table"/></svg><svg class="i"><use href="#i-math"/></svg>
+    <svg class="i"><use href="#i-choice"/></svg><svg class="i"><use href="#i-textentry"/></svg><svg class="i"><use href="#i-insert"/></svg>
+    <svg class="i sev-ok"><use href="#i-check"/></svg><svg class="i sev-error"><use href="#i-error"/></svg><svg class="i sev-warn"><use href="#i-warn"/></svg><svg class="i"><use href="#i-info"/></svg>
+    <svg class="i"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-chev-d"/></svg><svg class="i"><use href="#i-item"/></svg><svg class="i"><use href="#i-folder"/></svg>
+  </div>
+  <p class="note">Status icons differ in <em>shape</em> (circle-cross, triangle, circle-i, tick), not only colour, so they work for colour-blind users and in monochrome.</p>
+</section>
+
+<!-- ================================================================ 5. DENSITY ================================================================ -->
+<section class="g" aria-labelledby="h-density">
+  <h2 id="h-density"><span class="num">5</span>Density and spacing</h2>
+  <p class="lead">Dense like Word or an IDE, never cramped. Base unit 4 px. Everything aligns to it; panels have no padding beyond what a form needs, and there are no cards — areas are separated by a single 1 px rule.</p>
+  <div class="cols">
+    <div class="specimen">
+      <div class="ruler">
+        <div><i style="height:4px"></i>4</div><div><i style="height:8px"></i>8</div><div><i style="height:12px"></i>12</div><div><i style="height:16px"></i>16</div><div><i style="height:24px"></i>24</div><div><i style="height:32px"></i>32</div>
+      </div>
+      <p class="note">Allowed steps. 4 = icon–label gap, 8 = between fields, 12 = panel inset, 24 = between page blocks.</p>
+    </div>
+    <div class="specimen">
+      <table class="spec">
+        <tr><th>Element</th><th>Height</th></tr>
+        <tr><td>Title bar</td><td class="num">32</td></tr>
+        <tr><td>Menu bar · panel header · tab</td><td class="num">26</td></tr>
+        <tr><td>Toolbar (buttons 26)</td><td class="num">34</td></tr>
+        <tr><td>Form control · list row · menu item</td><td class="num">24</td></tr>
+        <tr><td>Status bar</td><td class="num">22</td></tr>
+        <tr><td>Corner radius (all controls)</td><td class="num">2</td></tr>
+      </table>
+      <p class="note">24 px rows meet WCAG 2.5.8 target size (24 × 24). Rows grow with the OS text-scaling setting; nothing is fixed in px in the real build.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ 6. COMPONENTS ================================================================ -->
+<section class="g app" aria-labelledby="h-comp">
+  <h2 id="h-comp"><span class="num">6</span>Components and their states</h2>
+  <p class="lead">The building blocks from the window, shown separately with their states. Tab through this section to see the focus style: always the same 2 px ink outline.</p>
+
+  <h3>Toolbar buttons</h3>
+  <div class="specimen states">
+    <figure><button class="tbtn"><svg class="i"><use href="#i-bold"/></svg></button><figcaption>rest</figcaption></figure>
+    <figure><button class="tbtn force-hover"><svg class="i"><use href="#i-bold"/></svg></button><figcaption>hover</figcaption></figure>
+    <figure><button class="tbtn" aria-pressed="true"><svg class="i"><use href="#i-bold"/></svg></button><figcaption>on</figcaption></figure>
+    <figure><button class="tbtn force-focus"><svg class="i"><use href="#i-bold"/></svg></button><figcaption>focus</figcaption></figure>
+    <figure><button class="tbtn" disabled><svg class="i"><use href="#i-redo"/></svg></button><figcaption>disabled</figcaption></figure>
+    <figure><button class="tbtn"><svg class="i"><use href="#i-choice"/></svg>Insert question<svg class="i caret"><use href="#i-chev-d"/></svg></button><figcaption>labelled, with menu</figcaption></figure>
+    <figure><button class="tbtn primary"><svg class="i"><use href="#i-preview"/></svg>Preview as student</button><figcaption>primary (one per window)</figcaption></figure>
+  </div>
+
+  <h3>Form controls</h3>
+  <div class="cols">
+    <div class="specimen props" style="background:var(--panel)">
+      <div class="fields" style="padding:4px 0">
+        <div class="field"><label for="c-a">Title</label><input id="c-a" class="inp" value="Photosynthesis"><span class="qn">title</span></div>
+        <div class="field"><label for="c-b">Answer name</label><input id="c-b" class="inp code" value="RESPONSE 2" aria-invalid="true" aria-describedby="c-b-err"><span class="err-msg" id="c-b-err"><svg class="i" style="width:12px;height:12px"><use href="#i-error"/></svg>No spaces allowed. Try RESPONSE_2.</span></div>
+        <div class="field"><label for="c-c">Students may pick</label><select id="c-c" class="sel"><option>One answer</option><option>Several answers</option></select></div>
+        <div class="field"><label for="c-d">Points</label><input id="c-d" class="num" type="number" value="2" min="0"></div>
+        <div class="field"><label for="c-e">Maximum answers</label><input id="c-e" class="num" type="number" value="1" disabled><span class="qn">max-choices — set by “One answer”</span></div>
+        <div class="field check"><span class="lbl"></span><label class="chk"><input type="checkbox" checked> Shuffle choices</label></div>
+        <div class="field check"><span class="lbl"></span><label class="chk"><input type="checkbox"> Keep this choice in place</label></div>
+      </div>
+    </div>
+    <div class="specimen props" style="background:var(--panel);padding:0">
+      <details class="sec" open><summary><svg class="i chev"><use href="#i-chev-r"/></svg>Scoring<span class="hint">open</span></summary>
+        <div class="fields"><div class="field"><label for="c-f">Correct answer</label><select id="c-f" class="sel"><option>Oxygen</option></select></div></div></details>
+      <details class="sec"><summary><svg class="i chev"><use href="#i-chev-r"/></svg>More options<span class="hint">folded · 7</span></summary>
+        <div class="fields"><div class="field"><label for="c-g">Layout</label><select id="c-g" class="sel"><option>Below each other</option></select></div></div></details>
+      <p class="note" style="padding:6px 10px">Sections fold like Word’s navigation pane. The number shows how many settings hide inside, so nothing feels missing. “More options” is the one layer deeper for every QTI attribute.</p>
+    </div>
+  </div>
+
+  <h3>Inserted interaction on the page — not selected vs. selected</h3>
+  <div class="cols">
+    <div class="desk" style="padding:28px 12px 12px">
+      <div class="paper" style="padding:28px 28px 20px">
+        <div class="obj" tabindex="0" role="group" aria-label="Multiple choice question" style="margin-top:6px">
+          <div class="tab"><svg class="i" style="width:12px;height:12px"><use href="#i-choice"/></svg>Multiple choice</div>
+          <p class="prompt">Which organ pumps blood?</p>
+          <ol class="choices">
+            <li class="choice correct"><span class="key"><svg class="i"><use href="#i-check"/></svg></span><span class="radio"></span><span>Heart</span></li>
+            <li class="choice"><span class="key"></span><span class="radio"></span><span>Lung</span></li>
+            <li class="choice"><span class="key"></span><span class="radio"></span><span>Liver</span></li>
+          </ol>
+        </div>
+      </div>
+      <p class="note" style="text-align:center">Not selected: dashed frame and small label, like a Word content control. Solid on hover.</p>
+    </div>
+    <div class="desk" style="padding:28px 12px 12px">
+      <div class="paper" style="padding:28px 28px 20px">
+        <div class="obj" tabindex="0" role="group" aria-selected="true" aria-label="Multiple choice question, selected" style="margin-top:6px">
+          <div class="tab"><svg class="i" style="width:12px;height:12px"><use href="#i-choice"/></svg>Multiple choice <span class="qn">qti-choice-interaction</span></div>
+          <p class="prompt">Which organ pumps blood?</p>
+          <ol class="choices">
+            <li class="choice correct"><span class="key"><svg class="i"><use href="#i-check"/></svg></span><span class="radio"></span><span>Heart</span></li>
+            <li class="choice"><span class="key"></span><span class="radio"></span><span>Lung</span></li>
+            <li class="choice"><span class="key"></span><span class="radio"></span><span>Liver</span></li>
+          </ol>
+          <div class="obj-foot"><span class="sev-ok"><svg class="i"><use href="#i-check"/></svg>Correct answer set</span><button class="btn" type="button">+ Add choice</button></div>
+        </div>
+      </div>
+      <p class="note" style="text-align:center">Selected: solid ink frame, filled tab, a footer with its status and the next likely action. The properties panel follows the selection.</p>
+    </div>
+  </div>
+  <p class="note">The tick and green tint on the correct choice are editor-only marks in the margin; the student never sees them. The radio circles are what the student sees.</p>
+
+  <h3>Problems list and status bar</h3>
+  <div class="specimen" style="padding:0;background:var(--panel)">
+    <div class="pane-head">Problems<span class="count">(3)</span></div>
+    <ul class="problems">
+      <li tabindex="0"><svg class="i sev-error" aria-label="Error"><use href="#i-error"/></svg><span>Text entry has no correct answer.</span><span class="where">Photosynthesis · par. 3</span></li>
+      <li tabindex="0" aria-selected="true"><svg class="i sev-warn" aria-label="Warning"><use href="#i-warn"/></svg><span>Picture has no description for screen-reader users.</span><span class="where">leaf-diagram.png</span></li>
+      <li tabindex="0"><svg class="i" aria-label="Note"><use href="#i-info"/></svg><span>No feedback for wrong answers. Students will only see their score.</span><span class="where">Item settings</span></li>
+    </ul>
+    <div class="statusbar app" style="border-top:1px solid var(--rule-strong)">
+      <span>Item 1 of 4</span>
+      <button type="button" class="sev-error"><svg class="i" style="width:12px;height:12px"><use href="#i-error"/></svg>1 error</button>
+      <button type="button" class="sev-warn"><svg class="i" style="width:12px;height:12px"><use href="#i-warn"/></svg>1 warning</button>
+      <span class="grow muted">Saved 14:02</span><span>QTI 3.0</span>
+    </div>
+  </div>
+  <p class="note">Problems read like a spelling checker: a plain sentence saying what is wrong and why it matters, plus where. Clicking selects the spot on the page. Errors block export; warnings do not.</p>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement, win = document.getElementById('win');
+
+  /* theme + platform switches */
+  document.querySelectorAll('[data-switch]').forEach(function (grp) {
+    grp.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      grp.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      var v = b.dataset.val;
+      if (grp.dataset.switch === 'theme') {
+        if (v === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', v);
+        try { localStorage.setItem('vg-b-theme', v); } catch (_) {}
+        paintSwatches();
+      } else { win.dataset.platform = v; paintShortcuts(); }
+    });
+  });
+  try { var saved = localStorage.getItem('vg-b-theme'); if (saved) { var btn = document.querySelector('[data-switch="theme"] [data-val="' + saved + '"]'); btn && btn.click(); } } catch (_) {}
+
+  /* QTI names */
+  document.getElementById('toggle-qn').addEventListener('change', function (e) { document.body.classList.toggle('hide-qn', !e.target.checked); });
+
+  /* shortcuts follow the platform */
+  function paintShortcuts() {
+    var mac = win.dataset.platform === 'mac';
+    document.querySelectorAll('[data-sc]').forEach(function (el) {
+      var k = el.dataset.sc;
+      el.textContent = mac ? '⌘' + k.replace('Shift+', '⇧') : 'Ctrl+' + k;
+    });
+    document.querySelectorAll('[data-sc-raw]').forEach(function (el) { el.textContent = mac ? '⌘Q' : el.dataset.scRaw; });
+  }
+  paintShortcuts();
+
+  /* Alt shows mnemonics (Windows/Linux) */
+  document.addEventListener('keydown', function (e) { if (e.key === 'Alt' && win.dataset.platform !== 'mac') { win.classList.add('show-mn'); } });
+  document.addEventListener('keyup', function (e) { if (e.key === 'Alt') win.classList.remove('show-mn'); });
+
+  /* File menu */
+  var mFile = document.getElementById('m-file'), menu = mFile.nextElementSibling;
+  function openMenu(focusFirst) { mFile.setAttribute('aria-expanded', 'true'); menu.hidden = false; if (focusFirst) menu.querySelector('[role=menuitem]').focus(); }
+  function closeMenu() { mFile.setAttribute('aria-expanded', 'false'); menu.hidden = true; }
+  mFile.addEventListener('click', function () { menu.hidden ? openMenu(false) : closeMenu(); });
+  mFile.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMenu(true); } });
+  menu.addEventListener('keydown', function (e) {
+    var items = [].slice.call(menu.querySelectorAll('[role=menuitem]')), i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    if (e.key === 'Escape') { closeMenu(); mFile.focus(); }
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.mi')) closeMenu(); });
+  menu.addEventListener('click', function () { closeMenu(); });
+
+  /* selecting objects on the page */
+  var desk = document.getElementById('desk');
+  function select(el) {
+    desk.querySelectorAll('[data-sel]').forEach(function (x) { x.setAttribute('aria-selected', x === el); });
+  }
+  desk.addEventListener('click', function (e) { var t = e.target.closest('[data-sel]'); if (t) select(t); });
+  desk.addEventListener('keydown', function (e) { var t = e.target.closest('[data-sel]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(t); } });
+
+  /* problems → jump to location */
+  function go(where) {
+    var el = where === 'gap' ? desk.querySelector('.gap') : desk.querySelector('.figure');
+    if (where === 'gap') { select(el); }
+    el.scrollIntoView({ block: 'center', behavior: 'instant' }); el.focus && el.focus();
+    document.querySelectorAll('.window .problems li').forEach(function (li) { li.setAttribute('aria-selected', li.dataset.goto === where); });
+  }
+  document.querySelectorAll('.window [data-goto]').forEach(function (el) {
+    el.addEventListener('click', function () { go(el.dataset.goto); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(el.dataset.goto); });
+  });
+
+  /* swatches read the live tokens */
+  var TOK = [
+    ['--canvas','Desk','behind the page'],['--chrome','Chrome','menus, toolbar, status'],['--panel','Panel','side panels, forms'],['--paper','Paper','the document'],
+    ['--text','Text',''],['--text-muted','Text muted','labels, hints'],['--ctrl-border','Control border','inputs, 3:1'],['--rule-strong','Rule','area dividers'],
+    ['--accent','Ink','selection · focus · primary'],['--accent-weak','Ink, light','selected row'],['--error','Brick','errors'],['--warn','Ochre','warnings'],['--ok','Leaf','correct answer']
+  ];
+  function paintSwatches() {
+    var cs = getComputedStyle(root), box = document.getElementById('swatches'); box.innerHTML = '';
+    TOK.forEach(function (t) {
+      var v = cs.getPropertyValue(t[0]).trim();
+      var d = document.createElement('div'); d.className = 'sw';
+      d.innerHTML = '<div class="chip" style="background:var(' + t[0] + ')"></div><div class="meta"><b>' + t[1] + '</b><span class="mono">' + t[0] + ' ' + v + '</span><br><span class="muted">' + t[2] + '</span></div>';
+      box.appendChild(d);
+    });
+  }
+  paintSwatches();
+  if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener && mq.addEventListener('change', paintSwatches); }
+})();
+</script>
+</body>
+</html>

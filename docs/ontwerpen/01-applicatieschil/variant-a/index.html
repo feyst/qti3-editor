@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shell prototype A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* Tokens: ADR 0005 / stap-0 variant B. Deze stap gaat over structuur en gedrag. */
+:root {
+  color-scheme: light;
+  --chrome:#E8E5DE; --panel:#F4F2ED; --canvas:#CDC8BE; --paper:#FFFFFF;
+  --text:#1F1E1B; --text-muted:#58544C; --rule:#CFC9BE; --rule-strong:#B5AEA2;
+  --ctrl-border:#827C70; --ctrl-bg:#FFFFFF; --hover:#DCD8CF; --pressed:#CFCAC0;
+  --accent:#1C5A61; --accent-weak:#D2E5E4; --sel-text:#12403F; --on-accent:#FFFFFF;
+  --error:#A1281D; --error-weak:#F6E1DD; --warn:#7A5000; --warn-weak:#F5EAD2; --ok:#2B6631; --ok-weak:#E1EEDF;
+  --object-rule:#8F897D; --page-shadow:0 1px 0 #B5AEA2, 0 2px 6px rgba(60,50,30,.18); --mac-menubar:#ECEAE6;
+  --font-ui:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text",Cantarell,Ubuntu,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+  --font-doc:"Source Serif 4",Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+  --font-mono:"Cascadia Mono","SF Mono",ui-monospace,Menlo,"DejaVu Sans Mono",Consolas,monospace;
+  --radius:2px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --chrome:#24231F; --panel:#2C2A26; --canvas:#181715; --paper:#F7F5F0;
+    --text:#ECE8DF; --text-muted:#B3ADA1; --rule:#3E3B35; --rule-strong:#55514A;
+    --ctrl-border:#8C8678; --ctrl-bg:#23221E; --hover:#3A3732; --pressed:#45423C;
+    --accent:#7CC3C2; --accent-weak:#1F4446; --sel-text:#D9F0EF; --on-accent:#10201F;
+    --error:#F08A7E; --error-weak:#4A2622; --warn:#E2B45A; --warn-weak:#433519; --ok:#8CCB8F; --ok-weak:#24352A;
+    --object-rule:#8C8678; --page-shadow:0 0 0 1px #3E3B35, 0 2px 8px rgba(0,0,0,.5); --mac-menubar:#2A2926;
+  }
+  /* ADR 0005: pagina blijft standaard licht (iets gedimd) in donker thema */
+  :root:not([data-theme="light"]) .paper { --text:#1F1E1B; --text-muted:#58544C; --object-rule:#8F897D; --accent:#1C5A61; --on-accent:#fff; --accent-weak:#D2E5E4; --sel-text:#12403F; --ok:#2B6631; --ok-weak:#E1EEDF; --warn:#7A5000; --warn-weak:#F5EAD2; --ctrl-border:#827C70; --ctrl-bg:#fff; --hover:#ECE9E2; color:#1F1E1B; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--panel); color: var(--text); font: 13px/1.45 var(--font-ui); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; vertical-align: -3px; }
+.mono { font-family: var(--font-mono); font-size: 11.5px; }
+.muted { color: var(--text-muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+/* ---------- demo-omgeving (buiten het venster) ---------- */
+.demo { background: var(--chrome); border-bottom: 1px solid var(--rule-strong); padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.demo h1 { margin: 0; font-size: 14px; font-weight: 600; }
+.demo .grow { flex: 1; }
+.seg { display: inline-flex; border: 1px solid var(--ctrl-border); border-radius: var(--radius); background: var(--ctrl-bg); flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; height: 24px; padding: 0 9px; font-size: 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule-strong); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.lbl { font-size: 12px; color: var(--text-muted); margin-right: 6px; }
+.demo .btn { height: 24px; }
+.path { margin: 0; padding: 6px 16px; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-muted); border-bottom: 1px solid var(--rule); background: var(--panel); }
+.path li::before { content: "○ "; }
+.path li.done { color: var(--ok); }
+.path li.done::before { content: "✓ "; }
+.stage { padding: 12px 16px 40px; }
+.stage-wrap { overflow-x: auto; }
+.stage-note { font-size: 12px; color: var(--text-muted); max-width: 90ch; margin: 8px 0 0; }
+
+/* ---------- venster ---------- */
+.window { position: relative; min-width: 1100px; height: 740px; display: flex; flex-direction: column; background: var(--chrome); border: 1px solid var(--rule-strong); box-shadow: 0 2px 10px rgba(0,0,0,.15); overflow: hidden; }
+.browserbar, .macbar { display: none; }
+.window.web .browserbar { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; background: #DEDBD4; border-bottom: 1px solid var(--rule-strong); font-size: 12px; color: #3a3833; }
+.browserbar .tabchip { background: #F4F2ED; padding: 4px 12px; border-radius: 6px 6px 0 0; align-self: flex-end; height: 28px; display: flex; align-items: center; gap: 6px; }
+.browserbar .url { flex: 1; background: #F4F2ED; border-radius: 12px; height: 22px; display: flex; align-items: center; padding: 0 10px; color: #58544C; }
+.window.mac .macbar { display: flex; order: -2; }
+.macbar { height: 24px; align-items: stretch; padding: 0 8px; background: var(--mac-menubar); border-bottom: 1px solid var(--rule); }
+.titlebar { height: 34px; display: flex; align-items: center; gap: 8px; background: var(--chrome); border-bottom: 1px solid var(--rule); font-size: 12px; flex: none; }
+.window.web .titlebar { display: none; }
+.titlebar .appicon { color: var(--accent); margin-left: 10px; }
+.titlebar .ttl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 160px; }
+.titlebar .ttl .dirty { color: var(--text-muted); }
+.titlebar .grow { flex: 1; }
+.caps { display: flex; height: 100%; }
+.caps span { width: 44px; display: grid; place-items: center; }
+.traffic, .gnome { display: none; }
+.window.mac .traffic { display: flex; gap: 8px; margin-left: 12px; }
+.traffic i { width: 12px; height: 12px; border-radius: 50%; background: #C9C4BA; border: 1px solid #A8A296; display: block; }
+.window.mac .appicon, .window.mac .caps, .window.linux .caps { display: none; }
+.window.linux .gnome { display: flex; padding-right: 8px; }
+.gnome span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--hover); }
+.window.linux .titlebar { height: 38px; }
+.window.linux .titlebar .ttl, .window.mac .titlebar .ttl { font-weight: 600; }
+
+/* zoeken naar opdrachten (zoals "Search" in de titelbalk van Word) */
+.search { position: relative; width: 300px; }
+.search input { width: 100%; height: 24px; border: 1px solid var(--ctrl-border); border-radius: var(--radius); background: var(--ctrl-bg); padding: 0 8px 0 26px; font-size: 12px; }
+.search .i { position: absolute; left: 7px; top: 4px; color: var(--text-muted); }
+.search input:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.search-results { position: absolute; top: 100%; left: 0; right: 0; z-index: 60; margin: 2px 0 0; padding: 4px 0; list-style: none; background: var(--ctrl-bg); border: 1px solid var(--rule-strong); box-shadow: 0 3px 8px rgba(40,30,10,.18); max-height: 320px; overflow: auto; }
+.search-results li { padding: 3px 10px; cursor: default; display: grid; gap: 0; }
+.search-results li .where { font-size: 11.5px; color: var(--text-muted); }
+.search-results li[aria-selected="true"] { background: var(--accent-weak); color: var(--sel-text); }
+.search-results li[aria-selected="true"] .where { color: var(--sel-text); }
+.window.web .search-web { display: flex; }
+.search-web { display: none; align-items: center; gap: 8px; height: 32px; padding: 0 8px; background: var(--chrome); border-bottom: 1px solid var(--rule); }
+.search-web .menubar { height: 26px; padding: 0; }
+.search-web .search { margin-right: 4px; }
+.search-web .appname { font-weight: 600; font-size: 12px; }
+
+/* menubalk */
+.menubar { height: 26px; display: flex; align-items: stretch; background: var(--chrome); padding: 0 4px; margin: 0; list-style: none; flex: none; }
+.macbar .menubar { background: transparent; height: 23px; padding: 0; }
+.menubar > li { position: relative; display: flex; }
+.menubar .top { border: 0; background: transparent; padding: 0 9px; cursor: default; border-radius: var(--radius); }
+.macbar .menubar .top.app { font-weight: 600; }
+.menubar .top:hover, .menubar .top[aria-expanded="true"] { background: var(--hover); }
+.menubar .top:focus-visible { outline-offset: -2px; }
+.mn { text-decoration: none; }
+.show-mn .mn { text-decoration: underline; text-underline-offset: 2px; }
+.window.mac .mn { text-decoration: none !important; }
+.menu { position: absolute; top: 100%; left: 0; z-index: 50; min-width: 280px; padding: 4px 0; margin: 0; list-style: none; background: var(--ctrl-bg); border: 1px solid var(--rule-strong); box-shadow: 0 3px 8px rgba(40,30,10,.18); max-height: 640px; overflow: auto; }
+.menu li[role="separator"] { height: 1px; background: var(--rule); margin: 4px 0; }
+.menu li.grp { padding: 4px 8px 2px 28px; font-size: 11.5px; color: var(--text-muted); }
+.menu [role="menuitem"], .menu [role="menuitemcheckbox"] { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; height: 24px; padding: 0 10px 0 4px; cursor: default; white-space: nowrap; }
+.menu [role^="menuitem"]:hover, .menu [role^="menuitem"]:focus { background: var(--accent-weak); color: var(--sel-text); }
+.menu [role^="menuitem"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.menu .sc { color: var(--text-muted); font-size: 12px; padding-left: 28px; }
+.menu [role^="menuitem"]:focus .sc { color: var(--sel-text); }
+.menu .chk { justify-self: center; }
+.menu .stub { color: var(--text-muted); }
+
+/* werkbalk */
+.toolbar { height: 34px; display: flex; align-items: center; gap: 2px; padding: 0 6px; background: var(--chrome); border-bottom: 1px solid var(--rule-strong); flex: none; }
+.tb-sep { width: 1px; height: 20px; background: var(--rule-strong); margin: 0 6px; flex: none; }
+.tbtn { background: transparent; border: 1px solid transparent; border-radius: var(--radius); height: 26px; min-width: 26px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: default; flex: none; white-space: nowrap; }
+.tbtn:hover { background: var(--hover); border-color: var(--rule-strong); }
+.tbtn:active, .tbtn[aria-pressed="true"] { background: var(--pressed); border-color: var(--ctrl-border); }
+.tbtn:disabled { opacity: .5; }
+.tbtn .caret { width: 10px; height: 10px; }
+.tbtn .g { font: 600 14px/1 var(--font-doc); width: 16px; text-align: center; }
+.tb-select { height: 24px; font-size: 12px; background: var(--ctrl-bg); border: 1px solid var(--ctrl-border); border-radius: var(--radius); padding: 0 4px; }
+.toolbar .grow { flex: 1; }
+.ctx { display: flex; align-items: center; gap: 2px; padding: 0 4px 0 8px; margin-left: 4px; border-left: 1px solid var(--rule-strong); }
+.ctx .ctx-name { font-size: 11.5px; color: var(--text-muted); margin-right: 4px; }
+.modeseg { display: inline-flex; border: 1px solid var(--ctrl-border); border-radius: var(--radius); }
+.modeseg button { border: 0; background: var(--ctrl-bg); height: 24px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; cursor: default; }
+.modeseg button + button { border-left: 1px solid var(--ctrl-border); }
+.modeseg button[aria-pressed="true"] { background: var(--accent-weak); color: var(--sel-text); box-shadow: inset 0 -2px 0 var(--accent); }
+.modeseg button:focus-visible { outline-offset: -3px; }
+
+/* galerij met vraagtypen (dropdown van "Insert question") */
+.dd { position: relative; }
+.gallery { position: absolute; top: 100%; left: 0; z-index: 55; width: 560px; margin-top: 2px; background: var(--ctrl-bg); border: 1px solid var(--rule-strong); box-shadow: 0 3px 8px rgba(40,30,10,.18); padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
+.gallery h4 { grid-column: 1 / -1; margin: 6px 4px 2px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+.gallery h4:first-child { margin-top: 0; }
+.gallery button { display: grid; grid-template-columns: 22px 1fr; align-items: center; text-align: left; height: 26px; border: 0; background: transparent; padding: 0 6px; cursor: default; border-radius: var(--radius); }
+.gallery button:hover, .gallery button:focus { background: var(--accent-weak); color: var(--sel-text); }
+.gallery button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.gallery button .qn { display: none; }
+.show-qn .gallery button .qn { display: inline; margin-left: 6px; }
+.gallery .most { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+.gallery .most button { grid-template-columns: 1fr; height: 54px; justify-items: center; text-align: center; border: 1px solid var(--rule); font-size: 12px; gap: 2px; }
+
+/* werkruimte */
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ws { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0,1fr) 290px; }
+.ws.no-left { grid-template-columns: 0 minmax(0,1fr) 290px; }
+.ws.no-right { grid-template-columns: 220px minmax(0,1fr) 0; }
+.ws.no-left.no-right { grid-template-columns: 0 minmax(0,1fr) 0; }
+.pane { background: var(--panel); display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.pane.left { border-right: 1px solid var(--rule-strong); }
+.pane.right { border-left: 1px solid var(--rule-strong); }
+.pane-head { height: 28px; display: flex; align-items: stretch; gap: 0; padding: 0 4px 0 0; background: var(--chrome); border-bottom: 1px solid var(--rule); flex: none; }
+.pane-head .ptab { border: 0; background: transparent; padding: 0 10px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: default; }
+.pane-head .ptab[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.pane-head .ptab:focus-visible { outline-offset: -2px; }
+.pane-head .ptitle { display: flex; align-items: center; padding: 0 8px; font-size: 12px; font-weight: 600; }
+.pane-head .grow { flex: 1; }
+.pane-head .tbtn { height: 22px; min-width: 22px; align-self: center; }
+.pane-body { flex: 1; overflow: auto; min-height: 0; }
+
+/* pakketboom */
+.tree { list-style: none; margin: 0; padding: 4px 0; font-size: 12.5px; }
+.tree [role="treeitem"] { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px 0 calc(8px + var(--lvl, 0) * 14px); cursor: default; white-space: nowrap; }
+.tree [role="treeitem"]:hover { background: var(--hover); }
+.tree [role="treeitem"][aria-selected="true"] { background: var(--accent-weak); color: var(--sel-text); box-shadow: inset 2px 0 0 var(--accent); }
+.tree [role="treeitem"]:focus-visible { outline-offset: -2px; }
+.tree .cnt { margin-left: auto; color: var(--text-muted); font-size: 11.5px; }
+.tree .grp-row { font-weight: 600; }
+.tree .badge { margin-left: auto; }
+.pane-foot { border-top: 1px solid var(--rule); padding: 6px 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+.loose-note { margin: 8px; padding: 8px; border: 1px solid var(--rule-strong); background: var(--ctrl-bg); font-size: 12px; }
+
+/* midden: tabbladen, bureau, problemen */
+.center { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.doctabs { display: flex; align-items: stretch; height: 30px; background: var(--chrome); border-bottom: 1px solid var(--rule-strong); padding: 0 4px; gap: 2px; flex: none; }
+.doctab { display: flex; align-items: center; gap: 6px; padding: 0 6px 0 10px; border: 1px solid transparent; border-bottom: 0; margin-top: 4px; background: transparent; font-size: 12px; cursor: default; max-width: 240px; }
+.doctab[aria-selected="true"] { background: var(--canvas); border-color: var(--rule-strong); }
+.doctab .x { width: 18px; height: 18px; display: grid; place-items: center; border-radius: var(--radius); }
+.doctab .x:hover { background: var(--hover); }
+.doctab .dot { color: var(--text-muted); }
+.doctab:focus-visible { outline-offset: -2px; }
+.desk { flex: 1; min-height: 0; overflow: auto; background: var(--canvas); padding: 24px 16px 40px; position: relative; }
+.paper { background: var(--paper); color: var(--text); box-shadow: var(--page-shadow); max-width: 640px; min-height: 420px; margin: 0 auto; padding: 44px 56px 56px; font: 16px/1.55 var(--font-doc); }
+.paper [contenteditable] { outline: none; }
+.paper p { margin: 0 0 12px; }
+.ph:empty::before { content: attr(data-ph); color: var(--text-muted); font-style: italic; pointer-events: none; }
+.paper .txt { min-height: 1.55em; }
+.paper .txt:focus-visible, .paper .ct:focus-visible, .paper .prompt:focus-visible { outline: none; box-shadow: 0 1px 0 var(--accent); }
+
+/* ingevoegde interactie (stap 0: inhoudsbesturingselement) */
+.obj { position: relative; margin: 26px -12px 16px; padding: 10px 12px; border: 1px dashed var(--object-rule); }
+.obj:hover { border-style: solid; }
+.obj .otab { position: absolute; left: -1px; top: -19px; height: 18px; padding: 0 6px; display: flex; align-items: center; gap: 4px; font: 11.5px/1 var(--font-ui); color: var(--text-muted); background: var(--paper); border: 1px dashed var(--object-rule); border-bottom: 0; cursor: default; }
+.obj.is-sel { border: 1px solid var(--accent); outline: 1px solid var(--accent); }
+.obj.is-sel .otab { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
+.obj:focus-visible { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.obj .otab .qn { display: none; }
+.show-qn .obj .otab .qn { display: inline; font-family: var(--font-mono); font-size: 10.5px; }
+.obj .prompt { margin: 0 0 8px; min-height: 1.55em; }
+.choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.choice { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; min-height: 32px; padding: 0 4px; }
+.choice .radio { width: 16px; height: 16px; border: 1.5px solid var(--text-muted); border-radius: 50%; }
+.choice .ct { min-height: 1.55em; }
+.choice.correct { background: var(--ok-weak); box-shadow: inset 3px 0 0 var(--ok); }
+.choice .mark { visibility: hidden; font: 12px var(--font-ui); height: 24px; padding: 0 8px; border: 1px solid var(--ctrl-border); background: var(--ctrl-bg); border-radius: var(--radius); display: inline-flex; align-items: center; gap: 4px; cursor: default; color: var(--text); }
+.obj.is-sel .choice .mark, .obj.nocorrect .choice .mark, .choice:hover .mark, .choice:focus-within .mark, .choice.correct .mark { visibility: visible; }
+.choice.correct .mark { border-color: var(--ok); color: var(--ok); background: transparent; font-weight: 600; }
+.choice .mark:hover { background: var(--hover); }
+.ofoot { display: flex; gap: 10px; align-items: center; margin-top: 8px; font: 12px/1.3 var(--font-ui); color: var(--text-muted); }
+.ofoot .st-warn { color: var(--warn); display: inline-flex; gap: 4px; align-items: center; }
+.ofoot .st-ok { color: var(--ok); display: inline-flex; gap: 4px; align-items: center; }
+.ofoot .add { margin-left: auto; }
+.btn { font: 12px var(--font-ui); background: var(--ctrl-bg); height: 24px; padding: 0 10px; border: 1px solid var(--ctrl-border); border-radius: var(--radius); cursor: default; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.link { border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; padding: 0 2px; }
+
+/* preview (kandidaatweergave) */
+.preview-banner { display: flex; align-items: center; gap: 10px; max-width: 640px; margin: 0 auto 10px; font-size: 12px; color: var(--text-muted); }
+.preview-banner b { color: var(--text); }
+.paper.candidate .cand-choice { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border: 1px solid var(--rule); margin: 0 0 6px; cursor: pointer; }
+.paper.candidate .cand-choice:has(input:checked) { border-color: var(--accent); background: var(--accent-weak); }
+.paper.candidate input[type=radio] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+.trybar { display: flex; align-items: center; gap: 10px; max-width: 640px; margin: 12px auto 0; padding: 8px 10px; background: var(--panel); border: 1px solid var(--rule-strong); font-size: 12px; }
+.trybar .score { font-weight: 600; }
+.trybar .score.ok { color: var(--ok); }
+.trybar .score.no { color: var(--error); }
+
+/* XML-weergave */
+.xmlview { max-width: 760px; margin: 0 auto; background: var(--ctrl-bg); border: 1px solid var(--rule-strong); }
+.xmlview .xbar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--rule); font-size: 12px; background: var(--panel); }
+.xmlview pre { margin: 0; padding: 12px 14px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* problemen */
+.dock { border-top: 1px solid var(--rule-strong); background: var(--panel); max-height: 170px; display: flex; flex-direction: column; flex: none; }
+.problems { list-style: none; margin: 0; padding: 0; overflow: auto; font-size: 12px; }
+.problems li { display: grid; grid-template-columns: 20px 1fr auto; gap: 6px; align-items: start; padding: 4px 10px; border-bottom: 1px solid var(--rule); cursor: default; }
+.problems li:hover { background: var(--hover); }
+.problems li[aria-selected="true"] { background: var(--accent-weak); color: var(--sel-text); }
+.problems li .where { color: var(--text-muted); white-space: nowrap; }
+.problems li .sevw { font-weight: 600; }
+.problems .empty { display: block; color: var(--text-muted); padding: 8px 10px; }
+.sev-error { color: var(--error); } .sev-warn { color: var(--warn); } .sev-ok { color: var(--ok); }
+
+/* eigenschappen */
+.props-title { padding: 8px 10px 6px; border-bottom: 1px solid var(--rule); }
+.props-title b { display: block; font-size: 13px; }
+.qn { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+.hide-qn-default .qn.opt { display: none; }
+.show-qn .hide-qn-default .qn.opt { display: block; }
+details.sec { border-bottom: 1px solid var(--rule); }
+details.sec > summary { list-style: none; height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 8px; font-weight: 600; font-size: 12px; cursor: default; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary:hover { background: var(--hover); }
+details.sec > summary:focus-visible { outline-offset: -2px; }
+details.sec[open] > summary .chev { transform: rotate(90deg); }
+details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--text-muted); }
+.fields { padding: 4px 10px 10px; display: grid; gap: 8px; font-size: 12px; }
+.field { display: grid; grid-template-columns: 108px 1fr; align-items: center; gap: 2px 8px; }
+.field .qn { grid-column: 2; display: none; }
+.show-qn .field .qn { display: block; }
+.inp, .sel, .num { height: 24px; width: 100%; font-size: 12px; background: var(--ctrl-bg); border: 1px solid var(--ctrl-border); border-radius: var(--radius); padding: 0 6px; min-width: 0; }
+.num { width: 64px; }
+.inp:focus-visible, .sel:focus-visible, .num:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+.chkl { display: inline-flex; gap: 6px; align-items: center; }
+.chkl input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); }
+.vtable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.vtable th, .vtable td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--rule); }
+.vtable th { color: var(--text-muted); font-weight: 600; }
+.vtable td.m { font-family: var(--font-mono); font-size: 11.5px; }
+
+/* statusbalk */
+.statusbar { height: 24px; display: flex; align-items: stretch; background: var(--chrome); border-top: 1px solid var(--rule-strong); font-size: 11.5px; flex: none; }
+.statusbar > * { display: flex; align-items: center; gap: 5px; padding: 0 10px; border: 0; border-right: 1px solid var(--rule); background: transparent; white-space: nowrap; }
+.statusbar button { cursor: default; }
+.statusbar button:hover { background: var(--hover); }
+.statusbar button:focus-visible { outline-offset: -2px; }
+.statusbar .grow { flex: 1; border-right: 0; }
+.statusbar .i { width: 14px; height: 14px; }
+.statusbar .warnsave { color: var(--warn); }
+
+/* startscherm */
+.start { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px 1fr; background: var(--panel); }
+.start nav { background: var(--chrome); border-right: 1px solid var(--rule-strong); padding: 12px 0; display: flex; flex-direction: column; }
+.start nav button { text-align: left; border: 0; background: transparent; height: 30px; padding: 0 16px; display: flex; align-items: center; gap: 8px; cursor: default; }
+.start nav button:hover { background: var(--hover); }
+.start nav button[aria-current="true"] { background: var(--accent-weak); color: var(--sel-text); box-shadow: inset 3px 0 0 var(--accent); }
+.start nav button:focus-visible { outline-offset: -2px; }
+.start nav .sep { height: 1px; background: var(--rule-strong); margin: 8px 16px; }
+.start main { padding: 22px 32px; overflow: auto; }
+.start h2 { font-size: 14px; font-weight: 600; margin: 0 0 10px; }
+.start h3 { font-size: 12px; font-weight: 600; margin: 22px 0 6px; color: var(--text-muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, 150px); gap: 12px; }
+.tile { border: 1px solid var(--rule-strong); background: var(--ctrl-bg); padding: 0; display: flex; flex-direction: column; text-align: left; cursor: default; }
+.tile:hover { border-color: var(--ctrl-border); }
+.tile .thumb { height: 108px; background: var(--paper); border-bottom: 1px solid var(--rule); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.tile .thumb i { display: block; height: 3px; background: #CFC9BE; }
+.tile .thumb .o { display: flex; align-items: center; gap: 6px; }
+.tile .thumb .o b { width: 8px; height: 8px; border: 1.25px solid #8F897D; border-radius: 50%; flex: none; }
+.tile .thumb .o i { flex: 1; }
+.tile .thumb .box { height: 14px; border: 1.25px solid #8F897D; width: 70%; }
+.tile .cap { padding: 6px 10px 8px; font-size: 12px; }
+.tile .cap b { display: block; font-weight: 600; font-size: 12.5px; }
+.tile .cap span { color: var(--text-muted); }
+.recent { width: 100%; max-width: 720px; border-collapse: collapse; font-size: 12px; }
+.recent td, .recent th { padding: 4px 8px; border-bottom: 1px solid var(--rule); text-align: left; }
+.recent th { font-weight: 600; color: var(--text-muted); }
+.recent tr:hover td { background: var(--hover); }
+.recover { max-width: 720px; border: 1px solid var(--warn); background: var(--warn-weak); padding: 10px 12px; margin-bottom: 18px; }
+.recover b { display: block; margin-bottom: 4px; }
+.recover .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.dropzone { max-width: 720px; border: 1px dashed var(--ctrl-border); padding: 10px 12px; color: var(--text-muted); font-size: 12px; margin-top: 10px; }
+
+/* dialogen */
+.scrim { position: absolute; inset: 0; background: rgba(30,28,24,.28); z-index: 80; display: grid; place-items: center; }
+.dialog { background: var(--panel); border: 1px solid var(--ctrl-border); box-shadow: 0 8px 24px rgba(0,0,0,.25); width: 520px; max-width: calc(100% - 40px); }
+.dialog .dh { height: 30px; display: flex; align-items: center; padding: 0 12px; font-weight: 600; background: var(--chrome); border-bottom: 1px solid var(--rule); }
+.dialog .dh .tag { margin-left: auto; font-weight: 400; font-size: 11px; color: var(--text-muted); }
+.dialog .db { padding: 14px 16px; display: grid; gap: 10px; }
+.dialog .db p { margin: 0; }
+.dialog .df { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--rule); }
+.window.win .dialog .df.os { flex-direction: row; }
+.dialog .fsrow { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; }
+.dialog .folders { height: 110px; border: 1px solid var(--ctrl-border); background: var(--ctrl-bg); overflow: auto; font-size: 12px; }
+.dialog .folders div { padding: 3px 8px; display: flex; gap: 6px; align-items: center; }
+.dialog .folders div.cur { background: var(--accent-weak); color: var(--sel-text); }
+.dialog .radio-list { display: grid; gap: 6px; }
+.dialog .radio-list label { display: grid; grid-template-columns: 18px 1fr; gap: 4px; align-items: start; }
+.dialog .radio-list input { margin: 3px 0 0; accent-color: var(--accent); }
+.dialog .radio-list small { display: block; color: var(--text-muted); }
+.note-box { border-left: 3px solid var(--accent); padding: 4px 10px; background: var(--ctrl-bg); font-size: 12px; }
+
+/* melding (toast in de statusbalk-stijl, geen zwevende kaart) */
+.msgbar { display: flex; align-items: center; gap: 10px; padding: 5px 12px; font-size: 12px; background: var(--warn-weak); border-bottom: 1px solid var(--rule-strong); flex: none; }
+.msgbar.info { background: var(--accent-weak); color: var(--sel-text); }
+.msgbar .grow { flex: 1; }
+
+/* forced colors / reduced motion (ADR 0005) */
+@media (forced-colors: active) {
+  .obj.is-sel, .tree [role="treeitem"][aria-selected="true"], .problems li[aria-selected="true"], .doctab[aria-selected="true"], .modeseg button[aria-pressed="true"] { outline: 2px solid Highlight; }
+  .choice.correct { outline: 2px solid CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-new" viewBox="0 0 16 16"><path d="M3.75 1.75h6l2.5 2.5v10h-8.5z"/><path d="M9.75 1.75v2.5h2.5"/></symbol>
+    <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.75 3.25h4.5l1.5 1.5h6.5v8.5h-12.5z"/><path d="M1.75 6.75h12.5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.25 2.25h9.5l2 2v9.5h-11.5z"/><path d="M4.75 2.25v3.5h5.5v-3.5"/><path d="M4.75 13.75v-4.5h6.5v4.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 1.75v8.5M4.75 7l3.25 3.25L11.25 7"/><path d="M2.25 11.25v2.5h11.5v-2.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.25 3.25l-3 3 3 3"/><path d="M2.75 6.25h6.5a4 4 0 0 1 0 8h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.75 3.25l3 3-3 3"/><path d="M13.25 6.25h-6.5a4 4 0 0 0 0 8h3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 16 16"><path d="M6.25 3.75h7.5M6.25 8h7.5M6.25 12.25h7.5"/><path d="M2.5 3.75h1M2.5 8h1M2.5 12.25h1" stroke-width="2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M1.75 11.25l4-4 3 3 2-2 3.5 3.5"/><path d="M10.25 5.25h1" stroke-width="2"/></symbol>
+    <symbol id="i-table" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 6.25h12.5M1.75 9.75h12.5M6.25 2.75v10.5"/></symbol>
+    <symbol id="i-math" viewBox="0 0 16 16"><path d="M1.75 9.25l2 0 2 4.5 3-11.5h5.5"/><path d="M9.75 7.25l3.5 4.5M13.25 7.25l-3.5 4.5"/></symbol>
+    <symbol id="i-choice" viewBox="0 0 16 16"><circle cx="3.75" cy="4.25" r="2"/><circle cx="3.75" cy="11.75" r="2"/><path d="M8.25 4.25h6M8.25 11.75h6"/><circle cx="3.75" cy="4.25" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-textentry" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5z"/><path d="M5.25 6.75v2.5"/></symbol>
+    <symbol id="i-order" viewBox="0 0 16 16"><path d="M6.25 3.75h7.5M6.25 8h7.5M6.25 12.25h7.5"/><path d="M2.75 2.75v2M2.25 7.25h1.5v1.5h-1.5v1.5h1.5M2.25 11.25h1.5v2h-1.5"/></symbol>
+    <symbol id="i-match" viewBox="0 0 16 16"><path d="M1.75 3.25h3v3h-3zM1.75 9.75h3v3h-3zM11.25 3.25h3v3h-3zM11.25 9.75h3v3h-3z"/><path d="M4.75 4.75l6.5 6.5M4.75 11.25l6.5-6.5"/></symbol>
+    <symbol id="i-hotspot" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><circle cx="9.5" cy="7.5" r="2.5"/></symbol>
+    <symbol id="i-slider" viewBox="0 0 16 16"><path d="M1.75 8h12.5"/><path d="M6.25 5.25h2.5v5.5h-2.5z"/></symbol>
+    <symbol id="i-media" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M6.25 5.5l4 2.5-4 2.5z"/></symbol>
+    <symbol id="i-draw" viewBox="0 0 16 16"><path d="M2.25 13.75l1-3.5 7.5-7.5 2.5 2.5-7.5 7.5z"/><path d="M9.25 4.25l2.5 2.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10.25v-8.5M4.75 5L8 1.75 11.25 5"/><path d="M2.25 11.25v2.5h11.5v-2.5"/></symbol>
+    <symbol id="i-endattempt" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5z"/><path d="M5.75 8h4.5"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 16 16"><path d="M2.25 4.25h3.5a1.5 1.5 0 1 1 3 0h3v3a1.5 1.5 0 1 1 0 3v3.5h-9.5z"/></symbol>
+    <symbol id="i-gap" viewBox="0 0 16 16"><path d="M1.75 8h2.5M11.75 8h2.5"/><path d="M5.25 5.75h5.5v4.5h-5.5z" stroke-dasharray="1.5 1.5"/></symbol>
+    <symbol id="i-dropdown" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5z"/><path d="M9.75 7l1.5 1.5L12.75 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.75 8.25l3.5 3.5 7-7.5"/></symbol>
+    <symbol id="i-error" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.75 5.75l4.5 4.5M10.25 5.75l-4.5 4.5"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5"/><path d="M8 11.5v.5" stroke-width="1.75"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 16 16"><path d="M6.25 3.75l4.25 4.25-4.25 4.25"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 16 16"><path d="M3.75 6.25l4.25 4.25 4.25-4.25"/></symbol>
+    <symbol id="i-preview" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v8.5h-12.5z"/><path d="M5.25 14.25h5.5M8 11.25v3"/><path d="M6.75 5.25l3 1.75-3 1.75z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 16 16"><path d="M2.25 13.75l1-3.5 7.5-7.5 2.5 2.5-7.5 7.5z"/></symbol>
+    <symbol id="i-item" viewBox="0 0 16 16"><path d="M3.25 1.75h9.5v12.5h-9.5z"/><path d="M5.75 5.25h4.5M5.75 8h4.5M5.75 10.75h2.5"/></symbol>
+    <symbol id="i-test" viewBox="0 0 16 16"><path d="M2.25 1.75h7.5v9.5h-7.5z"/><path d="M6.25 11.25v3h7.5v-9.5h-4"/></symbol>
+    <symbol id="i-stim" viewBox="0 0 16 16"><path d="M1.75 2.75h5.5a1 1 0 0 1 .75.5 1 1 0 0 1 .75-.5h5.5v10h-5.5l-.75.75-.75-.75h-5.5z"/><path d="M8 3.25v10"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.75 3.25h4.5l1.5 1.5h6.5v8.5h-12.5z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="6.75" cy="6.75" r="4.5"/><path d="M10 10l4.25 4.25"/></symbol>
+    <symbol id="i-insert" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M8 5.25v5.5M5.25 8h5.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-code" viewBox="0 0 16 16"><path d="M5.25 4.25L1.75 8l3.5 3.75M10.75 4.25L14.25 8l-3.5 3.75"/></symbol>
+    <symbol id="i-recover" viewBox="0 0 16 16"><path d="M2.75 8a5.25 5.25 0 1 0 1.5-3.7"/><path d="M2.25 1.75v3h3"/><path d="M8 5v3.25l2 1.25"/></symbol>
+    <symbol id="i-min" viewBox="0 0 16 16"><path d="M3.5 8h9" stroke-width="1"/></symbol>
+    <symbol id="i-max" viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z" stroke-width="1"/></symbol>
+  </defs>
+</svg>
+
+<header class="demo">
+  <h1>Step 1 · Application shell · variant A</h1>
+  <span role="group" aria-label="Environment"><span class="lbl">Run as</span><span class="seg" id="envseg">
+    <button type="button" data-env="win" aria-pressed="true">Windows</button><button type="button" data-env="mac" aria-pressed="false">macOS</button><button type="button" data-env="linux" aria-pressed="false">Linux</button><button type="button" data-env="chrome" aria-pressed="false">Web · Chrome/Edge</button><button type="button" data-env="firefox" aria-pressed="false">Web · Firefox/Safari</button>
+  </span></span>
+  <span class="grow"></span>
+  <button class="btn" type="button" id="demo-crash" title="Desktop: the app stops without saving. Web: the tab is closed.">Simulate crash / closed tab</button>
+  <button class="btn" type="button" id="demo-reset">Restart prototype</button>
+</header>
+<ol class="path" id="path" aria-label="Common path progress">
+  <li data-step="start">Start</li><li data-step="new">New question</li><li data-step="text">Type text</li><li data-step="mc">Insert multiple choice</li><li data-step="correct">Mark correct answer</li><li data-step="preview">Preview and answer</li><li data-step="save">Save</li>
+</ol>
+
+<div class="stage"><div class="stage-wrap">
+<div class="window win" id="win">
+  <div class="browserbar" aria-hidden="true"><span class="tabchip"><svg class="i"><use href="#i-item"/></svg><span id="bb-title">QTI Editor</span></span><span class="url">https://qti-editor.example/</span></div>
+  <div class="macbar" id="macbar"></div>
+  <div class="titlebar">
+    <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+    <svg class="i appicon" aria-hidden="true"><use href="#i-item"/></svg>
+    <span class="ttl" id="ttl">QTI Editor</span>
+    <span class="grow"></span>
+    <div class="search" id="search-host"></div>
+    <span class="grow"></span>
+    <span class="caps" aria-hidden="true"><span><svg class="i"><use href="#i-min"/></svg></span><span><svg class="i"><use href="#i-max"/></svg></span><span><svg class="i"><use href="#i-close"/></svg></span></span>
+    <span class="gnome" aria-hidden="true"><span><svg class="i"><use href="#i-close"/></svg></span></span>
+  </div>
+  <ul class="menubar" id="menubar" role="menubar" aria-label="Main menu"></ul>
+  <div class="search-web" id="search-web"><span class="appname">QTI Editor</span><span class="grow"></span></div>
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Standard" hidden>
+    <button class="tbtn" type="button" data-cmd="save" data-tip="save" aria-label="Save"><svg class="i"><use href="#i-save"/></svg></button>
+    <button class="tbtn" type="button" data-cmd="undo" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+    <button class="tbtn" type="button" aria-label="Redo" disabled><svg class="i"><use href="#i-redo"/></svg></button>
+    <span class="tb-sep"></span>
+    <select class="tb-select" aria-label="Paragraph style"><option>Normal text</option><option>Heading</option><option>Instruction</option></select>
+    <button class="tbtn" type="button" aria-label="Bold" aria-pressed="false" data-cmd="bold"><span class="g" aria-hidden="true">B</span></button>
+    <button class="tbtn" type="button" aria-label="Italic" aria-pressed="false" data-cmd="italic"><span class="g" aria-hidden="true" style="font-style:italic;font-weight:400">I</span></button>
+    <button class="tbtn" type="button" aria-label="Underline" aria-pressed="false"><span class="g" aria-hidden="true" style="text-decoration:underline;font-weight:400">U</span></button>
+    <button class="tbtn" type="button" aria-label="Bulleted list"><svg class="i"><use href="#i-list"/></svg></button>
+    <span class="tb-sep"></span>
+    <button class="tbtn" type="button" aria-label="Insert picture" data-cmd="stub:Insert picture"><svg class="i"><use href="#i-image"/></svg></button>
+    <button class="tbtn" type="button" aria-label="Insert table" data-cmd="stub:Insert table"><svg class="i"><use href="#i-table"/></svg></button>
+    <button class="tbtn" type="button" aria-label="Insert equation" data-cmd="stub:Insert equation"><svg class="i"><use href="#i-math"/></svg></button>
+    <span class="dd">
+      <button class="tbtn" type="button" id="insq" aria-haspopup="true" aria-expanded="false" aria-controls="gallery"><svg class="i"><use href="#i-insert"/></svg>Insert question<svg class="i caret"><use href="#i-chev-d"/></svg></button>
+      <div class="gallery" id="gallery" role="dialog" aria-label="Insert question" hidden></div>
+    </span>
+    <span class="ctx" id="ctx" hidden aria-label="Multiple choice tools" role="group">
+      <span class="ctx-name">Multiple choice</span>
+      <button class="tbtn" type="button" data-cmd="markFocused"><svg class="i"><use href="#i-check"/></svg>Mark correct</button>
+      <button class="tbtn" type="button" data-cmd="addChoice"><svg class="i"><use href="#i-plus"/></svg>Add choice</button>
+    </span>
+    <span class="grow"></span>
+    <span class="modeseg" role="group" aria-label="View">
+      <button type="button" id="mode-edit" aria-pressed="true" data-cmd="edit"><svg class="i"><use href="#i-edit"/></svg>Edit</button><button type="button" id="mode-prev" aria-pressed="false" data-cmd="preview"><svg class="i"><use href="#i-preview"/></svg>Preview</button>
+    </span>
+  </div>
+  <div id="msgbar-host"></div>
+
+  <div class="body" id="body">
+    <!-- startscherm -->
+    <section class="start" id="start" aria-label="Start">
+      <nav aria-label="Start">
+        <button type="button" aria-current="true"><svg class="i"><use href="#i-new"/></svg>New</button>
+        <button type="button" data-cmd="open"><svg class="i"><use href="#i-open"/></svg>Open…</button>
+        <button type="button" data-cmd="stub:Open folder"><svg class="i"><use href="#i-folder"/></svg>Open folder…</button>
+        <span class="sep"></span>
+        <button type="button" data-cmd="stub:Import package"><svg class="i"><use href="#i-download"/></svg>Import…</button>
+        <span class="grow" style="flex:1"></span>
+        <button type="button" data-cmd="settings">Settings</button>
+        <button type="button" data-cmd="help">Help <span class="muted" style="margin-left:auto" data-k="help"></span></button>
+      </nav>
+      <main>
+        <div id="recover-host"></div>
+        <h2>New</h2>
+        <div class="tiles">
+          <button class="tile" type="button" data-cmd="newBlank" id="tile-blank"><span class="thumb" aria-hidden="true"><i style="width:80%"></i><i style="width:60%"></i></span><span class="cap"><b>Blank question</b><span>Start with text</span></span></button>
+          <button class="tile" type="button" data-cmd="newMC"><span class="thumb" aria-hidden="true"><i style="width:75%"></i><span class="o"><b></b><i></i></span><span class="o"><b></b><i></i></span><span class="o"><b></b><i></i></span></span><span class="cap"><b>Multiple choice</b><span>Pick one answer</span></span></button>
+          <button class="tile" type="button" data-cmd="stub:New short answer question"><span class="thumb" aria-hidden="true"><i style="width:80%"></i><i style="width:50%"></i><span class="box"></span></span><span class="cap"><b>Short answer</b><span>Type a word or number</span></span></button>
+          <button class="tile" type="button" data-cmd="stub:New test"><span class="thumb" aria-hidden="true"><i style="width:40%"></i><i style="width:90%"></i><i style="width:90%"></i><i style="width:90%"></i></span><span class="cap"><b>Test</b><span>Several questions in order</span></span></button>
+          <button class="tile" type="button" data-cmd="stub:New shared text (stimulus)"><span class="thumb" aria-hidden="true"><i style="width:90%"></i><i style="width:90%"></i><i style="width:90%"></i><i style="width:60%"></i></span><span class="cap"><b>Shared text</b><span>Reading text for several questions</span></span></button>
+        </div>
+        <p class="muted" style="margin:10px 0 0;font-size:12px">More question types are in the editor under <b>Insert question</b>. Every new question is saved in a package; you can keep one question per package.</p>
+        <h3>Recent</h3>
+        <table class="recent">
+          <thead><tr><th>Name</th><th>Contents</th><th>Location</th><th>Modified</th></tr></thead>
+          <tbody id="recent-body"></tbody>
+        </table>
+        <div class="dropzone" id="dropzone">You can also drop a package (.zip), a folder or a question file (.xml) here.</div>
+      </main>
+    </section>
+
+    <!-- werkruimte -->
+    <div class="ws" id="ws" hidden>
+      <aside class="pane left" id="pane-left" aria-label="Package">
+        <div class="pane-head" role="tablist" aria-label="Left pane">
+          <button class="ptab" role="tab" type="button" id="lt-pkg" aria-selected="true" aria-controls="lp-pkg">Package</button>
+          <button class="ptab" role="tab" type="button" id="lt-outline" aria-selected="false" aria-controls="lp-outline">Outline</button>
+          <span class="grow"></span>
+          <button class="tbtn" type="button" aria-label="Close left pane" data-cmd="toggleLeft"><svg class="i"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="pane-body" id="lp-pkg" role="tabpanel" aria-labelledby="lt-pkg"></div>
+        <div class="pane-body" id="lp-outline" role="tabpanel" aria-labelledby="lt-outline" hidden></div>
+      </aside>
+      <div class="center">
+        <div class="doctabs" role="tablist" aria-label="Open documents" id="doctabs"></div>
+        <div class="desk" id="desk"></div>
+        <div class="dock" id="dock" hidden>
+          <div class="pane-head"><span class="ptitle">Problems <span class="muted" style="font-weight:400;margin-left:6px" id="dock-count"></span></span><span class="grow"></span>
+            <button class="btn link" type="button" data-cmd="checkPackage">Check whole package</button>
+            <button class="tbtn" type="button" aria-label="Close problems" data-cmd="toggleProblems"><svg class="i"><use href="#i-close"/></svg></button></div>
+          <ul class="problems" id="problems" role="listbox" aria-label="Problems"></ul>
+        </div>
+      </div>
+      <aside class="pane right" id="pane-right" aria-label="Properties">
+        <div class="pane-head" role="tablist" aria-label="Right pane">
+          <button class="ptab" role="tab" type="button" id="rt-props" aria-selected="true" aria-controls="rp-props">Properties</button>
+          <button class="ptab" role="tab" type="button" id="rt-vars" aria-selected="false" aria-controls="rp-vars" hidden>Variables</button>
+          <span class="grow"></span>
+          <button class="tbtn" type="button" aria-label="Close right pane" data-cmd="toggleRight"><svg class="i"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="pane-body" id="rp-props" role="tabpanel" aria-labelledby="rt-props"></div>
+        <div class="pane-body" id="rp-vars" role="tabpanel" aria-labelledby="rt-vars" hidden></div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="statusbar" id="statusbar" hidden>
+    <button type="button" id="sb-problems" data-cmd="toggleProblems" aria-controls="dock"></button>
+    <span id="sb-save"></span>
+    <span class="grow" id="sb-msg" role="status" aria-live="polite"></span>
+    <span id="sb-sel"></span>
+    <span>English (US)</span>
+    <button type="button" data-cmd="stub:Zoom">100%</button>
+  </footer>
+
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+</div>
+<p class="stage-note">Static prototype of the common path. Click, or use the keyboard: <kbd>Alt</kbd> or <kbd>F10</kbd> for the menu (Windows/Linux/web), <kbd>Alt+Q</kbd> to search commands, <span data-k="save"></span> to save, <span data-k="preview"></span> for preview, <kbd>F8</kbd> for the next problem, <kbd>Esc</kbd> to go back. Menu items marked "(not in prototype)" are placed but not built; see kaart.md.</p>
+</div>
+
+<script>
+(function () {
+'use strict';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var win = $('#win');
+
+/* ---------------- state ---------------- */
+var S;
+function fresh() {
+  return {
+    env: S ? S.env : 'win', screen: 'start', mode: 'edit', sel: null, focusChoice: 0,
+    doc: null, tabs: [], activeTab: 'q1', left: true, right: true, problemsOpen: false, curProblem: -1,
+    showQn: false, showVars: false, saved: null, dirty: false, downloadedAt: null, browserCopyAt: null,
+    recovered: null, previewAnswer: null, previewChecked: false, done: {}
+  };
+}
+S = fresh();
+var isWeb = function () { return S.env === 'chrome' || S.env === 'firefox'; };
+var isDesk = function () { return !isWeb(); };
+var isMac = function () { return S.env === 'mac'; };
+
+/* ---------------- one key-binding table (ADR 0005) ---------------- */
+var KEYS = {
+  'new':     { pc: 'Ctrl+N', mac: '⌘N', web: '' },          // browsers reserve Ctrl+N
+  open:      { pc: 'Ctrl+O', mac: '⌘O' },
+  save:      { pc: 'Ctrl+S', mac: '⌘S' },
+  saveAs:    { pc: 'Ctrl+Shift+S', mac: '⇧⌘S' },
+  close:     { pc: 'Ctrl+F4', mac: '⌘W', web: '' },
+  undo:      { pc: 'Ctrl+Z', mac: '⌘Z' },
+  redo:      { pc: 'Ctrl+Y', mac: '⇧⌘Z', linux: 'Ctrl+Shift+Z' },
+  cut: { pc: 'Ctrl+X', mac: '⌘X' }, copy: { pc: 'Ctrl+C', mac: '⌘C' }, paste: { pc: 'Ctrl+V', mac: '⌘V' },
+  pastePlain:{ pc: 'Ctrl+Shift+V', mac: '⌥⇧⌘V' },
+  find:      { pc: 'Ctrl+F', mac: '⌘F' }, replace: { pc: 'Ctrl+H', mac: '⌥⌘F' },
+  bold: { pc: 'Ctrl+B', mac: '⌘B' }, italic: { pc: 'Ctrl+I', mac: '⌘I' }, underline: { pc: 'Ctrl+U', mac: '⌘U' },
+  preview:   { pc: 'Ctrl+Shift+Enter', mac: '⇧⌘↩' },
+  nextProblem: { pc: 'F8', mac: 'F8' }, prevProblem: { pc: 'Shift+F8', mac: '⇧F8' },
+  search:    { pc: 'Alt+Q', mac: '⌃⌥Q' },
+  insertQuestion: { pc: 'Ctrl+Shift+Q', mac: '⇧⌘Q' },
+  equation:  { pc: 'Alt+=', mac: '⌃=' },
+  xml:       { pc: 'Ctrl+Shift+X', mac: '⇧⌘X' },
+  settings:  { pc: '', mac: '⌘,' },
+  help:      { pc: 'F1', mac: '⌘?' },
+  quit:      { pc: 'Alt+F4', mac: '⌘Q', linux: 'Ctrl+Q', web: '' }
+};
+function key(id) {
+  var k = KEYS[id]; if (!k) return '';
+  if (isWeb() && k.web !== undefined) return k.web;
+  if (isMac()) return k.mac || '';
+  if (S.env === 'linux' && k.linux) return k.linux;
+  return k.pc || '';
+}
+
+/* ---------------- command registry: menus, search and keys share it ---------------- */
+// type: 'do' (built in prototype) or 'stub' (placed, not built)
+var STUB = function (l) { return 'stub:' + l; };
+function menus() {
+  var web = isWeb(), ff = S.env === 'firefox';
+  var file = { id: 'file', label: 'File', mn: 'F', items: [
+    { l: 'New question…', k: 'new', c: 'goStart' },
+    { l: 'New test', c: STUB('New test') },
+    { l: 'New shared text (stimulus)', c: STUB('New stimulus') },
+    { l: 'New package', c: STUB('New package') },
+    '-',
+    { l: web ? 'Open…' : 'Open…', k: 'open', c: 'open' },
+    { l: 'Open folder…', c: STUB('Open folder'), hide: ff },
+    { l: 'Open recent', c: 'goStart' },
+    '-',
+    { l: 'Close', k: 'close', c: 'goStart' },
+    { l: ff ? 'Save (download .zip)' : 'Save', k: 'save', c: 'save' },
+    { l: ff ? 'Download as…' : 'Save as…', k: 'saveAs', c: 'saveAs' },
+    '-',
+    { l: 'Import package or questions…', c: STUB('Import') },
+    { l: 'Export ▸ package (.zip), single question (.xml), selected questions', c: STUB('Export') },
+    '-',
+    { l: 'Package properties and metadata…', c: STUB('Package metadata (LOM, QTI metadata, manifest)') },
+    { l: 'Settings…', k: 'settings', c: 'settings', hide: isMac() },
+    '-',
+    { l: isMac() ? '' : 'Exit', k: 'quit', c: 'goStart', hide: isMac() || web }
+  ]};
+  var edit = { id: 'edit', label: 'Edit', mn: 'E', items: [
+    { l: 'Undo', k: 'undo', c: 'undo' }, { l: 'Redo', k: 'redo', c: STUB('Redo') }, '-',
+    { l: 'Cut', k: 'cut', c: STUB('Cut') }, { l: 'Copy', k: 'copy', c: STUB('Copy') }, { l: 'Paste', k: 'paste', c: STUB('Paste') },
+    { l: 'Paste as plain text', k: 'pastePlain', c: STUB('Paste as plain text') }, '-',
+    { l: 'Find…', k: 'find', c: STUB('Find') }, { l: 'Replace…', k: 'replace', c: STUB('Replace') }, '-',
+    { l: 'Go to next problem', k: 'nextProblem', c: 'nextProblem' }, { l: 'Go to previous problem', k: 'prevProblem', c: 'prevProblem' }
+  ]};
+  var view = { id: 'view', label: 'View', mn: 'V', items: [
+    { l: 'Edit', c: 'edit', check: function () { return S.mode === 'edit'; } },
+    { l: 'Preview as student', k: 'preview', c: 'preview', check: function () { return S.mode === 'preview'; } },
+    { l: 'Preview in separate window', c: STUB('Preview in separate window'), hide: web },
+    { l: 'XML (read-only)', k: 'xml', c: 'xml' },
+    '-', { g: 'Panes' },
+    { l: 'Package', c: 'toggleLeft', check: function () { return S.left; } },
+    { l: 'Outline', c: 'outline' },
+    { l: 'Properties', c: 'toggleRight', check: function () { return S.right; } },
+    { l: 'Variables (responses and outcomes)', c: 'toggleVars', check: function () { return S.showVars; } },
+    { l: 'Problems', c: 'toggleProblems', check: function () { return S.problemsOpen; } },
+    '-',
+    { l: 'Show QTI names', c: 'toggleQn', check: function () { return S.showQn; } },
+    { l: 'Zoom in / out / 100 %', c: STUB('Zoom') },
+    { l: 'Theme: system, light, dark', c: STUB('Theme') }
+  ]};
+  var insert = { id: 'insert', label: 'Insert', mn: 'I', items: [
+    { l: 'Question…', k: 'insertQuestion', c: 'gallery' },
+    { l: 'Multiple choice', c: 'insertMC' },
+    '-', { g: 'Content' },
+    { l: 'Picture…', c: STUB('Picture') }, { l: 'Audio or video…', c: STUB('Audio or video') },
+    { l: 'Table', c: STUB('Table') }, { l: 'Equation (MathML)', k: 'equation', c: STUB('Equation (MathML)') },
+    { l: 'Symbol…', c: STUB('Symbol') }, { l: 'Link…', c: STUB('Link') },
+    '-', { g: 'For the student, depending on the answer' },
+    { l: 'Feedback in the text (inline)', c: STUB('Inline feedback (qti-feedback-inline)') },
+    { l: 'Feedback block', c: STUB('Feedback block (qti-feedback-block)') },
+    { l: 'Message after answering (modal)', c: STUB('Modal feedback (qti-modal-feedback)') },
+    '-', { g: 'Advanced' },
+    { l: 'Instructions for a role (rubric block)', c: STUB('Rubric block') },
+    { l: 'Shared text (stimulus) reference', c: STUB('Stimulus reference') },
+    { l: 'Printed variable', c: STUB('Printed variable') },
+    { l: 'Template block / template inline', c: STUB('Template block / inline') },
+    { l: 'Glossary term…', c: STUB('Glossary term (catalog)') }
+  ]};
+  var format = { id: 'format', label: 'Format', mn: 'o', items: [
+    { l: 'Bold', k: 'bold', c: 'bold' }, { l: 'Italic', k: 'italic', c: 'italic' }, { l: 'Underline', k: 'underline', c: STUB('Underline') },
+    { l: 'Paragraph style ▸ Normal, Heading, Instruction…', c: STUB('Paragraph style') },
+    { l: 'Lists and indentation…', c: STUB('Lists') }, { l: 'Alignment', c: STUB('Alignment') },
+    '-',
+    { l: 'Styles and classes (shared vocabulary)…', c: STUB('Styles and classes: qti-* shared vocabulary') },
+    { l: 'Stylesheets…', c: STUB('Stylesheets (qti-stylesheet)') },
+    { l: 'Language of selection…', c: STUB('xml:lang of selection') },
+    { l: 'Text direction', c: STUB('dir') }
+  ]};
+  var question = { id: 'question', label: 'Question', mn: 'u', items: [
+    { l: 'Question properties', c: 'selectItem' },
+    { l: 'Correct answer and points', c: 'selectMC' },
+    { l: 'Scoring rules (response processing)…', c: STUB('Scoring rules: templates and free response processing (step 4)') },
+    { l: 'Feedback…', c: STUB('Feedback (step 5)') },
+    '-',
+    { l: 'Variables (responses and outcomes)', c: 'toggleVars' },
+    { l: 'Template variables and processing…', c: STUB('Template variables and template processing (step 6)') },
+    { l: 'Accessibility (catalog, ARIA, spoken text)…', c: STUB('Accessibility: catalog, ARIA, SSML, glossary (step 7)') },
+    { l: 'Companion materials (calculator, ruler…)…', c: STUB('Companion materials (step 9)') },
+    { l: 'Metadata…', c: STUB('Item metadata (step 10)') },
+    '-',
+    { l: 'Check question', k: 'nextProblem', c: 'checkPackage' }
+  ]};
+  var test = { id: 'test', label: 'Test', mn: 'T', items: [
+    { l: 'New test from these questions', c: STUB('New test from questions (step 8)') },
+    { l: 'Parts and sections…', c: STUB('Test parts and sections (step 8)') },
+    { l: 'Selection and order…', c: STUB('Selection and ordering (step 8)') },
+    { l: 'Time limits…', c: STUB('Time limits (step 8)') },
+    { l: 'Attempts, review and skipping…', c: STUB('Item session control (step 8)') },
+    { l: 'Branching and preconditions…', c: STUB('Branching and preconditions (step 8)') },
+    { l: 'Test scoring (outcome processing)…', c: STUB('Outcome processing (step 8)') },
+    { l: 'Test feedback…', c: STUB('Test feedback (step 8)') }
+  ]};
+  var tools = { id: 'tools', label: 'Tools', mn: 'l', items: [
+    { l: 'Check package', c: 'checkPackage' },
+    { l: 'Spelling and language…', c: STUB('Spelling') },
+    { l: 'Edit as XML…', c: STUB('Edit as XML (validated before applying)') },
+    '-',
+    { l: web ? 'Settings…' : (isMac() ? '' : 'Options…'), k: 'settings', c: 'settings', hide: isMac() }
+  ]};
+  var help = { id: 'help', label: 'Help', mn: 'H', items: [
+    { l: 'Search commands…', k: 'search', c: 'search' },
+    { l: 'Help', k: 'help', c: 'help' },
+    { l: 'Keyboard shortcuts', c: STUB('Keyboard shortcuts') },
+    { l: 'QTI 3.0 reference (1EdTech)', c: STUB('Open spec in browser') },
+    '-', { l: 'About QTI Editor', c: STUB('About'), hide: isMac() }
+  ]};
+  var list = [file, edit, view, insert, format, question, test, tools, help];
+  if (isMac()) {
+    list.unshift({ id: 'app', label: 'QTI Editor', app: true, items: [
+      { l: 'About QTI Editor', c: STUB('About') }, '-',
+      { l: 'Settings…', k: 'settings', c: 'settings' }, '-',
+      { l: 'Hide QTI Editor', c: STUB('Hide') }, { l: 'Quit QTI Editor', k: 'quit', c: 'goStart' }
+    ]});
+    list.splice(list.length - 1, 0, { id: 'window', label: 'Window', items: [
+      { l: 'Minimize', c: STUB('Minimize') }, { l: 'Zoom', c: STUB('Zoom') }, '-', { l: 'Bring All to Front', c: STUB('Bring all to front') }
+    ]});
+  }
+  return list;
+}
+
+/* ---------------- menubar with roving tabindex, arrows, Enter/Escape ---------------- */
+var menubar = $('#menubar');
+var openMenu = null;
+function buildMenubar() {
+  var host = isMac() ? $('#macbar') : null;
+  if (host) { host.appendChild(menubar); }
+  else if (isWeb()) { var sw = $('#search-web'); sw.insertBefore(menubar, $('.grow', sw)); }
+  else { win.insertBefore(menubar, $('#search-web')); }
+  menubar.innerHTML = '';
+  menus().forEach(function (m, idx) {
+    var li = document.createElement('li'); li.setAttribute('role', 'none');
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'top' + (m.app ? ' app' : '');
+    b.setAttribute('role', 'menuitem'); b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
+    b.tabIndex = idx === 0 ? 0 : -1; b.dataset.menu = m.id;
+    if (m.mn && m.label.indexOf(m.mn) >= 0) { var p = m.label.indexOf(m.mn); b.innerHTML = m.label.slice(0, p) + '<span class="mn">' + m.mn + '</span>' + m.label.slice(p + 1); }
+    else b.textContent = m.label;
+    li.appendChild(b);
+    var ul = document.createElement('ul'); ul.className = 'menu'; ul.setAttribute('role', 'menu'); ul.setAttribute('aria-label', m.label); ul.hidden = true;
+    m.items.forEach(function (it) {
+      if (it === '-') { var s = document.createElement('li'); s.setAttribute('role', 'separator'); ul.appendChild(s); return; }
+      if (it.g) { var g = document.createElement('li'); g.className = 'grp'; g.setAttribute('role', 'presentation'); g.textContent = it.g; ul.appendChild(g); return; }
+      if (it.hide || !it.l) return;
+      var mi = document.createElement('li');
+      var isStub = typeof it.c === 'string' && it.c.indexOf('stub:') === 0;
+      mi.setAttribute('role', it.check ? 'menuitemcheckbox' : 'menuitem'); mi.tabIndex = -1; mi.dataset.cmd = it.c;
+      if (it.check) mi.setAttribute('aria-checked', String(!!it.check()));
+      mi.innerHTML = '<span class="chk">' + (it.check && it.check() ? '<svg class="i"><use href="#i-check"/></svg>' : '') + '</span><span' + (isStub ? ' class="stub"' : '') + '>' + it.l + (isStub ? ' <span class="sr">(not in prototype)</span>' : '') + '</span><span class="sc">' + (it.k ? key(it.k) : '') + '</span>';
+      if (isStub) mi.title = 'Placed, not built in this prototype';
+      ul.appendChild(mi);
+    });
+    li.appendChild(ul); menubar.appendChild(li);
+  });
+}
+function tops() { return $$('.top', menubar); }
+function showMenu(btn, focusFirst) {
+  hideMenu();
+  var ul = btn.nextElementSibling; ul.hidden = false; btn.setAttribute('aria-expanded', 'true'); openMenu = btn;
+  tops().forEach(function (t) { t.tabIndex = t === btn ? 0 : -1; });
+  if (focusFirst) { var f = $('[role^=menuitem]', ul); if (f) f.focus(); } else btn.focus();
+}
+function hideMenu() {
+  if (!openMenu) return; openMenu.nextElementSibling.hidden = true; openMenu.setAttribute('aria-expanded', 'false'); openMenu = null;
+}
+menubar.addEventListener('click', function (e) {
+  var t = e.target.closest('.top'); if (t) { e.stopPropagation(); if (openMenu === t) hideMenu(); else showMenu(t, false); return; }
+  var mi = e.target.closest('[role^=menuitem]'); if (mi && mi.dataset.cmd) { var back = openMenu; hideMenu(); run(mi.dataset.cmd); if (document.activeElement === document.body && back) back.focus(); }
+});
+menubar.addEventListener('mouseover', function (e) { var t = e.target.closest('.top'); if (t && openMenu && openMenu !== t) showMenu(t, false); });
+menubar.addEventListener('keydown', function (e) {
+  var all = tops(), t = e.target.closest('.top'), mi = e.target.closest('[role^=menuitem]:not(.top)');
+  var cur = t || (openMenu || null); var i = all.indexOf(cur);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault(); var n = all[(i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length];
+    if (openMenu) showMenu(n, true); else { all.forEach(function (x) { x.tabIndex = x === n ? 0 : -1; }); n.focus(); }
+  } else if (t && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) { e.preventDefault(); showMenu(t, true); }
+  else if (mi && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    e.preventDefault(); var items = $$('[role^=menuitem]', mi.parentElement), j = items.indexOf(mi);
+    items[(j + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+  } else if (mi && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); var b = openMenu; hideMenu(); run(mi.dataset.cmd); if (document.activeElement === document.body && b) b.focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var o = openMenu; hideMenu(); if (o) o.focus(); else restoreFocus(); }
+  else if (mi && e.key.length === 1) { // mnemonic-like: first letter
+    var its = $$('[role^=menuitem]', mi.parentElement), k = e.key.toLowerCase(), st = its.indexOf(mi);
+    for (var q = 1; q <= its.length; q++) { var c = its[(st + q) % its.length]; if (c.textContent.trim().toLowerCase().indexOf(k) === 0) { c.focus(); break; } }
+  }
+});
+document.addEventListener('click', function (e) { if (!menubar.contains(e.target)) hideMenu(); if (!e.target.closest('.dd')) closeGallery(); if (!e.target.closest('.search')) closeSearch(); });
+var lastFocus = null;
+function restoreFocus() { if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
+
+/* ---------------- command search (Alt+Q), finds every function incl. deep settings ---------------- */
+var EXTRA = [
+  { l: 'Shuffle choices', w: 'Properties › Multiple choice', q: 'shuffle', c: 'focusField:p-shuffle' },
+  { l: 'Answer type: one or several answers', w: 'Properties › Multiple choice', q: 'max-choices cardinality', c: 'focusField:p-type' },
+  { l: 'Maximum selections', w: 'Properties › Multiple choice › More options', q: 'max-choices', c: 'focusField:p-max' },
+  { l: 'Minimum selections', w: 'Properties › Multiple choice › More options', q: 'min-choices', c: 'focusField:p-min' },
+  { l: 'Response identifier', w: 'Properties › Multiple choice › More options', q: 'response-identifier', c: 'focusField:p-rid' },
+  { l: 'Question title', w: 'Properties › Question', q: 'title', c: 'focusField:p-title' },
+  { l: 'Question identifier', w: 'Properties › Question › More options', q: 'identifier', c: 'focusField:p-id' },
+  { l: 'Adaptive question', w: 'Properties › Question › More options', q: 'adaptive', c: 'focusField:p-adaptive' },
+  { l: 'Time dependent', w: 'Properties › Question › More options', q: 'time-dependent', c: 'focusField:p-timedep' }
+];
+function searchIndex() {
+  var out = [];
+  menus().forEach(function (m) { m.items.forEach(function (it) { if (it && it.l && !it.hide) out.push({ l: it.l, w: m.label + ' menu', q: (it.c || '') , c: it.c, k: it.k }); }); });
+  return out.concat(EXTRA);
+}
+var searchHost = $('#search-host');
+searchHost.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocomplete="off" placeholder="Search commands and settings"><ul class="search-results" id="search-results" role="listbox" aria-label="Commands" hidden></ul>';
+var sIn = $('#search'), sRes = $('#search-results'), sItems = [], sIdx = 0;
+function placeSearch() {
+  var label = 'Search commands and settings (' + key('search') + ')';
+  sIn.placeholder = label; sIn.setAttribute('aria-label', label);
+  if (isWeb()) $('#search-web').appendChild(searchHost); else $('.titlebar .grow').after(searchHost);
+}
+function renderSearch() {
+  var q = sIn.value.trim().toLowerCase();
+  if (!q) { closeSearch(); return; }
+  sItems = searchIndex().filter(function (x) { return (x.l + ' ' + x.q).toLowerCase().indexOf(q) >= 0; }).slice(0, 9);
+  sIdx = 0;
+  sRes.innerHTML = sItems.length ? sItems.map(function (x, i) { return '<li role="option" id="sr-' + i + '" aria-selected="' + (i === 0) + '"><span>' + x.l + (x.k ? ' <span class="muted">' + key(x.k) + '</span>' : '') + '</span><span class="where">' + x.w + '</span></li>'; }).join('') : '<li role="option" aria-disabled="true"><span class="muted">No commands found</span></li>';
+  sRes.hidden = false; sIn.setAttribute('aria-expanded', 'true'); sIn.setAttribute('aria-activedescendant', sItems.length ? 'sr-0' : '');
+}
+function closeSearch() { sRes.hidden = true; sIn.setAttribute('aria-expanded', 'false'); }
+sIn.addEventListener('input', renderSearch);
+sIn.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!sItems.length) return; sIdx = (sIdx + (e.key === 'ArrowDown' ? 1 : -1) + sItems.length) % sItems.length; $$('li', sRes).forEach(function (l, i) { l.setAttribute('aria-selected', String(i === sIdx)); }); sIn.setAttribute('aria-activedescendant', 'sr-' + sIdx); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (sItems[sIdx]) { var c = sItems[sIdx].c; sIn.value = ''; closeSearch(); run(c); } }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sIn.value = ''; closeSearch(); restoreFocus(); }
+});
+sRes.addEventListener('click', function (e) { var li = e.target.closest('li'); var i = $$('li', sRes).indexOf(li); if (sItems[i]) { var c = sItems[i].c; sIn.value = ''; closeSearch(); run(c); } });
+
+/* ---------------- question gallery: all interactions ---------------- */
+var TYPES = [
+  ['Choose', [['Multiple choice', 'choice', 'i-choice', 'insertMC'], ['Choose from a dropdown in the text', 'inline-choice', 'i-dropdown'], ['Select words in a text', 'hottext', 'i-textentry']]],
+  ['Write', [['Short answer (in the text)', 'text-entry', 'i-textentry'], ['Long answer / essay', 'extended-text', 'i-list']]],
+  ['Order and match', [['Put in order', 'order', 'i-order'], ['Match two lists', 'match', 'i-match'], ['Connect pairs', 'associate', 'i-match'], ['Drag words into gaps', 'gap-match', 'i-gap']]],
+  ['On an image', [['Click an area', 'hotspot', 'i-hotspot'], ['Mark a point', 'select-point', 'i-hotspot'], ['Order areas', 'graphic-order', 'i-order'], ['Connect areas', 'graphic-associate', 'i-match'], ['Drag labels onto an image', 'graphic-gap-match', 'i-gap'], ['Place objects', 'position-object', 'i-hotspot']]],
+  ['Other', [['Slider', 'slider', 'i-slider'], ['Audio or video', 'media', 'i-media'], ['Drawing', 'drawing', 'i-draw'], ['File upload', 'upload', 'i-upload'], ['End-attempt button', 'end-attempt', 'i-endattempt'], ['Portable custom interaction (PCI)…', 'portable-custom', 'i-puzzle'], ['Custom interaction', 'custom', 'i-puzzle']]]
+];
+var gallery = $('#gallery'), insq = $('#insq');
+(function buildGallery() {
+  var h = '<div class="most" role="group" aria-label="Most used">';
+  [['Multiple choice', 'i-choice', 'insertMC'], ['Short answer', 'i-textentry'], ['Long answer', 'i-list'], ['Put in order', 'i-order']].forEach(function (m) {
+    h += '<button type="button" data-cmd="' + (m[2] || STUB('Insert ' + m[0])) + '"><svg class="i"><use href="#' + m[1] + '"/></svg>' + m[0] + '</button>';
+  });
+  h += '</div>';
+  TYPES.forEach(function (g) {
+    h += '<h4>' + g[0] + '</h4>';
+    g[1].forEach(function (t) { h += '<button type="button" data-cmd="' + (t[3] || STUB('Insert ' + t[0] + ' (qti-' + t[1] + '-interaction)')) + '"><svg class="i"><use href="#' + t[2] + '"/></svg><span>' + t[0] + '<span class="qn">qti-' + t[1] + '-interaction</span></span></button>'; });
+  });
+  gallery.innerHTML = h;
+})();
+function openGallery() { lastFocus = document.activeElement; gallery.hidden = false; insq.setAttribute('aria-expanded', 'true'); $('button', gallery).focus(); }
+function closeGallery() { if (gallery.hidden) return; gallery.hidden = true; insq.setAttribute('aria-expanded', 'false'); }
+insq.addEventListener('click', function (e) { e.stopPropagation(); if (gallery.hidden) openGallery(); else closeGallery(); });
+gallery.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { closeGallery(); run(b.dataset.cmd); } });
+gallery.addEventListener('keydown', function (e) {
+  var bs = $$('button', gallery), i = bs.indexOf(document.activeElement);
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeGallery(); insq.focus(); }
+  else if (['ArrowDown', 'ArrowRight'].indexOf(e.key) >= 0) { e.preventDefault(); bs[(i + 1) % bs.length].focus(); }
+  else if (['ArrowUp', 'ArrowLeft'].indexOf(e.key) >= 0) { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
+});
+
+/* ---------------- document model ---------------- */
+function newDoc(withMC) {
+  S.doc = { title: 'Untitled question', id: 'item-1', text: '', mc: null, created: Date.now() };
+  if (withMC) S.doc.mc = { prompt: '', choices: ['', '', ''], correct: null, shuffle: false, max: 1 };
+  S.tabs = [{ id: 'q1', kind: 'item' }]; S.activeTab = 'q1';
+  S.screen = 'editor'; S.mode = 'edit'; S.sel = withMC ? 'mc' : 'item'; S.dirty = true; S.saved = null; S.downloadedAt = null;
+  S.done['new'] = true;
+}
+function titleFromText() {
+  var t = (S.doc.text || (S.doc.mc && S.doc.mc.prompt) || '').trim();
+  if (!t) return 'Untitled question';
+  return t.split(/\s+/).slice(0, 4).join(' ').replace(/[^\w\s-]/g, '');
+}
+function problems() {
+  var p = [], d = S.doc; if (!d) return p;
+  if (!d.mc) p.push({ sev: 'warn', msg: 'This question has no answer area yet.', why: 'Students can read it but cannot answer. Use Insert question.', where: 'Question', go: 'gallery' });
+  else {
+    if (d.mc.correct === null) p.push({ sev: 'warn', msg: 'No correct answer marked.', why: 'Students can answer, but the question cannot be scored. Click "Mark correct" next to the right choice.', where: 'Multiple choice', go: 'focusMark' });
+    d.mc.choices.forEach(function (c, i) { if (!c.trim()) p.push({ sev: 'warn', msg: 'Choice ' + (i + 1) + ' has no text.', why: 'Students would see an empty option.', where: 'Multiple choice · choice ' + (i + 1), go: 'focusChoice:' + i }); });
+  }
+  return p;
+}
+
+/* ---------------- rendering ---------------- */
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function render() {
+  win.className = 'window ' + (isWeb() ? 'web ' + S.env : S.env) + (S.showQn ? ' show-qn' : '');
+  $$('#envseg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.env === S.env)); });
+  buildMenubar(); placeSearch();
+  $$('[data-k]').forEach(function (e) { e.textContent = key(e.dataset.k) ? ('' + key(e.dataset.k)) : ''; });
+  var ed = S.screen === 'editor';
+  $('#start').hidden = ed; $('#ws').hidden = !ed; $('#toolbar').hidden = !ed; $('#statusbar').hidden = !ed;
+  renderTitle(); renderMsgbar();
+  if (!ed) { renderStart(); renderPath(); return; }
+  var ws = $('#ws'); ws.classList.toggle('no-left', !S.left); ws.classList.toggle('no-right', !S.right);
+  $('#pane-left').hidden = !S.left; $('#pane-right').hidden = !S.right;
+  $('#mode-edit').setAttribute('aria-pressed', String(S.mode === 'edit')); $('#mode-prev').setAttribute('aria-pressed', String(S.mode === 'preview'));
+  $('#ctx').hidden = !(S.sel === 'mc' && S.mode === 'edit' && S.activeTab === 'q1');
+  $('#insq').disabled = S.mode !== 'edit';
+  renderPackage(); renderTabs(); renderDesk(); renderProps(); renderVars(); renderProblems(); renderStatus(); renderPath();
+}
+function docName() { return S.saved ? S.saved.name : S.doc ? S.doc.title : ''; }
+function renderTitle() {
+  var t = S.screen === 'editor' ? ((S.saved ? S.saved.name : S.doc.title) + (S.dirty ? ' •' : '') + ' — QTI Editor') : 'QTI Editor';
+  $('#ttl').textContent = t; $('#bb-title').textContent = t; document.title = 'Shell prototype A';
+}
+function renderMsgbar() {
+  var h = $('#msgbar-host'); h.innerHTML = '';
+  if (S.screen === 'editor' && S.env === 'firefox' && S.doc && !S.msgDismissed) {
+    h.innerHTML = '<div class="msgbar info" role="status"><svg class="i"><use href="#i-recover"/></svg><span>This browser cannot save into a folder. Your work is kept in this browser automatically; <b>Save</b> downloads a .zip copy.</span><span class="grow"></span><button class="btn" type="button" id="msg-x">Got it</button></div>';
+    $('#msg-x').onclick = function () { S.msgDismissed = true; render(); $('#mode-edit').focus(); };
+  }
+}
+function renderStart() {
+  var rec = [
+    ['Biology unit 3', '12 questions, 1 test', isWeb() ? (S.env === 'firefox' ? 'This browser' : 'Documents/Biology') : (isMac() ? '~/Documents/Biology' : 'Documents\\Biology'), 'Yesterday'],
+    ['Fractions quiz.zip', '8 questions', isWeb() ? (S.env === 'firefox' ? 'This browser' : 'Downloads') : 'Downloads', '3 days ago'],
+    ['Reading comprehension', '6 questions, 2 shared texts', isWeb() ? (S.env === 'firefox' ? 'This browser' : 'Documents/Reading') : 'Documents', 'Last week']
+  ];
+  $('#recent-body').innerHTML = rec.map(function (r) { return '<tr><td><svg class="i"><use href="#i-folder"/></svg> ' + r[0] + '</td><td class="muted">' + r[1] + '</td><td class="muted">' + r[2] + '</td><td class="muted">' + r[3] + '</td></tr>'; }).join('');
+  var rh = $('#recover-host');
+  if (S.recovered) {
+    var webTxt = isWeb();
+    rh.innerHTML = '<div class="recover" role="region" aria-label="' + (webTxt ? 'Restored work' : 'Recovered work') + '"><b><svg class="i"><use href="#i-recover"/></svg> ' + (webTxt ? 'Your work was kept in this browser' : 'QTI Editor closed unexpectedly. Your work was recovered.') + '</b>' +
+      '<span>' + esc(S.recovered.title) + ' — ' + (webTxt ? 'kept at ' : 'autosaved at ') + S.recovered.at + (S.recovered.downloaded ? '' : ' · never saved to a file') + '</span>' +
+      '<div class="row"><button class="btn primary" type="button" data-cmd="restore" id="btn-restore">Open recovered version</button><button class="btn" type="button" data-cmd="discardRecovered">Discard</button><span class="muted" style="font-size:12px">' + (webTxt ? 'Kept until you discard it.' : 'Kept for 7 days.') + '</span></div></div>';
+  } else rh.innerHTML = '';
+  $('#dropzone').textContent = S.env === 'firefox' ? 'Drop a package (.zip) or a question file (.xml) here, or use Open. This browser cannot open folders.' : 'You can also drop a package (.zip), a folder or a question file (.xml) here.';
+}
+function renderPackage() {
+  var d = S.doc, pkgName = S.saved ? S.saved.name.replace(/\.(zip|xml)$/, '') : 'Untitled package';
+  var probs = problems().length;
+  var h = '<ul class="tree" role="tree" aria-label="Package contents">' +
+    '<li role="treeitem" aria-expanded="true" tabindex="-1" style="--lvl:0" class="grp-row"><svg class="i"><use href="#i-folder"/></svg>' + esc(pkgName) + '</li>' +
+    '<li role="treeitem" style="--lvl:1" tabindex="-1" aria-expanded="true" class="grp-row"><svg class="i"><use href="#i-chev-d"/></svg>Questions<span class="cnt">1</span></li>' +
+    '<li role="treeitem" style="--lvl:2" tabindex="0" aria-selected="' + (S.activeTab === 'q1') + '" data-cmd="tab:q1"><svg class="i"><use href="#i-item"/></svg>' + esc(d.title) + (probs ? '<span class="badge sev-warn" title="' + probs + ' problems"><svg class="i"><use href="#i-warn"/></svg><span class="sr">' + probs + ' problems</span></span>' : '') + '</li>' +
+    '<li role="treeitem" style="--lvl:1" tabindex="-1" class="grp-row muted"><svg class="i"><use href="#i-chev-r"/></svg>Tests<span class="cnt">0</span></li>' +
+    '<li role="treeitem" style="--lvl:1" tabindex="-1" class="grp-row muted"><svg class="i"><use href="#i-chev-r"/></svg>Shared texts<span class="cnt">0</span></li>' +
+    '<li role="treeitem" style="--lvl:1" tabindex="-1" class="grp-row muted"><svg class="i"><use href="#i-chev-r"/></svg>Pictures and media<span class="cnt">0</span></li>' +
+    (S.showQn ? '<li role="treeitem" style="--lvl:1" tabindex="-1" class="muted"><svg class="i"><use href="#i-code"/></svg>imsmanifest.xml</li>' : '') +
+    '</ul><div class="pane-foot"><button class="btn" type="button" data-cmd="goStart"><svg class="i"><use href="#i-plus"/></svg>New…</button><button class="btn" type="button" data-cmd="stub:Add existing file to package">Add file…</button></div>';
+  $('#lp-pkg').innerHTML = h;
+  var out = '<ul class="tree" role="tree" aria-label="Outline of this question"><li role="treeitem" tabindex="0" style="--lvl:0" data-cmd="selectItem"><svg class="i"><use href="#i-item"/></svg>Text</li>' +
+    (d.mc ? '<li role="treeitem" tabindex="-1" style="--lvl:0" data-cmd="selectMC" aria-selected="' + (S.sel === 'mc') + '"><svg class="i"><use href="#i-choice"/></svg>Multiple choice</li>' : '') +
+    '<li role="treeitem" tabindex="-1" style="--lvl:0" class="muted"><svg class="i"><use href="#i-check"/></svg>Scoring: ' + (d.mc ? 'match correct' : 'none') + '</li></ul>';
+  $('#lp-outline').innerHTML = out;
+}
+function renderTabs() {
+  var h = '';
+  S.tabs.forEach(function (t) {
+    var name = t.kind === 'xml' ? 'XML · ' + S.doc.title : S.doc.title;
+    var dirty = t.kind === 'item' && S.dirty;
+    h += '<div class="doctab" role="tab" tabindex="' + (S.activeTab === t.id ? 0 : -1) + '" aria-selected="' + (S.activeTab === t.id) + '" data-cmd="tab:' + t.id + '"><svg class="i"><use href="#' + (t.kind === 'xml' ? 'i-code' : 'i-item') + '"/></svg><span>' + esc(name) + '</span>' + (dirty ? '<span class="dot" aria-label="unsaved changes">•</span>' : '') +
+      (t.kind === 'xml' ? '<span class="x" role="button" aria-label="Close XML" data-cmd="closeXml" tabindex="-1"><svg class="i"><use href="#i-close"/></svg></span>' : '') + '</div>';
+  });
+  $('#doctabs').innerHTML = h;
+}
+function choiceLetter(i) { return String.fromCharCode(65 + i); }
+function renderDesk() {
+  var desk = $('#desk'), d = S.doc;
+  if (S.activeTab === 'xml') { desk.innerHTML = '<div class="xmlview"><div class="xbar"><svg class="i"><use href="#i-code"/></svg><span>Read-only. This is exactly what will be saved.</span><span style="flex:1"></span><button class="btn" type="button" data-cmd="stub:Edit as XML (validated before applying)">Edit as XML…</button></div><pre>' + esc(xml()) + '</pre></div>'; return; }
+  if (S.mode === 'preview') { desk.innerHTML = previewHtml(); bindPreview(); return; }
+  var h = '<article class="paper" aria-label="Question page">' +
+    '<p class="txt ph" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Question text" data-ph="Type your question here. Then use Insert question to add a way to answer." id="ed-text">' + esc(d.text) + '</p>';
+  if (d.mc) {
+    var m = d.mc;
+    h += '<div class="obj' + (S.sel === 'mc' ? ' is-sel' : '') + (m.correct === null ? ' nocorrect' : '') + '" id="obj-mc" tabindex="0" role="group" aria-label="Multiple choice' + (S.sel === 'mc' ? ', selected' : '') + '. Press Enter to select.">' +
+      '<span class="otab" data-cmd="selectMC"><svg class="i"><use href="#i-choice"/></svg>Multiple choice<span class="qn">qti-choice-interaction</span></span>' +
+      '<p class="prompt ph" contenteditable="true" role="textbox" aria-label="Prompt (optional)" data-ph="Prompt (optional)" id="ed-prompt">' + esc(m.prompt) + '</p><ul class="choices">';
+    m.choices.forEach(function (c, i) {
+      var cor = m.correct === i;
+      h += '<li class="choice' + (cor ? ' correct' : '') + '"><span class="radio" aria-hidden="true"></span><span class="ct ph" contenteditable="true" role="textbox" aria-label="Choice ' + (i + 1) + '" data-ph="Choice ' + choiceLetter(i) + '" data-i="' + i + '">' + esc(c) + '</span>' +
+        '<button type="button" class="mark" data-cmd="mark:' + i + '" aria-pressed="' + cor + '" aria-label="' + (cor ? 'Correct answer: choice ' + (i + 1) : 'Mark choice ' + (i + 1) + ' as correct') + '">' + (cor ? '<svg class="i"><use href="#i-check"/></svg>Correct' : 'Mark correct') + '</button></li>';
+    });
+    h += '</ul><div class="ofoot">' + (m.correct === null ? '<span class="st-warn"><svg class="i"><use href="#i-warn"/></svg>No correct answer yet</span>' : '<span class="st-ok"><svg class="i"><use href="#i-check"/></svg>Correct answer: ' + choiceLetter(m.correct) + ' · 1 point</span>') +
+      '<button class="btn add" type="button" data-cmd="addChoice"><svg class="i"><use href="#i-plus"/></svg>Add choice</button></div></div>';
+  } else {
+    h += '<p class="muted" style="font:12px var(--font-ui);border-top:1px dashed var(--rule-strong);padding-top:8px;margin-top:18px">Next: <button class="btn link" type="button" data-cmd="gallery">Insert question</button> to add multiple choice, short answer or one of 21 other types.</p>';
+  }
+  h += '</article>';
+  desk.innerHTML = h;
+  bindEditing();
+}
+function bindEditing() {
+  var t = $('#ed-text');
+  t.addEventListener('input', function () { S.doc.text = t.textContent; afterEdit(); if (t.textContent.trim()) mark('text'); });
+  t.addEventListener('focus', function () { if (S.sel !== 'item') { S.sel = 'item'; softRender(); } });
+  var pr = $('#ed-prompt'); if (pr) pr.addEventListener('input', function () { S.doc.mc.prompt = pr.textContent; afterEdit(); });
+  $$('.ct').forEach(function (c) {
+    c.addEventListener('input', function () { S.doc.mc.choices[+c.dataset.i] = c.textContent; afterEdit(); });
+    c.addEventListener('focus', function () { S.focusChoice = +c.dataset.i; if (S.sel !== 'mc') { S.sel = 'mc'; softRender(); } });
+  });
+  var o = $('#obj-mc');
+  if (o) {
+    o.addEventListener('mousedown', function (e) { if (S.sel !== 'mc') { S.sel = 'mc'; softRender(); } });
+    o.addEventListener('keydown', function (e) { if (e.target === o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); S.sel = 'mc'; softRender(); var f = $('.ct', o); if (f) f.focus(); } });
+  }
+}
+/* re-render everything except the page, so typing keeps its caret */
+function softRender() {
+  var o = $('#obj-mc'); if (o) { o.classList.toggle('is-sel', S.sel === 'mc'); o.setAttribute('aria-label', 'Multiple choice' + (S.sel === 'mc' ? ', selected' : '') + '. Press Enter to select.'); }
+  $('#ctx').hidden = !(S.sel === 'mc' && S.mode === 'edit');
+  renderTitle(); renderPackage(); renderTabs(); renderProps(); renderVars(); renderProblems(); renderStatus(); renderPath();
+}
+function afterEdit() {
+  S.dirty = true;
+  var nt = titleFromText(); if (!S.doc.titleSet) S.doc.title = nt;
+  // web: kept in browser storage continuously
+  if (isWeb()) S.browserCopyAt = now();
+  softRender();
+}
+function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+function renderProps() {
+  var d = S.doc, h;
+  if (S.mode === 'preview') {
+    var m = d.mc, ans = S.previewAnswer, chk = S.previewChecked;
+    h = '<div class="props-title"><b>Result</b><span class="muted">What the scoring sees</span></div><div class="fields"><table class="vtable"><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody>' +
+      '<tr><td>Answer <span class="qn">RESPONSE</span></td><td class="m">' + (ans === null || ans === undefined ? '—' : choiceLetter(ans)) + '</td></tr>' +
+      '<tr><td>Score <span class="qn">SCORE</span></td><td class="m">' + (chk ? (m && ans === m.correct ? '1' : '0') : '—') + '</td></tr>' +
+      '<tr><td>Maximum <span class="qn">MAXSCORE</span></td><td class="m">' + (m ? '1' : '0') + '</td></tr>' +
+      '<tr><td>Completion <span class="qn">completionStatus</span></td><td class="m">' + (chk ? 'completed' : 'unknown') + '</td></tr></tbody></table>' +
+      '<p class="muted" style="margin:0">Answers here are never saved into the question.</p></div>';
+  } else if (S.sel === 'mc' && d.mc) {
+    var mc = d.mc;
+    h = '<div class="props-title"><b>Multiple choice</b><span class="qn">qti-choice-interaction</span></div>' +
+      '<div class="fields">' +
+      '<div class="field"><label for="p-type">Answer type</label><select class="sel" id="p-type"><option' + (mc.max === 1 ? ' selected' : '') + '>One answer</option><option' + (mc.max !== 1 ? ' selected' : '') + '>Several answers</option></select><span class="qn">max-choices · cardinality</span></div>' +
+      '<div class="field"><span>Correct answer</span><span>' + (mc.correct === null ? '<span class="sev-warn">Not set</span> — use <b>Mark correct</b>' : choiceLetter(mc.correct) + ' — ' + esc(mc.choices[mc.correct] || '(empty)')) + '</span><span class="qn">qti-correct-response</span></div>' +
+      '<div class="field"><label for="p-pts">Points</label><input class="num" id="p-pts" value="1" inputmode="decimal"><span class="qn">template: match_correct</span></div>' +
+      '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="p-shuffle"' + (mc.shuffle ? ' checked' : '') + '>Shuffle choices</label><span class="qn">shuffle</span></div>' +
+      '</div>' +
+      sec('More options', '6 settings', '<div class="field"><label for="p-rid">Response identifier</label><input class="inp" id="p-rid" value="RESPONSE" style="font-family:var(--font-mono)"><span class="qn">response-identifier</span></div>' +
+        '<div class="field"><label for="p-min">Minimum selections</label><input class="num" id="p-min" value="0"><span class="qn">min-choices</span></div>' +
+        '<div class="field"><label for="p-max">Maximum selections</label><input class="num" id="p-max" value="' + mc.max + '"><span class="qn">max-choices</span></div>' +
+        '<div class="field"><label for="p-orient">Layout</label><select class="sel" id="p-orient"><option>Vertical</option><option>Horizontal</option></select><span class="qn">orientation</span></div>' +
+        '<div class="field"><label for="p-cls">Style classes</label><input class="inp" id="p-cls" placeholder="e.g. qti-choices-stacking-2"><span class="qn">class</span></div>' +
+        '<div class="field"><label for="p-minmsg">Message if too few</label><input class="inp" id="p-minmsg"><span class="qn">data-min-selections-message</span></div>', 'sec-more') +
+      sec('Scoring', 'Match correct', '<p class="muted" style="margin:0">Templates and free scoring rules: step 4.</p><button class="btn" type="button" data-cmd="stub:Scoring rules (step 4)">Scoring rules…</button>') +
+      sec('Feedback', 'None', '<p class="muted" style="margin:0">Per-answer feedback: step 5.</p>') +
+      sec('Accessibility', '—', '<p class="muted" style="margin:0">Label for screen readers, spoken text (SSML), catalog: step 7.</p>');
+  } else {
+    h = '<div class="props-title"><b>Question</b><span class="qn">qti-assessment-item</span></div><div class="fields">' +
+      '<div class="field"><label for="p-title">Title</label><input class="inp" id="p-title" value="' + esc(d.title) + '"><span class="qn">title</span></div>' +
+      '<div class="field"><label for="p-lang">Language</label><select class="sel" id="p-lang"><option>English (US)</option><option>Dutch</option></select><span class="qn">xml:lang</span></div>' +
+      '<div class="field"><span>Points</span><span>' + (d.mc ? '1 (from the answer)' : '—') + '</span></div></div>' +
+      sec('More options', '5 settings', '<div class="field"><label for="p-id">Identifier</label><input class="inp" id="p-id" value="' + d.id + '" style="font-family:var(--font-mono)"><span class="qn">identifier</span></div>' +
+        '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="p-adaptive">Adaptive (several attempts)</label><span class="qn">adaptive</span></div>' +
+        '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="p-timedep">Time affects the score</label><span class="qn">time-dependent</span></div>' +
+        '<div class="field"><label for="p-label">Label</label><input class="inp" id="p-label"><span class="qn">label</span></div>' +
+        '<div class="field"><label for="p-tool">Tool name</label><input class="inp" id="p-tool" value="QTI Editor" disabled><span class="qn">tool-name</span></div>', 'sec-more-item') +
+      sec('Stylesheets', '0', '<p class="muted" style="margin:0">Add a CSS file to this question.</p><button class="btn" type="button" data-cmd="stub:Stylesheets">Add stylesheet…</button>') +
+      sec('Accessibility', '—', '<p class="muted" style="margin:0">Catalog, glossary, spoken text: step 7.</p>') +
+      sec('Metadata', '—', '<p class="muted" style="margin:0">LOM and QTI metadata: step 10.</p>');
+  }
+  var host = $('#rp-props'), openSecs = $$('details[open]', host).map(function (x) { return x.id; });
+  host.innerHTML = h;
+  openSecs.forEach(function (id) { var x = document.getElementById(id); if (x) x.open = true; });
+  var ti = $('#p-title'); if (ti) ti.addEventListener('input', function () { S.doc.title = ti.value || 'Untitled question'; S.doc.titleSet = true; S.dirty = true; renderTitle(); renderTabs(); renderPackage(); renderStatus(); });
+  var sh = $('#p-shuffle'); if (sh) sh.addEventListener('change', function () { S.doc.mc.shuffle = sh.checked; S.dirty = true; renderTitle(); renderTabs(); renderStatus(); });
+  var ty = $('#p-type'); if (ty) ty.addEventListener('change', function () { S.doc.mc.max = ty.selectedIndex === 0 ? 1 : 0; S.dirty = true; var m = $('#p-max'); if (m) m.value = S.doc.mc.max; renderTitle(); renderStatus(); });
+}
+function sec(t, hint, body, id) { return '<details class="sec"' + (id ? ' id="' + id + '"' : '') + '><summary><svg class="i chev"><use href="#i-chev-r"/></svg>' + t + '<span class="hint">' + hint + '</span></summary><div class="fields">' + body + '</div></details>'; }
+function renderVars() {
+  $('#rt-vars').hidden = !S.showVars;
+  if (!S.showVars && S.rightTab === 'vars') S.rightTab = 'props';
+  var vt = S.rightTab === 'vars';
+  $('#rt-props').setAttribute('aria-selected', String(!vt)); $('#rt-vars').setAttribute('aria-selected', String(vt));
+  $('#rp-props').hidden = vt; $('#rp-vars').hidden = !vt;
+  var d = S.doc;
+  $('#rp-vars').innerHTML = '<div class="props-title"><b>Variables</b><span class="muted">Declared in this question</span></div><table class="vtable"><thead><tr><th>Name</th><th>Kind</th><th>Type</th></tr></thead><tbody>' +
+    (d.mc ? '<tr><td class="m">RESPONSE</td><td>Answer</td><td>single · identifier</td></tr>' : '') +
+    '<tr><td class="m">SCORE</td><td>Result</td><td>single · float</td></tr><tr><td class="m">MAXSCORE</td><td>Result</td><td>single · float</td></tr></tbody></table>' +
+    '<div class="pane-foot"><button class="btn" type="button" data-cmd="stub:Add variable (response, outcome, template, context)"><svg class="i"><use href="#i-plus"/></svg>Add variable…</button></div>';
+}
+function renderProblems() {
+  var p = problems(), ul = $('#problems');
+  $('#dock').hidden = !S.problemsOpen;
+  $('#dock-count').textContent = p.length ? '— ' + p.length + ' in this question' : '';
+  ul.innerHTML = p.length ? p.map(function (x, i) {
+    return '<li role="option" tabindex="' + (i === Math.max(S.curProblem, 0) ? 0 : -1) + '" aria-selected="' + (i === S.curProblem) + '" data-pi="' + i + '"><svg class="i ' + (x.sev === 'error' ? 'sev-error' : 'sev-warn') + '"><use href="#' + (x.sev === 'error' ? 'i-error' : 'i-warn') + '"/></svg><span><span class="sevw ' + (x.sev === 'error' ? 'sev-error' : 'sev-warn') + '">' + (x.sev === 'error' ? 'Error: ' : 'Warning: ') + '</span><b>' + x.msg + '</b> ' + x.why + '</span><span class="where">' + x.where + '</span></li>';
+  }).join('') : '<li class="empty" role="option" aria-selected="false"><svg class="i sev-ok"><use href="#i-ok"/></svg> No problems in this question.</li>';
+}
+function renderStatus() {
+  var p = problems(), w = p.filter(function (x) { return x.sev === 'warn'; }).length, e = p.length - w;
+  $('#sb-problems').innerHTML = p.length ? (e ? '<svg class="i sev-error"><use href="#i-error"/></svg>' + e + ' error' + (e > 1 ? 's' : '') + ' ' : '') + (w ? '<svg class="i sev-warn"><use href="#i-warn"/></svg>' + w + ' warning' + (w > 1 ? 's' : '') : '') : '<svg class="i sev-ok"><use href="#i-ok"/></svg>No problems';
+  $('#sb-problems').setAttribute('aria-expanded', String(S.problemsOpen));
+  $('#sb-problems').setAttribute('aria-label', (p.length ? p.length + ' problems' : 'No problems') + '. Show problems list (F8)');
+  var s = $('#sb-save');
+  if (S.env === 'firefox') {
+    s.className = S.dirty ? 'warnsave' : '';
+    s.innerHTML = '<svg class="i"><use href="#i-recover"/></svg>Kept in this browser' + (S.browserCopyAt ? ' ' + S.browserCopyAt : '') + ' · ' + (S.downloadedAt ? (S.dirty ? 'changed since download at ' + S.downloadedAt : 'downloaded ' + S.downloadedAt) : 'not downloaded yet');
+  } else {
+    s.className = S.dirty && S.saved ? '' : (S.dirty ? 'warnsave' : '');
+    s.innerHTML = S.saved ? (S.dirty ? 'Unsaved changes · ' + esc(S.saved.where) : '<svg class="i sev-ok"><use href="#i-ok"/></svg>Saved · ' + esc(S.saved.where)) : 'Not saved yet' + (isDesk() ? ' · autosave for recovery on' : ' · kept in this browser');
+  }
+  $('#sb-sel').textContent = S.mode === 'preview' ? 'Preview' : (S.sel === 'mc' ? 'Multiple choice' : 'Question text');
+}
+function renderPath() {
+  $$('#path li').forEach(function (li) { var st = li.dataset.step; var d = st === 'start' ? true : !!S.done[st]; li.classList.toggle('done', d); });
+}
+function mark(step) { if (!S.done[step]) { S.done[step] = true; renderPath(); } }
+
+/* ---------------- preview (candidate view, same place) ---------------- */
+function previewHtml() {
+  var d = S.doc, m = d.mc;
+  var h = '<div class="preview-banner"><svg class="i"><use href="#i-preview"/></svg><span><b>Preview as student.</b> Answer to try the scoring. <span data-k2>Esc</span> returns to editing.</span></div><article class="paper candidate" aria-label="Student view"><p>' + (esc(d.text) || '<span class="muted">(no text)</span>') + '</p>';
+  if (m) {
+    h += (m.prompt ? '<p>' + esc(m.prompt) + '</p>' : '') + '<div role="radiogroup" aria-label="' + esc(m.prompt || d.text || 'Choices') + '">';
+    m.choices.forEach(function (c, i) { h += '<label class="cand-choice"><input type="radio" name="cand" value="' + i + '"' + (S.previewAnswer === i ? ' checked' : '') + '><span>' + (esc(c) || '&nbsp;') + '</span></label>'; });
+    h += '</div>';
+  }
+  h += '</article><div class="trybar" role="group" aria-label="Try scoring"><button class="btn primary" type="button" id="pv-submit"' + (m ? '' : ' disabled') + '>Submit answer</button><button class="btn" type="button" id="pv-reset">Try again</button><span class="score" id="pv-score" role="status" aria-live="polite">' + scoreText() + '</span></div>';
+  return h;
+}
+function scoreText() {
+  var m = S.doc.mc; if (!S.previewChecked || !m) return '';
+  if (S.previewAnswer === null || S.previewAnswer === undefined) return 'No answer given · score 0 of 1';
+  return S.previewAnswer === m.correct ? 'Correct · score 1 of 1' : 'Not correct · score 0 of 1';
+}
+function bindPreview() {
+  $$('input[name=cand]').forEach(function (r) { r.addEventListener('change', function () { S.previewAnswer = +r.value; S.previewChecked = false; $('#pv-score').textContent = ''; renderProps(); }); });
+  $('#pv-submit').onclick = function () { S.previewChecked = true; var sc = $('#pv-score'); sc.textContent = scoreText(); sc.className = 'score ' + (S.previewAnswer === S.doc.mc.correct ? 'ok' : 'no'); renderProps(); mark('preview'); };
+  $('#pv-reset').onclick = function () { S.previewAnswer = null; S.previewChecked = false; renderDesk(); renderProps(); var f = $('input[name=cand]'); if (f) f.focus(); };
+}
+
+/* ---------------- XML (read-only) ---------------- */
+function xml() {
+  var d = S.doc, m = d.mc, L = [];
+  L.push('<?xml version="1.0" encoding="UTF-8"?>');
+  L.push('<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"');
+  L.push('    identifier="' + d.id + '" title="' + esc(d.title) + '" adaptive="false" time-dependent="false" xml:lang="en-US">');
+  if (m) {
+    L.push('  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">');
+    if (m.correct !== null) L.push('    <qti-correct-response><qti-value>choice-' + choiceLetter(m.correct) + '</qti-value></qti-correct-response>');
+    L.push('  </qti-response-declaration>');
+  }
+  L.push('  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>');
+  L.push('  <qti-item-body>');
+  L.push('    <p>' + esc(d.text) + '</p>');
+  if (m) {
+    L.push('    <qti-choice-interaction response-identifier="RESPONSE" shuffle="' + m.shuffle + '" max-choices="' + m.max + '">');
+    if (m.prompt) L.push('      <qti-prompt>' + esc(m.prompt) + '</qti-prompt>');
+    m.choices.forEach(function (c, i) { L.push('      <qti-simple-choice identifier="choice-' + choiceLetter(i) + '">' + esc(c) + '</qti-simple-choice>'); });
+    L.push('    </qti-choice-interaction>');
+  }
+  L.push('  </qti-item-body>');
+  if (m) L.push('  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>');
+  L.push('</qti-assessment-item>');
+  return L.join('\n');
+}
+
+/* ---------------- dialogs ---------------- */
+var scrim = $('#scrim');
+function dialog(title, tag, body, buttons, onOpen) {
+  lastFocus = document.activeElement;
+  scrim.innerHTML = '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dh"><span id="dlg-t">' + title + '</span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div><div class="db">' + body + '</div><div class="df">' + buttons + '</div></div>';
+  scrim.hidden = false;
+  var f = scrim.querySelector('[autofocus]') || scrim.querySelector('input,button,select'); if (f) f.focus();
+  if (onOpen) onOpen();
+}
+function closeDialog() { scrim.hidden = true; scrim.innerHTML = ''; restoreFocus(); }
+scrim.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDialog(); return; }
+  if (e.key === 'Tab') { // focus trap
+    var f = $$('input:not([disabled]),button:not([disabled]),select', scrim); if (!f.length) return;
+    var a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  }
+});
+function osButtons(primary, primaryId) {
+  // Windows: primary left of Cancel; macOS/GNOME: primary right
+  var p = '<button class="btn primary" type="button" id="' + primaryId + '">' + primary + '</button>', c = '<button class="btn" type="button" data-close>Cancel</button>';
+  return S.env === 'win' ? p + c : c + p;
+}
+scrim.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeDialog(); });
+
+function saveDialog() {
+  var name = titleFromText().replace(/\s+/g, ' ').trim() || 'Untitled question';
+  if (S.env === 'firefox') {
+    dialog('Save a copy', 'App dialog',
+      '<p>This browser cannot write into a folder on your computer, so <b>Save</b> downloads the package as a .zip file. Your work also stays in this browser while you keep working.</p>' +
+      '<div class="fsrow"><label for="dl-name">File name</label><input class="inp" id="dl-name" value="' + esc(name) + '.zip"></div>' +
+      '<div class="note-box">Tip: Chrome and Edge can save straight into a folder, and the desktop app for Windows, macOS and Linux can too.</div>',
+      osButtons('Download .zip', 'dlg-ok'));
+    $('#dlg-ok').onclick = function () { var n = $('#dl-name').value; S.saved = { name: n, where: 'Downloads/' + n }; S.downloadedAt = now(); S.dirty = false; S.browserCopyAt = now(); closeDialog(); mark('save'); status('Downloaded ' + n + ' to your Downloads folder.'); render(); };
+    return;
+  }
+  var tag = S.env === 'chrome' ? 'Browser file picker' : (isMac() ? 'macOS save sheet' : (S.env === 'linux' ? 'GTK file chooser' : 'Windows save dialog'));
+  var loc = S.env === 'chrome' ? 'Documents' : (isMac() ? '~/Documents' : (S.env === 'linux' ? '~/Documents' : 'C:\\Users\\teacher\\Documents'));
+  dialog(S.env === 'chrome' ? 'Save file' : 'Save As', tag + ' (sketch)',
+    '<div class="fsrow"><span>Save in</span><div class="folders" role="listbox" aria-label="Folder"><div class="cur" role="option" aria-selected="true"><svg class="i"><use href="#i-folder"/></svg>' + loc + '</div><div role="option" aria-selected="false"><svg class="i"><use href="#i-folder"/></svg>Biology</div><div role="option" aria-selected="false"><svg class="i"><use href="#i-folder"/></svg>Reading</div></div></div>' +
+    '<div class="fsrow"><label for="sv-name">File name</label><input class="inp" id="sv-name" value="' + esc(name) + '" autofocus></div>' +
+    '<div class="fsrow"><span>Save as</span><div class="radio-list" role="radiogroup" aria-label="Format">' +
+      '<label><input type="radio" name="fmt" value="zip" checked><span>Package file (.zip)<small>One file. Easy to send or upload to a test platform.</small></span></label>' +
+      '<label><input type="radio" name="fmt" value="folder"><span>Package folder<small>Files stay separate; good for version control.</small></span></label>' +
+      '<label><input type="radio" name="fmt" value="xml"><span>Single question (.xml)<small>Only this question, without pictures or the package.</small></span></label></div></div>',
+    osButtons('Save', 'dlg-ok'));
+  $('#dlg-ok').onclick = function () {
+    var n = $('#sv-name').value || name, f = $('input[name=fmt]:checked').value;
+    var file = f === 'zip' ? n + '.zip' : f === 'xml' ? n + '.xml' : n;
+    var sep = S.env === 'win' ? '\\' : '/';
+    S.saved = { name: file, where: (S.env === 'chrome' ? 'Documents' : loc) + sep + file };
+    S.dirty = false; closeDialog(); mark('save'); status('Saved to ' + S.saved.where + '.'); render();
+  };
+}
+function doSave(forceAs) {
+  if (S.screen !== 'editor') return;
+  if (S.env === 'firefox' && S.saved && !forceAs) { S.downloadedAt = now(); S.dirty = false; status('Downloaded ' + S.saved.name + ' again (new copy in Downloads).'); mark('save'); render(); return; }
+  if (S.saved && !forceAs) { S.dirty = false; status('Saved.'); mark('save'); render(); return; }
+  saveDialog();
+}
+function openDialog() {
+  if (S.env === 'firefox') {
+    dialog('Open', 'Browser file picker (sketch)', '<p>Choose a package (.zip) or a question file (.xml). This browser cannot open a folder; it will make a copy that is kept in the browser.</p><div class="dropzone">Drop a file here</div>', osButtons('Choose file…', 'dlg-ok'));
+  } else {
+    dialog('Open', (isWeb() ? 'Browser file picker' : 'System dialog') + ' (sketch)', '<p>Open a package (.zip or folder with imsmanifest.xml) or a single question (.xml). A single question opens on its own; you can add it to a package later.</p>', osButtons('Open', 'dlg-ok'));
+  }
+  $('#dlg-ok').onclick = function () { closeDialog(); status('Opening files is not part of this prototype.'); };
+}
+function settingsDialog() {
+  dialog(isMac() ? 'Settings' : 'Settings', '', '<div class="fsrow"><label for="st-theme">Theme</label><select class="sel" id="st-theme"><option>Same as system</option><option>Light</option><option>Dark</option></select></div>' +
+    '<div class="fsrow"><span>QTI names</span><label class="chkl"><input type="checkbox" id="st-qn"' + (S.showQn ? ' checked' : '') + '>Show QTI names next to settings</label></div>' +
+    '<div class="fsrow"><label for="st-lang">Language</label><select class="sel" id="st-lang"><option>English</option><option disabled>Nederlands (later)</option></select></div>' +
+    '<div class="fsrow"><label for="st-auto">Recovery copy</label><select class="sel" id="st-auto"><option>Every 30 seconds</option><option>Every 2 minutes</option></select></div>', osButtons('OK', 'dlg-ok'));
+  $('#dlg-ok').onclick = function () { S.showQn = $('#st-qn').checked; closeDialog(); render(); };
+}
+
+/* ---------------- commands ---------------- */
+function status(t) { var m = $('#sb-msg'); if (m) { m.textContent = t; clearTimeout(status.t); status.t = setTimeout(function () { m.textContent = ''; }, 5000); } }
+function selectMC(focusFirst) { if (!S.doc || !S.doc.mc) return; S.sel = 'mc'; S.rightTab = 'props'; S.right = true; if (S.mode !== 'edit') S.mode = 'edit'; if (S.activeTab !== 'q1') S.activeTab = 'q1'; render(); }
+function run(cmd) {
+  if (!cmd) return;
+  var a = cmd.split(':'), c = a[0], arg = a.slice(1).join(':');
+  switch (c) {
+    case 'stub': status(arg + ' — placed here, not built in this prototype (see kaart.md).'); break;
+    case 'goStart': S.screen = 'start'; render(); $('#tile-blank').focus(); break;
+    case 'newBlank': newDoc(false); render(); $('#ed-text').focus(); break;
+    case 'newMC': newDoc(true); mark('mc'); render(); $('#ed-text').focus(); break;
+    case 'open': openDialog(); break;
+    case 'save': doSave(false); break;
+    case 'saveAs': doSave(true); break;
+    case 'settings': settingsDialog(); break;
+    case 'help': status('Help opens in a side pane (F1) with the topic for the current selection.'); break;
+    case 'search': sIn.focus(); break;
+    case 'undo': status('Undo.'); break;
+    case 'bold': case 'italic': document.execCommand(c); break;
+    case 'gallery': if (S.screen === 'editor') { S.mode = 'edit'; if (S.activeTab !== 'q1') { S.activeTab = 'q1'; } render(); openGallery(); } break;
+    case 'insertMC':
+      if (!S.doc) newDoc(false);
+      if (!S.doc.mc) { S.doc.mc = { prompt: '', choices: ['', '', ''], correct: null, shuffle: false, max: 1 }; S.dirty = true; }
+      S.sel = 'mc'; S.mode = 'edit'; S.activeTab = 'q1'; mark('mc'); render(); $('.ct').focus(); break;
+    case 'mark':
+      var i = +arg; S.doc.mc.correct = (S.doc.mc.correct === i ? null : i); S.sel = 'mc'; S.dirty = true; if (S.doc.mc.correct !== null) mark('correct');
+      render(); var mb = $$('.mark')[i]; if (mb) mb.focus(); status(S.doc.mc.correct === null ? 'Correct answer removed.' : 'Choice ' + choiceLetter(i) + ' is the correct answer.'); break;
+    case 'markFocused': run('mark:' + (S.focusChoice || 0)); break;
+    case 'addChoice': S.doc.mc.choices.push(''); S.dirty = true; render(); var cs = $$('.ct'); cs[cs.length - 1].focus(); break;
+    case 'preview': if (S.screen !== 'editor') return; S.mode = 'preview'; S.activeTab = 'q1'; S.previewAnswer = null; S.previewChecked = false; closeGallery(); render(); var r = $('input[name=cand]') || $('#pv-submit'); if (r) r.focus(); break;
+    case 'edit': if (S.screen !== 'editor') return; S.mode = 'edit'; render(); $('#mode-edit').focus(); break;
+    case 'xml': if (S.screen !== 'editor') return; if (!S.tabs.some(function (t) { return t.kind === 'xml'; })) S.tabs.push({ id: 'xml', kind: 'xml' }); S.activeTab = 'xml'; render(); $('#doctabs [aria-selected=true]').focus(); break;
+    case 'closeXml': S.tabs = S.tabs.filter(function (t) { return t.kind !== 'xml'; }); S.activeTab = 'q1'; render(); break;
+    case 'tab': S.activeTab = arg; render(); break;
+    case 'toggleLeft': S.left = !S.left; render(); break;
+    case 'toggleRight': S.right = !S.right; render(); break;
+    case 'outline': S.left = true; S.leftTab = 'outline'; render(); setLeftTab('outline'); break;
+    case 'toggleVars': S.showVars = !S.showVars; S.right = true; S.rightTab = S.showVars ? 'vars' : 'props'; render(); break;
+    case 'toggleQn': S.showQn = !S.showQn; render(); break;
+    case 'toggleProblems': S.problemsOpen = !S.problemsOpen; render(); if (S.problemsOpen) { var f = $('#problems li'); if (f) f.focus(); } break;
+    case 'checkPackage': S.problemsOpen = true; render(); status('Checked against the QTI 3.0 schema: ' + (problems().length ? problems().length + ' problems, no errors.' : 'no problems.')); var g = $('#problems li'); if (g) g.focus(); break;
+    case 'nextProblem': case 'prevProblem': gotoProblem(c === 'nextProblem' ? 1 : -1); break;
+    case 'selectMC': selectMC(); break;
+    case 'selectItem': S.sel = 'item'; S.mode = 'edit'; render(); break;
+    case 'focusMark': selectMC(); var mk = $('.mark'); if (mk) mk.focus(); break;
+    case 'focusChoice': selectMC(); var ch = $$('.ct')[+arg]; if (ch) ch.focus(); break;
+    case 'focusField':
+      if (S.screen !== 'editor') { status('Open or create a question first.'); break; }
+      var itemFields = ['p-title', 'p-id', 'p-adaptive', 'p-timedep'];
+      if (itemFields.indexOf(arg) >= 0) { S.sel = 'item'; } else { if (!S.doc.mc) { status('Insert a multiple choice question first.'); break; } S.sel = 'mc'; }
+      S.mode = 'edit'; S.right = true; S.rightTab = 'props'; render();
+      var el = document.getElementById(arg); if (el) { var dt = el.closest('details'); if (dt) dt.open = true; el.focus(); } break;
+    case 'restore':
+      S.doc = S.recovered.doc; S.tabs = [{ id: 'q1', kind: 'item' }]; S.activeTab = 'q1'; S.screen = 'editor'; S.mode = 'edit'; S.sel = 'item'; S.dirty = true; S.saved = S.recovered.saved; S.downloadedAt = S.recovered.downloadedAt; S.recovered = null;
+      render(); status('Recovered version opened. Save it to keep it.'); $('#ed-text').focus(); break;
+    case 'discardRecovered': S.recovered = null; render(); $('#tile-blank').focus(); break;
+  }
+}
+function gotoProblem(dir) {
+  if (S.screen !== 'editor') return;
+  var p = problems(); S.problemsOpen = true;
+  if (!p.length) { S.curProblem = -1; render(); status('No problems.'); return; }
+  S.curProblem = ((S.curProblem < 0 && dir < 0 ? 0 : S.curProblem) + dir + p.length) % p.length;
+  var go = p[S.curProblem].go; var idx = S.curProblem;
+  run(go);
+  S.curProblem = idx; renderProblems();
+  status('Problem ' + (idx + 1) + ' of ' + p.length + ': ' + p[idx].msg);
+}
+function setLeftTab(t) {
+  var pk = t !== 'outline';
+  $('#lt-pkg').setAttribute('aria-selected', String(pk)); $('#lt-outline').setAttribute('aria-selected', String(!pk));
+  $('#lp-pkg').hidden = !pk; $('#lp-outline').hidden = pk; S.leftTab = t;
+}
+$('#lt-pkg').onclick = function () { setLeftTab('pkg'); };
+$('#lt-outline').onclick = function () { setLeftTab('outline'); };
+$('#rt-props').onclick = function () { S.rightTab = 'props'; renderVars(); };
+$('#rt-vars').onclick = function () { S.rightTab = 'vars'; renderVars(); };
+
+/* generic data-cmd clicks (outside menubar and gallery) */
+win.addEventListener('click', function (e) {
+  if (e.target.closest('#menubar') || e.target.closest('#gallery') || e.target.closest('#insq')) return;
+  var el = e.target.closest('[data-cmd]'); if (!el) return;
+  if (el.matches('.otab')) { run('selectMC'); return; }
+  e.preventDefault(); run(el.dataset.cmd);
+});
+/* problems list: click and keys */
+$('#problems').addEventListener('click', function (e) { var li = e.target.closest('li[data-pi]'); if (!li) return; var i = +li.dataset.pi; S.curProblem = i - 1; gotoProblem(1); });
+$('#problems').addEventListener('keydown', function (e) {
+  var lis = $$('#problems li[data-pi]'), i = lis.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var n = lis[(i + (e.key === 'ArrowDown' ? 1 : -1) + lis.length) % lis.length]; if (n) { lis.forEach(function (l) { l.tabIndex = -1; }); n.tabIndex = 0; n.focus(); } }
+  if (e.key === 'Enter' && i >= 0) { e.preventDefault(); S.curProblem = i - 1; gotoProblem(1); }
+});
+/* tabs and trees: Enter activates */
+win.addEventListener('keydown', function (e) {
+  var t = e.target;
+  if ((e.key === 'Enter' || e.key === ' ') && (t.matches('.doctab, .tree [role=treeitem][data-cmd], .start nav button') )) { if (t.tagName !== 'BUTTON') { e.preventDefault(); run(t.dataset.cmd); } }
+});
+
+/* ---------------- global keys (one table) ---------------- */
+var altAlone = false;
+document.addEventListener('keydown', function (e) {
+  var mod = isMac() ? e.metaKey : e.ctrlKey;
+  if (e.key === 'Alt') { altAlone = true; if (!isMac()) win.classList.add('show-mn'); return; }
+  altAlone = false;
+  if (mod && !e.shiftKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); run('save'); return; }
+  if (mod && e.shiftKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); run('saveAs'); return; }
+  if (mod && e.shiftKey && e.key === 'Enter') { e.preventDefault(); run(S.mode === 'preview' ? 'edit' : 'preview'); return; }
+  if (mod && e.shiftKey && (e.key === 'q' || e.key === 'Q')) { e.preventDefault(); run('gallery'); return; }
+  if (mod && e.shiftKey && (e.key === 'x' || e.key === 'X')) { e.preventDefault(); run('xml'); return; }
+  if ((e.altKey && !isMac() && (e.key === 'q' || e.key === 'Q')) || (isMac() && e.ctrlKey && e.altKey && e.code === 'KeyQ')) { e.preventDefault(); lastFocus = document.activeElement; sIn.focus(); return; }
+  if (e.key === 'F8') { e.preventDefault(); run(e.shiftKey ? 'prevProblem' : 'nextProblem'); return; }
+  if (e.key === 'F10' && !isMac()) { e.preventDefault(); lastFocus = document.activeElement; tops()[0].focus(); win.classList.add('show-mn'); return; }
+  if (e.key === 'F1') { e.preventDefault(); run('help'); return; }
+  if (e.altKey && !isMac() && !mod && e.key.length === 1) { // Alt+mnemonic opens a menu
+    var m = tops().filter(function (b) { var mn = b.querySelector('.mn'); return mn && mn.textContent.toLowerCase() === e.key.toLowerCase(); })[0];
+    if (m) { e.preventDefault(); lastFocus = document.activeElement; showMenu(m, true); win.classList.add('show-mn'); return; }
+  }
+  if (e.key === 'Escape' && S.mode === 'preview' && scrim.hidden && !openMenu) { e.preventDefault(); run('edit'); }
+});
+document.addEventListener('keyup', function (e) {
+  if (e.key === 'Alt') {
+    if (altAlone && !isMac() && S.screen) { e.preventDefault(); if (menubar.contains(document.activeElement)) { hideMenu(); win.classList.remove('show-mn'); restoreFocus(); } else { lastFocus = document.activeElement; tops()[0].focus(); } }
+    else win.classList.remove('show-mn');
+    altAlone = false;
+  }
+});
+menubar.addEventListener('focusout', function () { setTimeout(function () { if (!menubar.contains(document.activeElement)) { hideMenu(); win.classList.remove('show-mn'); } }, 0); });
+
+/* ---------------- demo controls ---------------- */
+$('#envseg').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return; hideMenu();
+  var was = S.env; S.env = b.dataset.env;
+  if ((was === 'firefox') !== (S.env === 'firefox')) { S.saved = null; S.downloadedAt = null; S.msgDismissed = false; }
+  render();
+});
+$('#demo-reset').onclick = function () { S = fresh(); render(); $('#tile-blank').focus(); };
+$('#demo-crash').onclick = function () {
+  if (S.screen === 'editor' && S.doc && S.dirty) {
+    if (S.env === 'firefox' || S.env === 'chrome') {
+      dialog('Leave site?', 'Browser dialog (text set by the browser)', '<p>Changes you made may not be saved.</p><p class="muted" style="font-size:12px">The browser decides this text. Our safety net is that work is kept in browser storage, so leaving is safe either way.</p>', '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="dlg-ok">Leave</button>');
+      $('#dlg-ok').onclick = function () { crash(); };
+      return;
+    }
+    crash();
+  } else { status('Nothing unsaved to lose. Make a change first.'); }
+};
+function crash() {
+  var keep = { title: S.doc.title, at: S.browserCopyAt || now(), doc: JSON.parse(JSON.stringify(S.doc)), saved: S.saved, downloadedAt: S.downloadedAt, downloaded: !!S.downloadedAt || !!S.saved };
+  var env = S.env; S = fresh(); S.env = env; S.recovered = keep; scrim.hidden = true; render(); var r = $('#btn-restore'); if (r) r.focus();
+}
+
+render();
+})();
+</script>
+</body>
+</html>

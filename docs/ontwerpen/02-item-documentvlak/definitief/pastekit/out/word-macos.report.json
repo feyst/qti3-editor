@@ -1,0 +1,23 @@
+{
+  "source": "Word",
+  "kept": {
+    "language en-us": 1
+  },
+  "changed": {
+    "Word list → list": 1,
+    "bold → strong": 1,
+    "italic → em": 2
+  },
+  "removed": {
+    "colours": 1
+  },
+  "needDescription": 0,
+  "missingData": 0,
+  "notes": 0,
+  "counts": {
+    "paragraphs": 4,
+    "lists": 1,
+    "listItems": 2,
+    "tables": 0
+  }
+}

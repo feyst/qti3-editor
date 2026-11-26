@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="paste-google-docs-html" title="google-docs.html" time-dependent="false" xml:lang="en">
+  <qti-item-body>
+    <h2>Light and growth</h2>
+    <p><strong>Which</strong> plant grows <em>fastest</em>? Use <span class="qti-underline">all three</span> plants, not two of them. Area: drie m<sup>2</sup> (marked)</p>
+    <ul>
+      <li>Bean</li>
+      <li>
+        <p>Pea</p>
+        <ul>
+          <li>sweet pea</li>
+        </ul>
+      </li>
+    </ul>
+    <table>
+      <tbody>
+        <tr>
+          <td><strong>Plant</strong></td>
+          <td><strong>Height</strong></td>
+        </tr>
+        <tr>
+          <td>Bean</td>
+          <td>12</td>
+        </tr>
+      </tbody>
+    </table>
+    <p><img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXexample-leaf?key=abc" alt="" width="120" data-qte-needs-description="true"/></p>
+    <p>See <a href="https://example.org/plants">the plant guide</a>.</p>
+  </qti-item-body>
+</qti-assessment-item>

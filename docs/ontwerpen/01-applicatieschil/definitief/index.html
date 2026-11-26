@@ -1,0 +1,1728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application shell</title>
+<link rel="stylesheet" href="../../00-visuele-richtlijn/definitief/tokens.css">
+<style>
+/* ---- shared component CSS from the definitive visual guideline (inlined copy) ---- */
+/* =========================================================
+   QTI 3 Editor — visual guideline (definitive, ADR 0005)
+   All colours come from tokens.css (--qe-*). Nothing here
+   defines a colour of its own except the macOS traffic lights.
+   ========================================================= */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--qe-panel); color: var(--qe-text); font: var(--qe-fs-ui)/1.45 var(--qe-font-ui); }
+
+/* ---------- focus: ring with a gap, never a fill ---------- */
+:focus { outline: none; }
+:focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: var(--qe-focus-offset); }
+
+.mono { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); }
+.muted { color: var(--qe-text-muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+code { font-family: var(--qe-font-mono); font-size: 0.92em; }
+
+/* ---------- guideline page frame ---------- */
+.page-head { background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.page-head h1 { font-size: var(--qe-fs-l); font-weight: 600; margin: 0; }
+.page-head p { margin: 0; color: var(--qe-text-muted); max-width: 72ch; }
+.switches { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); background: var(--qe-surface); }
+.seg button { font: inherit; font-size: var(--qe-fs-m); color: var(--qe-text); background: transparent; border: 0; height: 22px; padding: 0 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--qe-ctrl-border); }
+.seg button[aria-pressed="true"] { background: var(--qe-pressed); font-weight: 600; box-shadow: inset 0 -2px 0 var(--qe-accent); }
+.seg-label { font-size: var(--qe-fs-m); color: var(--qe-text-muted); margin-right: 6px; }
+.toc { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 16px; border-bottom: 1px solid var(--qe-rule); background: var(--qe-panel); font-size: var(--qe-fs-m); }
+.toc a { color: var(--qe-text); text-underline-offset: 2px; }
+
+main { max-width: 1280px; margin: 0 auto; padding: 0 16px 48px; }
+section.g { border-top: 1px solid var(--qe-rule-strong); padding: 20px 0 8px; scroll-margin-top: 8px; }
+section.g:first-of-type { border-top: 0; }
+section.g > h2 { font-size: var(--qe-fs-l); font-weight: 600; margin: 0 0 4px; }
+section.g > h2 .num { color: var(--qe-text-muted); font-weight: 400; margin-right: 6px; font-variant-numeric: tabular-nums; }
+p.lead { margin: 0 0 14px; color: var(--qe-text-muted); max-width: 84ch; }
+h3 { font-size: var(--qe-fs-ui); font-weight: 600; margin: 18px 0 6px; }
+.cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.specimen { background: var(--qe-chrome); border: 1px solid var(--qe-rule-strong); padding: 12px; }
+.note { font-size: var(--qe-fs-m); color: var(--qe-text-muted); margin: 6px 0 0; max-width: 90ch; }
+table.spec { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); }
+table.spec th, table.spec td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--qe-rule); vertical-align: top; }
+table.spec th { font-weight: 600; color: var(--qe-text-muted); background: var(--qe-chrome); }
+table.spec td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.scroll-x { overflow-x: auto; }
+
+/* ---------- icons: 16 grid, 1.5 stroke, square caps, mitre joins ---------- */
+.i { width: var(--qe-icon); height: var(--qe-icon); flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; vertical-align: -3px; }
+.i.s12 { width: 12px; height: 12px; }
+
+/* ---------- swatches ---------- */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.sw { border: 1px solid var(--qe-rule-strong); background: var(--qe-surface); font-size: var(--qe-fs-m); }
+.sw .chip { height: 36px; border-bottom: 1px solid var(--qe-rule-strong); }
+.sw .meta { padding: 4px 8px 6px; }
+.sw .meta b { display: block; font-weight: 600; }
+
+/* =========================================================
+   APPLICATION COMPONENTS
+   ========================================================= */
+.app { font: var(--qe-fs-ui)/1.4 var(--qe-font-ui); color: var(--qe-text); }
+
+/* title bar (native in Tauri; drawn here only to show the platforms) */
+.titlebar { height: var(--qe-h-titlebar); display: flex; align-items: center; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule); font-size: var(--qe-fs-m); user-select: none; }
+.titlebar .appicon { margin: 0 8px 0 10px; color: var(--qe-accent); }
+.titlebar .ttl { flex: 1; }
+.titlebar .caps { display: flex; height: 100%; }
+.titlebar .caps span { width: 46px; display: grid; place-items: center; }
+.titlebar .traffic { display: none; gap: 8px; margin-left: 12px; }
+.titlebar .traffic i { width: 12px; height: 12px; border-radius: 50%; display: block; background: #EC6A5E; }
+.titlebar .traffic i:nth-child(2) { background: #F4BF4F; } .titlebar .traffic i:nth-child(3) { background: #61C554; }
+.titlebar .gnome { display: none; }
+.titlebar .gnome span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--qe-hover); margin-right: 6px; }
+[data-platform="mac"] .titlebar .traffic { display: flex; }
+[data-platform="mac"] .titlebar .caps, [data-platform="mac"] .titlebar .appicon { display: none; }
+[data-platform="mac"] .titlebar .ttl { text-align: center; margin-right: 64px; }
+[data-platform="linux"] .titlebar .caps { display: none; }
+[data-platform="linux"] .titlebar .gnome { display: flex; }
+[data-platform="linux"] .titlebar .ttl { text-align: center; font-weight: 600; }
+.macbar { display: none; height: 24px; align-items: center; gap: 16px; padding: 0 12px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule); font-size: var(--qe-fs-ui); }
+.macbar b { font-weight: 600; }
+[data-platform="mac"] .macbar { display: flex; }
+[data-platform="mac"] .menubar { display: none; }
+
+/* menu bar + menus */
+.menubar { height: var(--qe-h-bar); display: flex; align-items: stretch; background: var(--qe-chrome); padding: 0 4px; }
+.menubar > .mi { position: relative; display: flex; }
+.menubar .top { font: inherit; color: var(--qe-text); background: transparent; border: 1px solid transparent; padding: 0 8px; cursor: default; border-radius: var(--qe-radius); }
+.menubar .top:hover { background: var(--qe-hover); }
+.menubar .top[aria-expanded="true"] { background: var(--qe-pressed); border-color: var(--qe-ctrl-border); }
+.menubar .top:focus-visible { outline-offset: -2px; }
+.mn { text-decoration: none; }
+.show-mn .mn { text-decoration: underline; text-underline-offset: 2px; }
+.menu { position: absolute; top: 100%; left: 0; z-index: 30; min-width: 260px; padding: 4px 0; margin: 0; list-style: none;
+  background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); box-shadow: var(--qe-menu-shadow); transition: opacity var(--qe-motion-menu); }
+.menu[hidden] { display: none; }
+.menu li[role="separator"] { height: 1px; background: var(--qe-rule); margin: 4px 0; }
+.menu [role^="menuitem"] { display: grid; grid-template-columns: 24px 1fr auto 14px; align-items: center; height: var(--qe-h-ctrl); padding: 0 8px 0 4px; cursor: default; color: var(--qe-text); border-left: 2px solid var(--qe-surface); }
+.menu [role^="menuitem"]:hover { background: var(--qe-hover); }
+.menu [role^="menuitem"]:focus { outline: none; background: var(--qe-accent-weak); color: var(--qe-sel-text); border-left-color: var(--qe-accent); }
+.menu [role^="menuitem"][aria-disabled="true"] { color: var(--qe-text-muted); }
+.menu .i { justify-self: center; }
+.menu .sc { padding-left: 24px; font-size: var(--qe-fs-m); color: var(--qe-text-muted); }
+.menu [role^="menuitem"]:focus .sc { color: var(--qe-sel-text); }
+
+/* toolbar */
+.toolbar { height: var(--qe-h-toolbar); display: flex; align-items: center; gap: 2px; padding: 0 6px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); overflow: hidden; }
+.tb-sep { width: 1px; height: 20px; background: var(--qe-rule-strong); margin: 0 6px; flex: none; }
+.tbtn { font: inherit; color: var(--qe-text); background: transparent; border: 1px solid transparent; border-radius: var(--qe-radius);
+  height: var(--qe-h-tbtn); min-width: var(--qe-h-tbtn); padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: default; flex: none; }
+.tbtn:hover { background: var(--qe-hover); border-color: var(--qe-rule-strong); }
+.tbtn:active, .tbtn[aria-pressed="true"] { background: var(--qe-pressed); border-color: var(--qe-ctrl-border); }
+.tbtn:disabled { color: var(--qe-text-muted); }
+.tbtn:disabled .i { opacity: .6; }
+.tbtn.labelled { padding: 0 7px; border-color: var(--qe-ctrl-border); background: var(--qe-surface); }
+.tbtn.labelled:hover { background: var(--qe-hover); }
+.tbtn .caret { width: 10px; height: 10px; }
+.tb-select { height: var(--qe-h-ctrl); font: inherit; font-size: var(--qe-fs-m); color: var(--qe-text); background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 0 4px; }
+
+/* panel heads + tabs */
+.pane-head { height: var(--qe-h-bar); display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: var(--qe-fs-m); font-weight: 600; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule); }
+.pane-head .spacer { flex: 1; }
+.pane-head .count { font-weight: 400; color: var(--qe-text-muted); font-variant-numeric: tabular-nums; }
+.tabs { display: flex; height: var(--qe-h-bar); background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule); }
+.tabs [role="tab"] { font: inherit; font-size: var(--qe-fs-m); color: var(--qe-text-muted); background: transparent; border: 0; border-top: 2px solid var(--qe-chrome); border-right: 1px solid var(--qe-rule); padding: 0 10px; cursor: default; }
+.tabs [role="tab"][aria-selected="true"] { color: var(--qe-text); background: var(--qe-panel); border-top-color: var(--qe-accent); font-weight: 600; }
+.tabs [role="tab"]:focus-visible { outline-offset: -2px; }
+
+/* rows: tree, problems. Selected = tint + 2px bar; focus = inset ring. */
+.rows { list-style: none; margin: 0; padding: 2px 0; }
+.rows [role="option"], .rows [role="treeitem"] { min-height: var(--qe-h-ctrl); display: flex; align-items: center; gap: 6px; padding: 0 8px 0 6px; cursor: default; white-space: nowrap; border-left: 2px solid var(--qe-panel); }
+.rows [role="option"]:hover, .rows [role="treeitem"]:hover { background: var(--qe-hover); }
+.rows [aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-left-color: var(--qe-accent); }
+.rows [role="option"]:focus-visible, .rows [role="treeitem"]:focus-visible { outline-offset: -2px; }
+.rows .n { color: var(--qe-text-muted); font-variant-numeric: tabular-nums; width: 14px; text-align: right; }
+.rows [aria-selected="true"] .n { color: var(--qe-sel-text); }
+.rows .badge { margin-left: auto; display: inline-flex; }
+.rows .group { font-size: var(--qe-fs-m); font-weight: 600; padding: 6px 8px 2px; color: var(--qe-text-muted); }
+
+/* problems */
+.problems [role="option"] { display: grid; grid-template-columns: 16px 58px 1fr auto; gap: 6px; white-space: normal; padding-top: 2px; padding-bottom: 2px; border-bottom: 1px solid var(--qe-rule); }
+.problems .sev { font-size: var(--qe-fs-m); font-weight: 600; }
+.problems .msg b { font-weight: 600; }
+.problems .where { color: var(--qe-text-muted); font-size: var(--qe-fs-m); white-space: nowrap; }
+.problems [aria-selected="true"] .where { color: var(--qe-sel-text); }
+.sev-error { color: var(--qe-error); }
+.sev-warn { color: var(--qe-warn); }
+.sev-note { color: var(--qe-note); }
+.sev-ok { color: var(--qe-ok); }
+[aria-selected="true"] .sev-error, [aria-selected="true"] .sev-warn, [aria-selected="true"] .sev-note { color: var(--qe-sel-text); }
+.problems .empty { padding: 6px 10px; color: var(--qe-text-muted); }
+
+/* properties */
+.props { font-size: var(--qe-fs-m); }
+.props-title { padding: 8px 10px 6px; border-bottom: 1px solid var(--qe-rule); }
+.props-title b { font-size: var(--qe-fs-ui); display: block; }
+.qn { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); }
+.hide-qn .qn { display: none; }
+details.sec { border-bottom: 1px solid var(--qe-rule); }
+details.sec > summary { list-style: none; height: var(--qe-h-bar); display: flex; align-items: center; gap: 4px; padding: 0 8px; font-weight: 600; cursor: default; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary:hover { background: var(--qe-hover); }
+details.sec > summary:focus-visible { outline-offset: -2px; }
+details.sec[open] > summary .chev { transform: rotate(90deg); }
+details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--qe-text-muted); }
+.fields { padding: 2px 10px 10px 28px; display: grid; gap: 8px; }
+.field { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 2px 8px; }
+.field > .qn, .field > .msg { grid-column: 2; }
+.inp, .sel, .num { height: var(--qe-h-ctrl); width: 100%; font: inherit; font-size: var(--qe-fs-m); color: var(--qe-text); background: var(--qe-surface);
+  border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 0 6px; min-width: 0; }
+.inp.code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); }
+.num { width: 72px; font-variant-numeric: tabular-nums; }
+.inp:hover, .sel:hover, .num:hover { border-color: var(--qe-text-muted); }
+.inp:focus-visible, .sel:focus-visible, .num:focus-visible, .inp:focus, .num:focus { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: -1px; border-color: var(--qe-focus); }
+.inp[aria-invalid="true"], .num[aria-invalid="true"] { border: 2px solid var(--qe-error); }
+.inp:disabled, .num:disabled, .sel:disabled { background: transparent; color: var(--qe-text-muted); border-style: dashed; }
+.msg { font-size: var(--qe-fs-s); display: flex; gap: 4px; align-items: flex-start; }
+.msg.err { color: var(--qe-error); }
+.msg.hint { color: var(--qe-text-muted); }
+.msg .i { margin-top: 1px; }
+.chk { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+.chk input { width: 14px; height: 14px; margin: 0; accent-color: var(--qe-accent); }
+
+/* buttons (dialogs, panels) */
+.btn { font: var(--qe-fs-m) var(--qe-font-ui); color: var(--qe-text); background: var(--qe-surface); height: var(--qe-h-ctrl); padding: 0 12px; min-width: 72px;
+  border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); cursor: default; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.btn:hover { background: var(--qe-hover); }
+.btn.default { background: var(--qe-accent); border-color: var(--qe-accent); color: var(--qe-on-accent); font-weight: 600; }
+.btn:disabled { color: var(--qe-text-muted); border-style: dashed; background: transparent; }
+
+/* status bar */
+.statusbar { height: var(--qe-h-status); display: flex; align-items: stretch; background: var(--qe-chrome); border-top: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-s); font-variant-numeric: tabular-nums; }
+.statusbar > * { display: flex; align-items: center; gap: 4px; padding: 0 10px; border-right: 1px solid var(--qe-rule); white-space: nowrap; }
+.statusbar button { font: inherit; color: inherit; background: transparent; border: 0; border-right: 1px solid var(--qe-rule); cursor: default; }
+.statusbar button:hover { background: var(--qe-hover); }
+.statusbar button:focus-visible { outline-offset: -2px; }
+.statusbar .grow { flex: 1; border-right: 0; }
+
+/* tooltip */
+.tip { position: relative; display: inline-block; }
+.tip [role="tooltip"] { position: absolute; left: 0; top: calc(100% + 4px); z-index: 10; white-space: nowrap; padding: 3px 6px; font-size: var(--qe-fs-m);
+  background: var(--qe-surface); color: var(--qe-text); border: 1px solid var(--qe-ctrl-border); box-shadow: var(--qe-menu-shadow); }
+.tip [role="tooltip"] .sc { color: var(--qe-text-muted); margin-left: 8px; }
+
+/* dialog */
+.dialog { background: var(--qe-panel); border: 1px solid var(--qe-ctrl-border); box-shadow: var(--qe-menu-shadow); max-width: 420px; }
+.dialog .dh { height: var(--qe-h-bar); display: flex; align-items: center; padding: 0 10px; font-size: var(--qe-fs-m); font-weight: 600; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule); }
+.dialog .db { padding: 12px; }
+.dialog .df { display: flex; gap: 8px; padding: 0 12px 12px; }
+.dialog .df .spacer { flex: 1; }
+
+/* =========================================================
+   PAGE (document plane). Uses only --qe-page-* tokens.
+   Body text = renderer: 1rem / 1.5 (ADR 0002 §8).
+   ========================================================= */
+.desk { background: var(--qe-canvas); overflow: auto; padding: 24px 16px 32px; }
+.paper { background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); max-width: 600px; margin: 0 auto; padding: 40px 56px 48px;
+  font-family: var(--qe-font-page); font-size: var(--qe-fs-page); line-height: var(--qe-lh-page); font-optical-sizing: auto; }
+.paper h1 { font-size: 1.375rem; font-weight: 600; line-height: 1.25; margin: 0 0 14px; }
+.paper p { margin: 0 0 12px; }
+.paper :focus-visible { outline-color: var(--qe-page-focus); }
+
+/* Inserted object = Word content control.
+   Unselected: dashed frame + quiet tab. Hover: solid. Selected: solid 2px ink + filled tab.
+   Keyboard focus: separate ring 3px OUTSIDE the frame (never looks like selection). */
+.obj { position: relative; margin: 22px -12px 16px; padding: 10px 12px; border: 1px dashed var(--qe-page-object-rule); cursor: default; }
+.obj:hover { border-style: solid; }
+.obj .tab { position: absolute; left: -1px; top: -19px; height: 18px; padding: 0 6px; display: flex; align-items: center; gap: 4px;
+  font: var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-muted); background: var(--qe-page-bg); border: 1px dashed var(--qe-page-object-rule); border-bottom: 0; }
+.obj:hover .tab { border-style: solid; }
+.obj[aria-selected="true"] { border: 1px solid var(--qe-page-accent); box-shadow: 0 0 0 1px var(--qe-page-accent); }
+.obj[aria-selected="true"] .tab { background: var(--qe-page-accent); color: var(--qe-page-on-accent); border: 1px solid var(--qe-page-accent); }
+.obj[aria-selected="true"] .tab .qn { color: var(--qe-page-on-accent); }
+.obj:focus-visible { outline: var(--qe-focus-width) solid var(--qe-page-focus); outline-offset: 4px; }
+/* problem flag on the frame, top right: shape + word, never text inside the item */
+.flag { position: absolute; right: -1px; top: -19px; height: 18px; padding: 0 6px; display: inline-flex; align-items: center; gap: 4px; font: 600 var(--qe-fs-s)/1 var(--qe-font-ui); border: 1px solid currentColor; border-bottom: 0; }
+.flag.error { color: var(--qe-page-error); background: var(--qe-page-error-weak); }
+.flag.warn { color: var(--qe-page-warn); background: var(--qe-page-warn-weak); }
+.obj.has-error { border-color: var(--qe-page-error); border-style: solid; }
+
+.obj .prompt { margin: 0 0 8px; }
+.choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.choice { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; min-height: 32px; padding: 0 4px 0 2px; }
+.choice .radio { width: 16px; height: 16px; border: 1.5px solid var(--qe-page-control); border-radius: 50%; justify-self: center; }
+.choice.correct { background: var(--qe-page-ok-weak); }
+.choice .mark { font: var(--qe-fs-s)/1 var(--qe-font-ui); display: inline-flex; gap: 4px; align-items: center; }
+.choice.correct .mark-on { color: var(--qe-page-ok); font-weight: 600; border: 1px solid currentColor; padding: 2px 5px; }
+.choice .mark-btn { font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-muted); background: transparent; border: 1px dashed var(--qe-page-object-rule); height: 22px; padding: 0 6px; cursor: default; visibility: hidden; }
+.obj[aria-selected="true"] .choice:not(.correct):hover .mark-btn, .obj[aria-selected="true"] .choice:not(.correct) .mark-btn:focus { visibility: visible; }
+.obj[aria-selected="true"] .choice:hover { background: color-mix(in srgb, var(--qe-page-rule) 35%, transparent); }
+.obj[aria-selected="true"] .choice.correct:hover { background: var(--qe-page-ok-weak); }
+.obj:not([aria-selected="true"]) .choice .mark-btn { display: none; }
+.obj-foot { display: none; gap: 12px; align-items: center; margin-top: 8px; font: var(--qe-fs-s)/1.3 var(--qe-font-ui); color: var(--qe-page-muted); }
+.obj[aria-selected="true"] .obj-foot { display: flex; }
+.obj-foot .ok { color: var(--qe-page-ok); display: inline-flex; gap: 4px; align-items: center; }
+.obj-foot .add { margin-left: auto; font: var(--qe-fs-m) var(--qe-font-ui); color: var(--qe-page-text); background: transparent; border: 1px dashed var(--qe-page-object-rule); height: 24px; padding: 0 8px; cursor: default; }
+.obj-foot .add:hover { border-style: solid; }
+.figure { margin: 0; height: 96px; display: grid; place-items: center; font: var(--qe-fs-m) var(--qe-font-ui); color: var(--qe-page-muted);
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--qe-page-rule) 6px 7px); }
+.figure span { background: var(--qe-page-bg); padding: 2px 6px; }
+
+/* inline text entry: what the student sees is an empty box. Editor marks sit on the frame. */
+.gapline { margin-top: 26px; }
+.gap { position: relative; display: inline-block; width: 10em; height: 1.5em; vertical-align: -0.35em; border: 1px dashed var(--qe-page-object-rule); cursor: default; }
+.gap:hover { border-style: solid; }
+.gap[aria-selected="true"] { border: 1px solid var(--qe-page-accent); box-shadow: 0 0 0 1px var(--qe-page-accent); }
+.gap.has-error { border: 1px solid var(--qe-page-error); }
+.gap.has-error[aria-selected="true"] { box-shadow: 0 0 0 1px var(--qe-page-accent); border-color: var(--qe-page-accent); }
+.gap:focus-visible { outline: var(--qe-focus-width) solid var(--qe-page-focus); outline-offset: 4px; }
+.gap .flag { right: auto; left: -1px; top: -19px; white-space: nowrap; }
+
+/* =========================================================
+   WINDOW
+   ========================================================= */
+.window-wrap { border: 1px solid var(--qe-rule-strong); overflow-x: auto; background: var(--qe-canvas); }
+.window { min-width: 1100px; display: grid; grid-template-rows: auto auto auto auto 1fr auto; height: 780px; background: var(--qe-chrome); }
+.work { display: grid; grid-template-columns: 196px minmax(0, 1fr) 292px; min-height: 0; }
+.nav { background: var(--qe-panel); border-right: 1px solid var(--qe-rule-strong); min-height: 0; overflow: auto; }
+.center { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; min-width: 0; }
+.bottom { border-top: 1px solid var(--qe-rule-strong); background: var(--qe-panel); height: 142px; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.bottom .problems { overflow: auto; }
+.inspector { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-strong); min-height: 0; overflow: auto; }
+.inspector [data-panel][hidden] { display: none; }
+
+/* icon specimens */
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.icon-cell { border: 1px solid var(--qe-rule-strong); background: var(--qe-surface); text-align: center; padding: 10px 4px 6px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.icon-cell .big { width: 48px; height: 48px; color: var(--qe-text); display: block; margin: 0 auto 6px;
+  background-image: linear-gradient(var(--qe-rule) 1px, transparent 1px), linear-gradient(90deg, var(--qe-rule) 1px, transparent 1px); background-size: 3px 3px; }
+
+/* spacing ruler, type specimens, states */
+.ruler { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.ruler div { display: grid; gap: 4px; justify-items: center; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.ruler i { display: block; background: var(--qe-accent); width: 12px; }
+.ts { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; align-items: baseline; }
+.ts .k { font-size: var(--qe-fs-s); color: var(--qe-text-muted); font-family: var(--qe-font-ui); }
+.states { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.states figure { margin: 0; display: grid; gap: 4px; justify-items: start; }
+.states figcaption { font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.force-hover { background: var(--qe-hover) !important; border-color: var(--qe-rule-strong) !important; }
+.force-focus { outline: var(--qe-focus-width) solid var(--qe-focus) !important; outline-offset: var(--qe-focus-offset) !important; }
+.force-focus-in { outline: var(--qe-focus-width) solid var(--qe-focus) !important; outline-offset: -2px !important; }
+.force-focus-obj { outline: var(--qe-focus-width) solid var(--qe-page-focus) !important; outline-offset: 4px !important; }
+.mini-paper { background: var(--qe-page-bg); color: var(--qe-page-text); font-family: var(--qe-font-page); padding: 26px 18px 12px; min-width: 200px; }
+.mini-paper .obj { margin: 4px 0 0; }
+
+.do-dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.do-dont > div { border-left: 3px solid var(--qe-ok); padding: 2px 0 2px 12px; }
+.do-dont > div.dont { border-left-color: var(--qe-error); }
+.do-dont h3 { margin-top: 0; }
+.do-dont ul { margin: 0; padding-left: 18px; }
+.do-dont li { margin: 2px 0; }
+
+/* =========================================================
+   FORCED COLOURS (Windows contrast themes)
+   Tokens already map to system colours; these rules make
+   selection and on-states survive without fills.
+   ========================================================= */
+@media (forced-colors: active) {
+  .rows [aria-selected="true"] { border: 2px solid Highlight; }
+  .tbtn[aria-pressed="true"], .seg button[aria-pressed="true"], .menubar .top[aria-expanded="true"] { border: 2px solid Highlight; }
+  .tabs [role="tab"][aria-selected="true"] { border-top: 3px solid Highlight; text-decoration: underline; }
+  .menu [role^="menuitem"]:focus { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .obj[aria-selected="true"], .gap[aria-selected="true"] { border: 3px double Highlight; }
+  .obj[aria-selected="true"] .tab { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .choice.correct .mark-on { border: 1px solid CanvasText; }
+  .btn.default { forced-color-adjust: none; background: Highlight; color: HighlightText; border: 2px solid HighlightText; }
+  .i { stroke: CanvasText; }
+  [aria-selected="true"] > .i, .menu [role^="menuitem"]:focus .i { stroke: currentColor; }
+  .figure { background: Canvas; border: 1px dashed CanvasText; }
+}
+
+@media (max-width: 640px) {
+  .switches { margin-left: 0; }
+  .field { grid-template-columns: 1fr; }
+  .field > .qn, .field > .msg { grid-column: 1; }
+  .paper { padding: 28px 20px 32px; }
+}
+
+
+/* =========================================================
+   STEP 1 — application shell, DEFINITIVE (ADR 0012, 0013)
+   ========================================================= */
+.proto-head { background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); padding: 10px 16px; display: grid; gap: 8px; }
+.proto-head h1 { font-size: var(--qe-fs-l); margin: 0; }
+.proto-head .row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.path { display: flex; flex-wrap: wrap; gap: 4px 6px; list-style: none; margin: 0; padding: 0; font-size: var(--qe-fs-m); counter-reset: step; }
+.path li { counter-increment: step; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 6px; border: 1px solid var(--qe-ctrl-border); background: var(--qe-surface); }
+.path li::before { content: counter(step); color: var(--qe-text-muted); }
+.path li.done { border-color: var(--qe-ok); color: var(--qe-ok); }
+.path li.done::before { content: "✓"; color: var(--qe-ok); }
+.path li.now { border-color: var(--qe-accent); box-shadow: inset 0 -2px 0 var(--qe-accent); font-weight: 600; }
+.proto-note { font-size: var(--qe-fs-m); color: var(--qe-text-muted); margin: 0; min-height: 1.4em; }
+.proto-btn { font: inherit; font-size: var(--qe-fs-m); height: 22px; padding: 0 8px; background: var(--qe-surface); color: var(--qe-text); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); cursor: pointer; }
+.stage { padding: 12px 16px 40px; }
+.btn { white-space: nowrap; min-width: 0; }
+
+.window-wrap { border: 1px solid var(--qe-rule-strong); overflow: auto; background: var(--qe-canvas); }
+.window { min-width: 0; height: clamp(460px, 86vh, 860px); display: flex; flex-direction: column; background: var(--qe-chrome); position: relative; }
+.window > * { flex: none; }
+.window > .work { flex: 1 1 auto; min-height: 0; }
+/* ---- reflow (schil.md §12): data-size is set from the window width ---- */
+.work { position: relative; }
+.drawer-btn { display: none !important; }
+#win[data-size="mid"] .drawer-btn, #win[data-size="narrow"] .drawer-btn { display: inline-flex !important; }
+#win[data-size="mid"] .work, #win[data-size="narrow"] .work { grid-template-columns: minmax(0, 1fr) !important; }
+#win[data-size="mid"] .work > .binder, #win[data-size="narrow"] .work > .binder,
+#win[data-size="mid"] .work > .inspector, #win[data-size="narrow"] .work > .inspector { position: absolute; top: 0; bottom: 0; width: min(320px, 92%); z-index: 22; box-shadow: var(--qe-menu-shadow); display: none; }
+#win[data-size] .work > .binder { left: 0; } #win[data-size] .work > .inspector { right: 0; }
+#win[data-size] .work > .open { display: grid !important; }
+#win[data-size] .work > .inspector.open { display: block !important; }
+#win[data-size="narrow"] .paper { padding: 20px 16px 28px; }
+#win[data-size="narrow"] .desk { padding: 8px 4px 16px; }
+#win[data-size="narrow"] .titlebar .ttl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toolbar { height: auto !important; min-height: var(--qe-h-toolbar); flex-wrap: wrap; overflow: visible !important; padding-top: 3px; padding-bottom: 3px; row-gap: 3px; }
+.statusbar { height: auto !important; min-height: 24px; flex-wrap: wrap; }
+.statusbar > * { min-height: 24px; }
+.commands { background: var(--qe-chrome); }
+.menurow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding-right: 6px; }
+.menurow .menubar { flex: 1 1 auto; }
+.skip { position: absolute; left: 8px; top: 4px; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; z-index: 50; background: var(--qe-surface); color: var(--qe-text); border: 1px solid var(--qe-ctrl-border); padding: 4px 8px; font-size: var(--qe-fs-m); }
+.skip:focus { clip-path: none; width: auto; height: auto; overflow: visible; }
+.chk input { width: 16px !important; height: 16px !important; margin: 4px !important; }
+.chk { padding: 0 2px; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.docmain { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+/* target size >= 24 px (WCAG 2.5.8) */
+.doctab .x { width: 24px !important; height: 24px !important; }
+.cmdsearch input { height: 24px !important; }
+.binder .filter input { height: 24px !important; }
+.mark-btn { height: 24px !important; }
+.crumbs button, .crumbs span { min-height: 24px; display: inline-flex; align-items: center; }
+.statusbar .views button { min-height: 24px; }
+.chk { min-height: 24px; }
+.binder .pane-head .tbtn { height: 24px !important; min-width: 24px !important; }
+/* selection without aria-selected on a group (I3) */
+.obj[data-selected="true"] { border: 1px solid var(--qe-page-accent); box-shadow: 0 0 0 1px var(--qe-page-accent); }
+.obj[data-selected="true"] .tab { background: var(--qe-page-accent); color: var(--qe-page-on-accent); border: 1px solid var(--qe-page-accent); }
+.obj[data-selected="true"] .tab .qn { color: var(--qe-page-on-accent); }
+@media (forced-colors: active) { .obj[data-selected="true"] { border: 3px double Highlight; } .obj[data-selected="true"] .tab { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+.mark-btn[aria-pressed="true"] { color: var(--qe-page-ok); font-weight: 600; border: 1px solid currentColor; background: transparent; visibility: visible !important; }
+.obj[data-selected="true"] .choice .mark-btn, .obj.no-correct .choice .mark-btn { display: inline-block; }
+.obj[data-selected="true"] .obj-foot { display: flex; }
+.obj[data-selected="true"] .choice:not(.correct):hover .mark-btn, .obj[data-selected="true"] .choice .mark-btn:focus { visibility: visible; }
+.problems .pbtn { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 16px 58px 1fr auto; gap: 6px; align-items: center; min-height: 24px; padding: 2px 8px 2px 6px; border-left: 2px solid var(--qe-panel); cursor: default; }
+.problems .pbtn:hover { background: var(--qe-hover); }
+.problems .pbtn[aria-current="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-left-color: var(--qe-accent); }
+.problems .pbtn:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: -2px; }
+.problems li { list-style: none; border-bottom: 1px solid var(--qe-rule); }
+.sev-tip { color: var(--qe-accent); }
+.sidepanel:focus-visible { outline-offset: -2px; }
+.work { display: grid; grid-template-columns: 230px minmax(0, 1fr) 300px; min-height: 0; }
+.work.no-left { grid-template-columns: 0 minmax(0, 1fr) 300px; }
+.work.no-right { grid-template-columns: 230px minmax(0, 1fr) 0; }
+.work > nav, .work > aside { min-width: 0; overflow: hidden; }
+
+/* web: browser chrome replaces the title bar */
+.browser { display: none; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-m); }
+[data-env^="web"] .browser { display: block; }
+[data-env^="web"] .titlebar { display: none; }
+[data-env^="web"] .macbar { display: none !important; }
+[data-env^="web"][data-platform="mac"] .menubar { display: flex; }
+.browser .btabs { display: flex; height: 28px; align-items: flex-end; padding: 0 8px; }
+.browser .btab { height: 24px; padding: 0 12px; display: flex; align-items: center; gap: 6px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-bottom: 0; }
+.browser .addr { height: 28px; display: flex; align-items: center; padding: 0 8px; }
+.browser .addr span { flex: 1; height: 20px; display: flex; align-items: center; padding: 0 8px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); color: var(--qe-text-muted); }
+.dlbar { position: absolute; left: 0; right: 0; bottom: 22px; height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--qe-surface); border-top: 1px solid var(--qe-ctrl-border); font-size: var(--qe-fs-m); z-index: 25; }
+
+/* menubar + nested menus */
+.menubar { align-items: center; }
+.menu .menu { top: -5px; left: 100%; }
+.menu li[aria-haspopup] { position: relative; }
+.menu .sc { white-space: nowrap; }
+.cmdsearch { margin-left: auto; position: relative; display: flex; align-items: center; }
+.cmdsearch input { width: 250px; height: 20px; font: inherit; font-size: var(--qe-fs-m); padding: 0 6px 0 24px; color: var(--qe-text); background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); }
+.cmdsearch > .i { position: absolute; left: 5px; top: 2px; color: var(--qe-text-muted); }
+.cmdsearch input:focus { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: -1px; }
+.cmdresults { position: absolute; right: 0; top: 100%; width: 400px; z-index: 30; margin: 2px 0 0; padding: 4px 0; list-style: none; background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); box-shadow: var(--qe-menu-shadow); font-size: var(--qe-fs-m); }
+.cmdresults li { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 3px 10px; cursor: default; border-left: 2px solid var(--qe-surface); }
+.cmdresults li[aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-left-color: var(--qe-accent); }
+.cmdresults small { color: var(--qe-text-muted); }
+.cmdresults li[aria-selected="true"] small { color: var(--qe-sel-text); }
+[data-platform="mac"][data-env="desktop"] .cmdsearch { display: none; }
+
+/* toolbar context group: fixed slot so nothing shifts */
+.ctxslot { min-width: 250px; flex: 0 1 auto; display: flex; align-items: center; gap: 4px; padding-left: 6px; border-left: 1px solid var(--qe-rule-strong); margin-left: 6px; height: 24px; }
+.ctxslot .lbl { font-size: var(--qe-fs-s); color: var(--qe-text-muted); margin-right: 2px; white-space: nowrap; }
+
+/* document tabs */
+.doctabs { display: flex; height: 28px; align-items: stretch; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); padding: 0 4px; }
+.doctab { display: flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; font-size: var(--qe-fs-m); border-right: 1px solid var(--qe-rule); border-top: 2px solid var(--qe-chrome); cursor: default; color: var(--qe-text-muted); max-width: 220px; white-space: nowrap; }
+.doctab span.t { overflow: hidden; text-overflow: ellipsis; }
+.doctab.sel { background: var(--qe-panel); color: var(--qe-text); border-top-color: var(--qe-accent); font-weight: 600; }
+.doctab [role="tab"] { display: flex; align-items: center; gap: 6px; min-height: 24px; overflow: hidden; cursor: default; }
+.doctab [role="tab"]:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: 1px; }
+.doctab .dirty { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: none; flex: none; }
+.doctab.is-dirty .dirty { display: inline-block; }
+.doctab .x { width: 20px; height: 20px; display: grid; place-items: center; background: transparent; border: 0; color: inherit; cursor: default; flex: none; }
+.doctab .x:hover { background: var(--qe-hover); }
+.doctab .x:focus-visible { outline-offset: -2px; }
+
+/* binder */
+.binder { background: var(--qe-panel); border-right: 1px solid var(--qe-rule-strong); display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); height: 100%; }
+.binder .loc { padding: 4px 10px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); border-bottom: 1px solid var(--qe-rule); }
+.binder .filter { padding: 6px 8px; border-bottom: 1px solid var(--qe-rule); position: relative; }
+.binder .filter input { width: 100%; height: 22px; font: inherit; font-size: var(--qe-fs-m); padding: 0 6px 0 22px; color: var(--qe-text); background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); }
+.binder .filter .i { position: absolute; left: 13px; top: 9px; width: 12px; height: 12px; color: var(--qe-text-muted); }
+.binder .filter input:focus { outline: 2px solid var(--qe-focus); outline-offset: -1px; }
+.tree { list-style: none; margin: 0; padding: 2px 0; overflow: auto; font-size: var(--qe-fs-ui); }
+.tree ul { list-style: none; margin: 0; padding: 0; }
+.tree .r { min-height: var(--qe-h-ctrl); display: flex; align-items: center; gap: 6px; padding: 0 8px; border-left: 2px solid var(--qe-panel); white-space: nowrap; cursor: default; }
+.tree .r:hover { background: var(--qe-hover); }
+.tree .r[aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-left-color: var(--qe-accent); }
+.tree .r:focus-visible { outline-offset: -2px; }
+.tree .cnt { margin-left: auto; color: var(--qe-text-muted); font-size: var(--qe-fs-m); font-variant-numeric: tabular-nums; }
+.tree .r[aria-selected="true"] .cnt { color: var(--qe-sel-text); }
+.tree mark { background: var(--qe-warn-weak); color: inherit; }
+.binder .empty { padding: 10px; color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+
+/* doc area */
+.center { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; min-width: 0; }
+#docarea { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); max-width: none; margin: 0; padding: 0; }
+.infobar { display: flex; align-items: center; gap: 8px; padding: 4px 10px; font-size: var(--qe-fs-m); background: var(--qe-surface); border-bottom: 1px solid var(--qe-ctrl-border); }
+.infobar .grow { flex: 1; }
+.paper [contenteditable] { outline: none; }
+.paper [contenteditable]:empty::before { content: attr(data-ph); color: var(--qe-page-muted); font-style: italic; }
+.paper [contenteditable]:focus-visible { outline: none; }
+.paper [contenteditable]:focus { box-shadow: -10px 0 0 -8px var(--qe-page-accent); }
+.choice { grid-template-columns: 24px 1fr auto; }
+.choice .ct { min-height: 1.5em; }
+.obj.no-correct .mark-btn { visibility: visible !important; }
+.mark-btn[aria-pressed="true"] { visibility: visible !important; color: var(--qe-page-ok); font-weight: 600; border: 1px solid currentColor; background: transparent; }
+.choice .mark-btn:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; visibility: visible; }
+.obj[aria-selected="true"] .choice:focus-within .mark-btn { visibility: visible; }
+.quick { margin: 14px 0 0; padding-top: 10px; border-top: 1px dashed var(--qe-page-rule); font: var(--qe-fs-m)/1.4 var(--qe-font-ui); color: var(--qe-page-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.quick .btn { background: var(--qe-page-bg); color: var(--qe-page-text); border-color: var(--qe-page-control); }
+.quick .btn:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.quick .lead { width: 100%; }
+
+/* start */
+.start { background: var(--qe-panel); overflow: auto; padding: 22px 30px; display: grid; grid-template-columns: minmax(300px, 520px) minmax(260px, 1fr); gap: 30px; align-content: start; }
+.start h2 { font-size: var(--qe-fs-l); margin: 0 0 8px; }
+.start h3 { font-size: var(--qe-fs-m); margin: 18px 0 4px; color: var(--qe-text-muted); }
+.tiles { display: grid; grid-template-columns: repeat(3, 150px); gap: 10px; }
+.tile { font: inherit; color: var(--qe-text); border: 1px solid var(--qe-ctrl-border); background: var(--qe-surface); padding: 0; display: flex; flex-direction: column; text-align: left; cursor: default; }
+.tile:hover { background: var(--qe-hover); }
+.tile .thumb { height: 74px; background: var(--qe-page-bg); border-bottom: 1px solid var(--qe-rule); padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+.tile .thumb i { display: block; height: 3px; background: var(--qe-page-rule); }
+.tile .thumb .o { display: flex; align-items: center; gap: 5px; }
+.tile .thumb .o b { width: 7px; height: 7px; border: 1.25px solid var(--qe-page-control); border-radius: 50%; flex: none; }
+.tile .thumb .o i { flex: 1; }
+.tile .thumb .box { height: 12px; border: 1.25px solid var(--qe-page-control); width: 70%; }
+.tile .cap { padding: 5px 9px 7px; font-size: var(--qe-fs-m); }
+.tile .cap b { display: block; font-weight: 600; }
+.tile .cap span { color: var(--qe-text-muted); }
+.tile .cap kbd { float: right; color: var(--qe-text-muted); font: inherit; }
+.start .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--qe-rule); }
+.start .list li { border-bottom: 1px solid var(--qe-rule); }
+.start .list button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 8px; align-items: center; padding: 6px 8px; cursor: default; }
+.start .list button:hover { background: var(--qe-hover); }
+.start .list button:focus-visible, .tile:focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: 2px; }
+.start .list b { font-weight: 600; }
+.start .list small { grid-column: 2; color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+.start .none { color: var(--qe-text-muted); font-size: var(--qe-fs-m); padding: 6px 0; max-width: 54ch; }
+.recover { border: 1px solid var(--qe-ctrl-border); background: var(--qe-surface); padding: 8px 10px; margin-bottom: 12px; }
+.recover b { display: block; }
+.recover .acts { display: flex; gap: 8px; margin-top: 6px; }
+
+/* preview */
+.preview-bar { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-m); }
+.preview-bar .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cand .choice { grid-template-columns: 28px 1fr; cursor: pointer; border: 1px solid transparent; }
+.cand .choice:hover { border-color: var(--qe-page-rule); }
+.cand input[type=radio] { width: 16px; height: 16px; margin: 0; accent-color: var(--qe-page-accent); justify-self: center; }
+.cand .interaction { margin: 16px 0; }
+.vtable { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); }
+.vtable th, .vtable td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--qe-rule); vertical-align: top; }
+.vtable th { font-weight: 400; color: var(--qe-text-muted); width: 46%; }
+.result-head { padding: 8px 10px; font-weight: 600; display: flex; gap: 6px; align-items: center; border-bottom: 1px solid var(--qe-rule); }
+.props details.how { padding: 6px 10px; font-size: var(--qe-fs-m); }
+.props details.how summary { cursor: default; min-height: 24px; display: flex; align-items: center; }
+.props details.how summary:focus-visible { outline-offset: -2px; }
+
+/* structure + xml */
+.structure { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; background: var(--qe-panel); }
+.structure .stree { border-right: 1px solid var(--qe-rule-strong); overflow: auto; }
+.structure .sdetail { overflow: auto; padding: 12px 16px; font-size: var(--qe-fs-m); }
+.structure .sdetail h3 { margin: 0 0 8px; font-size: var(--qe-fs-ui); }
+.xml { margin: 0; padding: 12px 16px; overflow: auto; background: var(--qe-surface); color: var(--qe-text); font: var(--qe-fs-m)/1.5 var(--qe-font-mono); white-space: pre; }
+.xml .t { color: var(--qe-accent); } .xml .a { color: var(--qe-warn); } .xml .hl { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.xml:focus-visible { outline-offset: -2px; }
+.viewbar { display: flex; height: 26px; align-items: center; gap: 6px; padding: 0 8px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule); font-size: var(--qe-fs-m); color: var(--qe-text-muted); }
+
+/* status bar */
+.statusbar .views { display: flex; padding: 0; margin-left: auto; border-left: 1px solid var(--qe-rule); }
+.statusbar .views button { padding: 0 8px; border-right: 1px solid var(--qe-rule); }
+.statusbar .views button[aria-pressed="true"] { background: var(--qe-pressed); font-weight: 600; box-shadow: inset 0 -2px 0 var(--qe-accent); }
+.statusbar .linkbtn { text-decoration: underline; text-underline-offset: 2px; border: 0 !important; padding: 0 4px !important; }
+
+/* properties */
+.crumbs { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; padding: 6px 10px 0; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.crumbs button { font: inherit; color: var(--qe-text-muted); background: none; border: 0; padding: 0 2px; text-decoration: underline; text-underline-offset: 2px; cursor: default; }
+.crumbs span[aria-current] { color: var(--qe-text); }
+.props .empty { padding: 10px; color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+.props .goto { font: inherit; font-size: var(--qe-fs-m); color: var(--qe-accent); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; justify-self: start; }
+
+/* dialogs */
+.scrim { position: absolute; inset: 0; background: rgba(30, 25, 15, .28); display: grid; place-items: center; z-index: 40; }
+.dialog { width: 480px; max-width: 92%; }
+.dialog .db p { margin: 0 0 8px; }
+.dialog .tag { font-size: var(--qe-fs-s); color: var(--qe-text-muted); font-weight: 400; margin-left: auto; }
+.fmt { border: 0; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: var(--qe-fs-m); }
+.fmt legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.fmt label { display: grid; grid-template-columns: 18px 1fr; gap: 0 6px; align-items: start; }
+.fmt input { margin: 2px 0 0; accent-color: var(--qe-accent); }
+.fmt small { grid-column: 2; color: var(--qe-text-muted); }
+.fmt label.dis { color: var(--qe-text-muted); }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; max-height: 340px; overflow: auto; font-size: var(--qe-fs-m); }
+.gallery h4 { grid-column: 1 / -1; margin: 8px 0 2px; font-size: var(--qe-fs-m); color: var(--qe-text-muted); }
+.gallery button { all: unset; display: flex; gap: 6px; align-items: center; padding: 3px 4px; cursor: default; }
+.gallery button:hover { background: var(--qe-hover); }
+.gallery button:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: -2px; }
+</style>
+</head>
+<body class="hide-qn">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-new" viewBox="0 0 16 16"><path d="M3.75 1.75h6l2.5 2.5v10h-8.5z"/><path d="M9.75 1.75v2.5h2.5"/></symbol>
+    <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.75 3.25h4.5l1.5 1.5h6.5v8.5h-12.5z"/><path d="M1.75 6.75h12.5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.25 2.25h9.5l2 2v9.5h-11.5z"/><path d="M4.75 2.25v3.5h5.5v-3.5"/><path d="M4.75 13.75v-4.5h6.5v4.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.25 3.25l-3 3 3 3"/><path d="M2.75 6.25h6.5a4 4 0 0 1 0 8h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.75 3.25l3 3-3 3"/><path d="M13.25 6.25h-6.5a4 4 0 0 0 0 8h3"/></symbol>
+    <symbol id="i-bold" viewBox="0 0 16 16"><path d="M4.25 2.25h4.5a2.75 2.75 0 0 1 0 5.5h-4.5z" stroke-width="2"/><path d="M4.25 7.75h5.25a3 3 0 0 1 0 6h-5.25z" stroke-width="2"/></symbol>
+    <symbol id="i-italic" viewBox="0 0 16 16"><path d="M6.75 2.25h6M3.25 13.75h6M9.75 2.25l-3.5 11.5"/></symbol>
+    <symbol id="i-underline" viewBox="0 0 16 16"><path d="M4.25 1.75v6a3.75 3.75 0 0 0 7.5 0v-6"/><path d="M3.25 14.25h9.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 16 16"><path d="M6.25 3.75h7.5M6.25 8h7.5M6.25 12.25h7.5"/><path d="M2.5 3.75h1M2.5 8h1M2.5 12.25h1" stroke-width="2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M1.75 11.25l4-4 3 3 2-2 3.5 3.5"/><path d="M10.25 5.25h1" stroke-width="2"/></symbol>
+    <symbol id="i-table" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 6.25h12.5M1.75 9.75h12.5M6.25 2.75v10.5"/></symbol>
+    <symbol id="i-math" viewBox="0 0 16 16"><path d="M1.75 9.25l2 0 2 4.5 3-11.5h5.5"/><path d="M9.75 7.25l3.5 4.5M13.25 7.25l-3.5 4.5"/></symbol>
+    <symbol id="i-choice" viewBox="0 0 16 16"><circle cx="3.75" cy="4.25" r="2"/><circle cx="3.75" cy="11.75" r="2"/><path d="M8.25 4.25h6M8.25 11.75h6"/><circle cx="3.75" cy="4.25" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-textentry" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5z"/><path d="M5.25 6.75v2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.75 8.25l3.5 3.5 7-7.5"/></symbol>
+    <symbol id="i-error" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5 1h6l4 4v6l-4 4H5l-4-4V5zM7.25 3.75h1.5v5.5h-1.5zM7.25 10.5h1.5v1.75h-1.5z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5"/><path d="M8 11.5v.5" stroke-width="1.75"/></symbol>
+    <symbol id="i-note" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v4.25"/><path d="M8 4.75v.5" stroke-width="1.75"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 16 16"><path d="M6.25 3.75l4.25 4.25-4.25 4.25"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 16 16"><path d="M3.75 6.25l4.25 4.25 4.25-4.25"/></symbol>
+    <symbol id="i-preview" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v8.5h-12.5z"/><path d="M5.25 14.25h5.5M8 11.25v3"/><path d="M6.75 5.25l3 1.75-3 1.75z"/></symbol>
+    <symbol id="i-validate" viewBox="0 0 16 16"><path d="M3.25 1.75h7l2.5 2.5v4"/><path d="M3.25 1.75v12.5h4.5"/><path d="M8.75 12.25l2 2 3.5-4"/></symbol>
+    <symbol id="i-item" viewBox="0 0 16 16"><path d="M3.25 1.75h9.5v12.5h-9.5z"/><path d="M5.75 5.25h4.5M5.75 8h4.5M5.75 10.75h2.5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.75 3.25h4.5l1.5 1.5h6.5v8.5h-12.5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2.75v10.5M2.75 8h10.5"/></symbol>
+    <symbol id="i-min" viewBox="0 0 16 16"><path d="M3.5 8h9" stroke-width="1"/></symbol>
+    <symbol id="i-max" viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z" stroke-width="1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke-width="1"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 16 16"><path d="M2.25 1.75h11.5v12.5h-11.5z"/><path d="M4.75 9.25l2 2 4.5-5.5"/></symbol>
+  </defs>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="6.75" cy="6.75" r="4.5"/><path d="M10.25 10.25l4 4"/></symbol>
+  <symbol id="i-package" viewBox="0 0 16 16"><path d="M1.75 4.25l6.25-2.5 6.25 2.5v7.5l-6.25 2.5-6.25-2.5z"/><path d="M1.75 4.25l6.25 2.5 6.25-2.5M8 6.75v7.5"/></symbol>
+  <symbol id="i-test" viewBox="0 0 16 16"><path d="M3.25 1.75h9.5v12.5h-9.5z"/><path d="M5.25 5.25l1 1 2-2M9.75 5.25h1.5M5.25 9.75l1 1 2-2M9.75 9.75h1.5"/></symbol>
+  <symbol id="i-stim" viewBox="0 0 16 16"><path d="M1.75 3.25h4.5a1.75 1.75 0 0 1 1.75 1.75v9a1.5 1.5 0 0 0-1.5-1.5h-4.75zM14.25 3.25h-4.5a1.75 1.75 0 0 0-1.75 1.75v9a1.5 1.5 0 0 1 1.5-1.5h4.75z"/></symbol>
+  <symbol id="i-struct" viewBox="0 0 16 16"><path d="M2.25 2.25h4.5v3h-4.5zM6.75 3.75h2.5v8.5h2M9.25 7.75h2M11.25 6.25h3v3h-3zM11.25 10.75h3v3h-3z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 16 16"><path d="M5.25 4.25l-3.5 3.75 3.5 3.75M10.75 4.25l3.5 3.75-3.5 3.75"/></symbol>
+  <symbol id="i-a11y" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><circle cx="8" cy="5" r=".75" fill="currentColor"/><path d="M5 6.75h6M8 6.75v3l-1.75 2.75M8 9.75l1.75 2.75"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 1.75v8.5M4.75 7l3.25 3.25 3.25-3.25M2.25 13.75h11.5"/></symbol>
+</defs></svg>
+
+<header class="proto-head">
+  <h1>Step 1 — application shell · definitive (ADR 0012, 0013)</h1>
+  <div class="row">
+    <div><span class="seg-label" id="l-env">Runs as</span><span class="seg" role="group" aria-labelledby="l-env" data-sw="env"><button type="button" data-v="desktop" aria-pressed="true">Desktop app</button><button type="button" data-v="web-chromium" aria-pressed="false">Web · Chrome/Edge</button><button type="button" data-v="web-firefox" aria-pressed="false">Web · Firefox/Safari</button></span></div>
+    <div><span class="seg-label" id="l-os">OS</span><span class="seg" role="group" aria-labelledby="l-os" data-sw="os"><button type="button" data-v="win" aria-pressed="true">Windows</button><button type="button" data-v="mac" aria-pressed="false">macOS</button><button type="button" data-v="linux" aria-pressed="false">Linux</button></span></div>
+    <div><span class="seg-label" id="l-th">Theme</span><span class="seg" role="group" aria-labelledby="l-th" data-sw="theme"><button type="button" data-v="auto" aria-pressed="true">System</button><button type="button" data-v="light" aria-pressed="false">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></span></div>
+    <button type="button" class="proto-btn" id="p-reset">Restart (first run)</button>
+    <button type="button" class="proto-btn" id="p-crash">Simulate crash + restart</button>
+  </div>
+  <div class="row">
+    <ol class="path" id="path" aria-label="Common path">
+      <li data-step="start">Start</li><li data-step="new">New item</li><li data-step="text">Type text</li><li data-step="mc">Multiple choice</li>
+      <li data-step="correct">Mark correct</li><li data-step="preview">Preview + answer</li><li data-step="save">Save</li>
+    </ol>
+  </div>
+  <p class="proto-note" id="hint"></p>
+</header>
+
+<div class="stage">
+<div class="window-wrap">
+<div class="window app" id="win" data-platform="win" data-env="desktop">
+  <div class="browser" aria-hidden="true">
+    <div class="btabs"><div class="btab"><svg class="i s12"><use href="#i-mark"/></svg><span id="b-title">QTI Editor</span></div></div>
+    <div class="addr"><span>https://qti-editor.example.org/</span></div>
+  </div>
+  <div class="macbar" aria-hidden="true"><svg class="i"><use href="#i-mark"/></svg><b>QTI Editor</b><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Item</span><span>Window</span><span>Help</span></div>
+  <div class="titlebar">
+    <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+    <svg class="i appicon" aria-hidden="true"><use href="#i-mark"/></svg>
+    <div class="ttl" id="w-title">QTI Editor</div>
+    <div class="gnome" aria-hidden="true"><span><svg class="i"><use href="#i-min"/></svg></span><span><svg class="i"><use href="#i-close"/></svg></span></div>
+    <div class="caps" aria-hidden="true"><span><svg class="i"><use href="#i-min"/></svg></span><span><svg class="i"><use href="#i-max"/></svg></span><span><svg class="i"><use href="#i-close"/></svg></span></div>
+  </div>
+
+  <div class="commands" role="region" aria-label="Commands" data-region="commands">
+  <a class="skip" href="#docarea" id="skip-doc">Skip to document</a><a class="skip" href="#binder" id="skip-pkg">Skip to package</a>
+  <div class="menurow"><div class="menubar" role="menubar" aria-label="Main menu" id="menubar"></div><div class="cmdsearch" role="search" aria-label="Commands and settings" id="cmdhost"></div></div>
+
+  <div class="toolbar" role="toolbar" aria-label="Edit and insert" id="toolbar">
+    <button class="tbtn labelled drawer-btn" id="dr-pkg" type="button" aria-expanded="false" aria-controls="binder"><svg class="i"><use href="#i-package"/></svg>Package</button>
+    <button class="tbtn" data-cmd="file.save" aria-label="Save" id="tb-save"><svg class="i"><use href="#i-save"/></svg></button>
+    <button class="tbtn" data-cmd="edit.undo" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+    <button class="tbtn" data-cmd="edit.redo" aria-label="Redo" disabled><svg class="i"><use href="#i-redo"/></svg></button>
+    <span class="tb-sep"></span>
+    <select class="tb-select" aria-label="Paragraph style" data-doc><option>Normal text</option><option>Heading</option><option>Instruction</option></select>
+    <button class="tbtn" data-cmd="format.bold" aria-label="Bold" aria-pressed="false" data-doc><svg class="i"><use href="#i-bold"/></svg></button>
+    <button class="tbtn" data-cmd="format.italic" aria-label="Italic" aria-pressed="false" data-doc><svg class="i"><use href="#i-italic"/></svg></button>
+    <button class="tbtn" data-cmd="format.underline" aria-label="Underline" aria-pressed="false" data-doc><svg class="i"><use href="#i-underline"/></svg></button>
+    <button class="tbtn" data-cmd="format.list" aria-label="Bulleted list" data-doc><svg class="i"><use href="#i-list"/></svg></button>
+    <span class="tb-sep"></span>
+    <button class="tbtn" data-cmd="insert.picture" aria-label="Picture" data-doc><svg class="i"><use href="#i-image"/></svg></button>
+    <button class="tbtn" data-cmd="insert.table" aria-label="Table" data-doc><svg class="i"><use href="#i-table"/></svg></button>
+    <button class="tbtn" data-cmd="insert.equation" aria-label="Equation" data-doc><svg class="i"><use href="#i-math"/></svg></button>
+    <span class="tb-sep"></span>
+    <span style="position:relative;display:inline-flex">
+      <button class="tbtn labelled" id="tb-insq" aria-haspopup="menu" aria-expanded="false" data-doc><svg class="i"><use href="#i-choice"/></svg>Insert question<svg class="i caret"><use href="#i-chev-d"/></svg></button>
+      <ul class="menu" role="menu" aria-label="Insert question" id="m-insq" hidden></ul>
+    </span>
+    <div class="ctxslot" role="group" aria-label="Selected question" id="ctx"></div>
+    <span style="flex:1"></span>
+    <button class="tbtn labelled" data-cmd="item.check" data-doc><svg class="i"><use href="#i-validate"/></svg>Check</button>
+    <button class="tbtn labelled" data-cmd="view.preview" data-doc id="tb-preview"><svg class="i"><use href="#i-preview"/></svg>Preview as student</button>
+    <button class="tbtn labelled drawer-btn" id="dr-props" type="button" aria-expanded="false" aria-controls="inspector">Properties</button>
+  </div>
+  </div>
+
+  <div class="doctabs" role="tablist" aria-label="Open documents" id="doctabs" data-region="tabs"></div>
+
+  <div class="work" id="work">
+    <nav class="binder" aria-label="Package" id="binder" data-region="package"></nav>
+    <div class="center">
+      <main class="docmain" aria-label="Document" data-region="document"><h2 class="sr">Document</h2><div id="docarea" role="tabpanel" tabindex="-1"></div></main>
+      <section class="bottom" id="bottom" aria-label="Problems" data-region="problems" hidden>
+        <div class="tabs">
+          <h2 style="all:unset;display:flex;align-items:center;padding:0 10px;font-size:var(--qe-fs-m);font-weight:600" id="prob-h">Problems <span class="count" id="prob-count" style="font-weight:400;margin-left:4px"></span></h2>
+          <span style="flex:1"></span>
+          <button class="tbtn" aria-label="Close problems" id="prob-close" style="height:24px;min-width:24px"><svg class="i"><use href="#i-close"/></svg></button>
+        </div>
+        <ul class="problems" aria-labelledby="prob-h" id="problems" style="margin:0;padding:0;overflow:auto"></ul>
+      </section>
+    </div>
+    <aside class="inspector props" aria-label="Properties" id="inspector" data-region="properties"></aside>
+  </div>
+
+  <footer class="statusbar" id="statusbar" aria-label="Status bar" data-region="status">
+    <span id="st-doc">No document</span>
+    <button type="button" class="sev-error" id="st-err" hidden><svg class="i s12"><use href="#i-error"/></svg><span></span></button>
+    <button type="button" class="sev-warn" id="st-warn" hidden><svg class="i s12"><use href="#i-warn"/></svg><span></span></button>
+    <button type="button" class="sev-ok" id="st-ok" hidden><svg class="i s12"><use href="#i-check"/></svg><span>No problems</span></button>
+    <span class="grow" id="st-save" role="status" aria-live="polite"></span>
+    <span id="st-lang">English (UK)</span>
+    <button type="button" class="sev-tip" id="st-tip" hidden><svg class="i s12"><use href="#i-a11y"/></svg><span></span></button>
+    <div class="views" role="group" aria-label="Document view" id="st-views">
+      <button type="button" data-view="page" aria-pressed="true">Page</button>
+      <button type="button" data-view="structure" aria-pressed="false">Structure</button>
+      <button type="button" data-view="xml" aria-pressed="false">XML</button>
+      <button type="button" data-view="preview" aria-pressed="false">Preview</button>
+    </div>
+    <button type="button" id="st-zoom" aria-haspopup="menu">Page zoom 100 %</button>
+  </footer>
+  <div id="announce" class="sr" role="status" aria-live="polite"></div><div id="prob-desc" class="sr"></div>
+
+  <div class="dlbar" id="dlbar" hidden><svg class="i"><use href="#i-download"/></svg><span id="dl-name"></span><span class="muted">Downloaded to your Downloads folder</span><span style="flex:1"></span><button class="btn" type="button" id="dl-close">Close</button></div>
+  <div class="scrim" id="scrim" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" id="dialog"></div></div>
+</div>
+</div>
+<p class="note">Prototype: typing works on the page. Things off the common path show a one-line note in the bar above; <code>kaart.md</code> and <code>schil.md</code> say where and how each function works. Recent › “Biology year 3 (sample)” opens a package with 128 items to try the filter and tabs.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement, win = document.getElementById('win');
+  function $(id) { return document.getElementById(id); }
+  function svg(id, cls) { return '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function env() { return win.dataset.env; }
+  function os() { return win.dataset.platform; }
+  function web() { return env() !== 'desktop'; }
+  function nativeMac() { return os() === 'mac' && env() === 'desktop'; }
+  var L = 'ABCDEFGH';
+
+  /* ============ STATE ============ */
+  function blankItem(title) { return { id: 'i' + Math.random().toString(36).slice(2, 7), title: title || 'Untitled item', text: '', hasMC: false, prompt: '', choices: ['', '', ''], correct: -1, left: false, view: 'page', caret: null }; }
+  var S;
+  function fresh(first) {
+    return { first: first, sideTab: 'props', pkg: null, tabs: [], active: -1, startTab: true, startActive: true, selected: null, saved: 'never', changes: 0, lastField: null, savedAt: null, savedStamp: null,
+      everDownloaded: false, explained: false, infobarOff: false, answer: -1, checked: false, steps: {}, showProblems: false, recovered: null, kept: [], recent: [], lastSnap: null };
+  }
+  S = fresh(true);
+  function D() { return S.active > -1 ? S.tabs[S.active] : null; }
+  function docOpen() { return !!D() && !S.startActive; }
+  function step(k) { if (!S.steps[k]) { S.steps[k] = true; renderPath(); } }
+  function change(field) { if (field !== S.lastField) { S.changes++; S.lastField = field; } if (S.saved === 'saved') S.saved = 'dirty'; renderStatus(); renderTabs(); }
+
+  /* ============ KEY-BINDING TABLE (one source) ============
+     Each binding: win / linux / mac for the desktop app; webWin / webMac override for the web build ('' = none).
+     FORBIDDEN is checked at start-up: a binding that hits the list throws. */
+  var KEYMAP = {
+    'file.new':       { win: 'Ctrl+N', linux: 'Ctrl+N', mac: '⌘N', webWin: '', webMac: '' },
+    'file.open':      { win: 'Ctrl+O', linux: 'Ctrl+O', mac: '⌘O' },
+    'file.save':      { win: 'Ctrl+S', linux: 'Ctrl+S', mac: '⌘S' },
+    'file.saveAs':    { win: 'Ctrl+Shift+S', linux: 'Ctrl+Shift+S', mac: '⇧⌘S', webWin: '', webMac: '' },
+    'file.close':     { win: 'Ctrl+W', linux: 'Ctrl+W', mac: '⌘W', webWin: '', webMac: '' },
+    'file.exit':      { win: 'Alt+F4', linux: 'Ctrl+Q', mac: '⌘Q', webWin: '', webMac: '' },
+    'edit.undo':      { win: 'Ctrl+Z', linux: 'Ctrl+Z', mac: '⌘Z' },
+    'edit.redo':      { win: 'Ctrl+Y', linux: 'Ctrl+Shift+Z', mac: '⇧⌘Z' },
+    'edit.find':      { win: 'Ctrl+F', linux: 'Ctrl+F', mac: '⌘F' },
+    'edit.settings':  { win: 'Ctrl+,', linux: 'Ctrl+,', mac: '⌘,' },
+    'view.page':      { win: 'Ctrl+Shift+1', linux: 'Ctrl+Shift+1', mac: '⌥⌘1' },
+    'view.structure': { win: 'Ctrl+Shift+2', linux: 'Ctrl+Shift+2', mac: '⌥⌘2' },
+    'view.xml':       { win: 'Ctrl+Shift+3', linux: 'Ctrl+Shift+3', mac: '⌥⌘3' },
+    'view.preview':   { win: 'Ctrl+F2', linux: 'Ctrl+F2', mac: '⌥⌘4' },
+    'view.nextRegion':{ win: 'F6', linux: 'F6', mac: 'F6' },
+    'insert.choice':  { win: 'Ctrl+Shift+M', linux: 'Ctrl+Shift+M', mac: '⇧⌘M', webWin: '', webMac: '' },
+    'insert.equation':{ win: 'Alt+=', linux: 'Alt+=', mac: '⌃=' },
+    'format.bold':    { win: 'Ctrl+B', linux: 'Ctrl+B', mac: '⌘B' },
+    'format.italic':  { win: 'Ctrl+I', linux: 'Ctrl+I', mac: '⌘I' },
+    'format.underline': { win: 'Ctrl+U', linux: 'Ctrl+U', mac: '⌘U' },
+    'item.check':     { win: 'F7', linux: 'F7', mac: 'F7' },
+    'item.nextProblem': { win: 'F8', linux: 'F8', mac: 'F8' },
+    'help.search':    { win: 'Alt+Q', linux: 'Alt+Q', mac: '', webMac: '⌘K' },
+    'view.nextRegionMac': { win: '', linux: '', mac: '⌥⌘6' },
+    'item.checkMac':  { win: '', linux: '', mac: '⌥⌘7' },
+    'edit.moveUp':    { win: 'Alt+↑', linux: 'Alt+↑', mac: '⌥↑' },
+    'edit.moveDown':  { win: 'Alt+↓', linux: 'Alt+↓', mac: '⌥↓' },
+    'help.help':      { win: 'F1', linux: 'F1', mac: '⌘?' }
+  };
+  var FORBIDDEN = [
+    { re: /^Ctrl\+Alt\+/, why: 'AltGr on Windows/Linux' }, { re: /^Ctrl\+Shift\+Q$|^⇧⌘Q$/, why: 'Firefox Quit / macOS Log Out' },
+    { re: /^⌃⌥/, why: 'VoiceOver modifier (Control+Option)' }, { re: /^(Insert|CapsLock)\+/, why: 'screen-reader modifier (NVDA, JAWS, Orca, VoiceOver)' },
+    { re: /^(Ctrl\+(N|T|W|Shift\+N|Shift\+T|Shift\+W|Tab|Shift\+Tab)|F5|Ctrl\+R|F11|F12)$/, why: 'browser-reserved', webOnly: true }
+  ];
+  (function lint() {
+    Object.keys(KEYMAP).forEach(function (c) { var k = KEYMAP[c]; ['win', 'linux', 'mac'].forEach(function (p) {
+      FORBIDDEN.forEach(function (f) { if (f.re.test(k[p]) && !f.webOnly) throw new Error('Forbidden binding ' + c + ' ' + k[p] + ': ' + f.why); });
+      var w = p === 'mac' ? ('webMac' in k ? k.webMac : k.mac) : ('webWin' in k ? k.webWin : k[p]);
+      FORBIDDEN.forEach(function (f) { if (f.re.test(w)) throw new Error('Forbidden web binding ' + c + ' ' + w + ': ' + f.why); });
+    }); });
+  })();
+  function sc(cmd) { var k = KEYMAP[cmd]; if (!k) return ''; if (web()) { if (os() === 'mac' && 'webMac' in k) return k.webMac; if (os() !== 'mac' && 'webWin' in k) return k.webWin; } return k[os()]; }
+
+  /* ============ MENUS ============ */
+  var QTYPES = [['insert.choice', 'Multiple choice'], ['insert.entry', 'Short answer'], ['insert.extended', 'Long answer'], ['insert.inline', 'Dropdown in text'], ['insert.order', 'Put in order'], ['insert.match', 'Match pairs'], '-', ['insert.gallery', 'All question types…']];
+  function MENUS() {
+    var test = false;
+    return [
+      { id: 'file', label: 'File', mn: 0, items: [
+        { sub: 'New', items: [['file.new', 'Item'], ['file.newMC', 'Multiple choice question'], ['file.newStim', 'Stimulus'], ['file.newTest', 'Test'], ['file.newPkg', 'Empty package']] },
+        ['file.open', env() === 'web-firefox' ? 'Open file or package…' : 'Open…'], env() === 'web-firefox' ? null : ['file.openFolder', 'Open package folder…'],
+        { sub: 'Open recent', items: S.recent.length ? S.recent.map(function (r, i) { return ['recent.' + i, r.name]; }) : [['file.none', '(none yet)']] }, '-',
+        ['file.save', env() === 'web-firefox' ? 'Download package (.zip)' : 'Save'], env() === 'web-firefox' ? null : ['file.saveAs', 'Save as…'],
+        ['file.exportDelivery', 'Export for delivery…'], { sub: 'Export', items: [['file.exportZip', 'Package as .zip…'], ['file.exportItem', 'This item as .xml…']] },
+        { sub: 'Import into package', items: [['file.importFiles', 'Items, stimuli or media…'], ['file.importQti2', 'QTI 2.x package (later)']] }, '-',
+        ['file.pkgProps', 'Package properties…'], ['file.checkPkg', 'Check package'], '-',
+        ['file.close', 'Close document'], web() ? null : ['file.newWindow', 'New window'], web() || nativeMac() ? null : ['file.exit', 'Exit']
+      ] },
+      { id: 'edit', label: 'Edit', mn: 0, items: [['edit.undo', 'Undo'], ['edit.redo', 'Redo'], '-', ['edit.cut', 'Cut'], ['edit.copy', 'Copy'], ['edit.paste', 'Paste'], ['edit.pastePlain', 'Paste as plain text'], '-', ['edit.find', 'Find and replace…'], ['edit.xml', 'Edit XML of selection…'], nativeMac() ? null : '-', nativeMac() ? null : ['edit.settings', 'Settings…']] },
+      { id: 'view', label: 'View', mn: 0, items: [['view.page', 'Page'], ['view.structure', 'Structure'], ['view.xml', 'XML'], ['view.preview', 'Preview as student'], '-',
+        { sub: 'Panels', items: [['view.pPackage', 'Package'], ['view.pProps', 'Properties'], ['view.pProblems', 'Problems'], ['view.pOutline', 'Outline']] }, ['view.nextRegion', 'Next region'], ['view.qtiNames', 'Show QTI names'],
+        { sub: 'Theme', items: [['view.tSystem', 'Same as system'], ['view.tLight', 'Light'], ['view.tDark', 'Dark']] }] },
+      { id: 'insert', label: 'Insert', mn: 0, items: [['insert.picture', 'Picture…'], ['insert.table', 'Table…'], ['insert.equation', 'Equation'], ['insert.media', 'Audio or video…'], ['insert.link', 'Link…'], ['insert.glossary', 'Glossary term…'], '-',
+        { sub: 'Question', items: QTYPES }, { sub: 'Feedback', items: [['insert.fbInline', 'Inline feedback'], ['insert.fbBlock', 'Feedback block'], ['insert.fbModal', 'Feedback after answering']] },
+        ['insert.rubric', 'Instructions for a role…'], { sub: 'Template content', items: [['insert.tplBlock', 'Template block'], ['insert.tplInline', 'Template inline'], ['insert.printed', 'Printed variable']] }, '-',
+        ['insert.stimulus', 'Shared stimulus…'], { sub: 'Tool for students', items: [['insert.calc', 'Calculator'], ['insert.rule', 'Ruler'], ['insert.protr', 'Protractor'], ['insert.material', 'Other material…']] }] },
+      { id: 'format', label: 'Format', mn: 1, items: [['format.bold', 'Bold'], ['format.italic', 'Italic'], ['format.underline', 'Underline'], ['format.sub', 'Subscript'], ['format.sup', 'Superscript'], '-',
+        { sub: 'Paragraph style', items: [['format.normal', 'Normal text'], ['format.h', 'Heading'], ['format.list', 'Bulleted list'], ['format.olist', 'Numbered list']] }, ['format.lang', 'Language of selection…'], '-',
+        ['format.classes', 'Style classes…'], { sub: 'Speech', items: [['format.ssmlSay', 'Pronounce as…'], ['format.ssmlPause', 'Pause'], ['format.ssmlEmph', 'Emphasis']] }, ['format.aria', 'Screen-reader label…']] },
+      { id: 'item', label: test ? 'Test' : 'Item', mn: 1, items: [['item.check', 'Check item'], ['item.nextProblem', 'Next problem'], '-', ['item.scoring', 'Scoring…'], ['item.feedback', 'Feedback…'], ['item.access', 'Accessibility…'], '-',
+        ['item.settings', 'Item settings…'], ['item.metadata', 'Metadata…'], ['item.draft', 'Mark as not finished (draft)'], '-',
+        { sub: 'Advanced', items: [['item.vars', 'Variables'], ['item.rp', 'Response processing'], ['item.tp', 'Template processing'], ['item.styles', 'Stylesheets'], ['item.catalog', 'Catalog'], ['item.companion', 'Companion materials']] }] },
+      { id: 'help', label: 'Help', mn: 0, items: [['help.help', 'QTI Editor help'], ['help.search', 'Search commands and settings…'], ['help.keys', 'Keyboard shortcuts'], ['help.spec', 'QTI 3 specification (web)'], nativeMac() ? null : '-', nativeMac() ? null : ['help.about', 'About QTI Editor']] }
+    ];
+  }
+  var ICON = { 'file.new': 'i-new', 'file.open': 'i-open', 'file.save': 'i-save', 'edit.undo': 'i-undo', 'edit.redo': 'i-redo', 'format.bold': 'i-bold', 'format.italic': 'i-italic',
+    'format.underline': 'i-underline', 'insert.choice': 'i-choice', 'insert.entry': 'i-textentry', 'insert.picture': 'i-image', 'insert.table': 'i-table', 'insert.equation': 'i-math',
+    'item.check': 'i-validate', 'view.preview': 'i-preview', 'view.structure': 'i-struct', 'view.xml': 'i-code', 'help.search': 'i-search' };
+  function isDisabled(cmd) {
+    if (!docOpen() && /^(insert|format|item|view\.(page|structure|xml|preview)|file\.(save|saveAs|close|export|checkPkg)|edit\.xml)/.test(cmd)) return true;
+    return cmd === 'file.importQti2' || cmd === 'file.none';
+  }
+  function menuHTML(items, depth) {
+    return items.map(function (it, n) {
+      if (!it) return '';
+      if (it === '-') return '<li role="separator"></li>';
+      if (it.sub) return '<li role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" aria-label="' + esc(it.sub) + '"><span></span><span>' + esc(it.sub) + '</span><span></span>' + svg('i-chev-r', 's12') + '<ul class="menu" role="menu" aria-label="' + esc(it.sub) + '" hidden>' + menuHTML(it.items, depth + 1) + '</ul></li>';
+      var cmd = it[0];
+      var k = sc(cmd);
+      return '<li role="menuitem" tabindex="-1" data-cmd="' + cmd + '"' + (isDisabled(cmd) ? ' aria-disabled="true"' : '') + (k ? ' aria-keyshortcuts="' + esc(ariaKeys(k)) + '"' : '') + '>' + (ICON[cmd] ? svg(ICON[cmd]) : '<span></span>') + '<span>' + esc(it[1]) + '</span><span class="sc" aria-hidden="true">' + esc(k) + '</span><span></span></li>';
+    }).join('');
+  }
+  var bar = $('menubar'), tops = [], lastFocus = null;
+  function buildMenubar() {
+    bar.innerHTML = '';
+    MENUS().forEach(function (m, idx) {
+      var w = document.createElement('div'); w.className = 'mi';
+      w.innerHTML = '<button class="top" role="menuitem" aria-haspopup="menu" aria-expanded="false" id="m-' + m.id + '" data-mn="' + m.label[m.mn].toLowerCase() + '" tabindex="' + (idx ? -1 : 0) + '">' + m.label.slice(0, m.mn) + '<span class="mn">' + m.label[m.mn] + '</span>' + m.label.slice(m.mn + 1) + '</button><ul class="menu" role="menu" aria-labelledby="m-' + m.id + '" hidden>' + menuHTML(m.items, 0) + '</ul>';
+      bar.appendChild(w);
+    });
+    var cs = $('cmdhost');
+    cs.innerHTML = svg('i-search') + '<input id="cmdq" type="text" role="combobox" aria-expanded="false" aria-controls="cmdres" aria-autocomplete="list" autocomplete="off" placeholder="Search commands and settings' + (sc('help.search') ? ' (' + sc('help.search') + ')' : '') + '" aria-label="Search commands and settings"><ul class="cmdresults" id="cmdres" role="listbox" aria-label="Results" hidden></ul>';
+    tops = [].slice.call(bar.querySelectorAll('.top'));
+    tops.forEach(wireTop); wireSearch();
+  }
+  function menuOf(t) { return t.nextElementSibling; }
+  function itemsOf(m) { return [].slice.call(m.children).filter(function (li) { return li.getAttribute('role') === 'menuitem'; }); }
+  function ariaKeys(k) { return k.replace(/Ctrl/g, 'Control').replace(/⌘/g, 'Meta+').replace(/⇧/g, 'Shift+').replace(/⌥/g, 'Alt+').replace(/⌃/g, 'Control+').replace(/↑/g, 'ArrowUp').replace(/↓/g, 'ArrowDown'); }
+  function closeSubs(m) { m.querySelectorAll('li[aria-haspopup]').forEach(function (li) { li.setAttribute('aria-expanded', 'false'); li.querySelector('.menu').hidden = true; }); }
+  function closeAll() { tops.forEach(function (t) { t.setAttribute('aria-expanded', 'false'); var m = menuOf(t); m.hidden = true; closeSubs(m); }); closeInsq(false); }
+  function setRoving(t) { tops.forEach(function (x) { x.tabIndex = x === t ? 0 : -1; }); }
+  function openMenu(t, which) {
+    closeAll(); setRoving(t); t.setAttribute('aria-expanded', 'true'); var m = menuOf(t); m.hidden = false;
+    var its = itemsOf(m); if (which === 'first') its[0].focus(); else if (which === 'last') its[its.length - 1].focus(); else t.focus();
+  }
+  function openSub(li) { var s = li.querySelector('.menu'); closeSubs(li.parentElement); li.setAttribute('aria-expanded', 'true'); s.hidden = false; var its = itemsOf(s); if (its[0]) its[0].focus(); }
+  function wireTop(t, i) {
+    t.addEventListener('click', function () { if (t.getAttribute('aria-expanded') === 'true') { closeAll(); } else { if (!bar.contains(document.activeElement)) lastFocus = document.activeElement; openMenu(t, null); } });
+    t.addEventListener('mouseenter', function () { if (tops.some(function (x) { return x.getAttribute('aria-expanded') === 'true'; }) && t.getAttribute('aria-expanded') !== 'true') openMenu(t, null); });
+    t.addEventListener('keydown', function (e) {
+      var open = t.getAttribute('aria-expanded') === 'true';
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); var n = tops[(i + (e.key === 'ArrowRight' ? 1 : tops.length - 1)) % tops.length]; if (open) openMenu(n, 'first'); else { setRoving(n); n.focus(); } }
+      else if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMenu(t, 'first'); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); openMenu(t, 'last'); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); var h = e.key === 'Home' ? tops[0] : tops[tops.length - 1]; setRoving(h); h.focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeAll(); win.classList.remove('show-mn'); backToWork(); }
+    });
+    var m = menuOf(t);
+    m.addEventListener('keydown', function (e) {
+      var li = document.activeElement.closest('li[role="menuitem"]'); if (!li) return;
+      var host = li.parentElement, its = itemsOf(host), k = its.indexOf(li), nested = host !== m;
+      if (e.key === 'ArrowDown') { e.preventDefault(); its[(k + 1) % its.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); its[(k - 1 + its.length) % its.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); its[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); its[its.length - 1].focus(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); if (li.hasAttribute('aria-haspopup')) openSub(li); else openMenu(tops[(i + 1) % tops.length], 'first'); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); if (nested) { var p = host.parentElement; p.setAttribute('aria-expanded', 'false'); host.hidden = true; p.focus(); } else openMenu(tops[(i + tops.length - 1) % tops.length], 'first'); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (nested) { var pp = host.parentElement; pp.setAttribute('aria-expanded', 'false'); host.hidden = true; pp.focus(); } else { closeAll(); t.focus(); } }
+      else if (e.key === 'Tab') { closeAll(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (li.hasAttribute('aria-haspopup')) openSub(li); else if (li.getAttribute('aria-disabled') === 'true') announce(li.children[1].textContent + ': unavailable.'); else activate(li); }
+      else if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); var ch = e.key.toLowerCase(), order = its.slice(k + 1).concat(its.slice(0, k + 1)), hit = order.filter(function (x) { return (x.children[1] && x.children[1].textContent || '').toLowerCase().indexOf(ch) === 0; })[0]; if (hit) hit.focus(); }
+    });
+    m.addEventListener('click', function (e) { var li = e.target.closest('li[role="menuitem"]'); if (!li || li.getAttribute('aria-disabled') === 'true') return; e.stopPropagation(); if (li.hasAttribute('aria-haspopup')) openSub(li); else activate(li); });
+    m.addEventListener('mouseover', function (e) { var li = e.target.closest('li[aria-haspopup]'); if (li && li.getAttribute('aria-expanded') !== 'true' && li.parentElement.closest('.menu')) { var s = li.querySelector('.menu'); closeSubs(li.parentElement); li.setAttribute('aria-expanded', 'true'); s.hidden = false; } });
+  }
+  function activate(li) { closeAll(); win.classList.remove('show-mn'); var c = li.dataset.cmd; backToWork(); run(c); }
+  bar.addEventListener('focusin', function (e) { if (e.relatedTarget && !bar.contains(e.relatedTarget)) lastFocus = e.relatedTarget; });
+  bar.addEventListener('focusout', function (e) { if (!bar.contains(e.relatedTarget)) { win.classList.remove('show-mn'); tops.forEach(function (t) { t.setAttribute('aria-expanded', 'false'); menuOf(t).hidden = true; }); } });
+  $('cmdhost').addEventListener('focusout', function (e) { if (!$('cmdhost').contains(e.relatedTarget)) hideSearch(); });
+  $('cmdhost').addEventListener('focusin', function (e) { if (e.relatedTarget && !$('cmdhost').contains(e.relatedTarget)) lastFocus = e.relatedTarget; });
+  document.addEventListener('click', function (e) { if (!bar.contains(e.target) && !$('cmdhost').contains(e.target)) { tops.forEach(function (t) { t.setAttribute('aria-expanded', 'false'); menuOf(t).hidden = true; }); hideSearch(); } if (!e.target.closest('#tb-insq') && !e.target.closest('#m-insq')) closeInsq(false); });
+
+  /* ============ FOCUS: never to body ============ */
+  function visible(el) { return el && document.contains(el) && el.offsetParent !== null && !el.disabled; }
+  function focusFirst(region) { var f = region && region.querySelector('[tabindex="0"], button:not([disabled]), input:not([disabled]), select:not([disabled]), [contenteditable="true"], [tabindex="-1"].r, a[href]'); if (f && visible(f)) { f.focus(); return true; } return false; }
+  function restoreCaret() {
+    var d = D(); if (!d || !docOpen() || d.view !== 'page') return false;
+    var c = d.caret, el = c && $(c.id);
+    if (!visible(el)) el = document.querySelector('#docarea [contenteditable="true"]');
+    if (!el) return false;
+    el.focus();
+    if (c && el.id === c.id && el.isContentEditable && el.firstChild && el.firstChild.nodeType === 3) {
+      var r = document.createRange(), o = Math.min(c.off || 0, el.firstChild.length); r.setStart(el.firstChild, o); r.collapse(true); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    return true;
+  }
+  function backToWork() {
+    if (lastFocus && visible(lastFocus) && !bar.contains(lastFocus) && !$('cmdhost').contains(lastFocus) && lastFocus !== document.body) { lastFocus.focus(); return; }
+    if (restoreCaret()) return;
+    if (!focusFirst($('docarea'))) focusFirst($('doctabs'));
+  }
+  function captureCaret() {
+    var a = document.activeElement, d = D(); if (!d || !a || !a.isContentEditable || !a.id) return;
+    var s = getSelection(); d.caret = { id: a.id, off: s.rangeCount ? s.getRangeAt(0).startOffset : 0 };
+  }
+  document.addEventListener('selectionchange', captureCaret);
+  document.addEventListener('focusin', captureCaret, true);
+  document.addEventListener('keydown', captureCaret, true);
+
+  /* F6 / Shift+F6: regions */
+  var regionMem = {};
+  function narrow() { return !!win.dataset.size; }
+  function regions() { return ['commands', 'package', 'tabs', 'document', 'problems', 'properties', 'status'].map(function (r) { return document.querySelector('[data-region="' + r + '"]'); }).filter(function (el) {
+    if (!el || el.hidden) return false; if (narrow() && (el.id === 'binder' || el.id === 'inspector')) return el.id === 'binder' ? !!S.pkg : docOpen() || true;
+    return el.offsetParent !== null && el.getBoundingClientRect().width > 0; }); }
+  function setDrawer(el, open) { if (!narrow()) return; el.classList.toggle('open', open); $(el.id === 'binder' ? 'dr-pkg' : 'dr-props').setAttribute('aria-expanded', String(open)); }
+  function closeDrawers(except) { ['binder', 'inspector'].forEach(function (id) { if ($(id) !== except) setDrawer($(id), false); }); }
+  document.addEventListener('focusin', function (e) { var r = e.target.closest && e.target.closest('[data-region]'); if (r) regionMem[r.dataset.region] = e.target; });
+  function cycleRegion(back) {
+    var rs = regions(), cur = document.activeElement.closest('[data-region]'), i = rs.indexOf(cur);
+    var n = rs[(i + (back ? rs.length - 1 : 1) + rs.length) % rs.length] || rs[0];
+    closeDrawers(n); if (n.id === 'binder' || n.id === 'inspector') setDrawer(n, true);
+    if (n.dataset.region === 'document' && restoreCaret()) return;
+    if (n.dataset.region === 'commands') { var tb = $('toolbar').querySelector('[tabindex="0"]') || tops[0]; if (visible(tb)) { tb.focus(); return; } }
+    if (n.dataset.region === 'problems') { var pb = $('problems').querySelector('[tabindex="0"], button'); if (pb) { pb.focus(); return; } }
+    var m = regionMem[n.dataset.region]; if (visible(m)) { m.focus(); return; }
+    if (!focusFirst(n)) { n.tabIndex = -1; n.focus(); }
+  }
+
+  /* AltGr arrives as Ctrl+Alt (Windows) or with the AltGraph modifier (Linux): never a shortcut (schil.md §3.1) */
+  function altGr(e) { return (e.getModifierState && e.getModifierState('AltGraph')) || (e.ctrlKey && e.altKey && os() !== 'mac'); }
+  function altOnly(e) { return e.altKey && !e.ctrlKey && !e.metaKey && !altGr(e); }
+  /* Alt, F10, Alt+letter (Windows/Linux and web) */
+  var altAlone = false;
+  document.addEventListener('keydown', function (e) {
+    if (!$('scrim').hidden) return;
+    if (e.key === 'Alt') { altAlone = true; if (!nativeMac()) win.classList.add('show-mn'); return; }
+    altAlone = false;
+    if (e.key === 'F6') { e.preventDefault(); closeAll(); cycleRegion(e.shiftKey); return; }
+    if (nativeMac()) return;
+    if (e.key === 'F10' && !e.shiftKey) { e.preventDefault(); lastFocus = document.activeElement; win.classList.add('show-mn'); setRoving(tops[0]); tops[0].focus(); return; }
+    if (os() !== 'mac' && altOnly(e) && /^Key[A-Z]$/.test(e.code)) {
+      var ch = e.code.slice(3).toLowerCase();
+      if (ch === 'q') { e.preventDefault(); lastFocus = document.activeElement; $('cmdq').focus(); return; }
+      var t = tops.filter(function (x) { return x.dataset.mn === ch; })[0];
+      if (t) { e.preventDefault(); lastFocus = document.activeElement; openMenu(t, 'first'); }
+    }
+  });
+  document.addEventListener('keyup', function (e) {
+    if (e.key !== 'Alt') return;
+    if (altAlone && !nativeMac()) { e.preventDefault(); if (bar.contains(document.activeElement)) { closeAll(); win.classList.remove('show-mn'); backToWork(); } else { lastFocus = document.activeElement; setRoving(tops[0]); tops[0].focus(); } }
+    else win.classList.remove('show-mn');
+    altAlone = false;
+  });
+
+  /* ============ COMMAND SEARCH: commands, properties, QTI names ============ */
+  var INDEX = [
+    ['Multiple choice', 'Insert › Question', 'qti-choice-interaction', 'insert.choice'], ['All question types…', 'Insert › Question', '', 'insert.gallery'],
+    ['Shuffle answers', 'Properties › Answers', 'shuffle', 'prop.shuffle'], ['Maximum answers', 'Properties › More options', 'max-choices', 'prop.max'],
+    ['Minimum answers', 'Properties › More options', 'min-choices', 'prop.min'], ['Correct answer', 'Properties › Scoring', 'qti-correct-response', 'prop.correct'],
+    ['Points', 'Properties › Scoring', 'SCORE', 'prop.points'], ['Answer name', 'Properties › More options', 'response-identifier', 'prop.id'],
+    ['Response processing', 'Structure › Response processing', 'qti-response-processing', 'item.rp'], ['Template processing', 'Structure › Template processing', 'qti-template-processing', 'item.tp'],
+    ['Variables', 'Structure › Variables', 'qti-response-declaration qti-outcome-declaration qti-template-declaration qti-context-declaration', 'item.vars'],
+    ['Feedback after answering', 'Insert › Feedback', 'qti-modal-feedback', 'insert.fbModal'], ['Stylesheets', 'Structure › Stylesheets', 'qti-stylesheet stylesheet', 'item.styles'],
+    ['Catalog', 'Structure › Catalog', 'qti-catalog-info', 'item.catalog'], ['Language of selection', 'Format', 'xml:lang', 'format.lang'],
+    ['Speech: pronounce as', 'Format › Speech', 'ssml data-ssml', 'format.ssmlSay'], ['Time limits', 'Test › Time limits', 'qti-time-limits time limit', 'test.time'],
+    ['Package properties', 'File', 'imsmanifest metadata', 'file.pkgProps'], ['Mark as not finished', 'Item', 'lifeCycle status draft', 'item.draft'],
+    ['Preview as student', 'View', '', 'view.preview'], ['Structure', 'View', '', 'view.structure'], ['XML', 'View', '', 'view.xml'], ['Save', 'File', '', 'file.save'],
+    ['Export for delivery', 'File', '', 'file.exportDelivery'], ['Settings', nativeMac() ? 'QTI Editor' : 'Edit', '', 'edit.settings'], ['Check item', 'Item', 'validate', 'item.check'], ['Keyboard shortcuts', 'Help', '', 'help.keys']
+  ];
+  function hideSearch() { var r = $('cmdres'); if (r && !r.hidden) { r.hidden = true; $('cmdq').setAttribute('aria-expanded', 'false'); } }
+  function wireSearch() {
+    var q = $('cmdq'), res = $('cmdres'), hits = [], at = 0;
+    function draw() {
+      res.innerHTML = hits.length ? hits.map(function (h, i) { return '<li role="option" id="cr-' + i + '" aria-selected="' + (i === at) + '" data-cmd="' + h[3] + '"><span>' + esc(h[0]) + '<br><small>' + esc(h[1]) + (h[2] ? ' · ' + esc(h[2].split(' ')[0]) : '') + '</small></span><small>' + esc(sc(h[3])) + '</small></li>'; }).join('') : '<li role="option" aria-selected="false" aria-disabled="true"><span>No match. Try a QTI name, e.g. <i>max-choices</i>.</span></li>';
+      res.hidden = false; q.setAttribute('aria-expanded', 'true'); if (hits.length) q.setAttribute('aria-activedescendant', 'cr-' + at); else q.removeAttribute('aria-activedescendant');
+    }
+    q.addEventListener('input', function () {
+      var v = q.value.trim().toLowerCase(); at = 0; if (!v) { hideSearch(); return; }
+      hits = INDEX.map(function (h) { var name = h[0].toLowerCase(), all = (h[0] + ' ' + h[1] + ' ' + h[2]).toLowerCase(); var score = name.indexOf(v) === 0 ? 0 : h[2].toLowerCase().split(' ').indexOf(v) > -1 ? 0 : name.indexOf(v) > -1 ? 1 : all.indexOf(v) > -1 ? 2 : 9; return [score, h]; })
+        .filter(function (x) { return x[0] < 9; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }).slice(0, 7);
+      draw();
+    });
+    q.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); at = (at + 1) % hits.length; draw(); }
+      else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); at = (at - 1 + hits.length) % hits.length; draw(); }
+      else if (e.key === 'Enter' && hits.length) { e.preventDefault(); var c = hits[at][3]; q.value = ''; hideSearch(); backToWork(); run(c); }
+      else if (e.key === 'Escape') { e.preventDefault(); q.value = ''; hideSearch(); backToWork(); }
+    });
+    res.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    res.addEventListener('click', function (e) { var li = e.target.closest('[data-cmd]'); if (li) { q.value = ''; hideSearch(); backToWork(); run(li.dataset.cmd); } });
+  }
+
+  /* ============ INSERT QUESTION (toolbar) ============ */
+  var insq = $('tb-insq'), mInsq = $('m-insq');
+  function drawInsq() { mInsq.innerHTML = menuHTML(QTYPES, 1); }
+  function closeInsq(refocus) { if (mInsq.hidden) return; insq.setAttribute('aria-expanded', 'false'); mInsq.hidden = true; if (refocus) insq.focus(); }
+  insq.addEventListener('click', function () { if (mInsq.hidden) { lastFocus = lastFocus && $('docarea').contains(lastFocus) ? lastFocus : null; drawInsq(); insq.setAttribute('aria-expanded', 'true'); mInsq.hidden = false; itemsOf(mInsq)[0].focus(); } else closeInsq(true); });
+  insq.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); insq.click(); } });
+  mInsq.addEventListener('keydown', function (e) {
+    var its = itemsOf(mInsq), k = its.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); its[(k + 1) % its.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); its[(k - 1 + its.length) % its.length].focus(); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeInsq(true); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var c = document.activeElement.dataset.cmd; closeInsq(false); run(c); }
+  });
+  mInsq.addEventListener('click', function (e) { var li = e.target.closest('[data-cmd]'); if (li) { closeInsq(false); run(li.dataset.cmd); } });
+
+  /* ============ COMMANDS ============ */
+  function note(t) { $('hint').textContent = t; }
+  var annT = null;
+  function announce(t, delay) { clearTimeout(annT); var a = $('announce'); a.textContent = ''; annT = setTimeout(function () { a.textContent = t; }, delay || 150); }
+  function run(cmd) {
+    if (/^recent\.\d+$/.test(cmd)) return openRecent(+cmd.split('.')[1]);
+    switch (cmd) {
+      case 'file.new': return newItem(false);
+      case 'file.newMC': return newItem(true);
+      case 'file.save': return save(false);
+      case 'file.saveAs': return save(true);
+      case 'file.close': return closeTab(S.active);
+      case 'file.exportDelivery': return exportDelivery();
+      case 'insert.choice': return insertMC();
+      case 'insert.gallery': return gallery();
+      case 'view.page': case 'view.structure': case 'view.xml': case 'view.preview': return setView(cmd.split('.')[1]);
+      case 'view.nextRegion': return cycleRegion(false);
+      case 'item.check': case 'item.checkMac': { S.showProblems = true; renderProblems(); var P0 = problems(), nw = P0.filter(function (x) { return x.sev === 'warn'; }).length, ne = P0.filter(function (x) { return x.sev === 'error'; }).length;
+        nextProblem(true); announce('Check finished: ' + ne + ' error' + (ne === 1 ? '' : 's') + ', ' + nw + ' warning' + (nw === 1 ? '' : 's') + '.' + (P0.length ? ' ' + $('announce').dataset.next : ''), 200); return; }
+      case 'item.nextProblem': return nextProblem(false);
+      case 'view.qtiNames': document.body.classList.toggle('hide-qn'); return;
+      case 'view.pPackage': $('work').classList.toggle('no-left'); return;
+      case 'view.pProps': $('work').classList.toggle('no-right'); return;
+      case 'view.pProblems': S.showProblems = !S.showProblems; renderProblems(); return;
+      case 'help.search': lastFocus = document.activeElement; return $('cmdq') && $('cmdq').focus();
+      case 'prop.shuffle': case 'prop.correct': case 'prop.points': case 'prop.max': case 'prop.min': case 'prop.id': return gotoProp(cmd);
+      case 'item.vars': case 'item.rp': case 'item.tp': case 'item.styles': case 'item.catalog': case 'item.companion': return setView('structure', cmd);
+      case 'mark.current': return markCurrent();
+      case 'add.choice': return addChoice();
+      default: note(NOTES[cmd] || 'Opens its own screen in the app; kaart.md says where.'); backToWork();
+    }
+  }
+  var NOTES = { 'file.open': 'Opens the system file dialog (desktop), the browser picker (Chrome/Edge) or a file input; .zip, package folder or single .xml.', 'item.draft': 'Sets LOM lifeCycle/status = draft for this item (ADR 0013). Shown as “Draft” in the Package panel.',
+    'file.pkgProps': 'Opens a Package properties tab: manifest, resources, dependencies, metadata (step 10).', 'edit.xml': 'Dialog with the XML of the selection. Applied only when valid; a half-typed version stays in recovery storage (ADR 0013).',
+    'test.time': 'Test › Time limits… (only when a test is the active document; step 8).', 'insert.fbModal': 'Feedback after answering (step 5).', 'format.lang': 'Language of selection (xml:lang), step 2.' };
+
+  /* ============ DOCUMENT FLOW ============ */
+  function ensurePkg() { if (!S.pkg) S.pkg = { name: null, sample: false, items: [] }; }
+  function newItem(withMC) {
+    ensurePkg();
+    var it = blankItem(); S.pkg.items.push({ title: it.title, folder: null, tab: it.id });
+    S.tabs.push(it); S.active = S.tabs.length - 1; S.startActive = false; S.startTab = false; S.selected = null;
+    step('start'); step('new'); change('new:' + it.id);
+    renderAll();
+    if (withMC) { insertMC(); return; }
+    $('pg-p').focus();
+    note('Type the question text. Then pick “Multiple choice” under “How should students answer?”, or Insert question in the toolbar.');
+  }
+  function insertMC() {
+    var d = D(); if (!docOpen()) return;
+    if (d.view !== 'page') setView('page');
+    if (d.hasMC) { selectObj('mc'); $('pg-prompt').focus(); note('This prototype keeps one question per item.'); return; }
+    d.hasMC = true; d.left = false; step('mc'); change('mc');
+    renderPage(); selectObj('mc'); renderProblems();
+    $('pg-prompt').focus();
+    note('Type the question and the answers, then press “Mark correct” on the right answer.');
+  }
+  function setCorrect(i) {
+    var d = D(); d.correct = i; step('correct'); change('correct');
+    renderPage(); selectObj('mc'); renderProblems();
+    var b = $('mark-' + i); if (b) b.focus();
+    note('Correct answer set. Now Preview as student (' + sc('view.preview') + ').');
+  }
+  function markCurrent() {
+    var d = D(), a = document.activeElement, ci = a && a.dataset && a.dataset.ci;
+    if (ci === undefined && d.caret && /^ch-/.test(d.caret.id)) ci = d.caret.id.slice(3);
+    if (ci === undefined) { note('Put the cursor in an answer first.'); backToWork(); return; }
+    setCorrect(+ci);
+  }
+  function moveChoice(i, dir) {
+    var d = D(), j = i + dir; if (j < 0 || j >= d.choices.length) { announce('Answer ' + L[i] + ' is already ' + (dir < 0 ? 'first' : 'last') + '.'); return; }
+    var c = d.choices[i]; d.choices[i] = d.choices[j]; d.choices[j] = c; if (d.correct === i) d.correct = j; else if (d.correct === j) d.correct = i;
+    change('move'); renderPage(); selectObj('mc'); $('ch-' + j).focus(); announce('Answer moved to position ' + (j + 1) + ' of ' + d.choices.length + '.');
+  }
+  function addChoice() { var d = D(); d.choices.push(''); change('add'); renderPage(); selectObj('mc'); var el = $('ch-' + (d.choices.length - 1)); if (el) el.focus(); }
+  var lastAnnouncedSel = null;
+  function selectObj(o) {
+    S.selected = o;
+    document.querySelectorAll('#docarea [data-sel]').forEach(function (x) { var on = x.dataset.sel === o; x.dataset.selected = String(on); if (on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+    var obj = o && document.querySelector('#docarea [data-sel="' + o + '"]');
+    if (obj && !obj.contains(document.activeElement) && o !== lastAnnouncedSel) announce('Selected: multiple choice question. Properties shows its settings.');
+    lastAnnouncedSel = o;
+    renderProps(); renderCtx();
+  }
+  function closeTab(i) {
+    if (i < 0) return;
+    var unsaved = S.saved !== 'saved' && S.changes > 0;
+    if (unsaved && S.tabs.length === 1) { askClose(function () { reallyClose(i); }); return; }
+    reallyClose(i);
+  }
+  function reallyClose(i) {
+    S.tabs.splice(i, 1);
+    if (!S.tabs.length) { S.active = -1; S.startTab = true; S.startActive = true; if (!S.pkg || !S.pkg.sample) S.pkg = null; }
+    else S.active = Math.min(i, S.tabs.length - 1);
+    renderAll();
+    if (S.startActive) focusFirst($('docarea')); else restoreCaret() || focusFirst($('doctabs'));
+  }
+  function switchTab(i) { S.active = i; S.startActive = false; S.selected = null; renderAll(); restoreCaret() || focusFirst($('docarea')); }
+
+  /* ============ VIEWS ============ */
+  function setView(v, focusCmd) {
+    var d = D(); if (!docOpen()) return;
+    if (d.view === v && v !== 'structure') { if (v === 'preview') setView('page'); return; }
+    var from = d.view; d.view = v;
+    if (v === 'preview') { step('preview'); S.answer = -1; S.checked = false; }
+    renderDoc(focusCmd); renderStatus(); renderProps(); renderToolbar(); renderCtx();
+    if (v === 'page') { restoreCaret() || focusFirst($('docarea')); if (from === 'preview' && S.steps.preview && !S.steps.save) note('Save: ' + sc('file.save') + '.'); }
+    if (v === 'xml') document.querySelector('#docarea .xml').focus();
+    if (v === 'preview') { var r = document.querySelector('.cand input[type=radio]'); (r || $('pv-back')).focus(); note('Answer as a student, then “Check answer”. The Result panel on the right shows the scoring. Esc goes back.'); }
+  }
+
+  /* ============ RENDER ============ */
+  function renderAll() { buildMenubar(); renderTabs(); renderBinder(); renderDoc(); renderProps(); renderProblems(); renderStatus(); renderToolbar(); renderCtx(); renderTitle(); renderPath(); }
+  function pkgName() { return S.pkg && S.pkg.name ? S.pkg.name : 'Untitled package'; }
+  function isDirty() { return S.saved !== 'saved' && S.changes > 0; }
+  function renderTitle() {
+    var d = docOpen() ? D() : null, base = (d ? d.title + ' — ' : '') + (S.pkg ? pkgName() + ' — ' : '') + 'QTI Editor';
+    $('w-title').textContent = (isDirty() && os() !== 'mac' && S.pkg ? '• ' : '') + base + (isDirty() && os() === 'mac' && S.pkg ? ' — Edited' : '');
+    $('b-title').textContent = (isDirty() && S.pkg ? '• ' : '') + (d ? d.title + ' — ' : '') + 'QTI Editor';
+  }
+  function renderToolbar() {
+    var dv = D() && docOpen() ? D().view : null;
+    document.querySelectorAll('#toolbar [data-doc]').forEach(function (b) { b.disabled = !dv || (dv !== 'page' && b.id !== 'tb-preview'); });
+    var s = $('tb-save'); s.disabled = !S.pkg;
+    var ff = env() === 'web-firefox'; s.setAttribute('aria-label', ff ? 'Download package (.zip)' : 'Save'); s.innerHTML = svg(ff ? 'i-download' : 'i-save');
+    document.querySelectorAll('#toolbar [data-cmd]').forEach(function (b) { var k = sc(b.dataset.cmd), n = b.getAttribute('aria-label') || b.textContent.trim(); b.title = k ? n + ' (' + k + ')' : n; if (k) b.setAttribute('aria-keyshortcuts', k.replace(/Ctrl/g, 'Control').replace(/⌘/g, 'Meta+').replace(/⇧/g, 'Shift+').replace(/⌥/g, 'Alt+').replace(/⌃/g, 'Control+')); else b.removeAttribute('aria-keyshortcuts'); });
+    $('tb-preview').setAttribute('aria-pressed', String(dv === 'preview'));
+  }
+  function renderCtx() {
+    var c = $('ctx'), d = D();
+    if (!d || !docOpen() || d.view !== 'page' || S.selected !== 'mc' || !d.hasMC) { c.innerHTML = ''; return; }
+    var cur = d.caret && /^ch-/.test(d.caret.id) ? +d.caret.id.slice(3) : -1;
+    c.innerHTML = '<span class="lbl">Multiple choice</span><button class="tbtn labelled" type="button" id="ctx-mark" aria-pressed="' + (cur > -1 && cur === d.correct) + '">' + svg('i-check') + 'Mark correct</button><button class="tbtn labelled" type="button" id="ctx-add">' + svg('i-plus') + 'Add answer</button><button class="tbtn" type="button" id="ctx-up" aria-label="Move answer up" title="Move answer up (' + sc('edit.moveUp') + ')">↑</button><button class="tbtn" type="button" id="ctx-down" aria-label="Move answer down" title="Move answer down (' + sc('edit.moveDown') + ')">↓</button>';
+    ['ctx-up', 'ctx-down'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { e.preventDefault(); }); $(id).addEventListener('click', function () { var dd = D(), cc = dd.caret && /^ch-/.test(dd.caret.id) ? +dd.caret.id.slice(3) : -1; if (cc < 0) { note('Put the cursor in an answer first.'); return; } moveChoice(cc, id === 'ctx-up' ? -1 : 1); }); });
+    $('ctx-mark').addEventListener('mousedown', function (e) { e.preventDefault(); });
+    $('ctx-mark').addEventListener('click', function () { var k = document.activeElement && document.activeElement.id === 'ctx-mark'; run('mark.current'); if (k && $('ctx-mark')) $('ctx-mark').focus(); });
+    $('ctx-add').addEventListener('mousedown', function (e) { e.preventDefault(); });
+    $('ctx-add').addEventListener('click', function () { run('add.choice'); });
+  }
+  function renderTabs() {
+    var h = '';
+    if (S.startTab) h += '<div class="doctab' + (S.startActive ? ' sel' : '') + '" role="presentation"><div role="tab" tabindex="' + (S.startActive ? 0 : -1) + '" aria-selected="' + S.startActive + '" aria-controls="docarea" id="tab-start"><span class="t">Start</span></div></div>';
+    S.tabs.forEach(function (t, i) { var sel = !S.startActive && i === S.active, dirty = isDirty() && sel;
+      h += '<div class="doctab' + (dirty ? ' is-dirty' : '') + (sel ? ' sel' : '') + '" role="presentation"><div role="tab" id="tab-' + i + '" tabindex="' + (sel ? 0 : -1) + '" aria-selected="' + sel + '" aria-controls="docarea" data-tab="' + i + '" aria-label="' + esc(t.title) + (dirty ? ', unsaved changes' : '') + '">' + svg('i-item') + '<span class="t">' + esc(t.title) + '</span><span class="dirty" aria-hidden="true"></span></div><button class="x" type="button" tabindex="-1" aria-hidden="true" title="Close (Delete)" data-x="' + i + '">' + svg('i-close') + '</button></div>'; });
+    $('doctabs').innerHTML = h;
+    var act = $('doctabs').querySelector('[role="tab"][aria-selected="true"]'); if (act) $('docarea').setAttribute('aria-labelledby', act.id); else $('docarea').removeAttribute('aria-labelledby');
+    renderTitle();
+  }
+  $('doctabs').addEventListener('click', function (e) {
+    var x = e.target.closest('[data-x]'); if (x) { e.stopPropagation(); closeTab(+x.dataset.x); return; }
+    var t = e.target.closest('[data-tab]'); if (t) switchTab(+t.dataset.tab);
+    if (e.target.closest('#tab-start')) { S.startActive = true; renderAll(); focusFirst($('docarea')); }
+  });
+  $('doctabs').addEventListener('keydown', function (e) {
+    var tabs = [].slice.call($('doctabs').querySelectorAll('[role=tab]')), k = tabs.indexOf(document.activeElement.closest('[role=tab]'));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); var n = e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1] : tabs[(k + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; tabs.forEach(function (t) { t.tabIndex = -1; }); n.tabIndex = 0; n.focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var t = tabs[k]; if (t.id === 'tab-start') { S.startActive = true; renderAll(); focusFirst($('docarea')); } else switchTab(+t.dataset.tab); }
+    else if (e.key === 'Delete' && tabs[k] && tabs[k].dataset.tab) { e.preventDefault(); closeTab(+tabs[k].dataset.tab); }
+  });
+
+  function renderBinder(keepFilter) {
+    var b = $('binder');
+    if (!S.pkg) { b.innerHTML = '<h2 class="sr">Package</h2><div class="pane-head">' + svg('i-package') + 'Package</div><div class="loc">No package open</div><div></div><div class="empty">Open a package, or start a new item: a new item starts a new package.</div>'; return; }
+    var where = env() === 'web-firefox' ? 'Kept in this browser' : S.pkg.name ? (env() === 'desktop' ? (os() === 'win' ? 'Documents\\Biology\\' : '~/Documents/Biology/') + S.pkg.name : S.pkg.name + ' (folder you chose)') : 'Not saved yet';
+    var q = keepFilter !== undefined ? keepFilter : (S.filter || '');
+    b.innerHTML = '<h2 class="sr">Package</h2><div class="pane-head">' + svg('i-package') + '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(pkgName()) + '</span><span class="spacer"></span><button class="tbtn" style="height:22px;min-width:22px" aria-label="New in this package" title="New in this package">' + svg('i-plus') + '</button></div>' +
+      '<div class="loc">' + esc(where) + '</div><div class="filter">' + svg('i-search') + '<input id="pfilter" type="search" placeholder="Filter items" aria-label="Filter package contents" aria-controls="ptree" value="' + esc(q) + '"></div>' +
+      '<ul class="tree" role="tree" aria-label="Package contents" id="ptree">' + treeHTML(q) + '</ul>';
+    var f = $('pfilter');
+    f.addEventListener('input', function () { S.filter = f.value; $('ptree').innerHTML = treeHTML(f.value); });
+    f.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); var r = $('ptree').querySelector('.r[data-open]') || $('ptree').querySelector('.r'); if (r) r.focus(); } if (e.key === 'Escape' && f.value) { e.preventDefault(); f.value = ''; S.filter = ''; $('ptree').innerHTML = treeHTML(''); } });
+  }
+  function hl(t, q) { if (!q) return esc(t); var i = t.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); }
+  function treeHTML(q) {
+    var items = S.pkg.items.filter(function (it) { return !q || it.title.toLowerCase().indexOf(q.toLowerCase()) > -1 || (it.folder || '').toLowerCase().indexOf(q.toLowerCase()) > -1; });
+    var activeTab = D() && !S.startActive ? D().id : null, groups = {}, order = [];
+    items.forEach(function (it) { var g = it.folder || ''; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(it); });
+    var first = true;
+    function row(it, depth) { var idx = S.pkg.items.indexOf(it), sel = it.tab && it.tab === activeTab; var h = '<li role="none"><div class="r" role="treeitem" aria-level="' + depth + '" tabindex="' + ((sel || (first && !activeTab)) ? 0 : -1) + '" aria-selected="' + !!sel + '" data-open="' + idx + '" style="padding-left:' + (8 + (depth - 1) * 14) + 'px">' + svg('i-item') + '<span>' + hl(it.title, q) + '</span>' + (it.draft ? '<span class="cnt">Draft</span>' : '') + '</div></li>'; first = false; return h; }
+    var h = '<li role="none"><div class="r" role="treeitem" aria-level="1" aria-expanded="true" tabindex="-1">' + svg('i-chev-d', 's12') + 'Items<span class="cnt">' + (q ? items.length + ' of ' : '') + S.pkg.items.length + '</span></div><ul role="group">';
+    order.forEach(function (g) { if (g) { h += '<li role="none"><div class="r" role="treeitem" aria-level="2" aria-expanded="true" tabindex="-1" style="padding-left:22px">' + svg('i-folder') + hl(g, q) + '<span class="cnt">' + groups[g].length + '</span></div><ul role="group">' + groups[g].map(function (it) { return row(it, 3); }).join('') + '</ul></li>'; } else h += groups[g].map(function (it) { return row(it, 2); }).join(''); });
+    h += '</ul></li>';
+    if (!items.length) h += '<li role="none" class="empty">No item matches “' + esc(q) + '”.</li>';
+    ['Stimuli', 'Tests', 'Media'].forEach(function (n) { h += '<li role="none"><div class="r" role="treeitem" aria-level="1" aria-expanded="false" tabindex="-1">' + svg('i-chev-r', 's12') + n + '<span class="cnt">' + (S.pkg.sample ? { Stimuli: 6, Tests: 3, Media: 41 }[n] : 0) + '</span></div></li>'; });
+    h += '<li role="none"><div class="r" role="treeitem" aria-level="1" tabindex="-1">' + svg('i-new') + 'Package properties</div></li>';
+    return h;
+  }
+  $('binder').addEventListener('click', function (e) { var r = e.target.closest('[data-open]'); if (r) openPkgItem(+r.dataset.open); });
+  $('binder').addEventListener('keydown', function (e) {
+    var t = e.target; if (!t.classList || !t.classList.contains('r')) return;
+    var rows = [].slice.call($('ptree').querySelectorAll('.r')), k = rows.indexOf(t);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var n = rows[Math.max(0, Math.min(rows.length - 1, k + (e.key === 'ArrowDown' ? 1 : -1)))]; rows.forEach(function (x) { x.tabIndex = -1; }); n.tabIndex = 0; n.focus(); }
+    else if (e.key === 'Enter' && t.dataset.open) { e.preventDefault(); openPkgItem(+t.dataset.open); }
+    else if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { var f = $('pfilter'); f.focus(); f.value += e.key; f.dispatchEvent(new Event('input')); e.preventDefault(); }
+  });
+  function openPkgItem(idx) {
+    var it = S.pkg.items[idx], ti = S.tabs.findIndex(function (t) { return t.id === it.tab; });
+    if (ti > -1) { switchTab(ti); return; }
+    var d = blankItem(it.title); d.text = 'Sample item “' + it.title + '” from ' + (it.folder || 'the package') + '.'; d.hasMC = true; d.prompt = 'Which statement is true?'; d.choices = ['First statement', 'Second statement', 'Third statement']; d.correct = 1; d.left = true;
+    it.tab = d.id; S.tabs.push(d); switchTab(S.tabs.length - 1);
+  }
+
+  function renderDoc(focusCmd) {
+    var a = $('docarea'), d = D();
+    if (!docOpen()) { a.style.gridTemplateRows = 'minmax(0,1fr)'; a.innerHTML = startHTML(); wireStart(); return; }
+    var info = env() === 'web-firefox' && !S.infobarOff ? '<div class="infobar" role="note">' + svg('i-note') + '<span>This browser cannot save back to your files. Your work is kept in this browser; <b>Download package</b> saves a .zip copy.</span><span class="grow"></span><button class="btn" type="button" id="info-x">Got it</button></div>' : '';
+    var rows = info ? 'auto ' : '';
+    if (d.view === 'page') { a.style.gridTemplateRows = rows + 'minmax(0,1fr)'; a.innerHTML = info + '<div class="desk" id="desk"><article class="paper" lang="en" aria-label="Item text: ' + esc(d.title) + '"></article></div>'; renderPage(); }
+    else if (d.view === 'preview') { a.style.gridTemplateRows = rows + 'auto minmax(0,1fr)'; a.innerHTML = info + previewHTML(); wirePreview(); }
+    else if (d.view === 'xml') { a.style.gridTemplateRows = rows + 'auto minmax(0,1fr)'; a.innerHTML = info + '<div class="viewbar">' + svg('i-code') + 'XML — read-only. Edit › Edit XML of selection… changes one element, with validation.<span style="flex:1"></span><button class="btn" type="button">Copy</button></div><pre class="xml" tabindex="0" role="textbox" aria-readonly="true" aria-multiline="true" aria-label="Item XML, read-only">' + xmlHTML() + '</pre>'; }
+    else { a.style.gridTemplateRows = rows + 'auto minmax(0,1fr)'; a.innerHTML = info + '<div class="viewbar">' + svg('i-struct') + 'Structure — every part of this item, also the empty ones.</div>' + structureHTML(focusCmd); wireStructure(); }
+    var ix = $('info-x'); if (ix) ix.addEventListener('click', function () { S.infobarOff = true; renderDoc(); restoreCaret() || focusFirst($('docarea')); });
+  }
+
+  function startHTML() {
+    var rec = S.recovered ? '<div class="recover" role="region" aria-label="Recovered work"><b>' + svg('i-warn', 'sev-warn') + ' Recovered: ' + esc(S.recovered.title) + '</b><span class="muted">The editor closed unexpectedly. This version is from ' + S.recovered.at + ' and has changes you had not saved.</span><div class="acts"><button class="btn default" type="button" id="rec-open">Open recovered version</button><button class="btn" type="button" id="rec-drop">Discard</button></div></div>' : '';
+    var kept = env() === 'web-firefox' && S.kept.length ? '<h3>Kept in this browser</h3><ul class="list">' + S.kept.map(function (k, i) { return '<li><button type="button" data-kept="' + i + '">' + svg('i-package') + '<b>' + esc(k.name) + '</b><small>' + esc(k.info) + '</small></button></li>'; }).join('') + '</ul><p class="none">This is the editor’s own copy, not your Downloads folder. Clearing browser data empties it.</p>' : '';
+    var rlist = S.recent.concat([{ name: 'Biology year 3 (sample)', info: '128 items in 8 chapters', sample: true }]);
+    var recent = '<ul class="list">' + rlist.map(function (r, i) { return '<li><button type="button" data-recent="' + i + '">' + svg('i-package') + '<b>' + esc(r.name) + '</b><small>' + esc(r.info) + '</small></button></li>'; }).join('') + '</ul>';
+    function tile(id, thumb, title, sub, k) { return '<button class="tile" type="button" id="' + id + '"><span class="thumb" aria-hidden="true">' + thumb + '</span><span class="cap">' + (k ? '<kbd>' + esc(k) + '</kbd>' : '') + '<b>' + title + '</b><span>' + sub + '</span></span></button>'; }
+    var o = '<span class="o"><b></b><i></i></span>';
+    return '<div class="start" role="region" aria-label="Start">' +
+      '<div><h2>New</h2><div class="tiles">' +
+      tile('t-item', '<i style="width:80%"></i><i style="width:60%"></i>', 'Item', 'Start with text', sc('file.new')) +
+      tile('t-mc', '<i style="width:75%"></i>' + o + o + o, 'Multiple choice', 'Pick one answer') +
+      tile('t-sa', '<i style="width:80%"></i><i style="width:50%"></i><span class="box"></span>', 'Short answer', 'Type a word or number') +
+      tile('t-test', '<i style="width:40%"></i><i style="width:90%"></i><i style="width:90%"></i><i style="width:90%"></i>', 'Test', 'Questions in order') +
+      tile('t-stim', '<i style="width:90%"></i><i style="width:90%"></i><i style="width:90%"></i><i style="width:60%"></i>', 'Stimulus', 'Text for several items') +
+      tile('t-pkg', '<i style="width:50%"></i><i style="width:35%"></i>', 'Empty package', 'Collect items and media') + '</div>' +
+      '<h3>Open</h3><ul class="list"><li><button type="button" id="st-open">' + svg('i-open') + '<b>Open file or package…</b><small>' + (env() === 'web-firefox' ? '.zip or .xml — or drop it on this window' : '.zip, package folder or single .xml') + '</small></button></li></ul></div>' +
+      '<div>' + rec + kept + '<h2>Recent</h2>' + recent +
+      (S.first ? '<h3>Good to know</h3><p class="none">Write on the page as in a word processor. Insert a question where you want it, like a table. What you make is always valid QTI 3; the status bar tells you what is still missing.</p>' : '') + '</div></div>';
+  }
+  function wireStart() {
+    $('t-item').addEventListener('click', function () { newItem(false); });
+    $('t-mc').addEventListener('click', function () { newItem(true); });
+    ['t-sa', 't-test', 't-stim', 't-pkg', 'st-open'].forEach(function (id) { $(id).addEventListener('click', function () { note({ 't-sa': 'New item with a short-answer question (step 3).', 't-test': 'New test: opens in a tab with the Outline view; the Item menu becomes Test (step 8).', 't-stim': 'New stimulus: a page shared by several items (step 9).', 't-pkg': 'Empty package (step 10).', 'st-open': NOTES['file.open'] }[id]); }); });
+    var ro = $('rec-open'); if (ro) ro.addEventListener('click', function () { var r = S.recovered; S.recovered = null; restore(r.snap); note('Recovered version opened. Save to keep it.'); });
+    var rd = $('rec-drop'); if (rd) rd.addEventListener('click', function () { S.recovered = null; renderDoc(); focusFirst($('docarea')); });
+    document.querySelectorAll('[data-kept]').forEach(function (b) { b.addEventListener('click', function () { restore(S.kept[+b.dataset.kept].snap); note('Opened from this browser. Download a .zip to keep a copy outside the browser.'); }); });
+    document.querySelectorAll('[data-recent]').forEach(function (b) { b.addEventListener('click', function () { openRecent(+b.dataset.recent); }); });
+  }
+  function openRecent(i) {
+    if (i >= S.recent.length) return openSample();
+    var r = S.recent[i]; if (r.snap) restore(r.snap, true);
+  }
+  function openSample() {
+    var ch = ['Cells', 'Photosynthesis', 'Respiration', 'Genetics', 'Evolution', 'Ecology', 'Human body', 'Plants'], items = [];
+    ch.forEach(function (c, n) { for (var k = 1; k <= 16; k++) items.push({ title: c + ' ' + (k < 10 ? '0' : '') + k, folder: 'Chapter ' + (n + 1) + ' — ' + c, draft: k === 16 }); });
+    S.pkg = { name: 'Biology year 3.zip', sample: true, items: items }; S.saved = 'saved'; S.changes = 0; S.savedAt = 'yesterday';
+    S.tabs = []; S.active = -1; openPkgItem(17);
+    note('Sample package: type in the Package filter (try “genetics”), or press a letter in the tree to start filtering.');
+  }
+  function snapshot() { return JSON.parse(JSON.stringify({ pkg: S.pkg, tabs: S.tabs, active: S.active, everDownloaded: S.everDownloaded, savedStamp: S.savedStamp })); }
+  function restore(snap, asSaved) {
+    S.pkg = snap.pkg; S.tabs = snap.tabs; S.active = Math.max(0, snap.active); S.startActive = false; S.startTab = false; S.everDownloaded = snap.everDownloaded; S.savedStamp = snap.savedStamp;
+    if (asSaved) { S.saved = 'saved'; S.changes = 0; } else { S.saved = S.pkg.name ? 'dirty' : 'never'; S.changes = Math.max(1, S.changes); } S.lastField = null; S.tabs.forEach(function (t) { t.view = 'page'; });
+    renderAll(); restoreCaret() || focusFirst($('docarea'));
+  }
+
+  function renderPage() {
+    var p = document.querySelector('#desk .paper'), d = D(); if (!p) return;
+    var h = '<p class="body-p" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Item text" data-ph="Type your question text here." id="pg-p">' + esc(d.text) + '</p>';
+    if (d.hasMC) {
+      var none = d.correct < 0;
+      h += '<div class="obj' + (none ? ' no-correct' : '') + '" tabindex="-1" role="group" data-sel="mc" data-selected="' + (S.selected === 'mc') + '"' + (S.selected === 'mc' ? ' aria-current="true"' : '') + ' aria-label="Multiple choice question' + (none ? ', no correct answer yet' : '') + '" id="obj-mc">' +
+        '<div class="tab" aria-hidden="true">' + svg('i-choice', 's12') + 'Multiple choice <span class="qn">qti-choice-interaction</span></div>' +
+        (none ? '<span class="flag warn" aria-hidden="true">' + svg('i-warn', 's12') + 'No correct answer</span>' : '') +
+        '<p class="prompt" contenteditable="true" role="textbox" aria-label="Question" data-ph="Type the question students answer" id="pg-prompt">' + esc(d.prompt) + '</p><ol class="choices">';
+      d.choices.forEach(function (c, i) { var on = i === d.correct;
+        h += '<li class="choice' + (on ? ' correct' : '') + '" aria-setsize="' + d.choices.length + '" aria-posinset="' + (i + 1) + '"><span class="radio" aria-hidden="true"></span><span class="ct" contenteditable="true" role="textbox" aria-label="Answer ' + L[i] + '" data-ph="Answer ' + L[i] + '" data-ci="' + i + '" id="ch-' + i + '">' + esc(c) + '</span><span class="mark">' +
+          '<button type="button" class="mark-btn" id="mark-' + i + '" data-mark="' + i + '" aria-pressed="' + on + '" aria-label="Mark correct, answer ' + L[i] + '">' + (on ? svg('i-check', 's12') + ' ' : '') + 'Mark correct</button></span></li>'; });
+      h += '</ol><div class="obj-foot">' + (none ? '<span style="color:var(--qe-page-warn)">' + svg('i-warn', 's12') + ' Press “Mark correct” on the right answer</span>' : '<span class="ok">' + svg('i-check', 's12') + 'Correct answer set · 1 point</span>') + '<button class="add" type="button" id="add-choice">+ Add answer</button></div></div>';
+    } else {
+      h += '<div class="quick" role="group" aria-labelledby="quick-l"><span class="lead" id="quick-l">How should students answer?</span>' +
+        '<button class="btn" type="button" data-q="insert.choice">' + svg('i-choice') + 'Multiple choice</button><button class="btn" type="button" data-q="insert.entry">Short answer</button><button class="btn" type="button" data-q="insert.order">Put in order</button><button class="btn" type="button" data-q="insert.match">Match pairs</button><button class="btn" type="button" data-q="insert.gallery">All question types…</button></div>';
+    }
+    p.innerHTML = h;
+    wirePage();
+  }
+  function wirePage() {
+    var p = document.querySelector('#desk .paper'), d = D();
+    if (!p.dataset.wired) { p.dataset.wired = '1';
+    p.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.id === 'pg-p') { d.text = t.textContent; if (d.text.trim()) step('text'); }
+      else if (t.id === 'pg-prompt') d.prompt = t.textContent;
+      else if (t.dataset.ci) d.choices[+t.dataset.ci] = t.textContent;
+      change(t.id);
+      if (t.dataset.ci) renderProblems();
+    });
+    p.addEventListener('keydown', function (e) {
+      var t = e.target; if (!t.isContentEditable || !t.id) return;
+      if (altOnly(e) && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && t.dataset.ci !== undefined) { e.preventDefault(); moveChoice(+t.dataset.ci, e.key === 'ArrowUp' ? -1 : 1); return; }
+      if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+      var fields = [].slice.call(p.querySelectorAll('#pg-p, #pg-prompt, .ct')), k = fields.indexOf(t); if (k < 0) return;
+      var sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return;
+      var r = sel.getRangeAt(0), pre = r.cloneRange(); pre.selectNodeContents(t); pre.setEnd(r.endContainer, r.endOffset);
+      var pos = pre.toString().length, len = t.textContent.length, rr = r.getBoundingClientRect(), tr = t.getBoundingClientRect();
+      var atEnd = pos === len, atStart = pos === 0, lastLine = atEnd || (rr.bottom && rr.bottom > tr.bottom - 6), firstLine = atStart || (rr.top && rr.top < tr.top + 6);
+      var dir = (e.key === 'ArrowDown' && lastLine) || (e.key === 'ArrowRight' && atEnd) ? 1 : (e.key === 'ArrowUp' && firstLine) || (e.key === 'ArrowLeft' && atStart) ? -1 : 0;
+      var n = fields[k + dir]; if (!dir || !n) return;
+      e.preventDefault(); n.focus(); var nr = document.createRange(); nr.selectNodeContents(n); nr.collapse(dir < 0 && e.key === 'ArrowLeft' ? false : dir > 0); sel.removeAllRanges(); sel.addRange(nr);
+    });
+    p.addEventListener('click', function (e) {
+      var m = e.target.closest('[data-mark]'); if (m) { setCorrect(+m.dataset.mark); return; }
+      var q = e.target.closest('[data-q]'); if (q) { run(q.dataset.q); return; }
+      if (e.target.id === 'add-choice') { addChoice(); return; }
+      var o = e.target.closest('[data-sel]'); selectObj(o ? o.dataset.sel : null);
+    });
+    p.addEventListener('focusin', function (e) { var o = e.target.closest('[data-sel]'); if (o) { if (S.selected !== 'mc') selectObj('mc'); else renderCtx(); } else if (e.target.isContentEditable && S.selected) selectObj(null); });
+    }
+    var obj = $('obj-mc');
+    if (obj) obj.addEventListener('focusout', function (e) { if (e.relatedTarget && !obj.contains(e.relatedTarget) && !$('inspector').contains(e.relatedTarget) && !$('toolbar').contains(e.relatedTarget) && !d.left) { d.left = true; renderProblems(); } });
+  }
+
+  function previewHTML() {
+    var d = D(), h = '<div class="preview-bar">' + svg('i-preview') + '<b>Preview</b><span class="muted">— what a student sees. Answers here do not change the item.</span><span style="flex:1"></span><button class="btn" type="button" id="pv-reset">Start again</button><button class="btn" type="button" id="pv-back">Back to editing</button></div><div class="desk"><article class="paper cand" lang="en" aria-label="Student view">';
+    if (d.text.trim()) h += '<p>' + esc(d.text) + '</p>';
+    if (d.hasMC) {
+      h += '<fieldset class="interaction" style="border:0;padding:0"><legend class="prompt" style="padding:0">' + esc(d.prompt) + '</legend><div class="choices">';
+      d.choices.forEach(function (c, i) { h += '<label class="choice"><input type="radio" name="pv" value="' + i + '"' + (S.answer === i ? ' checked' : '') + '><span>' + (c.trim() ? esc(c) : '<i class="muted">(empty answer)</i>') + '</span></label>'; });
+      h += '</div></fieldset><div style="font-family:var(--qe-font-ui)"><button class="btn" type="button" id="pv-check"' + (S.answer < 0 ? ' disabled' : '') + '>Check answer</button></div>';
+    } else h += '<p class="muted" style="font-family:var(--qe-font-ui)">This item has no question yet.</p>';
+    return h + '</article></div>';
+  }
+  function wirePreview() {
+    document.querySelectorAll('.cand input[type=radio]').forEach(function (r) { r.addEventListener('change', function () { S.answer = +r.value; S.checked = false; $('pv-check').disabled = false; renderProps(); }); });
+    var c = $('pv-check'); if (c) c.addEventListener('click', function () { S.checked = true; renderProps(); note('The Result panel shows the scoring. Esc goes back to editing; then Save.'); });
+    $('pv-reset').addEventListener('click', function () { S.answer = -1; S.checked = false; renderDoc(); renderProps(); var r = document.querySelector('.cand input'); (r || $('pv-back')).focus(); });
+    $('pv-back').addEventListener('click', function () { setView('page'); });
+  }
+
+  function xmlString() {
+    var d = D(), X = [];
+    X.push('<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"');
+    X.push('    identifier="' + d.id + '" title="' + esc(d.title) + '" adaptive="false" time-dependent="false" xml:lang="en">');
+    if (d.hasMC) {
+      X.push('  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">');
+      if (d.correct > -1) X.push('    <qti-correct-response><qti-value>choice-' + L[d.correct] + '</qti-value></qti-correct-response>');
+      X.push('  </qti-response-declaration>');
+      X.push('  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float">', '    <qti-default-value><qti-value>0</qti-value></qti-default-value>', '  </qti-outcome-declaration>');
+      X.push('  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">', '    <qti-default-value><qti-value>1</qti-value></qti-default-value>', '  </qti-outcome-declaration>');
+    }
+    X.push('  <qti-item-body>', '    <p>' + esc(d.text) + '</p>');
+    if (d.hasMC) {
+      X.push('    <qti-choice-interaction response-identifier="RESPONSE" shuffle="false" max-choices="1">', '      <qti-prompt>' + esc(d.prompt) + '</qti-prompt>');
+      d.choices.forEach(function (c, i) { X.push('      <qti-simple-choice identifier="choice-' + L[i] + '">' + esc(c) + '</qti-simple-choice>'); });
+      X.push('    </qti-choice-interaction>');
+    }
+    X.push('  </qti-item-body>');
+    if (d.hasMC) X.push('  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>');
+    X.push('</qti-assessment-item>');
+    return X.join('\n');
+  }
+  function xmlHTML() { return esc(xmlString()).replace(/(&lt;\/?)([a-z0-9:-]+)/g, '$1<span class="t">$2</span>').replace(/ ([a-z:-]+)=(&quot;[^&]*&quot;)/g, ' <span class="a">$1</span>=$2').replace(/(.*qti-choice-interaction .*)/, S.selected === 'mc' ? '<span class="hl">$1</span>' : '$1'); }
+
+  var SNODES = [['item', 0, 'Item', 'qti-assessment-item'], ['decl', 1, 'Variables', 'declarations'], ['resp', 2, 'RESPONSE — answer to the question', 'qti-response-declaration'], ['score', 2, 'SCORE — points', 'qti-outcome-declaration'], ['max', 2, 'MAXSCORE — maximum points', 'qti-outcome-declaration'],
+    ['body', 1, 'Item text (the page)', 'qti-item-body'], ['rp', 1, 'Response processing', 'qti-response-processing'], ['tp', 1, 'Template processing — none', 'qti-template-processing'], ['fb', 1, 'Feedback after answering — none', 'qti-modal-feedback'],
+    ['styles', 1, 'Stylesheets — none', 'qti-stylesheet'], ['catalog', 1, 'Catalog — none', 'qti-catalog-info'], ['comp', 1, 'Companion materials — none', 'qti-companion-materials-info'], ['meta', 1, 'Metadata', 'LOM / QTI metadata']];
+  var CMD2NODE = { 'item.vars': 'decl', 'item.rp': 'rp', 'item.tp': 'tp', 'item.styles': 'styles', 'item.catalog': 'catalog', 'item.companion': 'comp' }, curNode = 'rp';
+  function structureHTML(cmd) {
+    if (cmd && CMD2NODE[cmd]) curNode = CMD2NODE[cmd];
+    var d = D(), nodes = SNODES.filter(function (n) { return d.hasMC || ['resp', 'score', 'max'].indexOf(n[0]) < 0; });
+    return '<div class="structure"><ul class="rows stree" role="tree" aria-label="Item structure">' + nodes.map(function (n) { return '<li role="treeitem" aria-level="' + (n[1] + 1) + '" aria-selected="' + (n[0] === curNode) + '" tabindex="' + (n[0] === curNode ? 0 : -1) + '" data-node="' + n[0] + '" style="padding-left:' + (8 + n[1] * 16) + 'px">' + esc(n[2]) + ' <span class="qn">' + esc(n[3]) + '</span></li>'; }).join('') + '</ul><div class="sdetail" id="sdetail">' + nodeDetail(curNode) + '</div></div>';
+  }
+  function nodeDetail(n) {
+    var d = D(), M = {
+      rp: '<h3>Response processing</h3><div class="fields" style="padding:0"><div class="field"><label for="rp-mode">Scoring rule</label><select id="rp-mode" class="sel"><option>Right answer = all points (match_correct)</option><option>Points per answer (map_response)</option><option>Points per area (map_response_point)</option><option>Custom rules… (opens a tab)</option></select></div></div>',
+      resp: '<h3>RESPONSE</h3><table class="vtable"><tr><th>Used by</th><td>Multiple choice</td></tr><tr><th>Cardinality</th><td>single</td></tr><tr><th>Base type</th><td>identifier</td></tr><tr><th>Correct</th><td>' + (d.correct > -1 ? 'choice-' + L[d.correct] : '— none') + '</td></tr></table>',
+      body: '<h3>Item text</h3><p class="note">The page. <button class="goto" type="button" id="goto-page">Go to Page</button></p>'
+    };
+    return M[n] || '<h3>' + esc((SNODES.filter(function (x) { return x[0] === n; })[0] || ['', '', n])[2]) + '</h3><p class="note">Not needed for a simple question. “Add…” creates it; the matching step designs its editor.</p><button class="btn" type="button">Add…</button>';
+  }
+  function wireStructure() {
+    var tree = document.querySelector('.stree');
+    function pick(li) { tree.querySelectorAll('[data-node]').forEach(function (x) { x.setAttribute('aria-selected', String(x === li)); x.tabIndex = x === li ? 0 : -1; }); curNode = li.dataset.node; $('sdetail').innerHTML = nodeDetail(curNode); var g = $('goto-page'); if (g) g.addEventListener('click', function () { setView('page'); }); }
+    tree.addEventListener('click', function (e) { var li = e.target.closest('[data-node]'); if (li) { pick(li); li.focus(); } });
+    tree.addEventListener('keydown', function (e) { var lis = [].slice.call(tree.querySelectorAll('[data-node]')), k = lis.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var n = lis[Math.max(0, Math.min(lis.length - 1, k + (e.key === 'ArrowDown' ? 1 : -1)))]; pick(n); n.focus(); } });
+    var cur = tree.querySelector('[aria-selected="true"]'); if (cur) cur.focus();
+  }
+
+  /* ============ PROPERTIES / RESULT ============ */
+  var SIDE = [['props', 'Properties'], ['item', 'Item'], ['a11y', 'Accessibility']];
+  function sideTabs() { return '<h2 class="sr">Properties panel</h2><div class="tabs" role="tablist" aria-label="Side panel" id="sidetabs">' + SIDE.map(function (t) { var on = S.sideTab === t[0]; return '<button role="tab" type="button" id="stab-' + t[0] + '" aria-controls="sidepanel" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-st="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
+  function side(inner) { return sideTabs() + '<div class="sidepanel" role="tabpanel" id="sidepanel" aria-labelledby="stab-' + S.sideTab + '" tabindex="0">' + inner + '</div>'; }
+  var TABS = '';
+  function otherSide() {
+    if (S.sideTab === 'item') return '<div class="props-title"><b>Item: ' + esc(D().title) + '</b><span class="qn">qti-assessment-item</span></div><details class="sec" open><summary>' + svg('i-chev-r', 'chev') + 'Item settings</summary><div class="fields"><div class="field"><label for="it-title">Title</label><input id="it-title" class="inp" value="' + esc(D().title) + '"><span class="qn">title</span></div><div class="field"><label for="it-lang">Language</label><select id="it-lang" class="sel"><option>English (UK)</option><option>Dutch</option></select><span class="qn">xml:lang</span></div><div class="field"><label for="it-label">Author label</label><input id="it-label" class="inp"><span class="qn">label</span></div><div class="field"><span></span><label class="chk"><input type="checkbox"> Adaptive</label><span class="qn">adaptive</span></div><div class="field"><span></span><label class="chk"><input type="checkbox"> Time-dependent</label><span class="qn">time-dependent</span></div></div></details>';
+    return '<div class="props-title"><b>Accessibility</b></div><details class="sec" open><summary>' + svg('i-chev-r', 'chev') + 'This item</summary><div class="fields"><div class="field"><span class="lbl">Accessibility tips</span><span>None open</span></div><div class="field"><span></span><button class="goto" type="button" data-n="Catalog, glossary, ARIA and speech for the selection: step 7.">Catalog and alternatives…</button></div></div></details>';
+  }
+  $('inspector').addEventListener('keydown', function (e) {
+    var t = e.target.closest && e.target.closest('[role="tab"][data-st]'); if (!t) return;
+    var tabs = [].slice.call($('inspector').querySelectorAll('[data-st]')), k = tabs.indexOf(t), n = null;
+    if (e.key === 'ArrowRight') n = tabs[(k + 1) % tabs.length]; else if (e.key === 'ArrowLeft') n = tabs[(k + tabs.length - 1) % tabs.length]; else if (e.key === 'Home') n = tabs[0]; else if (e.key === 'End') n = tabs[tabs.length - 1];
+    if (n) { e.preventDefault(); S.sideTab = n.dataset.st; renderProps(); $('stab-' + S.sideTab).focus(); }
+  });
+  $('inspector').addEventListener('click', function (e) { var t = e.target.closest('[data-st]'); if (t) { S.sideTab = t.dataset.st; renderProps(); $('stab-' + S.sideTab).focus(); } var g = e.target.closest('[data-n]'); if (g) note(g.dataset.n); });
+  function renderProps() {
+    var p = $('inspector'), d = D();
+    if (docOpen() && d.view !== 'preview' && S.sideTab !== 'props') { p.innerHTML = side(otherSide()); return; }
+    if (!docOpen()) { p.innerHTML = '<h2 class="pane-head" style="margin:0">Properties</h2><div class="empty">Nothing open.</div>'; return; }
+    if (d.view === 'preview') {
+      var given = S.answer > -1 ? L[S.answer] + ' — ' + (d.choices[S.answer] || '') : '—', right = S.checked && S.answer === d.correct, score = S.checked ? (right ? 1 : 0) : 0;
+      p.innerHTML = '<h2 class="pane-head" style="margin:0">Result</h2><div class="result-head">' + (S.checked ? (right ? svg('i-check', 'sev-ok') + ' Correct — score 1 of 1' : svg('i-error', 'sev-error') + ' Not correct — score 0 of 1') : '<span class="muted" style="font-weight:400">Answer, then Check answer.</span>') + '</div>' +
+        '<table class="vtable" aria-label="Variables after scoring"><tr><th>Answer given <span class="qn">RESPONSE</span></th><td>' + esc(given) + '</td></tr><tr><th>Score <span class="qn">SCORE</span></th><td>' + (S.checked ? score : '0 (default)') + '</td></tr>' +
+        '<tr><th>Maximum <span class="qn">MAXSCORE</span></th><td>1</td></tr><tr><th>Completion <span class="qn">completionStatus</span></th><td>' + (S.checked ? 'completed' : S.answer > -1 ? 'unknown' : 'not_attempted') + '</td></tr></table>' +
+        (S.checked ? '<details class="how" open><summary>How this score was worked out</summary><p style="margin:4px 0">Rule: <b>right answer = all points</b> <span class="qn">match_correct</span>.</p><p style="margin:4px 0">Answer given ' + esc(L[S.answer]) + ', correct answer ' + (d.correct > -1 ? L[d.correct] : '— none set') + ' → ' + (right ? 'match → SCORE = 1.' : 'no match → SCORE stays 0.') + '</p>' + (d.correct < 0 ? '<p style="margin:4px 0;color:var(--qe-warn)">' + svg('i-warn', 's12') + ' No correct answer is set, so every answer scores 0.</p>' : '') + '</details>' : '');
+      return;
+    }
+    if (S.selected === 'mc' && d.hasMC && d.view === 'page') {
+      var opts = d.choices.map(function (c, i) { return '<option value="' + i + '"' + (i === d.correct ? ' selected' : '') + '>' + L[i] + (c.trim() ? ' — ' + esc(c.trim().slice(0, 24)) : '') + '</option>'; }).join('');
+      p.innerHTML = side('<nav class="crumbs" aria-label="Selection path"><button type="button">Item</button>›<button type="button">Text</button>›<span aria-current="true">Multiple choice</span></nav><div class="props-title"><b>Multiple choice</b><span class="qn">qti-choice-interaction</span></div>' +
+        '<details class="sec" open><summary>' + svg('i-chev-r', 'chev') + 'Answers</summary><div class="fields"><div class="field"><label for="p-type">Students may pick</label><select id="p-type" class="sel"><option>One answer</option><option>Several answers</option></select><span class="qn">max-choices</span></div><div class="field"><span></span><label class="chk"><input type="checkbox" id="p-shuffle"> Shuffle answers</label><span class="qn">shuffle</span></div></div></details>' +
+        '<details class="sec" open><summary>' + svg('i-chev-r', 'chev') + 'Scoring<span class="hint">1 pt</span></summary><div class="fields"><div class="field"><label for="p-correct">Correct answer</label><select id="p-correct" class="sel"><option value="-1"' + (d.correct < 0 ? ' selected' : '') + '>— choose —</option>' + opts + '</select><span class="qn">qti-correct-response</span></div><div class="field"><label for="p-pts">Points</label><input id="p-pts" class="num" type="number" value="1" min="0"><span class="qn">SCORE</span></div></div></details>' +
+        '<details class="sec"><summary>' + svg('i-chev-r', 'chev') + 'Feedback<span class="hint">0</span></summary><div class="fields"><p class="note" style="margin:0">Feedback for this question (step 5).</p></div></details>' +
+        '<details class="sec"><summary>' + svg('i-chev-r', 'chev') + 'More options<span class="hint">9 settings</span></summary><div class="fields">' +
+        '<div class="field"><label for="p-min">Minimum answers</label><input id="p-min" class="num" type="number" value="0"><span class="qn">min-choices</span></div><div class="field"><label for="p-max">Maximum answers</label><input id="p-max" class="num" type="number" value="1"><span class="qn">max-choices</span></div>' +
+        '<div class="field"><label for="p-ori">Layout</label><select id="p-ori" class="sel"><option>Below each other</option><option>Next to each other</option></select><span class="qn">orientation</span></div><div class="field"><label for="p-id">Answer name</label><input id="p-id" class="inp code" value="RESPONSE"><span class="qn">response-identifier</span></div>' +
+        '<div class="field"><span></span><button class="goto" type="button" id="p-all">All of this in Structure</button></div></div></details>');
+      $('p-correct').addEventListener('change', function (e) { var v = +e.target.value; if (v > -1) { setCorrect(v); var f = $('p-correct'); if (f) f.focus(); } });
+      $('p-shuffle').addEventListener('change', function () { change('shuffle'); });
+      $('p-all').addEventListener('click', function () { setView('structure', 'item.vars'); });
+      return;
+    }
+    if (d.view !== 'page') { p.innerHTML = side('<div class="empty">Select a part in the ' + (d.view === 'structure' ? 'tree' : 'XML') + ' to see its properties.</div>'); return; }
+    p.innerHTML = side('<nav class="crumbs" aria-label="Selection path"><span aria-current="true">Item</span></nav><div class="props-title"><b>Text</b></div><details class="sec" open><summary>' + svg('i-chev-r', 'chev') + 'Paragraph</summary><div class="fields"><div class="field"><label for="p-style">Style</label><select id="p-style" class="sel"><option>Normal text</option><option>Heading</option></select></div><div class="field"><label for="p-lang">Language</label><select id="p-lang" class="sel"><option>Same as item (English)</option><option>Dutch</option></select><span class="qn">xml:lang</span></div></div></details><details class="sec"><summary>' + svg('i-chev-r', 'chev') + 'More options<span class="hint">4 settings</span></summary><div class="fields"><div class="field"><label for="p-cls">Style classes</label><input id="p-cls" class="inp code"><span class="qn">class</span></div></div></details>');
+  }
+  function gotoProp(cmd) {
+    var d = D(); if (!docOpen() || !d.hasMC) { note('That setting belongs to a question. Insert one first.'); backToWork(); return; }
+    if (d.view !== 'page') setView('page');
+    selectObj('mc');
+    var id = { 'prop.shuffle': 'p-shuffle', 'prop.correct': 'p-correct', 'prop.points': 'p-pts', 'prop.max': 'p-max', 'prop.min': 'p-min', 'prop.id': 'p-id' }[cmd], f = $(id), sec = f.closest('details'); if (sec) sec.open = true; f.focus();
+  }
+
+  /* ============ PROBLEMS ============ */
+  function problems() {
+    var d = D(), P = []; if (!docOpen() || !d.hasMC) return P;
+    if (d.correct < 0) P.push({ sev: 'warn', t: 'No correct answer.', why: 'This question cannot be scored yet.', where: 'Multiple choice', go: 'mark-0' });
+    if (d.left) { d.choices.forEach(function (c, i) { if (!c.trim()) P.push({ sev: 'warn', t: 'Answer ' + L[i] + ' is empty.', why: 'Students see an empty option.', where: 'Multiple choice', go: 'ch-' + i }); });
+      if (!d.prompt.trim()) P.push({ sev: 'note', t: 'The question has no prompt.', why: 'Fine if the text above asks the question.', where: 'Multiple choice', go: 'pg-prompt' }); }
+    return P;
+  }
+  var cur = -1, lastKeys = null, lastDoc = null;
+  function renderProblems() {
+    var P = problems(), list = $('problems');
+    $('bottom').hidden = !S.showProblems || !docOpen();
+    $('prob-count').textContent = '(' + P.length + ')';
+    list.innerHTML = P.length ? P.map(function (p, i) { var W = { error: 'Error', warn: 'Warning', note: 'Note', tip: 'Accessibility' }[p.sev], I = { error: 'i-error', warn: 'i-warn', note: 'i-note', tip: 'i-a11y' }[p.sev];
+      return '<li><button type="button" class="pbtn" data-i="' + i + '"' + (i === cur ? ' aria-current="true"' : '') + ' tabindex="' + (i === Math.max(cur, 0) ? 0 : -1) + '" aria-label="' + esc(W + ': ' + p.t + ' ' + p.why + ' In ' + p.where) + '">' + svg(I, 'sev-' + p.sev) + '<span class="sev sev-' + p.sev + '">' + W + '</span><span class="msg"><b>' + esc(p.t) + '</b> ' + esc(p.why) + '</span><span class="where">' + esc(p.where) + '</span></button></li>'; }).join('')
+      : '<li class="empty" tabindex="0">' + svg('i-check', 'sev-ok') + ' No problems in this item.</li>';
+    var n = { error: 0, warn: 0, tip: 0 }; P.forEach(function (p) { if (n[p.sev] !== undefined) n[p.sev]++; });
+    $('st-err').hidden = !n.error; $('st-err').lastElementChild.textContent = n.error + ' error' + (n.error === 1 ? '' : 's'); $('st-err').setAttribute('aria-label', n.error + ' error' + (n.error === 1 ? '' : 's') + ', go to first');
+    $('st-warn').hidden = !n.warn; $('st-warn').lastElementChild.textContent = n.warn + ' warning' + (n.warn === 1 ? '' : 's'); $('st-warn').setAttribute('aria-label', n.warn + ' warning' + (n.warn === 1 ? '' : 's') + ', go to first');
+    $('st-tip').hidden = !n.tip; $('st-tip').lastElementChild.textContent = n.tip + ' accessibility tip' + (n.tip === 1 ? '' : 's');
+    $('st-ok').hidden = !docOpen() || n.error || n.warn;
+    var keys = P.map(function (p) { return p.t; }), prev = lastKeys || [];
+    if (docOpen() && lastDoc === (D() && D().id)) {
+      var solved = prev.filter(function (k) { return keys.indexOf(k) < 0; }), added = keys.filter(function (k) { return prev.indexOf(k) < 0; });
+      if (solved.length && !keys.length) announce('Solved: ' + solved.join(' ') + ' No problems.', 400);
+      else if (solved.length) announce('Solved: ' + solved.join(' ') + ' ' + keys.length + ' left.', 400);
+      else if (added.length > 0 && prev.length) announce(added.length + ' new: ' + added.join(' '), 400);
+    }
+    lastKeys = keys; lastDoc = D() && D().id;
+  }
+  function goProblem(i) {
+    var P = problems(); if (!P[i]) return; cur = i; S.showProblems = true; renderProblems();
+    if (D().view !== 'page') setView('page');
+    selectObj('mc');
+    var el = $(P[i].go), W = { error: 'Error', warn: 'Warning', note: 'Note', tip: 'Accessibility tip' }[P[i].sev], msg = W + ' ' + (i + 1) + ' of ' + P.length + ': ' + P[i].t + ' ' + P[i].why;
+    document.querySelectorAll('[aria-describedby="prob-desc"]').forEach(function (x) { x.removeAttribute('aria-describedby'); });
+    $('prob-desc').textContent = P[i].t + ' ' + P[i].why;
+    if (el) { el.setAttribute('aria-describedby', 'prob-desc'); el.focus(); }
+    $('announce').dataset.next = msg; announce(msg);
+  }
+  function nextProblem(fromStart) { var P = problems(); if (fromStart) cur = -1; if (!P.length) { S.showProblems = true; renderProblems(); note('No problems.'); announce('No problems.'); var e = $('problems').querySelector('.empty'); if (e) e.focus(); return; } goProblem((cur + 1) % P.length); }
+  $('problems').addEventListener('click', function (e) { var li = e.target.closest('[data-i]'); if (li) goProblem(+li.dataset.i); });
+  $('problems').addEventListener('keydown', function (e) { var lis = [].slice.call($('problems').querySelectorAll('[data-i]')), k = lis.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var n = lis[Math.max(0, Math.min(lis.length - 1, k + (e.key === 'ArrowDown' ? 1 : -1)))]; if (!n) return; lis.forEach(function (x) { x.tabIndex = -1; }); n.tabIndex = 0; n.focus(); } });
+  $('prob-close').addEventListener('click', function () { S.showProblems = false; renderProblems(); backToWork(); });
+  $('st-err').addEventListener('click', function () { nextProblem(true); }); $('st-warn').addEventListener('click', function () { nextProblem(true); });
+  $('st-ok').addEventListener('click', function () { S.showProblems = !S.showProblems; renderProblems(); if (S.showProblems) { var f = $('problems').querySelector('[tabindex="0"]'); if (f) f.focus(); } });
+
+  /* ============ STATUS BAR ============ */
+  function renderStatus() {
+    var d = docOpen() ? D() : null;
+    $('st-doc').textContent = d && S.pkg ? 'Item ' + (S.pkg.items.findIndex(function (x) { return x.tab === d.id; }) + 1) + ' of ' + S.pkg.items.length : 'No document';
+    var h = '';
+    if (S.pkg) {
+      if (env() === 'web-firefox') {
+        h = svg('i-package', 's12') + ' Kept in this browser · ' + (!S.everDownloaded ? 'not downloaded yet' : S.changes ? S.changes + ' change' + (S.changes === 1 ? '' : 's') + ' since last download (' + S.savedAt + ')' : 'downloaded ' + S.savedAt + ', no changes since') + ' <button type="button" class="linkbtn" id="st-dl">Download .zip</button>';
+      } else h = S.saved === 'never' ? 'Not saved yet' : S.saved === 'saved' ? 'Saved ' + S.savedAt : 'Unsaved changes · kept for recovery';
+    }
+    $('st-save').innerHTML = h;
+    var dl = $('st-dl'); if (dl) dl.addEventListener('click', function () { save(false); });
+    document.querySelectorAll('#st-views button').forEach(function (b) { b.setAttribute('aria-pressed', String(!!d && b.dataset.view === d.view)); b.disabled = !d; var k = sc('view.' + b.dataset.view); b.title = { page: 'Page — write and edit', structure: 'Structure — every part of the item', xml: 'XML — read-only', preview: 'Preview as student' }[b.dataset.view] + (k ? ' (' + k + ')' : ''); });
+    renderTitle();
+  }
+  document.querySelectorAll('#st-views button').forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); }); });
+
+  /* ============ SAVE / DOWNLOAD / CLOSE (ADR 0004, 0013) ============ */
+  function hhmm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function stamp() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + p(d.getMinutes()); }
+  var dlgReturn = null;
+  function dialog(html, wire) {
+    dlgReturn = document.activeElement && document.activeElement !== document.body && !$('scrim').contains(document.activeElement) ? document.activeElement : null;
+    $('dialog').innerHTML = html; $('scrim').hidden = false; if (wire) wire();
+    [].forEach.call(win.children, function (c) { if (c !== $('scrim') && c.id !== 'announce') c.inert = true; });
+    var dp = $('dialog').querySelector('.db p'); if (dp) { dp.id = 'dlg-desc'; $('dialog').setAttribute('aria-describedby', 'dlg-desc'); } else $('dialog').removeAttribute('aria-describedby');
+    var f = $('dialog').querySelector('[autofocus]') || $('dialog').querySelector('input[type=text], .btn.default'); if (f) { f.focus(); if (f.select) f.select(); }
+  }
+  function closeDialog() { [].forEach.call(win.children, function (c) { c.inert = false; }); $('scrim').hidden = true; $('dialog').innerHTML = ''; if (dlgReturn && visible(dlgReturn)) dlgReturn.focus(); else backToWork(); dlgReturn = null; }
+  $('scrim').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeDialog(); return; }
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.preventDefault(); var d = $('dialog').querySelector('.btn.default'); if (d) d.click(); return; }
+    if (e.key === 'Tab') { var f = [].slice.call($('dialog').querySelectorAll('button, input, select, [tabindex="0"]')).filter(function (x) { return !x.disabled && x.offsetParent !== null; }); var i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+  });
+  function buttons(def, others) {
+    var d = '<button class="btn default" type="button" data-act="ok">' + def + '</button>', c = others.map(function (o) { return '<button class="btn" type="button" data-act="' + o[0] + '">' + o[1] + '</button>'; });
+    if (os() === 'win') return '<div class="df"><span class="spacer"></span>' + d + c.join('') + '</div>';
+    var cancel = c.filter(function (x) { return x.indexOf('data-act="cancel"') > -1; }), rest = c.filter(function (x) { return x.indexOf('data-act="cancel"') < 0; });
+    return '<div class="df">' + rest.join('') + '<span class="spacer"></span>' + cancel.join('') + d + '</div>';
+  }
+  function wireActs(map) { $('dialog').querySelectorAll('[data-act]').forEach(function (b) { b.addEventListener('click', function () { (map[b.dataset.act] || closeDialog)(); }); }); }
+  function suggested() { var d = D() || S.tabs[0], t = d && d.title !== 'Untitled item' ? d.title : ((d && d.text.trim().split(/\s+/).slice(0, 4).join(' ')) || 'My questions'); return t.replace(/[\\/:*?"<>|]/g, '').replace(/[.,;:!?\s]+$/, '').slice(0, 40); }
+  function save(asNew) {
+    if (!S.pkg) return;
+    if (env() === 'web-firefox') {
+      if (!S.explained) {
+        dialog('<div class="dh" id="dlg-title">Download your package</div><div class="db"><p>This browser cannot save back to a file on your computer. So:</p><ul style="margin:0 0 8px;padding-left:18px"><li>Your work is <b>kept in this browser</b> automatically, also if you close the tab.</li><li><b>Download</b> gives you a .zip with everything. Date and time are in the name, so the newest copy is easy to find.</li></ul>' +
+          '<div class="fields" style="padding:0"><div class="field"><label for="d-name">File name</label><input id="d-name" type="text" class="inp" value="' + esc(S.pkg.name ? S.pkg.name.replace(/( \d{4}-\d\d-\d\d \d{4})?\.zip$/, '') : suggested()) + '"></div><div class="field"><span></span><label class="chk"><input type="checkbox" id="d-again" checked> Don’t explain this again on this computer</label></div></div><p class="note">Downloads as “<span id="d-prev"></span>”. Chrome, Edge or the desktop app can save straight back to the same file.</p></div>' + buttons('Download', [['cancel', 'Cancel']]),
+          function () { var n = $('d-name'), pv = function () { $('d-prev').textContent = (n.value.trim() || 'My questions') + ' ' + stamp() + '.zip'; }; n.addEventListener('input', pv); pv(); wireActs({ ok: function () { S.explained = true; var nm = n.value.trim() || 'My questions'; closeDialog(); download(nm); } }); });
+      } else download(S.pkg.base || suggested());
+      return;
+    }
+    if (S.saved === 'never' || asNew) {
+      var chrom = env() === 'web-chromium', single = S.pkg.items.length === 1;
+      dialog('<div class="dh" id="dlg-title">Save package<span class="tag">' + (chrom ? 'then the browser asks where' : 'stands in for the system save dialog') + '</span></div><div class="db"><div class="fields" style="padding:0"><div class="field"><label for="d-name">Name</label><input id="d-name" type="text" class="inp" value="' + esc(suggested()) + '"></div>' +
+        (chrom ? '' : '<div class="field"><label for="d-where">Where</label><select id="d-where" class="sel"><option>' + (os() === 'win' ? 'Documents\\Biology' : '~/Documents/Biology') + '</option><option>Desktop</option></select></div>') + '</div>' +
+        '<fieldset class="fmt"><legend>Save as</legend><label><input type="radio" name="fmt" value="zip" checked><span>Package (.zip)</span><small>One file with everything. Most test platforms import this.</small></label>' +
+        '<label><input type="radio" name="fmt" value="folder"><span>Package folder</span><small>The same files in a folder. Handy for a shared drive or version control.</small></label>' +
+        '<label' + (single ? '' : ' class="dis"') + '><input type="radio" name="fmt" value="xml"' + (single ? '' : ' disabled') + '><span>Single item (.xml)</span><small>' + (single ? 'Only this item, without a package. Pictures and media are not included.' : 'Only possible with one item in the package.') + '</small></label></fieldset></div>' + buttons('Save', [['cancel', 'Cancel']]),
+        function () { wireActs({ ok: function () { var n = $('d-name').value.trim() || 'My questions', f = $('dialog').querySelector('[name=fmt]:checked').value; S.pkg.name = n + (f === 'zip' ? '.zip' : f === 'xml' ? '.xml' : ''); S.pkg.fmt = f; S.tabs.forEach(function (t) { if (t.title === 'Untitled item') { t.title = n; S.pkg.items.forEach(function (it) { if (it.tab === t.id) it.title = n; }); } }); finishSave(); } }); });
+      return;
+    }
+    finishSave();
+  }
+  function finishSave() {
+    var wasOpen = !$('scrim').hidden;
+    S.saved = 'saved'; S.changes = 0; S.lastField = null; S.savedAt = hhmm(); step('save');
+    S.recent = [{ name: S.pkg.name, info: 'Saved ' + S.savedAt, snap: null }]; S.recent[0].snap = snapshot();
+    if (wasOpen) closeDialog();
+    var keep = document.activeElement; renderAll(); if (!$('docarea').contains(document.activeElement)) { if (keep && visible(keep)) keep.focus(); else restoreCaret(); }
+    var P = problems(); note('Saved as ' + S.pkg.name + (P.length ? ' — with ' + P.length + ' open problem(s); that is fine, the file is valid QTI (ADR 0013).' : '.'));
+  }
+  function download(base) {
+    S.pkg.base = base; S.pkg.name = base + ' ' + stamp() + '.zip'; S.everDownloaded = true; S.changes = 0; S.lastField = null; S.savedAt = hhmm(); step('save');
+    S.kept = [{ name: base, info: 'Downloaded ' + S.savedAt + ' · no changes since', snap: snapshot() }];
+    $('dl-name').textContent = S.pkg.name; $('dlbar').hidden = false;
+    renderStatus(); renderBinder(); restoreCaret() || focusFirst($('docarea'));
+    note('Downloaded ' + S.pkg.name + '. The status bar counts changes since this download.');
+  }
+  $('dl-close').addEventListener('click', function () { $('dlbar').hidden = true; backToWork(); });
+  function askClose(then) {
+    var ff = env() === 'web-firefox';
+    if (ff) dialog('<div class="dh" id="dlg-title">Download before closing?</div><div class="db"><p>' + (S.everDownloaded ? S.changes + ' change' + (S.changes === 1 ? '' : 's') + ' since your last download.' : 'You have not downloaded this package yet.') + ' If you close, your work stays kept in this browser.</p></div>' + buttons('Download…', [['keep', 'Close, keep in browser'], ['cancel', 'Cancel']]),
+      function () { wireActs({ ok: function () { closeDialog(); save(false); }, keep: function () { S.kept = [{ name: S.pkg.base || suggested(), info: 'Closed ' + hhmm() + ' · not downloaded', snap: snapshot() }]; S.changes = 0; closeDialog(); then(); } }); });
+    else dialog('<div class="dh" id="dlg-title">Save changes?</div><div class="db"><p>Do you want to save the changes to “' + esc(pkgName()) + '” before closing?</p></div>' + buttons('Save', [['dont', 'Don’t save'], ['cancel', 'Cancel']]),
+      function () { wireActs({ ok: function () { closeDialog(); save(false); }, dont: function () { S.changes = 0; S.saved = 'saved'; closeDialog(); then(); } }); });
+  }
+  function exportDelivery() {
+    var P = problems(), err = P.filter(function (p) { return p.sev === 'error'; });
+    dialog('<div class="dh" id="dlg-title">Export for delivery</div><div class="db">' + (err.length ? '<p>' + svg('i-error', 'sev-error') + ' ' + err.length + ' error(s) must be fixed first. Errors block export for delivery; Save still works.</p>' : '<p>' + (P.length ? P.length + ' warning(s) or note(s) are open. They do not block export:</p><ul style="margin:0 0 8px;padding-left:18px">' + P.map(function (p) { return '<li>' + esc(p.t) + '</li>'; }).join('') + '</ul>' : 'No problems. The package is ready for a test platform.</p>')) + '</div>' +
+      buttons(err.length ? 'Show problems' : 'Export…', [['cancel', 'Cancel']]), function () { wireActs({ ok: function () { closeDialog(); if (err.length || P.length) { S.showProblems = true; renderProblems(); } note(err.length ? 'Fix the errors, then export again.' : 'Opens the save dialog for the delivery .zip.'); } }); });
+  }
+  function gallery() {
+    var G = { 'Choose': ['Multiple choice', 'Dropdown in text', 'Select text (hottext)'], 'Type': ['Short answer', 'Long answer'], 'Order and match': ['Put in order', 'Match pairs', 'Connect (associate)', 'Drag words into gaps'], 'On a picture': ['Click an area', 'Mark a point', 'Order on a picture', 'Connect on a picture', 'Drag onto a picture', 'Position objects'], 'Other': ['Slider', 'Play media', 'Drawing', 'Upload a file', '“I’m done” button'], 'Custom': ['Custom interaction', 'Portable custom interaction (PCI)…'] };
+    var h = '<div class="dh" id="dlg-title">All question types</div><div class="db"><div class="gallery">';
+    Object.keys(G).forEach(function (g) { h += '<h4>' + g + '</h4>' + G[g].map(function (x) { return '<button type="button" data-g="' + esc(x) + '"' + (x === 'Multiple choice' ? ' autofocus' : '') + '>' + svg(x === 'Multiple choice' ? 'i-choice' : 'i-plus', 's12') + esc(x) + '</button>'; }).join(''); });
+    h += '</div><p class="note">22 QTI interactions plus PCI. Show QTI names adds the element names.</p></div>' + buttons('Close', []);
+    dialog(h, function () { $('dialog').querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { var g = b.dataset.g; closeDialog(); if (g === 'Multiple choice') insertMC(); else note('Inserts “' + g + '” (step 3).'); }); }); wireActs({ ok: closeDialog }); });
+  }
+
+  /* ============ SHORTCUTS (from KEYMAP) ============ */
+  function match(e, combo) {
+    if (!combo || altGr(e)) return false;
+    var mac = combo.indexOf('⌘') > -1 || combo.indexOf('⌥') > -1 || combo.indexOf('⌃') > -1 || combo.indexOf('⇧') > -1;
+    var want = { ctrl: false, alt: false, shift: false, meta: false }, key;
+    if (mac) { want.meta = combo.indexOf('⌘') > -1; want.alt = combo.indexOf('⌥') > -1; want.ctrl = combo.indexOf('⌃') > -1; want.shift = combo.indexOf('⇧') > -1; key = combo.replace(/[⌘⌥⌃⇧]/g, ''); }
+    else { var parts = combo.split('+'); key = parts.pop(); parts.forEach(function (p) { want[{ Ctrl: 'ctrl', Alt: 'alt', Shift: 'shift' }[p]] = true; }); }
+    if (e.ctrlKey !== want.ctrl || e.altKey !== want.alt || e.shiftKey !== want.shift || e.metaKey !== want.meta) return false;
+    if (/^\d$/.test(key)) return e.code === 'Digit' + key;
+    if (/^[A-Z]$/.test(key)) return e.code === 'Key' + key;
+    if (key === '=') return e.code === 'Equal';
+    if (key === '↑') return e.key === 'ArrowUp'; if (key === '↓') return e.key === 'ArrowDown';
+    return e.key === key;
+  }
+  var ACT = ['file.new', 'file.open', 'file.save', 'file.saveAs', 'file.close', 'view.page', 'view.structure', 'view.xml', 'view.preview', 'insert.choice', 'item.check', 'item.checkMac', 'view.nextRegionMac', 'item.nextProblem', 'help.search', 'edit.settings'];
+  document.addEventListener('keydown', function (e) {
+    if (!$('scrim').hidden) return;
+    if (e.key === 'Escape' && D() && docOpen() && D().view === 'preview') { e.preventDefault(); setView('page'); return; }
+    if (e.key === 'F8' && e.shiftKey) { e.preventDefault(); var P = problems(); if (P.length) goProblem((cur - 1 + P.length) % P.length); return; }
+    for (var i = 0; i < ACT.length; i++) {
+      var c = ACT[i];
+      if (match(e, sc(c))) {
+        e.preventDefault();
+        if (c === 'file.close') return closeTab(S.active);
+        if (c === 'help.search') { lastFocus = document.activeElement; $('cmdq').focus(); return; }
+        if (c === 'view.nextRegionMac') return cycleRegion(false);
+        if (c === 'view.preview' && D() && D().view === 'preview') return setView('page');
+        return run(c);
+      }
+    }
+  });
+
+  /* ============ PROTOTYPE CONTROLS ============ */
+  function renderPath() {
+    var order = ['start', 'new', 'text', 'mc', 'correct', 'preview', 'save'], n = order.filter(function (k) { return !S.steps[k]; })[0];
+    document.querySelectorAll('#path li').forEach(function (li) { li.classList.toggle('done', !!S.steps[li.dataset.step]); li.classList.toggle('now', li.dataset.step === n); });
+  }
+  document.querySelectorAll('[data-sw]').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      var v = b.dataset.v;
+      if (g.dataset.sw === 'theme') { if (v === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', v); }
+      if (g.dataset.sw === 'os') win.dataset.platform = v;
+      if (g.dataset.sw === 'env') { win.dataset.env = v; $('dlbar').hidden = true; }
+      renderAll();
+    });
+  });
+  $('p-reset').addEventListener('click', function () { S = fresh(true); lastKeys = null; $('dlbar').hidden = true; renderAll(); note('First run.'); $('t-item').focus(); });
+  $('p-crash').addEventListener('click', function () {
+    if (!S.pkg || !S.tabs.length) { note('Open an item and type something first.'); return; }
+    var snap = snapshot(), at = hhmm(), steps = S.steps, recent = S.recent, title = S.tabs[S.active].title, base = S.pkg.base || suggested(), ff = env() === 'web-firefox', expl = S.explained, ibo = S.infobarOff;
+    S = fresh(false); S.steps = steps; S.recent = recent; S.explained = expl; S.infobarOff = ibo;
+    if (ff) S.kept = [{ name: base, info: 'Last change ' + at + ' · newer than your last download', snap: snap }]; else S.recovered = { title: title, at: at, snap: snap };
+    $('dlbar').hidden = true; renderAll(); focusFirst($('docarea'));
+    note(ff ? 'Tab closed and reopened: the work is under “Kept in this browser”.' : 'After a crash, Start offers the recovered version first.');
+  });
+
+  /* toolbar: one tab stop, arrows move (APG toolbar) */
+  function tbItems() { return [].slice.call($('toolbar').querySelectorAll('button, select')).filter(function (b) { return !b.disabled && b.offsetParent !== null && !b.closest('.menu'); }); }
+  function tbRove(keep) { var its = tbItems(); if (!its.length) return; var cur0 = its.filter(function (b) { return b.tabIndex === 0 && b.dataset.rove; })[0]; $('toolbar').querySelectorAll('button, select').forEach(function (b) { b.tabIndex = -1; b.dataset.rove = '1'; }); (keep && its.indexOf(keep) > -1 ? keep : cur0 && its.indexOf(cur0) > -1 ? cur0 : its[0]).tabIndex = 0; }
+  $('toolbar').addEventListener('focusin', function (e) { if (tbItems().indexOf(e.target) > -1) tbRove(e.target); });
+  $('toolbar').addEventListener('keydown', function (e) {
+    var its = tbItems(), k = its.indexOf(e.target); if (k < 0) return;
+    if (e.target.tagName === 'SELECT' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
+    var n = e.key === 'ArrowRight' ? its[(k + 1) % its.length] : e.key === 'ArrowLeft' ? its[(k + its.length - 1) % its.length] : e.key === 'Home' ? its[0] : e.key === 'End' ? its[its.length - 1] : null;
+    if (n) { e.preventDefault(); n.focus(); }
+  });
+  new MutationObserver(function () { tbRove(); }).observe($('toolbar'), { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+  /* reflow: size classes from the window width (schil.md §12) */
+  function sizeWin() { var w = win.clientWidth; var v = w >= 1100 ? '' : w >= 700 ? 'mid' : 'narrow'; if ((win.dataset.size || '') !== v) { if (v) win.dataset.size = v; else { delete win.dataset.size; $('binder').classList.remove('open'); $('inspector').classList.remove('open'); } tbRove(); } }
+  new ResizeObserver(sizeWin).observe(win);
+  ['dr-pkg', 'dr-props'].forEach(function (id) { $(id).addEventListener('click', function () { var el = $(id === 'dr-pkg' ? 'binder' : 'inspector'), open = !el.classList.contains('open'); closeDrawers(el); setDrawer(el, open); if (open) { if (!focusFirst(el)) { el.tabIndex = -1; el.focus(); } } }); });
+  ['binder', 'inspector'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Escape' && narrow() && $(id).classList.contains('open') && $('scrim').hidden) { e.preventDefault(); e.stopPropagation(); setDrawer($(id), false); $(id === 'binder' ? 'dr-pkg' : 'dr-props').focus(); } }); });
+  document.addEventListener('focusin', function (e) { if (!narrow()) return; ['binder', 'inspector'].forEach(function (id) { var el = $(id); if (el.classList.contains('open') && !el.contains(e.target) && e.target.id !== (id === 'binder' ? 'dr-pkg' : 'dr-props') && $('scrim').hidden) setDrawer(el, false); }); });
+  /* filter and search counts are announced (debounced) */
+  var filtT = null;
+  $('binder').addEventListener('input', function (e) { if (e.target.id !== 'pfilter') return; clearTimeout(filtT); filtT = setTimeout(function () { var shown = $('ptree').querySelectorAll('[data-open]').length; announce(shown + ' of ' + S.pkg.items.length + ' items', 10); }, 500); });
+  $('cmdhost').addEventListener('input', function () { clearTimeout(filtT); filtT = setTimeout(function () { var n = $('cmdres').querySelectorAll('[data-cmd]').length; announce(n + ' result' + (n === 1 ? '' : 's'), 10); }, 500); });
+  $('st-zoom').addEventListener('click', function () { note('Page zoom: 50–200 % in steps (menu). Interface size is a separate setting in Settings.'); });
+  renderAll(); tbRove();
+  setTimeout(function () { var t = $('t-item'); if (t) t.focus(); }, 0);
+  note('First run. Pick “Item” or “Multiple choice” under New (or ' + sc('file.new') + ').');
+})();
+</script>
+</body>
+</html>

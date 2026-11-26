@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="paste-word-macos-html" title="word-macos.html" time-dependent="false" xml:lang="nl">
+  <qti-item-body>
+    <p>Lees de tekst. Welk gas maken planten? <em>Kies</em> <strong><em>één</em></strong> antwoord.</p>
+    <p><span lang="en-us">Carbon dioxide</span> is niet juist.</p>
+    <ol>
+      <li>zuurstof</li>
+      <li>stikstof</li>
+    </ol>
+  </qti-item-body>
+</qti-assessment-item>

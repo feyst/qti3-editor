@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application shell — variant C: Pages and views</title>
+<link rel="stylesheet" href="../../00-visuele-richtlijn/definitief/tokens.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--qe-canvas);color:var(--qe-text);font:var(--qe-fs-ui)/1.4 var(--qe-font-ui);display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+:focus{outline:none}
+:focus-visible{outline:var(--qe-focus-width) solid var(--qe-focus);outline-offset:var(--qe-focus-offset)}
+[hidden]{display:none!important}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+.muted{color:var(--qe-text-muted)}
+.qn{font-family:var(--qe-font-mono);font-size:var(--qe-fs-xs);color:var(--qe-text-muted)}
+body:not(.show-qti) .qn{display:none}
+.sc{font-size:var(--qe-fs-m);color:var(--qe-text-muted);white-space:nowrap}
+
+/* prototype controls: not part of the design */
+.proto{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:6px 10px;background:var(--qe-panel);border-bottom:2px solid var(--qe-text);font-size:var(--qe-fs-m)}
+.proto strong{margin-right:4px}
+.proto label{display:inline-flex;gap:5px;align-items:center}
+.proto select,.proto button{height:24px;border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius);background:var(--qe-surface);padding:0 6px}
+
+/* window */
+.window{flex:1;min-height:560px;display:flex;flex-direction:column;background:var(--qe-chrome);min-width:0}
+.titlebar{height:var(--qe-h-titlebar);display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--qe-fs-m);border-bottom:1px solid var(--qe-rule);order:0}
+.titlebar .os-note{color:var(--qe-text-muted)}
+.menubar{order:1;height:var(--qe-h-bar);display:flex;align-items:stretch;padding:0 4px;position:relative}
+body[data-os="mac"] .menubar{order:-1;border-bottom:1px solid var(--qe-rule-strong);background:var(--qe-panel)}
+body[data-os="mac"] .menubar .top:first-child{font-weight:600}
+.mi{position:relative;display:flex}
+.top{border:0;background:transparent;padding:0 9px;border-radius:var(--qe-radius);cursor:default}
+.top:hover{background:var(--qe-hover)}
+.top[aria-expanded="true"]{background:var(--qe-pressed)}
+.top:focus-visible,.menu [role^="menuitem"]:focus-visible{outline-offset:-2px}
+body[data-os="win"] .mn{text-decoration:underline;text-underline-offset:2px}
+.menu{position:absolute;top:100%;left:0;z-index:30;min-width:270px;max-height:74vh;overflow:auto;margin:0;padding:4px 0;list-style:none;background:var(--qe-surface);border:1px solid var(--qe-ctrl-border);box-shadow:var(--qe-menu-shadow)}
+.menu.right{left:auto;right:0}
+.menu li[role="separator"]{height:1px;background:var(--qe-rule);margin:4px 0}
+.menu li.head{padding:4px 10px 2px 28px;font-size:var(--qe-fs-xs);font-weight:600;color:var(--qe-text-muted);text-transform:uppercase;letter-spacing:.05em}
+.menu [role^="menuitem"]{display:grid;grid-template-columns:24px 1fr auto;align-items:center;min-height:24px;padding:0 10px 0 4px;cursor:default}
+.menu [role^="menuitem"]:hover,.menu [role^="menuitem"]:focus{background:var(--qe-accent-weak);color:var(--qe-sel-text)}
+.menu [aria-disabled="true"]{color:var(--qe-text-muted)}
+.menu .tick{justify-self:center}
+.menu .sc{padding-left:24px}
+.menu .later{font-size:var(--qe-fs-xs);color:var(--qe-text-muted);padding-left:24px}
+
+.toolbar{order:2;min-height:var(--qe-h-toolbar);display:flex;align-items:center;gap:2px;padding:0 6px;border-bottom:1px solid var(--qe-rule-strong);border-top:1px solid var(--qe-rule);flex-wrap:wrap;position:relative}
+.tbtn{height:var(--qe-h-tbtn);min-width:26px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:var(--qe-radius);background:transparent;cursor:default}
+.tbtn:hover{background:var(--qe-hover);border-color:var(--qe-rule-strong)}
+.tbtn[aria-pressed="true"],.tbtn[aria-expanded="true"]{background:var(--qe-pressed);border-color:var(--qe-ctrl-border)}
+.tbtn:disabled{color:var(--qe-text-muted);opacity:.55;background:transparent;border-color:transparent}
+.tbtn.glyph{font:600 14px/1 var(--qe-font-page);width:26px;padding:0}
+.tbtn.bordered{border-color:var(--qe-ctrl-border);background:var(--qe-surface);padding:0 8px}
+.tsep{width:1px;height:20px;background:var(--qe-rule-strong);margin:0 6px}
+.grow{flex:1}
+.inp,.sel{height:var(--qe-h-ctrl);border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius);background:var(--qe-surface);padding:0 6px;min-width:0;width:100%;font-size:var(--qe-fs-m)}
+.toolbar .sel{width:auto}
+.btn{height:var(--qe-h-ctrl);padding:0 10px;border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius);background:var(--qe-surface);cursor:default;display:inline-flex;align-items:center;gap:5px;font-size:var(--qe-fs-m);white-space:nowrap}
+.btn:hover{background:var(--qe-hover)}
+.btn.primary{background:var(--qe-accent);border-color:var(--qe-accent);color:var(--qe-on-accent);font-weight:600}
+.link{border:0;background:none;padding:0;color:var(--qe-accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:var(--qe-fs-m);min-height:24px}
+
+.screen{order:3;flex:1;min-height:0;display:flex}
+/* start screen */
+.start{background:var(--qe-panel);overflow:auto;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);width:100%}
+.start section{padding:20px 24px}
+.start section+section{border-left:1px solid var(--qe-rule-strong)}
+.start h1{font-size:var(--qe-fs-l);margin:0 0 4px}
+.start h2{font-size:var(--qe-fs-m);font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--qe-text-muted);margin:20px 0 6px}
+.start h2:first-of-type{margin-top:14px}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--qe-rule)}
+.rows li{border-bottom:1px solid var(--qe-rule)}
+.rowbtn{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;min-height:40px;padding:4px 6px;border:0;background:transparent;text-align:left;cursor:default}
+.rowbtn:hover{background:var(--qe-hover)}
+.rowbtn:focus-visible{outline-offset:-2px}
+.rowbtn small{display:block;color:var(--qe-text-muted);font-size:var(--qe-fs-m)}
+.rowbtn.main{font-weight:600;border:1px solid var(--qe-accent);background:var(--qe-surface)}
+.banner{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--qe-warn);background:var(--qe-warn-weak);margin:0 0 12px}
+.banner .i{color:var(--qe-warn);margin-top:1px}
+.banner p{margin:0}
+.banner .acts{display:flex;gap:6px;margin-top:6px}
+
+/* editor */
+.editor{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;min-height:0}
+.pages{width:208px;background:var(--qe-panel);border-right:1px solid var(--qe-rule-strong);overflow:auto;display:flex;flex-direction:column}
+.pane-head{min-height:var(--qe-h-bar);display:flex;align-items:center;gap:6px;padding:0 8px;font-size:var(--qe-fs-m);font-weight:600;background:var(--qe-chrome);border-bottom:1px solid var(--qe-rule)}
+.pane-head .tbtn{height:24px;min-width:24px;padding:0 3px;margin-left:auto}
+.plist{list-style:none;margin:0;padding:4px 0}
+.prow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:4px;align-items:center;width:100%;min-height:28px;padding:2px 8px;border:0;background:transparent;text-align:left;cursor:default}
+.prow .n{color:var(--qe-text-muted);font-variant-numeric:tabular-nums;text-align:right;padding-right:4px}
+.prow:hover{background:var(--qe-hover)}
+.prow[aria-current="page"]{background:var(--qe-accent-weak);color:var(--qe-sel-text);box-shadow:inset 3px 0 0 var(--qe-accent);font-weight:600}
+.prow:focus-visible{outline-offset:-2px}
+.prow.part{min-height:24px;padding-left:34px;font-size:var(--qe-fs-m);grid-template-columns:minmax(0,1fr) auto}
+.prow.part[aria-current="true"]{box-shadow:inset 3px 0 0 var(--qe-accent);background:var(--qe-accent-weak);color:var(--qe-sel-text)}
+.prow.add{color:var(--qe-accent);grid-template-columns:20px minmax(0,1fr)}
+.flag{display:inline-flex;align-items:center;gap:3px;color:var(--qe-error);font-size:var(--qe-fs-xs);font-weight:600}
+details.more>summary,details.sec>summary{list-style:none;min-height:var(--qe-h-bar);display:flex;align-items:center;gap:4px;padding:0 8px;font-weight:600;font-size:var(--qe-fs-m);cursor:default}
+details.more>summary::-webkit-details-marker,details.sec>summary::-webkit-details-marker{display:none}
+details.more>summary:hover,details.sec>summary:hover{background:var(--qe-hover)}
+details.more>summary:focus-visible,details.sec>summary:focus-visible{outline-offset:-2px}
+details[open]>summary .chev{transform:rotate(90deg)}
+details.more{border-top:1px solid var(--qe-rule);margin-top:auto}
+details.sec{border-bottom:1px solid var(--qe-rule)}
+
+.center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.views{display:flex;align-items:stretch;min-height:28px;background:var(--qe-chrome);border-bottom:1px solid var(--qe-rule-strong);padding-left:8px;position:relative}
+.views [role="tab"]{border:0;border-right:1px solid var(--qe-rule);background:transparent;padding:0 14px;color:var(--qe-text-muted);cursor:default;display:inline-flex;align-items:center;gap:5px}
+.views [role="tab"]:first-child{border-left:1px solid var(--qe-rule)}
+.views [role="tab"]:hover{background:var(--qe-hover)}
+.views [role="tab"][aria-selected="true"]{background:var(--qe-panel);color:var(--qe-text);font-weight:600;box-shadow:inset 0 3px 0 var(--qe-accent)}
+.views [role="tab"]:focus-visible,.views .morebtn:focus-visible{outline-offset:-2px}
+.views .morebtn{border:0;background:transparent;padding:0 10px;display:inline-flex;align-items:center;gap:4px;cursor:default;color:var(--qe-text-muted)}
+.views .morebtn:hover,.views .morebtn[aria-expanded="true"]{background:var(--qe-hover)}
+.views [role="tab"],.views .morebtn{white-space:nowrap}
+.views .hint{margin-left:auto;align-self:center;padding:0 10px;font-size:var(--qe-fs-m);color:var(--qe-text-muted)}
+.panel{flex:1;min-height:0;overflow:auto}
+.panel:focus-visible{outline-offset:-2px}
+.desk{background:var(--qe-canvas);padding:20px 16px 28px}
+.paper{background:var(--qe-page-bg);color:var(--qe-page-text);box-shadow:var(--qe-page-shadow);max-width:620px;margin:0 auto;padding:36px 52px 44px;font:var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page);min-height:300px}
+.paper :focus-visible{outline-color:var(--qe-page-focus)}
+.paper p{margin:0 0 12px}
+.paper [contenteditable]:empty::before{content:attr(data-ph);color:var(--qe-page-muted)}
+.paper [contenteditable]{min-width:2em}
+.quick{border:1px dashed var(--qe-page-object-rule);padding:8px 10px;font:var(--qe-fs-m)/1.4 var(--qe-font-ui);color:var(--qe-page-muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.quick .btn{background:var(--qe-page-bg);color:var(--qe-page-text);border-color:var(--qe-page-control)}
+.obj{position:relative;margin:26px -12px 16px;padding:10px 12px;border:1px dashed var(--qe-page-object-rule)}
+.obj .tab{position:absolute;left:-1px;top:-19px;height:18px;padding:0 6px;display:flex;align-items:center;gap:6px;font:var(--qe-fs-s)/1 var(--qe-font-ui);color:var(--qe-page-muted);background:var(--qe-page-bg);border:1px dashed var(--qe-page-object-rule);border-bottom:0}
+.obj.is-sel{border:2px solid var(--qe-page-accent);padding:9px 11px}
+.obj.is-sel .tab{background:var(--qe-page-accent);color:var(--qe-page-on-accent);border:1px solid var(--qe-page-accent);left:-2px;top:-20px}
+.obj.is-sel .tab .qn{color:var(--qe-page-on-accent)}
+.obj.bad:not(.is-sel){border:1px solid var(--qe-page-error)}
+.obj .prompt{font-weight:600;margin:0 0 8px}
+.choices{list-style:none;margin:0;padding:0}
+.choices li{display:grid;grid-template-columns:22px 20px minmax(0,1fr) auto;gap:6px;align-items:center;min-height:32px;padding:0 4px}
+.choices li.correct{background:var(--qe-page-ok-weak)}
+.choices .ok{color:var(--qe-page-ok);display:grid;place-items:center}
+.choices .radio{width:16px;height:16px;border:1.5px solid var(--qe-page-control);border-radius:50%}
+.keybtn{font:var(--qe-fs-s)/1 var(--qe-font-ui);height:24px;padding:0 8px;border:1px solid var(--qe-page-control);border-radius:var(--qe-radius);background:var(--qe-page-bg);color:var(--qe-page-text);cursor:default}
+.keybtn[aria-pressed="true"]{border-color:var(--qe-page-ok);color:var(--qe-page-ok);font-weight:600}
+.obj:not(.is-sel) .keybtn[aria-pressed="false"],.obj:not(.is-sel) .foot .btn{visibility:hidden}
+.obj .foot{display:flex;gap:10px;align-items:center;margin-top:8px;font:var(--qe-fs-s)/1.3 var(--qe-font-ui);color:var(--qe-page-muted)}
+.obj .foot .state{display:inline-flex;gap:4px;align-items:center}
+.obj .foot .state.err{color:var(--qe-page-error);font-weight:600}
+.obj .foot .state.good{color:var(--qe-page-ok)}
+.obj .foot .btn{margin-left:auto;background:var(--qe-page-bg);color:var(--qe-page-text);border-color:var(--qe-page-control)}
+/* try-it */
+.try-bar{max-width:620px;margin:0 auto 10px;display:flex;gap:10px;align-items:center;font-size:var(--qe-fs-m)}
+.try-bar .who{font-weight:600}
+.cand li{grid-template-columns:20px minmax(0,1fr)!important}
+.cand label{display:contents}
+.cand input{width:16px;height:16px;margin:0;accent-color:var(--qe-page-accent)}
+.result{max-width:620px;margin:10px auto 0;background:var(--qe-panel);border:1px solid var(--qe-rule-strong);padding:8px 10px;font-size:var(--qe-fs-m)}
+.result .score{font-size:var(--qe-fs-l);font-weight:600;display:flex;gap:6px;align-items:center}
+.result table{border-collapse:collapse;margin-top:6px}
+.result td,.result th{border-bottom:1px solid var(--qe-rule);padding:2px 12px 2px 0;text-align:left;font-weight:400}
+/* placeholder views */
+.info{background:var(--qe-panel);padding:16px 20px;max-width:none}
+.info h2{font-size:var(--qe-fs-l);margin:0 0 4px}
+.info ul{margin:8px 0;padding-left:18px}
+.info li{margin:3px 0}
+.info .proto-note{border-top:1px solid var(--qe-rule);margin-top:12px;padding-top:8px;color:var(--qe-text-muted);font-size:var(--qe-fs-m)}
+pre.xml{font:var(--qe-fs-s)/1.5 var(--qe-font-mono);background:var(--qe-surface);border:1px solid var(--qe-rule-strong);padding:10px;overflow:auto;margin:8px 0}
+
+/* problems drawer */
+.drawer{border-top:1px solid var(--qe-rule-strong);background:var(--qe-panel);max-height:150px;overflow:auto}
+.problems{list-style:none;margin:0;padding:0}
+.prob{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;min-height:26px;padding:2px 8px;border:0;border-bottom:1px solid var(--qe-rule);background:transparent;text-align:left;cursor:default;font-size:var(--qe-fs-m)}
+.prob:hover{background:var(--qe-hover)}
+.prob[aria-current="true"]{background:var(--qe-accent-weak);color:var(--qe-sel-text);box-shadow:inset 3px 0 0 var(--qe-accent)}
+.prob:focus-visible{outline-offset:-2px}
+.sev-error{color:var(--qe-error)}.sev-warn{color:var(--qe-warn)}.sev-ok{color:var(--qe-ok)}
+.none{padding:6px 10px;font-size:var(--qe-fs-m);display:flex;gap:6px;align-items:center}
+
+/* properties */
+.props{width:276px;background:var(--qe-panel);border-left:1px solid var(--qe-rule-strong);overflow:auto;font-size:var(--qe-fs-m)}
+.ptitle{padding:8px 10px 6px;border-bottom:1px solid var(--qe-rule)}
+.ptitle b{display:block;font-size:var(--qe-fs-ui)}
+.fields{display:grid;gap:8px;padding:8px 10px 10px}
+.field{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 8px;align-items:center}
+.field .qn{grid-column:2}
+.chk{display:flex;gap:6px;align-items:center;min-height:24px}
+.chk input{width:14px;height:14px;margin:0;accent-color:var(--qe-accent)}
+
+.statusbar{order:4;min-height:var(--qe-h-status);display:flex;align-items:stretch;border-top:1px solid var(--qe-rule-strong);font-size:var(--qe-fs-s)}
+.statusbar>*{display:flex;align-items:center;gap:4px;padding:0 10px;border:0;border-right:1px solid var(--qe-rule);background:transparent;white-space:nowrap;min-height:24px}
+.statusbar button{cursor:default}
+.statusbar button:hover{background:var(--qe-hover)}
+.statusbar button:focus-visible{outline-offset:-2px}
+.statusbar .live{flex:1;border-right:0;white-space:normal;color:var(--qe-text-muted)}
+.statusbar .attn{color:var(--qe-warn);font-weight:600}
+.statusbar .bad{color:var(--qe-error);font-weight:600}
+
+/* dialogs */
+dialog{border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius);background:var(--qe-panel);color:var(--qe-text);padding:0;width:min(520px,94vw);box-shadow:var(--qe-menu-shadow)}
+dialog::backdrop{background:rgba(20,18,14,.4)}
+dialog h2{font-size:var(--qe-fs-ui);margin:0;padding:8px 12px;background:var(--qe-chrome);border-bottom:1px solid var(--qe-rule)}
+dialog .body{padding:12px;display:grid;gap:8px}
+dialog .body p{margin:0}
+dialog .oslabel{font-size:var(--qe-fs-xs);color:var(--qe-text-muted)}
+.dlg-buttons{display:flex;gap:8px;justify-content:flex-end;padding:8px 12px 12px}
+body[data-os="mac"] .dlg-buttons{flex-direction:row-reverse;justify-content:flex-start}
+.dlg-buttons .left{margin-right:auto}
+body[data-os="mac"] .dlg-buttons .left{margin-right:0;margin-left:auto}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px;max-height:50vh;overflow:auto}
+.types h3{grid-column:1/-1;font-size:var(--qe-fs-xs);text-transform:uppercase;letter-spacing:.05em;color:var(--qe-text-muted);margin:8px 0 0}
+.types button{display:block;text-align:left;border:0;background:transparent;min-height:26px;padding:2px 6px;cursor:default}
+.types button:hover{background:var(--qe-hover)}
+.cmdlist{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto;border:1px solid var(--qe-rule-strong);background:var(--qe-surface)}
+.cmdlist button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:26px;border:0;border-bottom:1px solid var(--qe-rule);background:transparent;text-align:left;padding:2px 8px;cursor:default}
+.cmdlist button:hover,.cmdlist button:focus{background:var(--qe-accent-weak);color:var(--qe-sel-text)}
+.cmdlist button:focus-visible{outline-offset:-2px}
+
+@media (max-width:900px){.views .hint{display:none}.pages{width:150px}.props{width:220px}.start{grid-template-columns:1fr}.start section+section{border-left:0;border-top:1px solid var(--qe-rule-strong)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){
+  .prow[aria-current],.prob[aria-current="true"],.views [role="tab"][aria-selected="true"],.tbtn[aria-pressed="true"],.obj.is-sel,.choices li.correct{outline:2px solid Highlight;outline-offset:-2px}
+  .obj.is-sel .tab{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  :focus-visible{outline-color:Highlight}
+}
+</style>
+</head>
+<body data-os="win" data-run="desktop">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-new" viewBox="0 0 16 16"><path d="M3.75 1.75h5.5l3 3v9.5h-8.5zM9.25 1.75v3h3"/></symbol>
+  <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.75 12.75v-9.5h4l1.5 2h7v7.5z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.25 2.25h9.5l2 2v9.5h-11.5zM4.75 2.25v3.5h5.5v-3.5M4.75 13.75v-4.5h6.5v4.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2v8.5M4.5 7.5l3.5 3.5 3.5-3.5M2.5 13.75h11"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 3.5l-3 3 3 3M2.75 6.5h6.75a3.5 3.5 0 0 1 0 7h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.5 3.5l3 3-3 3M13.25 6.5h-6.75a3.5 3.5 0 0 0 0 7h3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M6 4h8.5M6 8h8.5M6 12h8.5M1.5 4h2M1.5 8h2M1.5 12h2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 11l3.5-3.5 3 3 2-2 4 4"/><circle cx="10.5" cy="5.75" r="1"/></symbol>
+  <symbol id="i-table" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 6.25h12.5M1.75 9.75h12.5M6 2.75v10.5"/></symbol>
+  <symbol id="i-math" viewBox="0 0 16 16"><path d="M12.5 4.5v-1.75h-9l4.5 5.25-4.5 5.25h9v-1.75"/></symbol>
+  <symbol id="i-choice" viewBox="0 0 16 16"><circle cx="3.5" cy="4" r="1.75"/><circle cx="3.5" cy="12" r="1.75"/><path d="M8 4h6.5M8 12h6.5"/></symbol>
+  <symbol id="i-test" viewBox="0 0 16 16"><path d="M2.75 1.75h10.5v12.5h-10.5zM5 5h6M5 8h6M5 11h3.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8c2-3.5 4.2-5 6.5-5s4.5 1.5 6.5 5c-2 3.5-4.2 5-6.5 5s-4.5-1.5-6.5-5z"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.25l6.25 11.25h-12.5zM8 6.5v3.5M8 11.25v1"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.25 1.75h5.5l3.5 3.5v5.5l-3.5 3.5h-5.5l-3.5-3.5v-5.5zM5.75 5.75l4.5 4.5M10.25 5.75l-4.5 4.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.25 3.25 6.75-7.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5-4.5 4.5"/></symbol>
+  <symbol id="i-caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM10.25 2.75v10.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+</svg>
+
+<div class="proto" role="region" aria-label="Prototype controls">
+  <strong>Prototype controls (not part of the design)</strong>
+  <label>Operating system <select id="pc-os"><option value="win">Windows / Linux</option><option value="mac">macOS</option></select></label>
+  <label>Runs as <select id="pc-run"><option value="desktop">Desktop app</option><option value="chromium">Web — Chrome / Edge</option><option value="ff">Web — Firefox / Safari</option></select></label>
+  <label>Theme <select id="pc-theme"><option value="">Follow system</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <button type="button" id="pc-crash">Simulate crash</button>
+  <button type="button" id="pc-reset">Start over</button>
+</div>
+
+<div class="window" id="window">
+  <div class="titlebar" aria-hidden="true"><span id="title">QTI Editor</span><span class="os-note">(title bar drawn by the operating system or browser)</span></div>
+  <div class="menubar" id="menubar" role="menubar" aria-label="Application menu"></div>
+
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Toolbar">
+    <button class="tbtn" type="button" data-cmd="save" id="tb-save" aria-label="Save"><svg class="i"><use href="#i-save"/></svg></button>
+    <button class="tbtn" type="button" data-cmd="undo" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+    <button class="tbtn" type="button" disabled aria-label="Redo"><svg class="i"><use href="#i-redo"/></svg></button>
+    <span class="tsep"></span>
+    <select class="sel fmt" aria-label="Paragraph style"><option>Paragraph</option><option>Heading</option><option>Quotation</option></select>
+    <button class="tbtn glyph fmt" type="button" aria-label="Bold" aria-pressed="false">B</button>
+    <button class="tbtn glyph fmt" type="button" aria-label="Italic" aria-pressed="false" style="font-style:italic">I</button>
+    <button class="tbtn glyph fmt" type="button" aria-label="Underline" aria-pressed="false" style="text-decoration:underline">U</button>
+    <button class="tbtn fmt" type="button" aria-label="Bulleted list" aria-pressed="false"><svg class="i"><use href="#i-list"/></svg></button>
+    <span class="tsep"></span>
+    <span class="mi"><button class="tbtn bordered fmt" type="button" id="tb-insert" aria-haspopup="menu" aria-expanded="false"><svg class="i"><use href="#i-choice"/></svg>Insert question<svg class="i"><use href="#i-caret"/></svg></button></span>
+    <button class="tbtn fmt" type="button" data-note="Insert › Image…" aria-label="Image"><svg class="i"><use href="#i-image"/></svg></button>
+    <button class="tbtn fmt" type="button" data-note="Insert › Table…" aria-label="Table"><svg class="i"><use href="#i-table"/></svg></button>
+    <button class="tbtn fmt" type="button" data-note="Insert › Formula…" aria-label="Formula"><svg class="i"><use href="#i-math"/></svg></button>
+    <span class="grow"></span>
+    <button class="tbtn" type="button" data-cmd="search"><span>Search commands</span><span class="sc" data-k="search"></span></button>
+    <button class="tbtn" type="button" data-cmd="toggleProps" id="tb-props" aria-label="Properties panel" aria-pressed="true"><svg class="i"><use href="#i-panel"/></svg></button>
+  </div>
+
+  <!-- ===== START ===== -->
+  <div class="screen start" id="start">
+    <section aria-labelledby="st-new">
+      <h1 id="st-new">Start</h1>
+      <p class="muted" style="margin:0">A question is a page. Pages live together in a package, the file you save and share.</p>
+      <h2>New</h2>
+      <ul class="rows">
+        <li><button class="rowbtn main" type="button" data-cmd="newQuestion" id="st-first"><svg class="i"><use href="#i-new"/></svg><span>New question<small>Opens an empty page. Start typing.</small></span><span class="sc" data-k="new"></span></button></li>
+        <li><button class="rowbtn" type="button" data-note="File › New test"><svg class="i"><use href="#i-test"/></svg><span>New test<small>Put questions in order, in parts and sections.</small></span></button></li>
+      </ul>
+      <h2>Open</h2>
+      <ul class="rows">
+        <li><button class="rowbtn" type="button" data-note="File › Open…"><svg class="i"><use href="#i-open"/></svg><span id="st-open-label">Open…</span><span class="sc" data-k="open"></span></button></li>
+        <li><button class="rowbtn" type="button" data-note="File › Import questions from another package…"><svg class="i"><use href="#i-down"/></svg><span>Import questions…<small>From a QTI 3 package (.zip)</small></span></button></li>
+      </ul>
+    </section>
+    <section aria-labelledby="st-recent">
+      <div class="banner" id="st-recover" hidden>
+        <svg class="i"><use href="#i-warn"/></svg>
+        <div><p><strong>The editor closed unexpectedly.</strong> <span id="st-recover-what"></span> was kept as it was at 10:31.</p>
+          <div class="acts"><button class="btn primary" type="button" data-cmd="recover">Continue with this work</button><button class="btn" type="button" data-cmd="discardRecover">Discard it</button></div></div>
+      </div>
+      <h1 id="st-recent">Recent</h1>
+      <p class="muted" id="st-recent-note" style="margin:0 0 8px"></p>
+      <ul class="rows" id="st-recent-list"></ul>
+    </section>
+  </div>
+
+  <!-- ===== EDITOR ===== -->
+  <div class="screen editor" id="editor" hidden>
+    <nav class="pages" id="pages" aria-label="Pages in this package">
+      <div class="pane-head"><span id="pkg-name">Untitled package</span></div>
+      <div class="pane-head" style="background:transparent;border-bottom:0;font-weight:400;color:var(--qe-text-muted)">Questions</div>
+      <ul class="plist" id="plist">
+        <li><button class="prow" type="button" aria-current="page" id="p-q1" data-cmd="selPage"><span class="n">1</span><span id="p-q1-name">Untitled question</span><span class="flag" id="p-q1-flag" hidden><svg class="i" role="img" aria-label="has problems"><use href="#i-error"/></svg></span></button>
+          <ul class="plist" id="parts" style="padding:0" aria-label="Parts of this question">
+            <li><button class="prow part" type="button" id="part-text" data-cmd="selText">Text</button></li>
+            <li id="part-choice-li" hidden><button class="prow part" type="button" id="part-choice" data-cmd="selChoice"><span>Multiple choice</span><span class="flag" id="part-choice-flag" hidden><svg class="i" role="img" aria-label="has a problem"><use href="#i-error"/></svg></span></button></li>
+          </ul>
+        </li>
+        <li><button class="prow add" type="button" data-note="File › New question (adds page 2 to this package)"><svg class="i"><use href="#i-plus"/></svg>New question</button></li>
+      </ul>
+      <details class="more">
+        <summary><svg class="i chev"><use href="#i-chev"/></svg>More in this package</summary>
+        <ul class="plist">
+          <li><button class="prow add" type="button" data-note="File › New test"><svg class="i"><use href="#i-plus"/></svg>Tests (0)</button></li>
+          <li><button class="prow add" type="button" data-note="File › New shared text"><svg class="i"><use href="#i-plus"/></svg>Shared texts (0)</button></li>
+          <li><button class="prow add" type="button" data-note="File › Add files…"><svg class="i"><use href="#i-plus"/></svg>Files (0)</button></li>
+          <li><button class="prow" type="button" data-note="File › Package details…" style="grid-template-columns:20px 1fr"><span></span>Package details</button></li>
+        </ul>
+      </details>
+    </nav>
+
+    <div class="center">
+      <div class="views" id="views">
+        <div role="tablist" aria-label="Views of this question" id="tablist" style="display:flex"></div>
+        <span class="mi"><button class="morebtn" type="button" id="more-views" aria-haspopup="menu" aria-expanded="false">More views<svg class="i"><use href="#i-caret"/></svg></button></span>
+        <span class="hint" id="view-hint"></span>
+      </div>
+
+      <!-- Write -->
+      <div class="panel desk" id="v-write" role="tabpanel" aria-labelledby="tab-write">
+        <div class="paper" id="paper">
+          <p id="qtext" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Question text" data-ph="Type your question here"></p>
+          <div class="quick" id="quick">
+            <span>How should students answer?</span>
+            <button class="btn" type="button" data-cmd="insertChoice" id="quick-choice"><svg class="i"><use href="#i-choice"/></svg>Multiple choice</button>
+            <button class="btn" type="button" data-note="Insert › Text entry">Text entry</button>
+            <button class="btn" type="button" data-note="Insert › Order">Order</button>
+            <button class="btn" type="button" data-note="Insert › Match">Match</button>
+            <button class="btn" type="button" data-cmd="allTypes">All answer types…</button>
+          </div>
+          <div class="obj" id="obj" hidden tabindex="0" role="group" aria-label="Multiple choice question. Press Tab to edit its parts.">
+            <div class="tab">Multiple choice <span class="qn">qti-choice-interaction</span></div>
+            <p class="prompt" id="prompt" contenteditable="true" role="textbox" aria-label="Prompt" data-ph="Type the question students answer"></p>
+            <ul class="choices" id="choices"></ul>
+            <div class="foot"><span class="state" id="obj-state"></span><button class="btn" type="button" data-cmd="addChoice"><svg class="i"><use href="#i-plus"/></svg>Add choice</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Try it -->
+      <div class="panel desk" id="v-try" role="tabpanel" aria-labelledby="tab-try" tabindex="-1" hidden>
+        <div class="try-bar"><span class="who">You are now the student.</span><span class="muted">Nothing you do here changes the question.</span><span class="grow"></span><button class="btn" type="button" data-cmd="tryReset">Start again</button><button class="btn" type="button" data-cmd="viewWrite">Back to writing</button></div>
+        <div class="paper" id="try-paper"></div>
+        <div class="result" id="try-result" hidden aria-live="polite"></div>
+      </div>
+
+      <!-- other views -->
+      <div class="panel info" id="v-info" role="tabpanel" tabindex="0" hidden></div>
+
+      <div class="drawer" id="drawer" role="region" aria-label="Problems" hidden>
+        <div class="pane-head"><span>Problems</span><span class="muted" style="font-weight:400" id="prob-count"></span><span class="sc" style="margin-left:auto"><span data-k="nextProblem"></span> next problem</span><button class="tbtn" style="margin-left:6px" type="button" data-cmd="toggleProblems" aria-label="Close problems"><svg class="i"><use href="#i-x"/></svg></button></div>
+        <ul class="problems" id="problems"></ul>
+      </div>
+    </div>
+
+    <aside class="props" id="props" aria-label="Properties">
+      <div class="pane-head">Properties</div>
+      <div class="ptitle"><b id="props-title"></b><span class="qn" id="props-qn"></span><span class="muted" id="props-sub"></span></div>
+      <div id="props-body"></div>
+    </aside>
+  </div>
+
+  <div class="statusbar" id="statusbar">
+    <button type="button" id="sb-problems" data-cmd="toggleProblems" hidden></button>
+    <button type="button" id="sb-save" data-cmd="save" hidden></button>
+    <span id="sb-view" hidden></span>
+    <span class="live" id="live" role="status" aria-live="polite"></span>
+    <span>QTI 3.0</span>
+  </div>
+</div>
+
+<!-- ===== DIALOGS ===== -->
+<dialog id="dlg-save" aria-labelledby="dlg-save-h">
+  <h2 id="dlg-save-h">Save</h2>
+  <form method="dialog">
+    <div class="body">
+      <span class="oslabel" id="dlg-save-os"></span>
+      <div class="field"><label for="sv-name">Name</label><input class="inp" id="sv-name" value="Rivers of Europe"></div>
+      <div class="field"><label for="sv-where">Where</label><select class="sel" id="sv-where"><option>Documents › Tests</option><option>Desktop</option><option>Choose another folder…</option></select></div>
+      <div class="field"><label for="sv-type">Save as</label><select class="sel" id="sv-type"><option value="zip">Package, one file (.zip) — easiest to share</option><option value="folder">Package folder — for version control</option><option value="xml">Single question (.xml) — only while it is one question without files</option></select></div>
+      <p class="muted" id="dlg-save-note"></p>
+    </div>
+    <div class="dlg-buttons"><button class="btn primary" value="ok" id="sv-ok">Save</button><button class="btn" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-download" aria-labelledby="dlg-dl-h">
+  <h2 id="dlg-dl-h">Download a copy</h2>
+  <form method="dialog">
+    <div class="body">
+      <p><strong>This browser cannot save into a folder on your computer.</strong> Your work is kept in this browser automatically while you type. To keep it safe or share it, download a copy.</p>
+      <div class="field"><label for="dl-name">File name</label><input class="inp" id="dl-name" value="Rivers of Europe"></div>
+      <p class="muted">Downloads as <span id="dl-file" style="font-family:var(--qe-font-mono)"></span>. The date and time are in the name so the newest copy is easy to find. The status bar keeps count of changes since your last download.</p>
+      <p class="muted">Want a normal Save? Use the desktop app, or Chrome or Edge.</p>
+    </div>
+    <div class="dlg-buttons"><button class="btn primary" value="ok">Download</button><button class="btn" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-close" aria-labelledby="dlg-close-h">
+  <h2 id="dlg-close-h"></h2>
+  <form method="dialog">
+    <div class="body"><p id="dlg-close-text"></p></div>
+    <div class="dlg-buttons"><button class="btn primary" value="save" id="cl-save"></button><button class="btn" value="discard" id="cl-discard"></button><button class="btn" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-types" aria-labelledby="dlg-types-h">
+  <h2 id="dlg-types-h">All answer types</h2>
+  <form method="dialog">
+    <div class="body"><p class="muted">Every answer type QTI 3 knows. The six most used are also in <em>Insert question</em>.</p><div class="types" id="types"></div></div>
+    <div class="dlg-buttons"><button class="btn" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-search" aria-labelledby="dlg-search-h">
+  <h2 id="dlg-search-h">Search commands</h2>
+  <div class="body">
+    <label for="cmd-q">Type what you want to do. Every command of the editor is in this list, with the menu it lives in.</label>
+    <input class="inp" id="cmd-q" type="text" autocomplete="off" placeholder="for example: time limit, points, shuffle">
+    <ul class="cmdlist" id="cmd-list" aria-label="Matching commands"></ul>
+  </div>
+  <form method="dialog" class="dlg-buttons"><button class="btn" value="cancel">Close</button></form>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var B=document.body;
+function icon(n){return '<svg class="i" aria-hidden="true"><use href="#i-'+n+'"/></svg>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- one key-binding table: [Windows/Linux, macOS, reservedByBrowser] ---------- */
+var K={
+  new:['Ctrl+N','⌘N',true],open:['Ctrl+O','⌘O'],save:['Ctrl+S','⌘S'],saveAs:['Ctrl+Shift+S','⇧⌘S'],close:['Ctrl+W','⌘W',true],
+  undo:['Ctrl+Z','⌘Z'],redo:['Ctrl+Y','⇧⌘Z'],cut:['Ctrl+X','⌘X'],copy:['Ctrl+C','⌘C'],paste:['Ctrl+V','⌘V'],selectAll:['Ctrl+A','⌘A'],find:['Ctrl+F','⌘F'],
+  bold:['Ctrl+B','⌘B'],italic:['Ctrl+I','⌘I'],underline:['Ctrl+U','⌘U'],
+  tryIt:['F5','F5'],props:['F4','F4'],check:['F7','F7'],nextProblem:['F8','F8'],prevProblem:['Shift+F8','⇧F8'],nextPane:['F6','F6'],
+  search:['Alt+Q','⇧⌘P'],help:['F1','⌘?'],settings:['Ctrl+,','⌘,'],quit:['Alt+F4','⌘Q'],insertChoice:['Ctrl+Alt+C','⌥⌘C'],menu:['F10','⌃F2']
+};
+function key(id){var k=K[id];if(!k)return '';if(k[2]&&S.run!=='desktop')return '';return S.os==='mac'?k[1]:k[0]}
+
+/* ---------- state ---------- */
+var S;
+function fresh(){return{os:B.dataset.os,run:B.dataset.run,screen:'start',view:'write',pinned:[],allViews:false,qti:false,props:true,problems:false,
+  sel:'page',hasChoice:false,choices:[],correct:-1,saved:false,changes:0,fileName:'',title:'Untitled question',recover:false,curProblem:-1}}
+
+/* ---------- views of a question ---------- */
+var VIEWS=[
+ {id:'write',label:'Write',basic:true,hint:'What the student reads'},
+ {id:'score',label:'Score',basic:true,hint:'Which answers earn points',
+  has:['Correct answer per question part (also directly on the page with “Mark correct”)','Points per answer, partial credit, lower and upper bound <span class="qn">qti-mapping, qti-area-mapping</span>','Scoring method: “All or nothing”, “Points per answer”, “Points per area” <span class="qn">response-processing template</span>','<strong>Custom rules…</strong> opens the rule editor for the whole expression language <span class="qn">qti-response-processing</span>','Answer variables and result variables (table; add, type, default) <span class="qn">qti-response-declaration, qti-outcome-declaration</span>'],step:4},
+ {id:'try',label:'Try it',basic:true,hint:'Answer as a student and see the score'},
+ {id:'feedback',label:'Feedback',hint:'What students see after answering',
+  has:['Feedback after answering: pop-up, block in the page, or inline in a sentence <span class="qn">qti-modal-feedback, qti-feedback-block, qti-feedback-inline</span>','When it shows: linked to a result variable and value','Instructions for markers or candidates <span class="qn">qti-rubric-block</span> (placed on the page in Write, listed here)'],step:5},
+ {id:'variables',label:'Variables',hint:'Different numbers or words per student',
+  has:['Variables that differ per student <span class="qn">qti-template-declaration</span>','Rules that fill them <span class="qn">qti-template-processing</span>','Where each variable is printed on the page <span class="qn">qti-printed-variable</span>'],step:6},
+ {id:'access',label:'Accessibility',hint:'Alternatives and support',
+  has:['Alternatives per piece of content: read-aloud text, braille, sign language, simplified text… <span class="qn">qti-catalog-info</span>','Pronunciation <span class="qn">SSML</span>','Labels for screen readers <span class="qn">ARIA attributes</span>','Glossary terms','Check: which student supports (PNP) this question covers'],step:7},
+ {id:'details',label:'Details',hint:'Title, language, tools, styles',
+  has:['Title, identifier, language, label, adaptive, time dependent','Description and classification <span class="qn">metadata: LOM, QTI metadata</span>','Tools for the student: calculator, ruler, protractor, reference sheets <span class="qn">qti-companion-materials-info</span>','Linked shared text <span class="qn">qti-assessment-stimulus-ref</span>','Stylesheets and style classes <span class="qn">qti-stylesheet, shared vocabulary</span>'],step:'9–10'},
+ {id:'xml',label:'XML',hint:'The QTI file itself',
+  has:['Read-only by default: the exact file that will be saved, with the current selection highlighted','<strong>Edit XML</strong> unlocks it. Changes are applied only when the result is valid QTI 3; otherwise the problems are listed and nothing changes','Constructions the editor has no form for are kept as they are'],step:11}
+];
+function view(id){return VIEWS.filter(function(v){return v.id===id})[0]}
+function shownViews(){return VIEWS.filter(function(v){return v.basic||S.allViews||S.pinned.indexOf(v.id)>=0})}
+
+/* ---------- commands ---------- */
+var C={
+  newQuestion:function(){S.screen='editor';S.view='write';S.sel='text';render();$('qtext').focus();say('New question. Type your question.')},
+  save:function(){if(S.screen!=='editor')return;if(S.run==='ff'){openDownload()}else if(!S.saved){openSave()}else{S.changes=0;render();say('Saved to '+S.fileName+'.')}},
+  saveAs:function(){if(S.screen==='editor')openSave()},
+  close:function(){if(S.screen!=='editor')return;if(S.changes>0||!S.saved)openClose();else goStart()},
+  undo:function(){note('Edit › Undo')},
+  search:function(){openSearch()},
+  toggleProps:function(){S.props=!S.props;render()},
+  toggleProblems:function(){S.problems=!S.problems;render();if(S.problems){var f=$('problems').querySelector('button');if(f)f.focus()}else $('sb-problems').focus()},
+  nextProblem:function(){stepProblem(1)},prevProblem:function(){stepProblem(-1)},
+  check:function(){S.problems=true;render();say(problems().length?problems().length+' problem(s) found.':'No problems found.')},
+  toggleQti:function(){S.qti=!S.qti;render()},
+  toggleAllViews:function(){S.allViews=!S.allViews;render()},
+  tryIt:function(){if(S.screen!=='editor')return;setView(S.view==='try'?'write':'try')},
+  viewWrite:function(){setView('write')},
+  tryReset:function(){buildTry();say('Started again.')},
+  insertChoice:function(){insertChoice()},
+  addChoice:function(){S.choices.push('');touch();renderChoices();var t=$('choices').querySelectorAll('.ctext');t[t.length-1].focus()},
+  allTypes:function(){$('dlg-types').showModal()},
+  selPage:function(){S.sel='page';setView('write',true);render()},
+  selText:function(){setView('write',true);$('qtext').focus()},
+  selChoice:function(){setView('write',true);$('obj').focus()},
+  recover:function(){S.recover=false;S.screen='editor';render();$('qtext').focus();say('Recovered work opened.')},
+  discardRecover:function(){var os=S.os,run=S.run;S=fresh();S.os=os;S.run=run;resetDoc();render();$('st-first').focus();say('Recovered work discarded.')},
+  focusMenu:function(){var t=$('menubar').querySelector('.top');if(t)t.focus()},
+  nextPane:function(){cyclePane()}
+};
+VIEWS.forEach(function(v){C['view_'+v.id]=function(){if(S.screen==='editor')setView(v.id)}});
+
+/* ---------- menus (data) : [label with &mnemonic, command|null, keyId, options] ---------- */
+function MENUS(){
+ var web=S.run!=='desktop',ff=S.run==='ff',mac=S.os==='mac';
+ var m=[];
+ if(mac)m.push(['QTI Editor',[['About QTI Editor'],['Settings…',null,'settings'],'-',['Quit QTI Editor',null,'quit']]]);
+ m.push(['&File',[
+  ['&New question','newQuestion','new'],['New &test'],['New shared te&xt'],['New &package'],'-',
+  [web?'&Open package, folder or question…':'&Open…',null,'open'],['Open &recent'],'-'].concat(
+  ff?[['&Download a copy (.zip)…','save','save']]:[['&Save','save','save'],['Save &as…','saveAs','saveAs'],['Save a copy as single question (.xml)…']],
+  ['-',['&Import questions from another package…'],['Import from QTI 2.x…',null,null,{later:true}],['&Export package (.zip)…'],['Add &files (images, audio, stylesheets)…'],'-',
+  ['Package &details (manifest, metadata)…'],'-',['&Close package','close','close']],
+  (!mac&&!web)?[['E&xit',null,'quit']]:[])]);
+ m.push(['&Edit',[['&Undo','undo','undo'],['&Redo',null,'redo'],'-',['Cu&t',null,'cut'],['&Copy',null,'copy'],['&Paste',null,'paste'],['Paste as plain te&xt'],['Select &all',null,'selectAll'],'-',['&Find and replace…',null,'find'],'-',['&Duplicate question'],['Move question up or dow&n'],['De&lete question']]]);
+ m.push(['&View',[{head:'Views of this question'}].concat(VIEWS.map(function(v,i){return ['&'+v.label,'view_'+v.id,v.id==='try'?'tryIt':null,{check:function(){return S.view===v.id},radio:true}]}),[
+  ['Show all views as tabs','toggleAllViews',null,{check:function(){return S.allViews}}],'-',
+  ['Show &QTI names','toggleQti',null,{check:function(){return S.qti}}],'-',
+  ['P&roperties panel','toggleProps','props',{check:function(){return S.props}}],['Pro&blems','toggleProblems',null,{check:function(){return S.problems}}],['Pages panel'],'-',
+  ['Try it side by side with Write'],['Try it in a separate window'],'-',['Next pane','nextPane','nextPane'],['Zoom in'],['Zoom out']])]);
+ m.push(['&Insert',[{head:'Answer types'},['&Multiple choice','insertChoice','insertChoice'],['&Text entry'],['&Dropdown in a sentence'],['&Order'],['M&atch'],['&Essay'],['A&ll answer types…','allTypes'],
+  {head:'Content'},['&Image…'],['A&udio or video…'],['Ta&ble…'],['&Formula…'],['&Special character…'],['Lin&k…'],
+  {head:'Question parts'},['Shared text (stimulus)…'],['Instructions block (rubric)…'],['Feedback block or inline feedback…'],['Variable value (printed variable)…']]]);
+ m.push(['F&ormat',[['&Bold',null,'bold'],['&Italic',null,'italic'],['&Underline',null,'underline'],['Su&bscript'],['Su&perscript'],'-',['Paragraph &style…'],['&Lists'],['Text &language and direction…'],'-',['Layout &options (shared vocabulary classes)…'],['Style&sheets…'],['&Clear formatting']]]);
+ m.push(['&Question',[['&Mark selected choice as correct'],['&Points and scoring','view_score'],['Custom scoring &rules…'],['Answer and result &variables…'],'-',['&Feedback','view_feedback'],['Variables per &student (template)','view_variables'],'-',['&Accessibility and alternatives','view_access'],['Read-aloud pro&nunciation (SSML)…'],['Tools for the student (calculator, ruler)…'],'-',['Question &details','view_details'],['Show &XML','view_xml']]]);
+ m.push(['&Test',[['&New test'],['Add &part'],['Add &section'],['Add &questions…'],'-',['Se&lection and ordering…'],['&Time limits…'],['Navigation and &attempts (item session control)…'],['&Branching and conditions…'],'-',['Test s&coring (outcome processing)…'],['Test &feedback…'],['Test &details…']]]);
+ m.push(['T&ools',[['&Check for problems','check','check'],['&Next problem','nextProblem','nextProblem'],['&Previous problem','prevProblem','prevProblem'],['&Validate package against the QTI 3 schema'],'-',['Custom interaction &library (PCI)…'],['&Keyboard shortcuts…']].concat(mac?[]:[['&Settings…',null,'settings']])]);
+ m.push(['&Help',[['&Search commands…','search','search'],'-',['QTI Editor &Help',null,'help'],['&Getting started'],['What is a &package?']].concat(mac?[]:['-',['&About QTI Editor']])]);
+ return m;
+}
+function insertMenu(){return [{head:'Most used'},['Multiple choice','insertChoice','insertChoice'],['Text entry'],['Dropdown in a sentence'],['Order'],['Match'],['Essay'],'-',['All answer types…','allTypes']]}
+function plain(l){return l.replace('&','')}
+function labelHtml(l){var i=l.indexOf('&');if(i<0)return esc(l);return esc(l.slice(0,i))+'<span class="mn">'+esc(l[i+1])+'</span>'+esc(l.slice(i+2))}
+
+/* ---------- menu component (shared by menubar, toolbar button and "More views") ---------- */
+var openBtn=null;
+function buildMenu(items,path){
+  var ul=document.createElement('ul');ul.className='menu';ul.setAttribute('role','menu');ul.hidden=true;
+  items.forEach(function(it){
+    var li=document.createElement('li');
+    if(it==='-'){li.setAttribute('role','separator')}
+    else if(it.head){li.className='head';li.setAttribute('role','presentation');li.textContent=it.head}
+    else{
+      var o=it[3]||{};var checked=o.check?o.check():null;
+      li.setAttribute('role',o.check?(o.radio?'menuitemradio':'menuitemcheckbox'):'menuitem');li.tabIndex=-1;
+      if(o.check)li.setAttribute('aria-checked',String(!!checked));
+      if(o.later)li.setAttribute('aria-disabled','true');
+      li.dataset.letter=(it[0].indexOf('&')>=0?it[0][it[0].indexOf('&')+1]:it[0][0]).toLowerCase();
+      li.innerHTML='<span class="tick">'+(checked?icon('check'):'')+'</span><span>'+labelHtml(it[0])+'</span>'+(o.later?'<span class="later">later</span>':'<span class="sc">'+esc(key(it[2]))+'</span>');
+      li._run=function(){if(o.later){say('Importing QTI 2.x comes later (ADR 0001).');return}if(it[1]&&C[it[1]])C[it[1]]();else note((path?path+' › ':'')+plain(it[0]))};
+    }
+    ul.appendChild(li);
+  });
+  return ul;
+}
+function items(ul){return Array.prototype.slice.call(ul.querySelectorAll('[role^="menuitem"]'))}
+function closeMenu(focusBack){if(!openBtn)return;var b=openBtn;openBtn=null;b.setAttribute('aria-expanded','false');b._menu.hidden=true;if(focusBack)b.focus()}
+function openMenu(btn,which){
+  if(openBtn&&openBtn!==btn)closeMenu(false);
+  if(btn._make){var old=btn._menu;btn._menu=btn._make();btn._menu.className=old.className;old.replaceWith(btn._menu);wireMenu(btn)}
+  openBtn=btn;btn.setAttribute('aria-expanded','true');btn._menu.hidden=false;
+  var its=items(btn._menu);if(which==='last')its[its.length-1].focus();else if(which!=='none'&&its[0])its[0].focus();
+}
+function wireMenu(btn){
+  var ul=btn._menu;
+  ul.addEventListener('click',function(e){var li=e.target.closest('[role^="menuitem"]');if(!li)return;closeMenu(true);li._run()});
+  ul.addEventListener('keydown',function(e){
+    var its=items(ul),i=its.indexOf(document.activeElement),k=e.key;
+    if(k==='ArrowDown'){its[(i+1)%its.length].focus()}
+    else if(k==='ArrowUp'){its[(i-1+its.length)%its.length].focus()}
+    else if(k==='Home'){its[0].focus()}else if(k==='End'){its[its.length-1].focus()}
+    else if(k==='Enter'||k===' '){if(i>=0){var li=its[i];closeMenu(true);li._run()}}
+    else if(k==='Escape'){closeMenu(true)}
+    else if(k==='Tab'){closeMenu(true);return}
+    else if((k==='ArrowRight'||k==='ArrowLeft')&&btn.classList.contains('top')){var n=sibling(btn,k==='ArrowRight'?1:-1);closeMenu(false);n.focus();openMenu(n)}
+    else if(k.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){var hit=its.filter(function(x){return x.dataset.letter===k.toLowerCase()})[0];if(hit)hit.focus();else return}
+    else return;
+    e.preventDefault();e.stopPropagation();
+  });
+}
+function attachMenu(btn,make,path,right){
+  btn._make=function(){return buildMenu(make(),path)};btn._menu=btn._make();if(right)btn._menu.classList.add('right');
+  btn.parentNode.appendChild(btn._menu);wireMenu(btn);
+  btn.addEventListener('click',function(e){if(e.detail===0)return;if(openBtn===btn)closeMenu(true);else openMenu(btn,'none')});
+  btn.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){e.preventDefault();openMenu(btn)}
+    else if(e.key==='ArrowUp'){e.preventDefault();openMenu(btn,'last')}
+    else if(e.key==='Escape'&&openBtn===btn){e.preventDefault();closeMenu(true)}
+  });
+}
+function tops(){return Array.prototype.slice.call($('menubar').querySelectorAll('.top'))}
+function sibling(btn,d){var t=tops();return t[(t.indexOf(btn)+d+t.length)%t.length]}
+function buildMenubar(){
+  closeMenu(false);var bar=$('menubar');bar.innerHTML='';
+  MENUS().forEach(function(m,i){
+    var wrap=document.createElement('span');wrap.className='mi';
+    var b=document.createElement('button');b.type='button';b.className='top';b.setAttribute('role','menuitem');b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');
+    b.tabIndex=i===0?0:-1;b.innerHTML=labelHtml(m[0]);b.dataset.letter=(m[0].indexOf('&')>=0?m[0][m[0].indexOf('&')+1]:'').toLowerCase();
+    wrap.appendChild(b);bar.appendChild(wrap);
+    attachMenu(b,function(){return MENUS()[i][1]},plain(m[0]));
+    b.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=sibling(b,e.key==='ArrowRight'?1:-1);var wasOpen=!!openBtn;closeMenu(false);n.focus();if(wasOpen)openMenu(n)}
+      else if(e.key==='Home'){e.preventDefault();tops()[0].focus()}else if(e.key==='End'){e.preventDefault();var t=tops();t[t.length-1].focus()}
+    });
+    b.addEventListener('focus',function(){tops().forEach(function(x){x.tabIndex=x===b?0:-1})});
+    b.addEventListener('mouseenter',function(){if(openBtn&&openBtn!==b&&openBtn.classList.contains('top')){openMenu(b,'none')}});
+  });
+}
+document.addEventListener('mousedown',function(e){if(openBtn&&!e.target.closest('.mi'))closeMenu(false)});
+
+/* ---------- messages ---------- */
+function say(t){$('live').textContent='';setTimeout(function(){$('live').textContent=t},30)}
+function note(path){say('Not worked out in this prototype: '+path+'. See kaart.md for where it lives.')}
+
+/* ---------- document model (tiny) ---------- */
+function touch(){S.changes++;renderStatus()}
+function resetDoc(){$('qtext').textContent='';$('prompt').textContent='';S.choices=[];S.hasChoice=false;S.correct=-1}
+function insertChoice(){
+  if(S.screen!=='editor')return;setView('write',true);
+  if(!S.hasChoice){S.hasChoice=true;S.choices=['','',''];S.correct=-1;touch()}
+  S.sel='choice';render();$('prompt').focus();say('Multiple choice inserted. Type the prompt and the choices, then mark the correct one.');
+}
+function renderChoices(){
+  var ul=$('choices');ul.innerHTML='';
+  S.choices.forEach(function(t,i){
+    var li=document.createElement('li');if(i===S.correct)li.className='correct';var L=String.fromCharCode(65+i);
+    li.innerHTML='<span class="ok">'+(i===S.correct?icon('check'):'')+'</span><span class="radio"></span>'+
+      '<span class="ctext" contenteditable="true" role="textbox" aria-label="Choice '+L+'" data-ph="Choice '+L+'"></span>'+
+      '<button type="button" class="keybtn" aria-pressed="'+(i===S.correct)+'" aria-label="'+(i===S.correct?'Choice '+L+' is the correct answer':'Mark choice '+L+' as correct')+'">'+(i===S.correct?'Correct answer':'Mark correct')+'</button>';
+    li.querySelector('.ctext').textContent=t;
+    li.querySelector('.ctext').addEventListener('input',function(e){S.choices[i]=e.target.textContent;touch();renderProblems()});
+    li.querySelector('.keybtn').addEventListener('click',function(){S.correct=(S.correct===i?-1:i);touch();render();$('choices').querySelectorAll('.keybtn')[i].focus();say(S.correct===i?'Choice '+L+' is now the correct answer. 1 point.':'No correct answer marked.')});
+    ul.appendChild(li);
+  });
+}
+function problems(){
+  var p=[];
+  if(S.hasChoice&&S.correct<0)p.push({sev:'error',msg:'No correct answer is marked. Students can never score this point.',where:'Multiple choice',fix:function(){setView('write',true);S.sel='choice';render();var b=$('choices').querySelector('.keybtn');if(b)b.focus();say('Choose “Mark correct” on the right answer.')}});
+  if(S.hasChoice&&S.choices.some(function(c){return !c.trim()}))p.push({sev:'warn',msg:'One or more choices have no text.',where:'Multiple choice',fix:function(){setView('write',true);S.sel='choice';render();var i=S.choices.findIndex(function(c){return !c.trim()});$('choices').querySelectorAll('.ctext')[i].focus();say('Type the text of this choice, or delete it.')}});
+  if(!$('qtext').textContent.trim()&&!S.hasChoice)p.push({sev:'warn',msg:'The question is still empty.',where:'Text',fix:function(){setView('write',true);$('qtext').focus()}});
+  return p;
+}
+function stepProblem(d){
+  if(S.screen!=='editor')return;var p=problems();
+  if(!p.length){say('No problems.');return}
+  S.curProblem=(S.curProblem+d+p.length)%p.length;S.problems=true;render();p[S.curProblem].fix();
+}
+
+/* ---------- views ---------- */
+function setView(id,quiet){
+  if(S.view===id&&quiet)return;
+  var v=view(id);if(!v.basic&&!S.allViews&&S.pinned.indexOf(id)<0)S.pinned.push(id);
+  S.view=id;if(id==='try')buildTry();render();
+  if(!quiet){var t=$('tab-'+id);if(t)t.focus();say(v.label+' view.')}
+}
+function renderViews(){
+  var tl=$('tablist');tl.innerHTML='';
+  shownViews().forEach(function(v){
+    var b=document.createElement('button');b.type='button';b.id='tab-'+v.id;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(S.view===v.id));
+    b.tabIndex=S.view===v.id?0:-1;b.innerHTML=esc(v.label)+(v.id==='try'?' <span class="sc">'+key('tryIt')+'</span>':'');
+    b.addEventListener('click',function(){setView(v.id)});
+    b.addEventListener('keydown',function(e){
+      var tabs=Array.prototype.slice.call(tl.children),i=tabs.indexOf(b),n=null;
+      if(e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];else if(e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];
+      else if(e.key==='Home')n=tabs[0];else if(e.key==='End')n=tabs[tabs.length-1];
+      if(n){e.preventDefault();n.click()}
+    });
+    tl.appendChild(b);
+  });
+  $('more-views').parentNode.hidden=S.allViews||shownViews().length===VIEWS.length;
+  $('view-hint').textContent=view(S.view).hint;
+  $('v-write').hidden=S.view!=='write';$('v-try').hidden=S.view!=='try';
+  var info=$('v-info'),v=view(S.view);info.hidden=!v.has;
+  if(v.has){info.setAttribute('aria-labelledby','tab-'+v.id);
+    info.innerHTML='<h2>'+esc(v.label)+'</h2><p class="muted" style="margin:0">'+esc(v.hint)+'. This view holds:</p><ul>'+v.has.map(function(h){return '<li>'+h+'</li>'}).join('')+'</ul>'+
+    (v.id==='xml'?'<pre class="xml" tabindex="0" aria-label="QTI XML, read-only">'+esc(xml())+'</pre><button class="btn" type="button" data-note="XML view › Edit XML">Edit XML</button>':'')+
+    '<p class="proto-note">Prototype: the content of this view is designed in step '+v.step+'. Step 1 only fixes that it is a view of the question, reachable from the tab row, <em>View</em>, <em>Question</em> and <em>Search commands</em>.</p>'}
+  var fmt=S.view!=='write';Array.prototype.forEach.call(document.querySelectorAll('.fmt'),function(el){el.disabled=fmt});
+}
+function xml(){
+  var s='<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"\n    identifier="item-1" title="'+S.title+'" adaptive="false" time-dependent="false">\n';
+  if(S.hasChoice)s+='  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">'+(S.correct>=0?'\n    <qti-correct-response><qti-value>choice_'+String.fromCharCode(65+S.correct)+'</qti-value></qti-correct-response>\n  ':'')+'</qti-response-declaration>\n';
+  s+='  <qti-item-body>\n    <p>'+$('qtext').textContent+'</p>\n';
+  if(S.hasChoice){s+='    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">\n      <qti-prompt>'+$('prompt').textContent+'</qti-prompt>\n';S.choices.forEach(function(c,i){s+='      <qti-simple-choice identifier="choice_'+String.fromCharCode(65+i)+'">'+c+'</qti-simple-choice>\n'});s+='    </qti-choice-interaction>\n'}
+  return s+'  </qti-item-body>\n  …\n</qti-assessment-item>';
+}
+function buildTry(){
+  var p=$('try-paper');p.innerHTML='';$('try-result').hidden=true;
+  var t=document.createElement('p');t.textContent=$('qtext').textContent||'';p.appendChild(t);
+  if(!S.hasChoice){var e=document.createElement('p');e.style.cssText='font:var(--qe-fs-m) var(--qe-font-ui);color:var(--qe-page-muted)';e.textContent='This question has no answer type yet. Go back to writing and insert one.';p.appendChild(e);return}
+  var fs=document.createElement('fieldset');fs.style.cssText='border:0;padding:0;margin:0';
+  fs.innerHTML='<legend class="prompt" style="padding:0;font-weight:600;margin-bottom:8px">'+esc($('prompt').textContent||'')+'</legend><ul class="choices cand">'+
+    S.choices.map(function(c,i){return '<li><label><input type="radio" name="try" value="'+i+'"><span>'+esc(c||'')+'</span></label></li>'}).join('')+'</ul>';
+  p.appendChild(fs);
+  var b=document.createElement('button');b.type='button';b.className='keybtn';b.style.marginTop='12px';b.id='try-check';b.textContent='Check answer';
+  b.addEventListener('click',function(){
+    var c=p.querySelector('input:checked'),r=$('try-result');r.hidden=false;
+    var given=c?+c.value:-1,ok=S.correct>=0&&given===S.correct,L=function(i){return i<0?'(nothing)':'choice_'+String.fromCharCode(65+i)};
+    r.innerHTML='<div class="score '+(ok?'sev-ok':'')+'">'+icon(ok?'check':'x')+'Score: '+(ok?1:0)+' of 1 — '+(ok?'correct':(given<0?'no answer given':'not correct'))+'</div>'+
+      (S.correct<0?'<p class="sev-error" style="margin:4px 0 0">No correct answer is marked, so every answer scores 0. <button class="link" type="button" id="try-fix">Mark the correct answer</button></p>':'')+
+      '<details><summary style="min-height:24px;cursor:default">How this score was worked out</summary><table><tr><th>Answer given</th><td><span class="qn" style="display:inline">RESPONSE</span> '+L(given)+'</td></tr><tr><th>Correct answer</th><td>'+L(S.correct)+'</td></tr><tr><th>Score</th><td><span class="qn" style="display:inline">SCORE</span> '+(ok?1:0)+'</td></tr></table></details>';
+    var f=$('try-fix');if(f)f.addEventListener('click',function(){S.curProblem=-1;stepProblem(1)});
+  });
+  p.appendChild(b);
+}
+
+/* ---------- properties (follows the selection) ---------- */
+function fld(label,qn,ctl){return '<div class="field"><label>'+label+'</label>'+ctl+(qn?'<span class="qn">'+qn+'</span>':'')+'</div>'}
+function more(inner,n){return '<details class="sec"><summary>'+icon('chev').replace('class="i"','class="i chev"')+'More options<span class="muted" style="margin-left:auto;font-weight:400">'+n+'</span></summary><div class="fields">'+inner+'</div></details>'}
+var lastProps='';
+function renderProps(){
+  var k=S.sel+'|'+S.hasChoice+'|'+S.choices.length;if(k===lastProps)return;lastProps=k;
+  var t=$('props-title'),q=$('props-qn'),sub=$('props-sub'),b=$('props-body');
+  if(S.sel==='choice'){
+    t.textContent='Multiple choice';q.textContent='qti-choice-interaction';sub.textContent='';
+    b.innerHTML='<div class="fields">'+fld('Answers allowed','max-choices','<span><input class="inp" type="number" min="0" value="1" style="width:64px" aria-label="Answers allowed"> of '+S.choices.length+'</span>')+
+      '<label class="chk"><input type="checkbox">Shuffle choices <span class="qn">shuffle</span></label>'+
+      fld('Choice labels','qti-labels-*','<select class="sel" aria-label="Choice labels"><option>A, B, C</option><option>1, 2, 3</option><option>None</option></select>')+
+      '<div class="field"><span>Points</span><span>1 for the correct answer <button class="link" type="button" data-cmd="view_score">Change in Score</button></span></div></div>'+
+      more(fld('Answers required','min-choices','<input class="inp" type="number" value="0" style="width:64px" aria-label="Answers required">')+fld('Direction','orientation','<select class="sel" aria-label="Direction"><option>Vertical</option><option>Horizontal</option></select>')+fld('Columns','qti-choices-stacking-*','<select class="sel" aria-label="Columns"><option>1</option><option>2</option><option>3</option></select>')+fld('Answer name','response-identifier','<input class="inp" value="RESPONSE" aria-label="Answer name">')+fld('Messages','data-min/max-selections-message','<input class="inp" placeholder="Player default" aria-label="Message when too few or too many">')+fld('Style classes','class','<input class="inp" aria-label="Style classes">')+fld('Screen reader label','aria-label','<input class="inp" aria-label="Screen reader label">'),'7');
+  }else if(S.sel==='text'){
+    t.textContent='Text';q.textContent='p';sub.textContent='';
+    b.innerHTML='<div class="fields">'+fld('Style','','<select class="sel" aria-label="Style"><option>Paragraph</option><option>Heading</option><option>Quotation</option></select>')+'</div>'+
+      more(fld('Language','xml:lang','<input class="inp" placeholder="Same as question" aria-label="Language">')+fld('Direction','dir','<select class="sel" aria-label="Text direction"><option>Automatic</option><option>Left to right</option><option>Right to left</option></select>')+fld('Style classes','class','<input class="inp" aria-label="Style classes">')+fld('Name','id','<input class="inp" aria-label="Name">')+fld('Alternatives','data-catalog-idref','<button class="link" type="button" data-cmd="view_access">Open Accessibility</button>'),'5');
+  }else{
+    t.textContent='Question';q.textContent='qti-assessment-item';sub.textContent='';
+    b.innerHTML='<div class="fields">'+fld('Title','title','<input class="inp" id="pf-title" value="'+esc(S.title)+'" aria-label="Title">')+
+      '<div class="field"><span>Points</span><span>'+(S.hasChoice?'1':'0')+' in total <button class="link" type="button" data-cmd="view_score">Open Score</button></span></div></div>'+
+      more(fld('Identifier','identifier','<input class="inp" value="item-1" aria-label="Identifier">')+fld('Language','xml:lang','<input class="inp" value="en" aria-label="Language">')+fld('Label','label','<input class="inp" aria-label="Label">')+'<label class="chk"><input type="checkbox">Adaptive <span class="qn">adaptive</span></label><label class="chk"><input type="checkbox">Time dependent <span class="qn">time-dependent</span></label>'+fld('Everything else','','<button class="link" type="button" data-cmd="view_details">Open Details</button>'),'6');
+    $('pf-title').addEventListener('input',function(e){S.title=e.target.value||'Untitled question';touch();$('p-q1-name').textContent=S.title});
+  }
+}
+
+/* ---------- save flows ---------- */
+function stamp(){return '2026-11-26 1042'}
+function openSave(){
+  $('dlg-save-os').textContent=S.run==='desktop'?'In the app this is the save dialog of '+(S.os==='mac'?'macOS':'Windows or your Linux desktop')+'.':'In Chrome and Edge this is the browser’s own folder dialog.';
+  $('dlg-save-note').textContent=S.run==='chromium'?'The browser asks once for permission to save changes in this folder. After that, Save writes straight to it, as in the desktop app.':'After this, Save writes to the same place without asking.';
+  $('dlg-save').returnValue='';$('dlg-save').showModal();$('sv-name').select();
+}
+$('dlg-save').addEventListener('close',function(){
+  if(this.returnValue!=='ok'){say('Not saved.');return}
+  var n=$('sv-name').value.trim()||'Untitled',ty=$('sv-type').value;S.fileName=n+(ty==='zip'?'.zip':ty==='xml'?'.xml':' (folder)');S.saved=true;S.changes=0;$('pkg-name').textContent=n;render();say('Saved as '+S.fileName+'.');
+  if(pendingClose){pendingClose=false;goStart()}
+});
+function openDownload(){$('dl-file').textContent=($('dl-name').value||'Untitled')+' '+stamp()+'.zip';$('dlg-download').returnValue='';$('dlg-download').showModal();$('dl-name').select()}
+$('dl-name').addEventListener('input',function(){$('dl-file').textContent=(this.value||'Untitled')+' '+stamp()+'.zip'});
+$('dlg-download').addEventListener('close',function(){
+  if(this.returnValue!=='ok'){say('Not downloaded. Your work is still kept in this browser.');return}
+  var n=$('dl-name').value.trim()||'Untitled';S.fileName=n+' '+stamp()+'.zip';S.saved=true;S.changes=0;$('pkg-name').textContent=n;render();say('Downloaded '+S.fileName+' to your Downloads folder.');
+  if(pendingClose){pendingClose=false;goStart()}
+});
+var pendingClose=false;
+function openClose(){
+  var ff=S.run==='ff';
+  $('dlg-close-h').textContent=ff?'Download a copy before closing?':'Save changes before closing?';
+  $('dlg-close-text').textContent=ff?(S.saved?S.changes+' change(s) are not in your last download. ':'This package has never been downloaded. ')+'It stays in this browser and you can reopen it from the start screen, but clearing browser data removes it.':(S.saved?'You have changes that are not saved in '+S.fileName+'.':'This package has not been saved yet.');
+  $('cl-save').textContent=ff?'Download…':'Save'+(S.saved?'':'…');$('cl-discard').textContent=ff?'Close, keep in browser':'Don’t save';
+  $('dlg-close').returnValue='';$('dlg-close').showModal();
+}
+$('dlg-close').addEventListener('close',function(){
+  if(this.returnValue==='save'){pendingClose=true;if(S.run!=='ff'&&S.saved){pendingClose=false;S.changes=0;goStart()}else C.save()}
+  else if(this.returnValue==='discard'){goStart(S.run==='ff')}
+});
+function goStart(kept){var os=S.os,run=S.run,name=S.fileName||S.title,k=kept;S=fresh();S.os=os;S.run=run;S.keptName=k?name:'';resetDoc();lastProps='';render();$('st-first').focus();say(k?'Closed. The package is kept in this browser.':'Package closed.')}
+
+/* ---------- command search ---------- */
+function allCommands(){var out=[];MENUS().forEach(function(m){m[1].forEach(function(it){if(it==='-'||it.head)return;out.push({path:plain(m[0])+' › '+plain(it[0]),cmd:it[1],k:key(it[2])})})});return out}
+function openSearch(){$('cmd-q').value='';fillSearch();$('dlg-search').showModal();$('cmd-q').focus()}
+function fillSearch(){
+  var q=$('cmd-q').value.toLowerCase().trim().split(/\s+/),ul=$('cmd-list');ul.innerHTML='';
+  allCommands().filter(function(c){return q.every(function(w){return c.path.toLowerCase().indexOf(w)>=0})}).forEach(function(c){
+    var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.innerHTML='<span>'+esc(c.path)+'</span><span class="sc">'+esc(c.k)+'</span>';
+    b.addEventListener('click',function(){$('dlg-search').close();if(c.cmd&&C[c.cmd])C[c.cmd]();else note(c.path)});
+    li.appendChild(b);ul.appendChild(li);
+  });
+}
+$('cmd-q').addEventListener('input',fillSearch);
+$('dlg-search').addEventListener('keydown',function(e){
+  var bs=Array.prototype.slice.call($('cmd-list').querySelectorAll('button')),i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();(bs[i+1]||bs[0]||$('cmd-q')).focus()}
+  else if(e.key==='ArrowUp'){e.preventDefault();(i<=0?$('cmd-q'):bs[i-1]).focus()}
+  else if(e.key==='Enter'&&document.activeElement===$('cmd-q')&&bs[0]){e.preventDefault();bs[0].click()}
+});
+
+/* ---------- all answer types ---------- */
+var TYPES=[['Choose',[['Multiple choice','qti-choice-interaction','insertChoice'],['Dropdown in a sentence','qti-inline-choice-interaction'],['Select words in a text','qti-hottext-interaction'],['Click an area in an image','qti-hotspot-interaction'],['Click a point in an image','qti-select-point-interaction']]],
+ ['Type or write',[['Text entry (short answer)','qti-text-entry-interaction'],['Essay','qti-extended-text-interaction'],['Drawing','qti-drawing-interaction'],['Upload a file','qti-upload-interaction']]],
+ ['Order and match',[['Order','qti-order-interaction'],['Match (two lists)','qti-match-interaction'],['Pair up (one list)','qti-associate-interaction'],['Drag words into gaps','qti-gap-match-interaction'],['Order areas in an image','qti-graphic-order-interaction'],['Connect areas in an image','qti-graphic-associate-interaction'],['Drag labels onto an image','qti-graphic-gap-match-interaction'],['Place objects on an image','qti-position-object-interaction']]],
+ ['Other',[['Slider','qti-slider-interaction'],['Audio or video with play count','qti-media-interaction'],['“Hint” or “give up” button','qti-end-attempt-interaction'],['Custom interaction from the library (PCI)','qti-portable-custom-interaction'],['Custom interaction (legacy)','qti-custom-interaction']]]];
+TYPES.forEach(function(g){var h=document.createElement('h3');h.textContent=g[0];$('types').appendChild(h);g[1].forEach(function(t){var b=document.createElement('button');b.type='button';b.innerHTML=esc(t[0])+' <span class="qn">'+t[1]+'</span>';b.addEventListener('click',function(){$('dlg-types').close();if(t[2])C[t[2]]();else note('Insert › All answer types › '+t[0])});$('types').appendChild(b)})});
+
+/* ---------- render ---------- */
+function renderProblems(){
+  var p=problems(),ul=$('problems');ul.innerHTML='';
+  var errs=p.filter(function(x){return x.sev==='error'}).length,warns=p.length-errs;
+  if(S.curProblem>=p.length)S.curProblem=-1;
+  p.forEach(function(x,i){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='prob';if(i===S.curProblem)b.setAttribute('aria-current','true');
+    b.innerHTML='<svg class="i sev-'+x.sev+'" role="img" aria-label="'+(x.sev==='error'?'Error':'Warning')+'"><use href="#i-'+(x.sev==='error'?'error':'warn')+'"/></svg><span>'+esc(x.msg)+'</span><span class="muted">'+esc(x.where)+'</span>';
+    b.addEventListener('click',function(){S.curProblem=i;renderProblems();x.fix()});li.appendChild(b);ul.appendChild(li)});
+  if(!p.length)ul.innerHTML='<li class="none sev-ok">'+icon('check')+'<span>No problems. This question can be saved and used.</span></li>';
+  $('prob-count').textContent=p.length?'('+p.length+') in this question':'';
+  var sb=$('sb-problems');sb.className=errs?'bad':(warns?'attn':'');sb.setAttribute('aria-expanded',String(S.problems));
+  sb.innerHTML=p.length?icon(errs?'error':'warn')+(errs?errs+' error'+(errs>1?'s':''):'')+(errs&&warns?', ':'')+(warns?warns+' warning'+(warns>1?'s':''):''):icon('check')+'No problems';
+  var bad=S.hasChoice&&S.correct<0;$('obj').classList.toggle('bad',bad);$('p-q1-flag').hidden=!errs;$('part-choice-flag').hidden=!bad;
+  var st=$('obj-state');st.className='state '+(bad?'err':'good');st.innerHTML=bad?icon('error')+'No correct answer yet':icon('check')+'Correct answer set · 1 point';
+}
+function renderStatus(){
+  var b=$('sb-save'),ff=S.run==='ff',t,cls='';
+  if(ff){t=!S.saved?'Kept in this browser · not downloaded yet':(S.changes?S.changes+' change'+(S.changes>1?'s':'')+' since last download':'Downloaded · no changes since');cls=(!S.saved||S.changes)?'attn':''}
+  else{t=!S.saved?'Not saved yet':(S.changes?'Unsaved changes':'Saved');cls=(!S.saved||S.changes)?'attn':''}
+  b.className=cls;b.innerHTML=icon(ff?'down':'save')+esc(t);
+  var mod=(!S.saved||S.changes)&&S.screen==='editor';
+  $('title').textContent=S.screen==='editor'?((mod?'● ':'')+(S.fileName||'Untitled package')+' — QTI Editor'):'QTI Editor';
+  var ts=$('tb-save');ts.setAttribute('aria-label',ff?'Download a copy':'Save');ts.innerHTML=icon(ff?'down':'save');
+}
+function renderStart(){
+  $('st-recover').hidden=!S.recover;$('st-recover-what').textContent='“'+S.title+'”';
+  var ul=$('st-recent-list'),rows,noteT;
+  if(S.run==='desktop'){noteT='Packages and questions you opened on this computer.';rows=[['Biology chapter 4.zip','Documents › Tests · 12 questions, 1 test'],['Rivers quiz','Folder · Documents › Tests › rivers-quiz · 5 questions'],['fractions-03.xml','Single question · Downloads']]}
+  else if(S.run==='chromium'){noteT='The browser asks permission again the first time you reopen a folder.';rows=[['Biology chapter 4.zip','On this computer · click to allow access again'],['Rivers quiz','Folder on this computer · 5 questions']]}
+  else{noteT='Kept in this browser. This list is the editor’s own copy, not your Downloads folder; clearing browser data empties it.';rows=[['Biology chapter 4','Kept in this browser · downloaded yesterday, no changes since'],['Rivers quiz','Kept in this browser · 3 changes since last download']];if(S.keptName)rows.unshift([S.keptName,'Kept in this browser · closed just now'])}
+  $('st-recent-note').textContent=noteT;
+  ul.innerHTML=rows.map(function(r){return '<li><button class="rowbtn" type="button" data-note="File › Open recent › '+esc(r[0])+'">'+icon('open')+'<span>'+esc(r[0])+'<small>'+esc(r[1])+'</small></span></button></li>'}).join('');
+  $('st-open-label').innerHTML=S.run==='ff'?'Open a package or question…<small>Choose a .zip or .xml, or drop it on this window</small>':S.run==='chromium'?'Open…<small>A package folder, a .zip or a single question (.xml)</small>':'Open…<small>A package folder, a .zip or a single question (.xml)</small>';
+}
+function render(){
+  var ed=S.screen==='editor';
+  $('start').hidden=ed;$('editor').hidden=!ed;
+  ['sb-problems','sb-save','sb-view'].forEach(function(id){$(id).hidden=!ed});
+  Array.prototype.forEach.call($('toolbar').querySelectorAll('.tbtn,.sel'),function(el){if(el.dataset.cmd!=='search')el.disabled=!ed});
+  B.classList.toggle('show-qti',S.qti);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-k]'),function(el){el.textContent=key(el.dataset.k)});
+  renderStart();renderStatus();
+  if(!ed)return;
+  renderViews();
+  $('props').hidden=!S.props||S.view==='try';$('tb-props').setAttribute('aria-pressed',String(S.props));
+  $('drawer').hidden=!S.problems;
+  $('quick').hidden=S.hasChoice;$('obj').hidden=!S.hasChoice;$('part-choice-li').hidden=!S.hasChoice;
+  $('obj').classList.toggle('is-sel',S.sel==='choice');
+  if(S.hasChoice&&$('choices').children.length!==S.choices.length||$('choices').dataset.c!==String(S.correct)){var a=document.activeElement,idx=-1,cls='';if(a&&$('choices').contains(a)){cls=a.className;idx=Array.prototype.indexOf.call($('choices').querySelectorAll('.'+cls.split(' ')[0]),a)}renderChoices();$('choices').dataset.c=String(S.correct);if(idx>=0){var el=$('choices').querySelectorAll('.'+cls.split(' ')[0])[idx];if(el)el.focus()}}
+  $('p-q1-name').textContent=S.title;
+  $('p-q1').toggleAttribute('aria-current',false);$('p-q1').setAttribute('aria-current','page');
+  $('part-text').toggleAttribute('aria-current',S.sel==='text'&&S.view==='write');if(S.sel==='text'&&S.view==='write')$('part-text').setAttribute('aria-current','true');
+  $('part-choice').toggleAttribute('aria-current',S.sel==='choice'&&S.view==='write');if(S.sel==='choice'&&S.view==='write')$('part-choice').setAttribute('aria-current','true');
+  $('sb-view').textContent='View: '+view(S.view).label;
+  renderProps();renderProblems();
+}
+
+/* ---------- selection follows focus on the page ---------- */
+$('qtext').addEventListener('focus',function(){if(S.sel!=='text'){S.sel='text';render()}});
+$('qtext').addEventListener('input',function(){touch();renderProblems()});
+$('prompt').addEventListener('input',function(){touch()});
+$('obj').addEventListener('focusin',function(){if(S.sel!=='choice'){S.sel='choice';render()}});
+$('paper').addEventListener('mousedown',function(e){if(e.target===this){S.sel='page';render()}});
+
+/* ---------- generic clicks ---------- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-cmd],[data-note]');if(!el||el.disabled)return;
+  if(el.closest('.menu'))return;
+  if(el.dataset.cmd&&C[el.dataset.cmd])C[el.dataset.cmd]();else if(el.dataset.note)note(el.dataset.note);
+});
+
+/* ---------- global keyboard ---------- */
+function cyclePane(back){
+  if(S.screen!=='editor')return;
+  var stops=[$('p-q1'),$('tab-'+S.view),S.view==='write'?$('qtext'):(S.view==='try'?($('try-paper').querySelector('input,button')||$('v-try')):$('v-info')),(S.props&&S.view!=='try')?$('props').querySelector('input,select,button,summary'):null,S.problems?$('problems').querySelector('button'):null,$('sb-problems')].filter(Boolean);
+  var regions=[$('pages'),$('views'),$('v-write').hidden?($('v-try').hidden?$('v-info'):$('v-try')):$('v-write'),(S.props&&S.view!=='try')?$('props'):null,S.problems?$('drawer'):null,$('statusbar')].filter(Boolean);
+  var cur=-1;regions.forEach(function(r,i){if(r.contains(document.activeElement))cur=i});
+  var n=(cur+(back?-1:1)+stops.length)%stops.length;stops[n].focus();
+}
+var altAlone=false;
+document.addEventListener('keydown',function(e){
+  var mod=S.os==='mac'?e.metaKey:e.ctrlKey,k=e.key,inDialog=!!document.querySelector('dialog[open]');
+  altAlone=(k==='Alt');
+  if(inDialog)return;
+  if(k==='F8'){e.preventDefault();stepProblem(e.shiftKey?-1:1)}
+  else if(k==='F7'){e.preventDefault();C.check()}
+  else if(k==='F5'){e.preventDefault();C.tryIt()}
+  else if(k==='F6'){e.preventDefault();closeMenu(false);cyclePane(e.shiftKey)}
+  else if(k==='F4'&&!e.altKey){e.preventDefault();C.toggleProps()}
+  else if(k==='F10'||(S.os==='mac'&&k==='F2'&&e.ctrlKey)){e.preventDefault();C.focusMenu()}
+  else if(mod&&!e.altKey&&k.toLowerCase()==='s'){e.preventDefault();if(e.shiftKey)C.saveAs();else C.save()}
+  else if(mod&&e.altKey&&k.toLowerCase()==='c'){e.preventDefault();insertChoice()}
+  else if((S.os==='win'&&e.altKey&&k.toLowerCase()==='q')||(S.os==='mac'&&e.metaKey&&e.shiftKey&&k.toLowerCase()==='p')){e.preventDefault();openSearch()}
+  else if(S.os==='win'&&e.altKey&&!e.ctrlKey&&k.length===1){var t=tops().filter(function(b){return b.dataset.letter===k.toLowerCase()})[0];if(t){e.preventDefault();t.focus();openMenu(t)}}
+  else if(k==='Escape'&&openBtn){closeMenu(true)}
+});
+document.addEventListener('keyup',function(e){if(e.key==='Alt'&&altAlone&&S.os==='win'&&!document.querySelector('dialog[open]')){e.preventDefault();if(openBtn||$('menubar').contains(document.activeElement)){closeMenu(false);if(S.screen==='editor')$('qtext').focus();else $('st-first').focus()}else C.focusMenu()}altAlone=false});
+
+/* ---------- prototype controls ---------- */
+$('pc-os').addEventListener('change',function(){S.os=B.dataset.os=this.value;buildMenubar();lastProps='';render()});
+$('pc-run').addEventListener('change',function(){S.run=B.dataset.run=this.value;S.saved=false;S.fileName='';buildMenubar();render()});
+$('pc-theme').addEventListener('change',function(){if(this.value)document.documentElement.dataset.theme=this.value;else delete document.documentElement.dataset.theme});
+$('pc-reset').addEventListener('click',function(){var os=S.os,run=S.run;S=fresh();S.os=os;S.run=run;resetDoc();lastProps='';$('pkg-name').textContent='Untitled package';render();$('st-first').focus()});
+$('pc-crash').addEventListener('click',function(){if(S.screen!=='editor'){say('Open a question first, then simulate a crash.');return}S.screen='start';S.recover=true;S.problems=false;render();$('st-recover').querySelector('button').focus();say('The editor closed unexpectedly. Your work was kept.')});
+window.addEventListener('beforeunload',function(e){if(S.screen==='editor'&&S.changes>0&&S.run!=='desktop'){e.preventDefault();e.returnValue=''}});
+
+/* ---------- boot ---------- */
+S=fresh();
+if(/Mac|iPhone|iPad/.test(navigator.platform||'')){$('pc-os').value='mac';S.os=B.dataset.os='mac'}
+buildMenubar();
+attachMenu($('tb-insert'),insertMenu,'Insert');
+attachMenu($('more-views'),function(){return VIEWS.filter(function(v){return shownViews().indexOf(v)<0}).map(function(v){return [v.label,'view_'+v.id]}).concat(['-',['Show all views as tabs','toggleAllViews']])},'View');
+render();
+window.__S=function(){return S};
+})();
+</script>
+</body>
+</html>

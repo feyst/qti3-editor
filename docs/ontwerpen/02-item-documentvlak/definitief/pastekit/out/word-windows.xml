@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="paste-word-windows-html" title="word-windows.html" time-dependent="false" xml:lang="en">
+  <qti-item-body>
+    <h2>Photosynthesis</h2>
+    <p><strong>Remember:</strong> plants need <span class="qti-underline">light</span>, water and <em>carbon dioxide</em>. Water is H<sub>2</sub>O and the area is 4 m<sup>2</sup>.</p>
+    <p>This is not always true for plants in the dark. In Dutch: <span lang="nl">bladgroen</span>.</p>
+    <ul>
+      <li>
+        <p>Light comes from the sun</p>
+        <ul>
+          <li>or from a lamp</li>
+        </ul>
+      </li>
+      <li>Water comes from the roots</li>
+    </ul>
+    <ol>
+      <li>Put the plant in the dark.</li>
+      <li>Measure it after <strong>five</strong> days.</li>
+    </ol>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col"><strong>Day</strong></th>
+          <th scope="col"><strong>Height (cm)</strong></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>2,5</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>Look at the picture: <img src="media/pasted-image.png" alt="" width="120" data-qte-needs-description="true"/> and read <a href="https://en.wikipedia.org/wiki/Photosynthesis">this page</a> or chapter 2.</p>
+  </qti-item-body>
+</qti-assessment-item>

@@ -1,0 +1,30 @@
+{
+  "source": "Word",
+  "kept": {
+    "language nl": 1,
+    "tables": 1
+  },
+  "changed": {
+    "Word list → list": 2,
+    "underline → Underline style (qti-underline)": 1,
+    "bold → strong": 4,
+    "italic → em": 1,
+    "headings → Heading 1-3 (h2-h4)": 1
+  },
+  "removed": {
+    "strike-through (text kept)": 1,
+    "colours": 2,
+    "highlight (text kept)": 1,
+    "fonts and sizes": 4,
+    "links to local files or bookmarks (text kept)": 1
+  },
+  "needDescription": 1,
+  "missingData": 1,
+  "notes": 1,
+  "counts": {
+    "paragraphs": 12,
+    "lists": 3,
+    "listItems": 5,
+    "tables": 1
+  }
+}

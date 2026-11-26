@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="paste-web-page-html" title="web-page.html" time-dependent="false" xml:lang="en">
+  <qti-item-body>
+    <h3>How plants grow</h3>
+    <p>Plants need light. See the LAI value and press <code>Ctrl</code>.</p>
+    <p><img src="https://example.org/img/leaf.jpg" alt="A leaf seen under a microscope" width="320"/></p>
+    <p>Figure 1: a leaf</p>
+    <p>Click or fill in .</p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Plant</th>
+          <th scope="col">cm</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Bean</td>
+          <td>12</td>
+        </tr>
+      </tbody>
+    </table>
+    <blockquote>
+      <p>Light is life.</p>
+    </blockquote>
+    <p lang="ar" dir="rtl">النبات</p>
+    <pre>height = 2 * days</pre>
+  </qti-item-body>
+</qti-assessment-item>

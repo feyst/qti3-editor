@@ -1,0 +1,817 @@
+# Validatieregels bovenop de XSD
+
+> Gegenereerd uit `spec/rules/catalog.json` met `node spec/tools/render-rules.mjs`. Niet met
+> de hand bewerken; pas de catalogus aan. Besluit: [ADR 0007](besluiten/0007-schematron-regels.md).
+
+XSD-validatie (`spec/tools/validate.mjs`) controleert structuur en datatypen. De regels
+hieronder komen daar bovenop. Ze zijn afgeleid van de Schematron-regels die in de ASI
+3.0.1-XSD zijn ingebed (die geen XSD-validator uitvoert), gecorrigeerd waar ze iets anders
+testen dan bedoeld, en aangevuld met eisen uit de klassebeschrijvingen van het Information
+Model die de XSD niet afdwingt, plus XSD-eisen die libxml2 niet controleert (IDREF). De bron
+staat per regel. De eisen staan in eigen woorden; de normatieve tekst staat achter de `specRef`.
+
+Ernst: **error**: Het document schendt een normatieve eis; de editor mag het niet zo opslaan zonder melding. **warning**: Toegestaan volgens de letter van de spec, maar vrijwel zeker niet bedoeld of slecht ondersteund.
+
+## Overzicht
+
+| Id | Regel | Context | Ernst | Correctie |
+|---|---|---|---|---|
+| [EXT-01](#ext-01) | Extra attributen alleen als data-* | Alle 130 elementen met een @data-*-rij in de dekkingsmatrix (wildcard extensi… | error | aangevuld |
+| [NEST-01](#nest-01) | Geen interactie binnen een interactie | Alle 22 interactie-elementen (qti-*-interaction). | error | typfout |
+| [MINMAX-01](#minmax-01) | max-choices niet kleiner dan min-choices | qti-choice-interaction, qti-order-interaction, qti-hottext-interaction, qti-h… | error | – |
+| [MINMAX-02](#minmax-02) | max-associations niet kleiner dan min-associations | qti-associate-interaction, qti-match-interaction, qti-gap-match-interaction, … | error | – |
+| [MINMAX-03](#minmax-03) | match-max niet kleiner dan match-min | qti-simple-associable-choice, qti-gap-text, qti-gap-img, qti-associable-hotspot | error | – |
+| [MINMAX-04](#minmax-04) | max-plays niet kleiner dan min-plays | qti-media-interaction | error | uitzondering-toegevoegd |
+| [MINMAX-05](#minmax-05) | upper-bound niet kleiner dan lower-bound | qti-slider-interaction | error | – |
+| [STRID-01](#strid-01) | string-identifier is niet de response-identifier | qti-text-entry-interaction, qti-extended-text-interaction | error | – |
+| [BIND-01](#bind-01) | response-identifier verwijst naar een response-declaratie | Alle 22 interacties (response-identifier is overal verplicht in de XSD). | error | – |
+| [IDREF-01](#idref-01) | Elke IDREF(S) verwijst naar een bestaande ID | IDREF: data-catalog-idref, aria-activedescendant, aria-errormessage, aria-det… | error | validatorgat |
+| [BIND-02](#bind-02) | Base-type en cardinality passen bij de interactie | Alle interacties in de tabel bindings. | error | binding |
+| [BIND-03](#bind-03) | Meer dan één keuze vraagt multiple | qti-choice-interaction, qti-hottext-interaction, qti-hotspot-interaction, qti… | error | – |
+| [ORDER-01](#order-01) | Deelselectie bij ordenen blijft binnen het aantal keuzes | qti-order-interaction, qti-graphic-order-interaction | error | – |
+| [POS-01](#pos-01) | min-choices bij position object | qti-position-object-interaction | error | – |
+| [STR-01](#str-01) | max-strings bij meerdere tekstantwoorden | qti-extended-text-interaction | error | – |
+| [HOT-01](#hot-01) | Default-hotspot alleen als laatste, nooit bij graphic gap match | qti-hotspot-choice, qti-associable-hotspot | error | – |
+| [COORDS-01](#coords-01) | coords passen bij shape | qti-hotspot-choice, qti-associable-hotspot, qti-area-map-entry, qti-media-int… | error | tegenstrijdigheid |
+| [PCI-03](#pci-03) | PCI heeft een module of interaction-modules | qti-portable-custom-interaction | error | – |
+| [SCOPE-01](#scope-01) | Gaps en hottexts alleen in hun eigen interactie | qti-gap, qti-hottext | error | – |
+| [ID-01](#id-01) | Identifiers van keuzes zijn uniek | qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, … | error | – |
+| [SHOW-01](#show-01) | Zichtbaarheid hangt aan een passende variabele | qti-feedback-block, qti-feedback-inline, qti-modal-feedback (outcome-identifi… | error | – |
+| [SHOW-02](#show-02) | Geen interacties in feedback (niet-adaptief) en template-content | qti-feedback-block, qti-feedback-inline, qti-template-block, qti-template-inline | error | – |
+| [PV-01](#pv-01) | Printed variable toont een outcome- of templatevariabele | qti-printed-variable | error | – |
+| [RP-01](#rp-01) | Geen toetsniveau-expressies in item-response-processing | qti-assessment-item/qti-response-processing (en alle nakomelingen). | error | – |
+| [RUBRIC-01](#rubric-01) | Rubric blocks nesten niet | qti-rubric-block (item, sectie, toets). | error | – |
+| [OUTCOME-01](#outcome-01) | mastery-value ligt tussen normal-minimum en normal-maximum | qti-outcome-declaration | error | opmerking |
+| [ARIA-01](#aria-01) | Geen role op source | source | error | – |
+| [ARIA-02](#aria-02) | Beperkte role op h1 | h1 | error | opmerking |
+| [PCI-01](#pci-01) | Contextvariabele van een PCI bestaat | qti-portable-custom-interaction/qti-context-variable | error | – |
+| [PCI-02](#pci-02) | Templatevariabele van een PCI bestaat | qti-portable-custom-interaction/qti-template-variable | error | attribuutnaam |
+| [LABEL-01](#label-01) | label vraagt tool-name en tool-version | qti-assessment-item met een nakomeling (of zichzelf) met @label | error | – |
+| [DECL-01](#decl-01) | Variabele-identifiers zijn uniek en niet gereserveerd | qti-context-declaration, qti-response-declaration, qti-outcome-declaration, q… | error | – |
+| [DECL-02](#decl-02) | Base-type hoort bij de cardinality | alle vier soorten declaraties | error | – |
+| [VAL-01](#val-01) | Waarden passen bij de declaratie | qti-correct-response, qti-default-value (in alle declaraties) | error | – |
+| [MAP-01](#map-01) | Mapping en area-mapping passen bij het base-type | qti-mapping, qti-area-mapping, qti-map-entry | error | – |
+| [RP-02](#rp-02) | Regels schrijven naar een passende variabele | qti-set-outcome-value, qti-lookup-outcome-value | error | – |
+| [RP-03](#rp-03) | Voorwaarden zijn boolean | qti-response-if, qti-response-else-if, qti-outcome-if, qti-outcome-else-if, q… | error | – |
+| [EXPR-01](#expr-01) | Operanden van expressies hebben het juiste type | alle 64 expressies (content set set-11) en qti-sum (set-18) | error | – |
+| [EXPR-02](#expr-02) | Toetsexpressies alleen in outcome processing | qti-response-processing, qti-template-processing, qti-template-default, qti-p… | error | opmerking |
+| [EXPR-03](#expr-03) | Vergelijken van floats en durations | qti-match, qti-member, qti-contains, qti-delete | error | – |
+| [RPT-01](#rpt-01) | Standaardtemplate vraagt de vaste namen | qti-response-processing met @template | error | – |
+| [RPT-02](#rpt-02) | Template én eigen regels | qti-response-processing | warning | – |
+| [TPL-01](#tpl-01) | Templateregels schrijven naar de juiste soort variabele | qti-set-template-value, qti-set-correct-response, qti-set-default-value, qti-… | error | – |
+| [TPL-02](#tpl-02) | Variabelereferentie in operatorattributen | operatorattributen van type IntegerOrVariableRef, FloatOrVariableRef, StringO… | error | – |
+| [FB-01](#fb-01) | Feedback is te zien | qti-modal-feedback, qti-feedback-block, qti-feedback-inline, qti-test-feedback | warning | – |
+| [ADAPT-01](#adapt-01) | Adaptief item zet completionStatus | qti-assessment-item[@adaptive='true'] | warning | – |
+| [CAT-01](#cat-01) | data-catalog-idref wijst naar een catalog | elk element met @data-catalog-idref | error | – |
+| [CAT-02](#cat-02) | Eén kaart per support, één default per kaart | qti-catalog, qti-card | error | – |
+| [CAT-03](#cat-03) | Bestanden van een kaart staan in het pakket | qti-file-href, qti-resource-icon | error | – |
+| [SSML-01](#ssml-01) | data-ssml bevat geldige JSON volgens het data-ssml-model | elk element met @data-ssml | error | – |
+| [OUT-01](#out-01) | Vaste outcome-namen hebben een vast type | qti-outcome-declaration met identifier SCORE, MAXSCORE of PASSED | error | – |
+| [BIND-04](#bind-04) | Eén interactie per responsevariabele | alle interacties, qti-response-declaration | error | – |
+| [TIME-01](#time-01) | duration alleen in tijdsafhankelijke items | qti-variable[@identifier='duration'] in items; ITEM.duration in outcome proce… | error | – |
+| [TEST-01](#test-01) | Pre-conditions en branch rules alleen bij lineair | qti-pre-condition, qti-branch-rule in sections en item-refs | warning | – |
+| [TEST-02](#test-02) | Branch target bestaat en wijst vooruit | qti-branch-rule | error | – |
+| [TEST-03](#test-03) | Selectie past bij het aantal kinderen | qti-selection in qti-assessment-section | error | – |
+| [TEST-04](#test-04) | Identifiers in een toets zijn uniek en zonder punt | qti-test-part, qti-assessment-section, qti-assessment-section-ref, qti-assess… | error | – |
+| [TEST-05](#test-05) | Geen adaptieve items in simultane test parts | qti-assessment-item-ref in qti-test-part[@submission-mode='simultaneous'] | error | – |
+| [TEST-06](#test-06) | Instellingen die alleen bij individual gelden | qti-item-session-control, qti-time-limits | warning | – |
+| [TEST-07](#test-07) | Verwijzingen in een toets komen uit | qti-assessment-item-ref, qti-assessment-section-ref, qti-assessment-stimulus-… | error | – |
+| [STIM-01](#stim-01) | Stimulusreferentie | qti-assessment-stimulus-ref | error | – |
+| [PKG-01](#pkg-01) | Manifest-basisregels | imscp:manifest, imscp:resource, imscp:file | error | – |
+| [PKG-02](#pkg-02) | Resource-type past bij de inhoud | imscp:resource | error | tegenstrijdigheid |
+| [PKG-03](#pkg-03) | Afhankelijkheden zijn compleet | imscp:dependency, imscp:resource | error | – |
+| [PKG-04](#pkg-04) | Identifier in metadata en item stemmen overeen | lom:general/lom:identifier, lom:general/lom:title in de resource-metadata | error | – |
+| [PKG-05](#pkg-05) | Veilig importeren | import van elk XML-bestand en elk zip-bestand | error | opmerking |
+| [TEST-08](#test-08) | Geen lege secties | qti-assessment-section | error | – |
+| [LANG-01](#lang-01) | lang en xml:lang spreken elkaar niet tegen | de 117 elementen met zowel lang als xml:lang | warning | – |
+| [EXPR-04](#expr-04) | Verboden attribuutwaarden in expressies | qti-round-to, qti-equal-rounded, qti-index, qti-repeat, qti-pattern-match/@pa… | error | – |
+
+## EXT-01
+
+**Extra attributen alleen als data-*.** Op elementen die vrije extensie-attributen toelaten mogen naast de in de XSD gedeclareerde attributen alleen attributen staan waarvan de naam met "data-" begint, daarna minstens één teken heeft, geen namespace heeft, XML-geldig is en geen hoofdletters bevat.
+
+- Context: Alle 130 elementen met een @data-*-rij in de dekkingsmatrix (wildcard extensionAnyTypeLax.Attr).
+- Controle: `voor elk attribuut zonder namespace dat niet in de XSD voor dit element staat: naam matcht ^data-[^A-Z]+$ (en is een geldige XML-naam).`
+- Ernst: error
+- specRef: `bind-3.0.1#SchematronRules`, `info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension`
+- Bron: schematron:RULESET_ROOTELEMENT_DATAEXTENSIONRULES, schematron:RULESET_GLOBALELEMENT_DATAEXTENSIONRULES, schematron:RULESET_LOCALELEMENT_DATAEXTENSIONRULES
+- **Correctie (aangevuld):** De Schematron controleert alleen het voorvoegsel "data-". De eisen "minstens één teken na het koppelteken" en "geen hoofdletters" komen uit de beschrijving van dataExtension in het Information Model en zijn toegevoegd.
+
+## NEST-01
+
+**Geen interactie binnen een interactie.** Een interactie-element mag nergens binnen een ander interactie-element staan, ook niet via prompt, keuzes of andere inhoud. De XSD laat dat structureel wel toe.
+
+- Context: Alle 22 interactie-elementen (qti-*-interaction).
+- Controle: `geen enkel element waarvan de naam eindigt op "-interaction" heeft een voorouder waarvan de naam eindigt op "-interaction".`
+- Ernst: error
+- specRef: `bind-3.0.1#SchematronRules`, `info§5.132#Data_SimpleChoice`
+- Bron: schematron:RULE_SET_INTERACTION_01A ... RULE_SET_INTERACTION_20A
+- **Correctie (typfout):** De twintig bronpatronen bevatten elf verschillende typfouten in elementnamen (o.a. qti-ordeer-interaction, qti-uploadd-interaction, qi-gap-match-interaction, qti-inloine-choice-interaction) en daardoor per interactie ontbrekende combinaties; de context van patroon 20A heet qti-custom-interation en vuurt nooit. De bedoeling ("interacties nesten niet") is eenduidig en voor alle interacties gelijk; wij toetsen die uniform.
+
+## MINMAX-01
+
+**max-choices niet kleiner dan min-choices.** Als max-choices niet 0 is (0 = geen bovengrens), mag het niet kleiner zijn dan min-choices.
+
+- Context: qti-choice-interaction, qti-order-interaction, qti-hottext-interaction, qti-hotspot-interaction, qti-graphic-order-interaction, qti-select-point-interaction, qti-position-object-interaction
+- Controle: `@max-choices = 0 or @max-choices >= @min-choices (met de XSD-defaults als het attribuut ontbreekt).`
+- Ernst: error
+- specRef: `info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices`, `bind-3.0.1#SchematronRules`
+- Bron: schematron:RULE_SET_INTERACTION_02B, 04B, 05B, 06B, 07B, 08B, 09B
+
+## MINMAX-02
+
+**max-associations niet kleiner dan min-associations.** Als max-associations niet 0 is (0 = geen bovengrens), mag het niet kleiner zijn dan min-associations.
+
+- Context: qti-associate-interaction, qti-match-interaction, qti-gap-match-interaction, qti-graphic-associate-interaction
+- Controle: `@max-associations = 0 or @max-associations >= @min-associations.`
+- Ernst: error
+- specRef: `info§5.8#Data_AssociateInteraction`, `bind-3.0.1#SchematronRules`
+- Bron: schematron:RULE_SET_INTERACTION_10B, 11B, 12B, 18B
+
+## MINMAX-03
+
+**match-max niet kleiner dan match-min.** Als match-max niet 0 is (0 = onbeperkt koppelbaar), mag het niet kleiner zijn dan match-min.
+
+- Context: qti-simple-associable-choice, qti-gap-text, qti-gap-img, qti-associable-hotspot
+- Controle: `@match-max = 0 or @match-max >= @match-min.`
+- Ernst: error
+- specRef: `info§5.131#Data_SimpleAssociableChoice`, `bind-3.0.1#SchematronRules`
+- Bron: schematron:RULE_SET_INTERACTION-RELATED_1, _2, _3, _4
+
+## MINMAX-04
+
+**max-plays niet kleiner dan min-plays.** Als max-plays niet 0 is (0 = onbeperkt, de default), mag het niet kleiner zijn dan min-plays.
+
+- Context: qti-media-interaction
+- Controle: `@max-plays = 0 or @max-plays >= @min-plays.`
+- Ernst: error
+- specRef: `info§5.92.3#DataCharacteristic_MediaInteraction.Attr_max-plays`, `bind-3.0.1#SchematronRules`
+- Bron: schematron:RULE_SET_INTERACTION_13B
+- **Correctie (uitzondering-toegevoegd):** De bronregel kent de uitzondering voor 0 niet en keurt daardoor max-plays="0" min-plays="1" af, terwijl het Information Model 0 als "geen limiet" definieert.
+
+## MINMAX-05
+
+**upper-bound niet kleiner dan lower-bound.** De bovengrens van een slider mag niet kleiner zijn dan de ondergrens.
+
+- Context: qti-slider-interaction
+- Controle: `@upper-bound >= @lower-bound.`
+- Ernst: error
+- specRef: `info§5.134#Data_SliderInteraction`, `bind-3.0.1#SchematronRules`
+- Bron: schematron:RULE_SET_INTERACTION_14B
+
+## STRID-01
+
+**string-identifier is niet de response-identifier.** Als een tekstinteractie een string-identifier heeft, moet die naar een andere variabele wijzen dan de response-identifier.
+
+- Context: qti-text-entry-interaction, qti-extended-text-interaction
+- Controle: `not(@string-identifier = @response-identifier).`
+- Ernst: error
+- specRef: `info§5.162#Data_TextEntryInteraction`, `bind-3.0.1#SchematronRules`
+- Bron: schematron:RULE_SET_INTERACTION_01B, 03B
+
+## BIND-01
+
+**response-identifier verwijst naar een response-declaratie.** De response-identifier van een interactie moet de identifier zijn van een qti-response-declaration in hetzelfde item.
+
+- Context: Alle 22 interacties (response-identifier is overal verplicht in de XSD).
+- Controle: `@response-identifier = //qti-assessment-item/qti-response-declaration/@identifier.`
+- Ernst: error
+- specRef: `info§5.15.7#DataCharacteristic_BasePromptInteraction.Attr_response-identifier`
+- Bron: info-model
+
+## IDREF-01
+
+**Elke IDREF(S) verwijst naar een bestaande ID.** Elk attribuut van XSD-type xs:IDREF of xs:IDREFS moet (elk van) zijn waarde(n) als xs:ID in hetzelfde document hebben. ID's zijn de id-attributen van elementen én de identifier van qti-response-declaration; die delen één naamruimte en moeten samen uniek zijn.
+
+- Context: IDREF: data-catalog-idref, aria-activedescendant, aria-errormessage, aria-details, qti-text-entry-interaction/@response-identifier en @string-identifier, qti-outcome-declaration/@variable-identifier-ref. IDREFS: aria-describedby, aria-labelledby, aria-controls, aria-owns, aria-flowto.
+- Controle: `voor elk xs:IDREF-attribuut en elk token van een xs:IDREFS-attribuut: waarde ∈ { alle xs:ID-waarden in het document }.`
+- Ernst: error
+- specRef: `info§5.162.1#DataCharacteristic_TextEntryInteraction.Attr_response-identifier`
+- Bron: xsd
+- **Correctie (validatorgat):** Dit is een gewone XSD-eis (ID/IDREF-integriteit). Xerces controleert hem, libxml2 (onze validate.mjs) niet: libxml2 meldt dubbele ID's wel, maar ontbrekende IDREF-doelen niet. Daarom staat hij hier, zodat de validatielaag hem afdekt.
+
+## BIND-02
+
+**Base-type en cardinality passen bij de interactie.** De response-declaratie waarnaar een interactie verwijst moet het base-type en de cardinality hebben die bij dat interactietype horen (zie tabel bindings).
+
+- Context: Alle interacties in de tabel bindings.
+- Controle: `zoek de qti-response-declaration met identifier = @response-identifier van déze interactie; base-type en cardinality moeten in de toegestane combinaties voor dit interactietype vallen.`
+- Ernst: error
+- specRef: `info§5.30#Data_ChoiceInteraction`, `info§2.4#Main2p4`
+- Bron: schematron:RULE_SET_INTERACTION_01B, 15B, 16B, 17B, 18B, 19B, info-model
+- **Correctie (binding):** De bronregels testen of er ergens in het document een declaratie met het juiste base-type bestaat, niet of de declaratie van deze interactie klopt; en ze controleren de cardinality niet. Wij koppelen aan de eigen response-identifier en nemen base-type én cardinality uit de klassebeschrijvingen van het Information Model. Bij text-entry en extended-text met record-cardinality geldt de base-type-eis niet (de velden zijn dan vastgelegd).
+
+| Interactie | base-type | cardinality | Extra | specRef |
+|---|---|---|---|---|
+| `qti-choice-interaction` | identifier | single, multiple | max-choices > 1 of 0 vereist multiple; max-choices = 1 met multiple mag. | `info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices` |
+| `qti-order-interaction` | identifier | ordered |  | `info§2.4.1.2#OrderInt` |
+| `qti-associate-interaction` | pair | single, multiple |  | `info§5.8#Data_AssociateInteraction` |
+| `qti-match-interaction` | directedPair | single, multiple |  | `info§5.89#Data_MatchInteraction` |
+| `qti-gap-match-interaction` | directedPair | single, multiple |  | `info§5.57#Data_GapMatchInteraction` |
+| `qti-inline-choice-interaction` | identifier | single |  | `info§5.74#Data_InlineChoiceInteraction` |
+| `qti-text-entry-interaction` | string, integer, float | single, record |  | `info§5.162#Data_TextEntryInteraction` |
+| `qti-extended-text-interaction` | string, integer, float | single, multiple, ordered, record |  | `info§5.48#Data_ExtendedTextInteraction` |
+| `qti-hottext-interaction` | identifier | single, multiple |  | `info§5.66#Data_HotTextInteraction` |
+| `qti-hotspot-interaction` | identifier | single, multiple |  | `info§5.68#Data_HotspotInteraction` |
+| `qti-select-point-interaction` | point | single, multiple |  | `info§5.128#Data_SelectPointInteraction` |
+| `qti-graphic-order-interaction` | identifier | ordered |  | `info§5.61#Data_GraphicOrderInteraction` |
+| `qti-graphic-associate-interaction` | pair | single, multiple |  | `info§5.59#Data_GraphicAssociateInteraction` |
+| `qti-graphic-gap-match-interaction` | directedPair | multiple |  | `info§5.60#Data_GraphicGapMatchInteraction` |
+| `qti-position-object-interaction` | point | single, multiple |  | `info§5.107#Data_PositionObjectInteraction` |
+| `qti-slider-interaction` | integer, float | single |  | `info§5.134#Data_SliderInteraction` |
+| `qti-media-interaction` | integer | single |  | `info§5.92#Data_MediaInteraction` |
+| `qti-drawing-interaction` | file | single |  | `info§5.44#Data_DrawingInteraction` |
+| `qti-upload-interaction` | file | single |  | `info§5.165#Data_UploadInteraction` |
+| `qti-end-attempt-interaction` | boolean | single |  | `info§5.45#Data_EndAttemptInteraction` |
+
+## BIND-03
+
+**Meer dan één keuze vraagt multiple.** Staat de bovengrens van een interactie (max-choices of max-associations) op 0 (onbeperkt) of op meer dan 1, dan moet de gekoppelde response-declaratie cardinality multiple hebben (bij order/graphic-order: ordered). Een gap-match met meer dan één gap vraagt ook multiple.
+
+- Context: qti-choice-interaction, qti-hottext-interaction, qti-hotspot-interaction, qti-select-point-interaction, qti-position-object-interaction (max-choices); qti-associate-interaction, qti-match-interaction, qti-gap-match-interaction, qti-graphic-associate-interaction (max-associations); qti-gap-match-interaction (aantal qti-gap)
+- Controle: `(@max-choices|@max-associations) ∈ {0} ∪ [2,∞) ⇒ cardinality(gekoppelde declaratie) = multiple; count(.//qti-gap) > 1 ⇒ multiple.`
+- Ernst: error
+- specRef: `info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices`, `info§5.57#Data_GapMatchInteraction`
+- Bron: info-model, schematron:RULE_SET_SPECIFIC_CLASS_RESPONSEDEC
+
+## ORDER-01
+
+**Deelselectie bij ordenen blijft binnen het aantal keuzes.** Bij order en graphic-order geldt: als min-choices gezet is, is het minstens 1 en niet meer dan het aantal keuzes; max-choices is niet kleiner dan min-choices en niet groter dan het aantal keuzes. Zonder min-choices moeten alle keuzes geordend worden en wordt max-choices genegeerd.
+
+- Context: qti-order-interaction, qti-graphic-order-interaction
+- Controle: `@min-choices ⇒ 1 ≤ @min-choices ≤ count(keuzes); @max-choices ⇒ @max-choices ≥ @min-choices en ≤ count(keuzes); geen @min-choices maar wel @max-choices ⇒ waarschuwing (wordt genegeerd).`
+- Ernst: error
+- specRef: `info§5.97.2#DataCharacteristic_OrderInteraction.Attr_min-choices`, `info§5.61.1#DataCharacteristic_GraphicOrderInteraction.Attr_min-choices`
+- Bron: info-model
+
+## POS-01
+
+**min-choices bij position object.** Als min-choices op een position-object-interactie gezet is, is het minstens 1.
+
+- Context: qti-position-object-interaction
+- Controle: `@min-choices ⇒ @min-choices ≥ 1.`
+- Ernst: error
+- specRef: `info§5.107.2#DataCharacteristic_PositionObjectInteraction.Attr_min-choices`
+- Bron: info-model
+
+## STR-01
+
+**max-strings bij meerdere tekstantwoorden.** Is een extended-text-interactie gekoppeld aan een container (multiple of ordered), dan is max-strings verplicht; min-strings mag niet groter zijn dan max-strings.
+
+- Context: qti-extended-text-interaction
+- Controle: `cardinality ∈ {multiple, ordered} ⇒ @max-strings aanwezig; @min-strings ≤ @max-strings.`
+- Ernst: error
+- specRef: `info§5.48.6#DataCharacteristic_ExtendedTextInteraction.Attr_max-strings`, `info§5.48.7#DataCharacteristic_ExtendedTextInteraction.Attr_min-strings`
+- Bron: info-model
+
+## HOT-01
+
+**Default-hotspot alleen als laatste, nooit bij graphic gap match.** Een hotspot met shape default moet de laatste hotspot van de interactie zijn. In een graphic-gap-match-interactie mag geen default-hotspot voorkomen.
+
+- Context: qti-hotspot-choice, qti-associable-hotspot
+- Controle: `@shape='default' ⇒ geen volgende hotspot-sibling; ancestor qti-graphic-gap-match-interaction ⇒ @shape ≠ 'default'.`
+- Ernst: error
+- specRef: `info§5.68#Data_HotspotInteraction`, `info§5.60#Data_GraphicGapMatchInteraction`
+- Bron: info-model
+
+## COORDS-01
+
+**coords passen bij shape.** Het aantal waarden in coords hoort bij de shape: rect 4 (links, boven, rechts, onder), circle 3 (middelpunt x, y, straal), ellipse 4 (middelpunt x, y, horizontale en verticale straal; verouderd), poly een even aantal van minstens 6 waarbij het eerste en laatste punt gelijk horen te zijn. Elke waarde is een geheel getal of een percentage.
+
+- Context: qti-hotspot-choice, qti-associable-hotspot, qti-area-map-entry, qti-media-interaction/@coords
+- Controle: `aantal en vorm van de komma-gescheiden waarden per @shape; poly met ongelijk eerste/laatste punt ⇒ waarschuwing; shape ellipse ⇒ waarschuwing (verouderd, gebruik circle of poly).`
+- Ernst: error
+- specRef: `info§7.9#Derived_Coords`, `info§8.29#Enumerated_ShapeEnum`
+- Bron: info-model
+- **Correctie (tegenstrijdigheid):** Voor shape default zegt het Information Model dat er geen coördinaten gegeven horen te worden, maar coords is in de XSD verplicht en het patroon eist minstens drie waarden. Om XSD-geldig te blijven schrijft de editor bij default coords die het hele beeld beslaan (0,0,100%,100%) en negeert ze bij het lezen.
+
+## PCI-03
+
+**PCI heeft een module of interaction-modules.** Een portable custom interaction heeft óf het attribuut module, óf een qti-interaction-modules-kind (of beide).
+
+- Context: qti-portable-custom-interaction
+- Controle: `@module or qti-interaction-modules.`
+- Ernst: error
+- specRef: `info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module`
+- Bron: info-model
+
+## SCOPE-01
+
+**Gaps en hottexts alleen in hun eigen interactie.** qti-gap mag alleen binnen een qti-gap-match-interaction staan en qti-hottext alleen binnen een qti-hottext-interaction. De XSD staat ze in gewone lopende tekst toe.
+
+- Context: qti-gap, qti-hottext
+- Controle: `qti-gap ⇒ ancestor qti-gap-match-interaction; qti-hottext ⇒ ancestor qti-hottext-interaction; qti-hottext bevat geen qti-hottext.`
+- Ernst: error
+- specRef: `info§5.55#Data_Gap`, `info§5.65#Data_HotText`
+- Bron: info-model
+
+## ID-01
+
+**Identifiers van keuzes zijn uniek.** De identifier van een keuze, gap, hottext of hotspot mag niet gelijk zijn aan die van een andere keuze in dezelfde interactie of aan de identifier van een itemvariabele.
+
+- Context: qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, qti-gap-text, qti-gap-img, qti-hottext, qti-hotspot-choice, qti-associable-hotspot
+- Controle: `identifier uniek binnen de interactie en ∉ { identifiers van response-, outcome-, template- en context-declaraties }.`
+- Ernst: error
+- specRef: `info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier`
+- Bron: info-model
+
+## SHOW-01
+
+**Zichtbaarheid hangt aan een passende variabele.** outcome-identifier van feedback verwijst naar een outcome-declaratie met base-type identifier en cardinality single of multiple; template-identifier van template-content en van keuzes verwijst naar een template-declaratie met base-type identifier en cardinality single of multiple.
+
+- Context: qti-feedback-block, qti-feedback-inline, qti-modal-feedback (outcome-identifier); qti-template-block, qti-template-inline en alle keuzes met template-identifier
+- Controle: `declaratie bestaat ∧ base-type = identifier ∧ cardinality ∈ {single, multiple}.`
+- Ernst: error
+- specRef: `info§5.49.1#DataCharacteristic_FeedbackBlock.Attr_outcome-identifier`, `info§5.145.1#DataCharacteristic_TemplateBlock.Attr_template-identifier`, `info§5.132.3#DataCharacteristic_SimpleChoice.Attr_template-identifier`
+- Bron: info-model
+
+## SHOW-02
+
+**Geen interacties in feedback (niet-adaptief) en template-content.** Feedback in een niet-adaptief item (adaptive niet true) en template-blocks/-inlines mogen geen interactie bevatten, direct of indirect.
+
+- Context: qti-feedback-block, qti-feedback-inline, qti-template-block, qti-template-inline
+- Controle: `feedback: ancestor-item @adaptive != 'true' ⇒ geen nakomeling *-interaction; template-block/-inline: nooit een nakomeling *-interaction.`
+- Ernst: error
+- specRef: `info§5.49#Data_FeedbackBlock`, `info§5.145#Data_TemplateBlock`
+- Bron: info-model
+
+## PV-01
+
+**Printed variable toont een outcome- of templatevariabele.** qti-printed-variable verwijst naar een gedeclareerde outcome- of templatevariabele, nooit naar een responsevariabele.
+
+- Context: qti-printed-variable
+- Controle: `@identifier ∈ outcome- ∪ template-declaraties (item) of testvariabelen (test).`
+- Ernst: error
+- specRef: `info§7.30#Derived_PrintedVariable`
+- Bron: info-model
+
+## RP-01
+
+**Geen toetsniveau-expressies in item-response-processing.** In de response processing van een item mogen qti-outcome-minimum, qti-outcome-maximum en qti-test-variables niet voorkomen; die werken alleen op toetsniveau.
+
+- Context: qti-assessment-item/qti-response-processing (en alle nakomelingen).
+- Controle: `geen nakomeling qti-outcome-minimum, qti-outcome-maximum of qti-test-variables.`
+- Ernst: error
+- specRef: `bind-3.0.1#SchematronRules`, `info§2.11#Main2p11`
+- Bron: schematron:RULE_SET_GENERAL_1
+
+## RUBRIC-01
+
+**Rubric blocks nesten niet.** Een qti-rubric-block mag geen ander qti-rubric-block bevatten, op welke diepte ook.
+
+- Context: qti-rubric-block (item, sectie, toets).
+- Controle: `geen nakomeling qti-rubric-block.`
+- Ernst: error
+- specRef: `bind-3.0.1#SchematronRules`, `info§5.120#Data_RubricBlock`
+- Bron: schematron:RULE_SET_RUBRICBLOCK
+
+## OUTCOME-01
+
+**mastery-value ligt tussen normal-minimum en normal-maximum.** Als mastery-value gezet is, mag die niet onder normal-minimum en niet boven normal-maximum liggen (voor zover die gezet zijn).
+
+- Context: qti-outcome-declaration
+- Controle: `not(@mastery-value < @normal-minimum) and not(@mastery-value > @normal-maximum).`
+- Ernst: error
+- specRef: `info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value`, `bind-3.0.1#SchematronRules`
+- Bron: schematron:RULE_SET_SPECIFIC_CLASS_OUTCOMEDEC
+- **Correctie (opmerking):** Let op: normal-minimum heeft in 3.0.1 default 0.0. Een mastery-value onder 0 is dus ook zonder expliciete normal-minimum fout.
+
+## ARIA-01
+
+**Geen role op source.** Het element source mag geen role-attribuut hebben.
+
+- Context: source
+- Controle: `count(@role) = 0.`
+- Ernst: error
+- specRef: `bind-3.0.1#SchematronRules`
+- Bron: schematron:RULE_SET_ARIA_ROLES_1
+
+## ARIA-02
+
+**Beperkte role op h1.** Een h1 mag alleen role heading, tab of presentation hebben (of geen role).
+
+- Context: h1
+- Controle: `not(@role) or @role = ('heading', 'tab', 'presentation').`
+- Ernst: error
+- specRef: `bind-3.0.1#SchematronRules`
+- Bron: schematron:RULE_SET_ARIA_ROLES_1
+- **Correctie (opmerking):** De spec beperkt alleen h1, niet h2-h6. Wij breiden de regel niet uit; de editor kan voor h2-h6 wel dezelfde keuzes aanbieden (ontwerpkeuze).
+
+## PCI-01
+
+**Contextvariabele van een PCI bestaat.** Een qti-context-variable in een PCI verwijst naar QTI_CONTEXT of naar een qti-context-declaration van het item.
+
+- Context: qti-portable-custom-interaction/qti-context-variable
+- Controle: `@identifier = 'QTI_CONTEXT' or @identifier = //qti-assessment-item/qti-context-declaration/@identifier.`
+- Ernst: error
+- specRef: `bind-3.0.1#SchematronRules`, `info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration`
+- Bron: schematron:RULE_SET_INTERACTION_20B
+
+## PCI-02
+
+**Templatevariabele van een PCI bestaat.** Een qti-template-variable in een PCI verwijst via template-identifier naar een qti-template-declaration van het item.
+
+- Context: qti-portable-custom-interaction/qti-template-variable
+- Controle: `@template-identifier = //qti-assessment-item/qti-template-declaration/@identifier.`
+- Ernst: error
+- specRef: `bind-3.0.1#SchematronRules`, `info§7.38#Derived_TemplateUniqueIDRef`
+- Bron: schematron:RULE_SET_INTERACTION_20B
+- **Correctie (attribuutnaam):** De bronregel test @templateIdentifier; dat attribuut bestaat niet (het heet template-identifier), waardoor elke PCI met een qti-template-variable faalt.
+
+## LABEL-01
+
+**label vraagt tool-name en tool-version.** Gebruikt een item ergens het attribuut label, dan moeten tool-name en tool-version op qti-assessment-item gezet zijn.
+
+- Context: qti-assessment-item met een nakomeling (of zichzelf) met @label
+- Controle: `//@label ⇒ /qti-assessment-item/@tool-name and /qti-assessment-item/@tool-version.`
+- Ernst: error
+- specRef: `info§5.20.5#DataCharacteristic_BaseSequenceXBase.Attr_label`
+- Bron: info-model
+
+## DECL-01
+
+**Variabele-identifiers zijn uniek en niet gereserveerd.** Alle variabelen van een item (context-, response-, outcome- en templatedeclaraties) delen één naamruimte: een identifier komt maar één keer voor. De namen completionStatus, numAttempts en duration zijn gereserveerd voor ingebouwde variabelen, en QTI_CONTEXT voor de ingebouwde contextvariabele.
+
+- Context: qti-context-declaration, qti-response-declaration, qti-outcome-declaration, qti-template-declaration
+- Controle: `identifiers onderling uniek; ∉ {completionStatus, numAttempts, duration, QTI_CONTEXT}.`
+- Ernst: error
+- specRef: `info§5.115.1#DataCharacteristic_ResponseDeclaration.Attr_identifier`, `info§5.34#Data_ContextDeclaration`
+- Bron: info-model
+
+## DECL-02
+
+**Base-type hoort bij de cardinality.** Een variabele met cardinality single, multiple of ordered heeft een base-type; een variabele met cardinality record heeft er geen.
+
+- Context: alle vier soorten declaraties
+- Controle: `@cardinality = 'record' ⇔ not(@base-type).`
+- Ernst: error
+- specRef: `info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type`
+- Bron: info-model
+
+## VAL-01
+
+**Waarden passen bij de declaratie.** De qti-value's in qti-correct-response en qti-default-value moeten geldige waarden van het base-type zijn; bij single precies één waarde; de volgorde telt alleen bij ordered. Bij record heeft elke qti-value een field-identifier en een base-type; buiten record horen die attributen er niet.
+
+- Context: qti-correct-response, qti-default-value (in alle declaraties)
+- Controle: `lexicale vorm per base-type (identifier = NCName, pair/directedPair = twee identifiers, point = twee gehele getallen, boolean = true/false, …); single ⇒ count(qti-value) = 1; record ⇔ @field-identifier en @base-type op elke qti-value.`
+- Ernst: error
+- specRef: `info§7.46#Derived_Value`, `info§5.35#Data_CorrectResponse`, `info§8.13#Enumerated_BaseTypeEnum`
+- Bron: info-model
+
+## MAP-01
+
+**Mapping en area-mapping passen bij het base-type.** qti-area-mapping mag alleen in een declaratie met base-type point. qti-mapping is niet bedoeld voor base-type file of duration en, door de onnauwkeurigheid van vergelijken, af te raden voor float. Elke map-key moet een geldige waarde van het base-type zijn en mag niet dubbel voorkomen.
+
+- Context: qti-mapping, qti-area-mapping, qti-map-entry
+- Controle: `qti-area-mapping ⇒ ../@base-type = 'point'; qti-mapping ⇒ ../@base-type ∉ {file, duration} (float ⇒ waarschuwing); map-key's uniek (bij case-sensitive=false hoofdletterongevoelig).`
+- Ernst: error
+- specRef: `info§5.88#Data_Mapping`, `info§5.115#Data_ResponseDeclaration`
+- Bron: info-model
+
+## RP-02
+
+**Regels schrijven naar een passende variabele.** qti-set-outcome-value en qti-lookup-outcome-value schrijven naar een gedeclareerde outcomevariabele; de expressie heeft hetzelfde base-type en dezelfde cardinality als die variabele (geen automatische omzetting tussen integer en float). qti-lookup-outcome-value vereist dat de outcome een lookup table heeft; bij een match table moet de expressie integer zijn, bij een interpolation table integer, float of duration.
+
+- Context: qti-set-outcome-value, qti-lookup-outcome-value
+- Controle: `@identifier ∈ outcome-declaraties; type(expressie) = type(outcome); lookup ⇒ outcome heeft qti-match-table of qti-interpolation-table.`
+- Ernst: error
+- specRef: `info§5.130#Data_SetValue`, `info§5.87#Data_LookupOutcomeValue`
+- Bron: info-model
+
+## RP-03
+
+**Voorwaarden zijn boolean.** De expressie in een response-, outcome- of template-if/else-if, in qti-template-constraint, in pre-conditions en in branch rules is een enkele boolean.
+
+- Context: qti-response-if, qti-response-else-if, qti-outcome-if, qti-outcome-else-if, qti-template-if, qti-template-else-if, qti-template-constraint, qti-pre-condition, qti-branch-rule
+- Controle: `effectief base-type = boolean, cardinality = single.`
+- Ernst: error
+- specRef: `info§5.117#Data_ResponseIf`, `info§5.150#Data_TemplateConstraint`
+- Bron: info-model
+
+## EXPR-01
+
+**Operanden van expressies hebben het juiste type.** Elke operator stelt eisen aan base-type en cardinality van zijn operanden (zie de tabel in de spec-brief van stap 4). Een expressie die daar niet aan voldoet is ongeldig, ook al laat de XSD elke expressie toe.
+
+- Context: alle 64 expressies (content set set-11) en qti-sum (set-18)
+- Controle: `statische typecontrole per operator volgens info §2.11.`
+- Ernst: error
+- specRef: `info§2.11#Main2p11`
+- Bron: info-model
+
+## EXPR-02
+
+**Toetsexpressies alleen in outcome processing.** qti-number-correct, -incorrect, -presented, -responded, -selected, qti-outcome-minimum, qti-outcome-maximum en qti-test-variables mogen alleen in outcome processing van een toets voorkomen, niet in response of template processing.
+
+- Context: qti-response-processing, qti-template-processing, qti-template-default, qti-pre-condition, qti-branch-rule
+- Controle: `geen van deze elementen als nakomeling.`
+- Ernst: error
+- specRef: `info§2.11#Main2p11`
+- Bron: info-model, schematron:RULE_SET_GENERAL_1
+- **Correctie (opmerking):** Uitbreiding van RP-01: de Schematron controleert alleen drie van de acht, en alleen in item-RP.
+
+## EXPR-03
+
+**Vergelijken van floats en durations.** qti-match, qti-member, qti-contains en qti-delete horen niet op float-waarden (waarschuwing) en mogen niet op duration (fout). Voor getallen is qti-equal of qti-equal-rounded bedoeld, voor tijdsduren qti-duration-lt/-gte.
+
+- Context: qti-match, qti-member, qti-contains, qti-delete
+- Controle: `base-type operanden = duration ⇒ fout; = float ⇒ waarschuwing.`
+- Ernst: error
+- specRef: `info§2.11#Main2p11`
+- Bron: info-model
+
+## RPT-01
+
+**Standaardtemplate vraagt de vaste namen.** Een item dat een standaard-RP-template gebruikt, heeft een response-declaratie RESPONSE en een outcome SCORE (float, single). match_correct vraagt een correct-response op RESPONSE; map_response een mapping; map_response_point base-type point met een area-mapping. Een template werkt dus maar voor één interactie.
+
+- Context: qti-response-processing met @template
+- Controle: `template ∈ {match_correct, map_response, map_response_point, CC2_*} ⇒ RESPONSE en SCORE(float, single) gedeclareerd + de eis per template.`
+- Ernst: error
+- specRef: `info§2.5.1#RPTemplate`
+- Bron: info-model
+
+## RPT-02
+
+**Template én eigen regels.** Als qti-response-processing zowel een template-attribuut als eigen regels bevat, gelden de eigen regels. De editor moet dit niet zo opslaan zonder dat de auteur het weet.
+
+- Context: qti-response-processing
+- Controle: `@template and * ⇒ waarschuwing.`
+- Ernst: warning
+- specRef: `info§4.6#Root_ResponseProcessing`
+- Bron: info-model
+
+## TPL-01
+
+**Templateregels schrijven naar de juiste soort variabele.** qti-set-template-value schrijft naar een templatevariabele, qti-set-correct-response naar een responsevariabele, qti-set-default-value naar een response- of outcomevariabele; het type van de expressie past bij die variabele. qti-template-default (op toetsniveau) wijst naar een templatevariabele van het item.
+
+- Context: qti-set-template-value, qti-set-correct-response, qti-set-default-value, qti-template-default
+- Controle: `doelvariabele bestaat, is van de juiste soort en heeft hetzelfde base-type en dezelfde cardinality als de expressie.`
+- Ernst: error
+- specRef: `info§6.50#Abstract_TemplateRuleGroup`, `info§5.152#Data_TemplateDefault`
+- Bron: info-model
+
+## TPL-02
+
+**Variabelereferentie in operatorattributen.** Attributen die een getal of variabelenaam accepteren (bijv. min/max van qti-random-integer, figures, n van qti-index, number-repeats, min/max van qti-any-n) moeten, als er een naam staat, verwijzen naar een template- of outcomevariabele met het passende base-type en single cardinality. Bij string-attributen (pattern van qti-pattern-match) staat de naam tussen accolades: {naam}.
+
+- Context: operatorattributen van type IntegerOrVariableRef, FloatOrVariableRef, StringOrVariableRef
+- Controle: `naam ⇒ variabele bestaat, single, base-type integer/float/string volgens het attribuut.`
+- Ernst: error
+- specRef: `info§2.7#Main2p7`
+- Bron: info-model
+
+## FB-01
+
+**Feedback is te zien.** Feedback die aan een outcome hangt waaraan in de response processing nooit een waarde wordt toegekend, of aan een identifier die nooit wordt gezet, verschijnt nooit (show) of altijd (hide). De editor waarschuwt.
+
+- Context: qti-modal-feedback, qti-feedback-block, qti-feedback-inline, qti-test-feedback
+- Controle: `er bestaat een set-outcome-value/lookup-outcome-value op outcome-identifier die identifier kan opleveren (statische benadering).`
+- Ernst: warning
+- specRef: `info§5.93#Data_ModalFeedback`
+- Bron: info-model
+
+## ADAPT-01
+
+**Adaptief item zet completionStatus.** Een adaptief item (adaptive=true) hoort de ingebouwde outcome completionStatus op completed te zetten zodra de cyclus klaar is; anders bepaalt alleen de delivery engine wanneer het stopt.
+
+- Context: qti-assessment-item[@adaptive='true']
+- Controle: `de response processing bevat een set-outcome-value op completionStatus met waarde completed.`
+- Ernst: warning
+- specRef: `info§2.2.1#Lifecycle`, `info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive`
+- Bron: info-model
+
+## CAT-01
+
+**data-catalog-idref wijst naar een catalog.** data-catalog-idref wijst naar het id van een qti-catalog in hetzelfde item (of dezelfde stimulus), niet naar een willekeurig element.
+
+- Context: elk element met @data-catalog-idref
+- Controle: `//qti-catalog[@id = current()/@data-catalog-idref] bestaat.`
+- Ernst: error
+- specRef: `info§5.20.8#DataCharacteristic_BaseSequenceXBase.Attr_data-catalog-idref`, `info§5.28#Data_Catalog`
+- Bron: info-model
+
+## CAT-02
+
+**Eén kaart per support, één default per kaart.** Binnen één catalog komt elke support maar op één qti-card voor. Binnen een kaart heeft hoogstens één qti-card-entry default="true".
+
+- Context: qti-catalog, qti-card
+- Controle: `support-waarden uniek per catalog; count(qti-card-entry[@default='true']) ≤ 1.`
+- Ernst: error
+- specRef: `info§5.26.1#DataCharacteristic_Card.Attr_support`, `info§5.27.2#DataCharacteristic_CardEntry.Attr_default`
+- Bron: info-model
+
+## CAT-03
+
+**Bestanden van een kaart staan in het pakket.** qti-file-href op kaarten en companion materials, en qti-resource-icon, verwijzen naar bestanden die in het contentpakket zitten.
+
+- Context: qti-file-href, qti-resource-icon
+- Controle: `relatieve href ⇒ bestand in het pakket (bij een los item: waarschuwing).`
+- Ernst: error
+- specRef: `info§5.26#Data_Card`, `info§5.80#Data_ItemFileInfo`
+- Bron: info-model
+
+## SSML-01
+
+**data-ssml bevat geldige JSON volgens het data-ssml-model.** De waarde van data-ssml is een JSON-object met hoogstens de sleutels break, phoneme, prosody, say-as en sub, elk met de velden uit het data-ssml-model (o.a. sub.alias verplicht, phoneme.alphabet ipa of x-sampa).
+
+- Context: elk element met @data-ssml
+- Controle: `JSON.parse slaagt en het object voldoet aan het JSON-schema van de data-ssml-specificatie.`
+- Ernst: error
+- specRef: `info§5.20.10#DataCharacteristic_BaseSequenceXBase.Attr_data-ssml`
+- Bron: info-model, data-ssml 1.0
+
+## OUT-01
+
+**Vaste outcome-namen hebben een vast type.** Wordt een outcome SCORE of MAXSCORE genoemd, dan is die float; PASSED is boolean. De namen zelf zijn een aanbeveling, het type bij die namen een eis.
+
+- Context: qti-outcome-declaration met identifier SCORE, MAXSCORE of PASSED
+- Controle: `SCORE/MAXSCORE ⇒ base-type float; PASSED ⇒ base-type boolean (cardinality single).`
+- Ernst: error
+- specRef: `info§2.2.2#Variables`
+- Bron: info-model
+
+## BIND-04
+
+**Eén interactie per responsevariabele.** Een responsevariabele hoort bij precies één interactie; twee interacties met dezelfde response-identifier zijn niet toegestaan. Een responsevariabele zonder interactie is wel toegestaan (bijv. string-identifier) maar verdient een waarschuwing als hij nergens wordt gebruikt.
+
+- Context: alle interacties, qti-response-declaration
+- Controle: `response-identifiers van interacties onderling uniek.`
+- Ernst: error
+- specRef: `info§2.2.2#Variables`, `info§5.115#Data_ResponseDeclaration`
+- Bron: info-model
+
+## TIME-01
+
+**duration alleen in tijdsafhankelijke items.** De ingebouwde variabele duration van een item mag alleen in expressies worden gebruikt als het item time-dependent="true" heeft.
+
+- Context: qti-variable[@identifier='duration'] in items; ITEM.duration in outcome processing
+- Controle: `verwijzing naar duration ⇒ item @time-dependent = 'true'.`
+- Ernst: error
+- specRef: `info§2.2.2#Variables`, `info§4.1.8#RootCharacteristic_AssessmentItem.Attr_time-dependent`
+- Bron: info-model
+
+## TEST-01
+
+**Pre-conditions en branch rules alleen bij lineair.** Pre-conditions en branch rules werken alleen in test parts met navigation-mode linear; in nonlinear worden ze genegeerd. Op test parts zelf werken ze altijd.
+
+- Context: qti-pre-condition, qti-branch-rule in sections en item-refs
+- Controle: `voorouder qti-test-part/@navigation-mode = 'nonlinear' ⇒ waarschuwing.`
+- Ernst: warning
+- specRef: `info§2.8.3#Main2p8p3`
+- Bron: info-model
+
+## TEST-02
+
+**Branch target bestaat en wijst vooruit.** Het target van een branch rule is EXIT_SECTION, EXIT_TESTPART, EXIT_TEST, of de identifier van een item-ref of section verderop in dezelfde test part (bij item/section), of van een andere test part (bij een test part). Terugspringen (cycli) mag niet.
+
+- Context: qti-branch-rule
+- Controle: `target ∈ {EXIT_SECTION, EXIT_TESTPART, EXIT_TEST} ∪ identifiers die in documentvolgorde ná de huidige komen binnen dezelfde test part (of andere test parts).`
+- Ernst: error
+- specRef: `info§5.23#Data_BranchRule`
+- Bron: info-model
+
+## TEST-03
+
+**Selectie past bij het aantal kinderen.** select is niet kleiner dan het aantal kinderen met required="true", en niet groter dan het aantal kinderen tenzij with-replacement="true". Een subsectie telt als één kind.
+
+- Context: qti-selection in qti-assessment-section
+- Controle: `count(required kinderen) ≤ @select; @with-replacement != 'true' ⇒ @select ≤ count(kinderen).`
+- Ernst: error
+- specRef: `info§5.129#Data_Selection`, `info§4.2.2#RootCharacteristic_AssessmentSection.Attr_required`
+- Bron: info-model
+
+## TEST-04
+
+**Identifiers in een toets zijn uniek en zonder punt.** Identifiers van test parts, sections, section-refs en item-refs zijn uniek in de toets. Een punt in een identifier is gereserveerd voor prefixen (ITEM.SCORE) en hoort niet in deze identifiers.
+
+- Context: qti-test-part, qti-assessment-section, qti-assessment-section-ref, qti-assessment-item-ref
+- Controle: `identifiers uniek binnen de toets (incl. via section-refs ingevoegde sections); geen '.' in de identifier.`
+- Ernst: error
+- specRef: `info§4.4.1#RootCharacteristic_AssessmentTest.Attr_identifier`, `info§5.6#Data_AssessmentItemRef`
+- Bron: info-model
+
+## TEST-05
+
+**Geen adaptieve items in simultane test parts.** Adaptieve items passen niet in een test part met submission-mode simultaneous.
+
+- Context: qti-assessment-item-ref in qti-test-part[@submission-mode='simultaneous']
+- Controle: `geraadpleegd item ⇒ @adaptive != 'true'.`
+- Ernst: error
+- specRef: `info§2.2.1#Lifecycle`, `info§2.8.2#Main2p8p2`
+- Bron: info-model
+
+## TEST-06
+
+**Instellingen die alleen bij individual gelden.** allow-skipping en validate-responses hebben alleen effect in test parts met submission-mode individual; min-time op sections en item-refs alleen bij navigation-mode linear.
+
+- Context: qti-item-session-control, qti-time-limits
+- Controle: `anders ⇒ waarschuwing (instelling wordt genegeerd).`
+- Ernst: warning
+- specRef: `info§7.19.6#DerivedCharacteristic_ItemSessionControl.Attr_allow-skipping`, `info§7.40.1#DerivedCharacteristic_TimeLimits.Attr_min-time`
+- Bron: info-model
+
+## TEST-07
+
+**Verwijzingen in een toets komen uit.** href van item-refs, section-refs en stimulus-refs wijst naar een bestand in het pakket met het juiste root-element (item, section, stimulus). weight-identifier in expressies wijst naar een qti-weight van het betreffende item-ref; variable-mapping en template-default wijzen naar variabelen die in het item bestaan.
+
+- Context: qti-assessment-item-ref, qti-assessment-section-ref, qti-assessment-stimulus-ref, qti-weight, qti-variable-mapping, qti-template-default
+- Controle: `bestand bestaat in pakket en root klopt; identifiers bestaan in het gerefereerde item.`
+- Ernst: error
+- specRef: `info§5.6.5#DataCharacteristic_AssessmentItemRef.Attr_href`, `info§7.5#Derived_AssessmentSectionRef`, `info§7.48#Derived_VariableMapping`
+- Bron: info-model
+
+## STIM-01
+
+**Stimulusreferentie.** De identifiers van qti-assessment-stimulus-ref binnen een item zijn uniek; href wijst naar een document met qti-assessment-stimulus als root (in het pakket als eigen resource).
+
+- Context: qti-assessment-stimulus-ref
+- Controle: `identifiers uniek; doel heeft root qti-assessment-stimulus.`
+- Ernst: error
+- specRef: `info§7.6#Derived_AssessmentStimulusRef`
+- Bron: info-model
+
+## PKG-01
+
+**Manifest-basisregels.** Precies één imsmanifest.xml in de root van het zip-bestand, zonder geneste manifests; organizations is leeg; elk bestand in het pakket (behalve het manifest) staat in een resource; elke QTI-resource verwijst met href naar één XML-bestand dat ook als file in de resource staat.
+
+- Context: imscp:manifest, imscp:resource, imscp:file
+- Controle: `zip-root bevat imsmanifest.xml; alle zip-entries ∈ file/@href; resource/@href ∈ resource/file/@href.`
+- Ernst: error
+- specRef: `impl§6#h.5esb962k7g83`
+- Bron: impl
+
+## PKG-02
+
+**Resource-type past bij de inhoud.** Het type van een resource past bij het root-element van het bestand (imsqti_item_xmlv3p0 voor qti-assessment-item, …_test_ voor qti-assessment-test, …_section_, …_stimulus_, …_rptemplate_/…_resprocessing_ voor qti-response-processing, …_outcomes_ voor qti-outcome-declaration).
+
+- Context: imscp:resource
+- Controle: `type ↔ namespace + root van resource/@href.`
+- Ernst: error
+- specRef: `impl§6#h.5esb962k7g83`
+- Bron: impl
+- **Correctie (tegenstrijdigheid):** Het Implementation Guide noemt imsqti_responseprocessing_xmlv3p0 en voor usage data imsqti_usagedata_xmlv3p0; de CP 3.0.1-XSD kent alleen imsqti_resprocessing_xmlv3p0 en qtiusagedata/xml. De editor schrijft de XSD-waarden en herkent beide bij lezen.
+
+## PKG-03
+
+**Afhankelijkheden zijn compleet.** Een resource die naar iets anders verwijst (een toets naar items, een item naar een stimulus of gedeelde media) heeft daarvoor een dependency, of bevat het bestand zelf als file. dependency/@identifierref wijst naar een bestaande resource.
+
+- Context: imscp:dependency, imscp:resource
+- Controle: `elke externe verwijzing (href, src, data, stylesheet, catalog-bestanden) ⇒ bestand in eigen files of via dependency bereikbaar; identifierref bestaat (IDREF).`
+- Ernst: error
+- specRef: `impl§6#h.5esb962k7g83`
+- Bron: impl
+
+## PKG-04
+
+**Identifier in metadata en item stemmen overeen.** Staat in de resource-metadata (LOM general/identifier) een identifier voor het item, dan is die gelijk aan de identifier van het item; een LOM-titel is gelijk aan de title van het item of de toets.
+
+- Context: lom:general/lom:identifier, lom:general/lom:title in de resource-metadata
+- Controle: `gelijkheid met item/test @identifier resp. @title.`
+- Ernst: error
+- specRef: `md§2.7#LOM`, `info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier`
+- Bron: info-model, md-bind
+
+## PKG-05
+
+**Veilig importeren.** Bij het inlezen van XML uit een pakket worden externe entiteiten en DTD's niet verwerkt (XXE), en paden in het zip-bestand mogen niet buiten de uitpakmap wijzen (zip-slip).
+
+- Context: import van elk XML-bestand en elk zip-bestand
+- Controle: `parser zonder DTD/externe entiteiten; genormaliseerde paden binnen de doelmap.`
+- Ernst: error
+- specRef: `impl§6.7#h.nc0z5afcuh5p`
+- Bron: impl
+- **Correctie (opmerking):** XXE staat in impl §6.7; zip-slip is een algemene beveiligingseis die wij toevoegen.
+
+## TEST-08
+
+**Geen lege secties.** Een sectie bevat minstens één item-ref, sectie of section-ref. De XSD staat een lege sectie toe; het Information Model niet.
+
+- Context: qti-assessment-section
+- Controle: `count(qti-assessment-item-ref | qti-assessment-section | qti-assessment-section-ref | xi:include) ≥ 1.`
+- Ernst: error
+- specRef: `info§2.8#Main2p8`
+- Bron: info-model
+
+## LANG-01
+
+**lang en xml:lang spreken elkaar niet tegen.** Heeft een element zowel lang als xml:lang, dan horen ze dezelfde waarde te hebben. De spec zegt niet welke wint; de editor gebruikt lang (ADR 0016).
+
+- Context: de 117 elementen met zowel lang als xml:lang
+- Controle: `@lang and @xml:lang ⇒ @lang = @xml:lang.`
+- Ernst: warning
+- specRef: `info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang`, `info§5.20.4#DataCharacteristic_BaseSequenceXBase.Attr_language`
+- Bron: info-model
+
+## EXPR-04
+
+**Verboden attribuutwaarden in expressies.** Letterlijke attribuutwaarden die de spec uitsluit zijn ongeldig: figures 0 of negatief bij significantFigures en negatief bij decimalPlaces (qti-round-to, qti-equal-rounded), n kleiner dan 1 bij qti-index, number-repeats kleiner dan 1 bij qti-repeat. Een ^ of $ in pattern of pattern-mask is een waarschuwing: in XML Schema-regex zijn het gewone tekens (ADR 0018).
+
+- Context: qti-round-to, qti-equal-rounded, qti-index, qti-repeat, qti-pattern-match/@pattern, @pattern-mask
+- Controle: `letterlijke waarden binnen het toegestane bereik; '^' of '$' in een patroon ⇒ waarschuwing.`
+- Ernst: error
+- specRef: `info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures`, `info§5.72#Data_Index`, `info§2.11#Main2p11`
+- Bron: info-model
+
+## Weggelaten bronregels
+
+- schematron:RULE_SET_SPECIFIC_CLASS_RESPONSEDEC (regel 1, context qti-inline-choice-interaction): Test @max-choices op qti-inline-choice-interaction, dat dat attribuut niet heeft; de regel kan nooit vuren. De bedoelde eis (inline choice is altijd single cardinality) zit in BIND-02.
+- schematron:RULE_SET_SPECIFIC_CLASS_RESPONSEDEC (regel 2, context qti-choice-interaction): Niet verwijderd maar opgegaan in BIND-02 (extra-eis bij qti-choice-interaction).

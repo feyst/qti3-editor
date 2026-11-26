@@ -1,0 +1,26 @@
+{
+  "source": "web page",
+  "kept": {
+    "language ar": 1,
+    "tables": 1
+  },
+  "changed": {
+    "headings → Heading 1-3 (h2-h4)": 1
+  },
+  "removed": {
+    "highlight (text kept)": 1,
+    "colours": 1,
+    "fonts and sizes": 1,
+    "drawings and embedded content": 1,
+    "form fields": 2
+  },
+  "needDescription": 0,
+  "missingData": 0,
+  "notes": 0,
+  "counts": {
+    "paragraphs": 10,
+    "lists": 0,
+    "listItems": 0,
+    "tables": 1
+  }
+}

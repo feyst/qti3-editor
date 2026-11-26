@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Item document plane — variant C: Margin and situations</title>
+<link rel="stylesheet" href="../../00-visuele-richtlijn/definitief/tokens.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--qe-canvas);color:var(--qe-text);font:var(--qe-fs-ui)/1.4 var(--qe-font-ui);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus{outline:none}
+:focus-visible{outline:var(--qe-focus-width) solid var(--qe-focus);outline-offset:var(--qe-focus-offset)}
+[hidden]{display:none!important}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+.i.solid{fill:currentColor;stroke:none}
+.muted{color:var(--qe-text-muted)}
+.qn{font-family:var(--qe-font-mono);font-size:var(--qe-fs-xs);color:var(--qe-text-muted)}
+body:not(.show-qti) .qn{display:none}
+.sc{font-size:var(--qe-fs-m);color:var(--qe-text-muted);white-space:nowrap}
+
+.proto{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:5px 10px;background:var(--qe-panel);border-bottom:2px solid var(--qe-text);font-size:var(--qe-fs-m)}
+.proto label{display:inline-flex;gap:5px;align-items:center}
+.proto select,.proto button{height:24px;border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius);background:var(--qe-surface);padding:0 6px}
+.proto .path{flex-basis:100%;color:var(--qe-text-muted)}
+
+.window{flex:1;min-height:600px;display:flex;flex-direction:column;background:var(--qe-chrome);min-width:0}
+.titlebar{height:var(--qe-h-titlebar);display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--qe-fs-m);border-bottom:1px solid var(--qe-rule);order:0}
+.menurow{order:1;display:flex;align-items:center;min-height:var(--qe-h-bar)}
+body[data-os="mac"] .menurow{order:-1;border-bottom:1px solid var(--qe-rule-strong);background:var(--qe-panel)}
+.menubar{display:flex;align-items:stretch;padding:0 4px;height:var(--qe-h-bar)}
+.mi{position:relative;display:flex}
+.top{border:0;background:transparent;padding:0 9px;border-radius:var(--qe-radius);cursor:default}
+.top:hover{background:var(--qe-hover)}
+.top[aria-expanded="true"]{background:var(--qe-pressed)}
+.top:focus-visible{outline-offset:-2px}
+body[data-os="win"] .mn{text-decoration:underline;text-underline-offset:2px}
+.menu{position:absolute;top:100%;left:0;z-index:40;min-width:280px;max-height:76vh;overflow:auto;margin:0;padding:4px 0;list-style:none;background:var(--qe-surface);border:1px solid var(--qe-ctrl-border);box-shadow:var(--qe-menu-shadow);font:var(--qe-fs-ui)/1.4 var(--qe-font-ui);color:var(--qe-text);text-align:left}
+.menu li[role="separator"]{height:1px;background:var(--qe-rule);margin:4px 0}
+.menu li.head{padding:4px 10px 2px 28px;font-size:var(--qe-fs-xs);font-weight:600;color:var(--qe-text-muted);text-transform:uppercase;letter-spacing:.05em}
+.menu [role^="menuitem"]{display:grid;grid-template-columns:24px 1fr auto;align-items:center;min-height:24px;padding:0 10px 0 2px;cursor:default;border-left:2px solid transparent}
+.menu [role^="menuitem"]:hover,.menu [role^="menuitem"]:focus{background:var(--qe-accent-weak);color:var(--qe-sel-text);border-left-color:var(--qe-accent)}
+.menu [aria-disabled="true"]{color:var(--qe-text-muted)}
+.menu .tick{justify-self:center}
+.menu .sc{padding-left:24px}
+.search{margin-left:auto;margin-right:6px;position:relative}
+.search input{height:22px;width:300px;border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius);background:var(--qe-surface);padding:0 6px;font-size:var(--qe-fs-m)}
+.search input:focus-visible{outline-offset:-1px}
+.search ul{position:absolute;right:0;top:100%;z-index:40;width:380px;max-height:60vh;overflow:auto;margin:0;padding:2px 0;list-style:none;background:var(--qe-surface);border:1px solid var(--qe-ctrl-border);box-shadow:var(--qe-menu-shadow)}
+.search li{display:flex;justify-content:space-between;gap:10px;min-height:24px;align-items:center;padding:0 8px;cursor:default;border-left:2px solid transparent}
+.search li[aria-selected="true"],.search li:hover{background:var(--qe-accent-weak);color:var(--qe-sel-text);border-left-color:var(--qe-accent)}
+
+.toolbar{order:2;min-height:var(--qe-h-toolbar);display:flex;align-items:center;gap:2px;padding:0 6px;border-bottom:1px solid var(--qe-rule-strong);border-top:1px solid var(--qe-rule);flex-wrap:wrap}
+.tbtn{height:var(--qe-h-tbtn);min-width:26px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:var(--qe-radius);background:transparent;cursor:default;white-space:nowrap}
+.tbtn:hover{background:var(--qe-hover);border-color:var(--qe-rule-strong)}
+.tbtn[aria-pressed="true"],.tbtn[aria-expanded="true"]{background:var(--qe-pressed);border-color:var(--qe-ctrl-border)}
+.tbtn:disabled{color:var(--qe-text-muted);opacity:.55;background:transparent;border-color:transparent}
+.tbtn.glyph{font:600 14px/1 var(--qe-font-page);width:26px;padding:0}
+.tbtn.bordered{border-color:var(--qe-ctrl-border);background:var(--qe-surface);padding:0 8px}
+.tsep{width:1px;height:20px;background:var(--qe-rule-strong);margin:0 6px}
+.ctx{display:inline-flex;align-items:center;gap:2px}
+.ctx .ctx-name{font-size:var(--qe-fs-m);font-weight:600;margin:0 4px 0 2px}
+.grow{flex:1}
+.inp,.sel,.ta{height:var(--qe-h-ctrl);border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius);background:var(--qe-surface);padding:0 6px;min-width:0;width:100%;font-size:var(--qe-fs-m)}
+.ta{height:auto;padding:4px 6px;resize:vertical}
+.inp:focus-visible,.sel:focus-visible,.ta:focus-visible{outline-offset:-1px}
+.inp[aria-invalid="true"]{border:2px solid var(--qe-error);padding:0 5px}
+.toolbar .sel{width:auto}
+.btn{height:var(--qe-h-ctrl);padding:0 10px;border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius);background:var(--qe-surface);cursor:default;display:inline-flex;align-items:center;gap:5px;font-size:var(--qe-fs-m);white-space:nowrap}
+.btn:hover{background:var(--qe-hover)}
+.btn.default{background:var(--qe-accent);border-color:var(--qe-accent);color:var(--qe-on-accent);font-weight:600}
+.link{border:0;background:none;padding:0;color:var(--qe-text);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:var(--qe-fs-m);min-height:24px;text-align:left}
+
+.doctabs{order:3;display:flex;min-height:var(--qe-h-bar);padding-left:4px;border-bottom:1px solid var(--qe-rule-strong)}
+.doctab{display:inline-flex;align-items:center;gap:6px;padding:0 10px;background:var(--qe-panel);border:1px solid var(--qe-rule-strong);border-bottom:0;box-shadow:inset 0 2px 0 var(--qe-accent);font-weight:600;font-size:var(--qe-fs-m)}
+.work{order:4;flex:1;min-height:0;display:grid;grid-template-columns:186px minmax(0,1fr) 292px}
+.binder{background:var(--qe-panel);border-right:1px solid var(--qe-rule-strong);overflow:auto;font-size:var(--qe-fs-m)}
+.pane-head{min-height:var(--qe-h-bar);display:flex;align-items:center;gap:6px;padding:0 8px;font-size:var(--qe-fs-m);font-weight:600;background:var(--qe-chrome);border-bottom:1px solid var(--qe-rule)}
+.binder ul{list-style:none;margin:0;padding:4px 0}
+.binder li{min-height:24px;display:flex;align-items:center;gap:6px;padding:0 8px}
+.binder li.cur{background:var(--qe-accent-weak);color:var(--qe-sel-text);box-shadow:inset 2px 0 0 var(--qe-accent)}
+.binder li.sub{padding-left:26px}
+.binder .n{margin-left:auto;color:var(--qe-text-muted)}
+
+.center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.pagebar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:30px;padding:2px 8px;background:var(--qe-panel);border-bottom:1px solid var(--qe-rule-strong);font-size:var(--qe-fs-m)}
+.pagebar label{display:inline-flex;align-items:center;gap:5px;min-height:24px}
+.pagebar .sel{width:auto;max-width:280px}
+.pagebar input[type=checkbox]{width:14px;height:14px;margin:0;accent-color:var(--qe-accent)}
+.pastebar{border-bottom:1px solid var(--qe-rule-strong);background:var(--qe-surface);padding:6px 10px;font-size:var(--qe-fs-m)}
+.pastebar .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.pastebar table{border-collapse:collapse;margin-top:6px;width:100%}
+.pastebar th,.pastebar td{text-align:left;vertical-align:top;border-top:1px solid var(--qe-rule);padding:3px 10px 3px 0;font-weight:400}
+.pastebar th{font-weight:600;white-space:nowrap;width:110px}
+.panel{flex:1;min-height:0;overflow:auto}
+.panel:focus-visible{outline-offset:-2px}
+
+/* ---- the page and its margin ---- */
+.desk{background:var(--qe-canvas);padding:22px 16px 60px 150px}
+body.no-margin .desk{padding-left:16px}
+.paper{position:relative;background:var(--qe-page-bg);color:var(--qe-page-text);box-shadow:var(--qe-page-shadow);max-width:600px;margin:0 auto;padding:40px 56px 48px;font:var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page);min-height:420px}
+.paper :focus-visible{outline-color:var(--qe-page-focus)}
+.blk{position:relative;margin:0 0 12px}
+.blk>.tag{position:absolute;top:0;right:calc(100% + 66px);width:124px;min-height:24px;padding:2px 6px 3px;border:1px solid transparent;border-right:2px solid var(--qe-rule-strong);border-radius:0;background:transparent;color:var(--qe-text-muted);font:var(--qe-fs-s)/1.3 var(--qe-font-ui);text-align:right;cursor:default}
+.blk>.tag b{display:block;font-weight:600;color:var(--qe-text)}
+.blk>.tag .cond{display:block}
+.blk[data-type="p"]>.tag b{font-weight:400;color:var(--qe-text-muted)}
+.blk>.tag .badges{display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end;margin-top:1px}
+.blk>.tag .badge{border:1px solid var(--qe-ctrl-border);padding:0 3px;font-size:var(--qe-fs-xs);background:var(--qe-surface);color:var(--qe-text)}
+.blk>.tag .flag{display:inline-flex;align-items:center;gap:3px;color:var(--qe-warn);font-weight:600}
+.blk>.tag .flag.err{color:var(--qe-error)}
+.blk>.tag:hover{background:var(--qe-hover)}
+.blk.is-sel>.tag{background:var(--qe-accent-weak);border-right-color:var(--qe-accent)}
+.blk.is-sel>.tag,.blk.is-sel>.tag b{color:var(--qe-sel-text)}
+.blk>.tag:focus-visible{outline:2px solid var(--qe-focus);outline-offset:1px}
+body.no-margin .blk>.tag{display:none}
+.blk.hid>:not(.tag){display:none}
+.blk.hid{min-height:26px;border-top:1px dashed var(--qe-page-object-rule)}
+.blk.hid>.tag{border-right-style:dashed;opacity:.85}
+.blk.hid>.stub{display:block;border:0;background:none;padding:2px 0;font:var(--qe-fs-s)/1.4 var(--qe-font-ui);color:var(--qe-page-muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:24px}
+.blk>.stub{display:none}
+.paper p,.paper h2,.paper h3,.paper blockquote,.paper ul,.paper figure,.paper table{margin:0}
+.paper h2{font-size:1.3rem;line-height:1.25;font-weight:600}
+.paper h3{font-size:1.1rem;font-weight:600}
+.paper blockquote{padding-left:16px;border-left:3px solid var(--qe-page-rule)}
+.paper ul{padding-left:22px}
+.paper [contenteditable]:empty::before{content:attr(data-ph);color:var(--qe-page-muted)}
+.paper [contenteditable]{min-height:1.5em}
+.paper table{border-collapse:collapse;width:100%}
+.paper caption{text-align:left;font-style:italic;padding-bottom:4px}
+.paper th,.paper td{border:1px solid var(--qe-page-control);padding:4px 8px;text-align:left;vertical-align:top}
+.paper th{font-weight:600;background:var(--qe-page-ok-weak);background:color-mix(in srgb,var(--qe-page-text) 6%,transparent)}
+.paper figure img{display:block;max-width:100%;border:1px solid var(--qe-page-rule)}
+.paper figcaption{font-size:.9rem;margin-top:4px}
+.paper .qti-well{background:color-mix(in srgb,var(--qe-page-text) 6%,transparent);padding:8px 12px}
+.paper .qti-bordered{border:1px solid var(--qe-page-control);padding:8px 12px}
+.paper .qti-align-center{text-align:center}.paper .qti-align-right{text-align:right}
+.paper u{text-decoration:underline}
+.paper.css-school{font-family:"Segoe UI",system-ui,Cantarell,"Noto Sans",sans-serif}
+.paper.css-school h2{text-transform:uppercase;letter-spacing:.04em;font-size:1.05rem;border-bottom:2px solid var(--qe-page-text)}
+.blk[data-type="feedback"]>.cbody,.blk[data-type="rubric"]>.cbody{border-left:3px dotted var(--qe-page-object-rule);padding-left:10px}
+.quick{border:1px dashed var(--qe-page-object-rule);padding:8px 10px;font:var(--qe-fs-m)/1.4 var(--qe-font-ui);color:var(--qe-page-muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.quick .btn,.obj .btn,.keybtn{background:var(--qe-page-bg);color:var(--qe-page-text);border-color:var(--qe-page-control)}
+/* inline objects */
+.inl{display:inline-block;vertical-align:baseline;border:1px dashed var(--qe-page-object-rule);padding:0 6px;margin:0 2px;cursor:default;position:relative}
+.inl.gap{min-width:7em;font:var(--qe-fs-s)/1.5 var(--qe-font-ui);color:var(--qe-page-muted);background:var(--qe-page-bg)}
+.inl.mth{border-color:transparent;padding:0 2px}
+.inl.mth:hover{border-color:var(--qe-page-object-rule)}
+.inl.is-sel{border:2px solid var(--qe-page-accent);padding:0 5px}
+.inl.mth.is-sel{padding:0 1px}
+.inl:focus-visible{outline:2px solid var(--qe-page-focus);outline-offset:4px}
+/* block object (interaction) */
+.obj{position:relative;margin:22px -12px 4px;padding:10px 12px;border:1px dashed var(--qe-page-object-rule)}
+.obj:hover{border-style:solid}
+.obj>.tab{position:absolute;left:-1px;top:-19px;height:18px;padding:0 6px;display:flex;align-items:center;gap:6px;font:var(--qe-fs-s)/1 var(--qe-font-ui);color:var(--qe-page-muted);background:var(--qe-page-bg);border:1px dashed var(--qe-page-object-rule);border-bottom:0}
+.blk.is-sel>.obj{border:2px solid var(--qe-page-accent);padding:9px 11px}
+.blk.is-sel>.obj>.tab{background:var(--qe-page-accent);color:var(--qe-page-on-accent);border:1px solid var(--qe-page-accent);left:-2px;top:-20px}
+.obj:focus-visible{outline:2px solid var(--qe-page-focus);outline-offset:4px}
+.obj .prompt{font-weight:600;margin:0 0 8px}
+.choices{list-style:none!important;margin:0;padding:0!important}
+.choices li{display:grid;grid-template-columns:22px 20px minmax(0,1fr) auto;gap:6px;align-items:center;min-height:32px;padding:0 4px}
+.choices li.correct{background:var(--qe-page-ok-weak)}
+.choices .ok{color:var(--qe-page-ok);display:grid;place-items:center}
+.choices .radio{width:16px;height:16px;border:1.5px solid var(--qe-page-control);border-radius:50%}
+.keybtn{font:var(--qe-fs-s)/1 var(--qe-font-ui);height:24px;padding:0 8px;border:1px solid var(--qe-page-control);border-radius:var(--qe-radius);cursor:default}
+.keybtn[aria-pressed="true"]{border-color:var(--qe-page-ok);color:var(--qe-page-ok);font-weight:600}
+.obj .foot{display:flex;gap:10px;align-items:center;margin-top:8px;font:var(--qe-fs-s)/1.3 var(--qe-font-ui);color:var(--qe-page-muted)}
+.obj .foot .btn{margin-left:auto}
+.blk:not(.is-sel)>.obj .foot .btn{visibility:hidden}
+/* preview */
+.pv .paper{min-height:300px}
+.pv .cand li{display:flex;gap:8px;align-items:center;min-height:32px}
+.pv input[type=radio]{width:16px;height:16px;margin:0;accent-color:var(--qe-page-accent)}
+.pv input[type=text]{font:inherit;border:1px solid var(--qe-page-control);border-radius:var(--qe-radius);padding:0 4px;width:8em;background:var(--qe-page-bg);color:var(--qe-page-text)}
+.pvbar{max-width:600px;margin:0 auto 10px;display:flex;gap:10px;align-items:center;font-size:var(--qe-fs-m)}
+/* structure + xml */
+.stree{list-style:none;margin:0;padding:6px 0;background:var(--qe-panel);min-height:100%}
+.stree li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:24px;padding:0 10px;cursor:default;border-left:2px solid transparent;font-size:var(--qe-fs-m)}
+.stree li:hover{background:var(--qe-hover)}
+.stree li[aria-selected="true"]{background:var(--qe-accent-weak);color:var(--qe-sel-text);border-left-color:var(--qe-accent)}
+.stree li:focus-visible{outline-offset:-2px}
+.stree .what{color:var(--qe-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shelp{padding:6px 10px;font-size:var(--qe-fs-m);color:var(--qe-text-muted);background:var(--qe-panel);border-bottom:1px solid var(--qe-rule)}
+pre.xml{font:var(--qe-fs-s)/1.5 var(--qe-font-mono);background:var(--qe-surface);margin:0;padding:12px;min-height:100%;white-space:pre-wrap;tab-size:2}
+
+/* problems */
+.drawer{border-top:1px solid var(--qe-rule-strong);background:var(--qe-panel);max-height:150px;overflow:auto}
+.problems{list-style:none;margin:0;padding:0}
+.prob{display:grid;grid-template-columns:18px 56px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;min-height:24px;padding:2px 8px;border:0;border-bottom:1px solid var(--qe-rule);border-left:2px solid transparent;background:transparent;text-align:left;cursor:default;font-size:var(--qe-fs-m)}
+.prob:hover{background:var(--qe-hover)}
+.prob[aria-current="true"]{background:var(--qe-accent-weak);color:var(--qe-sel-text);border-left-color:var(--qe-accent)}
+.prob:focus-visible{outline-offset:-2px}
+.sev-error{color:var(--qe-error)}.sev-warn{color:var(--qe-warn)}.sev-note{color:var(--qe-note)}.sev-ok{color:var(--qe-ok)}
+
+/* inspector */
+.inspector{background:var(--qe-panel);border-left:1px solid var(--qe-rule-strong);overflow:auto;font-size:var(--qe-fs-m)}
+.tabs{display:flex;min-height:var(--qe-h-bar);background:var(--qe-chrome);border-bottom:1px solid var(--qe-rule)}
+.tabs [role="tab"]{border:0;border-right:1px solid var(--qe-rule);background:transparent;padding:0 10px;color:var(--qe-text-muted);cursor:default}
+.tabs [role="tab"][aria-selected="true"]{background:var(--qe-panel);color:var(--qe-text);font-weight:600;box-shadow:inset 0 2px 0 var(--qe-accent)}
+.tabs [role="tab"]:focus-visible{outline-offset:-2px}
+.crumb{padding:6px 10px 0;color:var(--qe-text-muted)}
+.ptitle{padding:2px 10px 6px;border-bottom:1px solid var(--qe-rule)}
+.ptitle b{display:block;font-size:var(--qe-fs-ui)}
+details.sec{border-bottom:1px solid var(--qe-rule)}
+details.sec>summary{list-style:none;min-height:var(--qe-h-bar);display:flex;align-items:center;gap:4px;padding:0 8px;font-weight:600;cursor:default}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary:hover{background:var(--qe-hover)}
+details.sec>summary:focus-visible{outline-offset:-2px}
+details[open]>summary .chev{transform:rotate(90deg)}
+details.sec>summary .cnt{margin-left:auto;font-weight:400;color:var(--qe-text-muted)}
+.fields{display:grid;gap:7px;padding:4px 10px 10px 28px}
+.field{display:grid;grid-template-columns:96px minmax(0,1fr);gap:1px 8px;align-items:center}
+.field .qn,.field .msg{grid-column:2}
+.field .msg{font-size:var(--qe-fs-s);display:flex;gap:4px;align-items:flex-start}
+.field .msg.err{color:var(--qe-error)}.field .msg.note{color:var(--qe-text-muted)}
+.chk{display:flex;gap:6px;align-items:center;min-height:24px}
+.chk input{width:14px;height:14px;margin:0;accent-color:var(--qe-accent)}
+.chks{display:grid;grid-template-columns:1fr 1fr}
+.pnote{padding:8px 10px;color:var(--qe-text-muted)}
+
+.statusbar{order:5;min-height:var(--qe-h-status);display:flex;align-items:stretch;border-top:1px solid var(--qe-rule-strong);font-size:var(--qe-fs-s);font-variant-numeric:tabular-nums}
+.statusbar>*{display:flex;align-items:center;gap:4px;padding:0 10px;border:0;border-right:1px solid var(--qe-rule);background:transparent;white-space:nowrap;min-height:24px}
+.statusbar button{cursor:default}
+.statusbar button:hover{background:var(--qe-hover)}
+.statusbar button:focus-visible{outline-offset:-2px}
+.statusbar .live{flex:1;white-space:normal;color:var(--qe-text-muted)}
+.statusbar .views{padding:0;gap:0;border-right:0}
+.statusbar .views button{height:100%;padding:0 10px;border:0;border-left:1px solid var(--qe-rule);background:transparent}
+.statusbar .views button[aria-pressed="true"]{background:var(--qe-pressed);font-weight:600;box-shadow:inset 0 2px 0 var(--qe-accent)}
+
+dialog{border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius);background:var(--qe-panel);color:var(--qe-text);padding:0;width:min(500px,94vw);box-shadow:var(--qe-menu-shadow)}
+dialog::backdrop{background:rgba(20,18,14,.4)}
+dialog h2{font-size:var(--qe-fs-ui);margin:0;padding:8px 12px;background:var(--qe-chrome);border-bottom:1px solid var(--qe-rule)}
+dialog .body{padding:12px;display:grid;gap:8px}
+dialog .body p{margin:0}
+dialog .field{grid-template-columns:120px minmax(0,1fr)}
+.dlg-buttons{display:flex;gap:8px;justify-content:flex-end;padding:4px 12px 12px}
+body[data-os="mac"] .dlg-buttons{flex-direction:row-reverse;justify-content:flex-start}
+.mprev{min-height:44px;border:1px solid var(--qe-rule-strong);background:var(--qe-page-bg);color:var(--qe-page-text);padding:8px 12px;font:1.1rem var(--qe-font-page)}
+
+@media (max-width:1000px){.work{grid-template-columns:minmax(0,1fr) 250px}.binder{display:none}.desk{padding-left:140px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){
+  .blk.is-sel>.tag,.blk.is-sel>.obj,.inl.is-sel,.stree li[aria-selected="true"],.prob[aria-current="true"],.tbtn[aria-pressed="true"],.statusbar .views button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-2px}
+  :focus-visible{outline-color:Highlight}
+}
+</style>
+</head>
+<body data-os="win">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.25 2.25h9.5l2 2v9.5h-11.5zM4.75 2.25v3.5h5.5v-3.5M4.75 13.75v-4.5h6.5v4.5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 3.5l-3 3 3 3M2.75 6.5h6.75a3.5 3.5 0 0 1 0 7h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.5 3.5l3 3-3 3M13.25 6.5h-6.75a3.5 3.5 0 0 0 0 7h3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M6 4h8.5M6 8h8.5M6 12h8.5M1.5 4h2M1.5 8h2M1.5 12h2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 11l3.5-3.5 3 3 2-2 4 4"/><circle cx="10.5" cy="5.75" r="1"/></symbol>
+  <symbol id="i-table" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 6.25h12.5M1.75 9.75h12.5M6 2.75v10.5"/></symbol>
+  <symbol id="i-math" viewBox="0 0 16 16"><path d="M12.5 4.5v-1.75h-9l4.5 5.25-4.5 5.25h9v-1.75"/></symbol>
+  <symbol id="i-choice" viewBox="0 0 16 16"><circle cx="3.5" cy="4" r="1.75"/><circle cx="3.5" cy="12" r="1.75"/><path d="M8 4h6.5M8 12h6.5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 16 16"><path d="M2.75 1.75h10.5v12.5h-10.5zM5 5h6M5 8h6M5 11h3.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8c2-3.5 4.2-5 6.5-5s4.5 1.5 6.5 5c-2 3.5-4.2 5-6.5 5s-4.5-1.5-6.5-5z"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.25l6.25 11.25h-12.5zM8 6.5v3.5M8 11.25v1"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M5 1h6l4 4v6l-4 4H5l-4-4V5z"/><path stroke="var(--qe-surface)" d="M5.75 5.75l4.5 4.5M10.25 5.75l-4.5 4.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v4M8 4.5v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.25 3.25 6.75-7.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5-4.5 4.5"/></symbol>
+  <symbol id="i-caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+</svg>
+
+<div class="proto" role="region" aria-label="Prototype controls">
+  <strong>Step 2 · variant C · prototype controls (not part of the design)</strong>
+  <label>Operating system <select id="pc-os"><option value="win">Windows / Linux</option><option value="mac">macOS</option></select></label>
+  <label>Theme <select id="pc-theme"><option value="">Follow system</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <button type="button" id="pc-sample">Fill in the example item</button>
+  <button type="button" id="pc-reset">Start over</button>
+  <span class="path">Path: type text → Insert image, formula, table → Insert question: multiple choice and an answer box in a sentence → Insert › Feedback (only when wrong) → switch “Show as” → Edit › Paste from Word → select a paragraph and set Box and Language in Properties.</span>
+</div>
+
+<div class="window">
+  <div class="titlebar" aria-hidden="true">• Photosynthesis — Biology chapter 4 — QTI Editor <span class="muted">(title bar drawn by the operating system)</span></div>
+  <div class="menurow">
+    <div class="menubar" id="menubar" role="menubar" aria-label="Main menu"></div>
+    <div class="search"><input id="cmdq" type="search" role="combobox" aria-expanded="false" aria-controls="cmdres" aria-autocomplete="list" aria-label="Search commands and properties" autocomplete="off"><ul id="cmdres" role="listbox" hidden></ul></div>
+  </div>
+
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Edit and insert">
+    <button class="tbtn" type="button" data-note="File › Save" aria-label="Save" title="Save"><svg class="i"><use href="#i-save"/></svg></button>
+    <button class="tbtn" type="button" data-cmd="undo" aria-label="Undo" title="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+    <button class="tbtn" type="button" disabled aria-label="Redo" title="Redo"><svg class="i"><use href="#i-redo"/></svg></button>
+    <span class="tsep"></span>
+    <select class="sel ed" id="tb-style" aria-label="Paragraph style"><option value="p">Normal text</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="quote">Quotation</option></select>
+    <button class="tbtn glyph ed" type="button" data-cmd="bold" id="tb-b" aria-label="Bold" title="Bold" aria-pressed="false">B</button>
+    <button class="tbtn glyph ed" type="button" data-cmd="italic" id="tb-i" aria-label="Italic" title="Italic" aria-pressed="false" style="font-style:italic">I</button>
+    <button class="tbtn glyph ed" type="button" data-cmd="underline" id="tb-u" aria-label="Underline" title="Underline" aria-pressed="false" style="text-decoration:underline">U</button>
+    <button class="tbtn ed" type="button" data-cmd="insList" aria-label="Bulleted list" title="Bulleted list"><svg class="i"><use href="#i-list"/></svg></button>
+    <span class="tsep"></span>
+    <button class="tbtn ed" type="button" data-cmd="dlgImage" aria-label="Image" title="Image"><svg class="i"><use href="#i-image"/></svg></button>
+    <button class="tbtn ed" type="button" data-cmd="dlgTable" aria-label="Table" title="Table"><svg class="i"><use href="#i-table"/></svg></button>
+    <button class="tbtn ed" type="button" data-cmd="dlgMath" aria-label="Formula" title="Formula"><svg class="i"><use href="#i-math"/></svg></button>
+    <span class="tsep"></span>
+    <span class="mi"><button class="tbtn bordered ed" type="button" id="tb-insq" aria-haspopup="menu" aria-expanded="false"><svg class="i"><use href="#i-choice"/></svg>Insert question<svg class="i"><use href="#i-caret"/></svg></button></span>
+    <span class="tsep" id="ctx-sep" hidden></span>
+    <span class="ctx" id="ctx" role="group" aria-label="For the selection"></span>
+    <span class="grow"></span>
+    <button class="tbtn bordered" type="button" data-cmd="check">Check</button>
+    <button class="tbtn bordered" type="button" data-cmd="preview" id="tb-preview"><svg class="i"><use href="#i-eye"/></svg>Preview as student</button>
+  </div>
+
+  <div class="doctabs"><span class="doctab"><svg class="i"><use href="#i-doc"/></svg>Photosynthesis •</span></div>
+
+  <div class="work">
+    <aside class="binder" aria-label="Package">
+      <div class="pane-head">Biology chapter 4</div>
+      <ul><li>Items <span class="n">3</span></li><li class="sub cur">Photosynthesis</li><li class="sub">Cell division</li><li class="sub">Osmosis</li><li>Stimuli <span class="n">0</span></li><li>Tests <span class="n">1</span></li><li>Media <span class="n" id="media-n">2</span></li><li class="sub">leaf-cross-section.png</li><li class="sub">school-style.css</li></ul>
+    </aside>
+
+    <div class="center" id="center">
+      <div class="pagebar" id="pagebar" role="region" aria-label="Page options">
+        <label for="situation">Show as</label>
+        <select class="sel" id="situation" aria-describedby="sit-help"></select>
+        <span class="muted" id="sit-help"></span>
+        <span class="grow"></span>
+        <label><input type="checkbox" id="margin-on" checked>Margin</label>
+        <label id="css-toggle" hidden><input type="checkbox" id="css-on" checked>Item stylesheet</label>
+      </div>
+      <div class="pastebar" id="pastebar" role="region" aria-label="Paste report" hidden></div>
+
+      <div class="panel desk" id="v-page" tabindex="-1" aria-label="Page">
+        <div class="paper" id="paper" lang="en"></div>
+      </div>
+      <div class="panel" id="v-structure" hidden>
+        <div class="shelp">The content of the question as a list. Arrow keys move, Enter shows the part on the page, <span data-k="moveUp"></span> / <span data-k="moveDown"></span> moves it. Wrappers that have no shape on the page (sections, groups, reused content) are only visible here.</div>
+        <ul class="stree" id="stree" role="tree" aria-label="Structure of this question"></ul>
+      </div>
+      <div class="panel" id="v-xml" hidden><pre class="xml" id="xml" tabindex="0" aria-label="QTI XML, read-only"></pre></div>
+      <div class="panel desk pv" id="v-preview" hidden tabindex="-1" style="padding-left:16px">
+        <div class="pvbar"><strong>Preview as student.</strong><span class="muted">Nothing here changes the question.</span><span class="grow"></span><button class="btn" type="button" data-cmd="preview">Back to editing <span class="sc">Esc</span></button></div>
+        <div class="paper" id="pv-paper"></div>
+      </div>
+
+      <div class="drawer" id="drawer" role="region" aria-label="Problems" hidden>
+        <div class="pane-head"><span>Problems</span><span class="muted" style="font-weight:400" id="prob-count"></span><span class="sc" style="margin-left:auto">F8 next problem</span><button class="tbtn" style="height:24px;min-width:24px;padding:0 3px" type="button" data-cmd="toggleProblems" aria-label="Close problems"><svg class="i"><use href="#i-x"/></svg></button></div>
+        <ul class="problems" id="problems"></ul>
+      </div>
+    </div>
+
+    <aside class="inspector" id="inspector" aria-label="Properties">
+      <div class="tabs" role="tablist" aria-label="Side panel">
+        <button role="tab" type="button" id="it-props" aria-selected="true" data-cmd="tabProps">Properties</button>
+        <button role="tab" type="button" id="it-item" aria-selected="false" tabindex="-1" data-cmd="tabItem">Item</button>
+      </div>
+      <div id="props-body"></div>
+    </aside>
+  </div>
+
+  <div class="statusbar">
+    <span>Photosynthesis</span>
+    <button type="button" id="sb-problems" data-cmd="toggleProblems"></button>
+    <span>Unsaved changes</span>
+    <span class="live" id="live" role="status" aria-live="polite"></span>
+    <span>English</span>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="structure" aria-pressed="false">Structure</button><button type="button" data-view="xml" aria-pressed="false">XML</button><button type="button" data-view="preview" aria-pressed="false">Preview</button>
+    </div>
+  </div>
+</div>
+
+<!-- dialogs -->
+<dialog id="dlg-image" aria-labelledby="dimg-h"><h2 id="dimg-h">Insert image</h2>
+  <form method="dialog"><div class="body">
+    <div class="field"><label for="img-file">Image</label><select class="sel" id="img-file"><option value="leaf">leaf-cross-section.png (in this package)</option><option value="new">Choose from computer… (copied into the package)</option></select></div>
+    <div class="field"><label for="img-alt">Description</label><input class="inp" id="img-alt" aria-describedby="img-alt-msg"><span class="msg note" id="img-alt-msg">What a student who cannot see the image needs to know. Read aloud by screen readers.</span></div>
+    <label class="chk"><input type="checkbox" id="img-deco">Decorative: adds nothing to the question (no description needed)</label>
+    <label class="chk"><input type="checkbox" id="img-cap" checked>With a caption below the image</label>
+  </div>
+  <div class="dlg-buttons"><button class="btn default" value="ok" id="img-ok">Insert</button><button class="btn" value="later">Describe later</button><button class="btn" value="cancel">Cancel</button></div></form>
+</dialog>
+<dialog id="dlg-table" aria-labelledby="dtab-h"><h2 id="dtab-h">Insert table</h2>
+  <form method="dialog"><div class="body">
+    <div class="field"><label for="tb-cols">Columns</label><input class="inp" id="tb-cols" type="number" min="1" max="12" value="2" style="width:72px"></div>
+    <div class="field"><label for="tb-rows">Rows</label><input class="inp" id="tb-rows" type="number" min="1" max="50" value="2" style="width:72px"></div>
+    <label class="chk"><input type="checkbox" id="tb-head" checked>First row is a header row</label>
+    <div class="field"><label for="tb-cap">Title (caption)</label><input class="inp" id="tb-cap" placeholder="Optional; helps screen-reader users"></div>
+  </div>
+  <div class="dlg-buttons"><button class="btn default" value="ok">Insert</button><button class="btn" value="cancel">Cancel</button></div></form>
+</dialog>
+<dialog id="dlg-math" aria-labelledby="dmath-h"><h2 id="dmath-h">Formula</h2>
+  <form method="dialog"><div class="body">
+    <div class="field"><label for="m-src">Type it</label><input class="inp" id="m-src" autocomplete="off" aria-describedby="m-help" style="font-family:var(--qe-font-mono)"></div>
+    <p class="muted" id="m-help">As on a calculator: <code>x^2</code>, <code>a/b</code>, <code>sqrt(x)</code>, <code>CO_2</code>. Buttons add a piece at the cursor.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" data-ins="^2">Power</button><button class="btn" type="button" data-ins="_2">Subscript</button><button class="btn" type="button" data-ins="(a)/(b)">Fraction</button><button class="btn" type="button" data-ins="sqrt(x)">Root</button><button class="btn" type="button" data-ins=" -> ">Arrow</button><button class="btn" type="button" data-note="Formula › Paste MathML or LaTeX">Paste MathML or LaTeX…</button></div>
+    <div class="mprev" id="m-prev" aria-live="polite" aria-label="How it will look"></div>
+    <label class="chk"><input type="checkbox" id="m-block">On its own line (not inside a sentence)</label>
+  </div>
+  <div class="dlg-buttons"><button class="btn default" value="ok">Insert</button><button class="btn" value="cancel">Cancel</button></div></form>
+</dialog>
+<dialog id="dlg-fb" aria-labelledby="dfb-h"><h2 id="dfb-h">Insert feedback</h2>
+  <form method="dialog"><div class="body">
+    <p>Text that a student sees only in one situation.</p>
+    <div class="field"><label for="fb-q">About</label><select class="sel" id="fb-q"></select></div>
+    <div class="field"><label for="fb-when">Show it when</label><select class="sel" id="fb-when"><option value="wrong">the answer is wrong</option><option value="correct">the answer is correct</option><option value="choice" disabled>a specific choice is picked… (step 5)</option><option value="custom" disabled>a result variable has a value… (step 5)</option></select></div>
+    <p class="muted">The editor adds what is needed to make this work (a result variable and a scoring rule). You see and change those in Scoring.</p>
+  </div>
+  <div class="dlg-buttons"><button class="btn default" value="ok">Insert</button><button class="btn" value="cancel">Cancel</button></div></form>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},B=document.body,paper=$('paper');
+var qa=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function icon(n,c){return '<svg class="i'+(c?' '+c:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function say(t){$('live').textContent='';setTimeout(function(){$('live').textContent=t},30)}
+function note(p){say('Not worked out in this prototype: '+p+'. kaart.md says where it lives.')}
+
+/* ===== key bindings: [Windows/Linux, macOS]. No Ctrl+Alt+letter (AltGr). ===== */
+var K={undo:['Ctrl+Z','⌘Z'],redo:['Ctrl+Y','⇧⌘Z'],cut:['Ctrl+X','⌘X'],copy:['Ctrl+C','⌘C'],paste:['Ctrl+V','⌘V'],pastePlain:['Ctrl+Shift+V','⇧⌘V'],
+ bold:['Ctrl+B','⌘B'],italic:['Ctrl+I','⌘I'],underline:['Ctrl+U','⌘U'],link:['Ctrl+K','⌘K'],
+ moveUp:['Alt+Shift+↑','⌥⇧↑'],moveDown:['Alt+Shift+↓','⌥⇧↓'],selBlock:['Esc','Esc'],blockMenu:['Shift+F10','⇧F10'],
+ preview:['Ctrl+F2','⌘F2'],nextProblem:['F8','F8'],check:['F7','F7'],search:['Alt+Q','⌥Q'],nextPane:['F6','F6'],
+ vPage:['Ctrl+Alt+1','⌥⌘1'],vStructure:['Ctrl+Alt+2','⌥⌘2'],vXml:['Ctrl+Alt+3','⌥⌘3']};
+function key(id){var k=K[id];return k?(B.dataset.os==='mac'?k[1]:k[0]):''}
+
+/* ===== state ===== */
+var S={view:'page',sel:null,tab:'props',problems:false,qti:false,margin:true,css:false,cssOn:true,sit:'all',cur:-1,n:{choice:0,entry:0},lastPaste:null,range:null};
+var LANGS=[['','Same as the question (English)'],['nl','Dutch'],['fr','French'],['de','German'],['es','Spanish'],['ar','Arabic'],['la','Latin'],['other','Other language…']];
+var VOCAB=[['qti-well','Grey box'],['qti-bordered','Border'],['qti-align-left','Align left'],['qti-align-center','Centre'],['qti-align-right','Align right'],['qti-fullwidth','Full width'],['qti-text-indent-1','Indent first line'],['qti-underline','Underline'],['qti-italic','Italic'],['qti-keyword-emphasis','Keyword emphasis'],['qti-visually-hidden','Only for screen readers'],['qti-hidden','Hidden'],['qti-layout-row','Row of columns'],['qti-layout-col6','Half width column'],['qti-float-left','Float left'],['qti-float-right','Float right'],['qti-list-style-type-upper-alpha','List: A, B, C'],['qti-list-style-type-lower-roman','List: i, ii, iii'],['qti-margin-y-2','Space above and below'],['qti-padding-2','Inner space']];
+var DOUBT=['qti-writing-mode-vertical-tb'];
+
+/* ===== blocks ===== */
+var TYPES={p:['Paragraph','p'],h2:['Heading','h2'],h3:['Subheading','h3'],quote:['Quotation','blockquote'],list:['List','ul'],table:['Table','table'],figure:['Image','figure › img'],math:['Formula','m:math'],choice:['Multiple choice','qti-choice-interaction'],feedback:['Feedback','qti-feedback-block'],rubric:['Instructions','qti-rubric-block']};
+var VIEWS={author:'Author',candidate:'Student',proctor:'Proctor',scorer:'Scorer',testConstructor:'Test constructor',tutor:'Tutor'};
+function editable(tag,ph,html){var e=document.createElement(tag);e.contentEditable='true';e.spellcheck=true;if(ph)e.dataset.ph=ph;if(html)e.innerHTML=html;return e}
+function mk(type,o){
+  o=o||{};var b=document.createElement('div');b.className='blk';b.dataset.type=type;
+  var t=document.createElement('button');t.type='button';t.className='tag';t.tabIndex=-1;b.appendChild(t);
+  if(type==='p'||type==='h2'||type==='h3'){var e=editable(type,type==='p'?'Type text':'Heading',o.html);e.className='body';b.appendChild(e)}
+  else if(type==='quote'){var q=document.createElement('blockquote');q.className='body';q.appendChild(editable('p','Quotation',o.html));b.appendChild(q)}
+  else if(type==='list'){var u=editable('ul','',o.html||'<li></li>');u.className='body';b.appendChild(u)}
+  else if(type==='table'){var tb=document.createElement('table');tb.className='body';var h='';
+    if(o.cap)h+='<caption contenteditable="true">'+esc(o.cap)+'</caption>';
+    var cell=function(tag,txt,sc){return '<'+tag+(sc?' scope="col"':'')+' contenteditable="true">'+(txt||'')+'</'+tag+'>'},r,c,d=o.data||[];
+    if(o.head){h+='<thead><tr>';for(c=0;c<o.cols;c++)h+=cell('th',(d[0]||[])[c],1);h+='</tr></thead>'}
+    h+='<tbody>';for(r=o.head?1:0;r<o.rows;r++){h+='<tr>';for(c=0;c<o.cols;c++)h+=cell('td',(d[r]||[])[c]);h+='</tr>'}h+='</tbody>';tb.innerHTML=h;b.appendChild(tb);b.dataset.head=o.head?'1':''}
+  else if(type==='figure'){var f=document.createElement('figure');f.className='body';f.tabIndex=0;f.setAttribute('role','group');
+    f.innerHTML='<img alt="" src="data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="130"><rect width="360" height="130" fill="#EEF1E6"/><path d="M20 100 C90 10 250 10 340 60 C250 125 100 125 20 100z" fill="none" stroke="#3F5A3A" stroke-width="2"/><path d="M20 100 L340 60" stroke="#3F5A3A"/><text x="180" y="122" font-size="11" text-anchor="middle" fill="#3F5A3A" font-family="sans-serif">'+(o.file||'leaf-cross-section.png')+'</text></svg>')+'" width="360" height="130">';
+    if(o.caption){f.appendChild(editable('figcaption','Caption',o.capText||''))}
+    b.appendChild(f);b.dataset.alt=o.alt||'';b.dataset.deco=o.deco?'1':'';b.dataset.file=o.file||'leaf-cross-section.png';f.querySelector('img').alt=o.alt||''}
+  else if(type==='math'){var m=document.createElement('div');m.className='body';m.tabIndex=0;m.setAttribute('role','group');m.innerHTML=toMath(o.src);b.dataset.src=o.src;b.appendChild(m)}
+  else if(type==='choice'){S.n.choice++;b.dataset.rid=S.n.choice===1&&!S.n.entry?'RESPONSE':'RESPONSE'+(S.n.choice+S.n.entry);b.dataset.correct='-1';
+    var ob=document.createElement('div');ob.className='obj';ob.tabIndex=0;ob.setAttribute('role','group');
+    ob.innerHTML='<div class="tab">'+icon('choice')+'Multiple choice <span class="qn">qti-choice-interaction</span></div>';
+    var pr=editable('p','Type the question',o.prompt||'');pr.className='prompt';ob.appendChild(pr);
+    var ul=document.createElement('ul');ul.className='choices';ob.appendChild(ul);
+    var ft=document.createElement('div');ft.className='foot';ft.innerHTML='<span class="state"></span><button class="btn" type="button" data-cmd="addChoice">'+icon('plus')+'Add answer</button>';ob.appendChild(ft);
+    b.appendChild(ob);b._choices=o.choices||['',''];if(o.correct!=null)b.dataset.correct=o.correct;drawChoices(b)}
+  else if(type==='feedback'||type==='rubric'){var cb=document.createElement('div');cb.className='cbody body';cb.appendChild(editable('p',type==='feedback'?'Type the feedback':'Type the instructions',o.html));b.appendChild(cb);
+    if(type==='feedback'){b.dataset.when=o.when||'wrong';b.dataset.about=o.about||'';b.dataset.showhide='show'}else{b.dataset.views=o.views||'scorer';b.dataset.use=o.use||'scoring'}}
+  var st=document.createElement('button');st.type='button';st.className='stub';b.appendChild(st);
+  refreshTag(b);return b;
+}
+function drawChoices(b){
+  var ul=b.querySelector('.choices'),cor=+b.dataset.correct;ul.innerHTML='';
+  b._choices.forEach(function(t,i){var L=String.fromCharCode(65+i),li=document.createElement('li');if(i===cor)li.className='correct';
+    li.innerHTML='<span class="ok">'+(i===cor?icon('check'):'')+'</span><span class="radio"></span><span class="ctext" contenteditable="true" role="textbox" aria-label="Answer '+L+'" data-ph="Answer '+L+'"></span><button type="button" class="keybtn" aria-pressed="'+(i===cor)+'">'+(i===cor?'✓ Correct':'Mark correct')+'</button>';
+    li.querySelector('.ctext').textContent=t;
+    li.querySelector('.ctext').addEventListener('input',function(e){b._choices[i]=e.target.textContent});
+    li.querySelector('.keybtn').addEventListener('click',function(){b.dataset.correct=(cor===i?-1:i);drawChoices(b);b.querySelectorAll('.keybtn')[i].focus();changed();say(cor===i?'No correct answer marked.':'Answer '+L+' is the correct answer.')});
+    ul.appendChild(li)});
+  var bad=+b.dataset.correct<0;b.querySelector('.state').innerHTML=bad?'<span style="color:var(--qe-page-warn);display:inline-flex;gap:4px;align-items:center">'+icon('warn')+'Point out the correct answer</span>':'<span style="color:var(--qe-page-ok);display:inline-flex;gap:4px;align-items:center">'+icon('check')+'Correct answer set · 1 point</span>';
+}
+function whenText(b){return b.dataset.showhide==='hide'?'hidden if '+b.dataset.when:'only if '+b.dataset.when}
+function classesOf(b){var c=[];if(b.dataset.box)c.push(b.dataset.box);if(b.dataset.align)c.push(b.dataset.align);(b.dataset.extra||'').split(/\s+/).forEach(function(x){if(x&&c.indexOf(x)<0)c.push(x)});return c}
+function bodyEl(b){return b.querySelector('.body')||b.querySelector('.obj')}
+function applyAttrs(b){var e=bodyEl(b);if(!e)return;['qti-well','qti-bordered','qti-align-center','qti-align-right','qti-align-left'].forEach(function(c){e.classList.remove(c)});
+  classesOf(b).forEach(function(c){if(/^qti-(well|bordered|align-(left|center|right))$/.test(c))e.classList.add(c)});
+  if(b.dataset.lang)e.lang=b.dataset.lang;else e.removeAttribute('lang');if(b.dataset.dir)e.dir=b.dataset.dir;else e.removeAttribute('dir')}
+function refreshTag(b){
+  var ty=b.dataset.type,T=TYPES[ty],t=b.querySelector('.tag'),h='<b>'+T[0]+'</b><span class="qn">'+T[1]+'</span>',aria=T[0];
+  if(ty==='choice'){h+='<span class="qn">'+b.dataset.rid+'</span>';if(+b.dataset.correct<0){h+='<span class="flag">'+icon('warn')+'No correct answer</span>';aria+=', warning: no correct answer'}}
+  if(ty==='feedback'){h+='<span class="cond">'+whenText(b)+'</span>';aria+=', shown '+whenText(b)}
+  if(ty==='rubric'){var v=b.dataset.views.split(' ').map(function(x){return VIEWS[x]}).join(', ');h+='<span class="cond">for: '+(v||'nobody')+'</span>';aria+=', for '+v}
+  if(ty==='figure'&&!b.dataset.alt&&!b.dataset.deco){h+='<span class="flag">'+icon('warn')+'No description</span>';aria+=', warning: no description'}
+  if(b.dataset.note){h+='<span class="flag" style="color:var(--qe-note)">'+icon('note')+'Check after paste</span>'}
+  var n=qa('.inl.gap',b).length;if(n)h+='<span class="cond">'+n+' answer box'+(n>1?'es':'')+'</span>';
+  var bd=[];if(b.dataset.lang)bd.push(b.dataset.lang);if(b.dataset.dir)bd.push(b.dataset.dir);classesOf(b).forEach(function(c){var v=VOCAB.filter(function(x){return x[0]===c})[0];bd.push(v?v[1]:c)});if(b.dataset.xid)bd.push('#'+b.dataset.xid);
+  if(bd.length){h+='<span class="badges">'+bd.map(function(x){return '<span class="badge">'+esc(x)+'</span>'}).join('')+'</span>';aria+=', '+bd.join(', ')}
+  t.innerHTML=h;t.setAttribute('aria-label',aria+'. Block. Enter to edit, '+key('blockMenu')+' for actions.');
+  b.querySelector('.stub').textContent='Not shown in this situation: '+T[0]+(ty==='feedback'?' ('+whenText(b)+')':'')+'. Show everything';
+  applyAttrs(b);
+}
+function blocks(){return qa(':scope > .blk',paper)}
+function firstEditable(b){return b.querySelector('[contenteditable="true"]')||bodyEl(b)}
+function caretEnd(el){el.focus();if(el.isContentEditable){var r=document.createRange();r.selectNodeContents(el);r.collapse(false);var s=getSelection();s.removeAllRanges();s.addRange(r)}}
+function insertBlock(b,after,focus){
+  var ref=after||(S.sel&&S.sel.closest?S.sel.closest('.blk'):null);var bl=blocks();if(!ref||!paper.contains(ref))ref=bl[bl.length-1];
+  if(b.dataset.type==='rubric'){/* RUBRIC: only at top level, which every block here is */}
+  if(ref)ref.after(b);else paper.appendChild(b);
+  changed();if(focus!==false){select(b);caretEnd(firstEditable(b))}return b;
+}
+function removeBlock(b){var bl=blocks(),i=bl.indexOf(b),n=bl[i-1]||bl[i+1];b.remove();if(!blocks().length){n=mk('p');paper.appendChild(n)}select(n);caretEnd(firstEditable(n));changed();say(TYPES[b.dataset.type][0]+' deleted. '+key('undo')+' brings it back.')}
+function moveBlock(b,d){var bl=blocks(),i=bl.indexOf(b),o=bl[i+d];if(!o){say('Already at the '+(d<0?'top':'bottom')+'.');return}if(d<0)o.before(b);else o.after(b);changed();say(TYPES[b.dataset.type][0]+' moved '+(d<0?'up':'down')+', now '+(blocks().indexOf(b)+1)+' of '+bl.length+'.')}
+function setType(b,ty){if(!/^(p|h2|h3|quote)$/.test(b.dataset.type)||b.dataset.type===ty)return b;var old=b.querySelector('[contenteditable]'),nb=mk(ty,{html:old.innerHTML});['lang','dir','box','align','extra','xid','label'].forEach(function(k){if(b.dataset[k])nb.dataset[k]=b.dataset[k]});b.replaceWith(nb);refreshTag(nb);select(nb);caretEnd(firstEditable(nb));changed();return nb}
+
+/* ===== selection ===== */
+function select(el){
+  if(S.sel===el)return;S.sel=el;if(el)S.tab='props';
+  qa('.is-sel',paper).forEach(function(x){x.classList.remove('is-sel')});
+  if(el){el.classList.add('is-sel');var b=el.closest('.blk');if(b)b.classList.add('is-sel')}
+  renderProps();renderCtx();if(S.view==='structure')renderStructure();
+}
+function selBlock(){return S.sel?S.sel.closest('.blk'):null}
+paper.addEventListener('focusin',function(e){var inl=e.target.closest('.inl'),b=e.target.closest('.blk');if(inl)select(inl);else if(b)select(b)});
+paper.addEventListener('mousedown',function(e){if(e.target===paper){select(null)}});
+paper.addEventListener('click',function(e){var t=e.target.closest('.tag');if(t){select(t.parentNode);t.focus()}var s=e.target.closest('.stub');if(s){setSituation('all');select(s.parentNode);s.parentNode.querySelector('.tag').focus()}});
+document.addEventListener('selectionchange',function(){var s=getSelection();if(s.rangeCount&&paper.contains(s.anchorNode)){S.range=s.getRangeAt(0).cloneRange();fmtState()}});
+function fmtState(){try{$('tb-b').setAttribute('aria-pressed',String(document.queryCommandState('bold')));$('tb-i').setAttribute('aria-pressed',String(document.queryCommandState('italic')));$('tb-u').setAttribute('aria-pressed',String(document.queryCommandState('underline')))}catch(e){}
+  var b=selBlock();if(b&&/^(p|h2|h3|quote)$/.test(b.dataset.type))$('tb-style').value=b.dataset.type}
+
+/* ===== typing behaviour inside the page ===== */
+paper.addEventListener('keydown',function(e){
+  var t=e.target,b=t.closest('.blk');if(!b)return;var ty=b.dataset.type;
+  if(t.classList.contains('tag')){
+    var bl=blocks(),i=bl.indexOf(b);
+    if(e.altKey&&e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();moveBlock(b,e.key==='ArrowUp'?-1:1);t.focus()}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var o=bl[i+(e.key==='ArrowDown'?1:-1)];if(o){select(o);o.querySelector('.tag').focus()}}
+    else if(e.key==='Enter'){e.preventDefault();if(b.classList.contains('hid')){setSituation('all')}caretEnd(firstEditable(b))}
+    else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeBlock(b)}
+    else if((e.key==='F10'&&e.shiftKey)||e.key==='ContextMenu'||e.key===' '){e.preventDefault();blockMenu(b)}
+    return;
+  }
+  if(e.key==='Escape'&&!openBtn){e.preventDefault();select(b);b.querySelector('.tag').focus();say(TYPES[ty][0]+' selected as a block. Arrows move between blocks, Enter edits, '+key('moveUp')+' and '+key('moveDown')+' move it.');return}
+  if(e.altKey&&e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();var keep=document.activeElement;moveBlock(b,e.key==='ArrowUp'?-1:1);keep.focus();return}
+  var inl=t.closest('.inl');
+  if(inl){if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();var host=inl.parentNode;inl.remove();select(b);caretEnd(host);refreshTag(b);changed();say('Removed. The answer variable and its scoring are removed too; '+key('undo')+' brings them back.')}
+    else if(e.key==='Enter'&&inl.classList.contains('mth')){e.preventDefault();openMath(inl)}return}
+  if(e.key==='Enter'&&!e.shiftKey&&t.isContentEditable&&(/^(p|h2|h3|quote|feedback|rubric)$/.test(ty)||t.classList.contains('prompt'))&&!t.closest('table')){
+    e.preventDefault();if(t.classList.contains('prompt')){var c=b.querySelector('.ctext');if(c)c.focus();return}
+    insertBlock(mk('p'),b);return}
+  if(e.key==='Backspace'&&t.isContentEditable&&/^(p|h2|h3)$/.test(ty)&&!t.textContent&&!t.querySelector('.inl')&&blocks().length>1){e.preventDefault();var bl2=blocks(),p=bl2[bl2.indexOf(b)-1]||bl2[1];b.remove();select(p);caretEnd(firstEditable(p));changed()}
+});
+paper.addEventListener('input',function(e){var b=e.target.closest('.blk');changed(true);if(b&&b.dataset.note&&e.inputType)/* user edited it */0});
+paper.addEventListener('paste',function(e){e.preventDefault();pasteWord()});
+
+/* ===== inline insertion with placement rules ===== */
+function inlineHost(kind){
+  var r=S.range,n=r&&r.startContainer;n=n&&(n.nodeType===1?n:n.parentNode);var host=n&&n.closest&&n.closest('[contenteditable="true"]');
+  if(!host||!paper.contains(host)){say('Put the cursor in a sentence first.');return null}
+  if(kind==='entry'){
+    if(host.closest('.obj')){say('An answer box cannot go inside another question. Put the cursor in the text above or below it.');return null}
+    if(host.closest('.blk[data-type="feedback"]')||host.closest('.blk[data-type="rubric"]')){say('Feedback and instructions cannot contain a question. Put the cursor in the normal text.');return null}
+    if(host.closest('figure')||host.closest('caption')){say('A caption cannot contain a question.');return null}
+    if(host.closest('.blk[data-type="quote"]')){/* allowed: inside the p of the quotation */}
+  }
+  return host;
+}
+function insertInline(node,kind){
+  var host=inlineHost(kind);if(!host)return false;var r=S.range;
+  r.deleteContents();r.insertNode(node);var sp=document.createTextNode(' ');node.after(sp);
+  var b=host.closest('.blk');refreshTag(b);changed();select(node);node.focus();return true;
+}
+function mkEntry(){S.n.entry++;var s=document.createElement('span');s.className='inl gap';s.contentEditable='false';s.tabIndex=0;s.dataset.type='entry';s.dataset.rid='RESPONSE'+(S.n.choice+S.n.entry===1?'':(S.n.choice+S.n.entry));s.dataset.answer='';s.setAttribute('role','group');s.setAttribute('aria-label','Answer box. Students type here. Properties are in the side panel.');s.textContent='answer box';return s}
+function mkMathInl(src){var s=document.createElement('span');s.className='inl mth';s.contentEditable='false';s.tabIndex=0;s.dataset.type='mathinl';s.dataset.src=src;s.setAttribute('role','group');s.setAttribute('aria-label','Formula '+src+'. Enter to edit.');s.innerHTML=toMath(src);return s}
+
+/* ===== tiny formula parser -> MathML ===== */
+function toMath(src){
+  var s=String(src||''),i=0;
+  function ws(){while(s[i]===' ')i++}
+  function base(){ws();var m;
+    if(s.substr(i,5)==='sqrt('){i+=5;var e=expr(')');i++;return '<msqrt>'+e+'</msqrt>'}
+    if(s[i]==='('){i++;var e2=expr(')');i++;return '<mrow><mo>(</mo>'+e2+'<mo>)</mo></mrow>'}
+    if((m=/^[0-9]+([.,][0-9]+)?/.exec(s.slice(i)))){i+=m[0].length;return '<mn>'+m[0]+'</mn>'}
+    if((m=/^[A-Za-z]+/.exec(s.slice(i)))){i+=m[0].length;return m[0].length>1?'<mtext>'+m[0]+'</mtext>':'<mi>'+m[0]+'</mi>'}
+    return ''}
+  function factor(){var b=base();ws();while(s[i]==='^'||s[i]==='_'){var op=s[i];i++;var x=base();b=(op==='^'?'<msup>':'<msub>')+'<mrow>'+b+'</mrow><mrow>'+x+'</mrow>'+(op==='^'?'</msup>':'</msub>');ws()}return b}
+  function term(){var f=factor();ws();while(s[i]==='/'){i++;var g=factor();f='<mfrac><mrow>'+f.replace(/^<mrow><mo>\(<\/mo>(.*)<mo>\)<\/mo><\/mrow>$/,'$1')+'</mrow><mrow>'+g.replace(/^<mrow><mo>\(<\/mo>(.*)<mo>\)<\/mo><\/mrow>$/,'$1')+'</mrow></mfrac>';ws()}return f}
+  function expr(end){var out='';while(i<s.length&&s[i]!==end){ws();if(s.substr(i,2)==='->'){i+=2;out+='<mo>→</mo>';continue}var c=s[i];if('+-=*<>'.indexOf(c)>=0){i++;out+='<mo>'+(c==='*'?'·':c==='-'?'−':esc(c))+'</mo>';continue}var before=i,t=term();if(i===before){i++;continue}out+=t}return out}
+  return '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow>'+expr()+'</mrow></math>';
+}
+
+/* ===== dialogs ===== */
+var mathTarget=null;
+function openMath(inl){mathTarget=inl&&inl.dataset?inl:null;$('m-src').value=mathTarget?mathTarget.dataset.src:'';$('m-block').checked=false;$('m-block').disabled=!!mathTarget;$('m-prev').innerHTML=toMath($('m-src').value);$('dlg-math').returnValue='';$('dlg-math').showModal();$('m-src').focus()}
+$('m-src').addEventListener('input',function(){$('m-prev').innerHTML=toMath(this.value)});
+qa('#dlg-math [data-ins]').forEach(function(b){b.addEventListener('click',function(){var i=$('m-src'),p=i.selectionStart;i.value=i.value.slice(0,p)+b.dataset.ins+i.value.slice(i.selectionEnd);i.focus();i.setSelectionRange(p+b.dataset.ins.length,p+b.dataset.ins.length);$('m-prev').innerHTML=toMath(i.value)})});
+$('dlg-math').addEventListener('close',function(){
+  var src=$('m-src').value.trim();if(this.returnValue!=='ok'||!src){backToPage();return}
+  if(mathTarget){mathTarget.dataset.src=src;mathTarget.innerHTML=toMath(src);mathTarget.focus();changed();return}
+  if($('m-block').checked){insertBlock(mk('math',{src:src}))}
+  else if(!insertInline(mkMathInl(src),'math')){insertBlock(mk('math',{src:src}));say('Formula placed on its own line, because the cursor was not in a sentence.')}
+});
+$('dlg-image').addEventListener('close',function(){
+  var v=this.returnValue;if(v!=='ok'&&v!=='later'){backToPage();return}
+  var alt=$('img-alt').value.trim(),deco=$('img-deco').checked;
+  var b=insertBlock(mk('figure',{alt:alt,deco:deco,caption:$('img-cap').checked,file:$('img-file').value==='new'?'photo-from-computer.png':'leaf-cross-section.png'}),null,false);
+  select(b);var f=b.querySelector('figcaption')||bodyEl(b);caretEnd(f);
+  say(alt||deco?'Image inserted.':'Image inserted without a description. It is listed under Problems.');
+});
+$('img-ok').addEventListener('click',function(e){if(!$('img-alt').value.trim()&&!$('img-deco').checked){e.preventDefault();$('img-alt').setAttribute('aria-invalid','true');$('img-alt-msg').className='msg err';$('img-alt-msg').innerHTML=icon('error')+'<span>Describe the image, tick “Decorative”, or choose “Describe later”.</span>';$('img-alt').focus()}});
+$('img-deco').addEventListener('change',function(){$('img-alt').disabled=this.checked});
+$('dlg-table').addEventListener('close',function(){
+  if(this.returnValue!=='ok'){backToPage();return}
+  var b=insertBlock(mk('table',{cols:Math.max(1,+$('tb-cols').value||2),rows:Math.max(1,+$('tb-rows').value||2),head:$('tb-head').checked,cap:$('tb-cap').value.trim()}),null,false);
+  select(b);b.querySelector('th,td').focus();say('Table inserted. Tab moves from cell to cell.');
+});
+$('dlg-fb').addEventListener('close',function(){
+  if(this.returnValue!=='ok'){backToPage();return}
+  var q=$('fb-q').value,after=q?qa('.blk[data-rid="'+q+'"]',paper)[0]:null;
+  insertBlock(mk('feedback',{when:$('fb-when').value,about:q}),after||null);buildSituations();
+  say('Feedback inserted. It is shown only when the answer is '+$('fb-when').value+'. Use “Show as” above the page to see the page in that situation.');
+});
+qa('dialog').forEach(function(d){d.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.target.tagName==='SELECT'||e.target.type==='checkbox'||e.target.type==='number')){e.preventDefault();d.querySelector('.btn.default').click()}})});
+function backToPage(){var b=selBlock();if(b&&paper.contains(b)){var e=firstEditable(b);if(S.range&&paper.contains(S.range.startContainer)){e=S.range.startContainer;e=(e.nodeType===1?e:e.parentNode).closest('[contenteditable="true"]')||firstEditable(b);e.focus();var s=getSelection();s.removeAllRanges();s.addRange(S.range)}else e.focus()}else $('v-page').focus()}
+function questions(){return blocks().filter(function(b){return b.dataset.type==='choice'}).map(function(b,i){return [b.dataset.rid,'Question '+(i+1)+': '+(b.querySelector('.prompt').textContent.slice(0,30)||'Multiple choice')]}).concat(qa('.inl.gap',paper).map(function(g,i){return [g.dataset.rid,'Answer box '+(i+1)]}))}
+
+/* ===== paste from Word (sample) ===== */
+function pasteWord(plain){
+  if(S.view!=='page')return;var ref=selBlock(),made=[];
+  var add=function(b){if(made.length)made[made.length-1].after(b);else if(ref)ref.after(b);else paper.appendChild(b);made.push(b)};
+  if(plain){add(mk('p',{html:'Light reactions'}));add(mk('p',{html:'Plants do not make oxygen from carbon dioxide. The oxygen comes from water.'}))}
+  else{
+    add(mk('h3',{html:'Light reactions'}));
+    add(mk('p',{html:'Plants do <b>not</b> make oxygen from carbon dioxide. The oxygen comes from <u>water</u>, as the table shows.'}));
+    made[1].dataset.note='Strike-through was removed from “from the soil”. The words were kept; check that the sentence still says what you mean.';
+    made[1].querySelector('.body').insertAdjacentText('beforeend',' Minerals come from the soil.');
+    add(mk('table',{cols:2,rows:3,head:true,data:[['Goes in','Comes out'],['Water','Oxygen'],['Carbon dioxide','Glucose']]}));
+    add(mk('figure',{alt:'',file:'pasted-image-1.png',caption:false}));
+  }
+  made.forEach(refreshTag);S.lastPaste=made;changed();select(made[0]);caretEnd(firstEditable(made[made.length>1?1:0]));
+  var pb=$('pastebar');pb.hidden=false;
+  pb.innerHTML=plain?'<div class="row"><strong>Pasted as plain text.</strong><span>2 paragraphs, no formatting.</span><span class="grow"></span><button class="btn" type="button" data-cmd="undoPaste">Undo paste</button><button class="btn" type="button" data-cmd="closePaste" aria-label="Close paste report">'+icon('x')+'</button></div>':
+   '<div class="row"><strong>Pasted from Word.</strong><span>Kept what a question can hold; 2 things need a look.</span><span class="grow"></span><button class="btn" type="button" data-cmd="pasteDetails" aria-expanded="false" id="pd-btn">What changed</button><button class="btn" type="button" data-cmd="pastePlain">Paste as plain text instead</button><button class="btn" type="button" data-cmd="undoPaste">Undo paste</button><button class="btn" type="button" data-cmd="closePaste" aria-label="Close paste report">'+icon('x')+'</button></div>'+
+   '<table id="pd" hidden><tr><th>Kept</th><td>1 heading, 1 paragraph, bold, 1 table (first row became the header row), 1 image (copied into the package as <code>pasted-image-1.png</code>)</td></tr>'+
+   '<tr><th>Converted</th><td>Underline → the standard underline style <span class="qn">span class="qti-underline"</span> · Word style “Heading 2” → Subheading · curly quotes kept</td></tr>'+
+   '<tr><th>Left out</th><td>Font, size and colour (the test player decides those) · highlight · strike-through (text kept) · 1 comment</td></tr>'+
+   '<tr><th>Needs a look</th><td>The image has no description · a struck-through phrase lost its strike-through. Both are in Problems (F8).</td></tr></table>';
+  say(plain?'Pasted as plain text.':'Pasted from Word. 2 things need a look; press F8 to go to them, or F6 for the paste report.');
+}
+
+/* ===== situations: who sees what, when ===== */
+function buildSituations(){
+  var o=[['all','Everything (what you edit)'],['before','Student: before answering']],seen={};
+  blocks().forEach(function(b){if(b.dataset.type==='feedback'&&!seen[b.dataset.when]){seen[b.dataset.when]=1;o.push(['fb:'+b.dataset.when,'Student: after a '+b.dataset.when+' answer'])}});
+  blocks().forEach(function(b){if(b.dataset.type==='rubric')b.dataset.views.split(' ').forEach(function(v){if(v&&v!=='candidate'&&!seen['v'+v]){seen['v'+v]=1;o.push(['view:'+v,VIEWS[v]])}})});
+  var s=$('situation');s.innerHTML=o.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('');
+  if(!o.some(function(x){return x[0]===S.sit}))S.sit='all';s.value=S.sit;applySituation();
+}
+function visibleIn(b,sit){
+  if(sit==='all')return true;var ty=b.dataset.type;
+  if(ty==='feedback'){var match=sit==='fb:'+b.dataset.when;return b.dataset.showhide==='hide'?!match&&sit.indexOf('view:')<0:match}
+  if(ty==='rubric'){var v=b.dataset.views.split(' ');return sit.indexOf('view:')===0?v.indexOf(sit.slice(5))>=0:v.indexOf('candidate')>=0}
+  return true;
+}
+function applySituation(){
+  var hid=0;blocks().forEach(function(b){var h=!visibleIn(b,S.sit);b.classList.toggle('hid',h);if(h)hid++});
+  $('sit-help').textContent=S.sit==='all'?'Parts that are not always shown have their condition in the margin.':(hid?hid+' part'+(hid>1?'s are':' is')+' not shown in this situation.':'Everything is shown in this situation.');
+}
+function setSituation(v){S.sit=v;$('situation').value=v;applySituation();say($('situation').selectedOptions[0].textContent+'. '+$('sit-help').textContent)}
+$('situation').addEventListener('change',function(){setSituation(this.value)});
+$('margin-on').addEventListener('change',function(){S.margin=this.checked;B.classList.toggle('no-margin',!S.margin)});
+$('css-on').addEventListener('change',function(){S.cssOn=this.checked;paper.classList.toggle('css-school',S.css&&S.cssOn)});
+
+/* ===== properties: follows the selection ===== */
+function fld(label,qn,ctl,msg){return '<div class="field"><label>'+label+'</label>'+ctl+(qn?'<span class="qn">'+qn+'</span>':'')+(msg||'')+'</div>'}
+function sec(title,inner,open,cnt){return '<details class="sec"'+(open?' open':'')+'><summary>'+icon('chev','chev')+title+(cnt?'<span class="cnt">'+cnt+'</span>':'')+'</summary><div class="fields">'+inner+'</div></details>'}
+function opt(list,val){return list.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===val?' selected':'')+'>'+x[1]+'</option>'}).join('')}
+function common(b,what){
+  var d=b.dataset,h='';
+  h+=sec('Language',fld('Language','lang, xml:lang','<select class="sel" data-p="lang" data-q="Language lang xml:lang" aria-label="Language">'+opt(LANGS,d.lang||'')+'</select>','<span class="msg note">For spelling, read-aloud and hyphenation of this '+what+'.</span>')+
+    fld('Direction','dir','<select class="sel" data-p="dir" data-q="Direction dir" aria-label="Text direction">'+opt([['','Automatic'],['ltr','Left to right'],['rtl','Right to left']],d.dir||'')+'</select>'),!!(d.lang||d.dir));
+  h+=sec('Look',fld('Box','qti-well, qti-bordered','<select class="sel" data-p="box" data-q="Box qti-well qti-bordered" aria-label="Box">'+opt([['','None'],['qti-bordered','Border'],['qti-well','Grey box']],d.box||'')+'</select>')+
+    fld('Alignment','qti-align-*','<select class="sel" data-p="align" data-q="Alignment qti-align" aria-label="Alignment">'+opt([['','Default'],['qti-align-left','Left'],['qti-align-center','Centre'],['qti-align-right','Right']],d.align||'')+'</select>')+
+    fld('More styles','class','<input class="inp" data-p="extra" data-q="Style classes class shared vocabulary" list="vocab" value="'+esc(d.extra||'')+'" aria-label="More styles" placeholder="Search a style…">','<span class="msg note" id="extra-msg">Standard QTI styles by name, or your own class from the item stylesheet.</span>'),!!(d.box||d.align||d.extra));
+  h+=sec('More options',
+    fld('Name','id','<input class="inp" data-p="xid" data-q="Name id" value="'+esc(d.xid||'')+'" aria-label="Name" aria-describedby="xid-msg">','<span class="msg note" id="xid-msg">Only needed to point at this '+what+' from somewhere else.</span>')+
+    fld('Author note','label','<input class="inp" data-p="label" data-q="Author note label" value="'+esc(d.label||'')+'" aria-label="Author note">')+
+    fld('Read aloud','data-qti-suppress-tts','<select class="sel" data-p="tts" data-q="Read aloud data-qti-suppress-tts" aria-label="Read aloud">'+opt([['','Yes'],['computer-read-aloud','Not by read-aloud'],['screen-reader','Not by screen readers'],['all','Not by either']],d.tts||'')+'</select>')+
+    fld('Pronunciation','data-ssml','<button class="link" type="button" data-note="Pronunciation (SSML) — step 7">Set pronunciation…</button>')+
+    fld('Screen reader','role, aria-*','<button class="link" type="button" data-note="Role and ARIA attributes dialog (74 roles, 46 attributes) — step 7">Role and labels…</button>')+
+    fld('Alternatives','data-catalog-idref','<button class="link" type="button" data-note="Alternative content (catalog) — step 7">Braille, sign language, simpler text…</button>')+
+    fld('Custom data','data-*','<button class="link" type="button" data-note="Custom data attributes: name must start with data-, lower case">Add a data attribute…</button>')+
+    fld('Base path','xml:base','<input class="inp" data-p="base" data-q="Base path xml:base" aria-label="Base path" placeholder="Same as the item">'),false,'8');
+  return h;
+}
+function renderProps(){
+  var pb=$('props-body'),el=S.sel,h='';
+  $('it-props').setAttribute('aria-selected',String(S.tab==='props'));$('it-item').setAttribute('aria-selected',String(S.tab==='item'));$('it-props').tabIndex=S.tab==='props'?0:-1;$('it-item').tabIndex=S.tab==='item'?0:-1;
+  if(S.view==='preview'){pb.innerHTML='<div class="ptitle" style="padding-top:8px"><b>Result</b></div><div class="pnote" id="pv-result">Answer the question and choose Check answer.</div>';return}
+  if(S.tab==='item'||!el||!paper.contains(el)){
+    h='<div class="ptitle" style="padding-top:8px"><b>Item</b><span class="qn">qti-assessment-item</span></div>';
+    h+=sec('Stylesheets',(S.css?'<div class="field"><span>1.</span><span>school-style.css <span class="qn">qti-stylesheet href type="text/css"</span></span></div>'+fld('Applies to','media','<select class="sel" aria-label="Applies to"><option>Screen and print</option><option>Screen</option><option>Print</option></select>')+'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" data-note="Opens school-style.css as a text tab">Edit CSS</button><button class="btn" type="button" data-cmd="cssRemove">Remove</button></div>':'<span class="muted">None. The page uses the standard look.</span>')+
+      '<button class="btn" type="button" data-cmd="cssAdd" id="css-add" style="justify-self:start">'+icon('plus')+'Add stylesheet…</button><span class="msg note">A stylesheet changes how this page looks here and in Preview. Not every test player applies it; switch it off above the page to compare.</span>',true);
+    h+=sec('Language',fld('Language','xml:lang','<select class="sel" aria-label="Item language"><option>English</option><option>Dutch</option></select>'),false);
+    h+='<p class="pnote">Select something on the page to see its properties'+(S.tab==='item'?', or go back to the Properties tab.':'.')+'</p>';
+    pb.innerHTML=h;return;
+  }
+  var b=el.closest('.blk'),ty=el.dataset.type,d=el.dataset,T=TYPES[ty]||[],crumb='Item › ';
+  if(ty==='entry'){
+    h='<div class="crumb">Item › '+TYPES[b.dataset.type][0]+' › Answer box</div><div class="ptitle"><b>Answer box in a sentence</b><span class="qn">qti-text-entry-interaction</span></div>';
+    h+=sec('Answer',fld('Correct answer','qti-correct-response','<input class="inp" data-p="answer" data-q="Correct answer" value="'+esc(d.answer)+'" aria-label="Correct answer">','<span class="msg note">Leave empty if a person marks it.</span>')+fld('Box width','expected-length','<input class="inp" type="number" min="1" value="10" style="width:72px" aria-label="Box width in characters">'),true);
+    h+=sec('Answer type settings',fld('Answer name','response-identifier','<input class="inp" value="'+d.rid+'" aria-label="Answer name">')+'<span class="msg note">All settings of this answer type are designed in step 3.</span>',false,'6');
+  }else if(ty==='mathinl'||ty==='math'){
+    h='<div class="crumb">Item › '+(ty==='mathinl'?TYPES[b.dataset.type][0]+' › ':'')+'Formula</div><div class="ptitle"><b>Formula</b><span class="qn">m:math</span></div>';
+    h+=sec('Formula',fld('Typed as','','<code>'+esc(d.src)+'</code>')+'<button class="btn" type="button" data-cmd="editMath" style="justify-self:start">Edit formula…</button>'+fld('Spoken as','alttext','<input class="inp" aria-label="Spoken as" placeholder="Read aloud instead of the symbols">'),true);
+    if(ty==='math')h+=common(b,'formula');
+  }else{
+    h='<div class="crumb">Item › '+T[0]+'</div><div class="ptitle"><b>'+T[0]+'</b><span class="qn">'+T[1]+'</span></div>';
+    if(/^(p|h2|h3|quote)$/.test(ty)){h+=sec('Text',fld('Style','','<select class="sel" data-p="type" data-q="Style paragraph heading" aria-label="Style">'+opt([['p','Normal text'],['h2','Heading'],['h3','Subheading'],['quote','Quotation']],ty)+'</select>')+(ty==='quote'?fld('Source','cite','<input class="inp" aria-label="Source" placeholder="Web address of the source">'):'')+(d.note?'<span class="msg note">'+icon('note')+'<span>'+esc(d.note)+' <button class="link" type="button" data-cmd="noteDone">Looks right</button></span></span>':''),true)}
+    else if(ty==='list'){h+=sec('List',fld('Markers','qti-list-style-type-*','<select class="sel" aria-label="Markers"><option>Bullets</option><option>1, 2, 3</option><option>a, b, c</option><option>A, B, C</option><option>i, ii, iii</option><option>All 50 styles…</option></select>'),true)}
+    else if(ty==='figure'){var bad=!d.alt&&!d.deco;h+=sec('Image',fld('File','src','<span>'+esc(d.file)+'</span>')+
+      fld('Description','alt','<input class="inp" data-p="alt" data-q="Description alt text" id="pf-alt" value="'+esc(d.alt)+'"'+(d.deco?' disabled':'')+(bad?' aria-invalid="true" aria-describedby="alt-msg"':'')+' aria-label="Description">',bad?'<span class="msg err" id="alt-msg">'+icon('warn')+'<span>Describe the image for students who cannot see it, or mark it as decorative.</span></span>':'')+
+      '<label class="chk"><input type="checkbox" data-p="deco"'+(d.deco?' checked':'')+'>Decorative <span class="qn">alt=""</span></label>'+
+      fld('Width','width','<input class="inp" data-p="w" data-q="Width" value="360" aria-label="Width" aria-describedby="w-msg" style="width:84px">','<span class="msg note" id="w-msg">Pixels (360) or part of the page (50%).</span>')+
+      '<label class="chk"><input type="checkbox" data-p="cap"'+(el.querySelector('figcaption')?' checked':'')+'>Caption below the image <span class="qn">figure › figcaption</span></label>',true);
+      h+=sec('Size and versions',fld('Height','height','<input class="inp" value="130" style="width:84px" aria-label="Height">')+fld('Long description','longdesc','<input class="inp" aria-label="Long description" placeholder="Link to a page that describes it">')+fld('Other sizes','picture › source','<button class="link" type="button" data-note="Image versions per screen size (picture/source: srcset, media, sizes, type)">Versions for small screens…</button>'),false,'3')}
+    else if(ty==='table'){h+=sec('Table',fld('Title','caption','<input class="inp" data-p="cap" data-q="Table title caption" value="'+esc((el.querySelector('caption')||{}).textContent||'')+'" aria-label="Table title">')+
+      '<label class="chk"><input type="checkbox" data-p="head"'+(d.head?' checked':'')+'>First row is a header row <span class="qn">thead › th scope="col"</span></label><label class="chk"><input type="checkbox">First column is a header column <span class="qn">th scope="row"</span></label><label class="chk"><input type="checkbox">Last row is a totals row <span class="qn">tfoot</span></label>',true);
+      h+=sec('Selected cell',fld('Text position','align, valign','<select class="sel" aria-label="Text position in cell"><option>Left, top</option><option>Centre</option><option>Right</option><option>More…</option></select>')+fld('Spans','colspan, rowspan','<span><input class="inp" type="number" value="1" min="1" style="width:52px" aria-label="Columns spanned"> × <input class="inp" type="number" value="1" min="1" style="width:52px" aria-label="Rows spanned"></span>')+fld('Short name','abbr','<input class="inp" aria-label="Short name for the header">'),false);
+      h+=sec('Complex tables',fld('Summary','summary','<input class="inp" aria-label="Summary">')+fld('Column groups','colgroup, col span','<button class="link" type="button" data-note="Column groups dialog">Group columns…</button>')+fld('Header links','headers, scope, axis','<button class="link" type="button" data-note="Header links for complex tables">Which headers belong to which cells…</button>'),false,'3')}
+    else if(ty==='choice'){h+=sec('Answers','<span class="msg note">The editor for this answer type is designed in step 3. On the page you can already type the answers and mark the correct one.</span>'+fld('Answer name','response-identifier','<input class="inp" value="'+d.rid+'" aria-label="Answer name">'),true)}
+    else if(ty==='feedback'){h+=sec('Shown when',fld('About','','<select class="sel" data-p="about" aria-label="About">'+opt([['','The whole question']].concat(questions()),d.about)+'</select>')+
+      fld('Situation','identifier','<select class="sel" data-p="when" data-q="Shown when feedback identifier" id="pf-when" aria-label="Situation">'+opt([['wrong','The answer is wrong'],['correct','The answer is correct']],d.when)+'</select>')+
+      fld('Then','show-hide','<select class="sel" data-p="showhide" data-q="show-hide" aria-label="Then">'+opt([['show','Show this text (hidden otherwise)'],['hide','Hide this text (shown otherwise)']],d.showhide)+'</select>')+
+      fld('Result variable','outcome-identifier','<span>FEEDBACK <button class="link" type="button" data-note="Scoring › result variables (step 5)">Open in Scoring</button></span>')+
+      '<button class="btn" type="button" data-cmd="showSituation" style="justify-self:start">Show the page in this situation</button>',true);
+      h+=sec('Own stylesheet','<button class="btn" type="button" data-note="Stylesheet on this block only (qti-stylesheet inside the feedback block)" style="justify-self:start">'+icon('plus')+'Add…</button>',false)}
+    else if(ty==='rubric'){var vs=d.views.split(' ');h+=sec('Who sees this','<div class="chks" role="group" aria-label="Who sees this">'+Object.keys(VIEWS).map(function(v){return '<label class="chk"><input type="checkbox" data-p="view" value="'+v+'"'+(vs.indexOf(v)>=0?' checked':'')+'>'+VIEWS[v]+'</label>'}).join('')+'</div><span class="qn">view</span>'+(vs.join('')?'':'<span class="msg err">'+icon('error','solid')+'<span>Choose at least one.</span></span>')+
+      fld('Purpose','use','<select class="sel" data-p="use" data-q="Purpose use" aria-label="Purpose">'+opt([['instructions','Instructions'],['scoring','Scoring guidance'],['navigation','Navigation help'],['ext:','Other (ext:…)']],d.use)+'</select>'),true)}
+    h+=common(b,T[0].toLowerCase());
+  }
+  pb.innerHTML=h;
+}
+function setProp(p,v,inp){
+  var el=S.sel,b=el&&el.closest('.blk');if(!el)return;
+  if(p==='type'){setType(b,v);renderProps();var s=$('props-body').querySelector('[data-p="type"]');if(s)s.focus();return}
+  if(p==='lang'){if(v==='other'){note('Language › Other language… (any BCP 47 code)');inp.value=b.dataset.lang||'';return}b.dataset.lang=v;if(v==='ar'&&!b.dataset.dir)say('Arabic is written right to left; Direction stays Automatic and follows the text.')}
+  else if(p==='dir'||p==='box'||p==='align'||p==='label'||p==='tts'){b.dataset[p]=v}
+  else if(p==='extra'){b.dataset.extra=v.trim();var bad=v.split(/\s+/).filter(function(t){return DOUBT.indexOf(t)>=0})[0],m=$('extra-msg');if(m){m.className='msg note';m.innerHTML=bad?icon('note')+'<span><code>'+esc(bad)+'</code>: the QTI documents disagree on this name; some players may ignore it. It is kept as typed.</span>':'Standard QTI styles by name, or your own class from the item stylesheet.'}}
+  else if(p==='xid'){var clash=questions().filter(function(q){return q[0]===v.trim()})[0],dup=!clash&&v.trim()&&blocks().some(function(o){return o!==b&&o.dataset.xid===v.trim()}),badc=v.trim()&&!/^[A-Za-z_][\w.-]*$/.test(v.trim()),m2=$('xid-msg');
+    if(clash||dup||badc){inp.setAttribute('aria-invalid','true');m2.className='msg err';m2.innerHTML=icon('error','solid')+'<span>'+(clash?'“'+esc(v.trim())+'” is already the answer name of '+esc(clash[1].split(':')[0])+'. Names must be unique in the question.':dup?'Another part already has this name.':'Start with a letter; use letters, digits, - _ . only.')+'</span>';return}
+    inp.removeAttribute('aria-invalid');m2.className='msg note';m2.textContent='Only needed to point at this part from somewhere else.';b.dataset.xid=v.trim()}
+  else if(p==='alt'){b.dataset.alt=v;b.querySelector('img').alt=v;if(v.trim()&&inp.getAttribute('aria-invalid')){inp.removeAttribute('aria-invalid');var am=$('alt-msg');if(am)am.remove()}}
+  else if(p==='deco'){b.dataset.deco=inp.checked?'1':'';if(inp.checked){b.dataset.alt='';b.querySelector('img').alt=''}renderProps();qa('[data-p="deco"]',$('props-body'))[0].focus()}
+  else if(p==='cap'&&b.dataset.type==='figure'){var fc=b.querySelector('figcaption');if(inp.checked&&!fc)b.querySelector('figure').appendChild(editable('figcaption','Caption'));if(!inp.checked&&fc)fc.remove()}
+  else if(p==='cap'){var c=b.querySelector('caption');if(v&&!c){c=document.createElement('caption');c.contentEditable='true';b.querySelector('table').prepend(c)}if(c){if(v)c.textContent=v;else c.remove()}}
+  else if(p==='head'){b.dataset.head=inp.checked?'1':'';var tb=b.querySelector('table'),th=tb.querySelector('thead');
+    if(inp.checked&&!th){var r=tb.querySelector('tbody tr');th=document.createElement('thead');th.appendChild(r);qa('td',r).forEach(function(td){var n=document.createElement('th');n.scope='col';n.contentEditable='true';n.innerHTML=td.innerHTML;td.replaceWith(n)});tb.querySelector('tbody').before(th)}
+    else if(!inp.checked&&th){var r2=th.querySelector('tr');qa('th',r2).forEach(function(x){var n=document.createElement('td');n.contentEditable='true';n.innerHTML=x.innerHTML;x.replaceWith(n)});tb.querySelector('tbody').prepend(r2);th.remove()}}
+  else if(p==='answer'){el.dataset.answer=v}
+  else if(p==='w'){var okw=/^[0-9]+%?$/.test(v.trim()),wm=$('w-msg');if(!okw){inp.setAttribute('aria-invalid','true');wm.className='msg err';wm.innerHTML=icon('error','solid')+'<span>A whole number (360) or a percentage (50%). No “px”, no decimals.</span>';return}inp.removeAttribute('aria-invalid');wm.className='msg note';wm.textContent='Pixels (360) or part of the page (50%).';b.querySelector('img').style.width=/%$/.test(v.trim())?v.trim():v.trim()+'px';b.querySelector('img').removeAttribute('width');b.querySelector('img').style.height='auto'}
+  else if(p==='when'||p==='showhide'||p==='about'){b.dataset[p]=v;buildSituations()}
+  else if(p==='view'){b.dataset.views=qa('[data-p="view"]:checked',$('props-body')).map(function(x){return x.value}).join(' ');buildSituations()}
+  else if(p==='use'){b.dataset.use=v}
+  if(b)refreshTag(b);changed();
+}
+$('props-body').addEventListener('input',function(e){var p=e.target.dataset.p;if(p&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox')setProp(p,e.target.value,e.target)});
+$('props-body').addEventListener('change',function(e){var p=e.target.dataset.p;if(p&&(e.target.tagName==='SELECT'||e.target.type==='checkbox'))setProp(p,e.target.value,e.target)});
+
+/* ===== context group in the toolbar ===== */
+function renderCtx(){
+  var el=S.sel,b=el&&el.closest('.blk'),ty=el&&el.dataset.type,h='';
+  if(ty==='table')h='<span class="ctx-name">Table</span><button class="tbtn" type="button" data-cmd="rowAdd">'+icon('plus')+'Row</button><button class="tbtn" type="button" data-cmd="colAdd">'+icon('plus')+'Column</button><button class="tbtn" type="button" data-note="Table › Merge cells">Merge cells</button><button class="tbtn" type="button" data-note="Table › Delete row or column">Delete…</button>';
+  else if(ty==='figure')h='<span class="ctx-name">Image</span><button class="tbtn" type="button" data-cmd="focusAlt">Description…</button><button class="tbtn" type="button" data-note="Image › Replace">Replace…</button>';
+  else if(ty==='feedback')h='<span class="ctx-name">Feedback</span><button class="tbtn" type="button" data-cmd="focusWhen">Shown when…</button><button class="tbtn" type="button" data-cmd="showSituation">Show in this situation</button>';
+  else if(ty==='rubric')h='<span class="ctx-name">Instructions</span><button class="tbtn" type="button" data-cmd="focusProps">Who sees this…</button>';
+  else if(ty==='mathinl'||ty==='math')h='<span class="ctx-name">Formula</span><button class="tbtn" type="button" data-cmd="editMath">Edit…</button>';
+  else if(ty==='entry')h='<span class="ctx-name">Answer box</span><button class="tbtn" type="button" data-cmd="focusProps">Correct answer…</button>';
+  else if(ty==='choice')h='<span class="ctx-name">Multiple choice</span><button class="tbtn" type="button" data-cmd="addChoice">'+icon('plus')+'Answer</button>';
+  if(b&&h)h+='<button class="tbtn" type="button" data-cmd="blockMenuBtn" aria-label="Block actions">Block'+icon('caret')+'</button>';
+  $('ctx').innerHTML=h;$('ctx-sep').hidden=!h;
+}
+
+/* ===== structure view ===== */
+function renderStructure(){
+  var ul=$('stree'),rows=[['Question content','qti-item-body',0,null]],cur=selBlock();
+  blocks().forEach(function(b){var ty=b.dataset.type,T=TYPES[ty],txt=(firstEditable(b)||b).textContent.trim().slice(0,46),extra=ty==='feedback'?' · '+whenText(b):ty==='rubric'?' · for '+b.dataset.views:'';
+    rows.push([T[0]+extra,T[1],1,b,txt]);
+    if(ty==='feedback'||ty==='rubric')rows.push(['Content','qti-content-body',2,b,'']);
+    if(ty==='table'){if(b.querySelector('caption'))rows.push(['Title','caption',2,b,b.querySelector('caption').textContent]);if(b.querySelector('thead'))rows.push(['Header row','thead',2,b,'']);rows.push(['Rows ('+qa('tbody tr',b).length+')','tbody',2,b,''])}
+    if(ty==='figure'){rows.push(['Picture','img',2,b,b.dataset.alt?'“'+b.dataset.alt+'”':(b.dataset.deco?'decorative':'no description')]);if(b.querySelector('figcaption'))rows.push(['Caption','figcaption',2,b,b.querySelector('figcaption').textContent])}
+    if(ty==='choice'){rows.push(['Prompt','qti-prompt',2,b,b.querySelector('.prompt').textContent]);b._choices.forEach(function(c,i){rows.push(['Answer '+String.fromCharCode(65+i)+(i===+b.dataset.correct?' · correct':''),'qti-simple-choice',2,b,c])})}
+    qa('.inl',b).forEach(function(x){rows.push([x.dataset.type==='entry'?'Answer box · '+x.dataset.rid:'Formula',x.dataset.type==='entry'?'qti-text-entry-interaction':'m:math',2,b,x.dataset.src||''])});
+  });
+  ul.innerHTML='';var focusRow=null;
+  rows.forEach(function(r,i){var li=document.createElement('li');li.setAttribute('role','treeitem');li.setAttribute('aria-level',r[2]+1);var seld=r[3]&&r[3]===cur&&r[2]===1;li.setAttribute('aria-selected',String(!!seld));li.tabIndex=-1;li.style.paddingLeft=(10+r[2]*18)+'px';
+    li.innerHTML='<span><strong style="font-weight:'+(r[2]<2?600:400)+'">'+esc(r[0])+'</strong> <span class="qn">'+r[1]+'</span></span><span class="what">'+esc(r[4]||'')+'</span>';li._blk=r[3];li._top=r[2]===1;
+    li.addEventListener('click',function(){if(r[3])select(r[3]);renderStructure();focusTree(r[3],i)});ul.appendChild(li);if(seld)focusRow=li});
+  (focusRow||ul.firstChild).tabIndex=0;
+}
+function focusTree(b,i){var lis=qa('li',$('stree')),t=(i!=null&&lis[i])||lis.filter(function(l){return l._blk===b&&l._top})[0]||lis[0];lis.forEach(function(l){l.tabIndex=-1});t.tabIndex=0;t.focus()}
+$('stree').addEventListener('keydown',function(e){
+  var lis=qa('li',this),i=lis.indexOf(document.activeElement);if(i<0)return;var li=lis[i],n=null;
+  if(e.altKey&&e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();if(li._blk){moveBlock(li._blk,e.key==='ArrowUp'?-1:1);select(li._blk);renderStructure();focusTree(li._blk)}return}
+  if(e.key==='ArrowDown')n=lis[i+1];else if(e.key==='ArrowUp')n=lis[i-1];else if(e.key==='Home')n=lis[0];else if(e.key==='End')n=lis[lis.length-1];
+  else if(e.key==='Enter'){e.preventDefault();if(li._blk){select(li._blk);setView('page');li._blk.querySelector('.tag').focus()}return}
+  if(n){e.preventDefault();if(n._blk)select(n._blk);renderStructure();focusTree(n._blk,lis.indexOf(n))}
+});
+
+/* ===== XML (read-only sketch of what is saved) ===== */
+function attrs(b){var a='',c=classesOf(b),d=b.dataset;if(d.xid)a+=' id="'+esc(d.xid)+'"';if(c.length)a+=' class="'+esc(c.join(' '))+'"';if(d.lang)a+=' lang="'+d.lang+'" xml:lang="'+d.lang+'"';if(d.dir)a+=' dir="'+d.dir+'"';if(d.label)a+=' label="'+esc(d.label)+'"';if(d.tts)a+=' data-qti-suppress-tts="'+d.tts+'"';return a}
+function inl(n){var o='';n.childNodes.forEach(function(c){
+  if(c.nodeType===3){o+=esc(c.textContent.replace(/ /g,' '));return}if(c.nodeType!==1)return;var t=c.tagName.toLowerCase();
+  if(c.classList.contains('gap'))o+='<qti-text-entry-interaction response-identifier="'+c.dataset.rid+'" expected-length="10"/>';
+  else if(c.classList.contains('mth'))o+=c.innerHTML.replace(/ xmlns="[^"]*"/,'').replace(/<(\/?)(m[a-z]+)/g,'<$1m:$2');
+  else if(t==='u')o+='<span class="qti-underline">'+inl(c)+'</span>';
+  else if(t==='b'||t==='i'||t==='strong'||t==='em'||t==='sub'||t==='sup'||t==='code'){t=t==='b'?'strong':t==='i'?'em':t;o+='<'+t+'>'+inl(c)+'</'+t+'>'}
+  else if(t==='br')o+='<br/>';else o+=inl(c)});return o}
+function toXml(){
+  var x='<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"\n    xmlns:m="http://www.w3.org/1998/Math/MathML"\n    identifier="photosynthesis" title="Photosynthesis" time-dependent="false" xml:lang="en">\n  <!-- declarations left out of this sketch -->\n';
+  if(S.css)x+='  <qti-stylesheet href="school-style.css" type="text/css"/>\n';
+  x+='  <qti-item-body>\n';
+  blocks().forEach(function(b){var ty=b.dataset.type,a=attrs(b),e=b.querySelector('[contenteditable]'),I='    ';
+    if(ty==='p'||ty==='h2'||ty==='h3')x+=I+'<'+ty+a+'>'+inl(e)+'</'+ty+'>\n';
+    else if(ty==='quote')x+=I+'<blockquote'+a+'>\n'+I+'  <p>'+inl(e)+'</p>\n'+I+'</blockquote>\n';
+    else if(ty==='list')x+=I+'<ul'+a+'>\n'+qa('li',b).map(function(li){return I+'  <li>'+inl(li)+'</li>\n'}).join('')+I+'</ul>\n';
+    else if(ty==='math')x+=I+b.querySelector('.body').innerHTML.replace(/ xmlns="[^"]*"/,'').replace(/<(\/?)(m[a-z]+)/g,'<$1m:$2')+'\n';
+    else if(ty==='figure')x+=I+'<figure'+a+'>\n'+I+'  <img src="'+esc(b.dataset.file)+'" alt="'+esc(b.dataset.alt)+'" width="360" height="130"/>\n'+(b.querySelector('figcaption')?I+'  <figcaption>'+inl(b.querySelector('figcaption'))+'</figcaption>\n':'')+I+'</figure>\n';
+    else if(ty==='table'){x+=I+'<table'+a+'>\n';var c=b.querySelector('caption');if(c)x+=I+'  <caption>'+inl(c)+'</caption>\n';['thead','tbody'].forEach(function(g){var G=b.querySelector(g);if(!G)return;x+=I+'  <'+g+'>\n';qa('tr',G).forEach(function(tr){x+=I+'    <tr>'+qa('th,td',tr).map(function(cl){var t=cl.tagName.toLowerCase();return '<'+t+(t==='th'?' scope="col"':'')+'>'+inl(cl)+'</'+t+'>'}).join('')+'</tr>\n'});x+=I+'  </'+g+'>\n'});x+=I+'</table>\n'}
+    else if(ty==='choice'){x+=I+'<qti-choice-interaction'+a+' response-identifier="'+b.dataset.rid+'" max-choices="1">\n'+I+'  <qti-prompt>'+inl(b.querySelector('.prompt'))+'</qti-prompt>\n'+b._choices.map(function(t,i){return I+'  <qti-simple-choice identifier="choice_'+String.fromCharCode(65+i)+'">'+esc(t)+'</qti-simple-choice>\n'}).join('')+I+'</qti-choice-interaction>\n'}
+    else if(ty==='feedback')x+=I+'<qti-feedback-block'+a+' outcome-identifier="FEEDBACK" identifier="'+b.dataset.when+'" show-hide="'+b.dataset.showhide+'">\n'+I+'  <qti-content-body>\n'+I+'    <p>'+inl(e)+'</p>\n'+I+'  </qti-content-body>\n'+I+'</qti-feedback-block>\n';
+    else if(ty==='rubric')x+=I+'<qti-rubric-block'+a+' view="'+b.dataset.views+'" use="'+b.dataset.use+'">\n'+I+'  <qti-content-body>\n'+I+'    <p>'+inl(e)+'</p>\n'+I+'  </qti-content-body>\n'+I+'</qti-rubric-block>\n';
+  });
+  return x+'  </qti-item-body>\n</qti-assessment-item>';
+}
+
+/* ===== preview ===== */
+function buildPreview(){
+  var p=$('pv-paper');p.innerHTML='';p.className='paper'+(S.css&&S.cssOn?' css-school':'');
+  blocks().forEach(function(b){var ty=b.dataset.type,d=document.createElement('div');d.style.marginBottom='12px';
+    if(ty==='rubric'&&b.dataset.views.split(' ').indexOf('candidate')<0)return;
+    if(ty==='choice'){d.innerHTML='<fieldset style="border:0;padding:0;margin:0"><legend style="padding:0;font-weight:600;margin-bottom:6px">'+esc(b.querySelector('.prompt').textContent)+'</legend><ul class="choices cand">'+b._choices.map(function(c,i){return '<li><label style="display:contents"><input type="radio" name="'+b.dataset.rid+'" value="'+i+'" data-correct="'+b.dataset.correct+'"><span>'+esc(c)+'</span></label></li>'}).join('')+'</ul></fieldset>'}
+    else{var src=bodyEl(b).cloneNode(true);qa('[contenteditable]',src).forEach(function(x){x.removeAttribute('contenteditable')});src.removeAttribute('contenteditable');src.removeAttribute('tabindex');
+      qa('.inl.gap',src).forEach(function(g){var i=document.createElement('input');i.type='text';i.setAttribute('aria-label','Your answer');i.dataset.answer=g.dataset.answer;g.replaceWith(i)});
+      qa('.inl',src).forEach(function(m){m.className='';m.removeAttribute('tabindex')});d.appendChild(src);
+      if(ty==='feedback'){d.hidden=b.dataset.showhide==='show';d.dataset.fb=b.dataset.when;d.dataset.sh=b.dataset.showhide;d.setAttribute('role','status')}}
+    p.appendChild(d)});
+  var c=document.createElement('button');c.type='button';c.className='keybtn';c.id='pv-check';c.textContent='Check answer';p.appendChild(c);
+  c.addEventListener('click',function(){var tot=0,got=0,any=false;
+    qa('input[type=radio]:checked',p).forEach(function(r){any=true});
+    var groups={};qa('input[type=radio]',p).forEach(function(r){groups[r.name]=r.dataset.correct});
+    Object.keys(groups).forEach(function(n){tot++;var ch=p.querySelector('input[name="'+n+'"]:checked');if(ch&&ch.value===groups[n])got++});
+    qa('input[type=text]',p).forEach(function(t){if(t.dataset.answer){tot++;if(t.value.trim().toLowerCase()===t.dataset.answer.trim().toLowerCase())got++}});
+    var state=got===tot&&tot>0?'correct':'wrong';
+    qa('[data-fb]',p).forEach(function(f){var m=f.dataset.fb===state;f.hidden=f.dataset.sh==='show'?!m:m});
+    var r=$('pv-result');if(r)r.innerHTML='<p style="margin:0 0 6px;font-size:var(--qe-fs-l);font-weight:600">Score: '+got+' of '+tot+'</p><p style="margin:0">Feedback shown: '+(qa('[data-fb]:not([hidden])',p).length?'“'+state+'”':'none')+'</p><details style="margin-top:6px"><summary style="min-height:24px;cursor:default">How this score was worked out</summary><p style="margin:4px 0 0"><span class="qn" style="display:inline">SCORE</span> '+got+' · <span class="qn" style="display:inline">FEEDBACK</span> '+state+'</p></details>';
+    say('Score '+got+' of '+tot+'.')});
+}
+
+/* ===== views ===== */
+function setView(v){
+  if(v===S.view)return;var prev=S.view;S.view=v;
+  $('v-page').hidden=v!=='page';$('v-structure').hidden=v!=='structure';$('v-xml').hidden=v!=='xml';$('v-preview').hidden=v!=='preview';$('pagebar').hidden=v!=='page';if(v!=='page')$('pastebar').hidden=true;
+  qa('[data-view]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.view===v))});
+  qa('.ed').forEach(function(e){e.disabled=v!=='page'});$('tb-preview').setAttribute('aria-pressed',String(v==='preview'));
+  if(v==='structure'){renderStructure();focusTree(selBlock())}
+  else if(v==='xml'){$('xml').textContent=toXml();$('xml').focus()}
+  else if(v==='preview'){buildPreview();renderProps();var f=$('pv-paper').querySelector('input,button');(f||$('v-preview')).focus()}
+  else{renderProps();var b=selBlock();if(b&&paper.contains(b)){if(S.range&&b.contains(S.range.startContainer)&&prev==='preview')backToPage();else b.querySelector('.tag').focus()}else $('v-page').focus()}
+  say({page:'Page view.',structure:'Structure view.',xml:'XML view, read-only.',preview:'Preview as student. Esc goes back.'}[v]);
+}
+qa('[data-view]').forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.view)})});
+
+/* ===== problems ===== */
+function problems(){
+  var p=[];
+  blocks().forEach(function(b){var ty=b.dataset.type;
+    if(ty==='figure'&&!b.dataset.alt&&!b.dataset.deco)p.push({sev:'warn',msg:'The image has no description. Students who cannot see it miss it.',where:'Image',fix:function(){toPage();select(b);S.tab='props';renderProps();$('pf-alt').focus();say('Type a description, or tick Decorative.')}});
+    if(ty==='choice'&&+b.dataset.correct<0)p.push({sev:'warn',msg:'No correct answer is marked. Students can never score this point.',where:'Multiple choice',fix:function(){toPage();select(b);b.querySelector('.keybtn').focus();say('Choose Mark correct on the right answer.')}});
+    if(b.dataset.note)p.push({sev:'note',msg:b.dataset.note,where:TYPES[ty][0],fix:function(){toPage();select(b);S.tab='props';renderProps();caretEnd(firstEditable(b))}});
+    if(ty==='rubric'&&!b.dataset.views)p.push({sev:'error',msg:'Instructions must be for at least one kind of reader.',where:'Instructions',fix:function(){toPage();select(b);S.tab='props';renderProps();$('props-body').querySelector('[data-p="view"]').focus()}});
+  });
+  return p;
+}
+function toPage(){if(S.view!=='page')setView('page');if(S.sit!=='all')setSituation('all')}
+function renderProblems(){
+  var p=problems(),ul=$('problems');ul.innerHTML='';if(S.cur>=p.length)S.cur=-1;
+  var W={error:'Error',warn:'Warning',note:'Note'},I={error:'error',warn:'warn',note:'note'};
+  p.forEach(function(x,i){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='prob';if(i===S.cur)b.setAttribute('aria-current','true');
+    b.innerHTML='<span class="sev-'+x.sev+'">'+icon(I[x.sev])+'</span><span class="sev-'+x.sev+'" style="font-weight:600">'+W[x.sev]+'</span><span>'+esc(x.msg)+'</span><span class="muted">'+x.where+'</span>';
+    b.addEventListener('click',function(){S.cur=i;renderProblems();x.fix()});li.appendChild(b);ul.appendChild(li)});
+  if(!p.length)ul.innerHTML='<li style="padding:5px 10px;display:flex;gap:6px;align-items:center;font-size:var(--qe-fs-m)" class="sev-ok">'+icon('check')+'No problems.</li>';
+  $('prob-count').textContent=p.length?'('+p.length+')':'';
+  var e=p.filter(function(x){return x.sev==='error'}).length,w=p.filter(function(x){return x.sev==='warn'}).length,n=p.length-e-w,sb=$('sb-problems'),parts=[];
+  if(e)parts.push(e+' error'+(e>1?'s':''));if(w)parts.push(w+' warning'+(w>1?'s':''));if(n)parts.push(n+' note'+(n>1?'s':''));
+  sb.className=e?'sev-error':w?'sev-warn':p.length?'':'sev-ok';sb.innerHTML=p.length?icon(e?'error':w?'warn':'note')+parts.join(', '):icon('check')+'No problems';sb.setAttribute('aria-expanded',String(S.problems));
+}
+function stepProblem(d){var p=problems();if(!p.length){say('No problems.');return}S.cur=(S.cur+d+p.length)%p.length;S.problems=true;$('drawer').hidden=false;renderProblems();p[S.cur].fix()}
+var chT=0;
+function changed(light){clearTimeout(chT);chT=setTimeout(function(){blocks().forEach(function(b){if(!light||b===selBlock())refreshTag(b)});$('quick').hidden=!!paper.querySelector('.blk[data-type="choice"],.inl.gap');renderProblems();if(S.view==='structure')renderStructure()},light?250:0);if(!light){blocks().forEach(refreshTag);$('quick').hidden=!!paper.querySelector('.blk[data-type="choice"],.inl.gap');renderProblems()}}
+
+/* ===== block menu ===== */
+var blockMenuHost=null;
+function blockMenu(b){
+  select(b);var t=b.querySelector('.tag');if(blockMenuHost)blockMenuHost.remove();
+  var wrap=document.createElement('span');wrap.className='mi';wrap.style.cssText='position:absolute;top:0;right:calc(100% + 66px);width:0;height:24px';b.appendChild(wrap);blockMenuHost=wrap;
+  var fake=document.createElement('button');fake.type='button';fake.style.cssText='position:absolute;opacity:0;pointer-events:none;width:1px;height:1px';fake.tabIndex=-1;wrap.appendChild(fake);
+  var ty=b.dataset.type,text=/^(p|h2|h3|quote)$/.test(ty),it=[];
+  if(text)it.push({head:'Change to'},['Normal text',function(){setType(b,'p')}],['Heading',function(){setType(b,'h2')}],['Subheading',function(){setType(b,'h3')}],['Quotation',function(){setType(b,'quote')}],'-');
+  it.push(['Move up',function(){moveBlock(b,-1);b.querySelector('.tag').focus()},'moveUp'],['Move down',function(){moveBlock(b,1);b.querySelector('.tag').focus()},'moveDown'],['Duplicate',null],'-',
+    ['Show only in a situation… (make it feedback)',null],['Put in a group or section…',null],'-',['Properties',function(){C.focusProps()}],['Delete',function(){removeBlock(b)}]);
+  fake._make=function(){return buildMenu(it,'Block')};fake._menu=fake._make();wrap.appendChild(fake._menu);wireMenu(fake);fake.focus=function(){t.focus()};openMenu(fake);
+}
+
+/* ===== commands ===== */
+function exec(c){var b=selBlock();if(S.range){var e=S.range.startContainer;e=(e.nodeType===1?e:e.parentNode).closest('[contenteditable="true"]');if(e){e.focus();var s=getSelection();s.removeAllRanges();s.addRange(S.range)}}document.execCommand(c);fmtState();changed(true)}
+var C={
+  undo:function(){if(S.lastPaste)C.undoPaste();else note('Edit › Undo')},
+  bold:function(){exec('bold')},italic:function(){exec('italic')},underline:function(){exec('underline');say('Underlined. Saved as the standard underline style, because QTI has no underline element.')},
+  insList:function(){insertBlock(mk('list'))},
+  dlgImage:function(){$('img-alt').value='';$('img-alt').disabled=false;$('img-alt').removeAttribute('aria-invalid');$('img-deco').checked=false;$('img-alt-msg').className='msg note';$('img-alt-msg').textContent='What a student who cannot see the image needs to know. Read aloud by screen readers.';$('dlg-image').returnValue='';$('dlg-image').showModal();$('img-file').focus()},
+  dlgTable:function(){$('dlg-table').returnValue='';$('dlg-table').showModal();$('tb-cols').select()},
+  dlgMath:function(){openMath(null)},
+  editMath:function(){var el=S.sel;if(el&&el.dataset.type==='mathinl')openMath(el);else if(el&&el.dataset.type==='math'){mathTarget={dataset:el.dataset,set innerHTML(v){el.querySelector('.body').innerHTML=v},focus:function(){bodyEl(el).focus()}};$('m-src').value=el.dataset.src;$('m-block').checked=true;$('m-block').disabled=true;$('m-prev').innerHTML=toMath(el.dataset.src);$('dlg-math').returnValue='';$('dlg-math').showModal();$('m-src').focus()}},
+  insChoice:function(){var h=S.range&&S.range.startContainer,host=h&&(h.nodeType===1?h:h.parentNode).closest('.obj,.blk[data-type="feedback"],.blk[data-type="rubric"]');var after=selBlock();
+    if(host&&host.classList.contains('obj')){say('A question cannot go inside another question; it is placed below it.')}
+    else if(host){say('Feedback and instructions cannot contain a question; it is placed below.')}
+    var b=insertBlock(mk('choice'),after,false);select(b);b.querySelector('.prompt').focus();buildSituations();if(!host)say('Multiple choice inserted. Type the question and the answers, then mark the correct one.')},
+  insEntry:function(){if(!inlineHost('entry'))return;if(insertInline(mkEntry(),'entry'))say('Answer box inserted in the sentence. Set the correct answer in Properties.')},
+  dlgFeedback:function(){$('fb-q').innerHTML=opt([['','The whole question']].concat(questions()),'');var q=questions();if(q.length)$('fb-q').value=q[0][0];$('fb-when').value='wrong';$('dlg-fb').returnValue='';$('dlg-fb').showModal();$('fb-when').focus()},
+  insRubric:function(){insertBlock(mk('rubric'));buildSituations();say('Instructions inserted, for the scorer only. Change who sees it in Properties. Instructions always sit at the top level of the question.')},
+  addChoice:function(){var b=selBlock();if(!b||b.dataset.type!=='choice')return;b._choices.push('');drawChoices(b);var t=qa('.ctext',b);t[t.length-1].focus();changed()},
+  rowAdd:function(){var b=selBlock(),tb=b.querySelector('tbody'),n=b.querySelector('tr').children.length,tr=document.createElement('tr');for(var i=0;i<n;i++){var td=document.createElement('td');td.contentEditable='true';tr.appendChild(td)}tb.appendChild(tr);tr.firstChild.focus();changed()},
+  colAdd:function(){var b=selBlock();qa('tr',b).forEach(function(tr){var th=tr.parentNode.tagName==='THEAD',c=document.createElement(th?'th':'td');if(th)c.scope='col';c.contentEditable='true';tr.appendChild(c)});b.querySelector('tr').lastChild.focus();changed()},
+  focusAlt:function(){S.tab='props';renderProps();var a=$('pf-alt');if(a)a.focus()},
+  focusWhen:function(){S.tab='props';renderProps();var a=$('pf-when');if(a)a.focus()},
+  focusProps:function(){S.tab='props';renderProps();var f=$('props-body').querySelector('input:not([disabled]),select,button');if(f)f.focus()},
+  showSituation:function(){var b=selBlock();if(b&&b.dataset.type==='feedback'){setSituation('fb:'+b.dataset.when);$('situation').focus()}},
+  blockMenuBtn:function(){var b=selBlock();if(b)blockMenu(b)},
+  noteDone:function(){var b=selBlock();delete b.dataset.note;refreshTag(b);changed();lastSel=null;renderProps();b.querySelector('.tag').focus();say('Marked as checked.')},
+  paste:function(){if(!selBlock()){var bl=blocks();select(bl[bl.length-1])}pasteWord()},
+  pastePlain:function(){if(S.lastPaste){S.lastPaste.forEach(function(b){b.remove()});S.lastPaste=null}pasteWord(true)},
+  undoPaste:function(){if(!S.lastPaste)return;var first=S.lastPaste[0],prev=first.previousElementSibling;S.lastPaste.forEach(function(b){b.remove()});S.lastPaste=null;$('pastebar').hidden=true;changed();var bl=blocks();var t=prev&&prev.classList.contains('blk')?prev:bl[0];select(t);caretEnd(firstEditable(t));say('Paste undone.')},
+  closePaste:function(){$('pastebar').hidden=true;backToPage()},
+  pasteDetails:function(){var t=$('pd');t.hidden=!t.hidden;$('pd-btn').setAttribute('aria-expanded',String(!t.hidden))},
+  cssAdd:function(){S.css=true;paper.classList.toggle('css-school',S.cssOn);$('css-toggle').hidden=false;renderProps();$('props-body').querySelector('.btn').focus();say('school-style.css linked. The page now shows it; untick “Item stylesheet” above the page to compare.')},
+  cssRemove:function(){S.css=false;paper.classList.remove('css-school');$('css-toggle').hidden=true;renderProps();$('css-add').focus();say('Stylesheet removed from this item. The file stays in the package.')},
+  tabProps:function(){S.tab='props';renderProps();$('it-props').focus()},tabItem:function(){S.tab='item';renderProps();$('it-item').focus()},
+  toggleProblems:function(){S.problems=!S.problems;$('drawer').hidden=!S.problems;renderProblems();if(S.problems){var f=$('problems').querySelector('button');if(f)f.focus();else $('sb-problems').focus()}else $('sb-problems').focus()},
+  check:function(){S.problems=true;$('drawer').hidden=false;renderProblems();var n=problems().length;say(n?n+' problem'+(n>1?'s':'')+' found. F8 goes to the first.':'No problems found.')},
+  nextProblem:function(){stepProblem(1)},
+  preview:function(){setView(S.view==='preview'?'page':'preview')},
+  vPage:function(){setView('page')},vStructure:function(){setView('structure')},vXml:function(){setView('xml')},
+  toggleQti:function(){S.qti=!S.qti;B.classList.toggle('show-qti',S.qti)},
+  toggleMargin:function(){$('margin-on').checked=!$('margin-on').checked;$('margin-on').dispatchEvent(new Event('change'))},
+  selectBlock:function(){var b=selBlock();if(b){toPage();b.querySelector('.tag').focus()}},
+  moveUp:function(){var b=selBlock();if(b){moveBlock(b,-1)}},moveDown:function(){var b=selBlock();if(b){moveBlock(b,1)}},
+  search:function(){$('cmdq').focus()},nextPane:function(){cyclePane()}
+};
+var lastSel=null;
+
+/* ===== menus ===== */
+function MENUS(){
+ var mac=B.dataset.os==='mac',m=[];
+ if(mac)m.push(['QTI Editor',[['About QTI Editor'],['Settings…'],'-',['Quit QTI Editor']]]);
+ m.push(['&File',[['&New item'],['&Open…'],['&Save'],['Save &as…'],'-',['&Export for delivery…'],['&Close']]]);
+ m.push(['&Edit',[['&Undo','undo','undo'],['&Redo',null,'redo'],'-',['Cu&t',null,'cut'],['&Copy',null,'copy'],['&Paste (prototype: sample from Word)','paste','paste'],['Paste as plain te&xt','pastePlain','pastePlain'],'-',['Select this &block','selectBlock','selBlock'],['Move block &up','moveUp','moveUp'],['Move block &down','moveDown','moveDown'],['&Find and replace…']]]);
+ m.push(['&View',[['&Page','vPage','vPage',{check:function(){return S.view==='page'},radio:true}],['&Structure','vStructure','vStructure',{check:function(){return S.view==='structure'},radio:true}],['&XML','vXml','vXml',{check:function(){return S.view==='xml'},radio:true}],['Pre&view as student','preview','preview',{check:function(){return S.view==='preview'},radio:true}],'-',
+   ['&Margin (block names and conditions)','toggleMargin',null,{check:function(){return S.margin}}],['Show &QTI names','toggleQti',null,{check:function(){return S.qti}}],['Formatting marks (¶, spaces, line breaks)'],'-',['Pro&blems','toggleProblems',null,{check:function(){return S.problems}}],['Next pane','nextPane','nextPane']]]);
+ m.push(['&Insert',[{head:'Questions'},['&Multiple choice','insChoice'],['&Answer box in a sentence','insEntry'],['&Dropdown in a sentence'],['All answer &types…'],
+   {head:'Content'},['&Image…','dlgImage'],['A&udio…'],['&Video…'],['&Table…','dlgTable'],['&Formula…','dlgMath'],['&Link…',null,'link'],['Li&st','insList'],['Definition list'],['Line break'],['Horizontal line'],['Special character…'],
+   {head:'Shown only sometimes'},['Feed&back…','dlgFeedback'],['Feedback inside a sentence…'],['Text for some variants (template)…'],['Value of a variable…'],['Instructions for scorer or others (&rubric)','insRubric'],
+   {head:'Structure'},['Collapsible section (details)'],['Group or section…'],['Reused content from another file (include)…']]]);
+ m.push(['F&ormat',[['&Bold','bold','bold'],['&Italic','italic','italic'],['&Underline','underline','underline'],['Su&bscript'],['Su&perscript'],['&Code'],['More text &marks…'],'-',{head:'Paragraph'},['&Normal text'],['&Heading'],['&Subheading'],['&Quotation'],['Preformatted'],['Address'],'-',['&Language of selection…'],['Text direction…'],['Pronunciation guide (ruby)…'],['Clear formatting']]]);
+ m.push(['It&em',[['&Stylesheets…','tabItem'],['&Check','check','check'],['&Next problem','nextProblem','nextProblem']]]);
+ m.push(['&Help',[['&Search commands','search','search'],['QTI Editor &Help']]]);
+ return m;
+}
+function plain(l){return l.replace('&','')}
+function labelHtml(l){var i=l.indexOf('&');if(i<0)return esc(l);return esc(l.slice(0,i))+'<span class="mn">'+esc(l[i+1])+'</span>'+esc(l.slice(i+2))}
+var openBtn=null;
+function buildMenu(items,path){
+  var ul=document.createElement('ul');ul.className='menu';ul.setAttribute('role','menu');ul.hidden=true;
+  items.forEach(function(it){var li=document.createElement('li');
+    if(it==='-')li.setAttribute('role','separator');
+    else if(it.head){li.className='head';li.setAttribute('role','presentation');li.textContent=it.head}
+    else{var o=it[3]||{},ck=o.check?o.check():null;li.setAttribute('role',o.check?(o.radio?'menuitemradio':'menuitemcheckbox'):'menuitem');li.tabIndex=-1;if(o.check)li.setAttribute('aria-checked',String(!!ck));
+      li.dataset.letter=(it[0].indexOf('&')>=0?it[0][it[0].indexOf('&')+1]:it[0][0]).toLowerCase();
+      li.innerHTML='<span class="tick">'+(ck?icon('check'):'')+'</span><span>'+labelHtml(it[0])+'</span><span class="sc">'+esc(key(it[2]))+'</span>';
+      li._run=function(){if(typeof it[1]==='function')it[1]();else if(it[1]&&C[it[1]])C[it[1]]();else note((path?path+' › ':'')+plain(it[0]))}}
+    ul.appendChild(li)});
+  return ul;
+}
+function mitems(ul){return qa('[role^="menuitem"]',ul)}
+function closeMenu(back){if(!openBtn)return;var b=openBtn;openBtn=null;b.setAttribute('aria-expanded','false');b._menu.hidden=true;if(back)b.focus();if(blockMenuHost&&blockMenuHost.contains(b)){blockMenuHost.remove();blockMenuHost=null}}
+function openMenu(btn,which){
+  if(openBtn&&openBtn!==btn)closeMenu(false);
+  if(btn._make){var old=btn._menu;btn._menu=btn._make();old.replaceWith(btn._menu);wireMenu(btn)}
+  openBtn=btn;btn.setAttribute('aria-expanded','true');btn._menu.hidden=false;var its=mitems(btn._menu);
+  if(which==='last')its[its.length-1].focus();else if(which!=='none'&&its[0])its[0].focus();
+}
+function wireMenu(btn){var ul=btn._menu;
+  ul.addEventListener('click',function(e){var li=e.target.closest('[role^="menuitem"]');if(!li)return;closeMenu(true);li._run()});
+  ul.addEventListener('keydown',function(e){var its=mitems(ul),i=its.indexOf(document.activeElement),k=e.key;
+    if(k==='ArrowDown')its[(i+1)%its.length].focus();else if(k==='ArrowUp')its[(i-1+its.length)%its.length].focus();
+    else if(k==='Home')its[0].focus();else if(k==='End')its[its.length-1].focus();
+    else if(k==='Enter'||k===' '){if(i>=0){var li=its[i];closeMenu(true);li._run()}}
+    else if(k==='Escape')closeMenu(true);else if(k==='Tab'){closeMenu(true);return}
+    else if((k==='ArrowRight'||k==='ArrowLeft')&&btn.classList.contains('top')){var n=sibling(btn,k==='ArrowRight'?1:-1);closeMenu(false);n.focus();openMenu(n)}
+    else if(k.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){var hit=its.filter(function(x){return x.dataset.letter===k.toLowerCase()})[0];if(hit)hit.focus();else return}
+    else return;
+    e.preventDefault();e.stopPropagation()})}
+function attachMenu(btn,make,path){btn._make=function(){return buildMenu(make(),path)};btn._menu=btn._make();btn.parentNode.appendChild(btn._menu);wireMenu(btn);
+  btn.addEventListener('click',function(e){if(e.detail===0)return;if(openBtn===btn)closeMenu(true);else openMenu(btn,'none')});
+  btn.addEventListener('keydown',function(e){if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){e.preventDefault();openMenu(btn)}else if(e.key==='ArrowUp'){e.preventDefault();openMenu(btn,'last')}else if(e.key==='Escape'&&openBtn===btn){e.preventDefault();closeMenu(true)}})}
+function tops(){return qa('.top',$('menubar'))}
+function sibling(btn,d){var t=tops();return t[(t.indexOf(btn)+d+t.length)%t.length]}
+function buildMenubar(){closeMenu(false);var bar=$('menubar');bar.innerHTML='';
+  MENUS().forEach(function(m,i){var w=document.createElement('span');w.className='mi';var b=document.createElement('button');b.type='button';b.className='top';b.setAttribute('role','menuitem');b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.tabIndex=i?-1:0;b.innerHTML=labelHtml(m[0]);b.dataset.letter=(m[0].indexOf('&')>=0?m[0][m[0].indexOf('&')+1]:'').toLowerCase();
+    w.appendChild(b);bar.appendChild(w);attachMenu(b,function(){return MENUS()[i][1]},plain(m[0]));
+    b.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=sibling(b,e.key==='ArrowRight'?1:-1),was=!!openBtn;closeMenu(false);n.focus();if(was)openMenu(n)}else if(e.key==='Home'){e.preventDefault();tops()[0].focus()}else if(e.key==='End'){e.preventDefault();var t=tops();t[t.length-1].focus()}});
+    b.addEventListener('focus',function(){tops().forEach(function(x){x.tabIndex=x===b?0:-1})});
+    b.addEventListener('mouseenter',function(){if(openBtn&&openBtn!==b&&openBtn.classList.contains('top'))openMenu(b,'none')})})}
+document.addEventListener('mousedown',function(e){if(openBtn&&!e.target.closest('.mi'))closeMenu(false)});
+
+/* ===== search (Alt+Q): commands and the properties of the selection ===== */
+var hits=[],hitI=0;
+function searchFill(){
+  var q=$('cmdq').value.toLowerCase().trim(),ul=$('cmdres');hits=[];
+  if(q){var w=q.split(/\s+/),ok=function(s){s=s.toLowerCase();return w.every(function(x){return s.indexOf(x)>=0})};
+    qa('[data-q]',$('props-body')).forEach(function(f){var qn=f.parentNode.querySelector('.qn');if(ok(f.dataset.q+' '+(f.getAttribute('aria-label')||'')))hits.push({label:'Properties › '+(f.getAttribute('aria-label')||f.dataset.q),k:qn?qn.textContent:'',run:function(){var d=f.closest('details');if(d)d.open=true;f.focus()}})});
+    MENUS().forEach(function(m){m[1].forEach(function(it){if(it==='-'||it.head)return;var p=plain(m[0])+' › '+plain(it[0]);if(ok(p))hits.push({label:p,k:key(it[2]),run:function(){if(it[1]&&C[it[1]])C[it[1]]();else note(p)}})})})}
+  hitI=0;ul.hidden=!q;$('cmdq').setAttribute('aria-expanded',String(!!q));
+  ul.innerHTML=hits.length?hits.slice(0,12).map(function(h,i){return '<li role="option" id="hit-'+i+'" aria-selected="'+(i===0)+'"><span>'+esc(h.label)+'</span><span class="sc">'+esc(h.k||'')+'</span></li>'}).join(''):'<li role="option" aria-disabled="true"><span class="muted">Nothing found. Try another word, or a QTI name.</span></li>';
+  $('cmdq').setAttribute('aria-activedescendant',hits.length?'hit-0':'');
+}
+var searchBack=null;
+$('cmdq').addEventListener('focus',function(){this.select()});
+$('cmdq').addEventListener('input',searchFill);
+$('cmdq').addEventListener('keydown',function(e){var n=Math.min(hits.length,12);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!n)return;hitI=(hitI+(e.key==='ArrowDown'?1:-1)+n)%n;qa('li',$('cmdres')).forEach(function(l,i){l.setAttribute('aria-selected',String(i===hitI))});this.setAttribute('aria-activedescendant','hit-'+hitI)}
+  else if(e.key==='Enter'){e.preventDefault();var h=hits[hitI];this.value='';searchFill();if(h)h.run()}
+  else if(e.key==='Escape'){e.preventDefault();this.value='';searchFill();backToPage()}});
+$('cmdq').addEventListener('blur',function(){setTimeout(function(){$('cmdres').hidden=true;$('cmdq').setAttribute('aria-expanded','false')},150)});
+$('cmdres').addEventListener('mousedown',function(e){var li=e.target.closest('li[id]');if(!li)return;e.preventDefault();var h=hits[+li.id.slice(4)];$('cmdq').value='';searchFill();h.run()});
+
+/* ===== global clicks and keys ===== */
+document.addEventListener('click',function(e){var el=e.target.closest('[data-cmd],[data-note]');if(!el||el.disabled||el.closest('.menu'))return;if(el.dataset.cmd&&C[el.dataset.cmd])C[el.dataset.cmd]();else if(el.dataset.note)note(el.dataset.note)});
+$('tb-style').addEventListener('change',function(){var b=selBlock();if(b)setType(b,this.value)});
+function cyclePane(back){
+  var cur=S.view==='page'?$('v-page'):S.view==='structure'?$('v-structure'):S.view==='xml'?$('v-xml'):$('v-preview');
+  var regs=[[$('toolbar'),function(){return $('toolbar').querySelector('button:not([disabled]),select:not([disabled])')}],[$('pagebar'),function(){return S.view==='page'?$('situation'):null}],[$('pastebar'),function(){return $('pastebar').hidden?null:$('pastebar').querySelector('button')}],
+    [cur,function(){if(S.view==='page'){var b=selBlock()||blocks()[0];return firstEditable(b)}if(S.view==='structure')return $('stree').querySelector('[tabindex="0"]');if(S.view==='xml')return $('xml');return $('pv-paper').querySelector('input,button')||cur}],
+    [$('drawer'),function(){return S.problems?$('problems').querySelector('button'):null}],[$('inspector'),function(){return $('inspector').querySelector('[role="tab"][aria-selected="true"]')}],[document.querySelector('.statusbar'),function(){return $('sb-problems')}]];
+  var live=regs.map(function(r){return [r[0],r[1]()]}).filter(function(r){return r[1]}),i=-1;live.forEach(function(r,j){if(r[0].contains(document.activeElement))i=j});
+  live[(i+(back?-1:1)+live.length)%live.length][1].focus();
+}
+var altAlone=false;
+document.addEventListener('keydown',function(e){
+  var mac=B.dataset.os==='mac',mod=mac?e.metaKey:e.ctrlKey,k=e.key;altAlone=k==='Alt';
+  if(document.querySelector('dialog[open]'))return;
+  if(k==='F8'){e.preventDefault();stepProblem(e.shiftKey?-1:1)}
+  else if(k==='F7'){e.preventDefault();C.check()}
+  else if(k==='F6'){e.preventDefault();closeMenu(false);cyclePane(e.shiftKey)}
+  else if(k==='F2'&&mod){e.preventDefault();C.preview()}
+  else if(k==='Escape'&&S.view==='preview'){e.preventDefault();setView('page')}
+  else if(k==='F10'&&!e.shiftKey){e.preventDefault();tops()[0].focus()}
+  else if(mod&&e.altKey&&/^[123]$/.test(k)&&!e.getModifierState('AltGraph')){e.preventDefault();setView(['page','structure','xml'][+k-1])}
+  else if(mod&&!e.altKey&&k.toLowerCase()==='u'&&paper.contains(document.activeElement)){e.preventDefault();C.underline()}
+  else if(mod&&!e.altKey&&e.shiftKey&&k.toLowerCase()==='v'){e.preventDefault();C.pastePlain()}
+  else if(e.altKey&&!e.ctrlKey&&!e.metaKey&&k.toLowerCase()==='q'){e.preventDefault();$('cmdq').focus()}
+  else if(!mac&&e.altKey&&!e.ctrlKey&&!e.shiftKey&&k.length===1){var t=tops().filter(function(b){return b.dataset.letter===k.toLowerCase()})[0];if(t){e.preventDefault();t.focus();openMenu(t)}}
+  else if(k==='Escape'&&openBtn){closeMenu(true)}
+});
+document.addEventListener('keyup',function(e){if(e.key==='Alt'&&altAlone&&B.dataset.os==='win'&&!document.querySelector('dialog[open]')){e.preventDefault();if(openBtn||$('menubar').contains(document.activeElement)){closeMenu(false);backToPage()}else tops()[0].focus()}altAlone=false});
+
+/* ===== prototype controls and boot ===== */
+function boot(sample){
+  paper.innerHTML='';S.n={choice:0,entry:0};S.sel=null;S.lastPaste=null;S.range=null;S.cur=-1;S.sit='all';S.css=false;paper.classList.remove('css-school');$('css-toggle').hidden=true;$('pastebar').hidden=true;
+  var q=document.createElement('div');q.className='quick';q.id='quick';q.innerHTML='<span>How should students answer?</span><button class="btn" type="button" data-cmd="insChoice">'+icon('choice')+'Multiple choice</button><button class="btn" type="button" data-cmd="insEntry">Answer box in a sentence</button><button class="btn" type="button" data-note="Insert › All answer types…">All answer types…</button>';
+  if(sample){
+    paper.appendChild(mk('h2',{html:'Photosynthesis'}));
+    paper.appendChild(mk('p',{html:'Plants make their own food. They use light, water and carbon dioxide.'}));
+    paper.appendChild(mk('figure',{alt:'Cross-section of a leaf with the layers labelled',caption:true,capText:'Figure 1. Cross-section of a leaf'}));
+    var c=mk('choice',{prompt:'Which gas do plants release?',choices:['Oxygen','Carbon dioxide','Nitrogen'],correct:0});paper.appendChild(c);
+    paper.appendChild(mk('feedback',{when:'wrong',about:'RESPONSE',html:'Look again at the table: oxygen comes out.'}));
+    paper.appendChild(mk('rubric',{views:'scorer',use:'scoring',html:'Award the point only for oxygen.'}));
+  }else paper.appendChild(mk('p'));
+  paper.appendChild(q);
+  buildSituations();changed();setViewForce();select(null);renderProps();renderCtx();
+}
+function setViewForce(){S.view='';setView('page')}
+$('pc-os').addEventListener('change',function(){B.dataset.os=this.value;buildMenubar();qa('[data-k]').forEach(function(el){el.textContent=key(el.dataset.k)});$('cmdq').placeholder='Search commands and properties ('+key('search')+')';blocks().forEach(refreshTag)});
+$('pc-theme').addEventListener('change',function(){if(this.value)document.documentElement.dataset.theme=this.value;else delete document.documentElement.dataset.theme});
+$('pc-reset').addEventListener('click',function(){boot(false);caretEnd(firstEditable(blocks()[0]))});
+$('pc-sample').addEventListener('click',function(){boot(true);caretEnd(firstEditable(blocks()[1]))});
+var dl=document.createElement('datalist');dl.id='vocab';dl.innerHTML=VOCAB.concat([[DOUBT[0],'(names differ between QTI documents)']]).map(function(v){return '<option value="'+v[0]+'">'+v[1]+'</option>'}).join('');B.appendChild(dl);
+if(/Mac|iPhone|iPad/.test(navigator.platform||'')){$('pc-os').value='mac';B.dataset.os='mac'}
+buildMenubar();
+attachMenu($('tb-insq'),function(){return [{head:'Most used'},['Multiple choice','insChoice'],['Answer box in a sentence','insEntry'],['Dropdown in a sentence'],['Essay'],['Order'],['Match'],'-',['All answer types…']]},'Insert');
+qa('[data-k]').forEach(function(el){el.textContent=key(el.dataset.k)});$('cmdq').placeholder='Search commands and properties ('+key('search')+')';
+boot(false);
+window.__S=function(){return {view:S.view,sit:S.sit,sel:S.sel?S.sel.dataset.type:null,blocks:blocks().map(function(b){return b.dataset.type}),problems:problems().length,css:S.css}};
+window.__xml=toXml;
+})();
+</script>
+</body>
+</html>

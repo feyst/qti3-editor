@@ -1,0 +1,150 @@
+
+==================== VARIANT a chromium errors: []
+axe violations: none
+AX tree of editor:
+textbox "Item text"
+  heading "Photosynthesis"
+    StaticText "Photosynthesis"
+  paragraph
+    StaticText "Plants make food from light. They release "
+    group "Answer box, correct answer oxygen" [answer box]
+    StaticText " in the process."
+  group "Multiple choice question, 3 answers, no correct answer yet" [multiple choice question]
+    paragraph
+      StaticText "Which gas do plants release?"
+    group "Answer A" [answer]
+      StaticText "Oxygen"
+      button "Mark correct, answer A"
+        StaticText "Mark correct"
+    group "Answer B" [answer]
+      StaticText "Nitrogen"
+      button "Mark correct, answer B"
+        StaticText "Mark correct"
+    group "Answer C" [answer]
+      StaticText "Helium"
+      button "Mark correct, answer C"
+        StaticText "Mark correct"
+  paragraph
+    StaticText "After the question."
+KEYBOARD
+  Tab from before page           div.tiptap "Item text"                                                 | _TextSelection  from=1
+  ArrowRight over text entry     div.tiptap "Item text"                                                 | _NodeSelection textEntry from=59
+  ArrowRight again               div.tiptap "Item text"                                                 | _TextSelection  from=60
+  typed after text entry -> se X in the process.
+  Backspace x3 deletes text entry? -> yes (entry removed)
+  caret at end of paragraph 1    div.tiptap "Item text"                                                 | _TextSelection  from=76
+  ArrowDown into object          div.tiptap "Item text"                                                 | _TextSelection  from=76
+  Escape (select object)         div.tiptap "Item text"                                                 | _NodeSelection choiceInteraction from=77
+    announce: Selected: multiple choice question. Enter to edit, arrows to move between blocks, Alt+Shift+arrows to move it.
+  Enter (edit object)            div.tiptap "Item text"                                                 | _TextSelection  from=79
+  Tab (next control)             button.mark "Mark correct, answer A"                                   | _TextSelection  from=80
+  focus Mark correct B           button.mark "Mark correct, answer B"                                   | _TextSelection  from=80
+  Enter on Mark correct          button.mark "Mark correct, answer B"                                   | _TextSelection  from=80
+    announce: Answer marked. | pressed: true | name: Mark correct, answer B
+  Esc while on button (no effect expected) button.mark "Mark correct, answer B"                                   | _TextSelection  from=80
+  (test) caret back in prompt    div.tiptap "Item text"                                                 | _TextSelection  from=82
+  Escape from prompt             div.tiptap "Item text"                                                 | _NodeSelection choiceInteraction from=77
+  Alt+Shift+Down                 div.tiptap "Item text"                                                 | _NodeSelection choiceInteraction from=98
+    announce: Moved to position 4 of 4. | order: heading,paragraph,paragraph,choiceInteraction,paragraph
+  Alt+Shift+Up                   div.tiptap "Item text"                                                 | _NodeSelection choiceInteraction from=77
+    order: heading,paragraph,choiceInteraction,paragraph,paragraph
+  ArrowDown from object          div.tiptap "Item text"                                                 | _TextSelection  from=137
+  ArrowUp back to object         div.tiptap "Item text"                                                 | _TextSelection  from=137
+  Delete object                  div.tiptap "Item text"                                                 | _TextSelection  from=128
+    announce: Moved to position 3 of 5.
+  Ctrl+Z after delete            div.tiptap "Item text"                                                 | _TextSelection  from=80
+  focus never on body check: true
+
+==================== VARIANT b chromium errors: []
+axe violations: none
+AX tree of editor:
+document "Item text"
+  heading "Photosynthesis"
+    StaticText "Photosynthesis"
+  paragraph
+    StaticText "Plants make food from light. They release "
+    image "Text entry box, correct answer oxygen"
+    StaticText " in the process."
+  group "Multiple choice question, 3 answers, no correct answer yet" [multiple choice question]
+    paragraph
+      StaticText "Which gas do plants release?"
+    group "Answer A" [answer]
+      StaticText "Oxygen"
+      button "Mark correct, answer A"
+        StaticText "Mark correct"
+    group "Answer B" [answer]
+      StaticText "Nitrogen"
+      button "Mark correct, answer B"
+        StaticText "Mark correct"
+    group "Answer C" [answer]
+      StaticText "Helium"
+      button "Mark correct, answer C"
+        StaticText "Mark correct"
+  paragraph
+    StaticText "After the question."
+KEYBOARD
+  Tab from before page           div.tiptap "Item text"                                                 | _TextSelection  from=1
+  ArrowRight over text entry     div.tiptap "Item text"                                                 | _NodeSelection textEntry from=59
+  ArrowRight again               div.tiptap "Item text"                                                 | _TextSelection  from=60
+  typed after text entry -> se X in the process.
+  Backspace x3 deletes text entry? -> yes (entry removed)
+  caret at end of paragraph 1    div.tiptap "Item text"                                                 | _TextSelection  from=76
+  ArrowDown into object          div.tiptap "Item text"                                                 | _TextSelection  from=76
+  Escape (select object)         div.obj "Multiple choice question, 3 answers, no correct "             | _NodeSelection choiceInteraction from=77
+    announce: Selected: multiple choice question. Enter to edit, arrows to move between blocks, Alt+Shift+arrows to move it.
+  Enter (edit object)            div.tiptap "Item text"                                                 | _TextSelection  from=79
+  Tab (next control)             button.mark "Mark correct, answer A"                                   | _TextSelection  from=80
+  focus Mark correct B           button.mark "Mark correct, answer B"                                   | _TextSelection  from=80
+  Enter on Mark correct          button.mark "Mark correct, answer B"                                   | _TextSelection  from=80
+    announce: Answer marked. | pressed: true | name: Mark correct, answer B
+  Esc while on button (no effect expected) button.mark "Mark correct, answer B"                                   | _TextSelection  from=80
+  (test) caret back in prompt    div.tiptap "Item text"                                                 | _TextSelection  from=82
+  Escape from prompt             div.obj "Multiple choice question, 3 answers"                          | _NodeSelection choiceInteraction from=77
+  Alt+Shift+Down                 div.obj "Multiple choice question, 3 answers"                          | _NodeSelection choiceInteraction from=98
+    announce: Moved to position 4 of 4. | order: heading,paragraph,paragraph,choiceInteraction,paragraph
+  Alt+Shift+Up                   div.obj "Multiple choice question, 3 answers"                          | _NodeSelection choiceInteraction from=77
+    order: heading,paragraph,choiceInteraction,paragraph,paragraph
+  ArrowDown from object          div.tiptap "Item text"                                                 | _TextSelection  from=137
+  ArrowUp back to object         div.tiptap "Item text"                                                 | _TextSelection  from=137
+  Delete object                  div.tiptap "Item text"                                                 | _TextSelection  from=128
+    announce: Moved to position 3 of 5.
+  Ctrl+Z after delete            div.tiptap "Item text"                                                 | _TextSelection  from=80
+  focus never on body check: true
+
+==================== VARIANT c chromium errors: []
+axe violations: none
+AX tree of editor:
+document "Item text"
+  heading "Photosynthesis"
+    StaticText "Photosynthesis"
+  paragraph
+    StaticText "Plants make food from light. They release "
+    image "Text entry box, correct answer oxygen"
+    StaticText " in the process."
+  button "Multiple choice question: Which gas do plants release?. 3 an"
+    StaticText "Which gas do plants release?"
+    StaticText "3 answers, no correct answer yet"
+  paragraph
+    StaticText "After the question."
+KEYBOARD
+  Tab from before page           div.tiptap "Item text"                                                 | _TextSelection  from=1
+  ArrowRight over text entry     div.tiptap "Item text"                                                 | _NodeSelection textEntry from=59
+  ArrowRight again               div.tiptap "Item text"                                                 | _TextSelection  from=60
+  typed after text entry -> se X in the process.
+  Backspace x3 deletes text entry? -> yes (entry removed)
+  caret at end of paragraph 1    div.tiptap "Item text"                                                 | _TextSelection  from=76
+  ArrowDown into object          button.summary "Multiple choice question: no question yet. 3 ans"      | _NodeSelection choiceAtom from=77
+  (atom: selection after ArrowDown) button.summary "Multiple choice question: no question yet. 3 ans"      | _NodeSelection choiceAtom from=77
+  Enter (edit object)            input#f-p ""                                                           | _NodeSelection choiceAtom from=77
+    announce: Editing multiple choice question. Panel opened below the page.
+  Esc in panel -> back           button.summary "Multiple choice question: now. 3 answers, none m"      | _NodeSelection choiceAtom from=77
+  Alt+Shift+Down                 button.summary "Multiple choice question: now. 3 answers, none m"      | _NodeSelection choiceAtom from=98
+    announce: Moved to position 4 of 4. | order: heading,paragraph,paragraph,choiceAtom,paragraph
+  Alt+Shift+Up                   button.summary "Multiple choice question: now. 3 answers, none m"      | _NodeSelection choiceAtom from=77
+    order: heading,paragraph,choiceAtom,paragraph,paragraph
+  ArrowDown from object          div.tiptap "Item text"                                                 | _TextSelection  from=79
+  ArrowUp back to object         button.summary "Multiple choice question: now. 3 answers, none m"      | _NodeSelection choiceAtom from=77
+  Delete object                  div.tiptap "Item text"                                                 | _TextSelection  from=78
+    announce: Question deleted.
+  Ctrl+Z after delete            button.summary "Multiple choice question: no question yet. 3 ans"      | _NodeSelection choiceAtom from=77
+  focus never on body check: true

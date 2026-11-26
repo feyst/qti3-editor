@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkbank en papier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   Visuele richtlijn — variant A "Werkbank en papier"
+   Alle kleuren zijn tokens. Componenten gebruiken nooit een losse hexwaarde.
+   ========================================================================= */
+:root {
+  color-scheme: light;
+  /* Oppervlakken: warmgrijze werkbank, wit papier */
+  --c-chrome:      #e9e7e3;  /* titelbalk, menubalk, werkbalk, statusbalk */
+  --c-panel:       #f4f3f0;  /* zijpanelen */
+  --c-canvas:      #d6d3cd;  /* de "tafel" achter het papier */
+  --c-paper:       #ffffff;  /* documentvlak */
+  --c-field:       #ffffff;  /* invoervelden */
+  --c-hover:       #dddad4;  /* hover op knoppen en rijen */
+  --c-pressed:     #cfcbc4;
+  /* Tekst */
+  --c-text:        #1d1c1a;
+  --c-text-muted:  #5b5852;
+  /* Lijnen */
+  --c-border:      #8f8a82;  /* veldranden: >= 3:1 (WCAG 1.4.11) */
+  --c-border-subtle:#cfcbc4; /* scheidingslijnen tussen vlakken, puur decoratief */
+  /* Functionele kleur: petrol-inkt voor selectie en focus, verder niets */
+  --c-accent:      #0f5966;
+  --c-accent-weak: #d3e6e9;  /* selectievulling */
+  --c-on-accent:   #ffffff;
+  --c-focus:       #0f5966;
+  /* Status */
+  --c-error:       #a3262a;  --c-error-bg: #fbe9e9;
+  --c-warning:     #7a4a00;  --c-warning-bg: #fbf0d6;
+  --c-ok:          #256b2e;
+  /* Schaduw: alleen voor dingen die écht boven iets anders zweven (menu, papier) */
+  --shadow-paper:  0 0 0 1px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.12);
+  --shadow-menu:   0 0 0 1px rgba(0,0,0,.18), 0 4px 10px rgba(0,0,0,.14);
+
+  /* Typografie */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Cantarell", "Ubuntu", "Noto Sans", sans-serif;
+  --font-doc: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --font-mono: "Cascadia Mono", "SF Mono", Menlo, "DejaVu Sans Mono", Consolas, monospace;
+  --fs-ui: 13px;  --fs-ui-small: 12px;  --fs-ui-head: 13px;
+  --fs-doc: 17px; --fs-doc-h: 22px;
+
+  /* Dichtheid: raster van 4px */
+  --u: 4px;
+  --h-control: 26px;   /* knoppen, velden */
+  --h-row: 24px;       /* lijstrijen */
+  --h-bar: 30px;       /* menubalk, statusbalk */
+  --h-toolbar: 36px;
+  --radius: 3px;       /* klein en vast; geen pillen, geen kaarten */
+  --stroke: 1.5;       /* iconen */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --c-chrome:#252422; --c-panel:#2c2b28; --c-canvas:#1a1918; --c-paper:#21201e; --c-field:#1c1b19;
+    --c-hover:#3a3835; --c-pressed:#45423e;
+    --c-text:#e9e7e2; --c-text-muted:#aaa69e;
+    --c-border:#7a766f; --c-border-subtle:#45423e;
+    --c-accent:#6cc0cf; --c-accent-weak:#1d3d43; --c-on-accent:#0f1a1c; --c-focus:#6cc0cf;
+    --c-error:#f2838a; --c-error-bg:#3a2224; --c-warning:#e6b25a; --c-warning-bg:#3a2f1c; --c-ok:#86c98d;
+    --shadow-paper: 0 0 0 1px rgba(0,0,0,.6);
+    --shadow-menu: 0 0 0 1px #000, 0 4px 12px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-chrome:#252422; --c-panel:#2c2b28; --c-canvas:#1a1918; --c-paper:#21201e; --c-field:#1c1b19;
+  --c-hover:#3a3835; --c-pressed:#45423e;
+  --c-text:#e9e7e2; --c-text-muted:#aaa69e;
+  --c-border:#7a766f; --c-border-subtle:#45423e;
+  --c-accent:#6cc0cf; --c-accent-weak:#1d3d43; --c-on-accent:#0f1a1c; --c-focus:#6cc0cf;
+  --c-error:#f2838a; --c-error-bg:#3a2224; --c-warning:#e6b25a; --c-warning-bg:#3a2f1c; --c-ok:#86c98d;
+  --shadow-paper: 0 0 0 1px rgba(0,0,0,.6);
+  --shadow-menu: 0 0 0 1px #000, 0 4px 12px rgba(0,0,0,.5);
+}
+
+/* ---------- basis ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--c-panel); color: var(--c-text);
+  font: var(--fs-ui)/1.45 var(--font-ui);
+  -webkit-font-smoothing: auto;
+}
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+button, input, select { font: inherit; color: inherit; }
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: var(--stroke); stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.mono { font-family: var(--font-mono); font-size: 11.5px; }
+.muted { color: var(--c-text-muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- de richtlijnpagina zelf ---------- */
+.guide-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 10px 16px; background: var(--c-chrome); border-bottom: 1px solid var(--c-border-subtle);
+  position: sticky; top: 0; z-index: 20;
+}
+.guide-head h1 { font-size: 14px; font-weight: 600; margin: 0; }
+.guide-head nav { display: flex; flex-wrap: wrap; gap: 2px; }
+.guide-head nav a { color: var(--c-text); text-decoration: none; padding: 3px 8px; border-radius: var(--radius); }
+.guide-head nav a:hover { background: var(--c-hover); }
+.guide-head .spacer { flex: 1; }
+main { max-width: 1240px; margin: 0 auto; padding: 0 16px 64px; }
+section.g { padding: 28px 0 8px; border-bottom: 1px solid var(--c-border-subtle); }
+section.g > h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+section.g > p.lead { margin: 0 0 16px; max-width: 72ch; color: var(--c-text-muted); }
+h3 { font-size: var(--fs-ui-head); font-weight: 600; margin: 20px 0 8px; }
+.cols { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.rule-list { margin: 0; padding-left: 18px; max-width: 72ch; }
+.rule-list li { margin: 2px 0; }
+.do-dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 16px; }
+.do-dont > div { border-left: 3px solid var(--c-ok); padding: 2px 0 2px 12px; }
+.do-dont > div.dont { border-left-color: var(--c-error); }
+.do-dont h4 { margin: 0 0 4px; font-size: 13px; }
+
+/* segmentknoppen (thema, platform) */
+.seg { display: inline-flex; border: 1px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
+.seg button { border: 0; background: var(--c-field); padding: 2px 10px; height: 24px; cursor: default; }
+.seg button + button { border-left: 1px solid var(--c-border); }
+.seg button[aria-pressed="true"] { background: var(--c-accent); color: var(--c-on-accent); }
+.seg button:not([aria-pressed="true"]):hover { background: var(--c-hover); }
+.seg button:focus-visible { outline-offset: -3px; }
+.seg-label { color: var(--c-text-muted); margin-right: 6px; }
+
+/* kleurstalen */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.sw { display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; align-items: center; padding: 6px;
+  border: 1px solid var(--c-border-subtle); border-radius: var(--radius); background: var(--c-paper); }
+.sw i { grid-row: span 2; width: 36px; height: 36px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.sw b { font-weight: 600; font-size: 12px; }
+.sw span { font-size: 11.5px; color: var(--c-text-muted); font-family: var(--font-mono); }
+table.data { border-collapse: collapse; width: 100%; font-size: 12px; }
+table.data th, table.data td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--c-border-subtle); vertical-align: top; }
+table.data th { font-weight: 600; background: var(--c-chrome); }
+table.data td.num { font-variant-numeric: tabular-nums; text-align: right; }
+.table-wrap { overflow-x: auto; }
+
+/* typografie-specimen */
+.spec-row { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 6px 0; border-bottom: 1px dotted var(--c-border-subtle); align-items: baseline; }
+.spec-row .k { color: var(--c-text-muted); font-size: 12px; }
+
+/* iconen */
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.icon-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px;
+  background: var(--c-paper); border: 1px solid var(--c-border-subtle); border-radius: var(--radius); font-size: 11.5px; color: var(--c-text-muted); text-align: center; }
+.icon-cell svg.i { color: var(--c-text); }
+.icon-big svg.i { width: 48px; height: 48px; stroke-width: .5; }
+.grid-demo { background-image: linear-gradient(var(--c-border-subtle) 1px, transparent 1px), linear-gradient(90deg, var(--c-border-subtle) 1px, transparent 1px);
+  background-size: 3px 3px; border: 1px solid var(--c-border-subtle); }
+
+/* spacing-demo */
+.space-scale { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.space-scale div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; color: var(--c-text-muted); }
+.space-scale i { display: block; background: var(--c-accent-weak); border: 1px solid var(--c-accent); }
+
+/* =========================================================================
+   COMPONENTEN (dezelfde klassen als in de venster-mockup)
+   ========================================================================= */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: var(--h-control); padding: 0 10px;
+  border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-field); cursor: default; white-space: nowrap; }
+.btn:hover { background: var(--c-hover); }
+.btn:active { background: var(--c-pressed); }
+.btn.primary { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
+/* werkbalkknoppen: plat, kader verschijnt pas bij hover */
+.tb { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 28px; height: 28px; padding: 0 6px;
+  border: 1px solid transparent; border-radius: var(--radius); background: transparent; cursor: default; white-space: nowrap; }
+.tb:hover { background: var(--c-hover); border-color: var(--c-border-subtle); }
+.tb:active, .tb[aria-pressed="true"] { background: var(--c-pressed); border-color: var(--c-border); }
+.tb[disabled] { opacity: .45; }
+.tb .caret { width: 10px; height: 10px; }
+.tb-sep { width: 1px; height: 20px; background: var(--c-border-subtle); margin: 0 4px; flex: none; }
+.tb-glyph { font: 600 14px/1 var(--font-doc); width: 16px; text-align: center; }
+
+/* menubalk */
+.menubar { display: flex; align-items: stretch; height: 26px; margin: 0; padding: 0 4px; background: var(--c-chrome); position: relative; }
+.menubar > li { list-style: none; position: relative; }
+.menubar > li > button { height: 100%; padding: 0 8px; border: 0; background: transparent; cursor: default; }
+.menubar > li > button:hover, .menubar > li > button[aria-expanded="true"] { background: var(--c-hover); }
+.menubar > li > button:focus-visible { outline-offset: -2px; }
+.menubar u, .menu u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.menu { position: absolute; top: 100%; left: 0; z-index: 30; min-width: 250px; padding: 4px 0; margin: 0;
+  background: var(--c-paper); box-shadow: var(--shadow-menu); border-radius: 2px; display: none; }
+.menu.open { display: block; }
+.menu li { list-style: none; }
+.menu [role="menuitem"] { display: grid; grid-template-columns: 22px 1fr auto 14px; align-items: center; gap: 6px; width: 100%;
+  height: var(--h-row); padding: 0 8px; border: 0; background: transparent; text-align: left; cursor: default; }
+.menu [role="menuitem"]:hover, .menu [role="menuitem"]:focus { background: var(--c-accent-weak); outline: none; }
+.menu .kbd { color: var(--c-text-muted); font-size: 12px; }
+.menu hr { border: 0; border-top: 1px solid var(--c-border-subtle); margin: 4px 0; }
+.menu .grp { padding: 4px 30px 2px; font-size: 11.5px; color: var(--c-text-muted); }
+
+/* formulieren (eigenschappenpaneel) */
+.form { display: grid; gap: 8px; }
+.field { display: grid; gap: 3px; }
+.field > label, .field > .lbl { font-size: 12px; }
+.field .hint { font-size: 11.5px; color: var(--c-text-muted); }
+.field .qti { font-family: var(--font-mono); font-size: 11px; color: var(--c-text-muted); }
+.lbl-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.input, .select { height: var(--h-control); padding: 0 6px; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-field); width: 100%; min-width: 0; }
+.input:focus-visible, .select:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -1px; border-color: var(--c-focus); }
+.input.num { width: 72px; text-align: right; font-variant-numeric: tabular-nums; }
+.select { appearance: none; -webkit-appearance: none; padding-right: 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%23777' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 6px center; background-size: 10px; }
+.field.invalid .input { border-color: var(--c-error); box-shadow: inset 0 0 0 1px var(--c-error); }
+.field .err { display: flex; gap: 5px; color: var(--c-error); font-size: 11.5px; align-items: flex-start; }
+.field .err svg.i { width: 14px; height: 14px; vertical-align: -2px; margin-top: 1px; }
+.check { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; cursor: default; }
+.check input { width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--c-accent); flex: none; }
+.num-row { display: flex; gap: 6px; align-items: center; }
+.num-step { display: inline-flex; flex-direction: column; }
+.num-step button { width: 18px; height: 13px; padding: 0; border: 1px solid var(--c-border); background: var(--c-field); line-height: 0; cursor: default; }
+.num-step button:first-child { border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; }
+.num-step button:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.num-step button:hover { background: var(--c-hover); }
+.num-step svg { width: 8px; height: 8px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+/* paneel en inklapbare sectie */
+.panel { background: var(--c-panel); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.panel-head { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; font-weight: 600; border-bottom: 1px solid var(--c-border-subtle); flex: none; }
+.panel-head .x { margin-left: auto; }
+.panel-body { padding: 10px 12px; overflow: auto; flex: 1; }
+.obj-head { display: grid; gap: 1px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--c-border-subtle); }
+.obj-head b { font-size: 14px; font-weight: 600; }
+details.sect { border-top: 1px solid var(--c-border-subtle); margin: 10px -12px 0; }
+details.sect > summary { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; font-weight: 600; cursor: default; list-style: none; }
+details.sect > summary::-webkit-details-marker { display: none; }
+details.sect > summary:hover { background: var(--c-hover); }
+details.sect > summary:focus-visible { outline-offset: -2px; }
+details.sect > summary .chev { transition: transform .12s; }
+details.sect[open] > summary .chev { transform: rotate(90deg); }
+details.sect > summary .count { margin-left: auto; font-weight: 400; color: var(--c-text-muted); font-size: 12px; }
+details.sect > .form { padding: 6px 12px 10px; }
+
+/* statusbalk */
+.statusbar { display: flex; align-items: center; height: 24px; padding: 0 4px; background: var(--c-chrome); border-top: 1px solid var(--c-border-subtle); font-size: 12px; gap: 2px; }
+.statusbar .si { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 6px; border: 0; background: transparent; border-radius: 2px; white-space: nowrap; cursor: default; }
+button.si:hover { background: var(--c-hover); }
+.statusbar .si svg.i { width: 14px; height: 14px; vertical-align: -2px; }
+.statusbar .grow { flex: 1; }
+.statusbar .warn { color: var(--c-warning); }
+.statusbar .err-c { color: var(--c-error); }
+
+/* problemenlijst */
+.problems { list-style: none; margin: 0; padding: 0; }
+.problems li button { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; width: 100%; align-items: start;
+  padding: 4px 10px; border: 0; background: transparent; text-align: left; cursor: default; }
+.problems li button:hover { background: var(--c-hover); }
+.problems li button:focus-visible { outline-offset: -2px; }
+.problems li button[aria-current="true"] { background: var(--c-accent-weak); }
+.problems .sev-error { color: var(--c-error); }
+.problems .sev-warning { color: var(--c-warning); }
+.problems .msg b { font-weight: 600; }
+.problems .loc { color: var(--c-text-muted); font-size: 12px; white-space: nowrap; }
+.problems .fix { display: block; color: var(--c-text-muted); font-size: 12px; }
+
+/* =========================================================================
+   DOCUMENTVLAK
+   ========================================================================= */
+.canvas { background: var(--c-canvas); overflow: auto; padding: 24px 16px 48px; min-width: 0; }
+.paper { background: var(--c-paper); box-shadow: var(--shadow-paper); max-width: 720px; margin: 0 auto; padding: 48px 64px 64px;
+  font: var(--fs-doc)/1.55 var(--font-doc); color: var(--c-text); }
+.paper h1 { font: 600 var(--fs-doc-h)/1.25 var(--font-doc); margin: 0 0 14px; }
+.paper p { margin: 0 0 12px; }
+.paper .caret-demo { border-left: 1.5px solid var(--c-text); margin-left: 1px; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { border-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .paper .caret-demo { animation: none; } }
+
+/* Een ingevoegde interactie: een "object" zoals een Word-inhoudsbesturingselement.
+   Niet geselecteerd: dun kader en een stil label. Geselecteerd: inktkader, gevuld label, invoegregel. */
+.ia { position: relative; margin: 22px 0 18px; padding: 16px 14px 10px; border: 1px solid var(--c-border-subtle); border-radius: 2px; cursor: default; }
+.ia:hover { border-color: var(--c-border); }
+.ia:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.ia-tab { position: absolute; top: -10px; left: 10px; display: inline-flex; align-items: center; gap: 5px; height: 19px; padding: 0 6px;
+  font: 500 11.5px/1 var(--font-ui); color: var(--c-text-muted); background: var(--c-paper); border: 1px solid var(--c-border-subtle); border-radius: 2px; }
+.ia-tab svg.i { width: 13px; height: 13px; vertical-align: 0; }
+.ia.sel { border-color: var(--c-accent); box-shadow: inset 3px 0 0 var(--c-accent); }
+.ia.sel .ia-tab { background: var(--c-accent); color: var(--c-on-accent); border-color: var(--c-accent); }
+.ia-prompt { margin: 0 0 8px; }
+.choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.choice { position: relative; display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 3px 6px; border-radius: 2px; }
+.choice .ctl { width: 15px; height: 15px; margin-top: 5px; border: 1.5px solid var(--c-text-muted); border-radius: 50%; }
+.ia.sel .choice:hover { background: var(--c-hover); }
+.choice.focus { background: var(--c-accent-weak); }
+.correct { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 0 5px; height: 18px; vertical-align: 2px;
+  font: 500 11.5px/1 var(--font-ui); color: var(--c-ok); border: 1px solid currentColor; border-radius: 2px; }
+.correct svg.i { width: 12px; height: 12px; stroke-width: 2; vertical-align: 0; }
+.add-choice { display: none; margin: 6px 0 0 30px; padding: 0 6px; height: 22px; border: 1px dashed var(--c-border); border-radius: 2px;
+  background: transparent; color: var(--c-text-muted); font: 12px var(--font-ui); cursor: default; }
+.ia.sel .add-choice { display: inline-flex; align-items: center; gap: 4px; }
+.add-choice:hover { color: var(--c-text); border-style: solid; }
+.squiggle { text-decoration: underline wavy var(--c-warning); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ia .ia-issue { position: absolute; top: -10px; right: 10px; display: inline-flex; align-items: center; gap: 4px; height: 19px; padding: 0 6px;
+  font: 11.5px/1 var(--font-ui); color: var(--c-warning); background: var(--c-warning-bg); border: 1px solid currentColor; border-radius: 2px; }
+.ia .ia-issue svg.i { width: 13px; height: 13px; vertical-align: 0; }
+
+/* =========================================================================
+   VENSTER-MOCKUP
+   ========================================================================= */
+.win-wrap { overflow-x: auto; padding: 4px 0 8px; }
+.win { min-width: 1060px; height: 720px; display: flex; flex-direction: column; border: 1px solid var(--c-border); background: var(--c-chrome);
+  border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.win[data-platform="win"] { border-radius: 8px; }
+.win[data-platform="linux"] { border-radius: 10px 10px 2px 2px; }
+.macmenu { display: none; align-items: center; gap: 14px; height: 24px; padding: 0 12px; font-size: 13px; background: var(--c-panel); border-bottom: 1px solid var(--c-border-subtle); }
+.macmenu b { font-weight: 600; }
+.win[data-platform="mac"] .macmenu { display: flex; }
+.titlebar { display: flex; align-items: center; height: 32px; padding: 0 0 0 10px; background: var(--c-chrome); gap: 8px; flex: none; }
+.titlebar .title { flex: 1; font-size: 12px; }
+.titlebar .appicon { color: var(--c-accent); }
+.wc { display: flex; height: 100%; }
+.wc span { width: 46px; display: grid; place-items: center; }
+.wc span:hover { background: var(--c-hover); }
+.traffic { display: none; gap: 8px; }
+.traffic i { width: 12px; height: 12px; border-radius: 50%; display: block; background: #ec6a5e; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25); }
+.traffic i:nth-child(2) { background: #f4bf4f; } .traffic i:nth-child(3) { background: #61c554; }
+.gnome { display: none; }
+.win[data-platform="mac"] .traffic { display: flex; }
+.win[data-platform="mac"] .titlebar .title { text-align: center; padding-right: 60px; }
+.win[data-platform="mac"] .appicon, .win[data-platform="mac"] .wc, .win[data-platform="mac"] .menubar { display: none; }
+.win[data-platform="linux"] .titlebar { height: 38px; }
+.win[data-platform="linux"] .titlebar .title { text-align: center; font-weight: 600; }
+.win[data-platform="linux"] .wc { display: none; }
+.win[data-platform="linux"] .gnome { display: flex; gap: 6px; padding-right: 8px; }
+.gnome span { width: 24px; height: 24px; border-radius: 50%; background: var(--c-hover); display: grid; place-items: center; }
+.win .toolbar { display: flex; align-items: center; gap: 1px; height: var(--h-toolbar); padding: 0 6px; background: var(--c-chrome); border-bottom: 1px solid var(--c-border-subtle); flex: none; }
+.win .toolbar .style-sel { width: 118px; height: 26px; }
+.win .toolbar .grow { flex: 1; }
+.work { flex: 1; display: grid; grid-template-columns: 196px 1fr 286px; min-height: 0; }
+.work > .panel:first-child { border-right: 1px solid var(--c-border-subtle); }
+.work > .panel:last-child { border-left: 1px solid var(--c-border-subtle); }
+.center { display: grid; grid-template-rows: 1fr auto; min-height: 0; min-width: 0; }
+.center .canvas { min-height: 0; }
+.dock { background: var(--c-panel); border-top: 1px solid var(--c-border-subtle); max-height: 150px; display: flex; flex-direction: column; }
+.dock[hidden] { display: none; }
+.dock .problems { overflow: auto; }
+
+/* outline (navigator links) */
+.tree { list-style: none; margin: 0; padding: 4px 0; }
+.tree li > div { display: flex; align-items: center; gap: 6px; height: var(--h-row); padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree li > div:hover { background: var(--c-hover); }
+.tree li.cur > div { background: var(--c-accent-weak); box-shadow: inset 2px 0 0 var(--c-accent); }
+.tree li li > div { padding-left: 26px; }
+.tree .badge { margin-left: auto; color: var(--c-warning); }
+.tree svg.i { color: var(--c-text-muted); }
+
+/* kleine componentdemo's */
+.demo-box { border: 1px solid var(--c-border-subtle); background: var(--c-chrome); }
+.demo-box.panelbg { background: var(--c-panel); }
+.demo-label { font-size: 11.5px; color: var(--c-text-muted); margin: 0 0 4px; }
+.state-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.state-row .tb.force-hover { background: var(--c-hover); border-color: var(--c-border-subtle); }
+.state-row .tb.force-focus { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+.paper.mini { padding: 28px 40px 24px; max-width: none; }
+.note { font-size: 12px; color: var(--c-text-muted); max-width: 72ch; }
+kbd { font: 11.5px var(--font-ui); padding: 0 4px; border: 1px solid var(--c-border); border-bottom-width: 2px; border-radius: 3px; background: var(--c-field); }
+
+@media (max-width: 640px) {
+  .paper.mini { padding: 24px 18px 20px; }
+  .spec-row { grid-template-columns: 1fr; gap: 2px; }
+  .guide-head { position: static; }
+}
+</style>
+</head>
+<body>
+
+<!-- Iconenset: 16x16, lijn 1.5, ronde uiteinden, currentColor. Zelf getekend. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.75 2.75h8.5l2 2v8.5h-10.5z"/><path d="M5.25 2.75v3h5v-3"/><path d="M5 13.25v-4h6v4"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 3.5L2.75 6.25 5.5 9"/><path d="M2.75 6.25h6.5a3.5 3.5 0 010 7H6.5"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.5 3.5l2.75 2.75L10.5 9"/><path d="M13.25 6.25h-6.5a3.5 3.5 0 000 7H9.5"/></symbol>
+    <symbol id="i-choice" viewBox="0 0 16 16"><circle cx="4" cy="4.5" r="1.75"/><circle cx="4" cy="11.5" r="1.75"/><path d="M8 4.5h5.5M8 11.5h5.5"/></symbol>
+    <symbol id="i-choice-on" viewBox="0 0 16 16"><circle cx="4" cy="4.5" r="1.75"/><circle cx="4" cy="11.5" r="1.75"/><circle cx="4" cy="11.5" r=".4" stroke-width="1.6"/><path d="M8 4.5h5.5M8 11.5h5.5"/></symbol>
+    <symbol id="i-text-entry" viewBox="0 0 16 16"><path d="M2.75 5.25h10.5v5.5H2.75z"/><path d="M5.5 7v2"/></symbol>
+    <symbol id="i-order" viewBox="0 0 16 16"><path d="M6.5 3.5h7M6.5 8h7M6.5 12.5h7"/><path d="M2.5 5.5V2.5L1.75 3.25"/><path d="M1.75 10.75a1 1 0 011.75.5c0 .75-1.75 1.5-1.75 2.25h1.75"/></symbol>
+    <symbol id="i-image" viewBox="0 0 16 16"><path d="M2.75 3.25h10.5v9.5H2.75z"/><circle cx="6" cy="6.5" r="1.1"/><path d="M2.75 11.25l3.5-3 2.5 2 1.75-1.5 2.75 2.5"/></symbol>
+    <symbol id="i-table" viewBox="0 0 16 16"><path d="M2.75 3.25h10.5v9.5H2.75zM2.75 6.5h10.5M2.75 9.75h10.5M7 3.25v9.5"/></symbol>
+    <symbol id="i-math" viewBox="0 0 16 16"><path d="M2.5 9.5l1.5-1 1.75 4.25L8 3.25h5.5"/><path d="M9.75 7.5l3 3.5M12.75 7.5l-3 3.5"/></symbol>
+    <symbol id="i-preview" viewBox="0 0 16 16"><path d="M1.75 8s2.25-4.25 6.25-4.25S14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8z"/><circle cx="8" cy="8" r="2"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 16 16"><path d="M8 2.25l6 11H2z"/><path d="M8 6.5v3"/><path d="M8 11.4v.1" stroke-width="2"/></symbol>
+    <symbol id="i-error" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M5.9 5.9l4.2 4.2M10.1 5.9l-4.2 4.2"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M5.5 8.25l1.75 1.75 3.25-3.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.25 3.25L13 4.75"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 16 16"><path d="M3.5 6L8 10.5 12.5 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-item" viewBox="0 0 16 16"><path d="M3.75 1.75h5.5l3 3v9.5h-8.5z"/><path d="M9.25 1.75v3h3"/><path d="M6 8.25h4M6 10.75h4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.75 4.25v8.5h12.5v-7H7.5L6 4.25z"/></symbol>
+    <symbol id="i-bold" viewBox="0 0 16 16"><path d="M4.5 2.75h4.25a2.5 2.5 0 010 5H4.5zM4.5 7.75h5a2.75 2.75 0 010 5.5h-5z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 16 16"><path d="M6 4h7.5M6 8h7.5M6 12h7.5"/><path d="M2.75 4v.1M2.75 8v.1M2.75 12v.1" stroke-width="2"/></symbol>
+    <symbol id="i-gap" viewBox="0 0 16 16"><path d="M1.75 8h2.5M11.75 8h2.5"/><path d="M5.5 5.75h5v4.5h-5z" stroke-dasharray="1.5 1.5"/></symbol>
+    <symbol id="i-hotspot" viewBox="0 0 16 16"><path d="M2.75 3.25h10.5v9.5H2.75z"/><circle cx="9.5" cy="7.5" r="2.25"/><path d="M9.5 7.5v.1" stroke-width="2"/></symbol>
+    <symbol id="i-a11y" viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.1"/><path d="M3 5.75l5 1 5-1M8 6.75v3l-2.25 4M8 9.75l2.25 4"/></symbol>
+    <symbol id="i-score" viewBox="0 0 16 16"><path d="M2.75 13.25h10.5"/><path d="M4 13.25v-3.5h2v3.5M7 13.25v-6.5h2v6.5M10 13.25V4h2v9.25"/></symbol>
+  </defs>
+</svg>
+
+<header class="guide-head">
+  <h1>Visuele richtlijn · variant A — Werkbank en papier</h1>
+  <nav aria-label="Secties">
+    <a href="#venster">Venster</a><a href="#kleur">Kleur</a><a href="#type">Typografie</a><a href="#iconen">Iconen</a>
+    <a href="#dichtheid">Dichtheid</a><a href="#componenten">Componenten</a><a href="#document">Documentvlak</a><a href="#regels">Regels</a>
+  </nav>
+  <span class="spacer"></span>
+  <div role="group" aria-label="Thema"><span class="seg-label">Thema</span><span class="seg" id="theme-seg">
+    <button type="button" data-theme-set="system" aria-pressed="true">Systeem</button><button type="button" data-theme-set="light" aria-pressed="false">Licht</button><button type="button" data-theme-set="dark" aria-pressed="false">Donker</button>
+  </span></div>
+</header>
+
+<main>
+
+<!-- ===================================================================== -->
+<section class="g" id="venster" aria-labelledby="h-venster">
+  <h2 id="h-venster">Het geheel</h2>
+  <p class="lead">Warmgrijze werkbank, wit papier, petrol-inkt alleen voor selectie en focus. Menubalk en één werkbalk, geen lint. Klik in de mockup op de interactie, op een probleem in de lijst of op <em>Insert</em> in de menubalk. Wissel het platform om titelbalk, menu en sneltoetsen te zien veranderen.</p>
+  <p style="margin:0 0 10px"><span role="group" aria-label="Platform"><span class="seg-label">Platform</span><span class="seg" id="plat-seg">
+    <button type="button" data-plat="win" aria-pressed="true">Windows</button><button type="button" data-plat="mac" aria-pressed="false">macOS</button><button type="button" data-plat="linux" aria-pressed="false">Linux (GNOME)</button>
+  </span></span></p>
+
+  <div class="win-wrap" tabindex="0" role="region" aria-label="Window mockup (scrolls horizontally on small screens)">
+  <div class="win" id="win" data-platform="win" role="application" aria-roledescription="Mockup van het editorvenster" aria-label="QTI Editor mockup">
+    <div class="macmenu" aria-hidden="true"><span></span><b>QTI Editor</b><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Item</span><span>Window</span><span>Help</span></div>
+    <div class="titlebar">
+      <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+      <svg class="i appicon" aria-hidden="true"><use href="#i-item"/></svg>
+      <span class="title">Photosynthesis — Biology unit 3 — QTI Editor</span>
+      <span class="wc" aria-hidden="true">
+        <span><svg class="i" viewBox="0 0 16 16"><path d="M4 8h8"/></svg></span>
+        <span><svg class="i" viewBox="0 0 16 16"><path d="M4.5 4.5h7v7h-7z"/></svg></span>
+        <span><svg class="i"><use href="#i-close"/></svg></span>
+      </span>
+      <span class="gnome" aria-hidden="true"><span><svg class="i"><use href="#i-close"/></svg></span></span>
+    </div>
+
+    <ul class="menubar" role="menubar" aria-label="Application menu">
+      <li role="none"><button role="menuitem" type="button"><u>F</u>ile</button></li>
+      <li role="none"><button role="menuitem" type="button"><u>E</u>dit</button></li>
+      <li role="none"><button role="menuitem" type="button"><u>V</u>iew</button></li>
+      <li role="none">
+        <button role="menuitem" type="button" aria-haspopup="true" aria-expanded="false" id="menu-insert-btn"><u>I</u>nsert</button>
+        <ul class="menu" role="menu" id="menu-insert" aria-label="Insert">
+          <li class="grp" role="presentation">Content</li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><svg class="i"><use href="#i-image"/></svg><span><u>P</u>icture…</span><span class="kbd"></span><span></span></button></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><svg class="i"><use href="#i-table"/></svg><span><u>T</u>able…</span><span class="kbd"></span><span></span></button></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><svg class="i"><use href="#i-math"/></svg><span><u>E</u>quation</span><span class="kbd" data-k="alt-eq">Alt+=</span><span></span></button></li>
+          <li role="presentation"><hr></li>
+          <li class="grp" role="presentation">Question</li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><svg class="i"><use href="#i-choice"/></svg><span><u>M</u>ultiple choice</span><span class="kbd" data-k="ins-mc">Ctrl+Shift+M</span><span></span></button></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><svg class="i"><use href="#i-text-entry"/></svg><span>Short <u>a</u>nswer</span><span class="kbd"></span><span></span></button></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><svg class="i"><use href="#i-gap"/></svg><span>Fill in the <u>b</u>lank</span><span class="kbd"></span><span></span></button></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><svg class="i"><use href="#i-order"/></svg><span>Put in <u>o</u>rder</span><span class="kbd"></span><span></span></button></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><svg class="i"><use href="#i-hotspot"/></svg><span>Click on <u>i</u>mage</span><span class="kbd"></span><span></span></button></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><span></span><span>More question types…</span><span class="kbd"></span><svg class="i"><use href="#i-chev-right"/></svg></button></li>
+        </ul>
+      </li>
+      <li role="none"><button role="menuitem" type="button">F<u>o</u>rmat</button></li>
+      <li role="none"><button role="menuitem" type="button">I<u>t</u>em</button></li>
+      <li role="none"><button role="menuitem" type="button">T<u>o</u>ols</button></li>
+      <li role="none"><button role="menuitem" type="button"><u>H</u>elp</button></li>
+    </ul>
+
+    <div class="toolbar" role="toolbar" aria-label="Standard">
+      <button class="tb" type="button" aria-label="Save" data-tip="save"><svg class="i"><use href="#i-save"/></svg></button>
+      <button class="tb" type="button" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+      <button class="tb" type="button" aria-label="Redo" disabled><svg class="i"><use href="#i-redo"/></svg></button>
+      <span class="tb-sep"></span>
+      <select class="select style-sel" aria-label="Paragraph style"><option>Normal text</option><option>Heading</option><option>Prompt</option></select>
+      <span class="tb-sep"></span>
+      <button class="tb" type="button" aria-label="Bold" aria-pressed="false"><span class="tb-glyph" aria-hidden="true">B</span></button>
+      <button class="tb" type="button" aria-label="Italic" aria-pressed="false"><span class="tb-glyph" aria-hidden="true" style="font-style:italic;font-weight:400">I</span></button>
+      <button class="tb" type="button" aria-label="Underline" aria-pressed="false"><span class="tb-glyph" aria-hidden="true" style="text-decoration:underline;font-weight:400">U</span></button>
+      <button class="tb" type="button" aria-label="Bulleted list"><svg class="i"><use href="#i-list"/></svg></button>
+      <span class="tb-sep"></span>
+      <button class="tb" type="button" aria-label="Insert picture"><svg class="i"><use href="#i-image"/></svg></button>
+      <button class="tb" type="button" aria-label="Insert table"><svg class="i"><use href="#i-table"/></svg></button>
+      <button class="tb" type="button" aria-label="Insert equation"><svg class="i"><use href="#i-math"/></svg></button>
+      <button class="tb" type="button" aria-haspopup="menu"><svg class="i"><use href="#i-choice"/></svg>Question<svg class="i caret"><use href="#i-chev-down"/></svg></button>
+      <span class="grow"></span>
+      <button class="tb" type="button"><svg class="i"><use href="#i-preview"/></svg>Preview</button>
+    </div>
+
+    <div class="work">
+      <aside class="panel" aria-label="Package">
+        <div class="panel-head">Package</div>
+        <ul class="tree">
+          <li><div><svg class="i"><use href="#i-folder"/></svg>Biology unit 3</div>
+            <ul class="tree" style="padding:0">
+              <li><div><svg class="i"><use href="#i-item"/></svg>Cell structure</div></li>
+              <li class="cur"><div><svg class="i"><use href="#i-item"/></svg>Photosynthesis<span class="badge" title="2 problems"><svg class="i"><use href="#i-warning"/></svg><span class="sr">2 problems</span></span></div></li>
+              <li><div><svg class="i"><use href="#i-item"/></svg>Respiration</div></li>
+              <li><div><svg class="i"><use href="#i-item"/></svg>Enzymes</div></li>
+              <li><div><svg class="i"><use href="#i-image"/></svg>leaf-diagram.png</div></li>
+            </ul>
+          </li>
+        </ul>
+      </aside>
+
+      <div class="center">
+        <div class="canvas" aria-label="Document">
+          <article class="paper">
+            <h1>Photosynthesis</h1>
+            <p>Plants convert light energy into chemical energy. This process takes place in the chloroplasts, mainly in the cells of the leaf.</p>
+            <div class="ia sel" tabindex="0" id="ia-main" role="group" aria-label="Multiple choice question, single answer, 4 choices, selected">
+              <span class="ia-tab"><svg class="i"><use href="#i-choice"/></svg>Multiple choice</span>
+              <p class="ia-prompt">Which gas do plants release during photosynthesis?</p>
+              <ul class="choices">
+                <li class="choice"><span class="ctl" aria-hidden="true"></span><span>Carbon dioxide</span></li>
+                <li class="choice"><span class="ctl" aria-hidden="true"></span><span>Oxygen<span class="correct"><svg class="i"><use href="#i-check"/></svg>Correct</span></span></li>
+                <li class="choice" id="choice-c"><span class="ctl" aria-hidden="true"></span><span>Nitrogen</span></li>
+                <li class="choice"><span class="ctl" aria-hidden="true"></span><span>Hydrogen</span></li>
+              </ul>
+              <button type="button" class="add-choice"><svg class="i"><use href="#i-plus"/></svg>Add choice</button>
+            </div>
+            <p>Explain in your own words why this gas is released. <span class="caret-demo"></span></p>
+            <div class="ia" tabindex="0" id="ia-second" role="group" aria-label="Short answer question, not selected">
+              <span class="ia-tab"><svg class="i"><use href="#i-text-entry"/></svg>Short answer</span>
+              <span class="ia-issue"><svg class="i"><use href="#i-warning"/></svg>No correct answer</span>
+              <p class="ia-prompt" style="margin:4px 0 6px">Name the green pigment that absorbs light.</p>
+              <span style="display:inline-block;width:220px;height:28px;border:1px solid var(--c-border);border-radius:2px"></span>
+            </div>
+          </article>
+        </div>
+        <div class="dock" id="dock">
+          <div class="panel-head">Problems <span class="muted" style="font-weight:400">— 2 in this item</span>
+            <button class="tb x" type="button" aria-label="Close problems" id="dock-close"><svg class="i"><use href="#i-close"/></svg></button></div>
+          <ul class="problems" id="problems-mock">
+            <li><button type="button" data-target="ia-second"><svg class="i sev-warning"><use href="#i-warning"/></svg>
+              <span class="msg"><b>Short answer has no correct answer.</b> Candidates can answer, but the question cannot be scored.<span class="fix">Set a correct answer in the properties panel, or mark the question as not scored.</span></span>
+              <span class="loc">Question 2</span></button></li>
+            <li><button type="button" data-target="ia-main" data-field="f-min"><svg class="i sev-error"><use href="#i-error"/></svg>
+              <span class="msg"><b>Minimum selections is higher than maximum.</b><span class="fix">Lower the minimum to 1 or less.</span></span>
+              <span class="loc">Question 1 · More options</span></button></li>
+          </ul>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="Properties">
+        <div class="panel-head">Properties</div>
+        <div class="panel-body">
+          <div class="obj-head"><b>Multiple choice</b><span class="mono muted">qti-choice-interaction</span></div>
+          <div class="form">
+            <div class="field">
+              <label for="m-type">Answer type</label>
+              <select class="select" id="m-type"><option>One answer</option><option>Several answers</option></select>
+            </div>
+            <div class="field">
+              <label for="m-pts">Points</label>
+              <div class="num-row"><input class="input num" id="m-pts" value="1" inputmode="decimal"><span class="muted">for the correct answer</span></div>
+            </div>
+            <label class="check"><input type="checkbox" checked> <span>Shuffle choices<br><span class="muted" style="font-size:12px">Each candidate sees a different order</span></span></label>
+            <div class="field">
+              <label for="m-layout">Layout</label>
+              <select class="select" id="m-layout"><option>Vertical list</option><option>Horizontal row</option></select>
+            </div>
+          </div>
+          <details class="sect" id="m-more">
+            <summary><svg class="i chev"><use href="#i-chev-right"/></svg>More options<span class="count">6</span></summary>
+            <div class="form">
+              <div class="field"><div class="lbl-row"><label for="m-id">Response identifier</label><span class="qti">response-identifier</span></div><input class="input" id="m-id" value="RESPONSE" spellcheck="false" style="font-family:var(--font-mono);font-size:12px"></div>
+              <div class="field invalid" id="f-min"><div class="lbl-row"><label for="m-min">Minimum selections</label><span class="qti">min-choices</span></div>
+                <div class="num-row"><input class="input num" id="m-min" value="2" aria-invalid="true" aria-describedby="m-min-err"></div>
+                <span class="err" id="m-min-err"><svg class="i"><use href="#i-error"/></svg>Must be 1 or less: only one answer is allowed.</span></div>
+              <div class="field"><div class="lbl-row"><label for="m-max">Maximum selections</label><span class="qti">max-choices</span></div><input class="input num" id="m-max" value="1"></div>
+              <div class="field"><div class="lbl-row"><label for="m-msg">Message when too few selected</label><span class="qti">data-min-selections-message</span></div><input class="input" id="m-msg" placeholder="Default message"></div>
+              <div class="field"><div class="lbl-row"><label for="m-cls">Style class</label><span class="qti">class</span></div><input class="input" id="m-cls" placeholder="e.g. qti-choices-stacking-2"></div>
+              <div class="field"><div class="lbl-row"><label for="m-lbl">Label for screen readers</label><span class="qti">aria-label</span></div><input class="input" id="m-lbl"></div>
+            </div>
+          </details>
+          <details class="sect">
+            <summary><svg class="i chev"><use href="#i-chev-right"/></svg>Scoring<span class="count">Match correct</span></summary>
+            <div class="form"><p class="note" style="margin:0">Scoring editor (step 4).</p></div>
+          </details>
+          <details class="sect">
+            <summary><svg class="i chev"><use href="#i-chev-right"/></svg>Accessibility<span class="count">0</span></summary>
+            <div class="form"><p class="note" style="margin:0">Catalog, SSML, ARIA (step 7).</p></div>
+          </details>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="statusbar">
+      <button class="si" type="button" id="status-problems" aria-controls="dock" aria-expanded="true"><svg class="i warn"><use href="#i-warning"/></svg>1 warning <svg class="i err-c" style="margin-left:4px"><use href="#i-error"/></svg>1 error</button>
+      <span class="si muted">QTI 3.0</span>
+      <span class="grow"></span>
+      <span class="si muted">Question 1 of 2</span>
+      <span class="si muted">54 words</span>
+      <span class="si muted">English (US)</span>
+      <button class="si" type="button">100%</button>
+    </footer>
+  </div>
+  </div>
+  <p class="note">Mockup op 1060 × 720. In de echte app volgen titelbalk en vensterknoppen het besturingssysteem (Tauri-decoraties); de mockup tekent ze na om het geheel te kunnen beoordelen.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="g" id="kleur" aria-labelledby="h-kleur">
+  <h2 id="h-kleur">Kleur</h2>
+  <p class="lead">Drie lagen grijs met een warme ondertoon (werkbank, paneel, tafel) en wit papier. Eén functionele inktkleur, petrol, voor selectie en focus, nergens anders. Statuskleuren worden altijd samen met een icoon en tekst gebruikt, nooit alleen.</p>
+  <div class="cols">
+    <div>
+      <h3>Licht</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#e9e7e3"></i><b>chrome</b><span>#e9e7e3</span></div>
+        <div class="sw"><i style="background:#f4f3f0"></i><b>panel</b><span>#f4f3f0</span></div>
+        <div class="sw"><i style="background:#d6d3cd"></i><b>canvas</b><span>#d6d3cd</span></div>
+        <div class="sw"><i style="background:#ffffff"></i><b>paper / field</b><span>#ffffff</span></div>
+        <div class="sw"><i style="background:#1d1c1a"></i><b>text</b><span>#1d1c1a</span></div>
+        <div class="sw"><i style="background:#5b5852"></i><b>text-muted</b><span>#5b5852</span></div>
+        <div class="sw"><i style="background:#8f8a82"></i><b>border</b><span>#8f8a82</span></div>
+        <div class="sw"><i style="background:#cfcbc4"></i><b>border-subtle</b><span>#cfcbc4</span></div>
+        <div class="sw"><i style="background:#0f5966"></i><b>accent / focus</b><span>#0f5966</span></div>
+        <div class="sw"><i style="background:#d3e6e9"></i><b>accent-weak</b><span>#d3e6e9</span></div>
+        <div class="sw"><i style="background:#a3262a"></i><b>error</b><span>#a3262a</span></div>
+        <div class="sw"><i style="background:#7a4a00"></i><b>warning</b><span>#7a4a00</span></div>
+        <div class="sw"><i style="background:#256b2e"></i><b>ok / correct</b><span>#256b2e</span></div>
+      </div>
+    </div>
+    <div>
+      <h3>Donker</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#252422"></i><b>chrome</b><span>#252422</span></div>
+        <div class="sw"><i style="background:#2c2b28"></i><b>panel</b><span>#2c2b28</span></div>
+        <div class="sw"><i style="background:#1a1918"></i><b>canvas</b><span>#1a1918</span></div>
+        <div class="sw"><i style="background:#21201e"></i><b>paper</b><span>#21201e</span></div>
+        <div class="sw"><i style="background:#e9e7e2"></i><b>text</b><span>#e9e7e2</span></div>
+        <div class="sw"><i style="background:#aaa69e"></i><b>text-muted</b><span>#aaa69e</span></div>
+        <div class="sw"><i style="background:#7a766f"></i><b>border</b><span>#7a766f</span></div>
+        <div class="sw"><i style="background:#45423e"></i><b>border-subtle</b><span>#45423e</span></div>
+        <div class="sw"><i style="background:#6cc0cf"></i><b>accent / focus</b><span>#6cc0cf</span></div>
+        <div class="sw"><i style="background:#1d3d43"></i><b>accent-weak</b><span>#1d3d43</span></div>
+        <div class="sw"><i style="background:#f2838a"></i><b>error</b><span>#f2838a</span></div>
+        <div class="sw"><i style="background:#e6b25a"></i><b>warning</b><span>#e6b25a</span></div>
+        <div class="sw"><i style="background:#86c98d"></i><b>ok / correct</b><span>#86c98d</span></div>
+      </div>
+    </div>
+  </div>
+  <h3>Contrast van de belangrijkste paren</h3>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Voorgrond</th><th>Achtergrond</th><th>Gebruik</th><th class="num">Licht</th><th class="num">Donker</th><th>Eis</th></tr></thead>
+    <tbody>
+      <tr><td>text</td><td>paper</td><td>Vraagtekst</td><td class="num">17.0</td><td class="num">13.2</td><td>4.5</td></tr>
+      <tr><td>text</td><td>chrome</td><td>Menu, werkbalk</td><td class="num">13.8</td><td class="num">12.5</td><td>4.5</td></tr>
+      <tr><td>text</td><td>panel</td><td>Eigenschappen</td><td class="num">15.3</td><td class="num">11.5</td><td>4.5</td></tr>
+      <tr><td>text-muted</td><td>panel</td><td>Hulptekst, QTI-namen</td><td class="num">6.4</td><td class="num">5.8</td><td>4.5</td></tr>
+      <tr><td>text-muted</td><td>chrome</td><td>Statusbalk</td><td class="num">5.7</td><td class="num">6.4</td><td>4.5</td></tr>
+      <tr><td>text</td><td>accent-weak</td><td>Geselecteerde rij</td><td class="num">13.2</td><td class="num">9.4</td><td>4.5</td></tr>
+      <tr><td>on-accent</td><td>accent</td><td>Label geselecteerde interactie</td><td class="num">8.0</td><td class="num">8.5</td><td>4.5</td></tr>
+      <tr><td>accent</td><td>paper</td><td>Focusring, selectiekader</td><td class="num">8.0</td><td class="num">7.8</td><td>3.0</td></tr>
+      <tr><td>error</td><td>paper</td><td>Foutmelding bij veld</td><td class="num">7.3</td><td class="num">6.5</td><td>4.5</td></tr>
+      <tr><td>warning</td><td>warning-bg</td><td>Waarschuwingslabel</td><td class="num">6.6</td><td class="num">6.8</td><td>4.5</td></tr>
+      <tr><td>ok</td><td>paper</td><td>"Correct"-markering</td><td class="num">6.5</td><td class="num">8.3</td><td>4.5</td></tr>
+      <tr><td>border</td><td>field</td><td>Rand invoerveld</td><td class="num">3.4</td><td class="num">3.8</td><td>3.0</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="g" id="type" aria-labelledby="h-type">
+  <h2 id="h-type">Typografie</h2>
+  <p class="lead">De schil praat in het systeemfont, zodat de app op elk platform thuis oogt. Het documentvlak heeft een eigen, bewust gekozen leesletter. Zo zie je meteen wat gereedschap is en wat inhoud.</p>
+  <div class="cols">
+    <div>
+      <h3>UI: systeemfont</h3>
+      <div class="spec-row"><span class="k">Stack</span><span class="mono">Segoe UI Variable → SF Pro → Cantarell / Ubuntu / Noto Sans</span></div>
+      <div class="spec-row"><span class="k">Basis 13 px / 400</span><span>Menu's, velden, knoppen, lijsten</span></div>
+      <div class="spec-row"><span class="k">Kop 13 px / 600</span><span style="font-weight:600">Paneel- en sectiekoppen</span></div>
+      <div class="spec-row"><span class="k">Object 14 px / 600</span><span style="font-size:14px;font-weight:600">Multiple choice</span></div>
+      <div class="spec-row"><span class="k">Klein 12 px</span><span style="font-size:12px">Statusbalk, veldhint, locatie</span></div>
+      <div class="spec-row"><span class="k">QTI-term 11.5 px mono</span><span class="mono muted">qti-choice-interaction · max-choices</span></div>
+      <p class="note">Geen koppen groter dan 14 px in de schil. Hiërarchie komt van gewicht en plaats, niet van grootte.</p>
+    </div>
+    <div>
+      <h3>Documentvlak: Source Serif 4</h3>
+      <div class="spec-row"><span class="k">Titel 22 / 600</span><span style="font:600 22px/1.25 var(--font-doc)">Photosynthesis</span></div>
+      <div class="spec-row"><span class="k">Tekst 17 / 1.55</span><span style="font:17px/1.55 var(--font-doc)">Plants convert light energy into chemical energy.</span></div>
+      <div class="spec-row"><span class="k">Cursief</span><span style="font:italic 17px/1.55 var(--font-doc)">chloroplasts</span></div>
+      <div class="spec-row"><span class="k">Cijfers</span><span style="font:17px/1.55 var(--font-doc)">0 1 2 3 4 5 6 7 8 9 · 3,14 · ½</span></div>
+      <p class="note">Open licentie (OFL), goed leesbaar op scherm, met optische groottes en volledige Latijnse diakrieten. Het documentvlak toont standaard de opmaak van de echte renderer; Source Serif 4 is de standaard van ons eigen previewthema en kan per stylesheet worden overschreven.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="g" id="iconen" aria-labelledby="h-iconen">
+  <h2 id="h-iconen">Iconen</h2>
+  <p class="lead">Eén eigen set: raster van 16 px, lijn 1.5 px, ronde uiteinden, geen vulling, kleur uit <span class="mono">currentColor</span>. Vormen zijn letterlijk (een diskette is opslaan, rondjes met regels is meerkeuze). Geen kleurige of gevulde iconen, geen emoji, geen sterretjes.</p>
+  <div class="cols" style="grid-template-columns: minmax(0,3fr) minmax(200px,1fr)">
+    <div class="icon-grid">
+      <div class="icon-cell"><svg class="i"><use href="#i-save"/></svg>Save</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-undo"/></svg>Undo</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-redo"/></svg>Redo</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-bold"/></svg>Bold (alt.)</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-list"/></svg>List</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-image"/></svg>Picture</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-table"/></svg>Table</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-math"/></svg>Equation</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-choice"/></svg>Multiple choice</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-text-entry"/></svg>Short answer</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-gap"/></svg>Fill in blank</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-order"/></svg>Order</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-hotspot"/></svg>Click on image</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-score"/></svg>Scoring</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-a11y"/></svg>Accessibility</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-preview"/></svg>Preview</div>
+      <div class="icon-cell"><svg class="i" style="color:var(--c-error)"><use href="#i-error"/></svg>Error</div>
+      <div class="icon-cell"><svg class="i" style="color:var(--c-warning)"><use href="#i-warning"/></svg>Warning</div>
+      <div class="icon-cell"><svg class="i" style="color:var(--c-ok)"><use href="#i-ok"/></svg>Valid</div>
+      <div class="icon-cell"><svg class="i"><use href="#i-item"/></svg>Item</div>
+    </div>
+    <div>
+      <div class="demo-label">Op raster, 3× vergroot</div>
+      <div class="icon-big grid-demo" style="display:flex;gap:0;width:max-content">
+        <svg class="i" viewBox="0 0 16 16"><use href="#i-choice"/></svg>
+        <svg class="i" viewBox="0 0 16 16"><use href="#i-save"/></svg>
+        <svg class="i" viewBox="0 0 16 16"><use href="#i-warning"/></svg>
+      </div>
+      <ul class="rule-list" style="margin-top:10px;font-size:12px">
+        <li>Lijn op halve pixels (x.25 / x.75) voor scherpe 1.5 px-lijnen.</li>
+        <li>1 px marge rondom; optisch gecentreerd.</li>
+        <li>Werkbalkknop zonder tekst heeft altijd een tooltip en <span class="mono">aria-label</span>.</li>
+        <li>Interacties hebben altijd icoon <em>en</em> naam in menu en objectlabel.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="g" id="dichtheid" aria-labelledby="h-dichtheid">
+  <h2 id="h-dichtheid">Dichtheid en ruimte</h2>
+  <p class="lead">Dicht als een tekstverwerker, niet als een website. Alles op een raster van 4 px. Witruimte zit op het papier, niet in de schil.</p>
+  <div class="cols">
+    <div>
+      <div class="space-scale" aria-label="Ruimteschaal">
+        <div><i style="width:4px;height:4px"></i>4</div><div><i style="width:8px;height:8px"></i>8</div><div><i style="width:12px;height:12px"></i>12</div>
+        <div><i style="width:16px;height:16px"></i>16</div><div><i style="width:24px;height:24px"></i>24</div><div><i style="width:48px;height:48px"></i>48</div><div><i style="width:64px;height:64px"></i>64</div>
+      </div>
+      <p class="note" style="margin-top:10px">4–12 voor de schil; 24–64 alleen voor de paginamarges van het papier en de tafel eromheen.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <tbody>
+          <tr><th>Menubalk</th><td class="num">26 px</td><th>Knop, veld</th><td class="num">26 px</td></tr>
+          <tr><th>Titelbalk (Windows)</th><td class="num">32 px</td><th>Werkbalkknop</th><td class="num">28 × 28</td></tr>
+          <tr><th>Werkbalk</th><td class="num">36 px</td><th>Lijstrij, menu-item</th><td class="num">24 px</td></tr>
+          <tr><th>Statusbalk</th><td class="num">24 px</td><th>Paneelkop</th><td class="num">28 px</td></tr>
+          <tr><th>Hoekradius</th><td class="num">3 px</td><th>Paneelbreedte</th><td class="num">196 / 286</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Werkbalkknoppen zijn 28 px: kleiner dan de 44 px-touchmaat, maar ruim boven het WCAG 2.2-minimum van 24 px (2.5.8).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="g" id="componenten" aria-labelledby="h-componenten">
+  <h2 id="h-componenten">Componenten</h2>
+  <p class="lead">Dezelfde onderdelen als in het venster, los getoond met hun toestanden. Gebruik Tab om de focusstijl te zien: altijd een ononderbroken inktlijn van 2 px.</p>
+
+  <h3>Werkbalk en knoppen</h3>
+  <div class="demo-box" style="padding:6px">
+    <div class="state-row" role="toolbar" aria-label="Voorbeeldknoppen">
+      <button class="tb" type="button" aria-label="Save"><svg class="i"><use href="#i-save"/></svg></button>
+      <button class="tb force-hover" type="button" aria-label="Undo (hover)"><svg class="i"><use href="#i-undo"/></svg></button>
+      <button class="tb" type="button" aria-pressed="true" aria-label="Bold (on)"><span class="tb-glyph" aria-hidden="true">B</span></button>
+      <button class="tb force-focus" type="button" aria-label="Picture (focus)"><svg class="i"><use href="#i-image"/></svg></button>
+      <button class="tb" type="button" disabled aria-label="Redo (disabled)"><svg class="i"><use href="#i-redo"/></svg></button>
+      <span class="tb-sep"></span>
+      <button class="tb" type="button"><svg class="i"><use href="#i-choice"/></svg>Question<svg class="i caret"><use href="#i-chev-down"/></svg></button>
+      <span class="tb-sep"></span>
+      <button class="btn" type="button">Cancel</button>
+      <button class="btn primary" type="button">Insert</button>
+    </div>
+  </div>
+  <p class="note">Van links: normaal · hover · aan · focus · uit · met label · dialoogknoppen. Een gevulde knop komt alleen voor als standaardactie in een dialoog, nooit in de werkbalk. De volgorde van dialoogknoppen volgt het platform (Windows: primair links).</p>
+
+  <div class="cols" style="margin-top:8px">
+    <div>
+      <h3>Menu</h3>
+      <div class="demo-box" style="position:relative;height:250px;padding:0">
+        <ul class="menubar" aria-hidden="true" style="border-bottom:1px solid var(--c-border-subtle)"><li><button type="button" tabindex="-1"><u>F</u>ile</button></li><li><button type="button" tabindex="-1" aria-expanded="true"><u>E</u>dit</button></li><li><button type="button" tabindex="-1"><u>V</u>iew</button></li></ul>
+        <ul class="menu open" aria-hidden="true" style="left:44px;top:27px">
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><svg class="i"><use href="#i-undo"/></svg><span><u>U</u>ndo typing</span><span class="kbd" data-k="undo">Ctrl+Z</span><span></span></button></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><svg class="i"><use href="#i-redo"/></svg><span><u>R</u>edo</span><span class="kbd" data-k="redo">Ctrl+Y</span><span></span></button></li>
+          <li><hr></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><span></span><span>Cu<u>t</u></span><span class="kbd" data-k="cut">Ctrl+X</span><span></span></button></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><span></span><span><u>C</u>opy</span><span class="kbd" data-k="copy">Ctrl+C</span><span></span></button></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><span></span><span><u>P</u>aste</span><span class="kbd" data-k="paste">Ctrl+V</span><span></span></button></li>
+          <li><hr></li>
+          <li role="none"><button role="menuitem" type="button" tabindex="-1"><span></span><span><u>F</u>ind…</span><span class="kbd" data-k="find">Ctrl+F</span><span></span></button></li>
+        </ul>
+      </div>
+      <p class="note">Mnemonics onderstreept op Windows en Linux (Alt-navigatie); op macOS niet, daar staat het menu in de systeemmenubalk met ⌘-sneltoetsen. Sneltoetsen rechts, gedempt.</p>
+    </div>
+
+    <div>
+      <h3>Eigenschappenformulier</h3>
+      <div class="demo-box panelbg">
+        <div class="panel-body" style="padding:10px 12px">
+          <div class="form">
+            <div class="field"><label for="d-title">Title</label><input class="input" id="d-title" value="Photosynthesis"></div>
+            <div class="field"><label for="d-type">Answer type</label><select class="select" id="d-type"><option>One answer</option><option>Several answers</option></select></div>
+            <label class="check"><input type="checkbox" checked> Shuffle choices</label>
+            <div class="field"><label for="d-pts">Points</label>
+              <div class="num-row"><input class="input num" id="d-pts" value="2" inputmode="decimal">
+                <span class="num-step"><button type="button" aria-label="Increase points"><svg viewBox="0 0 8 8"><path d="M1.5 5.5L4 3l2.5 2.5"/></svg></button><button type="button" aria-label="Decrease points"><svg viewBox="0 0 8 8"><path d="M1.5 2.5L4 5l2.5-2.5"/></svg></button></span></div></div>
+            <div class="field invalid"><div class="lbl-row"><label for="d-min">Minimum selections</label><span class="qti">min-choices</span></div>
+              <input class="input num" id="d-min" value="3" aria-invalid="true" aria-describedby="d-min-err">
+              <span class="err" id="d-min-err"><svg class="i"><use href="#i-error"/></svg>Must not be more than 2 (maximum selections).</span></div>
+          </div>
+          <details class="sect" style="margin-bottom:-10px">
+            <summary><svg class="i chev"><use href="#i-chev-right"/></svg>More options<span class="count">6</span></summary>
+            <div class="form">
+              <div class="field"><div class="lbl-row"><label for="d-id">Response identifier</label><span class="qti">response-identifier</span></div><input class="input" id="d-id" value="RESPONSE"></div>
+              <div class="field"><div class="lbl-row"><label for="d-cls">Style class</label><span class="qti">class</span></div><input class="input" id="d-cls"></div>
+            </div>
+          </details>
+        </div>
+      </div>
+      <p class="note">Gewone naam als label; de QTI-term rechts, klein en gedempt, voor wie die zoekt. Fouten staan onder het veld, met icoon, en zeggen wat wél mag.</p>
+    </div>
+
+    <div>
+      <h3>Problemenlijst</h3>
+      <div class="demo-box panelbg">
+        <div class="panel-head">Problems <span class="muted" style="font-weight:400">— 3</span></div>
+        <ul class="problems">
+          <li><button type="button" aria-current="true"><svg class="i sev-error"><use href="#i-error"/></svg><span class="msg"><b>Question has no choices.</b><span class="fix">Add at least one choice.</span></span><span class="loc">Q3</span></button></li>
+          <li><button type="button"><svg class="i sev-warning"><use href="#i-warning"/></svg><span class="msg"><b>No correct answer set.</b><span class="fix">The question cannot be scored.</span></span><span class="loc">Q2</span></button></li>
+          <li><button type="button"><svg class="i sev-warning"><use href="#i-warning"/></svg><span class="msg"><b>Picture has no description.</b><span class="fix">Screen reader users will not know what it shows.</span></span><span class="loc">Intro</span></button></li>
+        </ul>
+      </div>
+      <p class="note">Werkt als de spellingcontrole: ernst (icoon + kleur), wat er mis is, hoe je het oplost, waar. Klikken springt naar de plek en selecteert het object.</p>
+
+      <h3>Statusbalk</h3>
+      <div class="statusbar" style="border:1px solid var(--c-border-subtle)">
+        <button class="si" type="button"><svg class="i" style="color:var(--c-ok)"><use href="#i-ok"/></svg>No problems</button>
+        <span class="grow"></span><span class="si muted">54 words</span><button class="si" type="button">100%</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="g" id="document" aria-labelledby="h-document">
+  <h2 id="h-document">Documentvlak met interactie</h2>
+  <p class="lead">Een interactie is een object in de tekst, zoals een tabel of inhoudsbesturingselement in Word. Niet geselecteerd: dun kader en een stil label, zodat je ziet dat het "iets" is zonder dat de pagina een formulier wordt. Geselecteerd: inktkader, gevuld label, en pas dan de bewerkhulpen (Add choice). Klik om te wisselen.</p>
+  <div class="cols">
+    <div>
+      <div class="demo-label">Niet geselecteerd</div>
+      <div style="background:var(--c-canvas);padding:16px">
+        <div class="paper mini">
+          <p>Read the text about the water cycle.</p>
+          <div class="ia demo-ia" tabindex="0" role="group" aria-label="Multiple choice question, not selected">
+            <span class="ia-tab"><svg class="i"><use href="#i-choice"/></svg>Multiple choice</span>
+            <p class="ia-prompt">What drives evaporation?</p>
+            <ul class="choices">
+              <li class="choice"><span class="ctl" aria-hidden="true"></span><span>Wind</span></li>
+              <li class="choice"><span class="ctl" aria-hidden="true"></span><span>Heat from the sun<span class="correct"><svg class="i"><use href="#i-check"/></svg>Correct</span></span></li>
+              <li class="choice"><span class="ctl" aria-hidden="true"></span><span>The moon</span></li>
+            </ul>
+            <button type="button" class="add-choice"><svg class="i"><use href="#i-plus"/></svg>Add choice</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="demo-label">Geselecteerd, cursor in keuze 3</div>
+      <div style="background:var(--c-canvas);padding:16px">
+        <div class="paper mini">
+          <p>Read the text about the water cycle.</p>
+          <div class="ia demo-ia sel" tabindex="0" role="group" aria-label="Multiple choice question, selected">
+            <span class="ia-tab"><svg class="i"><use href="#i-choice"/></svg>Multiple choice</span>
+            <p class="ia-prompt">What drives evaporation?</p>
+            <ul class="choices">
+              <li class="choice"><span class="ctl" aria-hidden="true"></span><span>Wind</span></li>
+              <li class="choice"><span class="ctl" aria-hidden="true"></span><span>Heat from the sun<span class="correct"><svg class="i"><use href="#i-check"/></svg>Correct</span></span></li>
+              <li class="choice focus"><span class="ctl" aria-hidden="true"></span><span>The moon<span class="caret-demo"></span></span></li>
+            </ul>
+            <button type="button" class="add-choice"><svg class="i"><use href="#i-plus"/></svg>Add choice</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="rule-list" style="margin-top:12px">
+    <li>Het juiste antwoord heeft een groen kader-label met vinkje én het woord "Correct" — nooit alleen kleur.</li>
+    <li>Wat de kandidaat ziet (keuzerondjes, tekst) staat in de documentletter; wat alleen de auteur ziet (labels, Add choice, Correct) in de UI-letter. Zo is het verschil zonder uitleg te zien.</li>
+    <li>Een probleem bij een object verschijnt als oranje label rechtsboven op het kader en als golflijn onder de betreffende tekst, zoals een spelfout.</li>
+  </ul>
+</section>
+
+<!-- ===================================================================== -->
+<section class="g" id="regels" aria-labelledby="h-regels">
+  <h2 id="h-regels">Wel en niet</h2>
+  <div class="do-dont">
+    <div><h4>Wel</h4><ul class="rule-list">
+      <li>Vlakken scheiden met een 1 px lijn of een tint, niet met schaduw.</li>
+      <li>Kleur alleen voor selectie, focus en status.</li>
+      <li>Systeemfont in de schil, leesletter op het papier.</li>
+      <li>Iconen uit één set; tekstlabel waar de betekenis niet vanzelf spreekt.</li>
+      <li>Platformsneltoetsen en -menu's (Ctrl ↔ ⌘, Alt-mnemonics, macOS-appmenu).</li>
+      <li>Schaduw alleen op wat zweeft (menu) en op het papier.</li>
+    </ul></div>
+    <div class="dont"><h4>Niet</h4><ul class="rule-list">
+      <li>Gradiënten, glow, glas, neon.</li>
+      <li>Kaarten met zachte schaduw en grote radius; pillenknoppen.</li>
+      <li>Grote koppen, hero's, lege-staatillustraties.</li>
+      <li>Emoji, sterretjes, "magie"-knoppen.</li>
+      <li>Accentkleur als decoratie (gekleurde koppen, gekleurde iconen).</li>
+      <li>Animaties langer dan 120 ms; niets dat beweegt zonder reden.</li>
+    </ul></div>
+  </div>
+</section>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  // Thema
+  var themeBtns = document.querySelectorAll('[data-theme-set]');
+  function setTheme(t) {
+    if (t === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
+    themeBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)); });
+    try { localStorage.setItem('qti-guide-theme', t); } catch (e) {}
+  }
+  themeBtns.forEach(function (b) { b.addEventListener('click', function () { setTheme(b.dataset.themeSet); }); });
+  try { var saved = localStorage.getItem('qti-guide-theme'); if (saved) setTheme(saved); } catch (e) {}
+
+  // Platform: titelbalk, menu en sneltoetslabels
+  var win = document.getElementById('win');
+  var keys = {
+    win:   { 'ins-mc':'Ctrl+Shift+M', 'alt-eq':'Alt+=', undo:'Ctrl+Z', redo:'Ctrl+Y', cut:'Ctrl+X', copy:'Ctrl+C', paste:'Ctrl+V', find:'Ctrl+F' },
+    linux: { 'ins-mc':'Ctrl+Shift+M', 'alt-eq':'Alt+=', undo:'Ctrl+Z', redo:'Ctrl+Shift+Z', cut:'Ctrl+X', copy:'Ctrl+C', paste:'Ctrl+V', find:'Ctrl+F' },
+    mac:   { 'ins-mc':'⇧⌘M', 'alt-eq':'⌃=', undo:'⌘Z', redo:'⇧⌘Z', cut:'⌘X', copy:'⌘C', paste:'⌘V', find:'⌘F' }
+  };
+  var platBtns = document.querySelectorAll('[data-plat]');
+  platBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = b.dataset.plat;
+      win.dataset.platform = p;
+      platBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.querySelectorAll('[data-k]').forEach(function (k) { k.textContent = keys[p][k.dataset.k]; });
+      document.querySelectorAll('.menu u, .menubar u').forEach(function (u) { u.style.textDecoration = p === 'mac' ? 'none' : ''; });
+    });
+  });
+
+  // Insert-menu
+  var mBtn = document.getElementById('menu-insert-btn'), menu = document.getElementById('menu-insert');
+  function closeMenu(focusBtn) { menu.classList.remove('open'); mBtn.setAttribute('aria-expanded', 'false'); if (focusBtn) mBtn.focus(); }
+  function openMenu() { menu.classList.add('open'); mBtn.setAttribute('aria-expanded', 'true'); var f = menu.querySelector('[role=menuitem]'); if (f) f.focus(); }
+  mBtn.addEventListener('click', function (e) { e.stopPropagation(); menu.classList.contains('open') ? closeMenu() : openMenu(); });
+  menu.addEventListener('keydown', function (e) {
+    var items = Array.prototype.slice.call(menu.querySelectorAll('[role=menuitem]')), i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
+  });
+  menu.addEventListener('click', function () { closeMenu(true); });
+  document.addEventListener('click', function (e) { if (!menu.contains(e.target) && e.target !== mBtn) closeMenu(); });
+
+  // Selectie van interacties (venster en documentvoorbeeld)
+  function selectIa(el, group) {
+    group.forEach(function (x) { x.classList.toggle('sel', x === el); });
+    group.forEach(function (x) { x.setAttribute('aria-label', x.getAttribute('aria-label').replace(/, (not )?selected$/, '') + (x === el ? ', selected' : ', not selected')); });
+  }
+  var winIas = [document.getElementById('ia-main'), document.getElementById('ia-second')];
+  winIas.forEach(function (el) { el.addEventListener('click', function () { selectIa(el, winIas); }); });
+  var demoIas = Array.prototype.slice.call(document.querySelectorAll('.demo-ia'));
+  demoIas.forEach(function (el) { el.addEventListener('click', function () { el.classList.toggle('sel'); }); });
+
+  // Problemenlijst: springt naar object (en veld)
+  document.querySelectorAll('#problems-mock button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#problems-mock button').forEach(function (x) { x.removeAttribute('aria-current'); });
+      b.setAttribute('aria-current', 'true');
+      var t = document.getElementById(b.dataset.target);
+      selectIa(t, winIas);
+      t.scrollIntoView({ block: 'nearest' });
+      if (b.dataset.field) {
+        document.getElementById('m-more').open = true;
+        document.querySelector('#' + b.dataset.field + ' input').focus();
+      } else { t.focus(); }
+    });
+  });
+
+  // Problemenpaneel tonen/verbergen via statusbalk
+  var dock = document.getElementById('dock'), sp = document.getElementById('status-problems');
+  function setDock(show) { dock.hidden = !show; sp.setAttribute('aria-expanded', String(show)); }
+  sp.addEventListener('click', function () { setDock(dock.hidden); });
+  document.getElementById('dock-close').addEventListener('click', function () { setDock(false); sp.focus(); });
+})();
+</script>
+</body>
+</html>
