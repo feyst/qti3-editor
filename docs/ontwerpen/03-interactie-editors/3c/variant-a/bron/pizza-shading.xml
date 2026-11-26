@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ext="https://example.org/ns/legacy-widget"
+  identifier="pizza-shading" title="Sharing a pizza" adaptive="false" time-dependent="false" xml:lang="en">
+  <!-- Written by another tool; opened in the editor to change one setting. -->
+  <qti-context-declaration identifier="QTI_CONTEXT" cardinality="record"/>
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="integer">
+    <qti-correct-response>
+      <qti-value>3</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="OLDWIDGET" cardinality="single" base-type="string"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-template-declaration identifier="PARTS" cardinality="single" base-type="integer" param-variable="true">
+    <qti-default-value>
+      <qti-value>4</qti-value>
+    </qti-default-value>
+  </qti-template-declaration>
+  <qti-item-body>
+    <p>Four friends share a pizza. Three of them are hungry.</p>
+    <qti-portable-custom-interaction response-identifier="RESPONSE" module="shading"
+        custom-interaction-type-identifier="urn:example:pci:shading-grid"
+        class="pci-wide" data-rows="1" data-columns="4" data-shape="circle"
+        data-colour-on="#C0582B" data-colour-off="#FFFFFF" data-show-controls="false">
+      <qti-prompt>Shade the part of the pizza the hungry friends eat.</qti-prompt>
+      <qti-interaction-modules primary-configuration="modules/module_resolution.js" fallback-configuration="modules/fallback_module_resolution.js">
+        <qti-interaction-module id="shading" primary-path="modules/shading.js" fallback-path="modules/shading-fallback.js"/>
+        <qti-interaction-module id="grid" primary-path="modules/lib/grid.js"/>
+      </qti-interaction-modules>
+      <qti-interaction-markup>
+        <div class="shading-grid" role="group" aria-label="Pizza with four slices">
+          <p class="hint">Click a slice to shade it.</p>
+        </div>
+        <template><span class="slice"></span></template>
+      </qti-interaction-markup>
+      <qti-template-variable template-identifier="PARTS"/>
+      <qti-context-variable identifier="QTI_CONTEXT"/>
+      <qti-stylesheet href="styles/shading.css" type="text/css"/>
+    </qti-portable-custom-interaction>
+    <qti-custom-interaction response-identifier="OLDWIDGET" ext:widget="slice-counter" ext:version="2">
+      <ext:config ext:max="4"><ext:label>How many slices are left?</ext:label></ext:config>
+    </qti-custom-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>

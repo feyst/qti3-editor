@@ -1,0 +1,27 @@
+// axe-core on the main states of the 3c variant B prototype. Usage: node axe.mjs chromium|webkit
+import { fileURLToPath, pathToFileURL } from 'url';
+import path from 'path';
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const PNPM = path.join(path.resolve(HERE, '../../../../../..'), 'node_modules/.pnpm');
+const { chromium, webkit } = await import(pathToFileURL(path.join(PNPM, 'playwright@1.65.1/node_modules/playwright/index.mjs')).href);
+const { default: AxeBuilder } = await import(pathToFileURL(path.join(PNPM, '@axe-core+playwright@4.14.1_playwright-core@1.65.1/node_modules/@axe-core/playwright/dist/index.mjs')).href);
+const URL = pathToFileURL(path.resolve(HERE, '../index.html')).href;
+const b = await (process.argv[2] === 'webkit' ? webkit : chromium).launch();
+const ctx = await b.newContext({ viewport: { width: 1300, height: 1000 } }); const p = await ctx.newPage();
+await p.goto(URL);
+let bad = 0;
+const run = async (name) => { const r = await new AxeBuilder({ page: p }).include('#win').analyze(); bad += r.violations.length; console.log(name, r.violations.map((v) => `${v.impact} ${v.id} (${v.nodes.length}) ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`)); };
+await run('start');
+await p.click('#fillall'); await run('doc1-filled');
+await p.evaluate(() => { S.sel = objs(S.docs[0])[0].id; render(); }); await run('slider-props');
+await p.evaluate(() => { S.sel = objs(S.docs[0])[1].id; render(); }); await run('media-props');
+await p.evaluate(() => { S.sel = objs(S.docs[0])[2].id; render(); }); await run('drawing-props');
+await p.evaluate(() => toggleTry(objs(S.docs[0])[0].id)); await run('slider-try');
+await p.evaluate(() => toggleTry(objs(S.docs[0])[0].id));
+await p.click('#insq'); await run('gallery'); await p.keyboard.press('Escape');
+await p.evaluate(() => switchDoc(1)); await run('doc2');
+await p.click('.eachip'); await run('ea-popover'); await p.keyboard.press('Escape');
+await p.evaluate(() => switchDoc(2)); await run('doc3');
+await p.evaluate(() => openPane()); await run('pci-pane');
+await p.fill('#set-1', '4'); await p.press('#set-1', 'Tab'); await p.keyboard.press('Control+s'); await run('save-dialog');
+console.log(bad ? `${bad} violation types` : 'axe: clean'); await b.close();

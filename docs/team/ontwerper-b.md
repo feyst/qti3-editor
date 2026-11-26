@@ -1,35 +1,40 @@
 # Overdracht ontwerper B
 
 ## Opdracht
-Ontwerpstap 3b (grafische interacties), variant B, volgens
-`docs/ontwerpen/03-interactie-editors/brief-3b.md` en `spec-brief.md` familie 3, met het
-3a-patroon uit ADR 0023. Opleveren in `docs/ontwerpen/03-interactie-editors/3b/variant-b/`:
-`index.html` (zes paden), `kaart.md` en `rationale.md`. Testen in headless Chromium en WebKit,
-ook alleen met het toetsenbord. XML valideren met `spec/tools/validate.mjs`. Niet committen.
+Ontwerpstap 3c (overige interacties: slider, media, drawing, upload, end attempt, custom, PCI),
+variant B, volgens `docs/ontwerpen/03-interactie-editors/brief-3c.md` en `spec-brief.md`
+familie 4. Het patroon volgt ADR 0023 (3a) en ADR 0027 (3b). Opleveren in
+`docs/ontwerpen/03-interactie-editors/3c/variant-b/`:
+- `index.html`;
+- `kaart.md`;
+- `rationale.md`;
+- `bron/`.
+
+Niet committen. Rapporteer aan de lead de richting in drie zinnen.
 
 ## Klaar
-- Variant B "Plaat met legenda" is opgeleverd en gerapporteerd aan de lead (2026-11-26):
-  - `index.html`;
-  - `kaart.md`;
-  - `rationale.md`.
+- 3b variant B: tweede geworden (ADR 0027). De bron staat in `3b/variant-b/bron/`.
+- 3c variant B "What students hand in, and who scores it" is opgeleverd en gerapporteerd
+  (2026-11-26).
+  - Bestanden: `index.html`, `kaart.md` en `rationale.md`.
+  - In `bron/`: de onderdelen van `index.html`, `build.sh`, `paths.mjs` en `axe.mjs`.
 - Testresultaten:
-  - 56/56 padcontroles in Chromium en WebKit;
-  - axe schoon in 9 toestanden;
-  - de XML is XSD-geldig in libxml2 en Xerces, ook de varianten met procenten, `picture` en `object`.
-- Bronbestanden en tests staan in `3b/variant-b/bron/`:
-  - de onderdelen van `index.html`: `head.html`, `base.css` (gekopieerd uit 3a variant-a), `extra.css`, `icons.svg`, `body.html`, `pics.js` en `app.js`;
-  - `build.sh`, dat `../index.html` opbouwt;
-  - de tests `paths.mjs` en `axe.mjs`.
+  - 51/51 padcontroles in Chromium en WebKit;
+  - axe schoon in 12 toestanden, in beide engines;
+  - de XML van de drie documenten is XSD-geldig in libxml2 en Xerces.
 
 ## Bezig
 Niets; er staan geen onafgemaakte bestanden open.
 
 ## Volgende stap
-- Na een wijziging:
-  - bewerk de bestanden in `bron/` (niet `index.html` zelf);
-  - bouw met `sh docs/ontwerpen/03-interactie-editors/3b/variant-b/bron/build.sh`;
-  - test met `node .../bron/paths.mjs chromium|webkit` en `node .../bron/axe.mjs chromium|webkit`. De uitvoer (screenshots en XML) komt in `$OUT`, standaard `<tmpdir>/qti3-3b-variant-b`;
-  - valideer met `node spec/tools/validate.mjs "$OUT"/*.xml` (en `validate-xerces.mjs`).
-- Wachten op de jury van 3b. Wint B, dan werk ik B af in `3b/definitief/` met de overnames van de jury, en daarnaast:
-  - de voorgestelde regels AREA-LABEL en ORDER-TAB voorleggen aan de qti-spec-analist;
-  - de schetsen uitwerken: graphic associate, meerdere objecten op één stage en wisselen naar choice.
+- **Na een wijziging**, met als map `docs/ontwerpen/03-interactie-editors/3c/variant-b/bron`:
+  - bewerk `bron/*` (niet `index.html` zelf);
+  - bouw met `sh .../bron/build.sh`;
+  - test met `node .../bron/paths.mjs chromium|webkit` en `node .../bron/axe.mjs chromium|webkit`;
+  - valideer de XML in `$OUT` (standaard `<tmpdir>/qti3-3c-variant-b`) met
+    `node spec/tools/validate.mjs` en `validate-xerces.mjs`.
+- **Wachten op de jury van 3c.** Wint B, dan het volgende afwerken:
+  - de voorgestelde regel SCORER voorleggen aan de qti-spec-analist;
+  - de scoringskeuze ook op extended text toepassen;
+  - nieuwe PCI vanuit een module;
+  - de omzetknop voor `fallback-configuration` (ADR 0010).

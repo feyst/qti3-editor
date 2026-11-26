@@ -1,0 +1,75 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-slider" viewBox="0 0 16 16"><path d="M1.75 8h12.5"/><circle cx="6" cy="8" r="2.25" fill="currentColor"/></symbol>
+  <symbol id="i-media" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5H1.75z"/><path d="M6.25 5.5v5l4-2.5z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M2.25 13.75l1-3.5 7.5-7.5 2.5 2.5-7.5 7.5z"/><path d="M9.25 4.25l2.5 2.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10.75v-8M4.75 6L8 2.75 11.25 6"/><path d="M2.25 10.25v3h11.5v-3"/></symbol>
+  <symbol id="i-button" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5H1.75z"/><path d="M5 8h6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 16 16"><path d="M2.25 4.75L8 1.75l5.75 3v6.5L8 14.25l-5.75-3z"/><path d="M2.25 4.75L8 7.75l5.75-3M8 7.75v6.5"/></symbol>
+  <symbol id="i-person" viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.75"/><path d="M2.75 14.25c.5-3 2.5-4.5 5.25-4.5s4.75 1.5 5.25 4.5"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 16 16"><path d="M5.75 1.75v3.5M10.25 1.75v3.5M3.75 5.25h8.5v2.5a4.25 4.25 0 0 1-8.5 0z"/><path d="M8 12v2.25"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 16 16"><path d="M2.75 8.25l3.5 3.5 7-7.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5H1.75z"/><path d="M1.75 11l3.5-3.5 3 3 2-2 4 4"/><circle cx="10.5" cy="5.75" r="1.25"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 16 16"><path d="M1.75 3.75h12.5v8.5H1.75z"/><path d="M7 6.5a1.75 1.75 0 1 0 0 3M11.5 6.5a1.75 1.75 0 1 0 0 3"/></symbol>
+  <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.25 2.25h9.5l2 2v9.5H2.25z"/><path d="M4.75 2.25v3.5h5.5v-3.5M4.75 13.75v-4.5h6.5v4.5"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 3c · Other interactions · variant B — “What students hand in, and who scores it”</h1>
+  <span class="note" style="margin:0">Every object ends with one plain line: <b>Students hand in …</b> and <b>Scored …</b>. Where there is a correct answer, you set it on the object itself, as in 3a. A custom question (PCI) is a closed box: you change its settings, the editor keeps everything else byte for byte and shows you that before saving.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="btn" type="button" id="fillone">Do it for me</button>
+  <button class="btn" type="button" id="fillall">Fill in all six</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 Slider 0–100, step 5, correct value</li><li data-s="p2">2 Audio, at most 2 plays, captions</li><li data-s="p3">3 Drawing on a floor plan, scored by a person</li><li data-s="p4">4 Upload of a PDF</li><li data-s="p5">5 “Show hint” button in an adaptive item</li><li data-s="p6">6 Open a PCI, change a setting, save without loss</li><li data-s="try">Try it</li>
+</ol>
+
+<div class="stage">
+<div class="window" id="win">
+  <div class="titlebar"><span id="wintitle">QTI Editor</span><span class="grow"></span><span class="muted" style="padding-right:12px">– □ ×</span></div>
+  <div class="commands" role="region" aria-label="Commands">
+    <ul class="menubar" role="menubar" aria-label="Main menu">
+      <li role="none"><button class="top" role="menuitem" type="button" tabindex="0">File</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Edit</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">View</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Insert</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Format</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Item</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Help</button></li>
+    </ul>
+    <div class="toolbar" role="toolbar" aria-label="Edit and insert" id="toolbar">
+      <button class="tbtn" type="button" tabindex="0" id="savebtn" aria-label="Save (Ctrl+S)"><svg class="i"><use href="#i-save"/></svg></button>
+      <button class="tbtn" type="button" tabindex="-1" aria-label="Bold (Ctrl+B)"><span class="g">B</span></button>
+      <button class="tbtn" type="button" tabindex="-1" aria-label="Italic (Ctrl+I)"><span class="g" style="font-style:italic;font-weight:400">I</span></button>
+      <span class="tb-sep"></span>
+      <button class="tbtn" type="button" tabindex="-1" id="insq" aria-haspopup="menu" aria-expanded="false"><svg class="i"><use href="#i-insert"/></svg>Insert question<svg class="i" style="width:10px"><use href="#i-chev-d"/></svg></button>
+      <span class="ctx" id="ctx" role="group" aria-label="For the selection"></span>
+      <span class="grow"></span>
+      <button class="tbtn" type="button" tabindex="-1" data-cmd="showqn" aria-pressed="false">QTI names</button>
+    </div>
+  </div>
+  <div class="work">
+    <main class="doc" aria-label="Document">
+      <div class="doctabs" role="tablist" aria-label="Open documents" id="doctabs"></div>
+      <div class="desk" id="desk">
+        <article class="paper" id="page" aria-label="Item text" role="document" lang="en"></article>
+        <div id="panehost" hidden></div>
+        <div id="altview" hidden></div>
+      </div>
+      <section class="dock" aria-label="Problems"><h2 class="sr">Problems</h2><ul class="problems" id="problems"></ul></section>
+    </main>
+    <aside class="props" aria-label="Properties">
+      <h2 class="sr">Properties</h2>
+      <div class="ptabs" role="tablist" aria-label="Properties of the selection">
+        <button class="ptab" role="tab" type="button" id="pt-p" aria-selected="true" aria-controls="pb-p">Properties</button>
+        <button class="ptab" role="tab" type="button" id="pt-a" aria-selected="false" aria-controls="pb-a" tabindex="-1">Accessibility</button>
+      </div>
+      <div class="pbody" id="pb-p" role="tabpanel" aria-labelledby="pt-p"></div>
+      <div class="pbody" id="pb-a" role="tabpanel" aria-labelledby="pt-a" hidden></div>
+    </aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar">
+    <button type="button" id="sb-probs"></button>
+    <span class="grow" id="sb-msg"></span>
+    <span class="views" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span>
+  </footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard, on top of ADR 0019, 3a and 3b: <kbd>Tab</kbd>/<kbd>Esc</kbd> reaches an object, <kbd>Enter</kbd> edits it (media and custom questions open their panel; <kbd>Esc</kbd> returns) · on the slider: arrows move by the step, <kbd>Home</kbd>/<kbd>End</kbd> to the ends, <kbd>Ctrl+Enter</kbd> (⌘↩) sets the current value as correct · on the hint button: <kbd>Enter</kbd> opens its settings · <kbd>Ctrl+Shift+F2</kbd> Try it · <kbd>Ctrl+S</kbd> Save (for a custom question: first the list of what changes).</p>
+</div>

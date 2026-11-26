@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <rect width="480" height="320" fill="#F6F3EC"/>
+  <rect x="20" y="20" width="440" height="280" fill="none" stroke="#5B5245" stroke-width="4"/>
+  <rect x="20" y="20" width="170" height="120" fill="#E3EEDC" stroke="#5B5245" stroke-width="2"/>
+  <text x="105" y="85" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#3B352C">Vegetable beds</text>
+  <rect x="300" y="20" width="160" height="90" fill="#E4ECF1" stroke="#5B5245" stroke-width="2"/>
+  <text x="380" y="70" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#3B352C">Shed</text>
+  <circle cx="380" cy="220" r="45" fill="#D9E8F2" stroke="#5B5245" stroke-width="2"/>
+  <text x="380" y="225" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#3B352C">Pond</text>
+  <path d="M20 200h220" stroke="#B8A98F" stroke-width="18"/>
+  <text x="120" y="230" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#3B352C">Path</text>
+  <path d="M190 300v-30" stroke="#5B5245" stroke-width="4"/>
+  <text x="230" y="290" font-family="sans-serif" font-size="12" fill="#3B352C">Gate</text>
+  <text x="450" y="312" font-family="sans-serif" font-size="11" text-anchor="end" fill="#6B6255">N ↑ · 1 square = 1 m</text>
+</svg>
