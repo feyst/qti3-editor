@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { memoryPages, validateXML } from 'xmllint-wasm';
+import { memoryPages } from 'xmllint-wasm';
 import { XSD_DIR, xsdAvailable } from './paths';
 import { readXmlText, rootInfo } from './xml-text';
+import { XmllintCrashError, runXmllint } from './xmllint-run';
 
 /** QTI version to validate against. The editor targets 3.0.1; 3.0.0 is for old material. */
 export type QtiVersion = '3.0.0' | '3.0.1';
@@ -141,18 +142,19 @@ function loadSchemaSet(id: SchemaId): SchemaSet {
 async function runBatch(id: SchemaId, docs: readonly string[]): Promise<ValidationResult[]> {
   const { schema, preload } = loadSchemaSet(id);
   const names = docs.map((_, i) => `doc${String(i)}.xml`);
-  const r = await validateXML({
+  // In a child process: see xmllint-run.ts (xmllint-wasm's worker threads crash Node now and then).
+  const allErrors = await runXmllint({
     xml: docs.map((contents, i) => ({ fileName: names[i] ?? '', contents })),
     schema,
     preload,
     initialMemoryPages: 256 * 16,
     maxMemoryPages: 2 * memoryPages.GiB,
   });
-  if (docs.length > 1 && r.errors.some((e) => !e.loc || !names.includes(e.loc.fileName))) {
+  if (docs.length > 1 && allErrors.some((e) => !e.loc || !names.includes(e.loc.fileName))) {
     throw new Error('unattributed error');
   }
   return docs.map((_, i) => {
-    const errors = r.errors
+    const errors = allErrors
       .filter((e) => (docs.length === 1 ? true : e.loc?.fileName === names[i]))
       .map((e) => ({ line: e.loc?.lineNumber ?? null, message: e.message.trim() }));
     return { valid: errors.length === 0, schema: id, errors };
@@ -170,11 +172,14 @@ async function validateGroup(id: SchemaId, docs: readonly string[]): Promise<Val
     const chunk = docs.slice(i, i + BATCH);
     try {
       out.push(...(await runBatch(id, chunk)));
-    } catch {
+    } catch (batchError) {
+      // A crashing xmllint is not a bad document: fail loudly instead of blaming the files.
+      if (batchError instanceof XmllintCrashError) throw batchError;
       for (const doc of chunk) {
         try {
           out.push(...(await runBatch(id, [doc])));
         } catch (e) {
+          if (e instanceof XmllintCrashError) throw e;
           const message = e instanceof Error ? e.message : String(e);
           out.push({ valid: false, schema: id, errors: [{ line: null, message: message.trim() }] });
         }

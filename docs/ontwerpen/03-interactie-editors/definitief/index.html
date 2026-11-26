@@ -369,7 +369,7 @@ function decl(o) {
     case 'order': bt = 'identifier'; card = 'ordered'; break;
     case 'match': bt = 'directedPair'; card = o.max === 1 ? 'single' : 'multiple'; break;
     case 'gap': bt = 'directedPair'; card = o.max === 1 ? 'single' : 'multiple'; break;
-    case 'assoc': bt = 'pair'; card = o.max === 1 ? 'single' : 'multiple'; break;
+    case 'assoc': bt = 'pair'; card = 'multiple'; break; // ADR 0026 §1: always multiple, so the key keeps its shape
     case 'inline': bt = 'identifier'; card = 'single'; break;
     case 'text': bt = o.baseType; card = 'single'; break;
     case 'ext': bt = o.baseType; card = o.maxStr > 1 ? 'multiple' : 'single'; break;
@@ -380,7 +380,7 @@ function correctValues(o) {
   switch (o.type) {
     case 'choice': return o.choices.filter(function (c) { return o.correct.indexOf(c.id) >= 0; }).map(function (c) { return c.id; });
     case 'hot': return o.correct.slice();
-    case 'order': return o.choices.map(function (c) { return c.id; });
+    case 'order': return (o.part ? o.choices.slice(0, o.max) : o.choices).map(function (c) { return c.id; });
     case 'match': return o.pairs.slice();
     case 'assoc': return o.pairs.slice();
     case 'gap': return Object.keys(o.gaps).filter(function (g) { return o.gaps[g].correct; }).map(function (g) { return o.gaps[g].correct + ' ' + g; });
@@ -438,7 +438,7 @@ function summary(o) {
     case 'choice':
       n = o.correct.length;
       return (n ? '<span class="ok-t">' + svg('i-check') + ' <b>' + n + ' correct</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' No correct answer yet</span>') + ' · students pick ' + (o.max === 1 ? 'one' : o.max === 0 ? 'any number' : 'up to ' + o.max) + (o.min > 0 ? ' (at least ' + o.min + ')' : '') + (o.shuffle ? ' · shuffled' + (o.choices.some(function (c) { return c.fixed; }) ? ' (' + o.choices.map(function (c, i) { return c.fixed ? L(i) : ''; }).filter(Boolean).join(', ') + ' stays put)' : '') : '');
-    case 'order': return (o.checkOrder ? '<span class="warn-t">' + svg('i-warn') + ' <b>Correct order: as listed — check it</b></span> · ' : '<span class="ok-t">' + svg('i-check') + ' <b>Correct order: as listed</b></span> · ') + (o.shuffle ? 'students see them shuffled' : '<span class="warn-t">not shuffled: students see the answer</span>') + (o.part ? ' · they order ' + o.min + '–' + o.max + ' of ' + o.choices.length : '');
+    case 'order': return (o.checkOrder ? '<span class="warn-t">' + svg('i-warn') + ' <b>Correct order: as listed — check it</b></span> · ' : '<span class="ok-t">' + svg('i-check') + ' <b>Correct order: as listed</b></span> · ') + (o.shuffle ? 'students see them shuffled' : '<span class="warn-t">not shuffled: students see the answer</span>') + (o.part ? ' · they order ' + o.min + '–' + o.max + ' of ' + o.choices.length + '; correct: the first ' + o.max + ', in this order' : '');
     case 'match': return (o.pairs.length ? '<span class="ok-t">' + svg('i-check') + ' <b>' + o.pairs.length + ' correct pair' + (o.pairs.length > 1 ? 's' : '') + '</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' Mark the correct pairs in the grid</span>') + ' · students make ' + (o.max === 0 ? 'any number of' : 'up to ' + o.max) + ' pairs' + (o.maxAuto ? ' (one per row)' : '') + (o.max !== 0 && o.pairs.length > o.max ? ' · <span class="warn-t">fewer than the correct pairs</span>' : '');
     case 'gap': var gs = Object.keys(o.gaps); return (gs.length ? (cv.length === gs.length ? '<span class="ok-t">' + svg('i-check') + ' <b>Every gap has its word</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' ' + (gs.length - cv.length) + ' gap(s) without a correct word</span>') : '<span class="warn-t">' + svg('i-warn') + ' No gaps yet: select a word and choose Make gap</span>') + ' · ' + o.words.length + ' word' + (o.words.length === 1 ? '' : 's') + ', ' + gs.length + ' gap' + (gs.length === 1 ? '' : 's') + (o.reuse ? ' · words can be used again' : '') + (o.placeholder ? ' · <span class="warn-t">placeholder sentence: type yours</span>' : '');
     case 'assoc': return (o.pairs.length ? '<span class="ok-t">' + svg('i-check') + ' <b>' + o.pairs.length + ' correct pair' + (o.pairs.length > 1 ? 's' : '') + '</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' Mark the correct pairs in the grid</span>') + ' · students make ' + (o.max === 0 ? 'any number of' : 'up to ' + o.max) + ' pairs' + (o.max !== 0 && o.pairs.length > o.max ? ' · <span class="warn-t">fewer than the correct pairs</span>' : '');
@@ -714,7 +714,8 @@ function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 function followMax(o) {
   if (!o.maxAuto) return;
   if (o.type === 'match') o.max = o.src.length;
-  if (o.type === 'assoc') o.max = Math.max(1, Math.floor(o.choices.length / 2));
+  // ADR 0026 §1: follow ⌊n/2⌋ only while every item has match-max 1
+  if (o.type === 'assoc') { if (o.choices.some(function (c) { return c.matchMax !== 1; })) { o.maxAuto = false; return; } o.max = Math.max(1, Math.floor(o.choices.length / 2)); }
   if (o.type === 'gap') o.max = Math.max(1, Object.keys(o.gaps).length);
 }
 /* Mark correct for choice and hottext. A further correct answer above the maximum: ask (default) or refuse (the author set the maximum) */
@@ -739,6 +740,8 @@ function togglePair(o, p, viaKeys) {
     var it = findChoice(o, id), cnt = o.pairs.filter(function (x) { return x.split(' ').indexOf(id) >= 0; }).length;
     if (it && it.matchMax && it.matchMax < cnt) { it.matchMax = cnt; raised = ' ' + itemName(o, it) + ' can now be used ' + cnt + ' times.'; }
   });
+  // an item in more than one pair: the maximum stops following (ADR 0026 §1) and grows with the key, so it stays possible (AUTH-11)
+  if (raised && o.maxAuto) { o.maxAuto = false; if (o.max !== 0 && o.pairs.length > o.max) { o.max = o.pairs.length; raised += ' Students may now make up to ' + o.max + ' pairs.'; } }
   o.gridKey = p; rerender(o, 'btn:input.pc[data-p="' + p + '"]');
   say((i >= 0 ? 'Pair removed: ' : 'Pair added: ') + pairLabel(o, p) + '. ' + o.pairs.length + ' pair' + (o.pairs.length === 1 ? '' : 's') + '.' + raised + (o.max !== 0 && o.pairs.length > o.max ? ' More than students can make (' + o.max + ').' : ''));
   checkPaths();
@@ -1438,9 +1441,9 @@ function wireProps(o) {
   on('f-min', 'input', range); on('f-max', 'input', range);
   on('f-shuffle', 'change', function (e) { o.shuffle = e.target.checked; rerender(o); $('#f-shuffle').focus(); done1(o); });
   on('f-reuse', 'change', function (e) { o.reuse = e.target.checked; usedWords(o); refreshFoot(o); });
-  on('f-mmax', 'change', function (e) { o.src.forEach(function (s) { s.matchMax = +e.target.value; }); rerender(o); $('#f-mmax').focus(); });
-  on('f-tmax', 'change', function (e) { o.tgt.forEach(function (s) { s.matchMax = +e.target.value; }); rerender(o); $('#f-tmax').focus(); });
-  on('f-amax', 'change', function (e) { o.choices.forEach(function (s) { s.matchMax = +e.target.value; }); rerender(o); $('#f-amax').focus(); });
+  on('f-mmax', 'change', function (e) { o.src.forEach(function (s) { s.matchMax = +e.target.value; }); followMax(o); rerender(o); $('#f-mmax').focus(); });
+  on('f-tmax', 'change', function (e) { o.tgt.forEach(function (s) { s.matchMax = +e.target.value; }); followMax(o); rerender(o); $('#f-tmax').focus(); });
+  on('f-amax', 'change', function (e) { o.choices.forEach(function (s) { s.matchMax = +e.target.value; }); followMax(o); rerender(o); $('#f-amax').focus(); });
   var tm = $('#f-tmax'); if (tm) tm.value = String(o.tgt[0] && o.tgt[0].matchMax === 1 ? 1 : 0);
   var am = $('#f-amax'); if (am) am.value = String(o.choices[0] && o.choices[0].matchMax === 0 ? 0 : 1);
   on('f-ctlh', 'change', function (e) { o.ctlHidden = e.target.checked; });
@@ -1471,7 +1474,7 @@ function wireProps(o) {
   var mm = $('#f-mmax'); if (mm) mm.value = String(o.src[0] && o.src[0].matchMax === 0 ? 0 : 1);
   $$('[data-key]', pb).forEach(function (cb) { cb.addEventListener('change', function () { markCorrect(o, cb.dataset.key); var x = $('[data-key="' + cb.dataset.key + '"]'); if (x) x.focus(); }); });
   on('f-fixed', 'change', function (e) { findChoice(o, S.row).fixed = e.target.checked; rerender(o); $('#f-fixed').focus(); done1(o); });
-  on('f-cmm', 'input', function (e) { findChoice(o, S.row).matchMax = Math.max(0, parseInt(e.target.value, 10) || 0); });
+  on('f-cmm', 'input', function (e) { findChoice(o, S.row).matchMax = Math.max(0, parseInt(e.target.value, 10) || 0); followMax(o); refreshFoot(o); renderProblems(); });
   on('f-cid', 'change', function (e) {
     var v = e.target.value.trim(), c = findChoice(o, S.row);
     if (!/^[A-Za-z_][\w.-]*$/.test(v) || (findChoice(o, v) && v !== c.id) || M.objs[v] || Object.keys(M.objs).some(function (k) { return M.objs[k].rid === v; })) { e.target.setAttribute('aria-invalid', 'true'); status('Identifier must be unique, start with a letter, and not be an answer name (ID-01).'); return; }
@@ -1505,25 +1508,41 @@ function problems() {
   Object.keys(M.objs).forEach(function (k) {
     var o = M.objs[k]; if (!M.blocks.some(function (b) { return b.id === k; }) && !inParagraph(k)) return;
     var cv = correctValues(o), n = TYPES[o.type].name + ' (' + o.rid + ')';
-    if (o.type !== 'ext' && o.type !== 'order' && !cv.length) p.push({ s: 'w', obj: k, short: 'No correct answer', m: n + ' has no correct answer.', why: 'Students can never score this point.' });
-    if ((o.type === 'choice' || o.type === 'hot') && o.max !== 0 && o.correct.length > o.max) p.push({ s: 'w', obj: k, short: 'Too many correct', m: n + ': ' + o.correct.length + ' correct answers, students pick up to ' + o.max + '.', why: 'Nobody can get it fully right.' });
-    if ((o.type === 'match' || o.type === 'assoc') && o.max !== 0 && o.pairs.length > o.max) p.push({ s: 'w', obj: k, short: 'Too few pairs allowed', m: n + ': the correct answer has ' + o.pairs.length + ' pairs, students may make ' + o.max + '.', why: 'Nobody can get it fully right (ADR 0020).' });
-    if (o.choices && o.choices.some(function (c) { return !c.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty answer', m: n + ' has an empty ' + (o.type === 'assoc' ? 'item' : 'answer') + '.', why: 'Students would see an empty option.' });
-    if (o.src && o.src.concat(o.tgt).some(function (c) { return !c.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty item', m: n + ' has an empty item.', why: 'Students would see an empty option.' });
-    if (o.type === 'order' && !o.shuffle) p.push({ s: 'w', obj: k, short: 'Not shuffled', m: n + ' is not shuffled.', why: 'Students see the correct order.' });
+    if (o.type !== 'ext' && o.type !== 'order' && !cv.length) p.push({ s: 'w', rule: 'AUTH-01', obj: k, short: 'No correct answer', m: n + ' has no correct answer.', why: 'Students can never score this point.' });
+    var a11 = auth11(o); if (a11) p.push({ s: 'e', rule: 'AUTH-11', obj: k, short: 'Answer not possible', m: n + ': ' + a11 + '.', why: 'Students cannot give this answer, so nobody can get it right. Export is blocked.' });
+    if (o.choices && o.choices.some(function (c) { return !c.text.trim(); })) p.push({ s: 'w', rule: 'AUTH-02', obj: k, short: 'Empty answer', m: n + ' has an empty ' + (o.type === 'assoc' ? 'item' : 'answer') + '.', why: 'Students would see an empty option.' });
+    if (o.src && o.src.concat(o.tgt).some(function (c) { return !c.text.trim(); })) p.push({ s: 'w', rule: 'AUTH-02', obj: k, short: 'Empty item', m: n + ' has an empty item.', why: 'Students would see an empty option.' });
+    if (o.type === 'order' && (!o.shuffle || o.choices.every(function (c) { return c.fixed; }))) p.push({ s: 'w', rule: 'AUTH-10', obj: k, short: 'Not shuffled', m: n + ' is not shuffled.', why: 'Students see the correct order.' });
     if (o.type === 'order' && o.checkOrder) p.push({ s: 'w', obj: k, short: 'Check the order', m: n + ': the correct order comes from the multiple choice it was.', why: 'Check that the order on the page is the correct order.' });
     if (o.placeholder) p.push({ s: 'w', obj: k, short: 'Placeholder text', m: n + ' still has the placeholder sentence.', why: 'Type your own sentence.' });
     if (o.type === 'gap') Object.keys(o.gaps).forEach(function (g) { if (!o.gaps[g].correct) p.push({ s: 'w', obj: k, short: 'Gap without word', m: n + ': gap ' + (gapOrder(o).indexOf(g) + 1) + ' has no correct word.', why: 'It can never be filled correctly.' }); });
-    if (o.type === 'gap' && o.words.some(function (w) { return !w.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty word', m: n + ' has an empty word in the word bank.', why: 'Students would see an empty word.' });
-    if (o.type === 'inline' && o.options.some(function (x) { return !x.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty option', m: n + ' has an empty option.', why: 'Students would see an empty line.' });
+    if (o.type === 'gap' && o.words.some(function (w) { return !w.text.trim(); })) p.push({ s: 'w', rule: 'AUTH-02', obj: k, short: 'Empty word', m: n + ' has an empty word in the word bank.', why: 'Students would see an empty word.' });
+    if (o.type === 'inline' && o.options.some(function (x) { return !x.text.trim(); })) p.push({ s: 'w', rule: 'AUTH-02', obj: k, short: 'Empty option', m: n + ' has an empty option.', why: 'Students would see an empty line.' });
   });
-  return p;
+  return p.filter(function (x) { return x.s === 'e'; }).concat(p.filter(function (x) { return x.s !== 'e'; }));
+}
+/* AUTH-11 (ADR 0026 §2): the key must be an answer students can give */
+function auth11(o) {
+  var cv = correctValues(o), n = cv.length, t = o.type; if (!n) return null;
+  if (t === 'choice' || t === 'hot' || (t === 'order' && o.part)) {
+    if (o.max !== 0 && n > o.max) return n + ' correct answers, but students pick at most ' + o.max;
+    if (o.min && n < o.min) return n + ' correct answer' + (n > 1 ? 's' : '') + ', but students must pick at least ' + o.min;
+  }
+  if (t === 'match' || t === 'assoc' || t === 'gap') {
+    if (o.max !== 0 && n > o.max) return 'the correct answer has ' + n + ' pairs, but students may make ' + o.max;
+    if (o.min && n < o.min) return 'the correct answer has ' + n + ' pair' + (n > 1 ? 's' : '') + ', but students must make at least ' + o.min;
+    var items = t === 'gap' ? o.words : (o.choices || o.src.concat(o.tgt)), bad = null;
+    items.forEach(function (it) { if (bad || !it.matchMax) return; var c = cv.filter(function (v) { return v.split(' ').indexOf(it.id) >= 0; }).length; if (c > it.matchMax) bad = (t === 'gap' ? 'word ' + q(it.text) : itemName(o, it)) + ' is in ' + c + ' correct pairs, but can be used ' + it.matchMax + ' time' + (it.matchMax > 1 ? 's' : ''); });
+    if (bad) return bad;
+    if (t === 'gap') { var seen = {}, dbl = null; cv.forEach(function (v) { var g = v.split(' ')[1]; if (seen[g]) dbl = 'a gap has more than one correct word'; seen[g] = 1; }); if (dbl) return dbl; }
+  }
+  return null;
 }
 function inParagraph(k) { return M.blocks.some(function (b) { return b.html && b.html.indexOf('data-obj="' + k + '"') >= 0; }); }
 function renderProblems() {
-  var p = problems(), w = p.length;
-  $('#sb-probs').innerHTML = w ? '<span class="sev-w">' + svg('i-warn') + '</span> ' + w + ' warning' + (w > 1 ? 's' : '') : '<span class="sev-ok">' + svg('i-ok') + '</span> No problems';
-  $('#problems').innerHTML = p.length ? p.map(function (x) { return '<li tabindex="-1"><span class="sev sev-w">' + svg('i-warn') + 'Warning</span><span><b>' + esc(x.m) + '</b> ' + esc(x.why) + '</span><span class="muted">' + esc(TYPES[M.objs[x.obj].type].name) + '</span></li>'; }).join('') : '<li><span class="sev sev-ok">' + svg('i-ok') + 'OK</span><span>No problems.</span><span></span></li>';
+  var p = problems(), e = p.filter(function (x) { return x.s === 'e'; }).length, w = p.length - e;
+  $('#sb-probs').innerHTML = p.length ? (e ? '<span class="sev-e">' + svg('i-error') + '</span> ' + e + ' error' + (e > 1 ? 's' : '') + ' ' : '') + (w ? '<span class="sev-w">' + svg('i-warn') + '</span> ' + w + ' warning' + (w > 1 ? 's' : '') : '') : '<span class="sev-ok">' + svg('i-ok') + '</span> No problems';
+  $('#problems').innerHTML = p.length ? p.map(function (x) { return '<li tabindex="-1"><span class="sev ' + (x.s === 'e' ? 'sev-e">' + svg('i-error') + 'Error' : 'sev-w">' + svg('i-warn') + 'Warning') + '</span><span><b>' + esc(x.m) + '</b> ' + esc(x.why) + '</span><span class="muted">' + (x.rule ? x.rule + ' · ' : '') + esc(TYPES[M.objs[x.obj].type].name) + '</span></li>'; }).join('') : '<li><span class="sev sev-ok">' + svg('i-ok') + 'OK</span><span>No problems.</span><span></span></li>';
 }
 
 /* ================= path checks ================= */

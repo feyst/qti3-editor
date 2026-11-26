@@ -233,12 +233,21 @@ importers:
 
   apps/web:
     dependencies:
+      '@qti3-editor/editor':
+        specifier: workspace:*
+        version: link:../../packages/editor
       '@qti3-editor/platform':
         specifier: workspace:*
         version: link:../../packages/platform
+      '@qti3-editor/qti-model':
+        specifier: workspace:*
+        version: link:../../packages/qti-model
       '@qti3-editor/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@tiptap/pm':
+        specifier: 3.35.0
+        version: 3.35.0
       i18next:
         specifier: 27.2.9
         version: 27.2.9(typescript@6.0.3)
