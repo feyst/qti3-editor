@@ -54,6 +54,7 @@ export default defineConfig(
       'docs/**',
       'spec/**',
       '.claude/**',
+      '**/*.mjs',
     ],
   },
   js.configs.recommended,

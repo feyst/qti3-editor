@@ -14,22 +14,71 @@ export interface ControlInfo {
 }
 
 export const CONTROLS = {
-  'item.title': { xsdPath: 'qti-assessment-item/@title', labelKey: 'props.item.title', where: 'item' },
-  'item.label': { xsdPath: 'qti-assessment-item/@label', labelKey: 'props.item.label', where: 'item' },
-  'item.language': { xsdPath: 'qti-assessment-item/@xml:lang', labelKey: 'props.item.language', where: 'item' },
-  'item.adaptive': { xsdPath: 'qti-assessment-item/@adaptive', labelKey: 'props.item.adaptive', where: 'item' },
-  'item.timeDependent': { xsdPath: 'qti-assessment-item/@time-dependent', labelKey: 'props.item.timeDependent', where: 'item' },
-  'item.toolName': { xsdPath: 'qti-assessment-item/@tool-name', labelKey: 'props.item.toolName', where: 'item' },
-  'item.toolVersion': { xsdPath: 'qti-assessment-item/@tool-version', labelKey: 'props.item.toolVersion', where: 'item' },
-  'choice.maxChoices': { xsdPath: 'qti-choice-interaction/@max-choices', labelKey: 'props.choice.maxChoices', where: 'properties' },
-  'choice.minChoices': { xsdPath: 'qti-choice-interaction/@min-choices', labelKey: 'props.choice.minChoices', where: 'properties' },
-  'choice.shuffle': { xsdPath: 'qti-choice-interaction/@shuffle', labelKey: 'props.choice.shuffle', where: 'properties' },
-  'choice.correctAnswer': { xsdPath: 'qti-correct-response/qti-value', labelKey: 'props.choice.correctAnswer', where: 'properties' },
-  'choice.markCorrect': { xsdPath: 'qti-correct-response/qti-value', labelKey: 'doc.markCorrect', where: 'page' },
+  'item.title': {
+    xsdPath: 'qti-assessment-item/@title',
+    labelKey: 'props.item.title',
+    where: 'item',
+  },
+  'item.label': {
+    xsdPath: 'qti-assessment-item/@label',
+    labelKey: 'props.item.label',
+    where: 'item',
+  },
+  'item.language': {
+    xsdPath: 'qti-assessment-item/@xml:lang',
+    labelKey: 'props.item.language',
+    where: 'item',
+  },
+  'item.adaptive': {
+    xsdPath: 'qti-assessment-item/@adaptive',
+    labelKey: 'props.item.adaptive',
+    where: 'item',
+  },
+  'item.timeDependent': {
+    xsdPath: 'qti-assessment-item/@time-dependent',
+    labelKey: 'props.item.timeDependent',
+    where: 'item',
+  },
+  'item.toolName': {
+    xsdPath: 'qti-assessment-item/@tool-name',
+    labelKey: 'props.item.toolName',
+    where: 'item',
+  },
+  'item.toolVersion': {
+    xsdPath: 'qti-assessment-item/@tool-version',
+    labelKey: 'props.item.toolVersion',
+    where: 'item',
+  },
+  'choice.maxChoices': {
+    xsdPath: 'qti-choice-interaction/@max-choices',
+    labelKey: 'props.choice.maxChoices',
+    where: 'properties',
+  },
+  'choice.minChoices': {
+    xsdPath: 'qti-choice-interaction/@min-choices',
+    labelKey: 'props.choice.minChoices',
+    where: 'properties',
+  },
+  'choice.shuffle': {
+    xsdPath: 'qti-choice-interaction/@shuffle',
+    labelKey: 'props.choice.shuffle',
+    where: 'properties',
+  },
+  'choice.correctAnswer': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'props.choice.correctAnswer',
+    where: 'properties',
+  },
+  'choice.markCorrect': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'doc.markCorrect',
+    where: 'page',
+  },
   'choice.addAnswer': { xsdPath: 'qti-simple-choice', labelKey: 'doc.addAnswer', where: 'page' },
 } as const satisfies Record<string, ControlInfo>;
 
 export type ControlId = keyof typeof CONTROLS;
 
 /** XML attribute (or element) names of the controls, as shown with "Show QTI names". */
-export const qtiName = (id: ControlId): string => CONTROLS[id].xsdPath.split('/').pop() ?? '';
+export const qtiName = (id: ControlId): string =>
+  (CONTROLS[id].xsdPath.split('/').pop() ?? '').replace(/^@/, '');

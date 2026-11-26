@@ -31,14 +31,14 @@ import {
   useShortcuts,
   type ToolButtonProps,
 } from '@qti3-editor/ui';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bindShellCommands } from './bindCommands';
 import { useShell, useShellState } from './context';
 import { Dialogs } from './Dialogs';
 import { flags } from './flags';
 import { focusSoon } from './focus';
-import { useNarrow } from './useNarrow';
+import { useLayout } from './useNarrow';
 import { buildMenus } from './menuModel';
 import { menuSpecs } from './menus';
 import { OtherViews } from './OtherViews';
@@ -72,14 +72,19 @@ export function Shell() {
   const statusRef = useRef<HTMLDivElement>(null);
 
   // ---- regions: F6 order = DOM order (schil.md section 1) ----
-  const narrow = useNarrow();
+  const layout = useLayout(state.interfaceScale);
+  const narrow = layout.narrow;
   const commandsRef = useRef<HTMLDivElement>(null);
   const enterDocument = useMemo(() => () => controller.focusDocument(), [controller]);
   const enterCommands = useMemo(
     () => () => {
       const last = services.regions.lastFocusOf('commands');
       const target =
-        last ?? commandsRef.current?.querySelector<HTMLElement>('[role="toolbar"] [tabindex="0"], [role="toolbar"] button:not([disabled])') ?? null;
+        last ??
+        commandsRef.current?.querySelector<HTMLElement>(
+          '[role="toolbar"] [tabindex="0"], [role="toolbar"] button:not([disabled])',
+        ) ??
+        null;
       target?.focus();
       return document.activeElement === target;
     },
@@ -94,23 +99,55 @@ export function Shell() {
     },
     [],
   );
-  const drawerEnter = (name: 'package' | 'properties') => () => {
+  const enterPackageDrawer = useCallback(() => {
     if (!narrow) return false;
-    store.getState().set({ drawer: name });
-    focusSoon(() => (name === 'package' ? packageRef.current : propsRef.current)?.querySelector<HTMLElement>('button, input, [tabindex="0"]') ?? null);
+    store.getState().set({ drawer: 'package' });
+    focusSoon(
+      () => packageRef.current?.querySelector<HTMLElement>('button, input, [tabindex="0"]') ?? null,
+    );
     return true;
-  };
-  const enterPackageDrawer = useMemo(() => drawerEnter('package'), [narrow, store]);
-  const enterPropsDrawer = useMemo(() => drawerEnter('properties'), [narrow, store]);
+  }, [narrow, store]);
+  const enterPropsDrawer = useCallback(() => {
+    if (!narrow) return false;
+    store.getState().set({ drawer: 'properties' });
+    focusSoon(
+      () =>
+        propsRef.current?.querySelector<HTMLElement>(
+          'button, input, [tabindex="0"], [role="tab"]',
+        ) ?? null,
+    );
+    return true;
+  }, [narrow, store]);
   const packageOpen = state.panels.package;
   const propsOpen = state.panels.properties;
   const problemsOpen = state.panels.problems;
   useRegion({ id: 'commands', order: 1, enter: enterCommands }, commandsRef);
-  useRegion({ id: 'package', order: 2, isActive: () => packageOpen || narrow, ...(narrow ? { enter: enterPackageDrawer } : {}) }, packageRef);
+  useRegion(
+    {
+      id: 'package',
+      order: 2,
+      isActive: () => packageOpen || narrow,
+      keepInRing: narrow,
+      ...(narrow ? { enter: enterPackageDrawer } : {}),
+    },
+    packageRef,
+  );
   useRegion({ id: 'tabs', order: 3 }, tabsRef);
   useRegion({ id: 'document', order: 4, enter: enterDocument }, docRef);
-  useRegion({ id: 'problems', order: 5, isActive: () => problemsOpen, enter: enterProblems }, problemsRef);
-  useRegion({ id: 'properties', order: 6, isActive: () => propsOpen || narrow, ...(narrow ? { enter: enterPropsDrawer } : {}) }, propsRef);
+  useRegion(
+    { id: 'problems', order: 5, isActive: () => problemsOpen, enter: enterProblems },
+    problemsRef,
+  );
+  useRegion(
+    {
+      id: 'properties',
+      order: 6,
+      isActive: () => propsOpen || narrow,
+      keepInRing: narrow,
+      ...(narrow ? { enter: enterPropsDrawer } : {}),
+    },
+    propsRef,
+  );
   useRegion({ id: 'status', order: 7 }, statusRef);
 
   // A drawer closes again when focus leaves it (F6 on, Esc, or a click elsewhere).
@@ -119,7 +156,7 @@ export function Shell() {
       const open = store.getState().drawer;
       if (!open || !(event.target instanceof Node)) return;
       const panel = open === 'package' ? packageRef.current : propsRef.current;
-      const toggle = (event.target as HTMLElement).closest?.('[data-drawer-toggle]');
+      const toggle = (event.target as HTMLElement).closest('[data-drawer-toggle]');
       if (panel && !panel.contains(event.target) && !toggle) store.getState().set({ drawer: null });
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -141,7 +178,10 @@ export function Shell() {
 
   // Interface size and page zoom (schil.md section 14).
   useEffect(() => {
-    document.documentElement.style.setProperty('--qe-interface-scale', String(state.interfaceScale));
+    document.documentElement.style.setProperty(
+      '--qe-interface-scale',
+      String(state.interfaceScale),
+    );
     document.documentElement.style.setProperty('--qe-page-zoom', String(state.pageZoom));
   }, [state.interfaceScale, state.pageZoom]);
   useEffect(() => {
@@ -149,13 +189,6 @@ export function Shell() {
   }, [controller]);
 
   // Announcements go through one polite live region.
-  const [announced, setAnnounced] = useState('');
-  useEffect(() => {
-    setAnnounced('');
-    const id = window.setTimeout(() => { setAnnounced(state.announcement.text); }, 50);
-    return () => { window.clearTimeout(id); };
-  }, [state.announcement]);
-
   // ---- commands, search, shortcuts, focus safety net ----
   useEffect(() => {
     return bindShellCommands(
@@ -165,12 +198,16 @@ export function Shell() {
   }, [store, platform, env, services, controller, menubarRef, searchRef]);
 
   useEffect(() => {
-    const unsubscribe = store.subscribe(() => { commands.invalidate(); });
+    const unsubscribe = store.subscribe(() => {
+      commands.invalidate();
+    });
     return unsubscribe;
   }, [store, commands]);
 
   useEffect(() => {
-    const unregister = createSearchSources(t, services, store, controller).map((source) => services.search.register(source));
+    const unregister = createSearchSources(t, services, store, controller).map((source) =>
+      services.search.register(source),
+    );
     return () => {
       for (const un of unregister) un();
     };
@@ -183,7 +220,10 @@ export function Shell() {
 
   useShortcuts(() => state.dialog !== null);
 
-  useEffect(() => services.cursor.attach(docRef.current ?? document.body, () => store.getState().activeId), [services, store]);
+  useEffect(
+    () => services.cursor.attach(docRef.current ?? document.body, () => store.getState().activeId),
+    [services, store],
+  );
 
   // ---- theme and language ----
   useEffect(() => {
@@ -230,7 +270,9 @@ export function Shell() {
         });
       });
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [platform, store]);
 
   // ---- menu model ----
@@ -241,7 +283,12 @@ export function Shell() {
   );
 
   // ---- toolbar ----
-  const commandButton = (id: string, label: string, icon: ReactNode, extra: Partial<ToolButtonProps> = {}): ToolButtonProps => {
+  const commandButton = (
+    id: string,
+    label: string,
+    icon: ReactNode,
+    extra: Partial<ToolButtonProps> = {},
+  ): ToolButtonProps => {
     const binding = bindings.get(id);
     const s = commands.state(id);
     return {
@@ -252,12 +299,16 @@ export function Shell() {
       ...(binding?.label ? { shortcut: binding.label } : {}),
       ...(binding?.ariaKeyShortcuts ? { ariaKeyShortcuts: binding.ariaKeyShortcuts } : {}),
       controlId: `toolbar.${id}`,
-      onPress: () => { commands.execute(id); },
+      onPress: () => {
+        commands.execute(id);
+      },
       ...extra,
     };
   };
-  const questionSelected = doc?.question && (doc.selection.kind === 'question' || doc.selection.kind === 'answer');
-  const markedCorrect = doc?.question && doc.selection.kind === 'answer' && doc.question.correctId === doc.selection.id;
+  const questionSelected =
+    doc?.question && (doc.selection.kind === 'question' || doc.selection.kind === 'answer');
+  const markedCorrect =
+    doc?.question && doc.selection.kind === 'answer' && doc.question.correctId === doc.selection.id;
   const toolbarDisabled = preview;
 
   const problems = doc ? computeProblems(doc) : [];
@@ -272,7 +323,10 @@ export function Shell() {
   ];
 
   const showInfobar =
-    !env.canSaveInPlace && doc !== null && !state.infobarDismissed && !flags.get('infobarDismissed');
+    !env.canSaveInPlace &&
+    doc !== null &&
+    !state.infobarDismissed &&
+    !flags.get('infobarDismissed');
 
   const secondary = 'qe-tb-secondary';
   const planned = (id: string, label: string) => ({
@@ -283,7 +337,14 @@ export function Shell() {
     onAction: () => undefined,
   });
   const questionItems = [
-    { id: 'insert.multipleChoice', label: t('menu.insert.question.multipleChoice'), disabled: toolbarDisabled, onAction: () => { commands.execute('insert.multipleChoice'); } },
+    {
+      id: 'insert.multipleChoice',
+      label: t('menu.insert.question.multipleChoice'),
+      disabled: toolbarDisabled,
+      onAction: () => {
+        commands.execute('insert.multipleChoice');
+      },
+    },
     planned('insert.shortAnswer', t('menu.insert.question.shortAnswer')),
     planned('insert.order', t('menu.insert.question.order')),
     planned('insert.match', t('menu.insert.question.match')),
@@ -299,7 +360,12 @@ export function Shell() {
       data-platform={env.runtime}
       data-os={env.os}
       data-storage={env.storageMode}
-      style={{ ['--qe-w-package' as string]: `${String(widthPackage)}px`, ['--qe-w-props' as string]: `${String(widthProps)}px` }}
+      data-narrow={layout.narrow ? 'true' : undefined}
+      data-compact={layout.compact ? 'true' : undefined}
+      style={{
+        ['--qe-w-package' as string]: `${String(widthPackage)}px`,
+        ['--qe-w-props' as string]: `${String(widthProps)}px`,
+      }}
     >
       <div ref={commandsRef} role="region" aria-label={t('shell.commands')} className="qe-commands">
         <div className="qe-skiplinks">
@@ -353,7 +419,10 @@ export function Shell() {
             text={t('shell.package')}
             controlId="toolbar.drawer.package"
             pressed={drawerOpen === 'package'}
-            onPress={() => { store.getState().set({ drawer: drawerOpen === 'package' ? null : 'package' }); if (drawerOpen !== 'package') services.regions.enter('package'); }}
+            onPress={() => {
+              store.getState().set({ drawer: drawerOpen === 'package' ? null : 'package' });
+              if (drawerOpen !== 'package') services.regions.enter('package');
+            }}
           />
           <ToolButton
             className="qe-narrow-only"
@@ -361,24 +430,80 @@ export function Shell() {
             text={t('shell.properties')}
             controlId="toolbar.drawer.properties"
             pressed={drawerOpen === 'properties'}
-            onPress={() => { store.getState().set({ drawer: drawerOpen === 'properties' ? null : 'properties' }); if (drawerOpen !== 'properties') services.regions.enter('properties'); }}
+            onPress={() => {
+              store.getState().set({ drawer: drawerOpen === 'properties' ? null : 'properties' });
+              if (drawerOpen !== 'properties') services.regions.enter('properties');
+            }}
           />
-          <ToolButton {...commandButton('file.save', env.canSaveInPlace ? t('toolbar.save') : t('toolbar.download'), env.canSaveInPlace ? <IconSave /> : <IconDownload />)} />
+          <ToolButton
+            {...commandButton(
+              'file.save',
+              env.canSaveInPlace ? t('toolbar.save') : t('toolbar.download'),
+              env.canSaveInPlace ? <IconSave /> : <IconDownload />,
+            )}
+          />
           <ToolSeparator className={secondary} />
-          <ToolButton {...commandButton('edit.undo', t('toolbar.undo'), <IconUndo />, { className: secondary })} />
-          <ToolButton {...commandButton('edit.redo', t('toolbar.redo'), <IconRedo />, { className: secondary })} />
+          <ToolButton
+            {...commandButton('edit.undo', t('toolbar.undo'), <IconUndo />, {
+              className: secondary,
+            })}
+          />
+          <ToolButton
+            {...commandButton('edit.redo', t('toolbar.redo'), <IconRedo />, {
+              className: secondary,
+            })}
+          />
           <ToolSeparator className={secondary} />
-          <ToolButton {...commandButton('toolbar.paragraphStyle', t('toolbar.paragraphStyle'), null, { text: t('toolbar.paragraphStyle'), hasMenu: true, className: secondary })} />
-          <ToolButton {...commandButton('format.bold', t('toolbar.bold'), <IconBold />, { className: secondary })} />
-          <ToolButton {...commandButton('format.italic', t('toolbar.italic'), <IconItalic />, { className: secondary })} />
-          <ToolButton {...commandButton('format.underline', t('toolbar.underline'), <IconUnderline />, { className: secondary })} />
-          <ToolButton {...commandButton('format.style.bulleted', t('toolbar.bulletedList'), <IconList />, { className: secondary })} />
+          <ToolButton
+            {...commandButton('toolbar.paragraphStyle', t('toolbar.paragraphStyle'), null, {
+              text: t('toolbar.paragraphStyle'),
+              hasMenu: true,
+              className: secondary,
+            })}
+          />
+          <ToolButton
+            {...commandButton('format.bold', t('toolbar.bold'), <IconBold />, {
+              className: secondary,
+            })}
+          />
+          <ToolButton
+            {...commandButton('format.italic', t('toolbar.italic'), <IconItalic />, {
+              className: secondary,
+            })}
+          />
+          <ToolButton
+            {...commandButton('format.underline', t('toolbar.underline'), <IconUnderline />, {
+              className: secondary,
+            })}
+          />
+          <ToolButton
+            {...commandButton('format.style.bulleted', t('toolbar.bulletedList'), <IconList />, {
+              className: secondary,
+            })}
+          />
           <ToolSeparator className={secondary} />
-          <ToolButton {...commandButton('insert.picture', t('toolbar.picture'), <IconPicture />, { className: secondary })} />
-          <ToolButton {...commandButton('insert.table', t('toolbar.table'), <IconTable />, { className: secondary })} />
-          <ToolButton {...commandButton('insert.equation', t('toolbar.equation'), <IconEquation />, { className: secondary })} />
+          <ToolButton
+            {...commandButton('insert.picture', t('toolbar.picture'), <IconPicture />, {
+              className: secondary,
+            })}
+          />
+          <ToolButton
+            {...commandButton('insert.table', t('toolbar.table'), <IconTable />, {
+              className: secondary,
+            })}
+          />
+          <ToolButton
+            {...commandButton('insert.equation', t('toolbar.equation'), <IconEquation />, {
+              className: secondary,
+            })}
+          />
           <ToolSeparator className={secondary} />
-          <ToolMenuButton label={t('toolbar.insertQuestion')} text={t('toolbar.insertQuestion')} controlId="toolbar.insertQuestion" items={questionItems} />
+          <ToolMenuButton
+            label={t('toolbar.insertQuestion')}
+            text={t('toolbar.insertQuestion')}
+            controlId="toolbar.insertQuestion"
+            items={questionItems}
+          />
           <ToolMenuButton
             label={t('shell.more')}
             text={t('shell.more')}
@@ -405,19 +530,41 @@ export function Shell() {
                     controlId: 'choice.markCorrect.toolbar',
                   })}
                 />
-                <ToolButton {...commandButton('context.addAnswer', t('context.addAnswer'), null, { text: t('context.addAnswer'), controlId: 'choice.addAnswer.toolbar' })} />
-                <ToolButton {...commandButton('answer.moveUp', t('context.moveUp'), null, { text: t('context.moveUp'), controlId: 'choice.moveUp.toolbar' })} />
-                <ToolButton {...commandButton('answer.moveDown', t('context.moveDown'), null, { text: t('context.moveDown'), controlId: 'choice.moveDown.toolbar' })} />
+                <ToolButton
+                  {...commandButton('context.addAnswer', t('context.addAnswer'), null, {
+                    text: t('context.addAnswer'),
+                    controlId: 'choice.addAnswer.toolbar',
+                  })}
+                />
+                <ToolButton
+                  {...commandButton('answer.moveUp', t('context.moveUp'), null, {
+                    text: t('context.moveUp'),
+                    controlId: 'choice.moveUp.toolbar',
+                  })}
+                />
+                <ToolButton
+                  {...commandButton('answer.moveDown', t('context.moveDown'), null, {
+                    text: t('context.moveDown'),
+                    controlId: 'choice.moveDown.toolbar',
+                  })}
+                />
               </>
             ) : null}
           </ContextGroup>
           <div className="qe-toolbar-spacer" />
-          <ToolButton {...commandButton('item.check', t('toolbar.check'), <IconCheck />, { text: t('toolbar.check') })} />
+          <ToolButton
+            {...commandButton('item.check', t('toolbar.check'), <IconCheck />, {
+              text: t('toolbar.check'),
+            })}
+          />
           <ToolButton
             {...commandButton('view.preview', t('toolbar.preview'), null, {
               text: t('toolbar.preview'),
               pressed: preview,
-              onPress: () => { if (preview) controller.backToEditing(); else commands.execute('view.preview'); },
+              onPress: () => {
+                if (preview) controller.backToEditing();
+                else commands.execute('view.preview');
+              },
             })}
           />
         </ToolBar>
@@ -428,8 +575,12 @@ export function Shell() {
           label={t('regions.tabs')}
           tabs={tabs}
           activeId={state.activeId}
-          onActivate={(id) => { controller.activate(id); }}
-          onClose={(id) => { controller.requestClose(id); }}
+          onActivate={(id) => {
+            controller.activate(id);
+          }}
+          onClose={(id) => {
+            controller.requestClose(id);
+          }}
           unsavedLabel={t('common.unsavedChanges')}
         />
       </div>
@@ -448,7 +599,11 @@ export function Shell() {
         </InfoBar>
       ) : null}
 
-      <div className="qe-body" data-package={packageOpen ? 'open' : 'closed'} data-props={propsOpen ? 'open' : 'closed'}>
+      <div
+        className="qe-body"
+        data-package={packageOpen ? 'open' : 'closed'}
+        data-props={propsOpen ? 'open' : 'closed'}
+      >
         {packageOpen || narrow ? (
           <nav
             ref={packageRef}
@@ -466,23 +621,49 @@ export function Shell() {
               value={widthPackage}
               min={200}
               max={480}
-              onChange={(v) => { store.getState().set({ widths: { ...state.widths, package: v } }); }}
+              onChange={(v) => {
+                store.getState().set({ widths: { ...state.widths, package: v } });
+              }}
             />
           </nav>
         ) : null}
         <div className="qe-center" data-problems={problemsOpen ? 'open' : 'closed'}>
-          <main ref={docRef} className="qe-doc" aria-label={t('regions.document')} data-region="document" tabIndex={-1}>
+          <main
+            ref={docRef}
+            className="qe-doc"
+            aria-label={t('regions.document')}
+            data-region="document"
+            tabIndex={-1}
+          >
             <h2 className="qe-sr">{t('regions.document')}</h2>
-            <div id="qe-doc-panel" role="tabpanel" aria-labelledby={`qe-doctab-${state.activeId}`} className="qe-doc-panel">
+            <div
+              id="qe-doc-panel"
+              role="tabpanel"
+              aria-labelledby={`qe-doctab-${state.activeId}`}
+              className="qe-doc-panel"
+            >
               {doc === null ? <StartView /> : <DocumentBody doc={doc} />}
             </div>
           </main>
           {problemsOpen ? (
-            <section ref={problemsRef} className="qe-problems-panel" aria-label={t('regions.problems')} data-region="problems" tabIndex={-1}>
+            <section
+              ref={problemsRef}
+              className="qe-problems-panel"
+              aria-label={t('regions.problems')}
+              data-region="problems"
+              tabIndex={-1}
+            >
               <PanelHeader
                 title={t('problems.title')}
                 actions={
-                  <button type="button" className="qe-iconbtn" aria-label={t('problems.close')} onClick={() => { controller.setPanel('problems', false); }}>
+                  <button
+                    type="button"
+                    className="qe-iconbtn"
+                    aria-label={t('problems.close')}
+                    onClick={() => {
+                      controller.setPanel('problems', false);
+                    }}
+                  >
                     ×
                   </button>
                 }
@@ -495,7 +676,9 @@ export function Shell() {
                   severity: p.severity,
                   message: t(p.messageKey),
                   place: p.params ? t(p.placeKey, p.params) : t(p.placeKey),
-                  onActivate: () => { controller.goToProblem(p); },
+                  onActivate: () => {
+                    controller.goToProblem(p);
+                  },
                 }))}
               />
             </section>
@@ -510,15 +693,17 @@ export function Shell() {
             data-drawer-open={drawerOpen === 'properties' ? 'true' : undefined}
             tabIndex={-1}
           >
+            <PropertiesPanel />
             <Splitter
               label={t('shell.splitter')}
               side="right"
               value={widthProps}
               min={240}
               max={560}
-              onChange={(v) => { store.getState().set({ widths: { ...state.widths, props: v } }); }}
+              onChange={(v) => {
+                store.getState().set({ widths: { ...state.widths, props: v } });
+              }}
             />
-            <PropertiesPanel />
           </aside>
         ) : null}
       </div>
@@ -527,7 +712,7 @@ export function Shell() {
         <StatusBarView />
       </div>
       <div role="status" aria-live="polite" className="qe-sr" data-announcer>
-        {announced}
+        <span key={state.announcement.n}>{state.announcement.text}</span>
       </div>
       <span id="qe-problem-description" className="qe-sr">
         {state.problemDescription}

@@ -74,7 +74,9 @@ export function createController(deps: ControllerDeps) {
 
   /** Says something through the app-wide status region (not on every key press). */
   function announce(text: string, delay = 0): void {
-    const send = () => { state().set({ announcement: { text, n: state().announcement.n + 1 } }); };
+    const send = () => {
+      state().set({ announcement: { text, n: state().announcement.n + 1 } });
+    };
     if (delay > 0) window.setTimeout(send, delay);
     else send();
   }
@@ -133,7 +135,10 @@ export function createController(deps: ControllerDeps) {
   }
 
   // ---- documents ----
-  const suggestedNameFor = (id: string) => state().docs.find((d) => d.id === id)?.attrs.title.trim() || 'Untitled item';
+  const suggestedNameFor = (id: string) =>
+    state()
+      .docs.find((d) => d.id === id)
+      ?.attrs.title.trim() || 'Untitled item';
 
   function newItem(opts: { withChoice?: boolean } = {}): string {
     const id = state().newItem(opts);
@@ -150,24 +155,31 @@ export function createController(deps: ControllerDeps) {
       return;
     }
     const id = current.id;
-    if (current.view !== 'page') state().update(id, (d) => { d.view = 'page'; });
+    if (current.view !== 'page')
+      state().update(id, (d) => {
+        d.view = 'page';
+      });
     current = doc();
     if (current && !current.question) {
-      state().update(id, (d) => {
-        d.question = {
-          prompt: '',
-          answers: [
-            { id: 'A', text: '' },
-            { id: 'B', text: '' },
-            { id: 'C', text: '' },
-          ],
-          correctId: null,
-          maxChoices: 1,
-          minChoices: 0,
-          shuffle: false,
-        };
-        d.selection = { kind: 'question' };
-      }, `insert-choice-${String(now())}`);
+      state().update(
+        id,
+        (d) => {
+          d.question = {
+            prompt: '',
+            answers: [
+              { id: 'A', text: '' },
+              { id: 'B', text: '' },
+              { id: 'C', text: '' },
+            ],
+            correctId: null,
+            maxChoices: 1,
+            minChoices: 0,
+            shuffle: false,
+          };
+          d.selection = { kind: 'question' };
+        },
+        `insert-choice-${String(now())}`,
+      );
     }
     focusField('prompt', focusDocument);
   }
@@ -249,7 +261,11 @@ export function createController(deps: ControllerDeps) {
   function activate(id: string): void {
     state().activate(id);
     if (id === START_ID) focusStartTile();
-    else focusSoon(() => (services.cursor.restore(id) ? (document.activeElement as HTMLElement) : null), focusDocument);
+    else
+      focusSoon(
+        () => (services.cursor.restore(id) ? (document.activeElement as HTMLElement) : null),
+        focusDocument,
+      );
   }
 
   // ---- storage documents (one per tab, or the package's, shared by its items) ----
@@ -260,7 +276,7 @@ export function createController(deps: ControllerDeps) {
 
   const dataOf = (docId: string): PackageData => {
     const d = state().docs.find((x) => x.id === docId);
-    const own = d ? [textFile(`${ITEM_FILE}`, serializeDoc(d))] : [];
+    const own = d ? [textFile(ITEM_FILE, serializeDoc(d))] : [];
     // Until qti-model serialises QTI, the item travels as a private JSON file next to the package files.
     return createPackageData([...(pkgData?.files ?? []), ...own]);
   };
@@ -268,7 +284,9 @@ export function createController(deps: ControllerDeps) {
   function attach(docId: string, storage: StorageDocument): void {
     storages.set(docId, storage);
     seenEdits.set(docId, state().docs.find((d) => d.id === docId)?.edits ?? 0);
-    const push = () => { state().setStatus(docId, storage.status, storage.changesSinceSave); };
+    const push = () => {
+      state().setStatus(docId, storage.status, storage.changesSinceSave);
+    };
     unsubscribers.get(docId)?.();
     unsubscribers.set(docId, storage.subscribe(push));
     storage.setSnapshotSource(() => ({ data: dataOf(docId) }));
@@ -290,14 +308,20 @@ export function createController(deps: ControllerDeps) {
 
   async function openPackage(mode: 'file' | 'folder'): Promise<void> {
     try {
-      const opened = await (mode === 'folder' ? platform.storage.openFolder() : platform.storage.openPackage());
+      const opened = await (mode === 'folder'
+        ? platform.storage.openFolder()
+        : platform.storage.openPackage());
       if (!opened) {
         focusDocument();
         return;
       }
       showPackage(opened);
     } catch (error) {
-      void platform.dialogs.message({ title: 'QTI 3 Editor', message: platformErrorMessage(error), kind: 'error' });
+      void platform.dialogs.message({
+        title: 'QTI 3 Editor',
+        message: platformErrorMessage(error),
+        kind: 'error',
+      });
       focusDocument();
     }
   }
@@ -311,7 +335,10 @@ export function createController(deps: ControllerDeps) {
       where: opened.document.location ?? '',
       items: summarisePackage(opened),
     });
-    focusSoon(() => document.querySelector<HTMLElement>('[data-region="package"] [role="treeitem"]'), focusDocument);
+    focusSoon(
+      () => document.querySelector<HTMLElement>('[data-region="package"] [role="treeitem"]'),
+      focusDocument,
+    );
   }
 
   function openItem(item: PackageItemSummary): void {
@@ -337,7 +364,11 @@ export function createController(deps: ControllerDeps) {
         focusField('paragraph', focusDocument);
       }
     } catch (error) {
-      void platform.dialogs.message({ title: 'QTI 3 Editor', message: platformErrorMessage(error), kind: 'error' });
+      void platform.dialogs.message({
+        title: 'QTI 3 Editor',
+        message: platformErrorMessage(error),
+        kind: 'error',
+      });
       focusStartTile();
     }
   }
@@ -349,7 +380,8 @@ export function createController(deps: ControllerDeps) {
   }
 
   // ---- saving ----
-  const suggestedName = (d: Doc) => storages.get(d.id)?.name ?? (d.attrs.title.trim() || 'Untitled item');
+  const suggestedName = (d: Doc) =>
+    storages.get(d.id)?.name ?? (d.attrs.title.trim() || 'Untitled item');
 
   /** Handles what `save` and `saveAs` report. `needs-save-as` opens the Save package dialog. */
   function afterSave(outcome: SaveOutcome): boolean {
@@ -366,19 +398,31 @@ export function createController(deps: ControllerDeps) {
     try {
       return afterSave(await storage.save(dataOf(docId)));
     } catch (error) {
-      void platform.dialogs.message({ title: 'QTI 3 Editor', message: platformErrorMessage(error), kind: 'error' });
+      void platform.dialogs.message({
+        title: 'QTI 3 Editor',
+        message: platformErrorMessage(error),
+        kind: 'error',
+      });
       return false;
     }
   }
 
-  async function performSaveAs(docId: string, name: string, format: PackageFormat): Promise<boolean> {
+  async function performSaveAs(
+    docId: string,
+    name: string,
+    format: PackageFormat,
+  ): Promise<boolean> {
     const storage = storages.get(docId);
     if (!storage) return false;
     try {
       const outcome = await storage.saveAs({ name, format }, dataOf(docId));
       return outcome.kind === 'saved' || outcome.kind === 'downloaded';
     } catch (error) {
-      void platform.dialogs.message({ title: 'QTI 3 Editor', message: platformErrorMessage(error), kind: 'error' });
+      void platform.dialogs.message({
+        title: 'QTI 3 Editor',
+        message: platformErrorMessage(error),
+        kind: 'error',
+      });
       return false;
     }
   }
@@ -387,7 +431,11 @@ export function createController(deps: ControllerDeps) {
     const current = doc();
     if (!current) return;
     const status = storages.get(current.id)?.status;
-    if (!env.canSaveInPlace && status?.kind === 'kept-never' && !flags.get(FLAG_SKIP_DOWNLOAD_EXPLAIN)) {
+    if (
+      !env.canSaveInPlace &&
+      status?.kind === 'kept-never' &&
+      !flags.get(FLAG_SKIP_DOWNLOAD_EXPLAIN)
+    ) {
       state().setDialog({ kind: 'download' });
       return;
     }
@@ -416,9 +464,15 @@ export function createController(deps: ControllerDeps) {
     services.cursor.forget(docId);
     state().closeDoc(docId);
     // Items of a package share its storage document, which stays open with the package.
-    if (storage && storage !== pkgStorage) await storage.close(opts.keepRecovery ? { keepRecovery: true } : {});
+    if (storage && storage !== pkgStorage)
+      await storage.close(opts.keepRecovery ? { keepRecovery: true } : {});
     const remaining = doc();
-    if (remaining) focusSoon(() => (services.cursor.restore(remaining.id) ? (document.activeElement as HTMLElement) : null), focusDocument);
+    if (remaining)
+      focusSoon(
+        () =>
+          services.cursor.restore(remaining.id) ? (document.activeElement as HTMLElement) : null,
+        focusDocument,
+      );
     else focusStartTile();
   }
 
@@ -433,7 +487,13 @@ export function createController(deps: ControllerDeps) {
       const target = document.activeElement;
       if (target instanceof HTMLElement && target !== document.body) {
         target.setAttribute('aria-describedby', 'qe-problem-description');
-        target.addEventListener('blur', () => { target.removeAttribute('aria-describedby'); }, { once: true });
+        target.addEventListener(
+          'blur',
+          () => {
+            target.removeAttribute('aria-describedby');
+          },
+          { once: true },
+        );
       }
     }, 120);
   }
@@ -442,16 +502,24 @@ export function createController(deps: ControllerDeps) {
     const current = doc();
     if (!current) return;
     describeTarget(problem);
-    if (current.view !== 'page') state().update(current.id, (d) => { d.view = 'page'; });
+    if (current.view !== 'page')
+      state().update(current.id, (d) => {
+        d.view = 'page';
+      });
     const t = problem.target;
     if (t.kind === 'markCorrect') {
-      focusSoon(() => docPanel()?.querySelector<HTMLElement>(`[data-mark-correct="${t.answerId}"]`) ?? null, focusDocument);
+      focusSoon(
+        () => docPanel()?.querySelector<HTMLElement>(`[data-mark-correct="${t.answerId}"]`) ?? null,
+        focusDocument,
+      );
     } else if (t.kind === 'field') {
       focusField(t.fieldId, focusDocument);
     } else {
       state().set({ propsTab: t.tab satisfies PropsTab });
       state().setPanel('properties', true);
-      state().update(current.id, (d) => { d.selection = { kind: 'item' }; });
+      state().update(current.id, (d) => {
+        d.selection = { kind: 'item' };
+      });
       focusSoon(() => controlEl(t.controlId), focusDocument);
     }
   }
@@ -475,10 +543,15 @@ export function createController(deps: ControllerDeps) {
           }),
     );
     if (current && first) {
-      state().update(current.id, (d) => { d.problemCursor = 0; });
+      state().update(current.id, (d) => {
+        d.problemCursor = 0;
+      });
       goToProblem(first);
     } else {
-      focusSoon(() => document.querySelector<HTMLElement>('[data-region="problems"]'), focusDocument);
+      focusSoon(
+        () => document.querySelector<HTMLElement>('[data-region="problems"]'),
+        focusDocument,
+      );
     }
   }
 
@@ -488,7 +561,9 @@ export function createController(deps: ControllerDeps) {
     if (!current || list.length === 0) return;
     state().setPanel('problems', true);
     const next = (((current.problemCursor + direction) % list.length) + list.length) % list.length;
-    state().update(current.id, (d) => { d.problemCursor = next; });
+    state().update(current.id, (d) => {
+      d.problemCursor = next;
+    });
     const target = list[next];
     if (target) {
       goToProblem(target);

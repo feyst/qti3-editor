@@ -18,8 +18,8 @@ export function EditableText({
   label: string;
   placeholder: string;
   className?: string;
-  onChange(value: string): void;
-  onBlur?(event: FocusEvent<HTMLElement>): void;
+  onChange: (value: string) => void;
+  onBlur?: (event: FocusEvent<HTMLElement>) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -61,7 +61,9 @@ export function EditableText({
         const forward = e.key === 'ArrowDown' || (e.key === 'ArrowRight' && offset >= text.length);
         const backward = e.key === 'ArrowUp' || (e.key === 'ArrowLeft' && offset === 0);
         if (!forward && !backward) return;
-        const fields = [...(el.closest('#qe-doc-panel')?.querySelectorAll<HTMLElement>('[data-field-id]') ?? [])];
+        const fields = [
+          ...(el.closest('#qe-doc-panel')?.querySelectorAll<HTMLElement>('[data-field-id]') ?? []),
+        ];
         const target = fields[fields.indexOf(el) + (forward ? 1 : -1)];
         if (!target) return;
         e.preventDefault();

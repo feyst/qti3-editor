@@ -14,7 +14,9 @@ export function PageView({ doc }: { doc: Doc }) {
     <article className="qe-page" aria-label={t('doc.paragraphLabel')} lang={doc.attrs['xml:lang']}>
       <div
         onFocusCapture={() => {
-          update(doc.id, (d) => { d.selection = { kind: 'text' }; });
+          update(doc.id, (d) => {
+            d.selection = { kind: 'text' };
+          });
         }}
       >
         <EditableText
@@ -24,7 +26,13 @@ export function PageView({ doc }: { doc: Doc }) {
           placeholder={t('doc.placeholder')}
           className="qe-page-p"
           onChange={(v) => {
-            update(doc.id, (d) => { d.paragraph = v; }, 'field-paragraph');
+            update(
+              doc.id,
+              (d) => {
+                d.paragraph = v;
+              },
+              'field-paragraph',
+            );
           }}
         />
       </div>
@@ -34,8 +42,16 @@ export function PageView({ doc }: { doc: Doc }) {
           role="group"
           aria-label={t('context.multipleChoice')}
           className="qe-object"
-          data-selected={doc.selection.kind === 'question' || doc.selection.kind === 'answer' ? 'true' : undefined}
-          aria-current={doc.selection.kind === 'question' || doc.selection.kind === 'answer' ? 'true' : undefined}
+          data-selected={
+            doc.selection.kind === 'question' || doc.selection.kind === 'answer'
+              ? 'true'
+              : undefined
+          }
+          aria-current={
+            doc.selection.kind === 'question' || doc.selection.kind === 'answer'
+              ? 'true'
+              : undefined
+          }
           onBlur={(e) => {
             // Empty fields only count as problems once focus has left the whole object.
             if (e.currentTarget.contains(e.relatedTarget)) return;
@@ -47,7 +63,9 @@ export function PageView({ doc }: { doc: Doc }) {
           onFocusCapture={(e) => {
             const row = (e.target as HTMLElement).closest<HTMLElement>('[data-answer-id]');
             const answerId = row?.dataset['answerId'];
-            update(doc.id, (d) => { d.selection = answerId ? { kind: 'answer', id: answerId } : { kind: 'question' }; });
+            update(doc.id, (d) => {
+              d.selection = answerId ? { kind: 'answer', id: answerId } : { kind: 'question' };
+            });
           }}
         >
           <span className="qe-object-tab" aria-hidden="true">
@@ -60,14 +78,25 @@ export function PageView({ doc }: { doc: Doc }) {
             placeholder={t('doc.promptPlaceholder')}
             className="qe-prompt"
             onChange={(v) => {
-              update(doc.id, (d) => { if (d.question) d.question.prompt = v; }, 'field-prompt');
+              update(
+                doc.id,
+                (d) => {
+                  if (d.question) d.question.prompt = v;
+                },
+                'field-prompt',
+              );
             }}
           />
           <ol className="qe-answers" data-has-correct={q.correctId ? 'true' : undefined}>
             {q.answers.map((answer) => {
               const correct = q.correctId === answer.id;
               return (
-                <li key={answer.id} className="qe-answer" data-answer-id={answer.id} data-correct={correct ? 'true' : undefined}>
+                <li
+                  key={answer.id}
+                  className="qe-answer"
+                  data-answer-id={answer.id}
+                  data-correct={correct ? 'true' : undefined}
+                >
                   <span className="qe-answer-letter" aria-hidden="true">
                     {answer.id}
                   </span>
@@ -78,10 +107,14 @@ export function PageView({ doc }: { doc: Doc }) {
                     placeholder={t('doc.answerPlaceholder')}
                     className="qe-answer-text"
                     onChange={(v) => {
-                      update(doc.id, (d) => {
-                        const a = d.question?.answers.find((x) => x.id === answer.id);
-                        if (a) a.text = v;
-                      }, `field-answer-${answer.id}`);
+                      update(
+                        doc.id,
+                        (d) => {
+                          const a = d.question?.answers.find((x) => x.id === answer.id);
+                          if (a) a.text = v;
+                        },
+                        `field-answer-${answer.id}`,
+                      );
                     }}
                   />
                   <button
@@ -91,7 +124,9 @@ export function PageView({ doc }: { doc: Doc }) {
                     data-control-id="choice.markCorrect"
                     aria-label={t('doc.markCorrectAnswer', { letter: answer.id })}
                     aria-pressed={correct}
-                    onClick={() => { controller.markCorrect(answer.id); }}
+                    onClick={() => {
+                      controller.markCorrect(answer.id);
+                    }}
                   >
                     {correct ? t('doc.correct') : t('doc.markCorrect')}
                   </button>
@@ -99,7 +134,14 @@ export function PageView({ doc }: { doc: Doc }) {
               );
             })}
           </ol>
-          <button type="button" className="qe-btn qe-addanswer" data-control-id="choice.addAnswer" onClick={() => { controller.addAnswer(); }}>
+          <button
+            type="button"
+            className="qe-btn qe-addanswer"
+            data-control-id="choice.addAnswer"
+            onClick={() => {
+              controller.addAnswer();
+            }}
+          >
             {t('doc.addAnswer')}
           </button>
         </div>
@@ -125,7 +167,13 @@ function HowAnswer() {
         {t('doc.howAnswer')}
       </p>
       <div className="qe-howanswer-row">
-        <button type="button" className="qe-btn" onClick={() => { controller.insertChoice(); }}>
+        <button
+          type="button"
+          className="qe-btn"
+          onClick={() => {
+            controller.insertChoice();
+          }}
+        >
           {t('doc.multipleChoice')}
         </button>
         {later(t('doc.shortAnswer'))}

@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, useImperativeHandle, useRef, useState } from 'react';
+import { type ReactNode, type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { IconChevronDown, IconChevronRight } from './Icons';
 
 export interface TreeRow {
@@ -16,18 +16,18 @@ export interface TreeRow {
 }
 
 export interface TreeViewHandle {
-  focusRow(id: string): void;
-  focusFirst(): boolean;
+  focusRow: (id: string) => void;
+  focusFirst: () => boolean;
 }
 
 export interface TreeViewProps {
   label: string;
   rows: readonly TreeRow[];
   /** `Enter`, `Space` or a click on a row. */
-  onActivate(id: string): void;
-  onToggle(id: string, expanded: boolean): void;
+  onActivate: (id: string) => void;
+  onToggle: (id: string, expanded: boolean) => void;
   /** A printable key was typed on the tree: the app sends it to the filter. */
-  onType?(char: string): void;
+  onType?: (char: string) => void;
   /** Above this many rows only the visible rows are rendered (default 500). */
   virtualizeAfter?: number;
   ref?: Ref<TreeViewHandle>;
@@ -40,14 +40,26 @@ const OVERSCAN = 10;
  * Flat `role="tree"` with roving focus. Rows carry `aria-level`, `aria-setsize` and
  * `aria-posinset`, so a virtualised tree (more than 500 rows) still reads completely.
  */
-export function TreeView({ label, rows, onActivate, onToggle, onType, virtualizeAfter = 500, ref }: TreeViewProps) {
+export function TreeView({
+  label,
+  rows,
+  onActivate,
+  onToggle,
+  onType,
+  virtualizeAfter = 500,
+  ref,
+}: TreeViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
+  const [viewport, setViewport] = useState(600);
   const virtual = rows.length > virtualizeAfter;
+  useEffect(() => {
+    const height = containerRef.current?.clientHeight;
+    if (virtual && height) setViewport(height);
+  }, [virtual]);
   const effectiveActive = rows.some((r) => r.id === activeId) ? activeId : (rows[0]?.id ?? null);
 
-  const viewport = containerRef.current?.clientHeight || 600;
   const start = virtual ? Math.max(0, Math.floor(scrollTop / TREE_ROW_HEIGHT) - OVERSCAN) : 0;
   const end = virtual
     ? Math.min(rows.length, Math.ceil((scrollTop + viewport) / TREE_ROW_HEIGHT) + OVERSCAN)
@@ -72,7 +84,8 @@ export function TreeView({ label, rows, onActivate, onToggle, onType, virtualize
       setScrollTop(container.scrollTop);
     }
     // The row may not be rendered yet (virtualised); focus after the next frame.
-    const find = () => containerRef.current?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(id)}"]`);
+    const find = () =>
+      containerRef.current?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(id)}"]`);
     const el = find();
     if (el) el.focus();
     else requestAnimationFrame(() => find()?.focus());
@@ -149,7 +162,13 @@ export function TreeView({ label, rows, onActivate, onToggle, onType, virtualize
       data-virtual={virtual ? 'true' : undefined}
       style={virtual ? { overflowY: 'auto', maxHeight: '100%' } : undefined}
       onKeyDown={onKeyDown}
-      onScroll={virtual ? (e) => { setScrollTop(e.currentTarget.scrollTop); } : undefined}
+      onScroll={
+        virtual
+          ? (e) => {
+              setScrollTop(e.currentTarget.scrollTop);
+            }
+          : undefined
+      }
     >
       {virtual ? <div style={{ height: start * TREE_ROW_HEIGHT }} aria-hidden="true" /> : null}
       {visible.map(({ row }) => (
@@ -165,7 +184,10 @@ export function TreeView({ label, rows, onActivate, onToggle, onType, virtualize
           tabIndex={row.id === effectiveActive ? 0 : -1}
           className="qe-treeitem"
           data-selected={row.selected ? '' : undefined}
-          style={{ paddingLeft: 6 + (row.level - 1) * 14, height: virtual ? TREE_ROW_HEIGHT : undefined }}
+          style={{
+            paddingLeft: 6 + (row.level - 1) * 14,
+            height: virtual ? TREE_ROW_HEIGHT : undefined,
+          }}
           onFocus={() => {
             setActiveId(row.id);
           }}
@@ -181,7 +203,12 @@ export function TreeView({ label, rows, onActivate, onToggle, onType, virtualize
           {row.content}
         </div>
       ))}
-      {virtual ? <div style={{ height: Math.max(0, rows.length - end) * TREE_ROW_HEIGHT }} aria-hidden="true" /> : null}
+      {virtual ? (
+        <div
+          style={{ height: Math.max(0, rows.length - end) * TREE_ROW_HEIGHT }}
+          aria-hidden="true"
+        />
+      ) : null}
     </div>
   );
 }

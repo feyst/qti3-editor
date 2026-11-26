@@ -1,11 +1,18 @@
-import { type Ref, useEffect, useId, useImperativeHandle, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  type Ref,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { SearchHit, SearchIndex } from '../commands/search';
 import { focusFallback } from '../focus/restore';
 import { IconSearch } from './Icons';
 
 export interface CommandSearchHandle {
   /** Alt+Q: remember where focus was and focus the search field. */
-  focusSearch(): void;
+  focusSearch: () => void;
 }
 
 export interface CommandSearchProps {
@@ -15,9 +22,9 @@ export interface CommandSearchProps {
   placeholder: string;
   noResults: string;
   plannedLabel: string;
-  kindLabel(kind: SearchHit['kind']): string;
+  kindLabel: (kind: SearchHit['kind']) => string;
   /** Live-region text for the result count, e.g. "3 results". */
-  resultCount(n: number): string;
+  resultCount: (n: number) => string;
   ref?: Ref<CommandSearchHandle>;
 }
 
@@ -26,7 +33,16 @@ export interface CommandSearchProps {
  * ranks first. `Enter` moves focus to the target of the hit; `Esc` goes back to where the
  * user was.
  */
-export function CommandSearch({ index, label, placeholder, noResults, plannedLabel, kindLabel, resultCount, ref }: CommandSearchProps) {
+export function CommandSearch({
+  index,
+  label,
+  placeholder,
+  noResults,
+  plannedLabel,
+  kindLabel,
+  resultCount,
+  ref,
+}: CommandSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const returnRef = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState('');
@@ -39,7 +55,8 @@ export function CommandSearch({ index, label, placeholder, noResults, plannedLab
 
   const rememberReturn = () => {
     const el = document.activeElement;
-    if (el instanceof HTMLElement && el !== document.body && el !== inputRef.current) returnRef.current = el;
+    if (el instanceof HTMLElement && el !== document.body && el !== inputRef.current)
+      returnRef.current = el;
   };
 
   useImperativeHandle(ref, () => ({
@@ -49,10 +66,6 @@ export function CommandSearch({ index, label, placeholder, noResults, plannedLab
       inputRef.current?.select();
     },
   }));
-
-  useEffect(() => {
-    setActive(0);
-  }, [query]);
 
   const close = (restore: boolean) => {
     setOpen(false);
@@ -97,6 +110,7 @@ export function CommandSearch({ index, label, placeholder, noResults, plannedLab
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
+          setActive(0);
           setOpen(true);
         }}
         onFocus={() => {
@@ -126,7 +140,13 @@ export function CommandSearch({ index, label, placeholder, noResults, plannedLab
           }
         }}
       />
-      <ul id={listId} role="listbox" aria-label={label} className="qe-search-list" hidden={!(open && query.trim() !== '')}>
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label={label}
+        className="qe-search-list"
+        hidden={!(open && query.trim() !== '')}
+      >
         {hits.map((hit, i) => (
           <li
             key={`${hit.kind}:${hit.id}`}
@@ -153,7 +173,11 @@ export function CommandSearch({ index, label, placeholder, noResults, plannedLab
             {hit.shortcut ? <span className="qe-menuitem-shortcut">{hit.shortcut}</span> : null}
           </li>
         ))}
-        {hits.length === 0 && query.trim() !== '' ? <li className="qe-search-empty" role="presentation">{noResults}</li> : null}
+        {hits.length === 0 && query.trim() !== '' ? (
+          <li className="qe-search-empty" role="presentation">
+            {noResults}
+          </li>
+        ) : null}
       </ul>
       <div role="status" className="qe-sr">
         {open && query.trim() !== '' ? resultCount(hits.length) : ''}

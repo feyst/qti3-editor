@@ -11,13 +11,20 @@ export interface DocumentTabsProps {
   label: string;
   tabs: readonly DocumentTab[];
   activeId: string;
-  onActivate(id: string): void;
-  onClose(id: string): void;
+  onActivate: (id: string) => void;
+  onClose: (id: string) => void;
   unsavedLabel: string;
 }
 
 /** Tab strip: roving tabindex, `←/→` move, `Enter` opens, `Delete` closes (schil.md section 1). */
-export function DocumentTabs({ label, tabs, activeId, onActivate, onClose, unsavedLabel }: DocumentTabsProps) {
+export function DocumentTabs({
+  label,
+  tabs,
+  activeId,
+  onActivate,
+  onClose,
+  unsavedLabel,
+}: DocumentTabsProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const rovingId = tabs.some((t) => t.id === focusId) ? focusId : activeId;
@@ -69,47 +76,52 @@ export function DocumentTabs({ label, tabs, activeId, onActivate, onClose, unsav
       {tabs.map((tab) => {
         const selected = tab.id === activeId;
         return (
-          <div key={tab.id} role="presentation" className="qe-doctab-wrap" data-selected={selected ? 'true' : undefined}>
           <div
-            role="tab"
-            id={`qe-doctab-${tab.id}`}
-            aria-label={tab.dirty ? `${tab.title}, ${unsavedLabel}` : tab.title}
-            aria-selected={selected}
-            aria-controls="qe-doc-panel"
-            tabIndex={rovingId === tab.id ? 0 : -1}
-            className="qe-doctab"
-            data-tab-id={tab.id}
-            onKeyDown={(e) => {
-              onKeyDown(e, tab.id, tab.closable ?? false);
-            }}
-            onFocus={() => {
-              setFocusId(tab.id);
-            }}
-            onClick={() => {
-              onActivate(tab.id);
-            }}
-            onAuxClick={(e) => {
-              if (e.button === 1 && tab.closable) onClose(tab.id);
-            }}
+            key={tab.id}
+            role="presentation"
+            className="qe-doctab-wrap"
+            data-selected={selected ? 'true' : undefined}
           >
-            <span className="qe-doctab-title">{tab.title}</span>
-            {tab.dirty ? (
-              <span aria-hidden="true" className="qe-doctab-dirty">
-                •
-              </span>
-            ) : null}
-          </div>
-          {tab.closable ? (
-            <span
-              aria-hidden="true"
-              className="qe-doctab-close"
+            <div
+              role="tab"
+              id={`qe-doctab-${tab.id}`}
+              aria-label={tab.dirty ? `${tab.title}, ${unsavedLabel}` : tab.title}
+              aria-selected={selected}
+              aria-controls="qe-doc-panel"
+              tabIndex={rovingId === tab.id ? 0 : -1}
+              className="qe-doctab"
+              data-tab-id={tab.id}
+              onKeyDown={(e) => {
+                onKeyDown(e, tab.id, tab.closable ?? false);
+              }}
+              onFocus={() => {
+                setFocusId(tab.id);
+              }}
               onClick={() => {
-                onClose(tab.id);
+                onActivate(tab.id);
+              }}
+              onAuxClick={(e) => {
+                if (e.button === 1 && tab.closable) onClose(tab.id);
               }}
             >
-              ×
-            </span>
-          ) : null}
+              <span className="qe-doctab-title">{tab.title}</span>
+              {tab.dirty ? (
+                <span aria-hidden="true" className="qe-doctab-dirty">
+                  •
+                </span>
+              ) : null}
+            </div>
+            {tab.closable ? (
+              <span
+                aria-hidden="true"
+                className="qe-doctab-close"
+                onClick={() => {
+                  onClose(tab.id);
+                }}
+              >
+                ×
+              </span>
+            ) : null}
           </div>
         );
       })}

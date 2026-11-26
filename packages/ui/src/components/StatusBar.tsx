@@ -23,7 +23,8 @@ export function ProblemCounter({
   label: string;
   onPress?: () => void;
 }) {
-  const icon = kind === 'error' ? <IconError /> : kind === 'warning' ? <IconWarning /> : <IconCheck />;
+  const icon =
+    kind === 'error' ? <IconError /> : kind === 'warning' ? <IconWarning /> : <IconCheck />;
   return (
     <button type="button" className={`qe-problem-counter qe-sev-${kind}`} onClick={onPress}>
       {icon}

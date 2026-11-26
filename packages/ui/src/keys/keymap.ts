@@ -1,5 +1,12 @@
 import type { ParseKeys } from 'i18next';
-import { type Environment, type Os, formatBinding, parseBinding, ariaKeyShortcut, type ParsedBinding } from './keys';
+import {
+  type Environment,
+  type Os,
+  formatBinding,
+  parseBinding,
+  ariaKeyShortcut,
+  type ParsedBinding,
+} from './keys';
 
 export type I18nKey = ParseKeys;
 
@@ -48,7 +55,9 @@ export const KEYMAP: readonly KeymapEntry[] = [
   e('view.preview', 'menu.view.preview', 'Ctrl+F2', 'Ctrl+F2', '⌥⌘4'),
   e('view.backToEditing', 'preview.backToEditing', 'Esc', 'Esc', 'Esc'),
   e('view.nextRegion', 'menu.view.nextRegion', 'F6', 'F6', 'F6', { alsoMac: '⌥⌘6' }),
-  e('view.previousRegion', 'menu.view.previousRegion', 'Shift+F6', 'Shift+F6', '⇧F6', { alsoMac: '⇧⌥⌘6' }),
+  e('view.previousRegion', 'menu.view.previousRegion', 'Shift+F6', 'Shift+F6', '⇧F6', {
+    alsoMac: '⇧⌥⌘6',
+  }),
   e('menubar.focus', 'menu.focusMenubar', 'F10', 'F10', ''),
   e('menu.open.file', 'menu.file.title', 'Alt+F', 'Alt+F', ''),
   e('menu.open.edit', 'menu.edit.title', 'Alt+E', 'Alt+E', ''),
@@ -58,7 +67,14 @@ export const KEYMAP: readonly KeymapEntry[] = [
   e('menu.open.item', 'menu.item.title', 'Alt+T', 'Alt+T', ''),
   e('menu.open.help', 'menu.help.title', 'Alt+H', 'Alt+H', ''),
   e('search.open', 'search.title', 'Alt+Q', 'Alt+Q', '', { webMac: '⌘K' }),
-  e('insert.multipleChoice', 'menu.insert.question.multipleChoice', 'Ctrl+Shift+M', 'Ctrl+Shift+M', '⇧⌘M', NONE),
+  e(
+    'insert.multipleChoice',
+    'menu.insert.question.multipleChoice',
+    'Ctrl+Shift+M',
+    'Ctrl+Shift+M',
+    '⇧⌘M',
+    NONE,
+  ),
   e('insert.equation', 'menu.insert.equation', 'Alt+=', 'Alt+=', '⌃='),
   e('format.bold', 'menu.format.bold', 'Ctrl+B', 'Ctrl+B', '⌘B'),
   e('format.italic', 'menu.format.italic', 'Ctrl+I', 'Ctrl+I', '⌘I'),
@@ -107,13 +123,18 @@ export function resolveBinding(entry: KeymapEntry, env: Environment): ResolvedBi
   return {
     binding,
     parsed: parseBinding(binding),
-    alsoParsed: allBindingsFor(entry, env).slice(1).flatMap((b) => parseBinding(b) ?? []),
+    alsoParsed: allBindingsFor(entry, env)
+      .slice(1)
+      .flatMap((b) => parseBinding(b) ?? []),
     label: formatBinding(binding, env.os),
     ariaKeyShortcuts: ariaKeyShortcut(binding),
   };
 }
 
-export function findEntry(id: string, keymap: readonly KeymapEntry[] = KEYMAP): KeymapEntry | undefined {
+export function findEntry(
+  id: string,
+  keymap: readonly KeymapEntry[] = KEYMAP,
+): KeymapEntry | undefined {
   return keymap.find((entry) => entry.id === id);
 }
 

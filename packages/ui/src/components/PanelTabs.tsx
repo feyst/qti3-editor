@@ -17,7 +17,7 @@ export function PanelTabs({
   label: string;
   tabs: readonly PanelTabDef[];
   selectedId: string;
-  onSelect(id: string): void;
+  onSelect: (id: string) => void;
 }) {
   return (
     <Tabs

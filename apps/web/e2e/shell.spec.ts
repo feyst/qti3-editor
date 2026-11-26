@@ -23,7 +23,9 @@ test.describe('shell, keyboard only', () => {
     expect((await active(page)).text).toContain('Multiple choice');
     await press(page, 'Enter');
     await expect.poll(async () => (await active(page)).field).toBe('prompt');
-    await expect(page.getByRole('listitem').filter({ has: page.locator('[data-answer-id]') })).toHaveCount(0);
+    await expect(
+      page.getByRole('listitem').filter({ has: page.locator('[data-answer-id]') }),
+    ).toHaveCount(0);
     await expect(page.locator('[data-answer-id]')).toHaveCount(3);
     await expect(page.getByRole('button', { name: '1 warning' })).toBeVisible();
 
@@ -41,12 +43,16 @@ test.describe('shell, keyboard only', () => {
     await press(page, 'Space');
     await press(page, 'Tab');
     await press(page, 'Enter');
-    await expect(page.getByRole('status').filter({ hasText: 'Correct' }).first()).toContainText('score 1 of 1');
+    await expect(page.getByRole('status').filter({ hasText: 'Correct' }).first()).toContainText(
+      'score 1 of 1',
+    );
     await expect(page.getByRole('complementary', { name: 'Result' })).toContainText('MAXSCORE');
 
     // Esc returns the cursor to where it was.
     await press(page, 'Escape');
-    await expect(page.getByRole('main', { name: 'Document' }).locator('[data-mark-correct="A"]')).toBeVisible();
+    await expect(
+      page.getByRole('main', { name: 'Document' }).locator('[data-mark-correct="A"]'),
+    ).toBeVisible();
     await expect.poll(async () => (await active(page)).tag).not.toBe('BODY');
 
     // Ctrl+S: dialog with name field focused; Enter saves.
@@ -54,7 +60,9 @@ test.describe('shell, keyboard only', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
     expect((await active(page)).tag).toBe('INPUT');
     // The memory platform answers the save picker with this path.
-    await page.evaluate(() => { window.__qti3?.controller.nextPick('/Documents/pigment.zip'); });
+    await page.evaluate(() => {
+      window.__qti3?.controller.nextPick('/Documents/pigment.zip');
+    });
     await press(page, 'Enter');
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
@@ -120,7 +128,9 @@ test.describe('shell, keyboard only', () => {
     await press(page, 'Escape', 'Escape');
   });
 
-  test('Alt+Q search: QTI name hit focuses the field; structure hit goes to Structure', async ({ page }) => {
+  test('Alt+Q search: QTI name hit focuses the field; structure hit goes to Structure', async ({
+    page,
+  }) => {
     await openApp(page);
     await newItem(page);
     await press(page, 'Tab', 'Enter'); // insert multiple choice
@@ -145,7 +155,9 @@ test.describe('shell, keyboard only', () => {
     await expect.poll(async () => (await active(page)).role).toBe('treeitem');
   });
 
-  test('views: Ctrl+Shift+3 shows XML with focus on it, Ctrl+Shift+1 restores the cursor', async ({ page }) => {
+  test('views: Ctrl+Shift+3 shows XML with focus on it, Ctrl+Shift+1 restores the cursor', async ({
+    page,
+  }) => {
     await openApp(page);
     await newItem(page);
     await page.keyboard.type('abc');
@@ -157,9 +169,13 @@ test.describe('shell, keyboard only', () => {
     await expect.poll(async () => (await active(page)).field).toBe('paragraph');
   });
 
-  test('package filter: genetics gives 16 items, arrows and Enter open a second tab', async ({ page }) => {
+  test('package filter: genetics gives 16 items, arrows and Enter open a second tab', async ({
+    page,
+  }) => {
     await openApp(page);
-    await page.evaluate(() => { window.__qti3?.queueSample(); });
+    await page.evaluate(() => {
+      window.__qti3?.queueSample();
+    });
     await page.getByRole('button', { name: 'Open a file or package…' }).click();
     await expect(page.getByRole('tree', { name: 'Package' })).toBeVisible();
     await expectFocusNotBody(page, 'open package');
@@ -169,7 +185,9 @@ test.describe('shell, keyboard only', () => {
     await press(page, 'ArrowDown');
     expect((await active(page)).role).toBe('treeitem');
     await press(page, 'Enter');
-    await expect(page.getByRole('tablist', { name: 'Open documents' }).getByRole('tab')).toHaveCount(2);
+    await expect(
+      page.getByRole('tablist', { name: 'Open documents' }).getByRole('tab'),
+    ).toHaveCount(2);
     await expectFocusNotBody(page, 'open item from tree');
     await expect.poll(async () => (await active(page)).field).toBe('paragraph');
   });
@@ -184,7 +202,9 @@ test.describe('shell, keyboard only', () => {
     await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
     for (let i = 0; i < 6; i += 1) {
       await press(page, 'Tab');
-      expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
+      expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(
+        true,
+      );
     }
     await press(page, 'Escape');
     await expect(page.getByRole('dialog')).toBeHidden();
@@ -196,22 +216,33 @@ test.describe('shell, keyboard only', () => {
     await newItem(page);
     await page.keyboard.type('changed');
     // Focus the tab and press Delete.
-    await page.getByRole('tablist', { name: 'Open documents' }).getByRole('tab', { selected: true }).focus();
+    await page
+      .getByRole('tablist', { name: 'Open documents' })
+      .getByRole('tab', { selected: true })
+      .focus();
     await press(page, 'Delete');
     await expect(page.getByRole('dialog', { name: 'Save changes?' })).toBeVisible();
     await page.getByRole('button', { name: "Don't save" }).click();
-    await expect(page.getByRole('tablist', { name: 'Open documents' }).getByRole('tab')).toHaveCount(1);
+    await expect(
+      page.getByRole('tablist', { name: 'Open documents' }).getByRole('tab'),
+    ).toHaveCount(1);
     await expectFocusNotBody(page, 'closed tab');
     expect((await active(page)).tag).toBe('BUTTON');
   });
 
-  test('crash recovery: recovered block on Start, opening it puts the cursor in the paragraph', async ({ page }) => {
+  test('crash recovery: recovered block on Start, opening it puts the cursor in the paragraph', async ({
+    page,
+  }) => {
     await openApp(page);
     await newItem(page);
     await page.keyboard.type('unsaved work');
     // Work is kept when the tab goes to the background; then the browser crashes.
-    await page.evaluate(() => { window.__qti3?.controller.goToBackground(); });
-    await page.evaluate(() => { window.__qti3?.crashAndRestart(); });
+    await page.evaluate(() => {
+      window.__qti3?.controller.goToBackground();
+    });
+    await page.evaluate(() => {
+      window.__qti3?.crashAndRestart();
+    });
     await expect(page.getByRole('heading', { name: /Recovered:/ })).toBeVisible();
     await expect.poll(async () => (await active(page)).text).toContain('Open recovered version');
     await press(page, 'Enter');
@@ -228,7 +259,14 @@ test.describe('shell, keyboard only', () => {
         const el = document.activeElement as HTMLElement | null;
         if (!el || el === document.body) return { body: true, ring: false };
         const s = getComputedStyle(el);
-        return { body: false, ring: s.outlineStyle !== 'none' || s.boxShadow !== 'none' || el.hasAttribute('data-focus-visible') || el.matches('.qe-menutitle, .qe-menuitem') };
+        return {
+          body: false,
+          ring:
+            s.outlineStyle !== 'none' ||
+            s.boxShadow !== 'none' ||
+            el.hasAttribute('data-focus-visible') ||
+            el.matches('.qe-menutitle, .qe-menuitem'),
+        };
       });
       if (info.body) break; // end of page: focus goes to the browser, not an app action
       expect(info.ring).toBe(true);
@@ -245,7 +283,9 @@ test.describe('platform differences', () => {
     // Open the New submenu and check the item has no shortcut text.
     const newMenu = page.getByRole('menuitem', { name: 'New', exact: true });
     await newMenu.click();
-    const item = page.getByRole('menu', { name: 'New' }).getByRole('menuitem', { name: 'Item', exact: true });
+    const item = page
+      .getByRole('menu', { name: 'New' })
+      .getByRole('menuitem', { name: 'Item', exact: true });
     await expect(item).not.toContainText('Ctrl');
     await expect(page.getByRole('menuitem', { name: /^Save/ }).first()).toContainText(/Ctrl\+S|⌘S/);
   });
@@ -255,12 +295,16 @@ test.describe('platform differences', () => {
     await press(page, 'Control+n');
     await expect.poll(async () => (await active(page)).field).toBe('paragraph');
     await press(page, 'Control+s');
-    await expect(page.getByRole('dialog', { name: 'Save package' }).getByLabel('Where')).toBeVisible();
+    await expect(
+      page.getByRole('dialog', { name: 'Save package' }).getByLabel('Where'),
+    ).toBeVisible();
     await press(page, 'Escape');
     await expect.poll(async () => (await active(page)).field).toBe('paragraph');
   });
 
-  test('macOS desktop: no menu bar in the window, Shift+Cmd+M inserts a question', async ({ page }) => {
+  test('macOS desktop: no menu bar in the window, Shift+Cmd+M inserts a question', async ({
+    page,
+  }) => {
     await openApp(page, 'os:mac,runtime:tauri');
     await expect(page.getByRole('menubar')).toHaveCount(0);
     await page.keyboard.press('Meta+n');
@@ -269,14 +313,23 @@ test.describe('platform differences', () => {
     await expect.poll(async () => (await active(page)).field).toBe('prompt');
   });
 
-  test('Firefox/Safari: download button, kept-in-browser status, info bar, close dialog', async ({ page }) => {
+  test('Firefox/Safari: download button, kept-in-browser status, info bar, close dialog', async ({
+    page,
+  }) => {
     await openApp(page, 'browser:firefox');
     await newItem(page);
     await page.keyboard.type('x');
     await expect(page.getByRole('button', { name: 'Download package (.zip)' })).toBeVisible();
     await expect(page.getByText(/This browser cannot save back to your files/)).toBeVisible();
-    await expect(page.getByRole('status').filter({ hasText: /Kept in this browser · 1 change, not downloaded yet/ })).toBeVisible();
-    await page.getByRole('tablist', { name: 'Open documents' }).getByRole('tab', { selected: true }).focus();
+    await expect(
+      page
+        .getByRole('status')
+        .filter({ hasText: /Kept in this browser · 1 change, not downloaded yet/ }),
+    ).toBeVisible();
+    await page
+      .getByRole('tablist', { name: 'Open documents' })
+      .getByRole('tab', { selected: true })
+      .focus();
     await press(page, 'Delete');
     await expect(page.getByRole('dialog', { name: 'Download before closing?' })).toBeVisible();
     await page.getByRole('button', { name: 'Cancel' }).click();
@@ -289,8 +342,15 @@ test.describe('platform differences', () => {
 
 test.describe('accessibility (axe)', () => {
   const run = async (page: import('@playwright/test').Page) => {
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.any.map((a) => a.message).join('/')}`).join(' | ')}`)).toEqual([]);
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      results.violations.map(
+        (v) =>
+          `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.any.map((a) => a.message).join('/')}`).join(' | ')}`,
+      ),
+    ).toEqual([]);
   };
 
   test('Start tab', async ({ page }) => {

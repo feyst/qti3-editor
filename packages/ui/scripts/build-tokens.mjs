@@ -16,18 +16,45 @@ const themeBlock = (mode, indent = '') =>
 
 const fc = tokens.forcedColors;
 const forced = {
-  canvas: 'Canvas', chrome: 'Canvas', panel: 'Canvas', surface: fc.surface,
-  text: fc.text, 'text-muted': fc.text, rule: fc.rule, 'rule-strong': fc.text,
-  'ctrl-border': fc['ctrl-border'], hover: 'Canvas', pressed: 'ButtonFace',
-  accent: fc.accent, 'accent-weak': 'Canvas', 'sel-text': fc.text, 'on-accent': fc['on-accent'],
-  focus: fc.focus, error: fc.text, 'error-weak': 'Canvas', warn: fc.text, 'warn-weak': 'Canvas',
-  ok: fc.text, note: fc.text,
-  'page-bg': 'Canvas', 'page-text': fc.text, 'page-muted': fc.text, 'page-rule': fc.rule,
-  'page-object-rule': fc.text, 'page-control': fc.text, 'page-accent': fc.accent,
-  'page-on-accent': fc['on-accent'], 'page-focus': fc.text, 'page-error': fc.text,
-  'page-error-weak': 'Canvas', 'page-warn': fc.text, 'page-warn-weak': 'Canvas',
-  'page-ok': fc.text, 'page-ok-weak': 'Canvas',
-  'menu-shadow': 'none', 'page-shadow': `0 0 0 1px ${fc.text}`,
+  canvas: 'Canvas',
+  chrome: 'Canvas',
+  panel: 'Canvas',
+  surface: fc.surface,
+  text: fc.text,
+  'text-muted': fc.text,
+  rule: fc.rule,
+  'rule-strong': fc.text,
+  'ctrl-border': fc['ctrl-border'],
+  hover: 'Canvas',
+  pressed: 'ButtonFace',
+  accent: fc.accent,
+  'accent-weak': 'Canvas',
+  'sel-text': fc.text,
+  'on-accent': fc['on-accent'],
+  focus: fc.focus,
+  error: fc.text,
+  'error-weak': 'Canvas',
+  warn: fc.text,
+  'warn-weak': 'Canvas',
+  ok: fc.text,
+  note: fc.text,
+  'page-bg': 'Canvas',
+  'page-text': fc.text,
+  'page-muted': fc.text,
+  'page-rule': fc.rule,
+  'page-object-rule': fc.text,
+  'page-control': fc.text,
+  'page-accent': fc.accent,
+  'page-on-accent': fc['on-accent'],
+  'page-focus': fc.text,
+  'page-error': fc.text,
+  'page-error-weak': 'Canvas',
+  'page-warn': fc.text,
+  'page-warn-weak': 'Canvas',
+  'page-ok': fc.text,
+  'page-ok-weak': 'Canvas',
+  'menu-shadow': 'none',
+  'page-shadow': `0 0 0 1px ${fc.text}`,
 };
 
 const fonts = Object.entries(tokens.font).map(([k, v]) => decl(k, v));
@@ -79,7 +106,9 @@ ${themeBlock('dark')}
    Selection and "on" states keep an outline or border, never a fill alone (richtlijn.md section 10). */
 @media (forced-colors: active) {
   :root {
-${Object.entries(forced).map(([k, v]) => `    --qe-${k}: ${v};`).join('\n')}
+${Object.entries(forced)
+  .map(([k, v]) => `    --qe-${k}: ${v};`)
+  .join('\n')}
   }
 }
 
@@ -90,7 +119,11 @@ ${Object.entries(forced).map(([k, v]) => `    --qe-${k}: ${v};`).join('\n')}
 
 if (process.argv.includes('--check')) {
   let current = '';
-  try { current = readFileSync(outFile, 'utf8'); } catch { /* missing */ }
+  try {
+    current = readFileSync(outFile, 'utf8');
+  } catch {
+    /* missing */
+  }
   if (current !== css) {
     console.error('tokens.css is out of date: run `pnpm --filter @qti3-editor/ui tokens`.');
     process.exit(1);

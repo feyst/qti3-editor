@@ -14,7 +14,11 @@ export function useShortcuts(isBlocked: () => boolean = () => false): void {
       if (event.defaultPrevented || event.isComposing) return;
       if (isBlocked()) return;
       for (const [id, resolved] of bindings) {
-        if ([resolved.parsed, ...resolved.alsoParsed].some((p) => p !== null && matchesEvent(p, event))) {
+        if (
+          [resolved.parsed, ...resolved.alsoParsed].some(
+            (p) => p !== null && matchesEvent(p, event),
+          )
+        ) {
           if (commands.state(id) === 'ready') {
             event.preventDefault();
             event.stopPropagation();

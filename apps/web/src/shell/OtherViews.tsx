@@ -4,11 +4,18 @@ import { useShell } from './context';
 import { STRUCTURE_NODES } from './structure';
 import type { Doc } from './store';
 
-export function XmlView({ doc }: { doc: Doc }) {
+export function XmlView() {
   const { t } = useTranslation();
-  void doc;
   return (
-    <textarea className="qe-xml" data-xml-view readOnly aria-readonly="true" aria-label={t('doc.xmlTitle')} value={t('doc.placeholderView', { view: t('menu.view.xml') })} rows={12} />
+    <textarea
+      className="qe-xml"
+      data-xml-view
+      readOnly
+      aria-readonly="true"
+      aria-label={t('doc.xmlTitle')}
+      value={t('doc.placeholderView', { view: t('menu.view.xml') })}
+      rows={12}
+    />
   );
 }
 
@@ -39,7 +46,9 @@ export function StructureView({ doc }: { doc: Doc }) {
         label={t('doc.structureTitle')}
         rows={rows}
         onActivate={(id) => {
-          store.getState().update(doc.id, (d) => { d.selection = { kind: 'structure', node: id }; });
+          store.getState().update(doc.id, (d) => {
+            d.selection = { kind: 'structure', node: id };
+          });
         }}
         onToggle={() => undefined}
       />
@@ -48,5 +57,5 @@ export function StructureView({ doc }: { doc: Doc }) {
 }
 
 export function OtherViews({ doc }: { doc: Doc }) {
-  return doc.view === 'structure' ? <StructureView doc={doc} /> : <XmlView doc={doc} />;
+  return doc.view === 'structure' ? <StructureView doc={doc} /> : <XmlView />;
 }

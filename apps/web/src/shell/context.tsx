@@ -18,7 +18,13 @@ export interface ShellContextValue {
 
 const Ctx = createContext<ShellContextValue | null>(null);
 
-export function ShellContextProvider({ value, children }: { value: ShellContextValue; children: ReactNode }) {
+export function ShellContextProvider({
+  value,
+  children,
+}: {
+  value: ShellContextValue;
+  children: ReactNode;
+}) {
   return <Ctx value={value}>{children}</Ctx>;
 }
 

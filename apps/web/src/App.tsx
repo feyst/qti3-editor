@@ -11,9 +11,13 @@ export function App() {
   // e2e builds can restart the app on a new platform to simulate a crash (`qti3:restart`).
   const [generation, setGeneration] = useState(0);
   useEffect(() => {
-    const restart = () => { setGeneration((g) => g + 1); };
+    const restart = () => {
+      setGeneration((g) => g + 1);
+    };
     window.addEventListener('qti3:restart', restart);
-    return () => { window.removeEventListener('qti3:restart', restart); };
+    return () => {
+      window.removeEventListener('qti3:restart', restart);
+    };
   }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const runtime = useMemo(() => createShellRuntime({ platform }), [generation]);

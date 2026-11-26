@@ -1,4 +1,4 @@
-import { useEffect, useRef, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type SyntheticEvent, type ReactNode } from 'react';
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
 import type { Os } from '../keys/keys';
 
@@ -9,7 +9,7 @@ export interface DialogButton {
   readonly label: string;
   readonly role: DialogButtonRole;
   /** Runs the action; the dialog then closes unless `keepOpen` is set. */
-  onPress?(): void;
+  onPress?: () => void;
   readonly keepOpen?: boolean;
 }
 
@@ -18,7 +18,10 @@ export interface DialogButton {
  * macOS and GNOME (Linux): destructive and other choices left, Cancel and then the default
  * button last.
  */
-export function orderDialogButtons<T extends { role: DialogButtonRole }>(buttons: readonly T[], os: Os): T[] {
+export function orderDialogButtons<T extends { role: DialogButtonRole }>(
+  buttons: readonly T[],
+  os: Os,
+): T[] {
   const by = (role: DialogButtonRole) => buttons.filter((b) => b.role === role);
   const others = [...by('destructive'), ...by('normal')];
   if (os === 'win') return [...by('default'), ...others, ...by('cancel')];
@@ -31,7 +34,7 @@ export interface ShellDialogProps {
   os: Os;
   buttons: readonly DialogButton[];
   /** Called for every way of closing (buttons, Esc). */
-  onClose(): void;
+  onClose: () => void;
   children: ReactNode;
   /** Id for tests. */
   dialogId?: string;
@@ -42,7 +45,15 @@ export interface ShellDialogProps {
  * to the opener. Initial focus: first text field (text selected), else the default button.
  * `Enter` in a text field activates the default button.
  */
-export function ShellDialog({ isOpen, title, os, buttons, onClose, children, dialogId }: ShellDialogProps) {
+export function ShellDialog({
+  isOpen,
+  title,
+  os,
+  buttons,
+  onClose,
+  children,
+  dialogId,
+}: ShellDialogProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const ordered = orderDialogButtons(buttons, os);
   const defaultButton = buttons.find((b) => b.role === 'default');
@@ -57,7 +68,8 @@ export function ShellDialog({ isOpen, title, os, buttons, onClose, children, dia
       form.querySelector<HTMLElement>('[data-default-button]');
     if (target) {
       target.focus();
-      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) target.select();
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)
+        target.select();
     }
   }, [isOpen]);
 
@@ -66,7 +78,7 @@ export function ShellDialog({ isOpen, title, os, buttons, onClose, children, dia
     if (!button.keepOpen) onClose();
   };
 
-  const onSubmit = (event: FormEvent) => {
+  const onSubmit = (event: SyntheticEvent) => {
     event.preventDefault();
     if (defaultButton) press(defaultButton);
   };

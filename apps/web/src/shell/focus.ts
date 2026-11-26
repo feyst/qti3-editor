@@ -5,16 +5,21 @@ import { readCursor } from '@qti3-editor/ui';
  * target is looked up again for a few frames before giving up. Callers always pass a
  * fallback chain, so focus never ends on `body` (schil.md section 2).
  */
-export function focusSoon(find: () => HTMLElement | null, fallback?: () => boolean, tries = 30): void {
+export function focusSoon(
+  find: () => HTMLElement | null,
+  fallback?: () => boolean,
+  tries = 30,
+): void {
   const attempt = (left: number) => {
     const el = find();
     if (el?.isConnected) {
       el.focus();
       if (document.activeElement === el) return;
     }
-    if (left > 0) requestAnimationFrame(() => {
-      attempt(left - 1);
-    });
+    if (left > 0)
+      requestAnimationFrame(() => {
+        attempt(left - 1);
+      });
     else fallback?.();
   };
   attempt(tries);

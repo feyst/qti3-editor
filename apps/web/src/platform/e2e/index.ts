@@ -11,7 +11,8 @@ import {
   type Platform,
   type StorageMode,
 } from '@qti3-editor/platform';
-import { createMemoryPlatform, type MemoryController } from '@qti3-editor/platform/testing';
+import { createMemoryPlatform } from '@qti3-editor/platform/testing';
+import type { Qti3Hooks } from './types';
 
 function read(): { os: OperatingSystem; mode: StorageMode } {
   const raw = new URLSearchParams(location.search).get('env') ?? '';
@@ -27,7 +28,16 @@ function read(): { os: OperatingSystem; mode: StorageMode } {
   return { os, mode };
 }
 
-const FOLDERS = ['Genetics', 'Cells', 'Ecology', 'Evolution', 'Anatomy', 'Physiology', 'Botany', 'Microbiology'];
+const FOLDERS = [
+  'Genetics',
+  'Cells',
+  'Ecology',
+  'Evolution',
+  'Anatomy',
+  'Physiology',
+  'Botany',
+  'Microbiology',
+];
 export const SAMPLE_PATH = '/Documents/Biology/Biology exam.zip';
 
 /** A sample package of 128 items in 8 folders. */
@@ -36,7 +46,12 @@ function samplePackage(): Uint8Array {
   FOLDERS.forEach((folder, f) => {
     for (let i = 1; i <= 16; i += 1) {
       const name = `${folder.toLowerCase()}-question-${String(i)}`;
-      files.push(textFile(`items/${folder}/${name}.xml`, `<qti-assessment-item identifier="${name}" f="${String(f)}"/>`));
+      files.push(
+        textFile(
+          `items/${folder}/${name}.xml`,
+          `<qti-assessment-item identifier="${name}" f="${String(f)}"/>`,
+        ),
+      );
     }
   });
   return zipPackage(createPackageData(files));
@@ -50,19 +65,8 @@ export const platform: Platform = new Proxy({} as Platform, {
   get: (_target, key) => current.platform[key as keyof Platform],
 });
 
-declare global {
-  interface Window {
-    __qti3?: {
-      readonly controller: MemoryController;
-      queueSample(): void;
-      /** Simulates a crash, then starts the app again on the same disk and recovery store. */
-      crashAndRestart(): void;
-    };
-  }
-}
-
 function publish(): void {
-  window.__qti3 = {
+  const hooks: Qti3Hooks = {
     get controller() {
       return current.controller;
     },
@@ -75,5 +79,6 @@ function publish(): void {
       window.dispatchEvent(new Event('qti3:restart'));
     },
   };
+  (window as unknown as { __qti3?: Qti3Hooks }).__qti3 = hooks;
 }
 publish();

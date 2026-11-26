@@ -41,11 +41,16 @@ const rules: Rule[] = [
   (b, env) =>
     env.os === 'mac' && b.ctrl && b.alt ? 'Control+Option is the VoiceOver modifier' : null,
   (b, env) =>
-    env.os === 'mac' && (is(b, 'am', '8') || is(b, 'am', 'F5')) ? 'macOS accessibility shortcut' : null,
+    env.os === 'mac' && (is(b, 'am', '8') || is(b, 'am', 'F5'))
+      ? 'macOS accessibility shortcut'
+      : null,
   // Ctrl+Alt is AltGr on Windows and Linux: it types characters.
   (b, env) =>
     env.os !== 'mac' && b.ctrl && b.alt ? 'Ctrl+Alt is AltGr on Windows and Linux' : null,
-  (b) => (is(b, 'cs', 'Q') || is(b, 'ms', 'Q') ? 'Ctrl+Shift+Q / Shift+Cmd+Q quits the browser or logs out' : null),
+  (b) =>
+    is(b, 'cs', 'Q') || is(b, 'ms', 'Q')
+      ? 'Ctrl+Shift+Q / Shift+Cmd+Q quits the browser or logs out'
+      : null,
   // macOS: Option alone types characters.
   (b, env) =>
     env.os === 'mac' && b.alt && !b.meta && !b.ctrl && (LETTERS_DIGITS.test(b.key) || b.key === '=')
@@ -66,10 +71,7 @@ const rules: Rule[] = [
   (b, env) => (env.os === 'win' && b.meta ? 'Win+* is reserved by Windows' : null),
   (b, env) =>
     env.os === 'win' &&
-    (is(b, 'a', 'Tab') ||
-      is(b, 'a', 'Space') ||
-      is(b, 'c', 'Escape') ||
-      is(b, 'cs', 'Escape'))
+    (is(b, 'a', 'Tab') || is(b, 'a', 'Space') || is(b, 'c', 'Escape') || is(b, 'cs', 'Escape'))
       ? 'Windows system shortcut'
       : null,
   // Linux: Super is the desktop's.
@@ -88,15 +90,35 @@ const rules: Rule[] = [
     const primary = env.os === 'mac' ? 'm' : 'c';
     const withShift = `${primary}s`;
     if (
-      anyOf(b, primary, ['N', 'T', 'W', 'Tab', 'R', 'F5', 'L', 'D', 'H', 'J', 'P', 'PageUp', 'PageDown']) ||
+      anyOf(b, primary, [
+        'N',
+        'T',
+        'W',
+        'Tab',
+        'R',
+        'F5',
+        'L',
+        'D',
+        'H',
+        'J',
+        'P',
+        'PageUp',
+        'PageDown',
+      ]) ||
       anyOf(b, withShift, ['N', 'T', 'W', 'Tab', 'R', 'I', 'J', 'C', 'M', 'S', 'B', 'O', 'Delete'])
     ) {
       return 'reserved by the browser';
     }
     if (b.key === 'F5' && !b.alt && !b.shift && !b.meta) return 'reload';
     if (is(b, '', 'F11') || is(b, '', 'F12')) return 'full screen / developer tools';
-    if (is(b, primary, '1') || /^[2-9]$/.test(b.key) && is(b, primary, b.key)) return 'switches browser tab';
-    if (is(b, 'a', 'D') || is(b, 'a', 'Home') || is(b, 'a', 'ArrowLeft') || is(b, 'a', 'ArrowRight')) {
+    if (is(b, primary, '1') || (/^[2-9]$/.test(b.key) && is(b, primary, b.key)))
+      return 'switches browser tab';
+    if (
+      is(b, 'a', 'D') ||
+      is(b, 'a', 'Home') ||
+      is(b, 'a', 'ArrowLeft') ||
+      is(b, 'a', 'ArrowRight')
+    ) {
       return 'address bar / history navigation';
     }
     return null;
@@ -104,9 +126,10 @@ const rules: Rule[] = [
 ];
 
 export function checkBinding(binding: string, env: Environment): string | null {
+  if (/(^|\+)(insert|capslock)\+/i.test(binding))
+    return 'Insert and CapsLock are the screen reader modifier';
   const parsed = parseBinding(binding);
   if (!parsed) return null;
-  if (/(^|\+)(insert|capslock)\+/i.test(binding)) return 'Insert and CapsLock are the screen reader modifier';
   for (const rule of rules) {
     const hit = rule(parsed, env);
     if (hit) return hit;

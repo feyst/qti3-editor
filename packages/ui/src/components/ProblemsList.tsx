@@ -9,7 +9,7 @@ export interface ProblemRow {
   readonly message: string;
   /** Where: "Question 1, answer A". */
   readonly place: string;
-  onActivate(): void;
+  onActivate: () => void;
 }
 
 export function ProblemsList({
@@ -18,7 +18,7 @@ export function ProblemsList({
   emptyText,
 }: {
   problems: readonly ProblemRow[];
-  severityLabel(severity: Severity): string;
+  severityLabel: (severity: Severity) => string;
   emptyText: string;
 }) {
   if (problems.length === 0) return <p className="qe-empty">{emptyText}</p>;

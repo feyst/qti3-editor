@@ -22,7 +22,12 @@ export function ToolBar({ label, children }: { label: string; children: ReactNod
 }
 
 export function ToolSeparator({ className }: { className?: string }) {
-  return <Separator orientation="vertical" className={`qe-toolbar-sep${className ? ` ${className}` : ''}`} />;
+  return (
+    <Separator
+      orientation="vertical"
+      className={`qe-toolbar-sep${className ? ` ${className}` : ''}`}
+    />
+  );
 }
 
 export interface ToolButtonProps {
@@ -51,8 +56,20 @@ export interface ToolButtonProps {
  * (schil.md section 4); keyboard focus works as usual.
  */
 export function ToolButton(props: ToolButtonProps) {
-  const { label, shortcut, ariaKeyShortcuts, icon, text, controlId, pressed, disabled, plannedNote, hasMenu, onPress, className: extra } =
-    props;
+  const {
+    label,
+    shortcut,
+    ariaKeyShortcuts,
+    icon,
+    text,
+    controlId,
+    pressed,
+    disabled,
+    plannedNote,
+    hasMenu,
+    onPress,
+    className: extra,
+  } = props;
   const tip = [label, shortcut ? `(${shortcut})` : '', plannedNote ? `- ${plannedNote}` : '']
     .filter(Boolean)
     .join(' ');
@@ -61,7 +78,7 @@ export function ToolButton(props: ToolButtonProps) {
     <>
       {icon}
       {text ? <span>{text}</span> : null}
-      {hasMenu ? <span aria-hidden="true" className="qe-tbtn-caret">▾</span> : null}
+      {hasMenu ? <span aria-hidden="true" className="qe-tbtn-caret" /> : null}
     </>
   );
   const common = {
@@ -134,13 +151,13 @@ export function ToolMenuButton({
     <MenuTrigger>
       <Button
         aria-label={label}
-        className={`qe-tbtn qe-tbtn-text${className ? ` ${className}` : ""}`}
+        className={`qe-tbtn qe-tbtn-text${className ? ` ${className}` : ''}`}
         preventFocusOnPress={true}
         {...(controlId ? { 'data-control-id': controlId } : {})}
       >
         {icon}
         <span>{text}</span>
-        <span aria-hidden="true" className="qe-tbtn-caret">▾</span>
+        <span aria-hidden="true" className="qe-tbtn-caret" />
       </Button>
       <Popover className="qe-menu qe-menu-popover" placement="bottom start">
         <Menu

@@ -2,7 +2,15 @@ import { useId, useState, type ReactNode } from 'react';
 import { IconChevronDown, IconChevronRight } from './Icons';
 
 /** Panel title bar (26 px, 14 px / 600) with optional actions on the right. */
-export function PanelHeader({ title, titleId, actions }: { title: string; titleId?: string; actions?: ReactNode }) {
+export function PanelHeader({
+  title,
+  titleId,
+  actions,
+}: {
+  title: string;
+  titleId?: string;
+  actions?: ReactNode;
+}) {
   return (
     <div className="qe-panelhead">
       <h2 id={titleId} className="qe-panelhead-title">

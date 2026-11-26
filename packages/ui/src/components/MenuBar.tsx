@@ -23,7 +23,7 @@ export interface MenuItemNode {
   readonly role?: 'checkbox' | 'radio';
   readonly checked?: boolean;
   readonly state: CommandState;
-  onSelect(): void;
+  onSelect: () => void;
 }
 export interface MenuSubmenuNode {
   readonly kind: 'submenu';
@@ -47,10 +47,10 @@ export interface MenuDef {
 
 export interface MenuBarHandle {
   /** Focus the menu bar (F10, or Alt on its own). Remembers where focus was. */
-  focusBar(): void;
+  focusBar: () => void;
   /** Open a menu by id and focus its first item (Alt+letter). */
-  openMenu(id: string): void;
-  isFocusWithin(): boolean;
+  openMenu: (id: string) => void;
+  isFocusWithin: () => boolean;
 }
 
 export interface MenuBarProps {
@@ -79,6 +79,7 @@ function enabledItems(list: HTMLElement): ItemEl[] {
 export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: MenuBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const returnRef = useRef<HTMLElement | null>(null);
+  const pendingCounter = useRef(0);
   const [activeId, setActiveId] = useState<string>(menus[0]?.id ?? '');
   const [openId, setOpenId] = useState<string | null>(null);
   const [subPath, setSubPath] = useState<readonly string[]>([]);
@@ -88,7 +89,11 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
 
   const rememberReturn = useCallback(() => {
     const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== document.body && !rootRef.current?.contains(active)) {
+    if (
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      !rootRef.current?.contains(active)
+    ) {
       returnRef.current = active;
     }
   }, []);
@@ -114,15 +119,12 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
     else focusFallback();
   }, [closeAll]);
 
-  const openMenu = useCallback(
-    (id: string, which: 'first' | 'last' | null = 'first') => {
-      setActiveId(id);
-      setOpenId(id);
-      setSubPath([]);
-      setPending(which ? { key: id, which, n: Math.random() } : null);
-    },
-    [],
-  );
+  const openMenu = useCallback((id: string, which: 'first' | 'last' | null = 'first') => {
+    setActiveId(id);
+    setOpenId(id);
+    setSubPath([]);
+    setPending(which ? { key: id, which, n: ++pendingCounter.current } : null);
+  }, []);
 
   useImperativeHandle(
     ref,
@@ -258,7 +260,8 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
       event.preventDefault();
       event.stopPropagation();
     };
-    const parentItem = () => list.closest('li')?.querySelector<HTMLElement>(':scope > [role^="menuitem"]');
+    const parentItem = () =>
+      list.closest('li')?.querySelector<HTMLElement>(':scope > [role^="menuitem"]');
     switch (event.key) {
       case 'ArrowDown':
         stop();
@@ -319,7 +322,9 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
         if (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
           const letter = event.key.toLowerCase();
           const ordered = [...items.slice(index + 1), ...items.slice(0, index + 1)];
-          ordered.find((el) => (el.dataset['label'] ?? '').toLowerCase().startsWith(letter))?.focus();
+          ordered
+            .find((el) => (el.dataset['label'] ?? '').toLowerCase().startsWith(letter))
+            ?.focus();
         }
     }
   };
@@ -331,7 +336,7 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
     const key = `${list.dataset['menuKey'] ?? ''}/${id}`;
     const depth = key.split('/').length - 2;
     setSubPath((p) => [...p.slice(0, depth), id]);
-    setPending({ key, which: 'first', n: Math.random() });
+    setPending({ key, which: 'first', n: ++pendingCounter.current });
   };
 
   const activate = (node: MenuItemNode) => {
@@ -344,7 +349,12 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
     node.onSelect();
   };
 
-  const renderList = (items: readonly MenuNode[], key: string, labelledBy: string, menuId: string) => (
+  const renderList = (
+    items: readonly MenuNode[],
+    key: string,
+    labelledBy: string,
+    menuId: string,
+  ) => (
     <ul
       role="menu"
       className="qe-menu"
@@ -393,7 +403,13 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
         return (
           <li key={node.id} role="none" className="qe-menu-li">
             <div
-              role={node.role === 'checkbox' ? 'menuitemcheckbox' : node.role === 'radio' ? 'menuitemradio' : 'menuitem'}
+              role={
+                node.role === 'checkbox'
+                  ? 'menuitemcheckbox'
+                  : node.role === 'radio'
+                    ? 'menuitemradio'
+                    : 'menuitem'
+              }
               tabIndex={-1}
               className="qe-menuitem"
               data-item-id={node.id}
@@ -434,7 +450,10 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
       {menus.map((menu) => {
         const titleId = `qe-menutitle-${menu.id}`;
         const isOpen = openId === menu.id;
-        const index = mnemonics && menu.mnemonic ? menu.label.toLowerCase().indexOf(menu.mnemonic.toLowerCase()) : -1;
+        const index =
+          mnemonics && menu.mnemonic
+            ? menu.label.toLowerCase().indexOf(menu.mnemonic.toLowerCase())
+            : -1;
         return (
           <div key={menu.id} className="qe-menubar-slot">
             <div

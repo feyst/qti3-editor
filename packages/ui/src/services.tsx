@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import type { CommandRegistry } from './commands/registry';
 import type { SearchIndex } from './commands/search';
 import { CursorMemory } from './focus/cursorMemory';
@@ -65,7 +72,7 @@ export function useRegion(
   ref: { readonly current: HTMLElement | null },
 ): void {
   const { regions } = useShellServices();
-  const { id, order, isActive, enter } = region;
+  const { id, order, isActive, enter, keepInRing } = region;
   const isActiveRef = useMemo(() => isActive, [isActive]);
   const enterRef = useMemo(() => enter, [enter]);
   useEffect(
@@ -75,8 +82,9 @@ export function useRegion(
         order,
         getElement: () => ref.current,
         ...(isActiveRef ? { isActive: isActiveRef } : {}),
+        ...(keepInRing ? { keepInRing } : {}),
         ...(enterRef ? { enter: enterRef } : {}),
       }),
-    [regions, id, order, ref, isActiveRef, enterRef],
+    [regions, id, order, ref, isActiveRef, enterRef, keepInRing],
   );
 }

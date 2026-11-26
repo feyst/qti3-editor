@@ -1,4 +1,10 @@
-import { IconPlus, PanelHeader, TreeView, type TreeRow, type TreeViewHandle } from '@qti3-editor/ui';
+import {
+  IconPlus,
+  PanelHeader,
+  TreeView,
+  type TreeRow,
+  type TreeViewHandle,
+} from '@qti3-editor/ui';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
@@ -31,15 +37,27 @@ export function PackagePanel() {
   const { rows, matches, total } = useMemo(() => {
     const all = pkg?.items ?? [];
     const f = filter.trim().toLowerCase();
-    const shown = f ? all.filter((i) => i.title.toLowerCase().includes(f) || i.folder.toLowerCase().includes(f)) : all;
+    const shown = f
+      ? all.filter((i) => i.title.toLowerCase().includes(f) || i.folder.toLowerCase().includes(f))
+      : all;
     const folders = [...new Set(shown.map((i) => i.folder))];
     const out: TreeRow[] = [];
     const itemsGroupId = 'group:items';
     const itemsOpen = f !== '' || !collapsed.has(itemsGroupId);
     const groupCount = 5;
     out.push({
-      id: itemsGroupId, level: 1, expandable: shown.length > 0, expanded: itemsOpen, setSize: groupCount, posInSet: 1,
-      content: (<><span>{t('package.items')}</span><span className="qe-treeitem-count">{shown.length}</span></>),
+      id: itemsGroupId,
+      level: 1,
+      expandable: shown.length > 0,
+      expanded: itemsOpen,
+      setSize: groupCount,
+      posInSet: 1,
+      content: (
+        <>
+          <span>{t('package.items')}</span>
+          <span className="qe-treeitem-count">{shown.length}</span>
+        </>
+      ),
     });
     if (itemsOpen) {
       folders.forEach((folder, fi) => {
@@ -47,14 +65,36 @@ export function PackagePanel() {
         const inFolder = shown.filter((i) => i.folder === folder);
         const open = f !== '' || !collapsed.has(folderId);
         out.push({
-          id: folderId, level: 2, expandable: true, expanded: open, parentId: itemsGroupId, setSize: folders.length, posInSet: fi + 1,
-          content: (<><span>{highlight(folder, f)}</span><span className="qe-treeitem-count">{inFolder.length}</span></>),
+          id: folderId,
+          level: 2,
+          expandable: true,
+          expanded: open,
+          parentId: itemsGroupId,
+          setSize: folders.length,
+          posInSet: fi + 1,
+          content: (
+            <>
+              <span>{highlight(folder, f)}</span>
+              <span className="qe-treeitem-count">{inFolder.length}</span>
+            </>
+          ),
         });
         if (open) {
           inFolder.forEach((item, ii) => {
             out.push({
-              id: `item:${item.id}`, level: 3, parentId: folderId, setSize: inFolder.length, posInSet: ii + 1,
-              content: (<><span>{highlight(item.title, f)}</span>{item.draft ? <span className="qe-treeitem-tag">{t('package.draft')}</span> : null}</>),
+              id: `item:${item.id}`,
+              level: 3,
+              parentId: folderId,
+              setSize: inFolder.length,
+              posInSet: ii + 1,
+              content: (
+                <>
+                  <span>{highlight(item.title, f)}</span>
+                  {item.draft ? (
+                    <span className="qe-treeitem-tag">{t('package.draft')}</span>
+                  ) : null}
+                </>
+              ),
             });
           });
         }
@@ -62,29 +102,56 @@ export function PackagePanel() {
     }
     (['stimuli', 'tests', 'media'] as const).forEach((g, i) => {
       out.push({
-        id: `group:${g}`, level: 1, setSize: groupCount, posInSet: i + 2,
-        content: (<><span>{t(`package.${g}`)}</span><span className="qe-treeitem-count">0</span></>),
+        id: `group:${g}`,
+        level: 1,
+        setSize: groupCount,
+        posInSet: i + 2,
+        content: (
+          <>
+            <span>{t(`package.${g}`)}</span>
+            <span className="qe-treeitem-count">0</span>
+          </>
+        ),
       });
     });
-    out.push({ id: 'group:properties', level: 1, setSize: groupCount, posInSet: 5, content: <span>{t('package.properties')}</span> });
+    out.push({
+      id: 'group:properties',
+      level: 1,
+      setSize: groupCount,
+      posInSet: 5,
+      content: <span>{t('package.properties')}</span>,
+    });
     return { rows: out, matches: shown, total: all.length };
   }, [pkg, filter, collapsed, t]);
 
-  const byId = useMemo(() => new Map<string, PackageItemSummary>((pkg?.items ?? []).map((i) => [`item:${i.id}`, i])), [pkg]);
+  const byId = useMemo(
+    () => new Map<string, PackageItemSummary>((pkg?.items ?? []).map((i) => [`item:${i.id}`, i])),
+    [pkg],
+  );
 
   return (
     <>
       <PanelHeader
         title={pkg?.name ?? t('package.title')}
         actions={
-          <button type="button" className="qe-iconbtn" aria-label={t('package.newInPackage')} title={t('package.newInPackage')} onClick={() => { controller.newItem(); }}>
+          <button
+            type="button"
+            className="qe-iconbtn"
+            aria-label={t('package.newInPackage')}
+            title={t('package.newInPackage')}
+            onClick={() => {
+              controller.newItem();
+            }}
+          >
             <IconPlus />
           </button>
         }
       />
       {pkg ? (
         <>
-          <p className="qe-pkg-where">{env.canSaveInPlace ? pkg.where : t('package.where.browser')}</p>
+          <p className="qe-pkg-where">
+            {env.canSaveInPlace ? pkg.where : t('package.where.browser')}
+          </p>
           <div className="qe-filter">
             <input
               ref={filterRef}
@@ -94,7 +161,9 @@ export function PackagePanel() {
               placeholder={t('package.filterPlaceholder')}
               value={filter}
               data-control-id="shell.packageFilter"
-              onChange={(e) => { setFilter(e.target.value); }}
+              onChange={(e) => {
+                setFilter(e.target.value);
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Escape' && filter !== '') {
                   e.preventDefault();
@@ -106,10 +175,14 @@ export function PackagePanel() {
                 }
               }}
             />
-            <span className="qe-filter-count" aria-live="polite">{t('package.count', { shown: matches.length, total })}</span>
+            <span className="qe-filter-count" aria-live="polite">
+              {t('package.count', { shown: matches.length, total })}
+            </span>
           </div>
           <div className="qe-side-body">
-            {matches.length === 0 && filter !== '' ? <p className="qe-empty">{t('package.noMatches')}</p> : null}
+            {matches.length === 0 && filter !== '' ? (
+              <p className="qe-empty">{t('package.noMatches')}</p>
+            ) : null}
             <TreeView
               ref={treeRef}
               label={t('package.title')}
@@ -139,4 +212,3 @@ export function PackagePanel() {
     </>
   );
 }
-

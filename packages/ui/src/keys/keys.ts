@@ -69,7 +69,7 @@ export function parseBinding(binding: string): ParsedBinding | null {
   let rest = binding;
   // Glyph notation: leading modifier glyphs, then one key.
   while (rest.length > 0) {
-    const first = [...rest][0] ?? '';
+    const first = String.fromCodePoint(rest.codePointAt(0) ?? 0);
     const mod = GLYPHS[first];
     if (!mod) break;
     mods[mod] = true;
@@ -180,7 +180,9 @@ export function ariaKeyShortcut(binding: string): string {
 }
 
 /** Detects the operating system of the visitor (or of the Tauri window). */
-export function detectOs(nav: Pick<Navigator, 'userAgent'> & { platform?: string } = navigator): Os {
+export function detectOs(
+  nav: Pick<Navigator, 'userAgent'> & { platform?: string } = navigator,
+): Os {
   const source = `${nav.platform ?? ''} ${nav.userAgent}`;
   if (/Mac|iPhone|iPad/i.test(source)) return 'mac';
   if (/Win/i.test(source)) return 'win';

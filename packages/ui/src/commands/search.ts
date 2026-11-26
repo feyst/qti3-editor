@@ -28,7 +28,11 @@ export interface SearchSource {
   hits(): readonly SearchHit[];
 }
 
-const normalise = (s: string) => s.toLowerCase().replace(/[\s_]+/g, ' ').trim();
+const normalise = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[\s_]+/g, ' ')
+    .trim();
 
 /** Higher is better; 0 is no match. A match on a QTI name ranks above everything else. */
 export function scoreHit(query: string, hit: SearchHit): number {

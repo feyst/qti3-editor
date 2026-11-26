@@ -20,7 +20,7 @@ export function Splitter({
   max: number;
   /** Which side of the splitter the panel is on: `left` panels grow to the right. */
   side: 'left' | 'right';
-  onChange(value: number): void;
+  onChange: (value: number) => void;
 }) {
   const drag = useRef<{ x: number; start: number } | null>(null);
   const clamp = (v: number) => Math.min(max, Math.max(min, v));

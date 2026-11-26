@@ -34,14 +34,23 @@ export function createShellRuntime(opts: {
   env?: ShellEnvironment;
 }): ShellRuntime {
   assertKeymapValid(KEYMAP);
-  const env = opts.env ?? detectEnvironment(opts.platform, typeof location === 'undefined' ? '' : location.search);
+  const env =
+    opts.env ??
+    detectEnvironment(opts.platform, typeof location === 'undefined' ? '' : location.search);
   const commands = new CommandRegistry();
   commands.register(...allCommandDefs(KEYMAP));
   const services = createShellServices(env, commands, new SearchIndex(), KEYMAP);
   const store = createShellStore();
   const menubarRef = createRef<MenuBarHandle>() as { current: MenuBarHandle | null };
   const searchRef = createRef<CommandSearchHandle>() as { current: CommandSearchHandle | null };
-  const controller = createController({ store, platform: opts.platform, env, services, menubar: menubarRef, searchBox: searchRef });
+  const controller = createController({
+    store,
+    platform: opts.platform,
+    env,
+    services,
+    menubar: menubarRef,
+    searchBox: searchRef,
+  });
   return {
     services,
     env,

@@ -41,7 +41,9 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     ]),
     item('file.open', inPlace ? 'menu.file.open' : 'menu.file.openAny'),
     ...(inPlace ? [item('file.openFolder', 'menu.file.openFolder')] : []),
-    sub('file.openRecent', 'menu.file.openRecent', [item('file.openRecent.none', 'menu.file.noRecent')]),
+    sub('file.openRecent', 'menu.file.openRecent', [
+      item('file.openRecent.none', 'menu.file.noRecent'),
+    ]),
     sep(),
     item('file.save', inPlace ? 'menu.file.save' : 'menu.file.download'),
     ...(inPlace ? [item('file.saveAs', 'menu.file.saveAs')] : []),
@@ -214,7 +216,9 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
 }
 
 /** Every command id with its label key: all menu items, plus keymap-only commands. */
-export function allCommandDefs(keymap: readonly KeymapEntry[]): { id: string; labelKey: I18nKey }[] {
+export function allCommandDefs(
+  keymap: readonly KeymapEntry[],
+): { id: string; labelKey: I18nKey }[] {
   const defs = new Map<string, I18nKey>();
   const walk = (specs: Spec[]) => {
     for (const spec of specs) {

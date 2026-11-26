@@ -110,18 +110,18 @@ export interface ShellState {
 }
 
 export interface ShellActions {
-  newItem(opts?: { withChoice?: boolean; title?: string; id?: string }): string;
-  openSummary(item: PackageItemSummary): string;
-  openFromSnapshot(snapshot: string, id?: string): string | null;
-  closeDoc(id: string): void;
-  activate(id: string): void;
-  update(id: string, fn: (doc: Doc) => void, changeKey?: string | null): void;
-  setPackage(pkg: PackageSummary | null): void;
-  setRecovered(entries: RecoverySummary[]): void;
-  setPanel(name: keyof ShellState['panels'], open: boolean): void;
-  setDialog(dialog: DialogState | null): void;
-  set(partial: Partial<ShellState>): void;
-  setStatus(id: string, status: SaveStatus, changes: number): void;
+  newItem: (opts?: { withChoice?: boolean; title?: string; id?: string }) => string;
+  openSummary: (item: PackageItemSummary) => string;
+  openFromSnapshot: (snapshot: string, id?: string) => string | null;
+  closeDoc: (id: string) => void;
+  activate: (id: string) => void;
+  update: (id: string, fn: (doc: Doc) => void, changeKey?: string | null) => void;
+  setPackage: (pkg: PackageSummary | null) => void;
+  setRecovered: (entries: RecoverySummary[]) => void;
+  setPanel: (name: keyof ShellState['panels'], open: boolean) => void;
+  setDialog: (dialog: DialogState | null) => void;
+  set: (partial: Partial<ShellState>) => void;
+  setStatus: (id: string, status: SaveStatus, changes: number) => void;
 }
 
 export type ShellStore = StoreApi<ShellState & ShellActions>;

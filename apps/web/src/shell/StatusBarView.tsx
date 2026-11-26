@@ -32,7 +32,10 @@ export function StatusBarView() {
     position =
       inPackage >= 0 && pkg
         ? t('status.position', { n: inPackage + 1, total: pkg.items.length })
-        : t('status.position', { n: docs.findIndex((d) => d.id === doc.id) + 1, total: docs.length });
+        : t('status.position', {
+            n: docs.findIndex((d) => d.id === doc.id) + 1,
+            total: docs.length,
+          });
   }
 
   let saveText = '';
@@ -41,23 +44,36 @@ export function StatusBarView() {
     const st = doc.status;
     switch (st.kind) {
       case 'never':
-        saveText = t('status.save.never');
+        // The platform keeps `never` until the first save; changes still make it "unsaved".
+        saveText = doc.changes > 0 ? t('status.save.dirty') : t('status.save.never');
         break;
       case 'saved':
-        saveText = st.savedAt ? t('status.save.saved', { time: formatTime(st.savedAt) }) : t('status.save.savedNoTime');
+        saveText = st.savedAt
+          ? t('status.save.saved', { time: formatTime(st.savedAt) })
+          : t('status.save.savedNoTime');
         break;
       case 'dirty':
         saveText = t('status.save.dirty');
         break;
       case 'partial':
-        saveText = t('status.save.partial', { time: formatTime(st.savedAt), count: st.pendingChanges, reason: st.reason ?? '' });
+        saveText = t('status.save.partial', {
+          time: formatTime(st.savedAt),
+          count: st.pendingChanges,
+          reason: st.reason ?? '',
+        });
         break;
       case 'kept-never':
-        saveText = st.changes > 0 ? t('status.kept.dirtyNever', { count: st.changes }) : t('status.kept.never');
+        saveText =
+          st.changes > 0
+            ? t('status.kept.dirtyNever', { count: st.changes })
+            : t('status.kept.never');
         downloadButton = true;
         break;
       case 'kept-dirty':
-        saveText = t('status.kept.dirty', { count: st.changes, time: formatTime(st.lastDownloadAt) });
+        saveText = t('status.kept.dirty', {
+          count: st.changes,
+          time: formatTime(st.lastDownloadAt),
+        });
         downloadButton = true;
         break;
       case 'kept-clean':
@@ -67,20 +83,49 @@ export function StatusBarView() {
   }
 
   const lang = doc ? doc.attrs['xml:lang'] : null;
-  const langKey = lang && (LANGUAGES as readonly string[]).includes(lang) ? LANG_KEY[lang as keyof typeof LANG_KEY] : null;
+  const langKey =
+    lang && (LANGUAGES as readonly string[]).includes(lang)
+      ? LANG_KEY[lang as keyof typeof LANG_KEY]
+      : null;
 
   return (
     <StatusBar label={t('status.region')}>
       <StatusSegment>{position}</StatusSegment>
       {doc ? (
         <StatusSegment>
-          {errors > 0 ? <ProblemCounter kind="error" label={t('status.errors', { count: errors })} onPress={() => { controller.goToFirstOfSeverity('error'); }} /> : null}
-          {warnings > 0 ? <ProblemCounter kind="warning" label={t('status.warnings', { count: warnings })} onPress={() => { controller.goToFirstOfSeverity('warning'); }} /> : null}
-          {errors + warnings === 0 ? <ProblemCounter kind="none" label={t('status.noProblems')} onPress={() => { controller.setPanel('problems', true); }} /> : null}
+          {errors > 0 ? (
+            <ProblemCounter
+              kind="error"
+              label={t('status.errors', { count: errors })}
+              onPress={() => {
+                controller.goToFirstOfSeverity('error');
+              }}
+            />
+          ) : null}
+          {warnings > 0 ? (
+            <ProblemCounter
+              kind="warning"
+              label={t('status.warnings', { count: warnings })}
+              onPress={() => {
+                controller.goToFirstOfSeverity('warning');
+              }}
+            />
+          ) : null}
+          {errors + warnings === 0 ? (
+            <ProblemCounter
+              kind="none"
+              label={t('status.noProblems')}
+              onPress={() => {
+                controller.setPanel('problems', true);
+              }}
+            />
+          ) : null}
         </StatusSegment>
       ) : null}
       <StatusSegment grow>
-        <span role="status" aria-live="polite" data-save-status>{saveText}</span>
+        <span role="status" aria-live="polite" data-save-status>
+          {saveText}
+        </span>
         {downloadButton ? (
           <button type="button" className="qe-linkbtn" onClick={() => void controller.save()}>
             {t('status.download')}
@@ -96,7 +141,9 @@ export function StatusBarView() {
               type="button"
               disabled={!doc}
               aria-pressed={doc?.view === view}
-              onClick={() => { controller.setView(view); }}
+              onClick={() => {
+                controller.setView(view);
+              }}
             >
               {t(`status.view.${view}`)}
             </button>
@@ -111,7 +158,9 @@ export function StatusBarView() {
           items={[0.75, 1, 1.25, 1.5, 2].map((z) => ({
             id: String(z),
             label: `${String(z * 100)}%`,
-            onAction: () => { store.getState().set({ pageZoom: z }); },
+            onAction: () => {
+              store.getState().set({ pageZoom: z });
+            },
           }))}
         />
       </StatusSegment>

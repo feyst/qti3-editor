@@ -7,6 +7,8 @@ export interface Region {
   getElement(): HTMLElement | null;
   /** False when the region is not part of the F6 ring (e.g. a closed panel). Default: visible. */
   isActive?(): boolean;
+  /** Stays in the ring while not rendered visibly (a closed drawer opens on entry). */
+  readonly keepInRing?: boolean;
   /**
    * Custom entry (e.g. the document puts the caret where it was). Return true when focus
    * was moved; otherwise the manager restores the last focused element.
@@ -57,7 +59,11 @@ export class RegionManager {
     return [...this.regions.values()]
       .filter((r) => {
         const el = r.getElement();
-        return el !== null && isVisible(el) && (r.isActive ? r.isActive() : true);
+        return (
+          el !== null &&
+          (r.keepInRing === true || isVisible(el)) &&
+          (r.isActive ? r.isActive() : true)
+        );
       })
       .sort((a, b) => a.order - b.order);
   }

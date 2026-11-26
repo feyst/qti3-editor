@@ -86,6 +86,7 @@ export default defineConfig(({ mode }) => {
     clearScreen: false,
     test: {
       include: ['src/**/*.test.{ts,tsx}'],
+      environment: 'jsdom',
     },
   };
 });

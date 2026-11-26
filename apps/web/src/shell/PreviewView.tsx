@@ -7,14 +7,31 @@ export function PreviewView({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const { store, controller } = useShell();
   const q = doc.question;
-  const set = (fn: (d: Doc) => void) => { store.getState().update(doc.id, fn); };
+  const set = (fn: (d: Doc) => void) => {
+    store.getState().update(doc.id, fn);
+  };
   return (
     <div className="qe-preview">
       <div className="qe-previewbar" role="group" aria-label={t('preview.bar')}>
-        <button type="button" className="qe-btn" onClick={() => { set((d) => { d.preview = { answerId: null, submitted: false }; }); }}>
+        <button
+          type="button"
+          className="qe-btn"
+          onClick={() => {
+            set((d) => {
+              d.preview = { answerId: null, submitted: false };
+            });
+          }}
+        >
           {t('preview.startAgain')}
         </button>
-        <button type="button" className="qe-btn" data-back-to-editing onClick={() => { controller.backToEditing(); }}>
+        <button
+          type="button"
+          className="qe-btn"
+          data-back-to-editing
+          onClick={() => {
+            controller.backToEditing();
+          }}
+        >
           {t('preview.backToEditing')}
         </button>
       </div>
@@ -24,7 +41,9 @@ export function PreviewView({ doc }: { doc: Doc }) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              set((d) => { d.preview.submitted = d.preview.answerId !== null; });
+              set((d) => {
+                d.preview.submitted = d.preview.answerId !== null;
+              });
             }}
           >
             <fieldset className="qe-fieldset">
@@ -37,7 +56,11 @@ export function PreviewView({ doc }: { doc: Doc }) {
                     value={answer.id}
                     checked={doc.preview.answerId === answer.id}
                     {...(i === 0 ? { 'data-preview-choice': '' } : {})}
-                    onChange={() => { set((d) => { d.preview = { answerId: answer.id, submitted: false }; }); }}
+                    onChange={() => {
+                      set((d) => {
+                        d.preview = { answerId: answer.id, submitted: false };
+                      });
+                    }}
                   />
                   <span>{answer.text || t('doc.answerLabel', { letter: answer.id })}</span>
                 </label>
@@ -61,7 +84,9 @@ export function ResultPanel({ doc }: { doc: Doc }) {
   const q = doc.question;
   const given = q?.answers.find((a) => a.id === doc.preview.answerId);
   const submitted = doc.preview.submitted;
-  const correct = Boolean(q && submitted && q.correctId !== null && q.correctId === doc.preview.answerId);
+  const correct = Boolean(
+    q && submitted && q.correctId !== null && q.correctId === doc.preview.answerId,
+  );
   const max = 1;
   const score = correct ? 1 : 0;
   return (
@@ -73,15 +98,25 @@ export function ResultPanel({ doc }: { doc: Doc }) {
       </p>
       <dl className="qe-result-list">
         <dt>{t('result.answerGiven')}</dt>
-        <dd>{submitted && given ? given.id : '–'} <code className="qe-qtiname">RESPONSE</code></dd>
+        <dd>
+          {submitted && given ? given.id : '–'} <code className="qe-qtiname">RESPONSE</code>
+        </dd>
         <dt>{t('result.score')}</dt>
-        <dd>{submitted ? score : '–'} <code className="qe-qtiname">SCORE</code></dd>
+        <dd>
+          {submitted ? score : '–'} <code className="qe-qtiname">SCORE</code>
+        </dd>
         <dt>{t('result.maximum')}</dt>
-        <dd>{max} <code className="qe-qtiname">MAXSCORE</code></dd>
+        <dd>
+          {max} <code className="qe-qtiname">MAXSCORE</code>
+        </dd>
         <dt>{t('result.completion')}</dt>
         <dd>
-          {t(submitted ? 'result.completionStatus.completed' : 'result.completionStatus.not_attempted')}{' '}
-          <code className="qe-qtiname">completionStatus</code>
+          {t(
+            submitted
+              ? 'result.completionStatus.completed'
+              : 'result.completionStatus.not_attempted',
+          )}{' '}
+          <code className="qe-qtiname">{'completionStatus'}</code>
         </dd>
       </dl>
       <details className="qe-details">

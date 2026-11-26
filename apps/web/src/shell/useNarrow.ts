@@ -1,18 +1,35 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 
-const QUERY = '(max-width: 1099px)';
+export interface Layout {
+  /** Package and Properties are drawers (effective width below 1100 px). */
+  narrow: boolean;
+  /** One column with a More menu in the toolbar (effective width below 700 px). */
+  compact: boolean;
+}
 
-/** True below 1100 px: Package and Properties become drawers (schil.md section 12). */
-export function useNarrow(): boolean {
-  return useSyncExternalStore(
-    (listener) => {
-      const mq = window.matchMedia(QUERY);
-      mq.addEventListener('change', listener);
-      return () => {
-        mq.removeEventListener('change', listener);
-      };
-    },
-    () => window.matchMedia(QUERY).matches,
-    () => false,
-  );
+const compute = (scale: number): Layout => {
+  const effective = window.innerWidth / scale;
+  return { narrow: effective < 1100, compact: effective < 700 };
+};
+
+/**
+ * Layout class from the effective viewport width: window width divided by the Interface
+ * size, so a larger interface reflows the same way as a smaller window (schil.md section 12).
+ */
+export function useLayout(scale: number): Layout {
+  const [layout, setLayout] = useState(() => compute(scale));
+  useEffect(() => {
+    const update = () => {
+      setLayout((prev) => {
+        const next = compute(scale);
+        return prev.narrow === next.narrow && prev.compact === next.compact ? prev : next;
+      });
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('resize', update);
+    };
+  }, [scale]);
+  return layout;
 }
