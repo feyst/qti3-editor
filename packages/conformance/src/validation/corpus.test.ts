@@ -103,10 +103,14 @@ function findings(): Map<string, Set<string>> {
       .map((e) => dirname(e.absPath)),
   ]);
   for (const dir of dirs) {
-    // Not part of the package: Finder junk and the zip the example directory was packed from.
+    // Not part of the package (ADR 0025): Finder junk, README files and the root-level zip.
     const files = listFiles(dir).filter((f) => {
       const name = f.slice(dir.length + 1);
-      return !name.endsWith('.DS_Store') && !(name.endsWith('.zip') && !name.includes('/'));
+      return (
+        !name.endsWith('.DS_Store') &&
+        !/(^|\/)readme(\.[a-z]+)?$/i.test(name) &&
+        !(name.endsWith('.zip') && !name.includes('/'))
+      );
     });
     const read = cp.readPackage(
       new Map(files.map((f) => [slash(relative(dir, f)), new Uint8Array(readFileSync(f))])),

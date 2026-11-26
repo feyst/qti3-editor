@@ -105,8 +105,8 @@
     ]
   },
   "AUTH-08": {
-    "status": "authoring-expected",
-    "note": "Editor policy rule (ADR 0022): the example is fine QTI, the editor shows the hint on purpose.",
+    "status": "rule-too-strict",
+    "note": "The feedback blocks only hold a qti-end-attempt-interaction ('Show Solution'), which is content. The rule must count interactions and printed variables as content, like AUTH-07 (spec-analist, ADR 0025); the entry drops out when model-validatie updates the rule.",
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/Example03-feedbackBlock-solution.xml",
       "qti-examples/QTI3_BPIG_Examples/items/Example04-feedbackBlock-templateBlock.xml",
@@ -177,21 +177,21 @@
     ]
   },
   "PKG-01": {
-    "status": "unreviewed",
+    "status": "example-violates-spec",
     "documents": [
       "qti-examples/PCI_ImplementationGuide_Examples/imsmanifest.xml",
       "qti-examples/qtiv3-examples/items/shared-vocabulary/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/pci/src/imsmanifest.xml"
     ],
-    "note": "Manifests added to the corpus test (readPackage + validatePackage). Mix of files missing from the package (hrefs to absent files, e.g. pci raphael.js) and files in the example directory that no resource lists (README, sibling items, other zips). Needs spec-analist judgement; the root-level zip and .DS_Store are already excluded by the test."
+    "note": "Files missing from the package or not listed in any resource (impl §6.1 MUST). README files are excluded by the corpus test (ADR 0025). Confirmed by the spec-analist."
   },
   "PKG-02": {
-    "status": "unreviewed",
+    "status": "example-violates-spec",
     "documents": ["qti-examples/QTI3_BPIG_Examples/imsmanifest.xml"],
-    "note": "BPIG manifest declares a resource of type imsqti_test_xmlv3p0 whose file has root qti-assessment-stimulus. Probably an example defect; to be confirmed by the spec-analist."
+    "note": "BPIG types passages/unbelievableNight.xml (root qti-assessment-stimulus) as imsqti_test_xmlv3p0. Confirmed by the spec-analist."
   },
   "PKG-03": {
-    "status": "unreviewed",
+    "status": "warning-confirmed",
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/imsmanifest.xml",
       "qti-examples/QTI3_BeginnersGuide_Examples/imsmanifest.xml",
@@ -203,17 +203,17 @@
       "qti-examples/qtiv3-examples/packaging/testWithLti/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/test_package_minfiles/imsmanifest.xml"
     ],
-    "note": "Items referenced by a test but not declared as dependency of its resource (BPIG, feedbackTest, test_package_minfiles, ...). Warning; spec-analist to decide warning-confirmed or rule-too-strict."
+    "note": "Referenced file is in the package but not reachable via file or dependency; impl §6 says a dependency 'can be used', so warning. Confirmed by the spec-analist."
   },
   "PKG-04": {
-    "status": "unreviewed",
+    "status": "example-violates-spec",
     "documents": [
       "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/metaData/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/test_package_minfiles/imsmanifest.xml"
     ],
-    "note": "Title or identifier in the resource metadata differs from the document. Spec-analist to decide whether the rule is right (QTI metadata should agree with the document) or too strict."
+    "note": "LOM identifier/title must match the item/test (md-bind §2.7.1.1, §2.7.1.2; info §4.1.1 'MUST be the same'). Confirmed by the spec-analist."
   },
   "RP-02": {
     "status": "example-violates-spec",
@@ -233,22 +233,22 @@
     ]
   },
   "STIM-01": {
-    "status": "unreviewed",
+    "status": "example-violates-spec",
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item1.xml",
       "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item2.xml",
       "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item3.xml"
     ],
-    "note": "BPIG items reference ../passages/unbelievableNight.xml, which is not a resource in the manifest. Probably an example defect; to be confirmed by the spec-analist."
+    "note": "Same defect as PKG-02: the stimulus resource has a test type. Confirmed by the spec-analist."
   },
   "TEST-05": {
-    "status": "unreviewed",
+    "status": "example-violates-spec",
     "documents": [
       "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/assessment.xml",
       "qti-examples/qtiv3-examples/packaging/feedbackTest/assessment.xml",
       "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/rtest.xml"
     ],
-    "note": "Adaptive items in a test part with submission-mode simultaneous. Spec-analist to confirm that this is a spec violation by the examples and not a rule that is too strict."
+    "note": "info §5.159.5: 'adaptive items are not compatible with the simultaneous mode'. Confirmed by the spec-analist."
   },
   "TEST-07": {
     "status": "example-violates-spec",
