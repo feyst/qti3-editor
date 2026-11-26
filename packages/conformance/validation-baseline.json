@@ -153,12 +153,13 @@
     "documents": ["qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_102016.xml"]
   },
   "LABEL-01": {
-    "status": "unreviewed",
+    "status": "example-violates-spec",
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/feedbackBlock-solution-random.xml",
       "qti-examples/qtiv3-examples/packaging/items/audio-video.xml",
       "qti-examples/qtiv3-examples/packaging/items/media_coords.xml"
-    ]
+    ],
+    "note": "label on content elements without tool-name/tool-version (info§5.15.5/§5.16.5/§5.20.5). BPIG feedbackBlock-solution-random: label on qti-text-entry-interaction (the packaging copy of the same item does have tool-name). media_coords: label on qti-media-interaction and object. label on track is excluded by ADR 0024: audio-video.xml is pending ADR 0024 (it drops out once model-validatie updates the rule; remove it from the baseline then). Confirmed by the spec-analist."
   },
   "MAP-01": {
     "status": "example-violates-spec",
@@ -175,6 +176,45 @@
       "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_WritingPostcard_02/extended_text_qti3.xml",
       "qti-examples/qtiv3-examples/packaging/items/choice_ruby.xml"
     ]
+  },
+  "PKG-01": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/PCI_ImplementationGuide_Examples/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/pci/src/imsmanifest.xml"
+    ],
+    "note": "Manifests added to the corpus test (readPackage + validatePackage). Mix of files missing from the package (hrefs to absent files, e.g. pci raphael.js) and files in the example directory that no resource lists (README, sibling items, other zips). Needs spec-analist judgement; the root-level zip and .DS_Store are already excluded by the test."
+  },
+  "PKG-02": {
+    "status": "unreviewed",
+    "documents": ["qti-examples/QTI3_BPIG_Examples/imsmanifest.xml"],
+    "note": "BPIG manifest declares a resource of type imsqti_test_xmlv3p0 whose file has root qti-assessment-stimulus. Probably an example defect; to be confirmed by the spec-analist."
+  },
+  "PKG-03": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/QTI3_BPIG_Examples/imsmanifest.xml",
+      "qti-examples/QTI3_BeginnersGuide_Examples/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/BBQsTest/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/feedbackTest/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/pci/src/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/sharedStimulus/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/testWithLti/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/imsmanifest.xml"
+    ],
+    "note": "Items referenced by a test but not declared as dependency of its resource (BPIG, feedbackTest, test_package_minfiles, ...). Warning; spec-analist to decide warning-confirmed or rule-too-strict."
+  },
+  "PKG-04": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/metaData/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/imsmanifest.xml"
+    ],
+    "note": "Title or identifier in the resource metadata differs from the document. Spec-analist to decide whether the rule is right (QTI metadata should agree with the document) or too strict."
   },
   "RP-02": {
     "status": "example-violates-spec",
@@ -193,9 +233,27 @@
       "qti-examples/qtiv3-examples/packaging/items/choice_ruby.xml"
     ]
   },
+  "STIM-01": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item1.xml",
+      "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item2.xml",
+      "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item3.xml"
+    ],
+    "note": "BPIG items reference ../passages/unbelievableNight.xml, which is not a resource in the manifest. Probably an example defect; to be confirmed by the spec-analist."
+  },
+  "TEST-05": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/assessment.xml",
+      "qti-examples/qtiv3-examples/packaging/feedbackTest/assessment.xml",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/rtest.xml"
+    ],
+    "note": "Adaptive items in a test part with submission-mode simultaneous. Spec-analist to confirm that this is a spec violation by the examples and not a rule that is too strict."
+  },
   "TEST-07": {
     "status": "example-violates-spec",
-    "note": "feedbackTest/assessment.xml: item-ref href \"Example03-feedbackBlock-solution/Example03-feedbackBlock-solution.xml\" points at a file that is not in the package (it is at id-5e216df10030/). Found once the corpus test got package context; classified by the conformance-tester as a broken link in the example, to be confirmed by the spec-analist.",
+    "note": "feedbackTest/assessment.xml: item-ref href points at Example03-feedbackBlock-solution/..., but the package (zip and manifest resource Example03-feedbackBlock-solution) has the file at id-5e216df10030/. Broken link in the example; href must refer to the item's file (info§5.6.5). Confirmed by the spec-analist.",
     "documents": ["qti-examples/qtiv3-examples/packaging/feedbackTest/assessment.xml"]
   },
   "TEST-08": {

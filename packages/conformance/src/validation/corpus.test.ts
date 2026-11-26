@@ -1,9 +1,22 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { parseDocument, validateDocuments, type PackageInfo } from '@qti3-editor/qti-model';
+import {
+  cp,
+  parseDocument,
+  validateDocuments,
+  validatePackage,
+  type PackageInfo,
+} from '@qti3-editor/qti-model';
 import type { XmlDocument } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
-import { EXAMPLES_DIR, REPO_ROOT, listExamples, readExample, skipWithoutSpec } from '../index';
+import {
+  EXAMPLES_DIR,
+  REPO_ROOT,
+  listExamples,
+  readExample,
+  skipWithoutSpec,
+  type Example,
+} from '../index';
 
 /**
  * The validation layer (docs/validatieregels.md) over the official examples. The examples are
@@ -39,28 +52,14 @@ interface BaselineRule {
 }
 type Baseline = Readonly<Record<string, BaselineRule>>;
 
-/**
- * Package context for an example inside a content package (nearest directory with an
- * `imsmanifest.xml`), so that rules that look at other files (CAT-03) run as in the editor.
- * Examples outside a package get no context.
- */
-function packageContext(
-  absPath: string,
-  cache: Map<string, PackageInfo>,
-): { info: PackageInfo; documentPath: string } | undefined {
+/** Nearest directory (below the examples root) with an `imsmanifest.xml`: a content package. */
+function packageDir(absPath: string): string | undefined {
   let dir = dirname(absPath);
   while (dir.startsWith(EXAMPLES_DIR) && dir !== EXAMPLES_DIR) {
-    if (existsSync(join(dir, 'imsmanifest.xml'))) break;
+    if (existsSync(join(dir, 'imsmanifest.xml'))) return dir;
     dir = dirname(dir);
   }
-  if (!dir.startsWith(EXAMPLES_DIR) || dir === EXAMPLES_DIR) return undefined;
-  let info = cache.get(dir);
-  if (!info) {
-    const entries = listFiles(dir).map((f) => relative(dir, f).split('\\').join('/'));
-    info = { entries, documents: new Map<string, XmlDocument>() };
-    cache.set(dir, info);
-  }
-  return { info, documentPath: relative(dir, absPath).split('\\').join('/') };
+  return undefined;
 }
 
 function listFiles(dir: string): string[] {
@@ -69,28 +68,73 @@ function listFiles(dir: string): string[] {
   );
 }
 
+const slash = (p: string): string => p.split('\\').join('/');
+
+/**
+ * Findings per document id. Examples in a content package (nearest `imsmanifest.xml`) are
+ * validated as a package with `readPackage` and `validatePackage`: the manifest rules (PKG-xx) and
+ * rules that look at other files (CAT-03, TEST-07) run as in the editor, and the manifest is part
+ * of the corpus. Examples outside a package are validated on their own. Problems that
+ * `readPackage` itself reports as errors would be reported under `READ-PACKAGE` (none today).
+ */
+function findings(): Map<string, Set<string>> {
+  const found = new Map<string, Set<string>>();
+  const add = (rule: string, id: string, severity: string): void => {
+    if (severity === 'note') return;
+    const set = found.get(rule) ?? new Set<string>();
+    set.add(id);
+    found.set(rule, set);
+  };
+  const loose: { id: string; doc: XmlDocument }[] = [];
+  const groups = new Map<string, Example[]>();
+  for (const e of listExamples()) {
+    if (!e.qti3 || e.kind === 'manifest' || e.knownInvalid) continue;
+    const dir = packageDir(e.absPath);
+    if (dir === undefined) loose.push({ id: e.id, doc: parseDocument(readExample(e)) });
+    else groups.set(dir, [...(groups.get(dir) ?? []), e]);
+  }
+  for (const r of validateDocuments(loose))
+    for (const p of r.problems) add(p.ruleId, r.id, p.severity);
+
+  const dirs = new Set([
+    ...groups.keys(),
+    ...listExamples()
+      .filter((e) => e.kind === 'manifest' && e.qti3)
+      .map((e) => dirname(e.absPath)),
+  ]);
+  for (const dir of dirs) {
+    // Not part of the package: Finder junk and the zip the example directory was packed from.
+    const files = listFiles(dir).filter((f) => {
+      const name = f.slice(dir.length + 1);
+      return !name.endsWith('.DS_Store') && !(name.endsWith('.zip') && !name.includes('/'));
+    });
+    const read = cp.readPackage(
+      new Map(files.map((f) => [slash(relative(dir, f)), new Uint8Array(readFileSync(f))])),
+    );
+    for (const m of read.messages) if (m.severity === 'error') add('READ-PACKAGE', m.code, 'error');
+    if (!read.package) continue;
+    const idOf = (path: string): string => slash(relative(EXAMPLES_DIR, join(dir, path)));
+    const byPath = new Map(
+      (groups.get(dir) ?? []).map((e) => [slash(relative(dir, e.absPath)), e]),
+    );
+    const documents = new Map<string, XmlDocument>(
+      [...byPath].map(([path, e]) => [path, parseDocument(readExample(e))]),
+    );
+    const info: PackageInfo = {
+      entries: files.map((f) => slash(relative(dir, f))),
+      manifest: read.package.manifest,
+      documents,
+    };
+    for (const [path, problems] of validatePackage(info)) {
+      for (const p of problems) add(p.ruleId, idOf(path), p.severity);
+    }
+  }
+  return found;
+}
+
 describe.skipIf(skipWithoutSpec('examples'))('validation layer over the official examples', () => {
   it('reports exactly the findings pinned in validation-baseline.json', () => {
-    const packages = new Map<string, PackageInfo>();
-    const docs = listExamples()
-      .filter((e) => e.qti3 && e.kind !== 'manifest' && !e.knownInvalid)
-      .map((e) => {
-        const pkg = packageContext(e.absPath, packages);
-        return {
-          id: e.id,
-          doc: parseDocument(readExample(e)),
-          ...(pkg ? { options: { package: pkg.info, documentPath: pkg.documentPath } } : {}),
-        };
-      });
-    const found = new Map<string, Set<string>>();
-    for (const r of validateDocuments(docs)) {
-      for (const p of r.problems) {
-        if (p.severity === 'note') continue;
-        const set = found.get(p.ruleId) ?? new Set<string>();
-        set.add(r.id);
-        found.set(p.ruleId, set);
-      }
-    }
+    const found = findings();
     const old = JSON.parse(readFileSync(BASELINE, 'utf8')) as Baseline;
     if (process.env['UPDATE_VALIDATION_BASELINE'] === '1') {
       const next: Record<string, BaselineRule> = {};
