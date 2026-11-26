@@ -586,4 +586,44 @@ describe('test environment (info§2.11.2, info§7.48)', () => {
     expect(r.templateValues).toEqual({ A: num(7), B: num(8) });
     expect(r.constraintsFailed).toBe(true);
   });
+
+  it('[ADR 0021] a cleared default is not responded; an item without the outcome is ignored by maximum', () => {
+    const withDefault = `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false">
+      <qti-response-declaration identifier="R" cardinality="single" base-type="identifier"><qti-default-value><qti-value>A</qti-value></qti-default-value></qti-response-declaration></qti-assessment-item>`;
+    const withMax = `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false"><qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="3"/></qti-assessment-item>`;
+    const without = `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false"/>`;
+    const refs = `<qti-test-part identifier="P" navigation-mode="nonlinear" submission-mode="individual"><qti-assessment-section identifier="S" title="S" visible="true"><qti-assessment-item-ref identifier="I1" href="1.xml"/><qti-assessment-item-ref identifier="I2" href="2.xml"/></qti-assessment-section></qti-test-part>`;
+    const run = (
+      op: string,
+      decl: string,
+      items: Record<string, rp.OutcomeEngineItemLike>,
+    ): rp.JsonValue =>
+      rp.outcomeEngine.runOutcomeProcessing({
+        testXml: `<qti-assessment-test xmlns="${NS}" identifier="t" title="t"><qti-outcome-declaration identifier="O" cardinality="single" base-type="${decl}"/>${refs}<qti-outcome-processing><qti-set-outcome-value identifier="O">${op}</qti-set-outcome-value></qti-outcome-processing></qti-assessment-test>`,
+        seed: 1,
+        items,
+      }).outcomes['O'] as rp.JsonValue;
+    const it = (
+      itemXml: string,
+      responses: Record<string, rp.JsonValue>,
+    ): rp.OutcomeEngineItemLike => ({
+      itemXml,
+      responses,
+      outcomes: {},
+      attempted: true,
+      selected: true,
+    });
+    expect(
+      run('<qti-number-responded/>', 'integer', {
+        I1: it(withDefault, { R: null }),
+        I2: it(withDefault, {}),
+      }),
+    ).toEqual({ cardinality: 'single', baseType: 'integer', value: 0 });
+    expect(
+      run('<qti-sum><qti-outcome-maximum outcome-identifier="SCORE"/></qti-sum>', 'float', {
+        I1: it(withMax, {}),
+        I2: it(without, {}),
+      }),
+    ).toEqual({ cardinality: 'single', baseType: 'float', value: 3 });
+  });
 });

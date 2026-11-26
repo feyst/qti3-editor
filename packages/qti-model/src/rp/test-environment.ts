@@ -154,7 +154,8 @@ export function createTestEnvironment(
       const dflt = isNull(d.defaultValue) ? null : d.defaultValue;
       const correct = isNull(d.correctResponse) ? null : d.correctResponse;
       if (!valueEquals(given, correct)) allMatch = false;
-      if (!valueEquals(given, dflt)) responded = true;
+      // Not given: NULL or equal to the default (ADR 0021 nr. 4).
+      if (given !== null && !valueEquals(given, dflt)) responded = true;
     }
     return {
       allCorrectDefined: rds.length > 0 && rds.every((d) => !isNull(d.correctResponse)),
@@ -253,10 +254,8 @@ export function createTestEnvironment(
       const s = sessions[r.identifier];
       const decl = s ? findOutcomeElement(s.item, id) : undefined;
       const d = decls(r.identifier).get(id);
-      if (!decl || !d || d.cardinality !== 'single') {
-        if (!isMin) return null; // a missing maximum makes the result NULL (info§2.11.2.7)
-        continue;
-      }
+      // An item without the outcome (or with a non-single one) is ignored (ADR 0021 nr. 5).
+      if (!decl || !d || d.cardinality !== 'single') continue;
       const raw = decl.attributes[isMin ? 'normal-minimum' : 'normal-maximum'];
       if (raw === undefined || Number.isNaN(Number(raw))) {
         if (!isMin) return null;
