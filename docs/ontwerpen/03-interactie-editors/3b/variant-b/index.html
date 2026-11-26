@@ -745,7 +745,6 @@ function renderSheet() {
     el.ondblclick = () => openPane(id);
     el.onkeydown = (e) => {
       if (e.key === 'Enter') { e.preventDefault(); openPane(id); }
-      if (e.key === 'F2' && e.ctrlKey && e.shiftKey) { e.preventDefault(); openPane(id, true); }
     };
     el.onfocus = () => { if (!(S.sel && S.sel.kind === 'obj' && S.sel.id === id)) { S.sel = { kind: 'obj', id }; renderCtx(); renderProps(); $$('.gobj').forEach((x) => x.classList.toggle('is-sel', x === el)); } };
   });
@@ -774,7 +773,8 @@ function menuAt(anchor, html, onPick) {
   const host = $('#win'); const r = anchor.getBoundingClientRect(), w = host.getBoundingClientRect();
   const m = document.createElement('div'); m.className = 'gallery'; m.setAttribute('role', 'menu'); m.id = 'gal';
   m.style.left = Math.min(r.left - w.left, w.width - 540) + 'px'; m.style.top = (r.bottom - w.top + 2) + 'px';
-  m.innerHTML = html; host.appendChild(m); anchor.setAttribute('aria-expanded', 'true');
+  const t = /<h4>(.*?)<\/h4>/.exec(html); if (t) m.setAttribute('aria-label', t[1]);
+  m.innerHTML = html.replace(/<h4>/g, '<h4 role="presentation" aria-hidden="true">'); host.appendChild(m); anchor.setAttribute('aria-expanded', 'true');
   const items = $$('[role="menuitem"]', m).filter((x) => x.getAttribute('aria-disabled') !== 'true');
   const all = $$('[role="menuitem"]', m);
   all.forEach((x) => x.tabIndex = -1);
@@ -943,7 +943,7 @@ function renderPane() {
     <div class="pane-head"><button class="crumb" type="button" id="pane-back">Item text</button><span aria-hidden="true">›</span><h2 id="pane-t">${T[o.type].long} ${o.n} — picture editor</h2><span class="tag">${esc(T[o.type].help)}</span><span class="grow"></span>
       <button class="btn" type="button" id="pane-try">${ico('i-play')}${S.trying ? 'Back to editing' : 'Try it'}</button><button class="btn primary" type="button" id="pane-done">Done</button></div>
     ${S.trying ? tryBar(o) : ''}
-    ${o.type === 'posobj' ? '' : `<div class="pane-prompt"><span id="pp-prompt-l">Question</span><div class="ed" id="pp-prompt" contenteditable="${S.trying ? 'false' : 'true'}" role="textbox" aria-labelledby="pp-prompt-l" aria-describedby="pp-prompt-h" data-ph="Type the question (optional prompt)">${esc(o.prompt)}</div><span></span><span class="muted" id="pp-prompt-h" style="font-size:var(--qe-fs-s)">Shown above the picture. Text, formulas and emphasis as on the page; no questions inside it.</span></div>`}
+    ${o.type === 'posobj' ? '' : `<div class="pane-prompt"><span id="pp-prompt-l">Question</span><div class="ed ph" id="pp-prompt" contenteditable="${S.trying ? 'false' : 'true'}" role="textbox" aria-labelledby="pp-prompt-l" aria-describedby="pp-prompt-h" data-ph="Type the question (optional prompt)">${esc(o.prompt)}</div><span></span><span class="muted" id="pp-prompt-h" style="font-size:var(--qe-fs-s)">Shown above the picture. Text, formulas and emphasis as on the page; no questions inside it.</span></div>`}
     ${S.trying ? '' : `<div class="ptools" role="toolbar" aria-label="Draw areas" id="ptools">
       ${tools.map(([t, ic, nm, k]) => `<button class="tbtn" type="button" data-tool="${t}" aria-pressed="${S.tool === t}" aria-keyshortcuts="${k}" tabindex="-1">${ico(ic)}${nm} <span class="sc">${k}</span></button>`).join('')}
       <button class="tbtn" type="button" id="more-shapes" aria-haspopup="menu" aria-expanded="false" tabindex="-1">More shapes${ico('i-chev-d')}</button>
@@ -1270,8 +1270,8 @@ function bindLegend(o) {
   $$('[data-l]', L).forEach((inp) => {
     const i = +inp.dataset.l;
     inp.onfocus = () => { if (S.area !== i) { S.area = i; S.ptEdit = null; $$('.lrow', L).forEach((r) => r.classList.toggle('sel', r.dataset.row === String(i))); renderCanvasOnly(); renderProps(); } };
-    inp.oninput = () => { o.areas[i].label = inp.value; inp.classList.toggle('missing', !inp.value.trim()); renderProblems(); $('#pane-next').textContent = nextStep(o); const pf = $('#pp-label'); if (pf && document.activeElement !== pf) pf.value = inp.value; };
-    inp.onchange = () => { render(); focusRowLabel(i); };
+    inp.oninput = () => { if (!inp._snapped) { snap(); inp._snapped = true; } o.areas[i].label = inp.value; inp.classList.toggle('missing', !inp.value.trim()); renderProblems(); $('#pane-next').textContent = nextStep(o); const pf = $('#pp-label'); if (pf && document.activeElement !== pf) pf.value = inp.value; };
+    inp.onchange = () => { renderSheet(); renderProblems(); renderPath(); };
     inp.onkeydown = (e) => rowKey(e, o, i, 'label');
   });
   $$('[data-k]', L).forEach((b) => { const i = +b.dataset.k; b.onclick = () => { lastKeyFrom = 'row'; markKey(o, i); }; b.onkeydown = (e) => rowKey(e, o, i, 'row'); });
@@ -1517,26 +1517,30 @@ function renderProps() {
 }
 function bindSeg(id, fn) { const g = $('#' + id); if (!g) return; const bs = $$('button', g); bs.forEach((b, k) => { b.onclick = () => fn(b.dataset.v); b.onkeydown = (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = bs[(k + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length]; n.click(); setTimeout(() => { const m = $(`#${id} [data-v="${n.dataset.v}"]`); m && m.focus(); }); } }; }); }
 function propChange(fn, focusId) { snap(); fn(); render(); const f = focusId && $('#' + focusId); if (f) f.focus(); }
+// text and number fields: commit without rebuilding the panel, so a click elsewhere is never lost
+function light() { renderSheet(); const o = cur(); if (o) { renderCanvasOnly(); $('#pane-sum').innerHTML = keySummary(o); $('#pane-next').textContent = nextStep(o); } renderProblems(); renderPath(); if (S.view === 'xml') $('#altview').innerHTML = `<pre id="xmlpre">${esc(itemXML())}</pre>`; }
+function propVal(fn) { snap(); fn(); light(); }
+const setVal = (id, v) => { const e = $('#' + id); if (e) e.value = v ?? ''; };
 function bindProps(o, a, l) {
   const on = (id, ev, fn) => { const e = $('#' + id); if (e) e[ev] = fn; };
   on('pp-swap', 'onclick', openSwap);
   on('pp-scoring', 'onclick', () => say('Scoring opens in step 4: points per answer, area mapping and own rules.'));
   bindSeg('pp-pick', (v) => propChange(() => { o.max = v === '1' ? 1 : v === '0' ? 0 : Math.max(2, o.max || 2); if (o.type === 'hotspot' && o.max === 1 && o.areas.filter((x) => x.correct).length > 1) { o.areas.forEach((x, i) => { if (i > o.areas.findIndex((y) => y.correct)) x.correct = false; }); say('One area: only the first correct area stays correct.'); } }, null));
   bindSeg('pp-ord', (v) => propChange(() => { if (v === 'all') { o.min = null; o.max = null; } else { o.min = 1; o.max = o.areas.length; } }));
-  on('pp-min', 'onchange', (e) => propChange(() => { let v = Math.max(o.type === 'gorder' ? 1 : 0, +e.target.value || 0); if (o.type === 'gorder') v = Math.min(v, o.areas.length); o.min = v; if (o.max && o.max < v) { o.max = v; say(`Maximum raised to ${v}, because the minimum cannot be higher (MINMAX-01).`); } }, 'pp-min'));
-  on('pp-max', 'onchange', (e) => propChange(() => { let v = Math.max(0, +e.target.value || 0); if (o.type === 'gorder') v = clamp(v || o.areas.length, 1, o.areas.length); o.max = v; if (v && o.min > v) { o.min = v; say(`Minimum lowered to ${v} (MINMAX-01).`); } }, 'pp-max'));
-  on('pp-maxa', 'onchange', (e) => propChange(() => { o.max = Math.max(0, +e.target.value || 0); o.maxAuto = false; }, 'pp-maxa'));
-  on('pp-mina', 'onchange', (e) => propChange(() => { o.min = Math.max(0, +e.target.value || 0); const m = effMax(o); if (m && o.min > m) { o.max = o.min; o.maxAuto = false; say(`Maximum raised to ${o.min} (MINMAX-02).`); } }, 'pp-mina'));
-  on('pp-pmin', 'onchange', (e) => propChange(() => { const v = e.target.value === '' ? null : Math.max(1, +e.target.value); if (e.target.value !== '' && +e.target.value < 1) say('At least 1, or leave it empty (POS-01).'); o.min = v; if (v && o.max && o.max < v) o.max = v; }, 'pp-pmin'));
+  on('pp-min', 'onchange', (e) => propVal(() => { let v = Math.max(o.type === 'gorder' ? 1 : 0, +e.target.value || 0); if (o.type === 'gorder') v = Math.min(v, o.areas.length); o.min = v; if (o.max && o.max < v) { o.max = v; say(`Maximum raised to ${v}, because the minimum cannot be higher (MINMAX-01).`); } setVal('pp-min', o.min); setVal('pp-max', o.max); }));
+  on('pp-max', 'onchange', (e) => propVal(() => { let v = Math.max(0, +e.target.value || 0); if (o.type === 'gorder') v = clamp(v || o.areas.length, 1, o.areas.length); o.max = v; if (v && o.min > v) { o.min = v; say(`Minimum lowered to ${v} (MINMAX-01).`); } setVal('pp-min', o.min); setVal('pp-max', o.max); }));
+  on('pp-maxa', 'onchange', (e) => propVal(() => { o.max = Math.max(0, +e.target.value || 0); o.maxAuto = false; setVal('pp-maxa', o.max); }));
+  on('pp-mina', 'onchange', (e) => propVal(() => { o.min = Math.max(0, +e.target.value || 0); const m = effMax(o); if (m && o.min > m) { o.max = o.min; o.maxAuto = false; say(`Maximum raised to ${o.min} (MINMAX-02).`); } setVal('pp-mina', o.min); setVal('pp-maxa', effMax(o)); }));
+  on('pp-pmin', 'onchange', (e) => propVal(() => { const v = e.target.value === '' ? null : Math.max(1, +e.target.value); if (e.target.value !== '' && +e.target.value < 1) say('At least 1, or leave it empty (POS-01).'); o.min = v; if (v && o.max && o.max < v) o.max = v; setVal('pp-pmin', o.min); }));
   $$('[data-cc]').forEach((c) => c.onchange = () => { lastKeyFrom = null; markKey(o, +c.dataset.cc); const n = $(`[data-cc="${c.dataset.cc}"]`); n && n.focus(); });
-  $$('[data-ptx],[data-pty]').forEach((inp) => inp.onchange = () => propChange(() => { const i = +(inp.dataset.ptx ?? inp.dataset.pty); o.areas[i].pt[inp.dataset.ptx != null ? 0 : 1] = +inp.value; }, inp.id));
+  $$('[data-ptx],[data-pty]').forEach((inp) => inp.onchange = () => propVal(() => { const i = +(inp.dataset.ptx ?? inp.dataset.pty); o.areas[i].pt[inp.dataset.ptx != null ? 0 : 1] = +inp.value; }));
   bindSeg('pp-selc', (v) => propChange(() => { o.cls.sel = v; }));
   on('pp-unsel', 'onchange', (e) => { o.cls.unsel = e.target.checked; renderProblems(); });
   bindSeg('pp-cpos', (v) => propChange(() => { o.cls.pos = v; }));
   on('pp-cw', 'onchange', (e) => { o.cls.width = e.target.value; });
   on('pp-ocls', 'oninput', (e) => { o.extraClass = e.target.value; });
   on('pp-alt', 'oninput', (e) => { o.pic.alt = e.target.value; o.pic.needs = !e.target.value.trim(); e.target.toggleAttribute('aria-invalid', o.pic.needs); renderProblems(); });
-  on('pp-alt', 'onchange', () => { render(); $('#pp-alt').focus(); });
+  on('pp-alt', 'onchange', () => light());
   on('pp-chg', 'onclick', () => say('Change picture: the same dialog as Insert. Areas stay; if the new picture has another size, they scale with it.'));
   on('pp-emb', 'onchange', (e) => propChange(() => { o.pic.embed = e.target.value; }, 'pp-emb'));
   const resize = (dim) => (e) => propChange(() => { const v = Math.max(1, +e.target.value); const f = dim === 'w' ? v / o.pic.w : v / o.pic.h; if (o.pic.follow) o.areas.forEach((x) => { x.c = x.c.map((n, i) => Math.round(n * (x.shape === 'rect' || x.shape === 'poly' ? (dim === 'w' ? (i % 2 ? 1 : f) : (i % 2 ? f : 1)) : (dim === 'w' ? (i === 1 ? 1 : f) : (i === 0 ? 1 : f))))); if (x.pt) x.pt = [Math.round(x.pt[0] * (dim === 'w' ? f : 1)), Math.round(x.pt[1] * (dim === 'h' ? f : 1))]; }); o.pic[dim] = v; say(o.pic.follow ? 'Picture resized; the areas moved with it.' : 'Picture resized; the areas stayed where they were.'); }, 'pp-' + dim);
@@ -1544,25 +1548,25 @@ function bindProps(o, a, l) {
   on('pp-fol', 'onchange', (e) => { o.pic.follow = e.target.checked; });
   bindSeg('pp-unit', (v) => propChange(() => { o.unit = v; say(v === 'pct' ? 'Positions are stored as percentages of the picture. They stay right when a player scales the picture.' : 'Positions are stored in pixels.'); }));
   bindSeg('pp-cp', (v) => propChange(() => { o.obj.cp = v === 'custom' ? cpOf(o.obj) : v; }));
-  on('pp-cpx', 'onchange', (e) => { o.obj.cp[0] = +e.target.value; render(); });
-  on('pp-cpy', 'onchange', (e) => { o.obj.cp[1] = +e.target.value; render(); });
+  on('pp-cpx', 'onchange', (e) => propVal(() => { o.obj.cp[0] = +e.target.value; }));
+  on('pp-cpy', 'onchange', (e) => propVal(() => { o.obj.cp[1] = +e.target.value; }));
   if (a) {
     on('pp-shape', 'onchange', (e) => propChange(() => { convertShape(a, o, e.target.value); if (e.target.value === 'default') { o.areas.splice(S.area, 1); o.areas.push(a); S.area = o.areas.length - 1; } say(`Area is now a ${SHAPES[a.shape].toLowerCase()}, fitted to the same box.`); }, 'pp-shape'));
-    $$('[id^="pc-"]').forEach((inp) => inp.onchange = () => propChange(() => { a.c[+inp.id.slice(3)] = Math.round(+inp.value); }, inp.id));
+    $$('[id^="pc-"]').forEach((inp) => inp.onchange = () => propVal(() => { a.c[+inp.id.slice(3)] = Math.round(+inp.value); }));
     $$('[data-padd]').forEach((b) => b.onclick = () => { addVertex(o, S.area, +b.dataset.padd); const n = $(`[data-padd="${+b.dataset.padd + 1}"]`); n && n.focus(); });
     $$('[data-pdel]').forEach((b) => b.onclick = () => { const k = +b.dataset.pdel; removeVertex(o, S.area, k); const n = $(`[data-pdel="${Math.min(k, a.c.length / 2 - 1)}"]`); n && n.focus(); });
     on('pp-label', 'oninput', (e) => { a.label = e.target.value; renderProblems(); const lf = $(`#lg-l-${S.area}`); if (lf) lf.value = a.label; });
-    on('pp-label', 'onchange', () => { render(); $('#pp-label').focus(); });
-    on('pp-mm', 'onchange', (e) => propChange(() => { a.matchMax = Math.max(0, +e.target.value); if (a.matchMax && a.matchMin > a.matchMax) a.matchMin = a.matchMax; }, 'pp-mm'));
-    on('pp-mn', 'onchange', (e) => propChange(() => { a.matchMin = Math.max(0, +e.target.value); if (a.matchMax && a.matchMin > a.matchMax) { a.matchMax = a.matchMin; say(`“Can be used” raised to ${a.matchMin} (MINMAX-03).`); } }, 'pp-mn'));
+    on('pp-label', 'onchange', () => light());
+    on('pp-mm', 'onchange', (e) => propVal(() => { a.matchMax = Math.max(0, +e.target.value); if (a.matchMax && a.matchMin > a.matchMax) a.matchMin = a.matchMax; setVal('pp-mm', a.matchMax); setVal('pp-mn', a.matchMin); }));
+    on('pp-mn', 'onchange', (e) => propVal(() => { a.matchMin = Math.max(0, +e.target.value); if (a.matchMax && a.matchMin > a.matchMax) { a.matchMax = a.matchMin; say(`“Can be used” raised to ${a.matchMin} (MINMAX-03).`); } setVal('pp-mm', a.matchMax); setVal('pp-mn', a.matchMin); }));
     on('pp-mg', 'oninput', (e) => { a.group = e.target.value; });
     on('pp-aid', 'onchange', (e) => { const v = e.target.value.trim(); const ok = /^[A-Za-z_][A-Za-z0-9_.-]*$/.test(v) && !o.areas.some((x) => x !== a && x.id === v) && !o.labels.some((x) => x.id === v) && !objs().some((x) => x.rid === v); if (!ok) { e.target.setAttribute('aria-invalid', 'true'); say('Not possible: identifiers start with a letter and are unique in the question (ID-01).'); return; } propChange(() => { const old = a.id; a.id = v; o.order = o.order.map((x) => x === old ? v : x); o.pairs = o.pairs.map((p) => p.map((x) => x === old ? v : x)); }, 'pp-aid'); });
     on('pp-tmpl', 'oninput', (e) => { a.tmpl = e.target.value; });
     on('pp-sh', 'onchange', (e) => { a.showHide = e.target.value; });
   }
   if (l) {
-    on('pp-lmax', 'onchange', (e) => propChange(() => { l.matchMax = Math.max(0, +e.target.value); }, 'pp-lmax'));
-    on('pp-lmin', 'onchange', (e) => propChange(() => { l.matchMin = Math.max(0, +e.target.value); if (l.matchMax && l.matchMin > l.matchMax) l.matchMax = l.matchMin; }, 'pp-lmin'));
+    on('pp-lmax', 'onchange', (e) => propVal(() => { l.matchMax = Math.max(0, +e.target.value); setVal('pp-lmax', l.matchMax); }));
+    on('pp-lmin', 'onchange', (e) => propVal(() => { l.matchMin = Math.max(0, +e.target.value); if (l.matchMax && l.matchMin > l.matchMax) l.matchMax = l.matchMin; setVal('pp-lmax', l.matchMax); setVal('pp-lmin', l.matchMin); }));
     on('pp-lgrp', 'oninput', (e) => { l.group = e.target.value; });
     on('pp-lol', 'oninput', (e) => { l.objLabel = e.target.value; });
     on('pp-ltop', 'oninput', (e) => { l.top = e.target.value; });
@@ -1751,6 +1755,10 @@ function wire() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'F2' && e.ctrlKey && e.shiftKey) { e.preventDefault(); if (S.editing) toggleTry(); else if (S.sel && S.sel.kind === 'obj') openPane(S.sel.id, true); return; }
     if (e.key === 'Escape' && S.menu) { closeMenu(true); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && S.editing && $('#scrim').hidden) {
+      const t = e.target; const plainText = (t.tagName === 'INPUT' && !t.dataset.l) || t.isContentEditable || t.tagName === 'TEXTAREA';
+      if (!plainText && t.id !== 'cv') { e.preventDefault(); const fid = t.id; undo(); const f = fid && $('#' + fid); f ? f.focus() : focusCanvas(); }
+    }
     if (e.key === 'Escape' && S.editing && $('#scrim').hidden && !e.defaultPrevented) {
       const t = e.target; if (t.closest && t.closest('#panehost')) { e.preventDefault(); if (S.trying) toggleTry(); else closePane(); }
     }
