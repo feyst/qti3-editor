@@ -23,11 +23,10 @@ Stand: 2026-11-26. Dit bestand wordt telkens overschreven; het is geen logboek.
   `run3b.mjs`, `run3b-extra.mjs` (met AUTH-11-check), `lib.mjs`, `test.mjs`, `README.md`.
 
 ## Bezig
-- Eindrun van `definitief/bron/test.mjs` en `3b/variant-a/bron/test.mjs` (beide engines + XSD)
-  na de ADR-0026-wijzigingen. Geen bestanden onaf. Als de run faalt: `node <bron>/run….mjs
-  chromium` toont het log per stap.
+Niets onaf. Eindrun groen: `definitief/bron/test.mjs` (6 runs, 24 XML geldig in beide validators)
+en `3b/variant-a/bron/test.mjs` (4 runs, 4 XML geldig; `build.mjs --check` klopt).
 
 ## Volgende stap
-Na een groene eindrun: rapporteren aan de lead (bron-mappen, ADR 0026 verwerkt). Daarna wachten
+Gerapporteerd aan de lead. Wachten
 op de jury van 3b. Wint A: afwerken in `3b/definitief/` met de overnames uit B en C, en een
 bouwspec zoals `definitief/interacties.md`.

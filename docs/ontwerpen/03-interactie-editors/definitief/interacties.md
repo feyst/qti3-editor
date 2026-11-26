@@ -2,13 +2,15 @@
 
 Voor: `frontend-dev` (bouw), `model-dev` (declaratie en mapping), `model-validatie` (regels),
 `conformance-tester` (XSD-eis en e2e), `toegankelijkheid` (boom en schermlezer).
-Basis: ADR 0023 (patroon), ADR 0020 (inline `required`, match-standaarden, text entry), ADR 0019 en
+Basis: ADR 0023 (patroon), ADR 0020 (inline `required`, match-standaarden, text entry), ADR 0026
+(associate-standaard, haalbare sleutel AUTH-11, `max-associations` bij gap match), ADR 0019 en
 [vlak.md](../../02-item-documentvlak/definitief/vlak.md) (documentvlak, §3 blokmodel, §4 focus,
 §5 schermlezermodel), ADR 0013 (onvoltooid ≠ ongeldig), ADR 0022 (AUTH-regels), ADR 0011.
 Spec-kant: [../spec-brief.md](../spec-brief.md), familie 1 en 2.
 
 Prototype: [index.html](index.html) (`window.__qe.xml()` geeft het item, `window.__qe.M()` het
-model). Waar elk attribuut zit: [kaart.md](kaart.md).
+model). Waar elk attribuut zit: [kaart.md](kaart.md). Opnieuw testen: [bron/](bron/) (`node
+bron/test.mjs`, zie de README daar).
 
 Alle UI-teksten zijn Engelse brontekst. In de bouw worden het i18n-sleutels onder
 `editor.interaction.*`; de sleutels staan in §4. Regel-id's komen uit `spec/rules/catalog.json`.
@@ -99,7 +101,7 @@ stond. Daarbovenop:
 
 | Attr (PM, niet geserialiseerd) | Op | Betekenis | Bij openen |
 |---|---|---|---|
-| `maxSource: 'auto' \| 'author'` | match, associate, gap match | `max-associations` volgt de inhoud (auto) of is door de auteur gezet | `auto` als de waarde gelijk is aan de afgeleide standaard (§2), anders `author` |
+| `maxSource: 'auto' \| 'author'` | match, associate, gap match | `max-associations` volgt de inhoud (auto) of is door de auteur gezet | `auto` als de waarde gelijk is aan de afgeleide standaard (§2) en, bij associate, elke keuze `match-max="1"` heeft; anders `author` |
 | `maxSource: 'auto' \| 'author'` | choice, hottext | bij `author` wordt een extra juist antwoord boven het maximum **geweigerd**; bij `auto` **gevraagd** | altijd `auto` |
 | `checkOrder: boolean` | order | gezet bij choice → order; wist bij *The order is right* of bij een verplaatsing | `false` |
 
@@ -118,7 +120,7 @@ identifier (`RESPONSE`, `RESPONSE_2`, …; BIND-01, BIND-04). Base-type en cardi
 | choice | `identifier` | `single` als `max-choices` = 1, anders `multiple` (ook 0) (BIND-03) | "one answer choice" / "several answer choices" |
 | order | `identifier` | `ordered` | "an ordered list of answers" |
 | match | `directedPair` | `multiple` zodra `max-associations` ≠ 1 (standaard) | "a set of pairs, row → column" |
-| associate | `pair` | idem | "a set of pairs (no direction)" |
+| associate | `pair` | **altijd `multiple`**, ook bij ⌊n/2⌋ ≤ 1 (ADR 0026 §1) | "a set of pairs (no direction)" |
 | gap match | `directedPair` | `single` bij één gap en max 1, anders `multiple` | "one pair, word → gap" / "a set of pairs, word → gap" |
 | inline choice | `identifier` | `single` (altijd) | "one answer choice" |
 | hottext | `identifier` | als choice | idem |
@@ -130,12 +132,15 @@ identifier (`RESPONSE`, `RESPONSE_2`, …; BIND-01, BIND-04). Base-type en cardi
 | Interactie | Bij invoegen | Volgt zolang `maxSource = auto` |
 |---|---|---|
 | match | linker items `match-max="1"`, rechter items `match-max="0"`, `max-associations` = aantal linker items, `min-associations` 0 | aantal linker items (toevoegen, verwijderen, Backspace op een lege rij) |
-| associate | items `match-max="1"`, `max-associations` = ⌊aantal items / 2⌋ (minstens 1) | aantal items. **Ontwerpkeuze**, niet in ADR 0020; zie §7. |
-| gap match | woorden `match-max="1"`, `max-associations` = aantal gaps | aantal gaps |
+| associate | items `match-max="1"` (altijd geschreven, verplicht), `match-min` 0, `max-associations` = ⌊aantal items / 2⌋ (minstens 1), `min-associations` 0 (ADR 0026 §1). Bij een oneven aantal is het overgebleven item een afleider, geen fout. | aantal items, **zolang elk item `match-max="1"` heeft**. Zet de auteur ergens `match-max` hoger of op 0 (*Each item: can be in several pairs*, *Can be used*), dan stopt het volgen en blijft de waarde staan. |
+| gap match | woorden `match-max="1"`, `max-associations` = aantal gaps, **altijd expliciet geschreven** (ADR 0026 §3; de spec-default 1 en "aantal gaps" spreken elkaar tegen) | aantal gaps |
 | choice / hottext | `max-choices="1"`, `min-choices` 0 | — (zie *Mark correct* hieronder) |
 
 - **Match-max gaat mee met de sleutel** (MINMAX-03): krijgt een item meer juiste partners dan zijn
   `match-max`, dan wordt `match-max` dat aantal, met de melding "{item} can now be used {n} times."
+  Bij match en associate stopt dan het volgen van `max-associations` (ADR 0026 §1); valt het aantal
+  sleutelparen boven het maximum, dan gaat het maximum mee ("Students may now make up to {n}
+  pairs."), zodat de sleutel haalbaar blijft (AUTH-11).
   Bij gap match met *A word can be used in more than one gap*: alle woorden `match-max="0"`.
 - **Gekoppeld bereik** (MINMAX-01/02, ORDER-01): wie in Properties *at least* boven *at most*
   zet, verhoogt *at most* (melding "Maximum raised to 3 so it is not below the minimum."). Order
@@ -144,8 +149,14 @@ identifier (`RESPONSE`, `RESPONSE_2`, …; BIND-01, BIND-04). Base-type en cardi
   "Let students pick up to {n}" / "No, replace the correct answer" (bij max 1) of "No, keep {n}
   correct". Bij `author` wordt geweigerd: "Not marked: students pick at most {max}, which you set.
   Unmark another answer first, or raise "at most" in Properties." Nooit stil vervangen.
-- **Maximum onder de sleutel** (match/associate, `author`): toegestaan, met een waarschuwing
-  (§6).
+- **Sleutel buiten de grenzen** (AUTH-11, error, ADR 0026 §2): alleen nog mogelijk als de auteur
+  zelf een grens in Properties verlaagt (*at most* onder het aantal juiste antwoorden of paren,
+  *at least* erboven, *Can be used* onder het aantal paren van een item). Het object krijgt een
+  rode vlag, Problems toont "AUTH-11", en export blokkeert (ADR 0013). Herstel: de grens terug,
+  of de sleutel aanpassen.
+- **Order "Only some"**: de sleutel is de eerste *b* antwoorden op het vel, in die volgorde (de rest
+  zijn afleiders); zo past hij altijd binnen `max-choices` (AUTH-11). De samenvatting zegt
+  "correct: the first {b}, in this order".
 - Een expert opent de declaratie via *Open the answer variable in Structure*.
 
 ### 1.5 Try it (dit object)
@@ -221,7 +232,7 @@ otherwise students see the answer)*, standaard aan; *Starting order…* (expert)
 | Instelling | XML |
 |---|---|
 | All answers | geen `min-choices`/`max-choices` |
-| Only some, from a to b | `min-choices="a" max-choices="b"`, 1 ≤ a ≤ b ≤ aantal (ORDER-01) |
+| Only some, from a to b | `min-choices="a" max-choices="b"`, 1 ≤ a ≤ b ≤ aantal (ORDER-01); sleutel = de eerste b antwoorden |
 | Shuffle | `shuffle="true"` (standaard bij invoegen) |
 | Layout | `orientation` |
 | Width of the answer area | `data-choices-container-width` |
@@ -267,9 +278,9 @@ most / can be in several pairs*; Shuffle; *This item* zoals bij match.
 
 | Instelling | XML |
 |---|---|
-| items | `qti-simple-associable-choice` met `match-max` (verplicht, standaard 1), `match-min`, `match-group`, `fixed` |
-| Pairs students may make | `max-associations` (standaard ⌊n/2⌋), `min-associations` |
-| sleutel | `base-type="pair"`, `cardinality="multiple"`; elk paar één `qti-value "{a} {b}"`, a vóór b in lijstvolgorde (ongericht) |
+| items | `qti-simple-associable-choice` met `match-max` (verplicht, altijd geschreven, standaard 1), `match-min`, `match-group`, `fixed` |
+| Pairs students may make | `max-associations` (standaard ⌊n/2⌋, volgt zolang alle `match-max` 1 zijn), `min-associations` |
+| sleutel | `base-type="pair"`, `cardinality="multiple"` (altijd, ADR 0026); elk paar één `qti-value "{a} {b}"`, a vóór b in lijstvolgorde (ongericht) |
 
 ### 2.5 Gap match — "Drag words into gaps" (info§5.57)
 
@@ -299,7 +310,7 @@ Enter to choose, Delete removes the gap." Enter/Spatie opent *Correct word for g
 | A word can be used in more than one gap | `match-max="0"` op alle `qti-gap-text`; anders `max(1, aantal gaps met dit woord)` |
 | tekst | `p` (en andere `blockStatic`) met `qti-gap identifier` |
 | Students must fill this gap | `required="true"` op `qti-gap` |
-| Gaps students fill | `max-associations` (standaard = aantal gaps), `min-associations` |
+| Gaps students fill | `max-associations` (standaard = aantal gaps, **altijd geschreven**, ADR 0026 §3), `min-associations` |
 | Shuffle | `shuffle` (standaard aan bij invoegen: anders staan de woorden in zinsvolgorde) |
 | Width of the answer area, Words appear, Box width | `data-choices-container-width`, `qti-choices-*`, `qti-input-width-*` |
 | sleutel | `directedPair`, waarden `"{woord} {gap}"`; `single` bij één gap, anders `multiple` |
@@ -510,14 +521,17 @@ Itemnamen: een gevulde tekst tussen aanhalingstekens; een leeg item met zijn pla
 ## 5. Hoe getest (prototype)
 
 Headless **Chromium** en **WebKit** (Playwright 1.65, 1300 × 1000), via een lokale HTTP-server.
-Scripts in de scratchpad van ontwerper-a (`run3a.mjs`, `run3a-kb.mjs`, `run3a-conv.mjs`).
+Scripts in [bron/](bron/) (`run3a.mjs`, `run3a-kb.mjs`, `run3a-conv.mjs`, `aria-snapshot.mjs`);
+`node bron/test.mjs` draait ze in beide engines en valideert alle XML.
 
 1. **Alle paden** (`run3a.mjs`): de acht paden uit de brief plus associate (4 items, 2 paren) en
    hottext (3 woorden, 2 juist via de vraag "up to 2"), Try it op match en hottext (Score 1 of 1),
    Try it in de popover van dropdown en answer box (ook "CHLOROFYL" met *Ignore capitals*: 1 of 1).
    Tussendoor: max-associations volgt de rijen (3 → 3, terug naar 2 → 2), match → gap meldt "not
    possible" met uitgeschakelde OK, galerij zonder selectie schakelt gap match uit met reden,
-   plaatshoudende gap match → laatste gap weg → tekst → Ctrl+Z → terug → Delete.
+   plaatshoudende gap match → laatste gap weg → tekst → Ctrl+Z → terug → Delete. AUTH-11: *at most*
+   van de multiple choice op 1 zetten geeft de error, terug op 2 laat hem verdwijnen; de associate
+   is `cardinality="multiple"`.
    Uitkomst in beide engines: alle elf vinkjes, **0× focus op body**, **axe schoon** in 10
    toestanden (na pad 1, na pad 3, Try it, wisseldialoog, galerij, gapmenu, dropdown-popover,
    associate, hottext, XML-weergave), 0 paginafouten.
@@ -556,9 +570,8 @@ enige weg).
 |---|---|---|---|
 | geen juist antwoord | AUTH-01 | warning | "No correct answer" / "{Type} ({RESPONSE}) has no correct answer. Students can never score this point." |
 | leeg antwoord, item, woord of optie | AUTH-02 | warning | "Empty answer" |
-| meer juist dan te kiezen (choice, hottext) | **nieuw, §7** | warning | "Too many correct" / "{n} correct answers, students pick up to {max}. Nobody can get it fully right." |
-| meer sleutelparen dan `max-associations` | **nieuw, §7** | warning | "Too few pairs allowed" / "the correct answer has {n} pairs, students may make {max}." |
-| order niet geshuffeld en sleutel = documentvolgorde | AUTH-10 | warning | "Not shuffled" / "Students see the correct order." |
+| sleutel buiten de grenzen: aantal tegen `min-`/`max-choices` of `min-`/`max-associations`, een item vaker dan zijn `match-max`, een gap met twee woorden | **AUTH-11** (ADR 0026) | **error** | "Answer not possible" / "{Type} ({RESPONSE}): 2 correct answers, but students pick at most 1. Students cannot give this answer, so nobody can get it right. Export is blocked." |
+| order niet geshuffeld, of alle antwoorden vast, en sleutel = documentvolgorde | AUTH-10 | warning | "Not shuffled" / "Students see the correct order." |
 | volgorde na wissel nog niet bevestigd | editorstaat `checkOrder` | warning | "Check the order" |
 | plaatshoudende zin | afgeleid uit de tekst | warning | "Placeholder text" |
 | gap zonder juist woord | AUTH-01-variant | warning | "Gap without word" |
@@ -568,16 +581,10 @@ enige weg).
 
 ## 7. Open punten en bewust niet
 
-- **Nieuwe regels** voor model-validatie (lead beslist de id's): sleutel past niet binnen de
-  grenzen (meer juist dan `max-choices`; meer paren dan `max-associations`; bij gap match meer
-  sleutelparen dan `max-associations`). Staat nu als waarschuwing in het prototype, maar niet in
-  `catalog.json`. ("Order zonder shuffle" is AUTH-10.)
-- **Associate-standaard** `max-associations` = ⌊n/2⌋ en `match-max 1`: een ontwerpkeuze naar
-  analogie van ADR 0020 §2 (elk item in één paar). Graag bevestigen door de spec-analist of
-  opnemen in een ADR.
+- *Besloten in ADR 0026:* de associate-standaard (§1.4) en de haalbare sleutel (AUTH-11, §6).
 - **Hottext als inline atoom** met de inhoud als fragment (§1.2): nodig om geen bewerkbare tekst in
   een knop te zetten. Gevolg: de tekst van een selecteerbaar woord wijzig je via "Make plain text
-  again". Te toetsen in de schermlezertest.
+  again". Gaat mee in de schermlezertest (besluit lead).
 - **RP bij één text entry** in een item: ADR 0020 §3 noemt `map_response`; het prototype schrijft
   altijd eigen regels (meerdere interacties per item). Stap 4 legt vast wanneer welk.
 - **`qti-gap-img`** (*Extra picture*) is niet in het prototype; hoort bij 3b (afbeeldingen,

@@ -74,7 +74,7 @@ hun tekst op het vel; de gaps en de selecteerbare woorden zijn knoppen in die te
 |---|---|
 | Juist antwoord (ordered) | **De volgorde op het vel ís de sleutel.** Goot 1, 2, 3; Alt+Shift+↑/↓ verplaatst ("This is also its place in the correct order"). |
 | `shuffle` | Standaard **aan**; uit geeft een waarschuwing |
-| `min-choices`, `max-choices` (ORDER-01) | *Students order: All answers / Only some…*; bij *Only some* "from–to", begrensd op 1 ≤ min ≤ max ≤ aantal. Bij *All* niet geschreven. |
+| `min-choices`, `max-choices` (ORDER-01) | *Students order: All answers / Only some…*; bij *Only some* "from–to", begrensd op 1 ≤ min ≤ max ≤ aantal; de sleutel is dan de eerste *max* antwoorden op het vel (AUTH-11). Bij *All* niet geschreven. |
 | `orientation`, `qti-labels-*`, `qti-choices-top/bottom/left/right` | *Look* |
 | `data-choices-container-width` | *Answer variable and more › Width of the answer area* |
 | Beginvolgorde (`qti-default-value`) | *Answer variable › Starting order…* |
@@ -100,7 +100,7 @@ hun tekst op het vel; de gaps en de selecteerbare woorden zijn knoppen in die te
 |---|---|
 | `qti-simple-associable-choice` | Rijen op het vel (één lijst, "Item 1, 2, …"), + *Item* |
 | Juist antwoord (pair) | **Correct pairs**: driehoekstabel (rijen item 1…n−1 × kolommen item 2…n), elk paar één keer. Zelfde bediening als bij match. Melding: "Pair added: Sun and Light are a pair." |
-| `max-associations` | Standaard **= helft van het aantal items** (elk item in één paar), respons multiple, volgt de lijst tot de auteur hem zet |
+| `max-associations` (ADR 0026 §1) | Standaard **= ⌊aantal items / 2⌋** (elk item in één paar; bij een oneven aantal is er één afleider), respons **altijd** multiple. Volgt de lijst tot de auteur hem zet of ergens `match-max` ≠ 1 kiest; `match-max` wordt altijd geschreven. |
 | `min-associations` | Hetzelfde bereik |
 | `match-max` / `match-min` / `match-group` | *Each item: is in one pair at most* (1) / *can be in several pairs* (0); per item in *This item* |
 | `shuffle`, `fixed` | *How students answer*; *This item* |
@@ -115,7 +115,7 @@ hun tekst op het vel; de gaps en de selecteerbare woorden zijn knoppen in die te
 | `qti-gap-img` | *Extra picture* in de woordenbank (plaats vast; niet in het prototype, zie 3b) |
 | Juist antwoord (directedPair woord → gap) | Elke gap toont zijn woord ("1 · chlorophyll ✓"). Enter op de gap: *Correct word for gap 1*. |
 | `required` op `qti-gap` | Gapmenu en *This gap › Students must fill this gap* |
-| `max-associations` (BIND-03) | Standaard = aantal gaps, volgt mee; bij meer dan één gap multiple |
+| `max-associations` (BIND-03, ADR 0026 §3) | Standaard = aantal gaps, volgt mee, **altijd geschreven**; bij meer dan één gap multiple |
 | Laatste gap weg | Delete op de gap, *Remove gap* of de gap wegtypen: het object wordt weer **gewone tekst** (het woord terug in de zin), met melding en Ctrl+Z |
 | Laatste woord | Kan niet weg zolang er gaps zijn: knop met `aria-disabled` en reden "A gap match needs at least one word" |
 | `match-max` op `qti-gap-text` | *A word can be used in more than one gap* (0) |
@@ -194,5 +194,5 @@ hun tekst op het vel; de gaps en de selecteerbare woorden zijn knoppen in die te
 | NEST-01, SCOPE-01 | Invoegen in een antwoord kan niet (stap 2); gaps/hottext alleen in hun eigen interactie | — |
 | Lege gap match / hottext | Kan niet ontstaan; laatste gap/woord → tekst | — |
 | AUTH-01 (geen juist antwoord), AUTH-02 (leeg antwoord) | — | Waarschuwing met vlag op het object |
-| Sleutel past niet binnen de grenzen (meer juist dan te kiezen, meer paren dan toegestaan) | Vraag of weigering bij het aanwijzen | Waarschuwing (nieuwe regel nodig, zie interacties.md §7) |
+| AUTH-11: sleutel past niet binnen de grenzen (meer juist dan te kiezen, meer paren dan toegestaan, een item vaker dan zijn match-max) | Vraag of weigering bij het aanwijzen; een item dat vaker juist is krijgt een hogere match-max en het maximum gaat mee | **Error** met rode vlag, alleen als de auteur een grens zelf verlaagt (ADR 0026) |
 | Order niet geshuffeld (AUTH-10); volgorde nog niet gecontroleerd na wissel; plaatshoudende zin | — | Waarschuwing |

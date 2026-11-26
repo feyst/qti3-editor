@@ -70,6 +70,8 @@ function mkItem(o, pic) {
 }
 function followMax(o) {
   if (!o.maxAuto) return;
+  // ADR 0026: follow only while every area has match-max 1; graphic gap match always writes the number of areas
+  if ((o.type === 'gassoc' || o.type === 'ggap') && o.areas.some(function (a) { return a.matchMax !== 1; })) { o.maxAuto = false; return; }
   if (o.type === 'gassoc') o.max = Math.max(1, Math.floor(o.areas.length / 2));
   if (o.type === 'ggap') o.max = Math.max(1, o.areas.length);
 }
@@ -115,7 +117,7 @@ function decl(o, it) {
     case 'hotspot': return { id: o.rid, bt: 'identifier', card: o.max === 1 ? 'single' : 'multiple' };
     case 'point': return { id: o.rid, bt: 'point', card: o.max === 1 ? 'single' : 'multiple' };
     case 'gorder': return { id: o.rid, bt: 'identifier', card: 'ordered' };
-    case 'gassoc': return { id: o.rid, bt: 'pair', card: o.max === 1 ? 'single' : 'multiple' };
+    case 'gassoc': return { id: o.rid, bt: 'pair', card: 'multiple' }; // as associate, ADR 0026 §1
     case 'ggap': return { id: o.rid, bt: 'directedPair', card: 'multiple' };
     case 'pos': return { id: it.rid, bt: 'point', card: it.max === 1 ? 'single' : 'multiple' };
   }
@@ -152,7 +154,7 @@ function summary(o) {
   switch (o.type) {
     case 'hotspot': return (n ? ok(n + ' correct') : warn('No correct area yet')) + ' · students pick ' + (o.max === 1 ? 'one' : o.max === 0 ? 'any number' : 'up to ' + o.max) + ' · ' + o.areas.length + ' area' + (o.areas.length > 1 ? 's' : '') + tail;
     case 'point': return (n ? ok('Correct: a point inside ' + (n === 1 ? 'the green area' : 'one of the ' + n + ' green areas')) : warn('Draw where students should click')) + ' · students click ' + (o.max === 1 ? 'one point' : o.max === 0 ? 'any number of points' : 'up to ' + o.max + ' points');
-    case 'gorder': return ok('Correct order: ' + o.key.map(function (id) { return shortName(o, findArea(o, id)); }).join(', ')) + (revealsOrder(o) ? ' · ' + warn('reading order gives the answer away') : '') + tail;
+    case 'gorder': return ok('Correct order: ' + gkey(o).map(function (id) { return shortName(o, findArea(o, id)); }).join(', ')) + (revealsOrder(o) ? ' · ' + warn('reading order gives the answer away') : '') + tail;
     case 'gassoc': return (n ? ok(n + ' correct pair' + (n > 1 ? 's' : '')) : warn('Mark the correct pairs in the grid')) + ' · students make up to ' + o.max + ' pair' + (o.max > 1 ? 's' : '') + tail;
     case 'ggap': var imgs = o.choices.filter(function (c) { return c.kind === 'img'; }).length; return (n ? ok(n + ' correct placement' + (n > 1 ? 's' : '')) : warn('Mark where each picture goes in the grid')) + ' · ' + imgs + ' picture' + (imgs === 1 ? '' : 's') + ', ' + (o.choices.length - imgs) + ' label' + (o.choices.length - imgs === 1 ? '' : 's') + ', ' + o.areas.length + ' area' + (o.areas.length > 1 ? 's' : '') + tail;
     case 'pos': return ok(o.items.length + ' object' + (o.items.length > 1 ? 's' : '') + ' with a correct place') + ' · each object is its own question';
@@ -160,6 +162,7 @@ function summary(o) {
   return '';
 }
 function plainSummary(o) { var d = document.createElement('div'); d.innerHTML = summary(o); return d.textContent.replace(/\s+/g, ' ').trim(); }
+function gkey(o) { return o.part ? o.key.slice(0, o.max) : o.key.slice(); }
 function revealsOrder(o) { if (o.type !== 'gorder' || o.key.length < 2) return false; return o.key.every(function (id, i) { return o.areas[i] && o.areas[i].id === id; }); }
 function objHtml(o) {
   var t = TYPES[o.type], sel = S.sel === o.id, tr = S.tries[o.id];
@@ -242,7 +245,7 @@ function listHtml(o) {
     return '<li class="row' + (cor ? ' correct' : '') + (S.sel === o.id && S.area === a.id ? ' cur' : '') + '" data-area="' + a.id + '"><span class="gut" aria-hidden="true">' + svg(a.shape === 'circle' ? 'i-circle' : a.shape === 'poly' ? 'i-poly' : a.shape === 'default' ? 'i-whole' : 'i-rect') + (i + 1) + '<span class="qn">' + a.id + '</span></span><span class="rt ph" contenteditable="true" role="textbox" data-f="label" data-area="' + a.id + '" data-ph="Name this area (students hear it)" aria-label="Area ' + (i + 1) + ', name' + (cor ? ', correct' : '') + '">' + esc(a.label) + '</span><span class="key">' + key + '</span></li>'; }).join('') + '</ul>' + (lastOne ? '<span class="sr">The last area cannot be removed.</span>' : '');
 }
 function keyHtml(o) {
-  if (o.type === 'gorder') return '<div class="setlabel" id="ko-' + o.id + '">Correct order (students click the areas in this order)</div><ol class="korder" role="listbox" aria-labelledby="ko-' + o.id + '" aria-describedby="koh-' + o.id + '">' + o.key.map(function (id, i) { var a = findArea(o, id); return '<li role="option" tabindex="' + (i === (o.kcur || 0) ? 0 : -1) + '" aria-selected="' + (i === (o.kcur || 0)) + '" data-k="' + id + '"><b aria-hidden="true">' + (i + 1) + '</b><span>' + esc(shortName(o, a)) + '</span></li>'; }).join('') + '</ol><p class="gridhelp" id="koh-' + o.id + '">Alt+Shift+↑/↓ moves an area in the correct order. This list is the answer; the list above is the reading order.</p>';
+  if (o.type === 'gorder') return '<div class="setlabel" id="ko-' + o.id + '">Correct order (students click the areas in this order)</div><ol class="korder" role="listbox" aria-labelledby="ko-' + o.id + '" aria-describedby="koh-' + o.id + '">' + o.key.map(function (id, i) { var a = findArea(o, id); return '<li role="option" tabindex="' + (i === (o.kcur || 0) ? 0 : -1) + '" aria-selected="' + (i === (o.kcur || 0)) + '" data-k="' + id + '"><b aria-hidden="true">' + (i + 1) + '</b><span>' + esc(shortName(o, a)) + '</span></li>'; }).join('') + '</ol><p class="gridhelp" id="koh-' + o.id + '">Alt+Shift+↑/↓ moves an area in the correct order. This list is the answer; the list above is the reading order.' + (o.part ? ' Students order ' + o.min + ' to ' + o.max + ' areas: the first ' + o.max + ' here are the correct answer.' : '') + '</p>';
   if (o.type === 'gassoc') return '<div class="setlabel" style="margin-top:8px">Correct pairs</div>' + gridHtml(o);
   if (o.type === 'ggap') {
     return '<div class="setlabel" id="gc-' + o.id + '">Pictures and labels students drag (word bank)</div><ul class="gchips" style="list-style:none;margin:0;padding:0" aria-labelledby="gc-' + o.id + '">' + o.choices.map(function (c, i) {
@@ -387,11 +390,22 @@ function problems() {
     if (o.type !== 'pos' && !keyCount(o)) p.push({ s: 'w', obj: k, rule: 'AUTH-01', short: 'No correct answer', m: n + ' has no correct answer.', why: 'Students can never score this point.' });
     if (o.areas) { var un = o.areas.filter(function (a) { return !a.label.trim(); }).length; if (un) p.push({ s: 'w', obj: k, rule: 'AUTH-09', short: 'Area without a name', m: n + ': ' + un + ' area' + (un > 1 ? 's have' : ' has') + ' no name.', why: 'Screen readers announce an unnamed area.' }); }
     if (revealsOrder(o)) p.push({ s: 'w', obj: k, rule: 'AUTH-10', short: 'Order given away', m: n + ': the reading order of the areas is the correct order.', why: 'Keyboard and screen-reader students meet the areas in the correct order.' });
-    if (o.type === 'hotspot' && o.max !== 0 && o.correct.length > o.max) p.push({ s: 'w', obj: k, rule: '—', short: 'Too many correct', m: n + ': ' + o.correct.length + ' correct areas, students pick up to ' + o.max + '.', why: 'Nobody can get it fully right.' });
-    if ((o.type === 'gassoc' || o.type === 'ggap') && o.max !== 0 && o.pairs.length > o.max) p.push({ s: 'w', obj: k, rule: '—', short: 'Too few allowed', m: n + ': the correct answer has ' + o.pairs.length + ', students may make ' + o.max + '.', why: 'Nobody can get it fully right.' });
+    var a11 = auth11(o); if (a11) p.push({ s: 'e', obj: k, rule: 'AUTH-11', short: 'Answer not possible', m: n + ': ' + a11 + '.', why: 'Students cannot give this answer, so nobody can get it right. Export is blocked.' });
     if (o.areas && o.areas.some(function (a) { return a.shape === 'ellipse'; })) p.push({ s: 'w', obj: k, rule: 'COORDS-01', short: 'Old shape', m: n + ' has an ellipse.', why: 'Ellipse is deprecated; change it into a circle or polygon.' });
   });
-  return p;
+  return p.filter(function (x) { return x.s === 'e'; }).concat(p.filter(function (x) { return x.s !== 'e'; }));
+}
+/* AUTH-11 (ADR 0026 §2): the key must be an answer students can give */
+function auth11(o) {
+  if (o.type === 'hotspot') { var n = o.correct.length; if (!n) return null; if (o.max !== 0 && n > o.max) return n + ' correct areas, but students pick at most ' + o.max; if (o.min && n < o.min) return n + ' correct area' + (n > 1 ? 's' : '') + ', but students must pick at least ' + o.min; }
+  if (o.type === 'gassoc' || o.type === 'ggap') {
+    var m = o.pairs.length, bad = null; if (!m) return null;
+    if (o.max !== 0 && m > o.max) return 'the correct answer has ' + m + (o.type === 'ggap' ? ' placements' : ' pairs') + ', but students may make ' + o.max;
+    if (o.min && m < o.min) return 'the correct answer has ' + m + ', but students must make at least ' + o.min;
+    o.areas.concat(o.type === 'ggap' ? o.choices : []).forEach(function (it) { if (bad || !it.matchMax) return; var c = o.pairs.filter(function (p) { return p.split(' ').indexOf(it.id) >= 0; }).length; if (c > it.matchMax) bad = (it.kind ? choiceShort(o, it) : shortName(o, it)) + ' is used ' + c + ' times in the correct answer, but can be used ' + it.matchMax + ' time' + (it.matchMax > 1 ? 's' : ''); });
+    return bad;
+  }
+  return null;
 }
 function renderProblems() {
   var p = problems(), e = p.filter(function (x) { return x.s === 'e'; }).length, w = p.length - e;
@@ -591,6 +605,7 @@ function togglePair(o, p) {
     if (o.type === 'gassoc') cnt = o.pairs.filter(function (x) { return x.split(' ').indexOf(id) >= 0; }).length;
     if (it.matchMax && it.matchMax < cnt) { it.matchMax = cnt; raised = ' ' + (it.kind ? choiceShort(o, it) : shortName(o, it)) + ' can now be used ' + cnt + ' times.'; }
   });
+  if (raised && o.maxAuto) { o.maxAuto = false; if (o.max !== 0 && o.pairs.length > o.max) { o.max = o.pairs.length; raised += ' Students may now make up to ' + o.max + '.'; } }
   o.gridKey = p; rerender(o, 'sel:input.pc[data-p="' + p + '"]');
   say((i >= 0 ? 'Removed: ' : 'Correct: ') + pairLabel(o, p) + '. ' + o.pairs.length + (o.type === 'ggap' ? ' correct placement' : ' pair') + (o.pairs.length === 1 ? '' : 's') + '.' + raised);
 }
@@ -771,7 +786,7 @@ function tryHtml(o) {
 function tryScore(o) {
   var t = S.tries[o.id], same = function (a, b) { return JSON.stringify(a.slice().sort()) === JSON.stringify(b.slice().sort()); };
   if (o.type === 'hotspot') { var ok = same(t.sel, o.correct) && o.correct.length > 0; return { s: ok ? 1 : 0, max: 1 }; }
-  if (o.type === 'gorder') return { s: JSON.stringify(t.seq) === JSON.stringify(o.key) ? 1 : 0, max: 1 };
+  if (o.type === 'gorder') return { s: JSON.stringify(t.seq) === JSON.stringify(gkey(o)) ? 1 : 0, max: 1 };
   if (o.type === 'gassoc' || o.type === 'ggap') return { s: o.pairs.length && same(t.pairs, o.pairs) ? 1 : 0, max: 1 };
   if (o.type === 'point') { // area mapping: 1 point when inside a correct area, at most 1
     var hit = t.pts.map(function (p) { var i = -1; o.targets.forEach(function (a, k) { if (i < 0 && inside(a, o, p[0], p[1])) i = k; }); return i; });
@@ -787,7 +802,7 @@ function tryAction(o, a, el) {
   if (a === 'cur') { t.cur = +el.value; return; }
   if (a === 'pair') { var x = $('#ta1-' + o.id).value, y = $('#ta2-' + o.id).value; if (x !== y) { var k = pairKey(o, x, y); if (t.pairs.indexOf(k) < 0) t.pairs.push(k); } rerender(o); $('[data-t=pair]', objEl(o.id)).focus(); say('Connected: ' + pairLabel(o, pairKey(o, x, y)) + '.'); return; }
   if (a === 'fill') {
-    if (o.type === 'hotspot') t.sel = o.correct.slice(); if (o.type === 'gorder') t.seq = o.key.slice(); if (o.type === 'gassoc' || o.type === 'ggap') t.pairs = o.pairs.slice();
+    if (o.type === 'hotspot') t.sel = o.correct.slice(); if (o.type === 'gorder') t.seq = gkey(o); if (o.type === 'gassoc' || o.type === 'ggap') t.pairs = o.pairs.slice();
     if (o.type === 'point' && o.targets[0]) t.pts = [centre(o.targets[0], o)];
     if (o.type === 'pos') o.items.forEach(function (it) { t.place[it.id] = centre(it.target, o); });
     rerender(o, 'sel:[data-t="fill"]'); a = 'check';
@@ -934,14 +949,14 @@ function wireProps(o, a, it) {
   on('f-unsel', 'change', function (e) { o.unselHidden = e.target.checked; });
   on('f-where', 'change', function (e) { o.where = e.target.value; }); var wh = $('#f-where'); if (wh) wh.value = o.where;
   on('f-reuse', 'change', function (e) { o.reuse = e.target.checked; o.choices.forEach(function (c) { c.matchMax = o.reuse ? 0 : 1; }); });
-  on('f-amax', 'change', function (e) { o.areas.forEach(function (x) { x.matchMax = +e.target.value; }); }); var am = $('#f-amax'); if (am) am.value = String(o.areas[0] && o.areas[0].matchMax === 0 ? 0 : 1);
+  on('f-amax', 'change', function (e) { o.areas.forEach(function (x) { x.matchMax = +e.target.value; }); followMax(o); refreshFoot(o); renderProblems(); }); var am = $('#f-amax'); if (am) am.value = String(o.areas[0] && o.areas[0].matchMax === 0 ? 0 : 1);
   on('f-msgmin', 'input', function (e) { o.msgMin = e.target.value; }); on('f-msgmax', 'input', function (e) { o.msgMax = e.target.value; });
   if (it) { on('f-pmax', 'change', function (e) { it.max = +e.target.value; renderProps(); $('#f-pmax').focus(); }); var pm = $('#f-pmax'); if (pm) pm.value = String(it.max); on('f-pmin', 'input', function (e) { var v = parseInt(e.target.value, 10); it.min = v >= 1 ? v : null; }); on('f-ialt', 'input', function (e) { it.img.alt = e.target.value; refreshFoot(o); renderProblems(); }); on('f-anchor', 'change', function (e) { it.center = e.target.value ? [Math.round(it.img.w / 2), Math.round(it.img.h / 2)] : null; }); var an = $('#f-anchor'); if (an) an.value = it.center ? 'custom' : ''; }
   if (a) {
     on('f-alabel', 'input', function (e) { a.label = e.target.value; refreshFoot(o); var f = $('[data-f=label][data-area="' + a.id + '"]', objEl(o.id)); if (f) f.textContent = a.label; renderProblems(); });
     on('f-shape', 'change', function (e) { var s = e.target.value, b = bbox(a, o); if (s === 'default' && o.areas.some(function (x) { return x.shape === 'default' && x !== a; })) { status('There is already a whole-picture area.'); return; } a.shape = s; if (s === 'rect') a.c = b.slice(); if (s === 'circle') a.c = [Math.round((b[0] + b[2]) / 2), Math.round((b[1] + b[3]) / 2), Math.round(Math.min(b[2] - b[0], b[3] - b[1]) / 2)]; if (s === 'poly') a.c = [b[0], b[1], b[2], b[1], Math.round((b[0] + b[2]) / 2), b[3]]; if (s === 'default') a.c = []; sortReading(o); rerender(o); renderProps(); $('#f-shape').focus(); say('Shape: ' + SHAPES[s] + '.'); });
     $$('[data-ci]', pb).forEach(function (inp) { inp.addEventListener('change', function () { a.c[+inp.dataset.ci] = Math.max(0, parseInt(inp.value, 10) || 0); if (a.shape === 'rect') { if (a.c[2] <= a.c[0]) a.c[2] = a.c[0] + 4; if (a.c[3] <= a.c[1]) a.c[3] = a.c[1] + 4; } redrawPic(o); refreshFoot(o); }); });
-    on('f-amm', 'input', function (e) { a.matchMax = Math.max(0, parseInt(e.target.value, 10) || 0); }); on('f-amn', 'input', function (e) { a.matchMin = Math.max(0, parseInt(e.target.value, 10) || 0); }); on('f-agrp', 'input', function (e) { a.group = e.target.value.trim(); });
+    on('f-amm', 'input', function (e) { a.matchMax = Math.max(0, parseInt(e.target.value, 10) || 0); followMax(o); refreshFoot(o); renderProblems(); }); on('f-amn', 'input', function (e) { a.matchMin = Math.max(0, parseInt(e.target.value, 10) || 0); }); on('f-agrp', 'input', function (e) { a.group = e.target.value.trim(); });
     on('f-aid', 'change', function (e) { var v = e.target.value.trim(), old = a.id; if (!/^[A-Za-z_][\w.-]*$/.test(v) || (v !== old && findArea(o, v))) { e.target.setAttribute('aria-invalid', 'true'); status('Identifier must be unique and start with a letter (ID-01).'); return; } a.id = v; ['correct', 'key'].forEach(function (k) { if (o[k]) o[k] = o[k].map(function (x) { return x === old ? v : x; }); }); if (o.pairs) o.pairs = o.pairs.map(function (p) { return p.split(' ').map(function (x) { return x === old ? v : x; }).join(' '); }); S.area = v; rerender(o); status('Identifier renamed; the correct answer follows.'); });
   }
   on('f-rid', 'change', function (e) { var v = e.target.value.trim(); if (!/^[A-Za-z_][\w.-]*$/.test(v)) { e.target.setAttribute('aria-invalid', 'true'); return; } if (it) it.rid = v; else o.rid = v; refreshFoot(o); });
@@ -1006,7 +1021,7 @@ function xmlItem() {
     }
     var d = decl(o), dx = '  <qti-response-declaration identifier="' + d.id + '" cardinality="' + d.card + '" base-type="' + d.bt + '">', vals = [];
     if (o.type === 'hotspot') vals = o.correct.slice();
-    if (o.type === 'gorder') vals = o.key.slice();
+    if (o.type === 'gorder') vals = gkey(o);
     if (o.type === 'gassoc' || o.type === 'ggap') vals = o.pairs.slice();
     if (o.type === 'point' && o.targets.length) vals = [centre(o.targets[0], o).join(' ')];
     if (vals.length) dx += '\n    <qti-correct-response>' + vals.map(function (v) { return '<qti-value>' + v + '</qti-value>'; }).join('') + '</qti-correct-response>';

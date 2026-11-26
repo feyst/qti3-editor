@@ -16,7 +16,7 @@ for (const e of engines) for (const s of scripts) {
   const r = spawnSync('node', [path.join(here, s), e], { env: { ...process.env, OUT: out }, encoding: 'utf8', timeout: 600000 });
   const txt = (r.stdout || '') + (r.stderr || '');
   const lines = txt.split('\n');
-  const bad = r.status !== 0 || !/BODY:? 0\b/.test(txt) || lines.some((l) => /^○/.test(l)) || lines.some((l) => /^AXE [^:]*: (?!clean)/.test(l)) || /errors [1-9]|errors: [1-9]/.test(txt);
+  const bad = r.status !== 0 || !/BODY[^\d\n]*0\b/.test(txt) || lines.some((l) => /^○/.test(l)) || lines.some((l) => /^AXE [^:]*: (?!clean)/.test(l)) || /errors:? [1-9]/.test(txt);
   if (bad) fail++;
   console.log(`${bad ? 'FAIL' : 'ok  '} ${e.padEnd(8)} ${s}`);
   if (bad) console.log(lines.filter((l) => /BODY|○|AXE|rror|^\s+at /.test(l)).slice(0, 20).join('\n'));

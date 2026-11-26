@@ -30,6 +30,13 @@ await page.waitForTimeout(300);
 await obj().locator('input.pc').first().check(); await chk('pair 1 (mouse)');
 await obj().locator('input.pc').last().check(); await chk('pair 2 (mouse)');
 o = await M(); log.push('GASSOC pairs: ' + o.pairs.length + ' · match-max ' + o.areas.map((a) => a.matchMax).join(','));
+// AUTH-11 (ADR 0026): an author-set maximum below the key is an error; the declaration stays multiple
+await page.fill('#f-max', '1'); await page.waitForTimeout(150);
+log.push('AUTH-11 with at most 1: ' + (await page.evaluate(() => [...document.querySelectorAll('#problems li')].map((l) => l.textContent).find((t) => /AUTH-11/.test(t)) || 'none')));
+log.push('GASSOC declaration: ' + (await page.evaluate(() => (window.__qe.xml().match(/<qti-response-declaration identifier="RESPONSE"[^>]*/) || [''])[0])));
+const ra = await new AxeBuilder({ page }).include('#win').analyze(); log.push('AXE AUTH-11 shown: ' + (ra.violations.map((v) => v.id).join(', ') || 'clean'));
+await page.fill('#f-max', '2'); await page.waitForTimeout(150);
+log.push('AUTH-11 after at most 2: ' + (await page.evaluate(() => /AUTH-11/.test(document.querySelector('#problems').textContent)) ? 'still there' : 'gone'));
 
 // hotspot: whole picture area stays last (HOT-01), percent coordinates, a polygon with the mouse, last area cannot go
 await page.locator('#page p.blk').last().click(); await insert('Click areas on a picture', 'A bean plant in a pot.');

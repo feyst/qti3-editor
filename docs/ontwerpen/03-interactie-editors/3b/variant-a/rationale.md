@@ -100,8 +100,11 @@ Het patroon van 3a (ADR 0023), toegepast op een plaatje.
 8. **Grenzen zoals 3a.**
    - Hotspot volgt choice (vraag of weigering).
    - Graphic order volgt order (ORDER-01).
-   - Graphic associate: `max-associations` volgt ⌊gebieden / 2⌋.
-   - Graphic gap match: `max-associations` volgt het aantal gebieden, en blijft altijd multiple.
+   - Graphic associate: `max-associations` volgt ⌊gebieden / 2⌋ en de respons is altijd multiple,
+     zoals associate (ADR 0026 §1).
+   - Graphic gap match: `max-associations` volgt het aantal gebieden, wordt altijd geschreven en
+     blijft altijd multiple (ADR 0026 §3).
+   - Een sleutel buiten de grenzen is AUTH-11 (error); de editor voorkomt hem waar het kan.
    - Position object: `max-choices` 1, en *At least* leeg of ≥ 1 (POS-01).
 
    Overal blijft de waarde staan zodra de auteur hem zelf zet.
@@ -134,6 +137,8 @@ Het patroon van 3a (ADR 0023), toegepast op een plaatje.
 ## Hoe getest
 
 Headless **Chromium** en **WebKit** (Playwright 1.65, 1300 × 1000, via een lokale HTTP-server).
+De scripts staan in [bron/](bron/); `node bron/test.mjs` draait ze in beide engines en valideert
+alle XML. `node bron/build.mjs` bouwt `index.html` uit `shell.html` en `app.js`.
 
 1. **De zes paden, met het toetsenbord** (`run3b.mjs`):
    - De plaatjesdialoog eerst zonder beschrijving: blijft open met de foutmelding.
@@ -162,6 +167,8 @@ Headless **Chromium** en **WebKit** (Playwright 1.65, 1300 × 1000, via een loka
    - coördinaten in procenten;
    - het laatste gebied wordt geweigerd;
    - het plaatje gehalveerd, en de gebieden schalen mee.
+   - AUTH-11: *at most* van graphic associate onder het aantal paren geeft de error, terug haalt hem
+     weg; de declaratie is `cardinality="multiple"`.
 
    0× body, axe schoon.
 3. **XSD**: de XML na beide scripts, in beide engines, is **geldig** in `spec/tools/validate.mjs`

@@ -74,7 +74,7 @@ UI-teksten staan hier in het Engels zoals in het prototype; in de bouw worden he
 |---|---|
 | Juist antwoord (ordered) | Lijst **Correct order** onder de gebieden (`listbox`); Alt+Shift+↑/↓ verplaatst. Op het plaatje staan de juiste posities als nummers. Nieuwe gebieden komen achteraan in de juiste volgorde. |
 | Leesvolgorde ≠ sleutel (AUTH-10) | De gebiedenlijst (leesvolgorde) staat los van *Correct order*. Zijn ze gelijk: waarschuwing "reading order gives the answer away". |
-| `min-choices`, `max-choices` (ORDER-01) | *Students order: All areas / Only some…* (from–to) |
+| `min-choices`, `max-choices` (ORDER-01) | *Students order: All areas / Only some…* (from–to); de sleutel is dan de eerste *max* in *Correct order* (AUTH-11) |
 | `qti-default-value` | *Answer variable and more › Starting order…* |
 
 ## Graphic associate (`qti-graphic-associate-interaction`) — "Connect areas"
@@ -82,7 +82,7 @@ UI-teksten staan hier in het Engels zoals in het prototype; in de bouw worden he
 | Spec | Waar |
 |---|---|
 | Juist antwoord (pair) | **Correct pairs**: het driehoeksraster uit 3a met de gebiedsnamen |
-| `max-associations`, `min-associations` (MINMAX-02) | *Pairs students may make*; volgt ⌊gebieden / 2⌋ tot de auteur het zet (zoals associate in 3a) |
+| `max-associations`, `min-associations` (MINMAX-02) | *Pairs students may make*; volgt ⌊gebieden / 2⌋ tot de auteur het zet of ergens `match-max` ≠ 1 kiest; respons altijd multiple (zoals associate, ADR 0026 §1) |
 | `match-max`/`match-min`/`match-group` | zie Gebieden |
 
 ## Graphic gap match (`qti-graphic-gap-match-interaction`) — "Drag pictures onto a picture"
@@ -94,7 +94,7 @@ UI-teksten staan hier in het Engels zoals in het prototype; in de bouw worden he
 | `qti-gap-text` | **+ Label**; chip met bewerkbare tekst |
 | Nooit leeg (XSD: minstens één keuze en één gebied) | Begint met één gebied en één leeg label (waarschuwing). Het laatste label/plaatje en het laatste gebied kunnen niet weg (`aria-disabled` met reden). |
 | Juist antwoord (directedPair, altijd multiple) | **Correct places**: raster plaatjes/labels × gebieden ("The sun goes on Sky") |
-| `max-associations` | Volgt het aantal gebieden (één plaatje per gebied) tot de auteur het zet |
+| `max-associations` (ADR 0026 §3) | Volgt het aantal gebieden (één plaatje per gebied) tot de auteur het zet of een gebied meer dan één plaatje laat nemen; **altijd geschreven** |
 | `match-max` op plaatjes / gebieden | *A picture can be placed more than once*; *Each area takes: one picture / any number* |
 | Geen `default`-gebied (HOT-01) | *Whole picture* uitgeschakeld met reden; wisselen naar graphic gap match is "not possible" als er een is |
 | `qti-choices-top/bottom/left/right`, `qti-selections-*`, `qti-unselected-hidden` | *Look* |
@@ -123,4 +123,4 @@ UI-teksten staan hier in het Engels zoals in het prototype; in de bouw worden he
 | HOT-01 | *Whole picture* altijd onderaan; uitgeschakeld in graphic gap match | — |
 | COORDS-01 | Vormen ontstaan alleen geldig; polygoon pas dicht bij 3 punten; eerste punt herhaald bij schrijven | Warning bij een ingelezen ellips |
 | BIND-02/03, MINMAX-01..03, ORDER-01, POS-01 | Afgeleid en gekoppeld zoals in 3a | — |
-| Sleutel past niet binnen de grenzen | Vraag of weigering bij Mark correct | Warning (regel-id nog toe te kennen, zie 3a `interacties.md` §7) |
+| AUTH-11 (sleutel past niet binnen de grenzen, ADR 0026) | Vraag of weigering bij Mark correct; een gebied of plaatje dat vaker juist is krijgt een hogere match-max en het maximum gaat mee | **Error** met rode vlag, alleen als de auteur een grens zelf verlaagt |
