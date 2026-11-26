@@ -1,0 +1,221 @@
+{
+  "subject": "qti-gcd",
+  "specRef": "info§5.84#Data_Logic1toMany",
+  "context": "response",
+  "cases": [
+    {
+      "id": "two-integers",
+      "title": "gcd(12,18) = 6",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-base-value base-type='integer'>12</qti-base-value><qti-base-value base-type='integer'>18</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        }
+      }
+    },
+    {
+      "id": "coprime",
+      "title": "coprime numbers give 1",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-base-value base-type='integer'>8</qti-base-value><qti-base-value base-type='integer'>15</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "single-operand",
+      "title": "a single argument gives that value, gcd(7) = 7",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-base-value base-type='integer'>7</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        }
+      }
+    },
+    {
+      "id": "multiple-container",
+      "title": "a multiple container: gcd(12,18,24) = 6",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-variable identifier='R'/></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [12, 18, 24]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        }
+      }
+    },
+    {
+      "id": "ordered-container-and-single",
+      "title": "an ordered container plus a single value: gcd(20,30,50) = 10",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-variable identifier='R'/><qti-base-value base-type='integer'>50</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [20, 30]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 10
+        }
+      }
+    },
+    {
+      "id": "all-zero",
+      "title": "gcd(0,0) = 0",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>0</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "some-zero",
+      "title": "gcd(0,5) = 5 (the non-zero arguments)",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>5</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      }
+    },
+    {
+      "id": "zero-among-several",
+      "title": "gcd(0,12,18) = gcd(12,18) = 6",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>12</qti-base-value><qti-base-value base-type='integer'>18</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        }
+      }
+    },
+    {
+      "id": "null-gives-null",
+      "title": "a NULL sub-expression gives NULL",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-variable identifier='R'/><qti-base-value base-type='integer'>4</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-container-gives-null",
+      "title": "an empty container is NULL, so the result is NULL",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL. Empty containers are treated as NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-variable identifier='R'/><qti-base-value base-type='integer'>4</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "negative-argument",
+      "title": "gcd(-12,18)",
+      "note": "info§2.11.3.11 (qti-gcd): 1 or more integer sub-expressions (single, multiple or ordered); the result is the greatest common divisor; all zero gives 0 (gcd(0,0)=0); some zero: gcd of the non-zero arguments (gcd(0,n)=n); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-base-value base-type='integer'>-12</qti-base-value><qti-base-value base-type='integer'>18</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        }
+      },
+      "ambiguity": {
+        "question": "The spec says nothing about negative arguments. Is gcd(-12,18) = 6 (the gcd is never negative, the usual convention), -6, or NULL (undefined)?",
+        "decision": "gcd is never negative: 6",
+        "decidedBy": "ADR 0018"
+      }
+    }
+  ]
+}

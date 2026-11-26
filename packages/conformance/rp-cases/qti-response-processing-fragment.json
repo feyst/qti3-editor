@@ -1,0 +1,217 @@
+{
+  "subject": "qti-response-processing-fragment",
+  "specRef": "info§5.118#Data_ResponseProcessingFragment",
+  "context": "response",
+  "cases": [
+    {
+      "id": "fragment-rules-run-in-order",
+      "title": "the rules of an inline fragment run in order",
+      "specRef": "info§5.118#Data_ResponseProcessingFragment",
+      "note": "info§5.118: a qti-response-processing-fragment is a simple group of response rules grouped so they can be managed as a separate resource; here it is written inline (the XSD allows it as a child of qti-response-processing and of every rule list), so its rules are followed like any other rule group, in order. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-processing-fragment><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>3</qti-base-value></qti-set-outcome-value></qti-response-processing-fragment></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "fragment-between-rules",
+      "title": "a fragment sits between other rules and the order is kept",
+      "specRef": "info§5.118#Data_ResponseProcessingFragment",
+      "note": "info§5.118: a qti-response-processing-fragment is a simple group of response rules grouped so they can be managed as a separate resource; here it is written inline (the XSD allows it as a child of qti-response-processing and of every rule list), so its rules are followed like any other rule group, in order. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-response-processing-fragment><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing-fragment><qti-set-outcome-value identifier='A'><qti-sum><qti-variable identifier='A'/><qti-base-value base-type='integer'>10</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 12
+        }
+      }
+    },
+    {
+      "id": "fragment-in-true-branch",
+      "title": "a fragment inside a taken qti-response-if runs",
+      "specRef": "info§5.118#Data_ResponseProcessingFragment",
+      "note": "info§5.118: a qti-response-processing-fragment is a simple group of response rules grouped so they can be managed as a separate resource; here it is written inline (the XSD allows it as a child of qti-response-processing and of every rule list), so its rules are followed like any other rule group, in order. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-response-processing-fragment><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing-fragment></qti-response-if></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "fragment-in-untaken-branch",
+      "title": "a fragment inside a branch that is not taken does not run, the else does",
+      "specRef": "info§5.118#Data_ResponseProcessingFragment",
+      "note": "info§5.118: a qti-response-processing-fragment is a simple group of response rules grouped so they can be managed as a separate resource; here it is written inline (the XSD allows it as a child of qti-response-processing and of every rule list), so its rules are followed like any other rule group, in order. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-response-processing-fragment><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-response-processing-fragment></qti-response-if><qti-response-else><qti-response-processing-fragment><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing-fragment></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -3
+        }
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "fragment-nested",
+      "title": "a fragment inside a fragment runs",
+      "specRef": "info§5.118#Data_ResponseProcessingFragment",
+      "note": "info§5.118: a qti-response-processing-fragment is a simple group of response rules grouped so they can be managed as a separate resource; here it is written inline (the XSD allows it as a child of qti-response-processing and of every rule list), so its rules are followed like any other rule group, in order. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-processing-fragment><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-response-processing-fragment><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing-fragment></qti-response-processing-fragment></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "fragment-contains-condition",
+      "title": "a response-condition inside a fragment runs normally",
+      "specRef": "info§5.118#Data_ResponseProcessingFragment",
+      "note": "info§5.118: a qti-response-processing-fragment is a simple group of response rules grouped so they can be managed as a separate resource; here it is written inline (the XSD allows it as a child of qti-response-processing and of every rule list), so its rules are followed like any other rule group, in order. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-processing-fragment><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>3</qti-base-value></qti-set-outcome-value></qti-response-processing-fragment></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -1
+        }
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "fragment-empty",
+      "title": "an empty fragment has no effect",
+      "specRef": "info§5.118#Data_ResponseProcessingFragment",
+      "note": "info§5.118: a qti-response-processing-fragment is a simple group of response rules grouped so they can be managed as a separate resource; here it is written inline (the XSD allows it as a child of qti-response-processing and of every rule list), so its rules are followed like any other rule group, in order. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-processing-fragment></qti-response-processing-fragment><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>4</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        }
+      }
+    },
+    {
+      "id": "exit-inside-fragment-stops-whole-processing",
+      "title": "a qti-exit-response inside a fragment terminates the whole response processing, not only the fragment",
+      "specRef": [
+        "info§5.118#Data_ResponseProcessingFragment",
+        "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response"
+      ],
+      "note": "info§5.118: a qti-response-processing-fragment is a simple group of response rules grouped so they can be managed as a separate resource; here it is written inline (the XSD allows it as a child of qti-response-processing and of every rule list), so its rules are followed like any other rule group, in order. info§6.39.5: the exit rule terminates response processing immediately (for this invocation).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-processing-fragment><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-exit-response/></qti-response-processing-fragment><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,531 @@
+{
+  "subject": "qti-stats-operator",
+  "specRef": [
+    "info§5.136#Data_StatsOperator",
+    "info§5.136.1#DataCharacteristic_StatsOperator.Attr_name"
+  ],
+  "context": "response",
+  "cases": [
+    {
+      "id": "mean-multiple",
+      "title": "mean of [2,4,4,4,5,5,7,9] is 5",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='mean'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [2, 4, 4, 4, 5, 5, 7, 9]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5
+        }
+      }
+    },
+    {
+      "id": "mean-ordered",
+      "title": "mean of an ordered container",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='mean'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [2, 4, 4, 4, 5, 5, 7, 9]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5
+        }
+      }
+    },
+    {
+      "id": "mean-integer-input-float-result",
+      "title": "mean of integers [1,2] is the float 1.5",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='mean'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [1, 2]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5
+        }
+      }
+    },
+    {
+      "id": "mean-float-values",
+      "title": "mean of float values",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='mean'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "float",
+          "value": [0.5, 1.5, 4.0]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "mean-single-value",
+      "title": "mean of a one-element container is that value",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='mean'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [7]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 7
+        }
+      }
+    },
+    {
+      "id": "mean-negative",
+      "title": "mean with negative values",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='mean'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [-3, 3, 6]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "popVariance-multiple",
+      "title": "population variance of [2,4,4,4,5,5,7,9] is 4",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='popVariance'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [2, 4, 4, 4, 5, 5, 7, 9]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4
+        }
+      }
+    },
+    {
+      "id": "popVariance-ordered",
+      "title": "population variance of an ordered container",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='popVariance'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [2, 4, 4, 4, 5, 5, 7, 9]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4
+        }
+      }
+    },
+    {
+      "id": "popVariance-single-value",
+      "title": "population variance of one value is 0",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='popVariance'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [3]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "popSD-multiple",
+      "title": "population standard deviation of [2,4,4,4,5,5,7,9] is 2",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='popSD'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [2, 4, 4, 4, 5, 5, 7, 9]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "popSD-float",
+      "title": "population SD of float values [1.0,3.0]",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='popSD'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "float",
+          "value": [1.0, 3.0]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "sampleVariance-multiple",
+      "title": "sample variance of [2,4,4,4,5,5,7,9] is 32/7",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='sampleVariance'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [2, 4, 4, 4, 5, 5, 7, 9]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4.571428571428571
+        }
+      }
+    },
+    {
+      "id": "sampleVariance-ordered",
+      "title": "sample variance of [1,2,3,4] is 5/3",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='sampleVariance'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [1, 2, 3, 4]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.6666666666666667
+        }
+      }
+    },
+    {
+      "id": "sampleSD-multiple",
+      "title": "sample standard deviation of [2,4,4,4,5,5,7,9] is sqrt(32/7)",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='sampleSD'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [2, 4, 4, 4, 5, 5, 7, 9]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.138089935299395
+        }
+      }
+    },
+    {
+      "id": "sampleSD-float",
+      "title": "sample SD of float values [1.0,3.0] is sqrt(2)",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='sampleSD'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "float",
+          "value": [1.0, 3.0]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.4142135623730951
+        }
+      }
+    },
+    {
+      "id": "sampleVariance-single-value",
+      "title": "sample variance of a single value (n-1 = 0)",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "ambiguity": {
+        "question": "The sample variance of a one-element container divides by n-1 = 0. The spec names no rule: is the result NULL, NaN, or 0?",
+        "decision": "NULL (n-1 = 0)",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='sampleVariance'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [3]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "sampleSD-single-value",
+      "title": "sample SD of a single value (n-1 = 0)",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. The statistic is taken as the standard one of that name (sample: divisor n-1, population: divisor n).",
+      "ambiguity": {
+        "question": "Same as sampleVariance for one value: NULL, NaN, or 0?",
+        "decision": "NULL (n-1 = 0)",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='sampleSD'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [3]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-container",
+      "title": "a NULL container gives NULL",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='mean'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-container-gives-null",
+      "title": "an empty container is NULL, so the result is NULL",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL. Empty containers are treated as NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='popSD'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "float",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "non-numerical-gives-null",
+      "title": "a container with a non-numerical base-type gives NULL",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='mean'><qti-variable identifier='R'/></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "string",
+          "value": ["a", "b"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "container-from-expression",
+      "title": "operand built with qti-multiple: mean of 2 and 4 is 3",
+      "note": "info§2.11.3.44 (qti-stats-operator): 1 sub-expression, a multiple or ordered container with a numerical base-type; the result is a single float; NULL sub-expression or NULL contained value gives NULL; non-numerical contained value gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='mean'><qti-multiple><qti-base-value base-type='integer'>2</qti-base-value><qti-base-value base-type='integer'>4</qti-base-value></qti-multiple></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3
+        }
+      }
+    }
+  ]
+}

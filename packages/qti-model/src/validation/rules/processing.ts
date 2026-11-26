@@ -1,0 +1,550 @@
+import type { XmlElement } from '../../xml/nodes';
+import { attr, isQ, kids, qDescendants, textOf } from '../context';
+import {
+  describeTy,
+  isExpression,
+  operandProblems,
+  operands,
+  TEST_LEVEL_EXPRESSIONS,
+  typeOf,
+  type Ty,
+} from '../expressions';
+import { resolveRefElement } from '../refs';
+import type { RuleContext } from '../types';
+import { defineRule } from './define';
+
+const PROCESSING_ROOTS = ['item', 'test', 'other'] as const;
+
+/** Compares an expression type with a variable's declared type; unknown parts never differ. */
+function typeMismatch(
+  expr: Ty,
+  decl: { baseType: string | undefined; cardinality: string | undefined },
+): string | undefined {
+  if (expr.base !== undefined && decl.baseType !== undefined && expr.base !== decl.baseType) {
+    return 'base-type';
+  }
+  if (expr.card !== undefined && decl.cardinality !== undefined && expr.card !== decl.cardinality) {
+    return 'cardinality';
+  }
+  return undefined;
+}
+
+// ---- RP-01, EXPR-02 -----------------------------------------------------------------------------
+
+export const RP_01 = defineRule({
+  id: 'RP-01',
+  scopes: ['item'],
+  messages: ['test-level-expression'],
+  check(ctx, report) {
+    for (const rp of kids(ctx.root, 'qti-response-processing')) {
+      for (const el of qDescendants(
+        rp,
+        'qti-outcome-minimum',
+        'qti-outcome-maximum',
+        'qti-test-variables',
+      )) {
+        report(el, 'test-level-expression', { expression: el.name });
+      }
+    }
+  },
+});
+
+export const EXPR_02 = defineRule({
+  id: 'EXPR-02',
+  scopes: ['item', 'test', 'other'],
+  messages: ['test-level-expression'],
+  check(ctx, report) {
+    const hosts = [
+      'qti-response-processing',
+      'qti-template-processing',
+      'qti-template-default',
+      'qti-pre-condition',
+      'qti-branch-rule',
+    ];
+    for (const el of ctx.elements) {
+      if (!isQ(el, ...TEST_LEVEL_EXPRESSIONS)) continue;
+      const host = ctx.ancestors(el).find((a) => isQ(a, ...hosts));
+      if (!host) continue;
+      // RP-01 already reports the three that it covers in the response processing of an item.
+      if (
+        host.name === 'qti-response-processing' &&
+        ctx.parent(host) === ctx.root &&
+        ctx.kind === 'item' &&
+        ['qti-outcome-minimum', 'qti-outcome-maximum', 'qti-test-variables'].includes(el.name)
+      ) {
+        continue;
+      }
+      report(el, 'test-level-expression', { expression: el.name, host: host.name });
+    }
+  },
+});
+
+// ---- RP-02 --------------------------------------------------------------------------------------
+
+export const RP_02 = defineRule({
+  id: 'RP-02',
+  scopes: ['item', 'test'],
+  messages: ['undeclared', 'type-mismatch', 'no-lookup-table', 'lookup-input-type'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el, 'qti-set-outcome-value', 'qti-lookup-outcome-value')) continue;
+      const id = attr(el, 'identifier');
+      if (id === undefined) continue;
+      // completionStatus is a built-in outcome that is declared implicitly (info §2.2.2).
+      const decl =
+        ctx.variables.find(id, 'outcome') ??
+        (id === 'completionStatus'
+          ? { baseType: 'identifier', cardinality: 'single', el }
+          : undefined);
+      if (!decl) {
+        report(el, 'undeclared', { identifier: id }, { attribute: 'identifier' });
+        continue;
+      }
+      const expr = operands(el)[0];
+      if (!expr) continue;
+      const t = typeOf(ctx, expr);
+      if (el.name === 'qti-set-outcome-value') {
+        const what = typeMismatch(t, decl);
+        if (what) {
+          report(el, 'type-mismatch', {
+            identifier: id,
+            expected: `${decl.cardinality ?? '?'} ${decl.baseType ?? '?'}`,
+            found: describeTy(t),
+          });
+        }
+        continue;
+      }
+      const outcomeEl = 'kind' in decl ? decl.el : undefined;
+      const match = outcomeEl ? kids(outcomeEl, 'qti-match-table')[0] : undefined;
+      const interpolation = outcomeEl ? kids(outcomeEl, 'qti-interpolation-table')[0] : undefined;
+      if (!match && !interpolation) {
+        report(el, 'no-lookup-table', { identifier: id }, { attribute: 'identifier' });
+        continue;
+      }
+      const allowed = match ? ['integer'] : ['integer', 'float', 'duration'];
+      if (
+        (t.base !== undefined && !allowed.includes(t.base)) ||
+        (t.card !== undefined && t.card !== 'single')
+      ) {
+        report(expr, 'lookup-input-type', {
+          identifier: id,
+          expected: allowed.join(' or '),
+          found: describeTy(t),
+        });
+      }
+    }
+  },
+});
+
+// ---- RP-03 --------------------------------------------------------------------------------------
+
+const CONDITION_HOLDERS = [
+  'qti-response-if',
+  'qti-response-else-if',
+  'qti-outcome-if',
+  'qti-outcome-else-if',
+  'qti-template-if',
+  'qti-template-else-if',
+  'qti-template-constraint',
+  'qti-pre-condition',
+  'qti-branch-rule',
+];
+
+export const RP_03 = defineRule({
+  id: 'RP-03',
+  scopes: PROCESSING_ROOTS,
+  messages: ['not-boolean'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el, ...CONDITION_HOLDERS)) continue;
+      const cond = operands(el)[0];
+      if (!cond) continue;
+      const t = typeOf(ctx, cond);
+      if (
+        (t.base !== undefined && t.base !== 'boolean') ||
+        (t.card !== undefined && t.card !== 'single')
+      ) {
+        report(cond, 'not-boolean', { holder: el.name, found: describeTy(t) });
+      }
+    }
+  },
+});
+
+// ---- EXPR-01, EXPR-03 ---------------------------------------------------------------------------
+
+export const EXPR_01 = defineRule({
+  id: 'EXPR-01',
+  scopes: PROCESSING_ROOTS,
+  messages: ['operand-count', 'operand-type', 'operand-mismatch'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isExpression(el)) continue;
+      for (const p of operandProblems(ctx, el)) report(p.at, p.variant, p.params);
+    }
+  },
+});
+
+export const EXPR_03 = defineRule({
+  id: 'EXPR-03',
+  scopes: PROCESSING_ROOTS,
+  messages: ['duration-operand', 'float-operand'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el, 'qti-match', 'qti-member', 'qti-contains', 'qti-delete')) continue;
+      const bases = operands(el).map((o) => typeOf(ctx, o).base);
+      if (bases.includes('duration')) report(el, 'duration-operand', { operator: el.name });
+      else if (bases.includes('float'))
+        report(el, 'float-operand', { operator: el.name }, { severity: 'warning' });
+    }
+  },
+});
+
+// ---- RPT-01, RPT-02 -----------------------------------------------------------------------------
+
+/** Name of a standard response processing template (`match_correct`), from its URL. */
+export function templateName(template: string): string {
+  const last = template.trim().split('/').pop() ?? '';
+  return last.replace(/\.xml$/, '');
+}
+
+export const RPT_01 = defineRule({
+  id: 'RPT-01',
+  scopes: ['item'],
+  messages: [
+    'no-response',
+    'no-score',
+    'score-type',
+    'needs-correct-response',
+    'needs-mapping',
+    'needs-point-area-mapping',
+  ],
+  check(ctx, report) {
+    for (const rp of kids(ctx.root, 'qti-response-processing')) {
+      const template = attr(rp, 'template');
+      if (template === undefined) continue;
+      const name = templateName(template);
+      const kind = ['match_correct', 'CC2_match', 'CC2_match_basic'].includes(name)
+        ? 'correct'
+        : ['map_response', 'CC2_map_response'].includes(name)
+          ? 'map'
+          : name === 'map_response_point'
+            ? 'point'
+            : undefined;
+      if (!kind) continue;
+      const response = ctx.variables.find('RESPONSE', 'response');
+      const score = ctx.variables.find('SCORE', 'outcome');
+      if (!response) report(rp, 'no-response', { template: name }, { attribute: 'template' });
+      if (!score) report(rp, 'no-score', { template: name }, { attribute: 'template' });
+      else if (
+        (score.baseType ?? 'float') !== 'float' ||
+        (score.cardinality ?? 'single') !== 'single'
+      ) {
+        report(score.el, 'score-type', { template: name });
+      }
+      if (!response) continue;
+      const setsCorrect = qDescendants(ctx.root, 'qti-set-correct-response').some(
+        (e) => attr(e, 'identifier') === 'RESPONSE',
+      );
+      if (
+        kind === 'correct' &&
+        kids(response.el, 'qti-correct-response').length === 0 &&
+        !setsCorrect
+      ) {
+        report(rp, 'needs-correct-response', { template: name }, { attribute: 'template' });
+      }
+      if (kind === 'map' && kids(response.el, 'qti-mapping').length === 0) {
+        report(rp, 'needs-mapping', { template: name }, { attribute: 'template' });
+      }
+      if (
+        kind === 'point' &&
+        (response.baseType !== 'point' || kids(response.el, 'qti-area-mapping').length === 0)
+      ) {
+        report(rp, 'needs-point-area-mapping', { template: name }, { attribute: 'template' });
+      }
+    }
+  },
+});
+
+export const RPT_02 = defineRule({
+  id: 'RPT-02',
+  scopes: ['item'],
+  messages: ['template-and-rules'],
+  check(ctx, report) {
+    for (const rp of kids(ctx.root, 'qti-response-processing')) {
+      if (attr(rp, 'template') !== undefined && kids(rp).length > 0) {
+        report(rp, 'template-and-rules', {}, { attribute: 'template' });
+      }
+    }
+  },
+});
+
+// ---- TPL-01, TPL-02 -----------------------------------------------------------------------------
+
+export const TPL_01 = defineRule({
+  id: 'TPL-01',
+  scopes: ['item', 'test'],
+  messages: ['undeclared', 'wrong-kind', 'type-mismatch', 'template-default-unknown'],
+  check(ctx, report) {
+    const rules: Record<
+      string,
+      { attribute: string; kinds: Array<'template' | 'response' | 'outcome'> }
+    > = {
+      'qti-set-template-value': { attribute: 'identifier', kinds: ['template'] },
+      'qti-set-correct-response': { attribute: 'identifier', kinds: ['response'] },
+      'qti-set-default-value': { attribute: 'identifier', kinds: ['response', 'outcome'] },
+    };
+    for (const el of ctx.elements) {
+      if (!isQ(el)) continue;
+      const spec = rules[el.name];
+      if (spec) {
+        const id = attr(el, spec.attribute);
+        if (id === undefined) continue;
+        const decl = ctx.variables.find(id, ...spec.kinds);
+        if (!decl) {
+          const other = ctx.variables.find(id);
+          report(
+            el,
+            other ? 'wrong-kind' : 'undeclared',
+            {
+              identifier: id,
+              expected: spec.kinds.join(' or '),
+              ...(other ? { found: other.kind } : {}),
+            },
+            { attribute: spec.attribute },
+          );
+          continue;
+        }
+        const expr = operands(el)[0];
+        if (expr && typeMismatch(typeOf(ctx, expr), decl)) {
+          report(el, 'type-mismatch', {
+            identifier: id,
+            expected: `${decl.cardinality ?? '?'} ${decl.baseType ?? '?'}`,
+            found: describeTy(typeOf(ctx, expr)),
+          });
+        }
+      } else if (el.name === 'qti-template-default') {
+        const id = attr(el, 'template-identifier');
+        const ref = ctx.closest(el, 'qti-assessment-item-ref');
+        const item = ref ? resolveRefElement(ctx, ref) : undefined;
+        if (id === undefined || !item) continue;
+        const decl = kids(item.root, 'qti-template-declaration').find(
+          (d) => attr(d, 'identifier') === id,
+        );
+        if (!decl)
+          report(
+            el,
+            'template-default-unknown',
+            { identifier: id },
+            { attribute: 'template-identifier' },
+          );
+      }
+    }
+  },
+});
+
+const NUMBER_LITERAL = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+
+/** Attributes that take a number or the name of a variable: element → attribute → base type. */
+const VARIABLE_ATTRIBUTES: ReadonlyArray<[element: string, attribute: string, baseType: string]> = [
+  ['qti-random-integer', 'min', 'integer'],
+  ['qti-random-integer', 'max', 'integer'],
+  ['qti-random-integer', 'step', 'integer'],
+  ['qti-random-float', 'min', 'float'],
+  ['qti-random-float', 'max', 'float'],
+  ['qti-any-n', 'min', 'integer'],
+  ['qti-any-n', 'max', 'integer'],
+  ['qti-equal-rounded', 'figures', 'integer'],
+  ['qti-round-to', 'figures', 'integer'],
+  ['qti-index', 'n', 'integer'],
+  ['qti-repeat', 'number-repeats', 'integer'],
+];
+
+function checkReference(
+  ctx: RuleContext,
+  report: Parameters<(typeof TPL_02)['check']>[1],
+  el: XmlElement,
+  attribute: string,
+  name: string,
+  baseType: string,
+): void {
+  const decl = ctx.variables.find(name, 'template', 'outcome');
+  if (!decl) {
+    report(el, 'undeclared', { attribute, name }, { attribute });
+    return;
+  }
+  if (decl.cardinality !== undefined && decl.cardinality !== 'single') {
+    report(el, 'not-single', { attribute, name, found: decl.cardinality }, { attribute });
+  } else if (decl.baseType !== undefined && decl.baseType !== baseType) {
+    report(
+      el,
+      'wrong-base-type',
+      { attribute, name, expected: baseType, found: decl.baseType },
+      { attribute },
+    );
+  }
+}
+
+export const TPL_02 = defineRule({
+  id: 'TPL-02',
+  scopes: ['item', 'test'],
+  messages: ['undeclared', 'not-single', 'wrong-base-type'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el)) continue;
+      for (const [element, attribute, baseType] of VARIABLE_ATTRIBUTES) {
+        if (el.name !== element) continue;
+        const v = attr(el, attribute)?.trim();
+        if (v === undefined || v === '' || NUMBER_LITERAL.test(v)) continue;
+        checkReference(ctx, report, el, attribute, v, baseType);
+      }
+      if (el.name === 'qti-pattern-match') {
+        const pattern = attr(el, 'pattern');
+        for (const m of pattern?.matchAll(/\{([A-Za-z_][\w.-]*)\}/g) ?? []) {
+          checkReference(ctx, report, el, 'pattern', m[1] ?? '', 'string');
+        }
+      }
+    }
+  },
+});
+
+// ---- FB-01, ADAPT-01 ----------------------------------------------------------------------------
+
+function setters(ctx: RuleContext, identifier: string): XmlElement[] {
+  return ctx.elements.filter(
+    (el) =>
+      isQ(el, 'qti-set-outcome-value', 'qti-lookup-outcome-value') &&
+      attr(el, 'identifier') === identifier,
+  );
+}
+
+export const FB_01 = defineRule({
+  id: 'FB-01',
+  scopes: ['item', 'test'],
+  messages: ['never-set', 'identifier-never-set'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (
+        !isQ(
+          el,
+          'qti-modal-feedback',
+          'qti-feedback-block',
+          'qti-feedback-inline',
+          'qti-test-feedback',
+        )
+      )
+        continue;
+      const id = attr(el, 'outcome-identifier');
+      const shown = attr(el, 'identifier');
+      if (id === undefined) continue;
+      const decl = ctx.variables.find(id, 'outcome');
+      if (decl && kids(decl.el, 'qti-default-value').length > 0) continue;
+      // A standard response processing template (ADR 0014) writes SCORE, MAXSCORE and, for the
+      // CC2 templates, FEEDBACK and FEEDBACKBASIC; we do not read the template, so assume it does.
+      const rp = kids(ctx.root, 'qti-response-processing')[0];
+      if (
+        rp &&
+        attr(rp, 'template') !== undefined &&
+        /^(SCORE|MAXSCORE|FEEDBACK|FEEDBACKBASIC)$/.test(id)
+      )
+        continue;
+      const sets = setters(ctx, id);
+      if (sets.length === 0) {
+        report(
+          el,
+          'never-set',
+          { identifier: id },
+          { attribute: 'outcome-identifier', severity: 'warning' },
+        );
+        continue;
+      }
+      // Static approximation: when every assignment is a constant, the feedback's identifier
+      // must be one of them.
+      const constants = sets.map((s) => {
+        const e = operands(s)[0];
+        return e && isQ(e, 'qti-base-value') ? textOf(e).trim() : undefined;
+      });
+      if (
+        shown !== undefined &&
+        constants.every((c) => c !== undefined) &&
+        !constants.includes(shown.trim())
+      ) {
+        report(
+          el,
+          'identifier-never-set',
+          { identifier: id, shown },
+          { attribute: 'identifier', severity: 'warning' },
+        );
+      }
+    }
+  },
+});
+
+export const ADAPT_01 = defineRule({
+  id: 'ADAPT-01',
+  scopes: ['item'],
+  messages: ['no-completed'],
+  check(ctx, report) {
+    if (attr(ctx.root, 'adaptive') !== 'true') return;
+    const completes = setters(ctx, 'completionStatus').some((s) =>
+      qDescendants(s, 'qti-base-value').some((b) => textOf(b).trim() === 'completed'),
+    );
+    if (!completes) report(ctx.root, 'no-completed', {}, { attribute: 'adaptive' });
+  },
+});
+
+// ---- EXPR-04 ------------------------------------------------------------------------------------
+
+/** `^` or `$` outside escapes and character classes: ordinary characters in XML Schema regex. */
+export function hasRegexAnchor(pattern: string): boolean {
+  const stripped = pattern.replace(/\\./g, '').replace(/\[[^\]]*\]/g, '');
+  return /[\^$]/.test(stripped);
+}
+
+export const EXPR_04 = defineRule({
+  id: 'EXPR-04',
+  scopes: ['item', 'test', 'other'],
+  messages: ['figures-out-of-range', 'index-out-of-range', 'repeats-out-of-range', 'regex-anchor'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el)) continue;
+      if (el.name === 'qti-round-to' || el.name === 'qti-equal-rounded') {
+        const figures = attr(el, 'figures');
+        const n =
+          figures !== undefined && /^[+-]?\d+$/.test(figures.trim()) ? Number(figures) : undefined;
+        const mode =
+          attr(el, 'rounding-mode') ??
+          (el.name === 'qti-equal-rounded' ? 'significantFigures' : undefined);
+        if (n !== undefined && mode !== undefined && n < (mode === 'decimalPlaces' ? 0 : 1)) {
+          report(el, 'figures-out-of-range', { figures: n, mode }, { attribute: 'figures' });
+        }
+      }
+      if (el.name === 'qti-index') {
+        const n = attr(el, 'n');
+        if (n !== undefined && /^[+-]?\d+$/.test(n.trim()) && Number(n) < 1) {
+          report(el, 'index-out-of-range', { n: Number(n) }, { attribute: 'n' });
+        }
+      }
+      if (el.name === 'qti-repeat') {
+        const n = attr(el, 'number-repeats');
+        if (n !== undefined && /^[+-]?\d+$/.test(n.trim()) && Number(n) < 1) {
+          report(
+            el,
+            'repeats-out-of-range',
+            { repeats: Number(n) },
+            { attribute: 'number-repeats' },
+          );
+        }
+      }
+      for (const a of ['pattern', 'pattern-mask']) {
+        const v = attr(el, a);
+        if (
+          (a === 'pattern' ? el.name === 'qti-pattern-match' : el.name.endsWith('-interaction')) &&
+          v !== undefined &&
+          hasRegexAnchor(v)
+        ) {
+          report(el, 'regex-anchor', { attribute: a }, { attribute: a, severity: 'warning' });
+        }
+      }
+    }
+  },
+});

@@ -1,0 +1,176 @@
+{
+  "subject": "qti-divide",
+  "specRef": "info§5.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "int-int-gives-float",
+      "title": "dividing two integers gives a float, never an integer",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='integer'>7</qti-base-value><qti-base-value base-type='integer'>2</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.5
+        }
+      }
+    },
+    {
+      "id": "int-int-exact",
+      "title": "an exact integer quotient is still of base-type float",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='integer'>6</qti-base-value><qti-base-value base-type='integer'>3</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "float-float",
+      "title": "float divided by float",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='float'>1.5</qti-base-value><qti-base-value base-type='float'>0.5</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "negative",
+      "title": "negative dividend",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='integer'>-7</qti-base-value><qti-base-value base-type='integer'>2</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -3.5
+        }
+      }
+    },
+    {
+      "id": "zero-dividend",
+      "title": "0 divided by a non-zero value is 0",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>5</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "first-null",
+      "title": "NULL dividend gives NULL",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-variable identifier='R'/><qti-base-value base-type='integer'>2</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "second-null",
+      "title": "NULL divisor gives NULL",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='integer'>2</qti-base-value><qti-variable identifier='R'/></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "divide-by-zero-integer",
+      "title": "division by integer zero gives NULL",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='integer'>5</qti-base-value><qti-base-value base-type='integer'>0</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "divide-by-zero-float",
+      "title": "division by float zero gives NULL",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='float'>5.0</qti-base-value><qti-base-value base-type='float'>0.0</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "zero-by-zero",
+      "title": "0/0 gives NULL",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>0</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "result-outside-float-range",
+      "title": "a result outside the float value set (infinities excluded) gives NULL",
+      "note": "info§2.11.3.19 (qti-divide): 2 single numerical sub-expressions; the result is a single float; either NULL gives NULL; if the divisor is 0 or the result is outside the float value set (not including infinities) the operator should result in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='float'>1e300</qti-base-value><qti-base-value base-type='float'>1e-300</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

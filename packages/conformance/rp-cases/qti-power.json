@@ -1,0 +1,200 @@
+{
+  "subject": "qti-power",
+  "specRef": "info§5.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "int-int-gives-float",
+      "title": "integer base and exponent: the result base-type is float",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-base-value base-type='integer'>2</qti-base-value><qti-base-value base-type='integer'>3</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 8
+        }
+      }
+    },
+    {
+      "id": "float-base",
+      "title": "float base, integer exponent",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-base-value base-type='float'>1.5</qti-base-value><qti-base-value base-type='integer'>2</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.25
+        }
+      }
+    },
+    {
+      "id": "fractional-exponent",
+      "title": "fractional exponent (square root)",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-base-value base-type='integer'>9</qti-base-value><qti-base-value base-type='float'>0.5</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "negative-base-even-exponent",
+      "title": "negative base with an even integer exponent",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-base-value base-type='integer'>-2</qti-base-value><qti-base-value base-type='integer'>2</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4
+        }
+      }
+    },
+    {
+      "id": "first-null",
+      "title": "NULL base gives NULL",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-variable identifier='R'/><qti-base-value base-type='integer'>2</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "second-null",
+      "title": "NULL exponent gives NULL",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-base-value base-type='integer'>2</qti-base-value><qti-variable identifier='R'/></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "overflow-gives-null",
+      "title": "a result outside the float value set gives NULL",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-base-value base-type='float'>10</qti-base-value><qti-base-value base-type='integer'>400</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "integer-base-negative-exponent",
+      "title": "integer base with a negative integer exponent",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "ambiguity": {
+        "question": "The spec says the result is a float but names no restriction on integer operands. Is 2^-1 = 0.5 (float arithmetic), or must integer base and integer exponent give an integer (so a negative exponent is NULL/undefined)?",
+        "decision": "Float arithmetic: 2^-1 = 0.5",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-base-value base-type='integer'>2</qti-base-value><qti-base-value base-type='integer'>-1</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      }
+    },
+    {
+      "id": "zero-to-zero",
+      "title": "0 to the power 0",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "ambiguity": {
+        "question": "The spec states no value for 0^0. Candidates: 1 (usual convention of pow), NULL (undefined).",
+        "decision": "0^0 = 1",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>0</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "zero-to-negative",
+      "title": "0 to a negative power (mathematically infinite)",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "ambiguity": {
+        "question": "0^-1 is +INF in IEEE arithmetic. The spec says a result outside the float value set 'not including positive and negative infinity' gives NULL. Is that sentence to be read as: infinite results give NULL (expected NULL), or may INF be returned?",
+        "decision": "Infinite result gives NULL",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>-1</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "negative-base-fractional-exponent",
+      "title": "negative base with a fractional exponent (no real result, NaN)",
+      "note": "info§2.11.3.30 (qti-power): 2 single numerical sub-expressions; the result is a single float, the first raised to the power of the second; either NULL gives NULL; a result outside the float value set (not including infinities) gives NULL.",
+      "ambiguity": {
+        "question": "(-8)^0.5 has no real value (NaN). The spec does not name NaN as a result of qti-power. Is the result NULL (outside the float value set / undefined) or NaN?",
+        "decision": "No real value gives NULL",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-base-value base-type='integer'>-8</qti-base-value><qti-base-value base-type='float'>0.5</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

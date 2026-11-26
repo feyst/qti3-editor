@@ -1,0 +1,178 @@
+{
+  "subject": "qti-null",
+  "specRef": "info\u00a76.9.19#AbstractAttribute_ExpressionGroup_qti-null",
+  "context": "response",
+  "cases": [
+    {
+      "id": "sets-outcome-null",
+      "title": "qti-null sets an outcome with a default back to NULL",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. info\u00a76.32.3: setOutcomeValue sets the outcome to the value of the expression, here NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'><qti-default-value><qti-value>true</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-null/></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "any-base-type",
+      "title": "qti-null can be assigned to outcomes of different base types",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. it is treated as if of any desired base-type: boolean, integer, string and identifier outcomes here.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OB' cardinality='single' base-type='boolean'><qti-default-value><qti-value>true</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='OI' cardinality='single' base-type='integer'><qti-default-value><qti-value>7</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='OS' cardinality='single' base-type='string'><qti-default-value><qti-value>x</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='OID' cardinality='single' base-type='identifier'><qti-default-value><qti-value>A</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OB'><qti-null/></qti-set-outcome-value><qti-set-outcome-value identifier='OI'><qti-null/></qti-set-outcome-value><qti-set-outcome-value identifier='OS'><qti-null/></qti-set-outcome-value><qti-set-outcome-value identifier='OID'><qti-null/></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OB": null,
+        "OI": null,
+        "OS": null,
+        "OID": null
+      }
+    },
+    {
+      "id": "any-cardinality-multiple",
+      "title": "qti-null can be assigned to a multiple-cardinality outcome",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. the NULL value of a container variable.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'><qti-default-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-null/></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "is-null",
+      "title": "qti-is-null of qti-null is true",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. qti-is-null (info\u00a72.11.3.34) is true for NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-null/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "not-null",
+      "title": "qti-not of qti-null is NULL",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. info\u00a72.11.3.35: if the sub-expression is NULL qti-not results in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-null/></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "boolean-operand",
+      "title": "qti-null as a boolean operand of qti-and gives NULL when the rest is true",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. info\u00a72.11.3.10: a NULL operand with all others true gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-base-value base-type='boolean'>true</qti-base-value><qti-null/></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "match-operand",
+      "title": "qti-match of a response against qti-null gives NULL",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. info\u00a72.11.3.28: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='R'/><qti-null/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "container-size",
+      "title": "container size of qti-null is 0",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. info\u00a72.11.3.32: if the sub-expression is NULL the result is 0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-null/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "ignored-by-multiple",
+      "title": "qti-null is ignored as an operand of qti-multiple",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. info\u00a72.11.3.8: all NULL sub-expressions are ignored.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='integer'>1</qti-base-value><qti-null/><qti-base-value base-type='integer'>2</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [1, 2]
+        }
+      }
+    },
+    {
+      "id": "ignored-by-ordered",
+      "title": "qti-null is ignored as an operand of qti-ordered",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. info\u00a72.11.3.9: all NULL sub-expressions are ignored.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-null/><qti-base-value base-type='integer'>1</qti-base-value><qti-null/><qti-base-value base-type='integer'>2</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [1, 2]
+        }
+      }
+    },
+    {
+      "id": "index-of-null",
+      "title": "qti-index of qti-null is NULL",
+      "note": "info\u00a76.9.19: qti-null is a simple expression that returns the NULL value, treated as if of any desired base-type. info\u00a72.11.3.6: if the sub-expression is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='1'><qti-null/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

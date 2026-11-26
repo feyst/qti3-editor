@@ -1,0 +1,309 @@
+{
+  "subject": "qti-container-size",
+  "specRef": "info\u00a75.86#Data_LogicSingle",
+  "context": "response",
+  "cases": [
+    {
+      "id": "multiple-three",
+      "title": "multiple container with 3 values has size 3",
+      "note": "info\u00a72.11.3.32: the result is the number of values in the container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-variable identifier='R'/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "ordered-two",
+      "title": "ordered container with 2 values has size 2",
+      "note": "info\u00a72.11.3.32: the result is the number of values in the container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-variable identifier='R'/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "one-value",
+      "title": "multiple container with one value has size 1",
+      "note": "info\u00a72.11.3.32: number of values.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-variable identifier='R'/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "duplicates-counted",
+      "title": "duplicate values are counted",
+      "note": "info\u00a72.11.3.32: number of values in the container: {A,A,B} has 3.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-variable identifier='R'/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "ordered-duplicates",
+      "title": "ordered duplicates are counted",
+      "note": "info\u00a72.11.3.32: number of values: [A,B,A] has 3.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-variable identifier='R'/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "integer-container",
+      "title": "container of integers",
+      "note": "info\u00a72.11.3.32: sub-expression with any base-type.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-variable identifier='R'/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [10, 20, 30, 40]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        }
+      }
+    },
+    {
+      "id": "pair-container",
+      "title": "container of pairs",
+      "note": "info\u00a72.11.3.32: sub-expression with any base-type.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='pair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-variable identifier='R'/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "pair",
+          "value": [
+            ["A", "B"],
+            ["C", "D"]
+          ]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "unanswered-multiple",
+      "title": "unanswered multiple response (nothing selected) has size 0",
+      "note": "info\u00a72.11.3.32: if the sub-expression is NULL the result is 0.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-variable identifier='R'/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "unanswered-ordered",
+      "title": "unanswered ordered response has size 0",
+      "note": "info\u00a72.11.3.32: if the sub-expression is NULL the result is 0.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-variable identifier='R'/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "empty-container",
+      "title": "empty container has size 0",
+      "note": "info\u00a72.11.3.32: an empty container is NULL (info\u00a72.2.2); NULL gives 0.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-variable identifier='R'/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "qti-null",
+      "title": "qti-null has size 0",
+      "note": "info\u00a72.11.3.32: if the sub-expression is NULL the result is 0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-null/></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "size-of-qti-multiple",
+      "title": "size of a qti-multiple result",
+      "note": "info\u00a72.11.3.32: info\u00a72.11.3.8: A and {B,C} give {A,B,C}, size 3.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-multiple><qti-base-value base-type='identifier'>B</qti-base-value><qti-base-value base-type='identifier'>C</qti-base-value></qti-multiple></qti-multiple></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "size-of-all-null-multiple",
+      "title": "size of a qti-multiple of NULLs is 0",
+      "note": "info\u00a72.11.3.32: info\u00a72.11.3.8: result NULL when all sub-expressions are NULL; size of NULL is 0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-multiple><qti-null/></qti-multiple></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    }
+  ]
+}

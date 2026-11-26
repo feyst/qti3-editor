@@ -1,0 +1,12 @@
+{
+  "source": "google-docs",
+  "appVersion": "synthetic, modelled on the Google Docs HTML clipboard wrapper",
+  "capturedAt": "2026-11-26",
+  "synthetic": true,
+  "description": "docs-internal-guid wrapper, spans with inline styles for bold, italic, strike, highlight, colour, underline, superscript; spaces inside spans must survive.",
+  "expect": {
+    "text": ["Vet", " cursief ", "doorgehaald gemarkeerd", " onderstreept ", "2"],
+    "elements": ["p", "strong", "em", "qti-underline", "sup"],
+    "dropped": ["strike-through", "highlight", "colour", "font family and size"]
+  }
+}

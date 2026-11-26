@@ -1,0 +1,264 @@
+{
+  "subject": "qti-exit-response",
+  "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
+  "context": "response",
+  "cases": [
+    {
+      "id": "exit-stops-later-rules",
+      "title": "rules after the exit are not followed, earlier assignments stay",
+      "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
+      "note": "info§6.39.5: the exit response rule terminates response processing immediately (for this invocation). Outcomes set before the exit keep their value (info§5.130).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-exit-response/><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    },
+    {
+      "id": "exit-first-rule-sets-nothing",
+      "title": "an exit as the first rule leaves every outcome at its default",
+      "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
+      "note": "info§6.39.5: the exit response rule terminates response processing immediately (for this invocation). ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-exit-response/><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    },
+    {
+      "id": "exit-last-rule-no-effect",
+      "title": "an exit as the last rule has no further effect",
+      "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
+      "note": "info§6.39.5: the exit response rule terminates response processing immediately (for this invocation). ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value><qti-exit-response/></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "exit-in-taken-branch-stops-after-condition",
+      "title": "an exit inside a taken branch also stops the rules after the whole condition",
+      "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
+      "note": "info§6.39.5: the exit response rule terminates response processing immediately (for this invocation). info§5.117: the sub-rules of a true branch are followed.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-exit-response/><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>5</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    },
+    {
+      "id": "exit-in-untaken-branch-no-effect",
+      "title": "an exit in a branch that is not taken does not stop processing",
+      "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
+      "note": "info§6.39.5: the exit response rule terminates response processing immediately (for this invocation). info§5.117: sub-rules of a false branch are skipped.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-exit-response/></qti-response-if><qti-response-else><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -3
+        }
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "exit-in-else-branch",
+      "title": "an exit in a taken else branch stops processing",
+      "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
+      "note": "info§6.39.5: the exit response rule terminates response processing immediately (for this invocation). ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>7</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-exit-response/></qti-response-else></qti-response-condition><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -3
+        }
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    },
+    {
+      "id": "exit-in-nested-condition-stops-everything",
+      "title": "an exit in a nested condition terminates all of response processing",
+      "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
+      "note": "info§6.39.5: the exit response rule terminates response processing immediately (for this invocation). ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>1</qti-base-value></qti-gt><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-exit-response/></qti-response-if></qti-response-condition><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>5</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    },
+    {
+      "id": "exit-in-else-if-branch",
+      "title": "an exit in a taken else-if branch stops processing",
+      "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
+      "note": "info§6.39.5: the exit response rule terminates response processing immediately (for this invocation). ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>10</qti-base-value></qti-gt><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>7</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value><qti-exit-response/></qti-response-else-if><qti-response-else><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>8</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    },
+    {
+      "id": "exit-keeps-assigned-null",
+      "title": "an outcome explicitly set to NULL before the exit stays NULL",
+      "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
+      "note": "info§6.39.5: the exit response rule terminates response processing immediately (for this invocation). ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>4</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='A'><qti-null/></qti-set-outcome-value><qti-exit-response/><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "A": null,
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    }
+  ]
+}

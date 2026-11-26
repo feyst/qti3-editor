@@ -1,0 +1,130 @@
+/**
+ * Typed QTI 3.0 model: parser, serializer, validation and response processing.
+ *
+ * This package must stay free of UI, editor and platform dependencies (ADR 0002): no DOM, no
+ * Node APIs in `src` (tests and scripts may use Node).
+ *
+ * Phase 1: model (types generated from the ASI 3.0.1 XSD), lossless parser/serializer.
+ */
+export { QtiParseError, QtiSerializeError } from './errors';
+export type { ModelMessage } from './messages';
+export {
+  MATHML_NAMESPACE,
+  QTI_ASI_NAMESPACE,
+  SSML_NAMESPACE,
+  XINCLUDE_NAMESPACE,
+  XML_NAMESPACE,
+  XSI_NAMESPACE,
+} from './namespaces';
+
+// XML tree
+export type {
+  XmlComment,
+  XmlDeclaration,
+  XmlDoctype,
+  XmlDocument,
+  XmlElement,
+  XmlNode,
+  XmlProcessingInstruction,
+  XmlText,
+} from './xml/nodes';
+export { parseXml } from './xml/parse';
+export { serializeXml, type SerializeOptions } from './xml/serialize';
+export { canonicalForm, type CanonicalOptions } from './xml/canonical';
+
+// Typed model
+export type {
+  ItemDocument,
+  ForeignElement,
+  ItemElement,
+  QtiAttributes,
+  QtiChild,
+  QtiElement,
+  RequiredAttributes,
+  StimulusDocument,
+  StimulusElement,
+} from './model';
+export {
+  childElements,
+  descendants,
+  firstChildElement,
+  foreign,
+  getAttribute,
+  getBooleanAttribute,
+  getListAttribute,
+  getNumberAttribute,
+  isElement,
+  isQtiElement,
+  setAttribute,
+  textContent,
+} from './model';
+export {
+  ASI_301_SCHEMA_LOCATION,
+  comment,
+  createElement,
+  createItem,
+  text,
+  type NewItem,
+} from './build';
+
+// Parse / serialize
+export {
+  asiVersionOf,
+  findDeclaration,
+  getItemParts,
+  isInteraction,
+  parseDocument,
+  parseItem,
+  parseStimulus,
+  serializeItem,
+  serializeStimulus,
+  type AsiVersion,
+  type ItemParts,
+  type SerializeQtiOptions,
+} from './item';
+
+// Generated schema (types and tables)
+export type {
+  AttributeInfo,
+  AttributeKind,
+  ComplexTypeInfo,
+  ElementInfo,
+  ParticleDef,
+  QtiElementAttributes,
+  QtiElementChildNames,
+  QtiElementName,
+  QtiForeignContentElementName,
+  QtiRequiredAttributeNames,
+} from './generated/schema';
+export {
+  ANY_TYPE_ELEMENTS,
+  CHILD_TYPES,
+  COMPLEX_TYPES,
+  ELEMENTS,
+  GLOBAL_ELEMENTS,
+  INTERACTION_ELEMENTS,
+  PARTICLES,
+  SCHEMA_SOURCE,
+} from './generated/schema';
+export { hasElementOnlyContent, typeChain } from './schema-info';
+
+// Response, template and outcome processing (src/rp/). Value helpers and types live under `rp`.
+export * as rp from './rp/index';
+export {
+  createContext,
+  evaluateExpression,
+  evaluateRuleCondition,
+  runOutcomeProcessing,
+  runResponseProcessing,
+  runTemplateProcessing,
+  QtiProcessingError,
+  type ProcessingOptions,
+  type ProcessingResult,
+  type RpContext,
+  type RpPolicy,
+  type TemplateProcessingResult,
+  type TestEnvironment,
+} from './rp/index';
+
+// Validation layer (ADR 0007, ADR 0013)
+export * as validation from './validation';

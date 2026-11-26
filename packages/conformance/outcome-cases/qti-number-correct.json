@@ -1,0 +1,46 @@
+{
+  "subject": "qti-number-correct",
+  "specRef": "info§7.27#Derived_Number",
+  "context": "outcome",
+  "cases": [
+    {
+      "id": "two-of-three",
+      "title": "counts the items whose responses match their correct response",
+      "note": "Worked example for the case format. info§2.11.2.1: the number of items in the sub-set for which all defined response variables match their correct response.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-correct/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": { "cardinality": "single", "baseType": "identifier", "value": "A" }
+          }
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": { "cardinality": "single", "baseType": "identifier", "value": "B" }
+          }
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>C</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": { "cardinality": "single", "baseType": "identifier", "value": "C" }
+          }
+        }
+      },
+      "expected": { "N": { "cardinality": "single", "baseType": "integer", "value": 2 } }
+    }
+  ]
+}

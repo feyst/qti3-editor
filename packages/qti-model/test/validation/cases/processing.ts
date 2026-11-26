@@ -1,0 +1,537 @@
+import {
+  body,
+  bv,
+  choiceInt,
+  correct,
+  item,
+  outc,
+  resp,
+  rp,
+  setOut,
+  tmpl,
+  v,
+  type RuleCase,
+} from '../builders';
+
+const base = (decls: string, rules: string, attrs = ''): string =>
+  item(
+    resp('RESPONSE', 'single', 'identifier', correct('A')) +
+      outc() +
+      decls +
+      body(choiceInt()) +
+      rp(rules, attrs),
+  );
+const cond = (expr: string, then = ''): string =>
+  `<qti-response-condition><qti-response-if>${expr}${then}</qti-response-if></qti-response-condition>`;
+const isNull = `<qti-is-null>${v('RESPONSE')}</qti-is-null>`;
+const score = (expr: string): string => setOut('SCORE', expr);
+const value = (id: string, base: string | null, card: string, inner: string): string =>
+  `<qti-outcome-declaration identifier="${id}" cardinality="${card}"${base ? ` base-type="${base}"` : ''}>${inner}</qti-outcome-declaration>`;
+
+export const processingCases: RuleCase[] = [
+  // DECL, VAL, MAP, OUT, OUTCOME, TIME
+  {
+    rule: 'DECL-01',
+    polarity: 'positive',
+    name: 'unique, unreserved identifiers',
+    xml: base('', ''),
+  },
+  {
+    rule: 'DECL-01',
+    polarity: 'negative',
+    name: 'duplicate across kinds, and a reserved name',
+    xml: item(resp('X') + outc('X') + outc('numAttempts', 'integer')),
+    expect: ['duplicate', 'reserved'],
+  },
+  {
+    rule: 'DECL-02',
+    polarity: 'positive',
+    name: 'record without base type, single with',
+    xml: item(resp('R1', 'record', null) + resp('R2')),
+  },
+  {
+    rule: 'DECL-02',
+    polarity: 'negative',
+    name: 'record with base type; single without',
+    xml: item(resp('R1', 'record', 'string') + resp('R2', 'single', null)),
+    expect: ['base-type-not-allowed', 'base-type-required'],
+  },
+  {
+    rule: 'VAL-01',
+    polarity: 'positive',
+    name: 'valid values of several types',
+    xml: item(
+      resp('R1', 'single', 'integer', correct('5')) +
+        resp('R2', 'single', 'point', correct('3 4')) +
+        resp('R3', 'multiple', 'directedPair', correct('a b', 'c d')) +
+        resp('R4', 'single', 'boolean', correct('true')),
+    ),
+  },
+  {
+    rule: 'VAL-01',
+    polarity: 'negative',
+    name: 'invalid integer, invalid point, two values for single',
+    xml: item(
+      resp('R1', 'single', 'integer', correct('5.5')) +
+        resp('R2', 'single', 'point', correct('3')) +
+        resp('R3', 'single', 'string', correct('a', 'b')),
+    ),
+    expect: ['invalid-value', 'invalid-value', 'wrong-count'],
+  },
+  {
+    rule: 'VAL-01',
+    polarity: 'negative',
+    name: 'record value without field-identifier; field attributes outside a record',
+    xml: item(
+      resp('R1', 'record', null, correct('1')) +
+        resp(
+          'R2',
+          'single',
+          'string',
+          '<qti-correct-response><qti-value field-identifier="f">x</qti-value></qti-correct-response>',
+        ),
+    ),
+    expect: ['record-attributes-missing', 'record-attributes-unexpected'],
+  },
+  {
+    rule: 'MAP-01',
+    polarity: 'positive',
+    name: 'mapping on a string with distinct keys; area mapping on a point',
+    xml: item(
+      resp(
+        'R1',
+        'single',
+        'string',
+        '<qti-mapping default-value="0"><qti-map-entry map-key="a" mapped-value="1"/><qti-map-entry map-key="b" mapped-value="1"/></qti-mapping>',
+      ) +
+        resp(
+          'R2',
+          'single',
+          'point',
+          '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,1,1" mapped-value="1"/></qti-area-mapping>',
+        ),
+    ),
+  },
+  {
+    rule: 'MAP-01',
+    polarity: 'negative',
+    name: 'mapping on a file, area mapping on a string, duplicate key, bad key',
+    xml: item(
+      resp(
+        'R1',
+        'single',
+        'file',
+        '<qti-mapping default-value="0"><qti-map-entry map-key="a" mapped-value="1"/></qti-mapping>',
+      ) +
+        resp(
+          'R2',
+          'single',
+          'string',
+          '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,1,1" mapped-value="1"/></qti-area-mapping>',
+        ) +
+        resp(
+          'R3',
+          'single',
+          'integer',
+          '<qti-mapping default-value="0"><qti-map-entry map-key="1" mapped-value="1"/><qti-map-entry map-key="1" mapped-value="1"/><qti-map-entry map-key="x" mapped-value="1"/></qti-mapping>',
+        ),
+    ),
+    expect: [
+      'mapping-base-type',
+      'area-mapping-needs-point',
+      'duplicate-map-key',
+      'invalid-map-key',
+    ],
+  },
+  {
+    rule: 'MAP-01',
+    polarity: 'negative',
+    name: 'mapping on a float is a warning',
+    xml: item(
+      resp(
+        'R1',
+        'single',
+        'float',
+        '<qti-mapping default-value="0"><qti-map-entry map-key="1.5" mapped-value="1"/></qti-mapping>',
+      ),
+    ),
+    expect: ['mapping-float'],
+    severities: ['warning'],
+  },
+  {
+    rule: 'OUT-01',
+    polarity: 'positive',
+    name: 'SCORE float, PASSED boolean',
+    xml: item(outc('SCORE') + outc('MAXSCORE') + outc('PASSED', 'boolean')),
+  },
+  {
+    rule: 'OUT-01',
+    polarity: 'negative',
+    name: 'SCORE integer, PASSED string/multiple',
+    xml: item(outc('SCORE', 'integer') + outc('PASSED', 'string', 'multiple')),
+    expect: ['score-not-float', 'passed-not-boolean', 'passed-not-single'],
+  },
+  {
+    rule: 'OUTCOME-01',
+    polarity: 'positive',
+    name: 'mastery within the normal range',
+    xml: item(
+      outc(
+        'SCORE',
+        'float',
+        'single',
+        '',
+        'normal-minimum="0" normal-maximum="10" mastery-value="5"',
+      ),
+    ),
+  },
+  {
+    rule: 'OUTCOME-01',
+    polarity: 'negative',
+    name: 'mastery above the maximum',
+    xml: item(outc('SCORE', 'float', 'single', '', 'normal-maximum="10" mastery-value="11"')),
+    expect: ['above-maximum'],
+  },
+  {
+    rule: 'OUTCOME-01',
+    polarity: 'deviation',
+    name: 'normal-minimum defaults to 0: a negative mastery value is wrong without an explicit minimum',
+    xml: item(outc('SCORE', 'float', 'single', '', 'mastery-value="-1"')),
+    expect: ['below-minimum'],
+  },
+  {
+    rule: 'TIME-01',
+    polarity: 'positive',
+    name: 'duration in a time-dependent item',
+    xml: item(outc() + rp(score(v('duration'))), 'time-dependent="true"').replace(
+      'time-dependent="false" time-dependent="true"',
+      'time-dependent="true"',
+    ),
+  },
+  {
+    rule: 'TIME-01',
+    polarity: 'negative',
+    name: 'duration in an item that is not time-dependent',
+    xml: item(outc() + rp(setOut('SCORE', v('duration')))),
+    expect: ['duration-needs-time-dependent'],
+  },
+  // RP / EXPR
+  {
+    rule: 'RP-01',
+    polarity: 'positive',
+    name: 'item response processing without test-level expressions',
+    xml: base('', score(bv('float', '1'))),
+  },
+  {
+    rule: 'RP-01',
+    polarity: 'negative',
+    name: 'outcome-maximum in item response processing',
+    xml: base('', score('<qti-outcome-maximum outcome-identifier="X"/>')),
+    expect: ['test-level-expression'],
+  },
+  {
+    rule: 'EXPR-02',
+    polarity: 'positive',
+    name: 'no test-level expressions in response processing',
+    xml: base('', score(bv('float', '1'))),
+  },
+  {
+    rule: 'EXPR-02',
+    polarity: 'negative',
+    name: 'number-correct in response processing',
+    xml: base('', setOut('N', '<qti-number-correct/>')),
+    expect: ['test-level-expression'],
+  },
+  {
+    rule: 'EXPR-02',
+    polarity: 'deviation',
+    name: 'the three expressions that RP-01 reports are not reported twice',
+    xml: base('', score('<qti-outcome-maximum outcome-identifier="X"/>')),
+    expect: [],
+  },
+  {
+    rule: 'RP-02',
+    polarity: 'positive',
+    name: 'float into a float outcome; completionStatus is implicit',
+    xml: base(
+      '',
+      score(bv('float', '1')) + setOut('completionStatus', bv('identifier', 'completed')),
+    ),
+  },
+  {
+    rule: 'RP-02',
+    polarity: 'negative',
+    name: 'undeclared outcome, and an integer into a float outcome',
+    xml: base('', setOut('NOPE', bv('float', '1')) + score(bv('integer', '1'))),
+    expect: ['undeclared', 'type-mismatch'],
+  },
+  {
+    rule: 'RP-02',
+    polarity: 'negative',
+    name: 'lookup without table, and with the wrong input type',
+    xml: base(
+      value(
+        'L',
+        'string',
+        'single',
+        '<qti-match-table default-value="x"><qti-match-table-entry source-value="1" target-value="y"/></qti-match-table>',
+      ),
+      `<qti-lookup-outcome-value identifier="SCORE">${bv('integer', '1')}</qti-lookup-outcome-value><qti-lookup-outcome-value identifier="L">${bv('string', 'a')}</qti-lookup-outcome-value>`,
+    ),
+    expect: ['no-lookup-table', 'lookup-input-type'],
+  },
+  {
+    rule: 'RP-03',
+    polarity: 'positive',
+    name: 'boolean condition',
+    xml: base('', cond(isNull, score(bv('float', '0')))),
+  },
+  {
+    rule: 'RP-03',
+    polarity: 'negative',
+    name: 'condition that is a float',
+    xml: base('', cond(bv('float', '1'), score(bv('float', '0')))),
+    expect: ['not-boolean'],
+  },
+  {
+    rule: 'EXPR-01',
+    polarity: 'positive',
+    name: 'typed operands',
+    xml: base(
+      '',
+      cond(`<qti-gt>${bv('float', '1')}${bv('float', '2')}</qti-gt>`, score(bv('float', '0'))),
+    ),
+  },
+  {
+    rule: 'EXPR-01',
+    polarity: 'negative',
+    name: 'boolean operand of a numeric operator; wrong operand count',
+    xml: base(
+      '',
+      score(`<qti-sum>${isNull}</qti-sum>`) +
+        score(`<qti-subtract>${bv('float', '1')}</qti-subtract>`),
+    ),
+    expect: ['operand-type', 'operand-count'],
+  },
+  {
+    rule: 'EXPR-01',
+    polarity: 'negative',
+    name: 'match of different base types',
+    xml: base('', cond(`<qti-match>${v('RESPONSE')}${bv('integer', '1')}</qti-match>`)),
+    expect: ['operand-mismatch'],
+  },
+  {
+    rule: 'EXPR-03',
+    polarity: 'positive',
+    name: 'match on identifiers',
+    xml: base(
+      '',
+      cond(`<qti-match>${v('RESPONSE')}<qti-correct identifier="RESPONSE"/></qti-match>`),
+    ),
+  },
+  {
+    rule: 'EXPR-03',
+    polarity: 'negative',
+    name: 'match on floats is a warning, on durations an error',
+    xml: base(
+      '',
+      cond(`<qti-match>${bv('float', '1')}${bv('float', '1')}</qti-match>`) +
+        cond(`<qti-match>${v('duration')}${v('duration')}</qti-match>`),
+    ),
+    expect: ['float-operand', 'duration-operand'],
+    severities: ['warning', 'error'],
+  },
+  {
+    rule: 'EXPR-04',
+    polarity: 'positive',
+    name: 'figures 3, n 1, number-repeats 2, pattern without anchors',
+    xml: base(
+      '',
+      score(
+        `<qti-round-to rounding-mode="significantFigures" figures="3">${bv('float', '1')}</qti-round-to>`,
+      ) + cond(`<qti-pattern-match pattern="[a-z]+">${bv('string', 'a')}</qti-pattern-match>`),
+    ),
+  },
+  {
+    rule: 'EXPR-04',
+    polarity: 'negative',
+    name: 'figures 0, index 0, repeats 0',
+    xml: base(
+      '',
+      score(
+        `<qti-round-to rounding-mode="significantFigures" figures="0">${bv('float', '1')}</qti-round-to>`,
+      ) +
+        score(`<qti-index n="0">${v('X')}</qti-index>`) +
+        score(`<qti-repeat number-repeats="0">${bv('integer', '1')}</qti-repeat>`),
+    ),
+    expect: ['figures-out-of-range', 'index-out-of-range', 'repeats-out-of-range'],
+  },
+  {
+    rule: 'EXPR-04',
+    polarity: 'negative',
+    name: 'anchors in pattern-match are a warning',
+    xml: base(
+      '',
+      cond(`<qti-pattern-match pattern="^abc$">${bv('string', 'a')}</qti-pattern-match>`),
+    ),
+    expect: ['regex-anchor'],
+    severities: ['warning'],
+  },
+  {
+    rule: 'RPT-01',
+    polarity: 'positive',
+    name: 'match_correct with correct response and SCORE',
+    xml: base(
+      '',
+      '',
+      'template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"',
+    ).replace(
+      '<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml">',
+      '<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml">',
+    ),
+  },
+  {
+    rule: 'RPT-01',
+    polarity: 'negative',
+    name: 'map_response without mapping, and no SCORE',
+    xml: item(resp() + body(choiceInt()) + rp('', 'template="map_response"')),
+    expect: ['no-score', 'needs-mapping'],
+  },
+  {
+    rule: 'RPT-01',
+    polarity: 'negative',
+    name: 'template without RESPONSE',
+    xml: item(outc() + rp('', 'template="match_correct"')),
+    expect: ['no-response'],
+  },
+  {
+    rule: 'RPT-01',
+    polarity: 'negative',
+    name: 'SCORE that is not a float; match_correct without correct response',
+    xml: item(resp() + outc('SCORE', 'integer') + rp('', 'template="match_correct"')),
+    expect: ['score-type', 'needs-correct-response'],
+  },
+  {
+    rule: 'RPT-01',
+    polarity: 'negative',
+    name: 'map_response_point on a response that is not a point',
+    xml: item(resp() + outc() + rp('', 'template="map_response_point"')),
+    expect: ['needs-point-area-mapping'],
+  },
+  {
+    rule: 'RPT-01',
+    polarity: 'positive',
+    name: 'correct response set by template processing',
+    xml: item(
+      resp() +
+        outc() +
+        '<qti-template-processing><qti-set-correct-response identifier="RESPONSE">' +
+        bv('identifier', 'A') +
+        '</qti-set-correct-response></qti-template-processing>' +
+        rp('', 'template="match_correct"'),
+    ),
+  },
+  {
+    rule: 'RPT-02',
+    polarity: 'positive',
+    name: 'template only',
+    xml: base('', '', 'template="match_correct"'),
+  },
+  {
+    rule: 'RPT-02',
+    polarity: 'negative',
+    name: 'template and own rules',
+    xml: base('', score(bv('float', '1')), 'template="match_correct"'),
+    expect: ['template-and-rules'],
+    severities: ['warning'],
+  },
+  {
+    rule: 'TPL-01',
+    polarity: 'positive',
+    name: 'set-template-value on a template variable',
+    xml: item(
+      tmpl('N') +
+        '<qti-template-processing><qti-set-template-value identifier="N">' +
+        bv('integer', '1') +
+        '</qti-set-template-value></qti-template-processing>',
+    ),
+  },
+  {
+    rule: 'TPL-01',
+    polarity: 'negative',
+    name: 'set-template-value on an outcome, on an undeclared variable, and with a wrong type',
+    xml: item(
+      outc() +
+        tmpl('N') +
+        `<qti-template-processing><qti-set-template-value identifier="SCORE">${bv('float', '1')}</qti-set-template-value><qti-set-template-value identifier="NOPE">${bv('integer', '1')}</qti-set-template-value><qti-set-template-value identifier="N">${bv('float', '1')}</qti-set-template-value></qti-template-processing>`,
+    ),
+    expect: ['wrong-kind', 'undeclared', 'type-mismatch'],
+  },
+  {
+    rule: 'TPL-02',
+    polarity: 'positive',
+    name: 'variable reference to an integer template variable; literal number',
+    xml: item(
+      tmpl('N') +
+        `<qti-template-processing><qti-set-template-value identifier="N"><qti-random-integer min="1" max="N"/></qti-set-template-value><qti-set-template-value identifier="N"><qti-random-integer min="1" max="9"/></qti-set-template-value></qti-template-processing>`,
+    ),
+  },
+  {
+    rule: 'TPL-02',
+    polarity: 'negative',
+    name: 'undeclared variable, float variable for an integer attribute, container variable',
+    xml: item(
+      tmpl('F', 'float') +
+        tmpl('M', 'integer', 'multiple') +
+        `<qti-template-processing><qti-set-template-value identifier="F"><qti-random-integer min="Q" max="F"/></qti-set-template-value><qti-set-template-value identifier="F"><qti-random-integer min="M" max="9"/></qti-set-template-value></qti-template-processing>`,
+    ),
+    expect: ['undeclared', 'wrong-base-type', 'not-single'],
+  },
+  {
+    rule: 'FB-01',
+    polarity: 'positive',
+    name: 'feedback outcome that is set',
+    xml: item(
+      outc('F', 'identifier') +
+        body(
+          '<qti-feedback-block outcome-identifier="F" identifier="a" show-hide="show"><qti-content-body><p>x</p></qti-content-body></qti-feedback-block>',
+        ) +
+        rp(setOut('F', bv('identifier', 'a'))),
+    ),
+  },
+  {
+    rule: 'FB-01',
+    polarity: 'negative',
+    name: 'feedback outcome that is never set, and one set to another identifier',
+    xml: item(
+      outc('F', 'identifier') +
+        outc('G', 'identifier') +
+        body(
+          '<qti-feedback-block outcome-identifier="F" identifier="a" show-hide="show"><qti-content-body><p>x</p></qti-content-body></qti-feedback-block><qti-feedback-block outcome-identifier="G" identifier="a" show-hide="show"><qti-content-body><p>x</p></qti-content-body></qti-feedback-block>',
+        ) +
+        rp(setOut('G', bv('identifier', 'b'))),
+    ),
+    expect: ['never-set', 'identifier-never-set'],
+    severities: ['warning', 'warning'],
+  },
+  {
+    rule: 'ADAPT-01',
+    polarity: 'positive',
+    name: 'adaptive item that completes',
+    xml: item(
+      outc('completionStatus', 'identifier').replace(
+        '<qti-outcome-declaration',
+        '<qti-outcome-declaration',
+      ) + rp(setOut('completionStatus', bv('identifier', 'completed'))),
+      'adaptive="true"',
+    ),
+  },
+  {
+    rule: 'ADAPT-01',
+    polarity: 'negative',
+    name: 'adaptive item that never completes',
+    xml: item(outc() + rp(score(bv('float', '1'))), 'adaptive="true"'),
+    expect: ['no-completed'],
+    severities: ['warning'],
+  },
+];

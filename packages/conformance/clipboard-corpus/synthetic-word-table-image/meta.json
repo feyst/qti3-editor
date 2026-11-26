@@ -1,0 +1,13 @@
+{
+  "source": "word",
+  "appVersion": "synthetic, modelled on Word 365 HTML clipboard",
+  "capturedAt": "2026-11-26",
+  "synthetic": true,
+  "description": "Table with a header row and an inline image with a local file URL and no alt text.",
+  "expect": {
+    "text": ["Kop A", "Kop B", "1", "2"],
+    "elements": ["table", "tr", "td", "img"],
+    "dropped": ["cell widths and borders"],
+    "noAltInvented": true
+  }
+}

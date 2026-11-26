@@ -1,0 +1,476 @@
+{
+  "subject": "qti-index",
+  "specRef": "info§5.72#Data_Index",
+  "context": "response",
+  "cases": [
+    {
+      "id": "first",
+      "title": "n=1 gives the first value",
+      "note": "info§2.11.3.6: the first value of a container has index 1.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='1'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      }
+    },
+    {
+      "id": "second",
+      "title": "n=2 gives the second value",
+      "note": "info§2.11.3.6: the second value has index 2.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='2'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        }
+      }
+    },
+    {
+      "id": "last",
+      "title": "n equal to the size gives the last value",
+      "note": "info§2.11.3.6: the nth value of the container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='3'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "C"
+        }
+      }
+    },
+    {
+      "id": "exceeds",
+      "title": "n larger than the size gives NULL",
+      "note": "info§2.11.3.6: if n exceeds the number of values in the container the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='4'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "far-exceeds",
+      "title": "n far beyond the size gives NULL",
+      "note": "info§2.11.3.6: if n exceeds the number of values the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='100'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "single-value-first",
+      "title": "one-value container, n=1",
+      "note": "info§2.11.3.6: the first value has index 1.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='1'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      }
+    },
+    {
+      "id": "single-value-second",
+      "title": "one-value container, n=2 gives NULL",
+      "note": "info§2.11.3.6: n exceeds the number of values: NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='2'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-container",
+      "title": "unanswered ordered response gives NULL",
+      "note": "info§2.11.3.6: if the sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='1'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-container",
+      "title": "empty ordered container gives NULL",
+      "note": "info§2.11.3.6: an empty container is NULL (info§2.2.2); a NULL sub-expression gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='1'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "integer-base-type",
+      "title": "result keeps the base-type integer",
+      "note": "info§2.11.3.6: the result has the same base-type as the sub-expression but single cardinality.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='2'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [10, 20, 30]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 20
+        }
+      }
+    },
+    {
+      "id": "string-base-type",
+      "title": "result keeps the base-type string",
+      "note": "info§2.11.3.6: the result has the same base-type but single cardinality.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='string'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='1'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "string",
+          "value": ["x", "y"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "x"
+        }
+      }
+    },
+    {
+      "id": "duplicates",
+      "title": "duplicate values: n=2 gives the second occurrence position",
+      "note": "info§2.11.3.6: the nth value of the container, counting duplicates.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='2'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      }
+    },
+    {
+      "id": "point-base-type",
+      "title": "result keeps the base-type point",
+      "note": "info§2.11.3.6: same base-type, single cardinality.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='point'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='2'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "point",
+          "value": [
+            [1, 2],
+            [3, 4]
+          ]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [3, 4]
+        }
+      }
+    },
+    {
+      "id": "zero-ambiguous",
+      "title": "n=0 is not a positive integer",
+      "note": "info§2.11.3.6: n must be a positive integer; the spec gives no result for 0 (the XSD allows xs:int).",
+      "ambiguity": {
+        "question": "qti-index n='0': 'n must be a positive integer' but the schema allows any xs:int. What does a conforming engine produce for n=0 (or negative n): NULL (assumed, as for out-of-range), or an error / invalid item?",
+        "decision": "NULL at runtime, plus a validation error for a literal n<1",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='0'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "n-identifier-runtime",
+      "title": "n given as an identifier takes its value at runtime (template variable)",
+      "note": "info§2.11.3.6: if n is an identifier, it is the value of n at runtime that is used; here N=2.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='N'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "templateValues": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        }
+      }
+    },
+    {
+      "id": "n-identifier-default",
+      "title": "n identifier uses the declared template default when not overridden",
+      "note": "info§2.11.3.6: the value of n at runtime is used; the declared default of the template variable is 3.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='N'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "C"
+        }
+      }
+    },
+    {
+      "id": "n-identifier-exceeds",
+      "title": "n as identifier exceeding the container size gives NULL",
+      "note": "info§2.11.3.6: if n (value at runtime, 5) exceeds the number of values the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='N'><qti-variable identifier='R'/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "templateValues": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "over-qti-ordered",
+      "title": "qti-index over a qti-ordered result",
+      "note": "info§2.11.3.6: info§2.11.3.9: [A,B] and C give [A,B,C]; index 3 is C.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='3'><qti-ordered><qti-base-value base-type='identifier'>A</qti-base-value><qti-ordered><qti-base-value base-type='identifier'>B</qti-base-value><qti-base-value base-type='identifier'>C</qti-base-value></qti-ordered></qti-ordered></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "C"
+        }
+      }
+    },
+    {
+      "id": "over-qti-null",
+      "title": "qti-index over qti-null gives NULL",
+      "note": "info§2.11.3.6: if the sub-expression is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='1'><qti-null/></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

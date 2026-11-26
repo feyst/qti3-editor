@@ -1,0 +1,117 @@
+{
+  "subject": "qti-integer-to-float",
+  "specRef": "info§5.86#Data_LogicSingle",
+  "context": "response",
+  "cases": [
+    {
+      "id": "positive",
+      "title": "integer 3 becomes float 3",
+      "note": "info§2.11.3.33 (qti-integer-to-float): a single integer sub-expression; the result is a float with the same numeric value; NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-to-float><qti-base-value base-type='integer'>3</qti-base-value></qti-integer-to-float></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "negative",
+      "title": "integer -5 becomes float -5",
+      "note": "info§2.11.3.33 (qti-integer-to-float): a single integer sub-expression; the result is a float with the same numeric value; NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-to-float><qti-base-value base-type='integer'>-5</qti-base-value></qti-integer-to-float></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -5
+        }
+      }
+    },
+    {
+      "id": "zero",
+      "title": "integer 0 becomes float 0",
+      "note": "info§2.11.3.33 (qti-integer-to-float): a single integer sub-expression; the result is a float with the same numeric value; NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-to-float><qti-base-value base-type='integer'>0</qti-base-value></qti-integer-to-float></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "from-response",
+      "title": "an integer response variable is converted",
+      "note": "info§2.11.3.33 (qti-integer-to-float): a single integer sub-expression; the result is a float with the same numeric value; NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-to-float><qti-variable identifier='R'/></qti-integer-to-float></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 42
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 42
+        }
+      }
+    },
+    {
+      "id": "result-is-float-in-division",
+      "title": "after conversion divide sees a float: 7 converted, divided by integer 2, gives 3.5",
+      "note": "info§2.11.3.33 (qti-integer-to-float): a single integer sub-expression; the result is a float with the same numeric value; NULL gives NULL. Combined with qti-divide (float result).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-integer-to-float><qti-base-value base-type='integer'>7</qti-base-value></qti-integer-to-float><qti-base-value base-type='integer'>2</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.5
+        }
+      }
+    },
+    {
+      "id": "null-gives-null",
+      "title": "NULL gives NULL",
+      "note": "info§2.11.3.33 (qti-integer-to-float): a single integer sub-expression; the result is a float with the same numeric value; NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-to-float><qti-variable identifier='R'/></qti-integer-to-float></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

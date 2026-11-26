@@ -1,0 +1,165 @@
+{
+  "subject": "qti-truncate",
+  "specRef": "info§5.86#Data_LogicSingle",
+  "context": "response",
+  "cases": [
+    {
+      "id": "positive",
+      "title": "6.8 truncates to 6",
+      "note": "info§2.11.3.38 (qti-truncate): a single numerical sub-expression; the result is an integer formed by truncating towards zero (6.8 becomes 6, -6.8 becomes -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-truncate><qti-base-value base-type='float'>6.8</qti-base-value></qti-truncate></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        }
+      }
+    },
+    {
+      "id": "negative",
+      "title": "-6.8 truncates to -6 (towards zero)",
+      "note": "info§2.11.3.38 (qti-truncate): a single numerical sub-expression; the result is an integer formed by truncating towards zero (6.8 becomes 6, -6.8 becomes -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-truncate><qti-base-value base-type='float'>-6.8</qti-base-value></qti-truncate></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -6
+        }
+      }
+    },
+    {
+      "id": "small-negative",
+      "title": "-0.5 truncates to 0",
+      "note": "info§2.11.3.38 (qti-truncate): a single numerical sub-expression; the result is an integer formed by truncating towards zero (6.8 becomes 6, -6.8 becomes -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-truncate><qti-base-value base-type='float'>-0.5</qti-base-value></qti-truncate></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "small-positive",
+      "title": "0.9 truncates to 0",
+      "note": "info§2.11.3.38 (qti-truncate): a single numerical sub-expression; the result is an integer formed by truncating towards zero (6.8 becomes 6, -6.8 becomes -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-truncate><qti-base-value base-type='float'>0.9</qti-base-value></qti-truncate></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "integer-input",
+      "title": "an integer operand is unchanged",
+      "note": "info§2.11.3.38 (qti-truncate): a single numerical sub-expression; the result is an integer formed by truncating towards zero (6.8 becomes 6, -6.8 becomes -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-truncate><qti-base-value base-type='integer'>5</qti-base-value></qti-truncate></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      }
+    },
+    {
+      "id": "null-gives-null",
+      "title": "NULL gives NULL",
+      "note": "info§2.11.3.38 (qti-truncate): a single numerical sub-expression; the result is an integer formed by truncating towards zero (6.8 becomes 6, -6.8 becomes -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-truncate><qti-variable identifier='R'/></qti-truncate></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "nan-gives-null",
+      "title": "NaN gives NULL",
+      "note": "info§2.11.3.38 (qti-truncate): a single numerical sub-expression; the result is an integer formed by truncating towards zero (6.8 becomes 6, -6.8 becomes -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-truncate><qti-base-value base-type='float'>NaN</qti-base-value></qti-truncate></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "inf",
+      "title": "INF gives INF",
+      "note": "info§2.11.3.38 (qti-truncate): a single numerical sub-expression; the result is an integer formed by truncating towards zero (6.8 becomes 6, -6.8 becomes -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "ambiguity": {
+        "question": "The spec says the result has base-type integer but also that INF gives INF; the integer value set contains no infinity. What does the outcome (integer) hold: NULL, INF as a special value, or is the case outside the integer type? (expected value left open)",
+        "decision": "The result may be +-INF, literally per the spec (on the 1EdTech list)",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-truncate><qti-base-value base-type='float'>INF</qti-base-value></qti-truncate></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": "INF"
+        }
+      }
+    },
+    {
+      "id": "minus-inf",
+      "title": "-INF gives -INF",
+      "note": "info§2.11.3.38 (qti-truncate): a single numerical sub-expression; the result is an integer formed by truncating towards zero (6.8 becomes 6, -6.8 becomes -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "ambiguity": {
+        "question": "Same conflict as the INF case: integer result type versus 'the result is -INF'. What does an integer outcome hold?",
+        "decision": "The result may be +-INF, literally per the spec (on the 1EdTech list)",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-truncate><qti-base-value base-type='float'>-INF</qti-base-value></qti-truncate></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": "-INF"
+        }
+      }
+    }
+  ]
+}

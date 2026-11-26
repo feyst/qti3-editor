@@ -1,0 +1,21 @@
+{
+  "subject": "qti-random-integer",
+  "specRef": "info§7.34#Derived_RandomInteger",
+  "context": "template",
+  "cases": [
+    {
+      "id": "range-with-step",
+      "title": "result is min + k * step within [min, max]",
+      "note": "Worked example for the case format. Spec text for qti-random-integer: selects a random integer from the specified range [min,max] satisfying min + step * n for some integer n; step defaults to 1.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer min='2' max='20' step='3'/></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": { "N": { "integerRange": { "min": 2, "max": 20, "step": 3 } } }
+      }
+    }
+  ]
+}

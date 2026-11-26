@@ -1,0 +1,477 @@
+{
+  "subject": "qti-gte",
+  "specRef": "info§5.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "int-first-greater",
+      "title": "integers, first greater",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "int-first-smaller",
+      "title": "integers, first smaller",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "int-equal",
+      "title": "integers, equal (boundary)",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second; the equal case is worded explicitly in the spec.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "int-negative",
+      "title": "negative integers",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -1
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -2
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "float-first-greater",
+      "title": "floats, first greater",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.75
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "float-first-smaller",
+      "title": "floats, first smaller",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.75
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "float-equal",
+      "title": "floats, equal (boundary)",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second; the equal case is worded explicitly in the spec.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "float-tiny-difference",
+      "title": "floats differing in the 7th decimal",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0000001
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "int-float-greater",
+      "title": "integer first, float second, first greater",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "float-int-smaller",
+      "title": "float first, integer second, first smaller",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "int-float-equal",
+      "title": "integer and float with the same value (boundary)",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second; integer 2 and float 2.0 are numerically equal.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "float-int-equal",
+      "title": "float first, integer second, same value (boundary)",
+      "note": "info§2.11.3.23: true if the first expression is numerically greater than or equal to the second and false if it is less than the second; float 3.0 and integer 3 are numerically equal.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "null-first",
+      "title": "NULL first operand gives NULL",
+      "note": "info§2.11.3.23: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-second",
+      "title": "NULL second operand gives NULL",
+      "note": "info§2.11.3.23: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-both",
+      "title": "two NULL operands give NULL",
+      "note": "info§2.11.3.23: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-float-operand",
+      "title": "NULL float operand gives NULL",
+      "note": "info§2.11.3.23: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gte><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-gte></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

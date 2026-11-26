@@ -1,0 +1,171 @@
+{
+  "subject": "qti-integer-divide",
+  "specRef": "info§5.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "exact",
+      "title": "exact division",
+      "note": "info§2.11.3.24 (qti-integer-divide): 2 single integers; the result is the greatest integer i such that i <= x/y (rounded down); if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-divide><qti-base-value base-type='integer'>6</qti-base-value><qti-base-value base-type='integer'>3</qti-base-value></qti-integer-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "positive-rounds-down",
+      "title": "7/2 = 3.5 rounds down to 3",
+      "note": "info§2.11.3.24 (qti-integer-divide): 2 single integers; the result is the greatest integer i such that i <= x/y (rounded down); if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-divide><qti-base-value base-type='integer'>7</qti-base-value><qti-base-value base-type='integer'>2</qti-base-value></qti-integer-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "negative-dividend-rounds-down",
+      "title": "-7/2 = -3.5 rounds down (towards -infinity) to -4, not towards zero",
+      "note": "info§2.11.3.24 (qti-integer-divide): 2 single integers; the result is the greatest integer i such that i <= x/y (rounded down); if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-divide><qti-base-value base-type='integer'>-7</qti-base-value><qti-base-value base-type='integer'>2</qti-base-value></qti-integer-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -4
+        }
+      }
+    },
+    {
+      "id": "negative-divisor-rounds-down",
+      "title": "7/-2 = -3.5 rounds down to -4",
+      "note": "info§2.11.3.24 (qti-integer-divide): 2 single integers; the result is the greatest integer i such that i <= x/y (rounded down); if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-divide><qti-base-value base-type='integer'>7</qti-base-value><qti-base-value base-type='integer'>-2</qti-base-value></qti-integer-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -4
+        }
+      }
+    },
+    {
+      "id": "both-negative",
+      "title": "-7/-2 = 3.5 rounds down to 3",
+      "note": "info§2.11.3.24 (qti-integer-divide): 2 single integers; the result is the greatest integer i such that i <= x/y (rounded down); if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-divide><qti-base-value base-type='integer'>-7</qti-base-value><qti-base-value base-type='integer'>-2</qti-base-value></qti-integer-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "negative-exact",
+      "title": "-6/3 = -2 exactly",
+      "note": "info§2.11.3.24 (qti-integer-divide): 2 single integers; the result is the greatest integer i such that i <= x/y (rounded down); if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-divide><qti-base-value base-type='integer'>-6</qti-base-value><qti-base-value base-type='integer'>3</qti-base-value></qti-integer-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -2
+        }
+      }
+    },
+    {
+      "id": "zero-dividend",
+      "title": "0/5 = 0",
+      "note": "info§2.11.3.24 (qti-integer-divide): 2 single integers; the result is the greatest integer i such that i <= x/y (rounded down); if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-divide><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>5</qti-base-value></qti-integer-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "divisor-zero-gives-null",
+      "title": "y = 0 gives NULL",
+      "note": "info§2.11.3.24 (qti-integer-divide): 2 single integers; the result is the greatest integer i such that i <= x/y (rounded down); if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-divide><qti-base-value base-type='integer'>5</qti-base-value><qti-base-value base-type='integer'>0</qti-base-value></qti-integer-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "first-null",
+      "title": "NULL dividend gives NULL",
+      "note": "info§2.11.3.24 (qti-integer-divide): 2 single integers; the result is the greatest integer i such that i <= x/y (rounded down); if y is 0 or either operand is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-divide><qti-variable identifier='R'/><qti-base-value base-type='integer'>2</qti-base-value></qti-integer-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "second-null",
+      "title": "NULL divisor gives NULL",
+      "note": "info§2.11.3.24 (qti-integer-divide): 2 single integers; the result is the greatest integer i such that i <= x/y (rounded down); if y is 0 or either operand is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-divide><qti-base-value base-type='integer'>2</qti-base-value><qti-variable identifier='R'/></qti-integer-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

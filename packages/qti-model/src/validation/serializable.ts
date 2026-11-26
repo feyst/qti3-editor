@@ -1,0 +1,303 @@
+/**
+ * "Would this model be XSD-valid QTI if it were serialized?" (ADR 0013). A structural check of the
+ * tree against the tables generated from the ASI 3.0.1 XSD: required attributes, enumerations,
+ * lexical types of attributes, unknown attributes and the content model of every element.
+ *
+ * The editor keeps its model XSD-valid at all times; this is the guard in front of the
+ * serializer and the test that proves it. It does not replace the XSD validator in the
+ * conformance suite (Xerces): it knows the same schema tables, but not every facet.
+ */
+import {
+  CHILD_TYPES,
+  COMPLEX_TYPES,
+  ELEMENTS,
+  GLOBAL_ELEMENTS,
+  PARTICLES,
+  type AttributeInfo,
+  type ComplexTypeInfo,
+} from '../generated/schema';
+import { QTI_ASI_NAMESPACE, XML_NAMESPACE, XSI_NAMESPACE } from '../namespaces';
+import { typeChain } from '../schema-info';
+import type { XmlDocument, XmlElement } from '../xml/nodes';
+import { buildPaths } from './context';
+import { pathToString } from './path';
+import type { MessageParams, Problem } from './types';
+
+const NCNAME = /^[\p{L}_][\p{L}\p{N}_.\-·]*$/u;
+const elementInfo = ELEMENTS as Readonly<Record<string, { types: readonly string[] } | undefined>>;
+
+function mergedAttributes(typeName: string): {
+  attrs: Map<string, AttributeInfo>;
+  any: boolean;
+  mixed: boolean;
+  text: boolean;
+  content: string | undefined;
+} {
+  const attrs = new Map<string, AttributeInfo>();
+  let any = false;
+  let content: string | undefined;
+  const chain = typeChain(typeName);
+  for (const t of [...chain].reverse()) {
+    for (const [name, info] of Object.entries(t.attributes)) attrs.set(name, info);
+    if (t.anyAttribute) any = true;
+  }
+  for (const t of chain) {
+    if (t.content !== undefined) {
+      content = t.content;
+      break;
+    }
+  }
+  const own: ComplexTypeInfo | undefined = COMPLEX_TYPES[typeName];
+  return {
+    attrs,
+    any,
+    mixed: own?.mixed ?? chain.some((t) => t.mixed),
+    text: own?.text === true || chain.some((t) => t.text === true),
+    content,
+  };
+}
+
+function childTypeName(parentType: string | undefined, childName: string): string | undefined {
+  if (parentType !== undefined) {
+    for (let cur: string | undefined = parentType; cur; cur = COMPLEX_TYPES[cur]?.base) {
+      const hit = CHILD_TYPES[cur]?.[childName];
+      if (hit) return hit;
+    }
+  }
+  return elementInfo[childName]?.types[0];
+}
+
+type Issue = { el: XmlElement; variant: string; params: MessageParams; attribute?: string };
+
+function checkAttributeValue(name: string, info: AttributeInfo, value: string): string | undefined {
+  const v = value.trim();
+  switch (info.kind) {
+    case 'enum':
+      return info.values && !info.values.includes(v) ? 'invalid-enum-value' : undefined;
+    case 'boolean':
+      return /^(true|false|1|0)$/.test(v) ? undefined : 'invalid-boolean';
+    case 'integer':
+      return /^[+-]?\d+$/.test(v) ? undefined : 'invalid-integer';
+    case 'number':
+      return /^([+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?|[+-]?INF|NaN)$/.test(v)
+        ? undefined
+        : 'invalid-number';
+    case 'identifier':
+      return NCNAME.test(v) || name.startsWith('aria-') ? undefined : 'invalid-identifier';
+    default:
+      return undefined;
+  }
+}
+
+/** Matches the element children of one element against its content model. */
+function checkContent(el: XmlElement, contentId: string | undefined, issues: Issue[]): void {
+  const children = el.children.filter((c): c is XmlElement => c.kind === 'element');
+  const ids = contentId === undefined ? [] : [contentId];
+  const furthest = { pos: 0 };
+  const memo = new Map<string, Set<number>>();
+
+  const matchOnce = (id: string, pos: number): Set<number> => {
+    const p = PARTICLES[id];
+    const out = new Set<number>();
+    if (!p) return out;
+    if (p[0] === 'el') {
+      const c = children[pos];
+      const ns = p[4] ?? QTI_ASI_NAMESPACE;
+      if (c && c.name === p[1] && c.ns === ns) out.add(pos + 1);
+    } else if (p[0] === 'any') {
+      const c = children[pos];
+      if (c && (p[1] === '##any' || c.ns !== QTI_ASI_NAMESPACE)) out.add(pos + 1);
+    } else if (p[0] === 'seq') {
+      let cur = new Set([pos]);
+      for (const item of p[3]) {
+        const next = new Set<number>();
+        for (const s of cur) for (const e of reach(item, s)) next.add(e);
+        cur = next;
+        if (cur.size === 0) break;
+      }
+      for (const e of cur) out.add(e);
+    } else {
+      // choice and all (all is treated as a repeated choice: more lenient, never stricter)
+      for (const item of p[3]) for (const e of reach(item, pos)) out.add(e);
+    }
+    for (const e of out) furthest.pos = Math.max(furthest.pos, e);
+    return out;
+  };
+
+  const reach = (id: string, pos: number): Set<number> => {
+    const key = `${id}@${String(pos)}`;
+    const hit = memo.get(key);
+    if (hit) return hit;
+    const p = PARTICLES[id];
+    const result = new Set<number>();
+    memo.set(key, result);
+    if (!p) return result;
+    const [min, max] = p[0] === 'el' ? [p[2], p[3]] : p[0] === 'any' ? [p[3], p[4]] : [p[1], p[2]];
+    let current = new Set([pos]);
+    if (min === 0) result.add(pos);
+    const seen = new Set<number>(current);
+    const limit = max ?? children.length + 2;
+    for (let k = 1; k <= limit; k++) {
+      const next = new Set<number>();
+      for (const s of current) for (const e of matchOnce(id, s)) next.add(e);
+      if (next.size === 0) break;
+      if (k >= min) for (const e of next) result.add(e);
+      const fresh = new Set([...next].filter((e) => !seen.has(e)));
+      for (const e of next) seen.add(e);
+      if (fresh.size === 0 && k >= min) break;
+      current = next;
+    }
+    return result;
+  };
+
+  let ok = false;
+  if (ids.length === 0) ok = children.length === 0;
+  else for (const e of reach(ids[0] as string, 0)) if (e === children.length) ok = true;
+  if (ok) return;
+  const at = Math.min(furthest.pos, children.length);
+  const culprit = children[at];
+  if (culprit) {
+    issues.push({
+      el: culprit,
+      variant: 'unexpected-child',
+      params: { child: culprit.name, parent: el.name },
+    });
+  } else {
+    issues.push({ el, variant: 'incomplete-content', params: { parent: el.name } });
+  }
+}
+
+function walk(
+  el: XmlElement,
+  typeName: string | undefined,
+  issues: Issue[],
+  parentName?: string,
+): void {
+  if (el.ns !== QTI_ASI_NAMESPACE) return;
+  // The generated tables miss a few local elements (e.g. qti-resource-icon); the parent's content
+  // model has already accepted the name, so what is inside is not checked.
+  if (typeName === undefined) return;
+  const t = mergedAttributes(typeName);
+  for (const [name, info] of t.attrs) {
+    const v = el.attributes[name];
+    if (v === undefined) {
+      // Generator gap: qti-file-href has two XSD types (card: mime-type required; digital material:
+      // optional) but the tables keep one. Do not demand it where the XSD does not.
+      const gap =
+        el.name === 'qti-file-href' &&
+        name === 'mime-type' &&
+        parentName === 'qti-digital-material';
+      if (info.required && info.fixed === undefined && !gap) {
+        issues.push({
+          el,
+          variant: 'missing-attribute',
+          params: { attribute: name, element: el.name },
+        });
+      }
+      continue;
+    }
+    const problem = checkAttributeValue(name, info, v);
+    if (problem)
+      issues.push({ el, variant: problem, params: { attribute: name, value: v }, attribute: name });
+    if (info.fixed !== undefined && v.trim() !== info.fixed) {
+      issues.push({
+        el,
+        variant: 'invalid-fixed-value',
+        params: { attribute: name, expected: info.fixed },
+        attribute: name,
+      });
+    }
+  }
+  for (const [name, v] of Object.entries(el.attributes)) {
+    if (v === undefined || t.attrs.has(name)) continue;
+    const colon = name.indexOf(':');
+    if (colon > 0) {
+      const ns = el.namespaces[name.slice(0, colon)];
+      // xml:* and xsi:* are always allowed; other namespaces need an anyAttribute wildcard.
+      if (name.startsWith('xml:') || ns === XML_NAMESPACE || ns === XSI_NAMESPACE) continue;
+      if (t.any) continue;
+    } else if (t.any) {
+      continue; // EXT-01 judges unprefixed extension attributes
+    }
+    issues.push({
+      el,
+      variant: 'unknown-attribute',
+      params: { attribute: name, element: el.name },
+      attribute: name,
+    });
+  }
+  const elementOnly = !t.mixed && !t.text;
+  if (elementOnly) {
+    const stray = el.children.find((c) => c.kind === 'text' && c.value.trim() !== '');
+    if (stray) issues.push({ el, variant: 'unexpected-text', params: { element: el.name } });
+  }
+  if (t.text) {
+    const child = el.children.find((c): c is XmlElement => c.kind === 'element');
+    if (child)
+      issues.push({
+        el: child,
+        variant: 'unexpected-child',
+        params: { child: child.name, parent: el.name },
+      });
+  } else {
+    checkContent(el, t.content, issues);
+  }
+  for (const c of el.children) {
+    if (c.kind === 'element' && c.ns === QTI_ASI_NAMESPACE)
+      walk(c, childTypeName(typeName, c.name), issues, el.name);
+  }
+}
+
+/**
+ * Structural XSD check of a QTI file: returns problems of kind `invalid-qti` (rule id `XSD`);
+ * an empty list means the tree serializes to schema-valid QTI as far as the generated tables
+ * can tell. Never throws.
+ */
+export function checkSerializable(doc: XmlDocument): Problem[] {
+  const issues: Issue[] = [];
+  const root = doc.root;
+  if (
+    root.ns !== QTI_ASI_NAMESPACE ||
+    !(GLOBAL_ELEMENTS as readonly string[]).includes(root.name)
+  ) {
+    issues.push({ el: root, variant: 'unknown-root', params: { element: root.name } });
+  } else {
+    walk(root, elementInfo[root.name]?.types[0], issues);
+  }
+  const paths = buildPaths(root);
+  return issues.map((i) => {
+    const steps = paths.get(i.el) ?? [];
+    const location = i.attribute === undefined ? { steps } : { steps, attribute: i.attribute };
+    return {
+      ruleId: 'XSD',
+      severity: 'error' as const,
+      kind: 'invalid-qti' as const,
+      path: pathToString(location),
+      location,
+      messageKey: `validation.XSD.${i.variant}`,
+      params: i.params,
+      specRef: [],
+    };
+  });
+}
+
+/** Whether the model can be written as XSD-valid QTI (see {@link checkSerializable}). */
+export function isSerializable(doc: XmlDocument): boolean {
+  return checkSerializable(doc).length === 0;
+}
+
+/** The message variants of {@link checkSerializable}, for the message-catalog test. */
+export const XSD_MESSAGE_VARIANTS = [
+  'unknown-root',
+  'missing-attribute',
+  'invalid-enum-value',
+  'invalid-boolean',
+  'invalid-integer',
+  'invalid-number',
+  'invalid-identifier',
+  'invalid-fixed-value',
+  'unknown-attribute',
+  'unexpected-text',
+  'unexpected-child',
+  'incomplete-content',
+] as const;

@@ -1,0 +1,235 @@
+{
+  "subject": "qti-sum",
+  "specRef": "info§5.94#Data_NumericLogic1toMany",
+  "context": "response",
+  "cases": [
+    {
+      "id": "int-int-gives-integer",
+      "title": "two integers sum to an integer",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-base-value base-type='integer'>2</qti-base-value><qti-base-value base-type='integer'>3</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      }
+    },
+    {
+      "id": "int-float-gives-float",
+      "title": "integer plus float gives float",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-base-value base-type='integer'>2</qti-base-value><qti-base-value base-type='float'>0.5</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      }
+    },
+    {
+      "id": "single-operand",
+      "title": "one sub-expression is allowed (1 or more); the sum is that value",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-base-value base-type='integer'>7</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        }
+      }
+    },
+    {
+      "id": "multiple-integer-container",
+      "title": "a multiple container of integers is summed element-wise",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-variable identifier='R'/></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [1, 2, 3]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        }
+      }
+    },
+    {
+      "id": "ordered-float-container-plus-single",
+      "title": "an ordered float container and a single integer: float result",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-variable identifier='R'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "float",
+          "value": [0.5, 0.25]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.75
+        }
+      }
+    },
+    {
+      "id": "two-containers-integer",
+      "title": "two containers of integers: integer result",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='integer'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [1, 2]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [10, 20]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 33
+        }
+      }
+    },
+    {
+      "id": "negative-values",
+      "title": "negative numbers sum normally",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-base-value base-type='integer'>-4</qti-base-value><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -3
+        }
+      }
+    },
+    {
+      "id": "null-operand-gives-null",
+      "title": "if any sub-expression is NULL the result is NULL",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-variable identifier='R'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-container-gives-null",
+      "title": "a NULL container operand makes the whole sum NULL",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-variable identifier='R'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-container-gives-null",
+      "title": "an empty container is treated as NULL (info§2.11), so the sum is NULL",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL. Empty containers are treated as NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-variable identifier='R'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "integer-overflow",
+      "title": "integer sum beyond the 32-bit range",
+      "note": "info§2.11.3.40 (qti-sum): takes 1 or more numerical sub-expressions (single, multiple or ordered); result is a float or, if all sub-expressions are integer, an integer; any NULL sub-expression gives NULL.",
+      "ambiguity": {
+        "question": "Does qti-integer have a bounded value set (32-bit signed, 2147483647 is the largest, as the 'Int' data-type listing suggests) so that an out-of-range integer result is NULL, or is it an unbounded integer? Candidates: 2147483648 (unbounded), NULL (out of the integer value set).",
+        "decision": "No 32-bit limit: 2147483648 (outside +-(2^53-1) the engine gives NULL)",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-base-value base-type='integer'>2147483647</qti-base-value><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2147483648
+        }
+      }
+    }
+  ]
+}

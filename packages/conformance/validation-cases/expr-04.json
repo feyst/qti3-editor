@@ -1,0 +1,32 @@
+{
+  "rule": "EXPR-04",
+  "specRef": "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures",
+  "cases": [
+    {
+      "id": "equal-rounded-figures-zero-significant",
+      "title": "qti-equal-rounded significantFigures with figures=0 is an error (question 5, ADR 0018)",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='0'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "expect": [{ "rule": "EXPR-04", "severity": "error" }]
+    },
+    {
+      "id": "equal-rounded-figures-one-significant",
+      "title": "qti-equal-rounded significantFigures with figures=1 is clean",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='1'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "expect": []
+    }
+  ]
+}

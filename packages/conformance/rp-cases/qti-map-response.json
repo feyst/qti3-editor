@@ -1,0 +1,1158 @@
+{
+  "subject": "qti-map-response",
+  "specRef": "info§7.22#Derived_MapResponse",
+  "context": "response",
+  "cases": [
+    {
+      "id": "single-mapped",
+      "title": "a single identifier maps to its mapped-value",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key",
+        "info§7.21.2#DerivedCharacteristic_MapEntry.Attr_mapped-value"
+      ],
+      "note": "info§7.22: for single cardinality the value returned is the mapped target value (example: C maps to 0.5).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "C"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      }
+    },
+    {
+      "id": "single-mapped-zero-entry",
+      "title": "a single value with an explicit mapped-value 0 gives 0 (not the default)",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.2#DerivedCharacteristic_MapEntry.Attr_mapped-value"
+      ],
+      "note": "info§7.22: the mapped target value from the map is returned.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-mapping default-value='0.25'><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "single-unmapped-uses-default-value",
+      "title": "a value without map-entry gets default-value",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.3#DataCharacteristic_Mapping.Attr_default-value"
+      ],
+      "note": "info§5.88.3: default-value is the value used when no explicit mapping for a source value is given.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-mapping default-value='0.25'><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "X"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.25
+        }
+      }
+    },
+    {
+      "id": "single-unmapped-default-omitted-is-zero",
+      "title": "default-value omitted: an unmapped value maps to 0",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.3#DataCharacteristic_Mapping.Attr_default-value"
+      ],
+      "note": "info§5.88.3: default-value has Default = 0.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "X"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "single-negative-mapped-value",
+      "title": "a negative mapped-value is returned as is",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.2#DerivedCharacteristic_MapEntry.Attr_mapped-value"
+      ],
+      "note": "info§7.22: the mapped target value is returned.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='-2'/><qti-map-entry map-key='B' mapped-value='3'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -2.0
+        }
+      }
+    },
+    {
+      "id": "multiple-sum",
+      "title": "multiple cardinality: the sum of the mapped values",
+      "specRef": ["info§7.22#Derived_MapResponse", "info§5.88#Data_Mapping"],
+      "note": "info§7.22: for multiple or ordered cardinality the value returned is the sum of the mapped target values (example: {C,B} gives 1.5).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["C", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5
+        }
+      }
+    },
+    {
+      "id": "multiple-duplicate-counted-once",
+      "title": "multiple cardinality: repeated values are counted once",
+      "specRef": ["info§7.22#Derived_MapResponse", "info§5.88#Data_Mapping"],
+      "note": "info§7.22: if a container contains multiple instances of the same value that value is counted once only ({B,B,C} still maps to 1.5, not 2.5).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "B", "C"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5
+        }
+      }
+    },
+    {
+      "id": "ordered-sum",
+      "title": "ordered cardinality: the sum of the mapped values",
+      "specRef": ["info§7.22#Derived_MapResponse", "info§5.88#Data_Mapping"],
+      "note": "info§7.22: multiple or ordered cardinality gives the sum of the mapped target values.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='ordered' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["C", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5
+        }
+      }
+    },
+    {
+      "id": "ordered-duplicate-counted-once",
+      "title": "ordered cardinality: repeated values are counted once",
+      "specRef": ["info§7.22#Derived_MapResponse", "info§5.88#Data_Mapping"],
+      "note": "info§7.22: a value occurring several times in a container is counted once only.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='ordered' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "C", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5
+        }
+      }
+    },
+    {
+      "id": "multiple-unmapped-value-adds-default",
+      "title": "multiple: an unmapped value in the container contributes default-value",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.3#DataCharacteristic_Mapping.Attr_default-value"
+      ],
+      "note": "info§5.88.3 default-value for a source value without explicit mapping; info§7.22 container result is the sum over the values.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping default-value='0.25'><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "X"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.25
+        }
+      }
+    },
+    {
+      "id": "multiple-unmapped-duplicates-counted-once",
+      "title": "multiple: a repeated unmapped value contributes default-value once",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.3#DataCharacteristic_Mapping.Attr_default-value"
+      ],
+      "note": "info§7.22: multiple instances of the same value are counted once only.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping default-value='0.25'><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["X", "X"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.25
+        }
+      }
+    },
+    {
+      "id": "multiple-all-unmapped-default-omitted",
+      "title": "multiple: only unmapped values and no default-value gives 0",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.3#DataCharacteristic_Mapping.Attr_default-value"
+      ],
+      "note": "info§5.88.3 Default = 0.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["X", "Y"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "multiple-upper-bound-clamps",
+      "title": "container result above upper-bound is limited to upper-bound",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.2#DataCharacteristic_Mapping.Attr_upper-bound"
+      ],
+      "note": "info§5.88.2: upper-bound is the upper bound for the result of mapping a container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping upper-bound='4'><qti-map-entry map-key='A' mapped-value='2'/><qti-map-entry map-key='B' mapped-value='3'/><qti-map-entry map-key='C' mapped-value='1'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4.0
+        }
+      }
+    },
+    {
+      "id": "multiple-upper-bound-not-reached",
+      "title": "container result below the upper-bound is unchanged",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.2#DataCharacteristic_Mapping.Attr_upper-bound"
+      ],
+      "note": "info§5.88.2: bound applies to the result of mapping a container; a lower sum is not changed.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping upper-bound='4'><qti-map-entry map-key='A' mapped-value='2'/><qti-map-entry map-key='B' mapped-value='3'/><qti-map-entry map-key='C' mapped-value='1'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "C"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        }
+      }
+    },
+    {
+      "id": "multiple-lower-bound-clamps",
+      "title": "container result below lower-bound is raised to lower-bound",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.1#DataCharacteristic_Mapping.Attr_lower-bound"
+      ],
+      "note": "info§5.88.1: lower-bound is the lower bound for the result of mapping a container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping lower-bound='-4'><qti-map-entry map-key='A' mapped-value='-2'/><qti-map-entry map-key='B' mapped-value='-3'/><qti-map-entry map-key='C' mapped-value='1'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -4.0
+        }
+      }
+    },
+    {
+      "id": "ordered-bounds-clamp",
+      "title": "ordered container: bounds apply to the sum",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.2#DataCharacteristic_Mapping.Attr_upper-bound",
+        "info§5.88.1#DataCharacteristic_Mapping.Attr_lower-bound"
+      ],
+      "note": "info§5.88.1/2: bounds apply to the result of mapping a container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='ordered' base-type='identifier'><qti-mapping lower-bound='0' upper-bound='4'><qti-map-entry map-key='A' mapped-value='2'/><qti-map-entry map-key='B' mapped-value='3'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4.0
+        }
+      }
+    },
+    {
+      "id": "multiple-bound-applies-after-sum-with-negative",
+      "title": "upper-bound applies to the sum, not to single mapped values",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.2#DataCharacteristic_Mapping.Attr_upper-bound"
+      ],
+      "note": "info§5.88.2: bound for the result of mapping a container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping upper-bound='4'><qti-map-entry map-key='A' mapped-value='5'/><qti-map-entry map-key='B' mapped-value='-3'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "single-above-upper-bound",
+      "title": "single value whose mapped-value exceeds upper-bound",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.2#DataCharacteristic_Mapping.Attr_upper-bound"
+      ],
+      "note": "info§5.88.2 and info§5.88.1 speak of the bounds on 'the result of mapping a container'; info§7.22 says nothing about bounds for single cardinality.",
+      "ambiguity": {
+        "question": "Do lower-bound / upper-bound also limit the result for a response with SINGLE cardinality? The text says 'the lower/upper bound for the result of mapping a container'. Candidates: (a) bounds apply only to containers, so single A maps to 5.0; (b) bounds apply to every result, so it is limited to 4.0.",
+        "decision": "Bounds apply only to containers: a single value is not limited, 5.0",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-mapping upper-bound='4'><qti-map-entry map-key='A' mapped-value='5'/><qti-map-entry map-key='B' mapped-value='1'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.0
+        }
+      }
+    },
+    {
+      "id": "single-below-lower-bound",
+      "title": "single value whose mapped-value is below lower-bound",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§5.88.1#DataCharacteristic_Mapping.Attr_lower-bound"
+      ],
+      "note": "info§5.88.1: bound for the result of mapping a container; single cardinality not mentioned.",
+      "ambiguity": {
+        "question": "Same question for lower-bound: does it limit a single-cardinality result? (a) no, result -5.0; (b) yes, result -2.0.",
+        "decision": "Bounds apply only to containers: a single value is not limited, -5.0",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-mapping lower-bound='-2'><qti-map-entry map-key='A' mapped-value='-5'/><qti-map-entry map-key='B' mapped-value='1'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -5.0
+        }
+      }
+    },
+    {
+      "id": "string-case-insensitive-by-default",
+      "title": "string match: map-entry case-sensitive defaults to false, so a different case matches",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.3#DerivedCharacteristic_MapEntry.Attr_case-sensitive"
+      ],
+      "note": "info§7.21.3: case-sensitive controls whether a map-entry string is matched case sensitively; Default = false.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='string'><qti-mapping><qti-map-entry map-key='Hello' mapped-value='2'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "hELLO"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "string-case-sensitive-true-different-case",
+      "title": "case-sensitive=true: a different case does not match, default-value is used",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.3#DerivedCharacteristic_MapEntry.Attr_case-sensitive"
+      ],
+      "note": "info§7.21.3: case-sensitive true matches case-sensitively.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='string'><qti-mapping default-value='0.5'><qti-map-entry map-key='Hello' mapped-value='2' case-sensitive='true'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "hello"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      }
+    },
+    {
+      "id": "string-case-sensitive-true-exact",
+      "title": "case-sensitive=true: the exact same case matches",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.3#DerivedCharacteristic_MapEntry.Attr_case-sensitive"
+      ],
+      "note": "info§7.21.3.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='string'><qti-mapping><qti-map-entry map-key='Hello' mapped-value='2' case-sensitive='true'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "string-case-sensitive-false-explicit",
+      "title": "case-sensitive=false explicitly: a different case matches",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.3#DerivedCharacteristic_MapEntry.Attr_case-sensitive"
+      ],
+      "note": "info§7.21.3.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='string'><qti-mapping><qti-map-entry map-key='Hello' mapped-value='2' case-sensitive='false'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "HELLO"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "string-case-sensitive-per-entry",
+      "title": "case-sensitive is a per-entry setting",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.3#DerivedCharacteristic_MapEntry.Attr_case-sensitive"
+      ],
+      "note": "info§7.21.3: attribute of the individual qti-map-entry.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='string'><qti-mapping><qti-map-entry map-key='abc' mapped-value='1' case-sensitive='true'/><qti-map-entry map-key='ABC' mapped-value='5' case-sensitive='false'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Abc"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.0
+        }
+      }
+    },
+    {
+      "id": "string-multiple-case-variants-count-once",
+      "title": "multiple strings that differ only in case and match the same entry",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.3#DerivedCharacteristic_MapEntry.Attr_case-sensitive"
+      ],
+      "note": "info§7.22: a value occurring several times in a container is counted once only; whether 'a' and 'A' are the same value for a case-insensitive entry is not stated.",
+      "ambiguity": {
+        "question": "Are 'abc' and 'ABC' the same value for the 'counted once only' rule when the entry is case-insensitive (default)? (a) yes, one match: 2.0; (b) no, they are distinct values, both map: 4.0.",
+        "decision": "Each map-entry counts once: 2.0",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='string'><qti-mapping><qti-map-entry map-key='abc' mapped-value='2'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "string",
+          "value": ["abc", "ABC"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "identifier-case-with-default-case-sensitive",
+      "title": "case-sensitive default (false) applied to base-type identifier",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.3#DerivedCharacteristic_MapEntry.Attr_case-sensitive"
+      ],
+      "note": "info§7.21.3 mentions 'a qti-map-entry string'; the identifier definition (info§4.1.1) says identifiers are always compared case-sensitively.",
+      "ambiguity": {
+        "question": "Does the case-sensitive attribute (default false) apply to base-type identifier responses? (a) no, identifiers always compare case-sensitively, so 'abc' does not match key 'Abc' and gives the default 0.0; (b) yes, it matches and gives 2.0.",
+        "decision": "case-sensitive applies only to string: identifiers compare case-sensitively, 0.0",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-mapping><qti-map-entry map-key='Abc' mapped-value='2'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "abc"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "base-type-integer-single",
+      "title": "integer response maps via map-key",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§5.88: a mapping from any base-type except file and duration.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='integer'><qti-mapping><qti-map-entry map-key='3' mapped-value='2'/><qti-map-entry map-key='5' mapped-value='4'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4.0
+        }
+      }
+    },
+    {
+      "id": "base-type-integer-multiple",
+      "title": "integer container sums its mapped values",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§5.88 / info§7.22.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='integer'><qti-mapping><qti-map-entry map-key='3' mapped-value='2'/><qti-map-entry map-key='5' mapped-value='4'/><qti-map-entry map-key='7' mapped-value='8'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [3, 7, 3]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        }
+      }
+    },
+    {
+      "id": "base-type-float-single",
+      "title": "float response maps via map-key (allowed, though discouraged)",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§5.88: mappings from float should be avoided but are allowed.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='float'><qti-mapping><qti-map-entry map-key='1.5' mapped-value='2'/><qti-map-entry map-key='2.5' mapped-value='3'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        }
+      }
+    },
+    {
+      "id": "base-type-boolean-single",
+      "title": "boolean response maps via map-key",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§5.88: any base-type except file and duration.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='boolean'><qti-mapping><qti-map-entry map-key='true' mapped-value='1'/><qti-map-entry map-key='false' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "id": "base-type-string-multiple",
+      "title": "string container sums mapped values",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§7.22.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='string'><qti-mapping><qti-map-entry map-key='red' mapped-value='1'/><qti-map-entry map-key='green' mapped-value='2'/><qti-map-entry map-key='blue' mapped-value='4'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "string",
+          "value": ["red", "blue"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.0
+        }
+      }
+    },
+    {
+      "id": "base-type-pair-either-order",
+      "title": "pair: the association is undirected, so (B,A) matches the key \"A B\"",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§8.13: a pair is undirected, (A,B) and (B,A) are equivalent.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='pair'><qti-mapping><qti-map-entry map-key='A B' mapped-value='3'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        }
+      }
+    },
+    {
+      "id": "base-type-pair-multiple",
+      "title": "pair container: each distinct pair counts once",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§8.13 and info§7.22.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='pair'><qti-mapping><qti-map-entry map-key='A B' mapped-value='3'/><qti-map-entry map-key='C D' mapped-value='4'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "pair",
+          "value": [
+            ["B", "A"],
+            ["C", "D"],
+            ["A", "B"]
+          ]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 7.0
+        }
+      }
+    },
+    {
+      "id": "base-type-directed-pair-same-direction",
+      "title": "directedPair: same direction matches",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§8.13: a directedPair is a directed association.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='directedPair'><qti-mapping><qti-map-entry map-key='A B' mapped-value='3'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        }
+      }
+    },
+    {
+      "id": "base-type-directed-pair-reversed-no-match",
+      "title": "directedPair: the reverse direction does not match, default-value is used",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§8.13: directedPair identifiers are source and destination, (B,A) differs from (A,B).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='directedPair'><qti-mapping default-value='0.5'><qti-map-entry map-key='A B' mapped-value='3'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      }
+    },
+    {
+      "id": "base-type-directed-pair-multiple",
+      "title": "directedPair container: both directions are distinct values",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§8.13 and info§7.22.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='directedPair'><qti-mapping><qti-map-entry map-key='A B' mapped-value='3'/><qti-map-entry map-key='B A' mapped-value='4'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "directedPair",
+          "value": [
+            ["A", "B"],
+            ["B", "A"]
+          ]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 7.0
+        }
+      }
+    },
+    {
+      "id": "null-response",
+      "title": "NULL response with map-response",
+      "specRef": ["info§7.22#Derived_MapResponse", "info§5.88#Data_Mapping"],
+      "note": "info§7.22 does not say what map-response returns for a NULL response; only the map_response template (info§2.5.1) specifies SCORE 0.0 'if RESPONSE was NULL'.",
+      "ambiguity": {
+        "question": "What does qti-map-response yield when the response variable is NULL (or an empty container)? Candidates: (a) NULL, so SCORE becomes NULL; (b) 0.0 (or default-value); (c) the rule is skipped and SCORE keeps its initial value (-99.0 here).",
+        "decision": "NULL response gives NULL",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='0'/><qti-map-entry map-key='B' mapped-value='1'/><qti-map-entry map-key='C' mapped-value='0.5'/><qti-map-entry map-key='D' mapped-value='0'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "SCORE": null
+      }
+    }
+  ]
+}

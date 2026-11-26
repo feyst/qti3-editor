@@ -1,0 +1,44 @@
+{
+  "rule": "RP-02",
+  "specRef": "info§5.130#Data_SetValue",
+  "cases": [
+    {
+      "id": "integer-to-float-outcome",
+      "title": "assigning an integer expression to a float outcome is an error (no implicit conversion)",
+      "note": "Moved from the runtime cases (question 64, ADR 0018): the item is invalid with RP-02, the engine has no defined runtime behaviour.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='integer'>3</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "expect": [{ "rule": "RP-02", "severity": "error" }]
+    },
+    {
+      "id": "float-to-integer-outcome",
+      "title": "assigning a float expression to an integer outcome is an error",
+      "note": "Moved from the runtime cases (question 65, ADR 0018).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='float'>2.5</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "expect": [{ "rule": "RP-02", "severity": "error" }]
+    },
+    {
+      "id": "matching-types",
+      "title": "float expression into a float outcome is clean",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='float'>2.5</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "expect": []
+    },
+    {
+      "id": "undeclared-outcome",
+      "title": "set-outcome-value on an outcome that is not declared is an error",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OTHER'><qti-base-value base-type='float'>1.0</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "expect": [{ "rule": "RP-02", "severity": "error" }]
+    }
+  ]
+}

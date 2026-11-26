@@ -1,0 +1,450 @@
+{
+  "subject": "qti-member",
+  "specRef": "info\u00a75.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "in-multiple",
+      "title": "identifier in a multiple container gives true",
+      "note": "info\u00a72.11.3.29: true if the first sub-expression value is in the container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "not-in-multiple",
+      "title": "identifier not in a multiple container gives false",
+      "note": "info\u00a72.11.3.29: the result is a boolean, true if in the container; otherwise false.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "D"
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "in-ordered",
+      "title": "identifier in an ordered container gives true",
+      "note": "info\u00a72.11.3.29: second sub-expression may be multiple or ordered.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "C"
+        },
+        "C": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "not-in-ordered",
+      "title": "identifier not in an ordered container gives false",
+      "note": "info\u00a72.11.3.29: second sub-expression may be multiple or ordered.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "D"
+        },
+        "C": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "integer-in-multiple",
+      "title": "integer in a multiple container gives true",
+      "note": "info\u00a72.11.3.29: same base-type (integer); value is in the container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [1, 3, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "integer-not-in-ordered",
+      "title": "integer not in an ordered container gives false",
+      "note": "info\u00a72.11.3.29: same base-type (integer); value is not in the container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='C' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "C": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [1, 3, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "string-in-multiple",
+      "title": "string in a multiple container gives true",
+      "note": "info\u00a72.11.3.29: same base-type (string).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "cat"
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "string",
+          "value": ["dog", "cat"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "point-in-multiple",
+      "title": "point in a multiple container gives true",
+      "note": "info\u00a72.11.3.29: same base-type (point).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='point'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [1, 2]
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "point",
+          "value": [
+            [3, 4],
+            [1, 2]
+          ]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "directed-pair-order",
+      "title": "directedPair (B,A) is not a member of {(A,B)}",
+      "note": "info\u00a72.11.3.29: directedPair values are directed; (B,A) differs from (A,B).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='directedPair'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='directedPair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["B", "A"]
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "directedPair",
+          "value": [["A", "B"]]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "pair-undirected",
+      "title": "pair (B,A) is a member of {(A,B),(C,D)}",
+      "note": "info\u00a72.11.3.29: info\u00a78.x pair: (A,B) and (B,A) are equivalent, so the value is in the container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='pair'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='pair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["B", "A"]
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "pair",
+          "value": [
+            ["A", "B"],
+            ["C", "D"]
+          ]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "null-first",
+      "title": "NULL first operand gives NULL",
+      "note": "info\u00a72.11.3.29: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-container",
+      "title": "NULL container gives NULL",
+      "note": "info\u00a72.11.3.29: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-container",
+      "title": "an empty container is NULL, so NULL",
+      "note": "info\u00a72.11.3.29: empty containers are treated as NULL (info\u00a72.2.2); if either sub-expression is NULL the result is NULL (not false).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        },
+        "C": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "both-null",
+      "title": "both operands NULL gives NULL",
+      "note": "info\u00a72.11.3.29: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "with-qti-multiple",
+      "title": "member of a container built with qti-multiple",
+      "note": "info\u00a72.11.3.29: second operand is a multiple container built by qti-multiple (info\u00a72.11.3.8): {B,C,D}.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-member><qti-variable identifier='A'/><qti-multiple><qti-base-value base-type='identifier'>B</qti-base-value><qti-base-value base-type='identifier'>C</qti-base-value><qti-base-value base-type='identifier'>D</qti-base-value></qti-multiple></qti-member></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "D"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    }
+  ]
+}

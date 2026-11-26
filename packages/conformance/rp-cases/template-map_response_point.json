@@ -1,0 +1,415 @@
+{
+  "subject": "template:map_response_point",
+  "specRef": "info§2.5.1",
+  "context": "response",
+  "cases": [
+    {
+      "id": "null-response-gives-zero",
+      "title": "NULL response: SCORE is 0",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. The default-value is not used for a NULL response.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping default-value='0.5'><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='3'/><qti-area-map-entry shape='ellipse' coords='400,100,60,30' mapped-value='4'/><qti-area-map-entry shape='poly' coords='300,300,360,300,330,360' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {},
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "empty-container-gives-zero",
+      "title": "an empty container is NULL: SCORE is 0",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. An empty container is treated as NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='point'><qti-area-mapping default-value='0.5'><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='3'/><qti-area-map-entry shape='ellipse' coords='400,100,60,30' mapped-value='4'/><qti-area-map-entry shape='poly' coords='300,300,360,300,330,360' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "point",
+          "value": []
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "single-point-in-rect",
+      "title": "single point inside the rect area",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='3'/><qti-area-map-entry shape='ellipse' coords='400,100,60,30' mapped-value='4'/><qti-area-map-entry shape='poly' coords='300,300,360,300,330,360' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [20, 30]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "single-point-in-circle",
+      "title": "single point inside the circle area",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='3'/><qti-area-map-entry shape='ellipse' coords='400,100,60,30' mapped-value='4'/><qti-area-map-entry shape='poly' coords='300,300,360,300,330,360' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [210, 190]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        }
+      }
+    },
+    {
+      "id": "single-point-outside-default-value",
+      "title": "single point outside all areas gets default-value",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. info§5.5.3 default-value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping default-value='0.5'><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='3'/><qti-area-map-entry shape='ellipse' coords='400,100,60,30' mapped-value='4'/><qti-area-map-entry shape='poly' coords='300,300,360,300,330,360' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [600, 600]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      }
+    },
+    {
+      "id": "single-point-outside-default-zero",
+      "title": "single point outside all areas gives 0",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. info§5.5.3 default 0.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='3'/><qti-area-map-entry shape='ellipse' coords='400,100,60,30' mapped-value='4'/><qti-area-map-entry shape='poly' coords='300,300,360,300,330,360' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [600, 600]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "multiple-points-sum",
+      "title": "several points in different areas: sum",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. info§5.5: sum of mapped values for containers.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='3'/><qti-area-map-entry shape='ellipse' coords='400,100,60,30' mapped-value='4'/><qti-area-map-entry shape='poly' coords='300,300,360,300,330,360' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "point",
+          "value": [
+            [20, 30],
+            [210, 190],
+            [420, 110]
+          ]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.0
+        }
+      }
+    },
+    {
+      "id": "two-points-same-area-once",
+      "title": "two points in one area count once",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. info§2.11.1.6: each area can be mapped once only.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='3'/><qti-area-map-entry shape='ellipse' coords='400,100,60,30' mapped-value='4'/><qti-area-map-entry shape='poly' coords='300,300,360,300,330,360' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "point",
+          "value": [
+            [20, 30],
+            [70, 80]
+          ]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "ordered-points-sum",
+      "title": "ordered points: sum",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. info§5.5: sum of mapped values for containers.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='ordered' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='3'/><qti-area-map-entry shape='ellipse' coords='400,100,60,30' mapped-value='4'/><qti-area-map-entry shape='poly' coords='300,300,360,300,330,360' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "ordered",
+          "baseType": "point",
+          "value": [
+            [330, 320],
+            [20, 30]
+          ]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 7.0
+        }
+      }
+    },
+    {
+      "id": "upper-bound",
+      "title": "container sum limited by upper-bound",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. info§5.5.2.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='point'><qti-area-mapping upper-bound='6'><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='3'/><qti-area-map-entry shape='ellipse' coords='400,100,60,30' mapped-value='4'/><qti-area-map-entry shape='poly' coords='300,300,360,300,330,360' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "point",
+          "value": [
+            [20, 30],
+            [210, 190],
+            [330, 320]
+          ]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6.0
+        }
+      }
+    },
+    {
+      "id": "lower-bound",
+      "title": "container sum raised to lower-bound",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. info§5.5.1.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='point'><qti-area-mapping lower-bound='-4'><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='-2'/><qti-area-map-entry shape='circle' coords='200,200,50' mapped-value='-3'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "point",
+          "value": [
+            [20, 30],
+            [210, 190]
+          ]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -4.0
+        }
+      }
+    },
+    {
+      "id": "overlap-first-listed-wins",
+      "title": "point in two overlapping areas maps to the first listed",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. info§5.5.4: areas listed first take priority in the intersection.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/><qti-area-map-entry shape='circle' coords='50,50,90' mapped-value='7'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "overlap-reverse-listing",
+      "title": "same point, circle listed first",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. info§5.5.4.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='circle' coords='50,50,90' mapped-value='7'/><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 7.0
+        }
+      }
+    },
+    {
+      "id": "single-point-above-upper-bound",
+      "title": "single point above upper-bound",
+      "note": "info§2.5.1 MAP RESPONSE POINT: if RESPONSE is NULL SCORE is set to 0, otherwise SCORE is the qti-map-response-point of RESPONSE. info§5.5.2.",
+      "ambiguity": {
+        "question": "Do lower-bound / upper-bound limit a SINGLE-cardinality result? (a) no, 5.0; (b) yes, 4.0. Same question as for qti-map-response.",
+        "decision": "Bounds apply only to containers: a single value is not limited, 5.0",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping upper-bound='4'><qti-area-map-entry shape='rect' coords='0,0,100,100' mapped-value='5'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [20, 30]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.0
+        }
+      }
+    }
+  ]
+}

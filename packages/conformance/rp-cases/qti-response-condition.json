@@ -1,0 +1,579 @@
+{
+  "subject": "qti-response-condition",
+  "specRef": "info§5.114#Data_ResponseCondition",
+  "context": "response",
+  "cases": [
+    {
+      "id": "if-true-runs-if-branch",
+      "title": "true condition runs the qti-response-if rules and skips qti-response-else",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.114: if the expression of the qti-response-if is true the sub-rules are followed and the following else parts are ignored.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>first</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>second</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "first"
+        }
+      }
+    },
+    {
+      "id": "false-runs-else",
+      "title": "false condition runs the qti-response-else rules",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.116#Data_ResponseElse"],
+      "note": "info§5.114: if the expression of the qti-response-if does not evaluate to true, the sub-rules of the qti-response-else are followed.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>first</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>second</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "second"
+        }
+      }
+    },
+    {
+      "id": "else-if-chain-third-branch",
+      "title": "the third else-if is taken when the if and first else-if are false",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.114: if the expression does not evaluate to true, consideration passes to the next qti-response-else-if.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>if</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>B</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>elif-b</qti-base-value></qti-set-outcome-value></qti-response-else-if><qti-response-else-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>C</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>elif-c</qti-base-value></qti-set-outcome-value></qti-response-else-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>else</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "C"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "elif-c"
+        }
+      }
+    },
+    {
+      "id": "else-if-chain-falls-to-else",
+      "title": "all conditions of an if / else-if chain false runs the else",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.116#Data_ResponseElse"],
+      "note": "info§5.114: when there are no more qti-response-else-if parts the sub-rules of the qti-response-else are followed.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>if</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>B</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>elif-b</qti-base-value></qti-set-outcome-value></qti-response-else-if><qti-response-else-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>C</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>elif-c</qti-base-value></qti-set-outcome-value></qti-response-else-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>else</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "Z"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "else"
+        }
+      }
+    },
+    {
+      "id": "only-first-true-branch-runs",
+      "title": "if and else-if both true: only the if branch runs",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.114: if the expression of a qti-response-if or qti-response-else-if is true the sub-rules are followed and any following else-if or else parts are ignored.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>3</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>big</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>1</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>medium</qti-base-value></qti-set-outcome-value></qti-response-else-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>small</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "big"
+        }
+      }
+    },
+    {
+      "id": "first-true-else-if-wins-over-later-true",
+      "title": "first true else-if runs, a later true else-if does not",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.114: after a true branch any following else-if or else parts are ignored.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>10</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>huge</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>3</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>big</qti-base-value></qti-set-outcome-value></qti-response-else-if><qti-response-else-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>1</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>medium</qti-base-value></qti-set-outcome-value></qti-response-else-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>small</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "big"
+        }
+      }
+    },
+    {
+      "id": "no-branch-taken-no-else-outcome-null",
+      "title": "no branch taken and no else: an outcome without default stays NULL",
+      "specRef": "info§5.114#Data_ResponseCondition",
+      "note": "info§5.114: no branch is followed when no expression is true and there is no qti-response-else; info§4.5: a non-numeric outcome without default is initialized to NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>if</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>B</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>elif-b</qti-base-value></qti-set-outcome-value></qti-response-else-if></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "Z"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "no-branch-taken-keeps-default",
+      "title": "no branch taken: the outcome keeps its declared default",
+      "specRef": "info§5.114#Data_ResponseCondition",
+      "note": "info§5.114: no sub-rules run when no expression is true and there is no else; info§4.5: outcomes start at their default value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'><qti-default-value><qti-value>none</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>if</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "Z"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "none"
+        }
+      }
+    },
+    {
+      "id": "null-condition-skips-if-takes-else",
+      "title": "a NULL condition counts as false: the if is skipped, the else runs",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.117: the sub-rules are skipped 'including if the expression is NULL' and the following else-if or else parts are considered instead. qti-match with a NULL operand is NULL (info§2.11.3.28).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>if</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>else</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "else"
+        }
+      }
+    },
+    {
+      "id": "null-condition-else-if-considered",
+      "title": "NULL in the if: the else-if is considered next",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.117: a NULL expression skips the sub-rules and the following qti-response-else-if is considered.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>if</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-is-null><qti-variable identifier='RESPONSE'/></qti-is-null><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>was-null</qti-base-value></qti-set-outcome-value></qti-response-else-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>else</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "was-null"
+        }
+      }
+    },
+    {
+      "id": "null-else-if-condition-is-false",
+      "title": "a NULL else-if condition is skipped, the else runs",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.114.2 / info§5.117: an else-if whose expression is NULL is not followed (skipped like false); here the if is false (N=1) and the else-if is NULL (RESPONSE is NULL).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>10</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>if</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>B</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>elif</qti-base-value></qti-set-outcome-value></qti-response-else-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>else</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "else"
+        }
+      }
+    },
+    {
+      "id": "not-of-null-is-null-not-true",
+      "title": "qti-not of a NULL condition is NULL, so the if is skipped (not inverted to true)",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§2.11.3.35: qti-not of NULL is NULL; info§5.117: a NULL condition is skipped.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-not><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match></qti-not><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>if</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>else</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "else"
+        }
+      }
+    },
+    {
+      "id": "several-rules-in-branch-in-order",
+      "title": "several rules in one branch run in the given order, the last assignment wins",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.117.2: a qti-response-if holds 0..n response rules; info§5.130: rules assign in order (variable takes the value last assigned).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>",
+        "<qti-outcome-declaration identifier='OUT2' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>one</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='OUT2'><qti-base-value base-type='identifier'>two</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>three</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "three"
+        },
+        "OUT2": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "two"
+        }
+      }
+    },
+    {
+      "id": "several-rules-in-else-branch",
+      "title": "several rules in the else branch all run",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.116#Data_ResponseElse"],
+      "note": "info§5.116.1: a qti-response-else holds 0..n response rules, all followed when the else is taken.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>",
+        "<qti-outcome-declaration identifier='OUT2' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>if</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>e1</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='OUT2'><qti-base-value base-type='identifier'>e2</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "e1"
+        },
+        "OUT2": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "e2"
+        }
+      }
+    },
+    {
+      "id": "empty-if-branch-skips-else",
+      "title": "a true qti-response-if without rules does nothing and still skips the else",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.117.2 allows 0 rules; info§5.114: when the if is true the following else parts are ignored.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'><qti-default-value><qti-value>none</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>else</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "none"
+        }
+      }
+    },
+    {
+      "id": "nested-inner-if",
+      "title": "nested response-condition with N=20",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.117.2: the rules of a branch may themselves be a qti-response-condition (ResponseRuleGroup); the inner condition is evaluated only when the outer branch is taken.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>10</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>large-positive</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>small-positive</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>non-positive</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 20
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "large-positive"
+        }
+      }
+    },
+    {
+      "id": "nested-inner-else",
+      "title": "nested response-condition with N=5",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.117.2: the rules of a branch may themselves be a qti-response-condition (ResponseRuleGroup); the inner condition is evaluated only when the outer branch is taken.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>10</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>large-positive</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>small-positive</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>non-positive</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "small-positive"
+        }
+      }
+    },
+    {
+      "id": "nested-outer-else",
+      "title": "nested response-condition with N=-1",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.117.2: the rules of a branch may themselves be a qti-response-condition (ResponseRuleGroup); the inner condition is evaluated only when the outer branch is taken.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>10</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>large-positive</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>small-positive</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>non-positive</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -1
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "non-positive"
+        }
+      }
+    },
+    {
+      "id": "nested-no-inner-branch-later-rules-run",
+      "title": "a nested condition without a taken branch does not stop the later rules of the outer branch",
+      "specRef": ["info§5.114#Data_ResponseCondition", "info§5.117#Data_ResponseIf"],
+      "note": "info§5.114 / info§5.117.2: with no true branch nothing runs for that condition; the next rule of the outer branch is followed in order.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>",
+        "<qti-outcome-declaration identifier='OUT2' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>100</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>inner</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition><qti-set-outcome-value identifier='OUT2'><qti-base-value base-type='identifier'>after</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "OUT": null,
+        "OUT2": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "after"
+        }
+      }
+    },
+    {
+      "id": "sequential-conditions-see-earlier-assignment",
+      "title": "a later response-condition sees outcome values set by an earlier rule",
+      "specRef": "info§5.114#Data_ResponseCondition",
+      "note": "info§5.130: a variable can be updated with reference to a previously assigned value; rules are followed in order.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>",
+        "<qti-outcome-declaration identifier='OUT2' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>first</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='OUT'/><qti-base-value base-type='identifier'>first</qti-base-value></qti-match><qti-set-outcome-value identifier='OUT2'><qti-base-value base-type='identifier'>saw-first</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier='OUT2'><qti-base-value base-type='identifier'>did-not</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "first"
+        },
+        "OUT2": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "saw-first"
+        }
+      }
+    },
+    {
+      "id": "sequential-conditions-independent",
+      "title": "two consecutive response-conditions are independent: both can fire",
+      "specRef": "info§5.114#Data_ResponseCondition",
+      "note": "info§5.114: each qti-response-condition evaluates its own if / else-if / else chain; consecutive rules are all followed.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>",
+        "<qti-outcome-declaration identifier='OUT2' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>0</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>pos</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition><qti-response-condition><qti-response-if><qti-gt><qti-variable identifier='N'/><qti-base-value base-type='integer'>3</qti-base-value></qti-gt><qti-set-outcome-value identifier='OUT2'><qti-base-value base-type='identifier'>gt3</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>",
+      "responses": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "pos"
+        },
+        "OUT2": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "gt3"
+        }
+      }
+    }
+  ]
+}

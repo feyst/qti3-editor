@@ -1,0 +1,534 @@
+{
+  "subject": "qti-contains",
+  "specRef": "info§5.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "multiple-spec-example",
+      "title": "multiple [A,B,C] contains [C,A]",
+      "note": "info§2.11.3.17: spec example: for unordered containers [A,B,C] contains [C,A] (compared without regard for ordering).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["C", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-needs-multiplicity",
+      "title": "multiple [A,B,C] does not contain [B,B]",
+      "note": "info§2.11.3.17: spec: [A,B,C] does not contain [B,B].",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "multiple-with-multiplicity",
+      "title": "multiple [A,B,B,C] contains [B,B]",
+      "note": "info§2.11.3.17: spec: [A,B,B,C] does contain [B,B].",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "B", "C"]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-equal-sets",
+      "title": "multiple [A,B] contains itself in another order",
+      "note": "info§2.11.3.17: unordered comparison: [A,B] contains [B,A].",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-missing-value",
+      "title": "multiple [A,B,C] does not contain [A,D]",
+      "note": "info§2.11.3.17: D is not in the first container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "D"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "multiple-second-longer",
+      "title": "multiple [A] does not contain [A,B]",
+      "note": "info§2.11.3.17: the second container has a value the first lacks.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A"]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "multiple-integer",
+      "title": "multiple integers [1,2,3] contain [3,1]",
+      "note": "info§2.11.3.17: same base-type (integer), unordered comparison.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='integer'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [1, 2, 3]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [3, 1]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ordered-spec-example-sub",
+      "title": "ordered [A,B,C] contains [B,C]",
+      "note": "info§2.11.3.17: spec: for ordered containers [A,B,C] does contain [B,C].",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ordered-spec-example-reverse",
+      "title": "ordered [A,B,C] does not contain [C,A]",
+      "note": "info§2.11.3.17: spec: for ordered containers [A,B,C] does not contain [C,A].",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["C", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ordered-prefix",
+      "title": "ordered [A,B,C] contains [A,B]",
+      "note": "info§2.11.3.17: [A,B] is a strict sub-sequence at the start.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ordered-whole",
+      "title": "ordered [A,B,C] contains [A,B,C]",
+      "note": "info§2.11.3.17: the whole sequence is a sub-sequence of itself.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ordered-repeats",
+      "title": "ordered [A,B,A,B,C] contains [B,A,B]",
+      "note": "info§2.11.3.17: [B,A,B] occurs at positions 2-4.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ordered-second-longer",
+      "title": "ordered [A,B] does not contain [A,B,C]",
+      "note": "info§2.11.3.17: the second sequence is longer.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ordered-gap",
+      "title": "ordered [A,B,C] against [A,C] (values in order but not adjacent)",
+      "note": "info§2.11.3.17: spec: the second sub-expression must be a strict sub-sequence within the first; examples only show an adjacent run.",
+      "ambiguity": {
+        "question": "For ordered containers, does 'strict sub-sequence' mean a contiguous run (so [A,B,C] does NOT contain [A,C]; assumed false) or any subsequence preserving order (so it DOES contain [A,C])? The examples ([B,C] yes, [C,A] no) fit both.",
+        "decision": "Contiguous run: [A,B,C] does not contain [A,C]",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "multiple-null-first",
+      "title": "NULL first container gives NULL",
+      "note": "info§2.11.3.17: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "multiple-null-second",
+      "title": "NULL second container gives NULL",
+      "note": "info§2.11.3.17: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "ordered-empty-second",
+      "title": "empty ordered second container is NULL, so NULL",
+      "note": "info§2.11.3.17: empty containers are treated as NULL (info§2.2.2); NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A"]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

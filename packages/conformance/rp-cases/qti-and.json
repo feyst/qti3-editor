@@ -1,0 +1,223 @@
+{
+  "subject": "qti-and",
+  "specRef": "info\u00a75.84#Data_Logic1toMany",
+  "context": "response",
+  "cases": [
+    {
+      "id": "all-true",
+      "title": "all operands true gives true",
+      "note": "info\u00a72.11.3.10: true if all sub-expressions are true.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "one-false",
+      "title": "one false operand gives false",
+      "note": "info\u00a72.11.3.10: false if any of them are false.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "all-false",
+      "title": "all operands false gives false",
+      "note": "info\u00a72.11.3.10: false if any of them are false.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-base-value base-type='boolean'>false</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "single-operand-true",
+      "title": "one operand (minimum allowed) true gives true",
+      "note": "info\u00a72.11.3.10: takes one or more sub-expressions; with one operand the result is that operand.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-base-value base-type='boolean'>true</qti-base-value></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "single-operand-false",
+      "title": "one operand false gives false",
+      "note": "info\u00a72.11.3.10: takes one or more sub-expressions; with one operand the result is that operand.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-base-value base-type='boolean'>false</qti-base-value></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "true-and-null",
+      "title": "true and NULL gives NULL",
+      "note": "info\u00a72.11.3.10: if one or more sub-expressions are NULL and all others are true the operator results in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-base-value base-type='boolean'>true</qti-base-value><qti-null/></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "false-and-null",
+      "title": "false and NULL gives false (false wins over NULL)",
+      "note": "info\u00a72.11.3.10: false if any of them are false; the NULL rule only applies when all others are true.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-base-value base-type='boolean'>false</qti-base-value><qti-null/></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "null-before-false",
+      "title": "NULL first, then false, gives false",
+      "note": "info\u00a72.11.3.10: false if any of them are false, regardless of the position of the NULL operand.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-null/><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "only-null",
+      "title": "single NULL operand gives NULL",
+      "note": "info\u00a72.11.3.10: one or more sub-expressions NULL and all others (none) true gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-null/></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "all-null",
+      "title": "two NULL operands give NULL",
+      "note": "info\u00a72.11.3.10: one or more sub-expressions NULL and all others true: NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-null/><qti-null/></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "responses-mixed",
+      "title": "candidate responses: true, false and an unanswered response give false",
+      "note": "info\u00a72.11.3.10: false if any of them are false; the unanswered (NULL) response does not change that.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R1' cardinality='single' base-type='boolean'/>",
+        "<qti-response-declaration identifier='R2' cardinality='single' base-type='boolean'/>",
+        "<qti-response-declaration identifier='R3' cardinality='single' base-type='boolean'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-variable identifier='R1'/><qti-variable identifier='R2'/><qti-variable identifier='R3'/></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R1": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        },
+        "R2": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "responses-true-and-unanswered",
+      "title": "candidate responses: true and an unanswered response give NULL",
+      "note": "info\u00a72.11.3.10: one or more sub-expressions NULL and all others true: NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R1' cardinality='single' base-type='boolean'/>",
+        "<qti-response-declaration identifier='R2' cardinality='single' base-type='boolean'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-variable identifier='R1'/><qti-variable identifier='R2'/></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R1": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-propagates-through-nested",
+      "title": "NULL from a nested qti-and propagates to the outer qti-and when the rest is true",
+      "note": "info\u00a72.11.3.10: a NULL operand (here the result of the inner qti-and over true and NULL) with all others true gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-and><qti-base-value base-type='boolean'>true</qti-base-value><qti-and><qti-base-value base-type='boolean'>true</qti-base-value><qti-null/></qti-and></qti-and></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

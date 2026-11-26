@@ -1,0 +1,221 @@
+{
+  "subject": "qti-product",
+  "specRef": "info§5.84#Data_Logic1toMany",
+  "context": "response",
+  "cases": [
+    {
+      "id": "int-int-gives-integer",
+      "title": "integers multiply to an integer",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-base-value base-type='integer'>6</qti-base-value><qti-base-value base-type='integer'>7</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 42
+        }
+      }
+    },
+    {
+      "id": "three-operands",
+      "title": "more than two operands",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-base-value base-type='integer'>2</qti-base-value><qti-base-value base-type='integer'>3</qti-base-value><qti-base-value base-type='integer'>4</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 24
+        }
+      }
+    },
+    {
+      "id": "int-float-gives-float",
+      "title": "integer times float is float",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-base-value base-type='integer'>3</qti-base-value><qti-base-value base-type='float'>0.5</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5
+        }
+      }
+    },
+    {
+      "id": "single-operand",
+      "title": "a single sub-expression yields its own value",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-base-value base-type='float'>2.5</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      }
+    },
+    {
+      "id": "multiple-container",
+      "title": "a multiple container of integers is multiplied element-wise",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-variable identifier='R'/><qti-base-value base-type='integer'>2</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [2, 3]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 12
+        }
+      }
+    },
+    {
+      "id": "ordered-float-container",
+      "title": "an ordered container of floats",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-variable identifier='R'/></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "float",
+          "value": [0.5, 4.0, 3.0]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6
+        }
+      }
+    },
+    {
+      "id": "zero-and-negative",
+      "title": "a zero factor gives zero, a negative factor flips the sign",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-base-value base-type='integer'>-3</qti-base-value><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>5</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "negative-result",
+      "title": "an odd number of negative factors gives a negative product",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-base-value base-type='integer'>-3</qti-base-value><qti-base-value base-type='integer'>5</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -15
+        }
+      }
+    },
+    {
+      "id": "null-operand-gives-null",
+      "title": "if any sub-expression is NULL the result is NULL",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-variable identifier='R'/><qti-base-value base-type='integer'>2</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-container-gives-null",
+      "title": "an empty container is NULL, so the product is NULL",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL. Empty containers are treated as NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-variable identifier='R'/><qti-base-value base-type='integer'>2</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "integer-overflow",
+      "title": "integer product beyond the 32-bit range",
+      "note": "info§2.11.3.16 (qti-product): 1 or more numerical sub-expressions (single, multiple or ordered); float or, if all integer, integer; any NULL gives NULL.",
+      "ambiguity": {
+        "question": "Does qti-integer have a bounded value set (32-bit signed, 2147483647 is the largest, as the 'Int' data-type listing suggests) so that an out-of-range integer result is NULL, or is it an unbounded integer? Candidates: 4294967296 (unbounded), NULL (out of the integer value set).",
+        "decision": "No 32-bit limit: 4294967296 (outside +-(2^53-1) the engine gives NULL)",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-base-value base-type='integer'>65536</qti-base-value><qti-base-value base-type='integer'>65536</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4294967296
+        }
+      }
+    }
+  ]
+}

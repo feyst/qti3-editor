@@ -1,0 +1,26 @@
+{
+  "name": "@qti3-editor/qti-model",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.ts",
+    "generate:check": "node scripts/generate.ts --check",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "generate:rules": "node scripts/generate-rules.ts",
+    "generate:rules:check": "node scripts/generate-rules.ts --check",
+    "generate:rule-tests": "GENERATE_RULE_TESTS=1 vitest run test/validation/generate-rule-tests.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@xmldom/xmldom": "0.9.12",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1",
+    "xmllint-wasm": "5.3.0"
+  }
+}

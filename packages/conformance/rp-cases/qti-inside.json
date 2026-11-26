@@ -1,0 +1,726 @@
+{
+  "subject": "qti-inside",
+  "specRef": "info§5.75#Data_Inside",
+  "context": "response",
+  "cases": [
+    {
+      "id": "rect-inside",
+      "title": "point inside a rect",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; 5.75.2: rect coords are left-x, top-y, right-x, bottom-y.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [5, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "rect-outside-right",
+      "title": "point right of a rect",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; rect coords left-x, top-y, right-x, bottom-y.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [15, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "rect-outside-below",
+      "title": "point below a rect (y axis is top-y/bottom-y)",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; rect coords left-x, top-y, right-x, bottom-y; bottom-y is the larger y.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [5, 15]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "rect-offset-origin",
+      "title": "rect not at the origin, point left of it",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; rect coords left-x, top-y, right-x, bottom-y.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='20,30,40,50'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 40]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "circle-inside",
+      "title": "point inside a circle",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; 5.75.2: circle coords are center-x, center-y, radius.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='10,10,5'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [12, 12]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "circle-outside-corner",
+      "title": "point inside the bounding box but outside the circle",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; circle coords center-x, center-y, radius; (14,14) is at distance ~5.66 > 5.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='10,10,5'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [14, 14]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ellipse-inside",
+      "title": "point inside an ellipse along the horizontal axis",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; 5.75.2: ellipse coords are center-x, center-y, h-radius, v-radius.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,8,4'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [17, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ellipse-outside-vertical",
+      "title": "point beyond the vertical radius",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; ellipse coords center-x, center-y, h-radius, v-radius; v-radius is 4, point is 5 above centre.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,8,4'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 15]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ellipse-outside-diagonal",
+      "title": "point inside the bounding box but outside the ellipse",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; ellipse coords center-x, center-y, h-radius, v-radius; (6/8)^2+(3/4)^2 = 1.125 > 1.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,8,4'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [16, 13]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-closed-inside",
+      "title": "point inside a closed triangle",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; 5.75.2: poly coords are x1,y1,...,xN,yN, first and last pair the same to close the polygon.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10,0,0'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [5, 3]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "poly-closed-outside",
+      "title": "point outside a closed triangle",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; poly with explicit closing pair.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10,0,0'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [9, 9]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-unclosed-inside",
+      "title": "unclosed polygon is closed implicitly (inside)",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§5.75.2: when the first and last coordinate pair differ, an additional coordinate pair is inferred to close the polygon.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [5, 3]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "poly-unclosed-outside",
+      "title": "unclosed polygon is closed implicitly (outside)",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§5.75.2: when the first and last coordinate pair differ, an additional coordinate pair is inferred to close the polygon.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [9, 9]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-concave-notch",
+      "title": "point in the notch of a concave polygon is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; L-shaped polygon, (8,8) lies in the cut-out corner.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,10,4,4,4,4,10,0,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [8, 8]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-concave-arm",
+      "title": "point in the arm of a concave polygon is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; L-shaped polygon, (2,8) lies in the vertical arm.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,10,4,4,4,4,10,0,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [2, 8]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-any-inside",
+      "title": "multiple container: true when any point is inside",
+      "note": "info§2.11.3.7: if the sub-expression is a container the result is true if any of the points are inside the area.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='multiple' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "multiple",
+          "baseType": "point",
+          "value": [
+            [50, 50],
+            [5, 5]
+          ]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-all-outside",
+      "title": "multiple container: false when all points are outside",
+      "note": "info§2.11.3.7: if the sub-expression is a container the result is true if any of the points are inside the area; none is.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='multiple' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "multiple",
+          "baseType": "point",
+          "value": [
+            [50, 50],
+            [20, 20]
+          ]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ordered-any-inside",
+      "title": "ordered container: true when any point is inside (last one)",
+      "note": "info§2.11.3.7: if the sub-expression is a container the result is true if any of the points are inside the area.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='ordered' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='10,10,5'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "ordered",
+          "baseType": "point",
+          "value": [
+            [50, 50],
+            [100, 0],
+            [10, 12]
+          ]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ordered-all-outside",
+      "title": "ordered container: false when all points are outside",
+      "note": "info§2.11.3.7: container, true if any point is inside; none is.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='ordered' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='10,10,5'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "ordered",
+          "baseType": "point",
+          "value": [
+            [50, 50],
+            [100, 0]
+          ]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "null-response",
+      "title": "NULL point gives NULL",
+      "note": "info§2.11.3.7: if the sub-expression is NULL then the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-container-is-null",
+      "title": "empty point container is NULL, so the result is NULL",
+      "note": "info§2.2.2: empty containers are always treated as NULL values; info§2.11.3.7: NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='multiple' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "multiple",
+          "baseType": "point",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "rect-boundary",
+      "title": "point exactly on the edge of a rect",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; edge case not worded.",
+      "ambiguity": {
+        "question": "qti-inside: the spec does not say whether a point exactly on the boundary of the area is inside or outside. Candidates: (a) boundary points are inside (inclusive); (b) boundary points are outside (exclusive).",
+        "decision": "The edge counts as inside: true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "rect-corner",
+      "title": "point exactly on the corner of a rect",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; edge case not worded.",
+      "ambiguity": {
+        "question": "qti-inside: the spec does not say whether a point exactly on the boundary of the area is inside or outside. Candidates: (a) boundary points are inside (inclusive); (b) boundary points are outside (exclusive).",
+        "decision": "The edge counts as inside: true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [0, 0]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "circle-boundary",
+      "title": "point exactly at distance radius from the circle centre",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; edge case not worded.",
+      "ambiguity": {
+        "question": "qti-inside: the spec does not say whether a point exactly on the boundary of the area is inside or outside. Candidates: (a) boundary points are inside (inclusive); (b) boundary points are outside (exclusive).",
+        "decision": "The edge counts as inside: true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='10,10,5'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [15, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "poly-vertex-boundary",
+      "title": "point exactly on a polygon vertex",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the given point is inside the area defined by shape and coords; edge case not worded.",
+      "ambiguity": {
+        "question": "qti-inside: the spec does not say whether a point exactly on the boundary of the area is inside or outside. Candidates: (a) boundary points are inside (inclusive); (b) boundary points are outside (exclusive).",
+        "decision": "The edge counts as inside: true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10,0,0'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 0]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "default-shape",
+      "title": "shape default",
+      "note": "info§5.75.2: default: no coordinates should be given; the area semantics of 'default' are not stated for qti-inside.",
+      "ambiguity": {
+        "question": "qti-inside shape='default': info§5.75.2 says no coordinates should be given, but the XSD (3.0.1) requires a coords attribute for qti-inside (the case supplies the placeholder '0,0,0'), and the spec does not say which area 'default' denotes for qti-inside. Candidates: (a) the whole area, so any point is inside (true); (b) no point is inside (false); (c) the coords placeholder is ignored but behaviour is engine-defined. Which one, and must coords be omitted?",
+        "decision": "Default shape is the whole area (coords ignored): true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='default' coords='0,0,0'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [3, 4]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    }
+  ]
+}

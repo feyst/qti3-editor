@@ -1,0 +1,375 @@
+import { COMPLEX_TYPES, ELEMENTS } from '../../generated/schema';
+import { typeChain } from '../../schema-info';
+import type { XmlElement } from '../../xml/nodes';
+import { attr, isQ, kids, qDescendants } from '../context';
+import { ALL_QTI_DOCS, CONTENT_DOCS, defineRule } from './define';
+
+// ---- EXT-01 ------------------------------------------------------------------------------------
+
+const elementTypes = ELEMENTS as Readonly<Record<string, { types: readonly string[] } | undefined>>;
+
+interface AttrSet {
+  readonly names: ReadonlySet<string>;
+  readonly any: boolean;
+}
+const attrSetCache = new Map<string, AttrSet>();
+
+function declaredAttributes(elementName: string): AttrSet {
+  const hit = attrSetCache.get(elementName);
+  if (hit) return hit;
+  const names = new Set<string>();
+  let any = false;
+  for (const typeName of elementTypes[elementName]?.types ?? []) {
+    for (const t of typeChain(typeName)) {
+      for (const a of Object.keys(t.attributes)) names.add(a);
+      if (COMPLEX_TYPES[typeName]?.anyAttribute || t.anyAttribute) any = true;
+    }
+  }
+  const set = { names, any };
+  attrSetCache.set(elementName, set);
+  return set;
+}
+
+const XML_NAME = /^[\p{L}_:][\p{L}\p{N}_:.\-·]*$/u;
+
+export const EXT_01 = defineRule({
+  id: 'EXT-01',
+  scopes: ALL_QTI_DOCS,
+  messages: ['not-data-attribute', 'invalid-data-attribute'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el)) continue;
+      const set = declaredAttributes(el.name);
+      if (!set.any) continue;
+      for (const [name, value] of Object.entries(el.attributes)) {
+        if (value === undefined || name.includes(':') || set.names.has(name)) continue;
+        if (!name.startsWith('data-')) {
+          report(el, 'not-data-attribute', { attribute: name }, { attribute: name });
+        } else if (!/^data-[^A-Z]+$/.test(name) || !XML_NAME.test(name)) {
+          report(el, 'invalid-data-attribute', { attribute: name }, { attribute: name });
+        }
+      }
+    }
+  },
+});
+
+// ---- NEST-01, SCOPE-01, RUBRIC-01 ---------------------------------------------------------------
+
+const isInteractionName = (el: XmlElement): boolean => isQ(el) && el.name.endsWith('-interaction');
+
+export const NEST_01 = defineRule({
+  id: 'NEST-01',
+  scopes: CONTENT_DOCS,
+  messages: ['nested'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isInteractionName(el)) continue;
+      const outer = ctx.ancestors(el).find(isInteractionName);
+      if (outer) report(el, 'nested', { interaction: el.name, outer: outer.name });
+    }
+  },
+});
+
+export const SCOPE_01 = defineRule({
+  id: 'SCOPE-01',
+  scopes: CONTENT_DOCS,
+  messages: ['gap-outside-gap-match', 'hottext-outside-hottext', 'hottext-in-hottext'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (isQ(el, 'qti-gap') && !ctx.closest(el, 'qti-gap-match-interaction')) {
+        report(el, 'gap-outside-gap-match');
+      }
+      if (isQ(el, 'qti-hottext')) {
+        if (!ctx.closest(el, 'qti-hottext-interaction')) report(el, 'hottext-outside-hottext');
+        if (ctx.closest(el, 'qti-hottext')) report(el, 'hottext-in-hottext');
+      }
+    }
+  },
+});
+
+export const RUBRIC_01 = defineRule({
+  id: 'RUBRIC-01',
+  scopes: CONTENT_DOCS,
+  messages: ['nested'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (isQ(el, 'qti-rubric-block') && ctx.closest(el, 'qti-rubric-block')) report(el, 'nested');
+    }
+  },
+});
+
+// ---- ARIA-01, ARIA-02, LABEL-01, LANG-01 ---------------------------------------------------------
+
+export const ARIA_01 = defineRule({
+  id: 'ARIA-01',
+  scopes: CONTENT_DOCS,
+  messages: ['role-on-source'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (isQ(el, 'source') && attr(el, 'role') !== undefined) {
+        report(el, 'role-on-source', {}, { attribute: 'role' });
+      }
+    }
+  },
+});
+
+export const ARIA_02 = defineRule({
+  id: 'ARIA-02',
+  scopes: CONTENT_DOCS,
+  messages: ['role-on-h1'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      const role = attr(el, 'role');
+      if (
+        isQ(el, 'h1') &&
+        role !== undefined &&
+        !['heading', 'tab', 'presentation'].includes(role)
+      ) {
+        report(el, 'role-on-h1', { role }, { attribute: 'role' });
+      }
+    }
+  },
+});
+
+export const LABEL_01 = defineRule({
+  id: 'LABEL-01',
+  scopes: ['item'],
+  messages: ['missing-tool-name', 'missing-tool-version'],
+  check(ctx, report) {
+    if (!ctx.elements.some((el) => attr(el, 'label') !== undefined)) return;
+    for (const a of ['tool-name', 'tool-version'] as const) {
+      if (attr(ctx.root, a) === undefined) {
+        report(
+          ctx.root,
+          a === 'tool-name' ? 'missing-tool-name' : 'missing-tool-version',
+          {},
+          { attribute: a },
+        );
+      }
+    }
+  },
+});
+
+export const LANG_01 = defineRule({
+  id: 'LANG-01',
+  scopes: ALL_QTI_DOCS,
+  messages: ['conflict'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      const lang = attr(el, 'lang');
+      const xmlLang = attr(el, 'xml:lang');
+      if (
+        lang !== undefined &&
+        xmlLang !== undefined &&
+        lang.toLowerCase() !== xmlLang.toLowerCase()
+      ) {
+        report(el, 'conflict', { lang, xmlLang }, { attribute: 'lang' });
+      }
+    }
+  },
+});
+
+// ---- SSML-01 ------------------------------------------------------------------------------------
+
+const RATE_WORDS = ['x-slow', 'slow', 'medium', 'fast', 'x-fast', 'default'];
+const STRENGTH = ['medium', 'none', 'strong', 'weak', 'x-strong', 'x-weak'];
+const INTERPRET_AS = ['cardinal', 'characters', 'date', 'ordinal', 'telephone', 'time'];
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Checks a parsed `data-ssml` value against the data-ssml JSON schema; returns the problems. */
+export function ssmlProblems(
+  value: unknown,
+): Array<{ variant: string; params: Record<string, string> }> {
+  const out: Array<{ variant: string; params: Record<string, string> }> = [];
+  if (!isPlainObject(value)) return [{ variant: 'not-object', params: {} }];
+  const models: Record<
+    string,
+    { fields: Record<string, (v: unknown) => boolean>; required: string[] }
+  > = {
+    break: {
+      fields: {
+        strength: (v) => typeof v === 'string' && STRENGTH.includes(v),
+        time: (v) => typeof v === 'string',
+      },
+      required: [],
+    },
+    phoneme: {
+      fields: {
+        ph: (v) => typeof v === 'string',
+        alphabet: (v) => v === 'ipa' || v === 'x-sampa',
+        type: (v) => v === 'default' || v === 'ruby',
+      },
+      required: ['ph'],
+    },
+    prosody: {
+      fields: {
+        // A rate word or a (non-negative percentage) string; the schema accepts any string.
+        rate: (v) => typeof v === 'string' && (RATE_WORDS.includes(v) || v.length > 0),
+      },
+      required: [],
+    },
+    'say-as': {
+      fields: { 'interpret-as': (v) => typeof v === 'string' && INTERPRET_AS.includes(v) },
+      required: ['interpret-as'],
+    },
+    sub: { fields: { alias: (v) => typeof v === 'string' }, required: ['alias'] },
+  };
+  for (const [key, v] of Object.entries(value)) {
+    const model = models[key];
+    if (!model) {
+      out.push({ variant: 'unknown-key', params: { key } });
+      continue;
+    }
+    if (!isPlainObject(v)) {
+      out.push({ variant: 'not-object-member', params: { key } });
+      continue;
+    }
+    for (const [field, fv] of Object.entries(v)) {
+      const ok = model.fields[field];
+      if (!ok) out.push({ variant: 'unknown-field', params: { key, field } });
+      else if (!ok(fv)) out.push({ variant: 'bad-field-value', params: { key, field } });
+    }
+    for (const req of model.required) {
+      if (!(req in v)) out.push({ variant: 'missing-field', params: { key, field: req } });
+    }
+  }
+  return out;
+}
+
+export const SSML_01 = defineRule({
+  id: 'SSML-01',
+  scopes: CONTENT_DOCS,
+  messages: [
+    'not-json',
+    'not-object',
+    'not-object-member',
+    'unknown-key',
+    'unknown-field',
+    'bad-field-value',
+    'missing-field',
+  ],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      const raw = attr(el, 'data-ssml');
+      if (raw === undefined) continue;
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        report(el, 'not-json', {}, { attribute: 'data-ssml' });
+        continue;
+      }
+      for (const p of ssmlProblems(parsed))
+        report(el, p.variant, p.params, { attribute: 'data-ssml' });
+    }
+  },
+});
+
+// ---- IDREF-01, CAT-01, CAT-02 --------------------------------------------------------------------
+
+const IDREF_ATTRS = [
+  'data-catalog-idref',
+  'aria-activedescendant',
+  'aria-errormessage',
+  'aria-details',
+];
+const IDREFS_ATTRS = [
+  'aria-describedby',
+  'aria-labelledby',
+  'aria-controls',
+  'aria-owns',
+  'aria-flowto',
+];
+
+export const IDREF_01 = defineRule({
+  id: 'IDREF-01',
+  scopes: ['item', 'stimulus', 'test', 'section'],
+  messages: ['dangling', 'duplicate-id'],
+  check(ctx, report) {
+    const ids = new Map<string, XmlElement>();
+    const addId = (value: string, el: XmlElement, attribute: string): void => {
+      if (ids.has(value)) report(el, 'duplicate-id', { id: value }, { attribute });
+      else ids.set(value, el);
+    };
+    for (const el of ctx.elements) {
+      const id = attr(el, 'id');
+      // The module id of a PCI interaction module is an xs:NCName, not an xs:ID.
+      if (id !== undefined && isQ(el) && el.name !== 'qti-interaction-module') addId(id, el, 'id');
+    }
+    for (const d of ctx.variables.ofKind('response')) {
+      if (d.identifier !== '') addId(d.identifier, d.el, 'identifier');
+    }
+    const check = (el: XmlElement, name: string, tokens: string[]): void => {
+      for (const t of tokens)
+        if (!ids.has(t)) report(el, 'dangling', { attribute: name, id: t }, { attribute: name });
+    };
+    for (const el of ctx.elements) {
+      if (!isQ(el)) continue;
+      for (const a of IDREF_ATTRS) {
+        const v = attr(el, a);
+        if (v !== undefined) check(el, a, [v.trim()]);
+      }
+      for (const a of IDREFS_ATTRS) {
+        const v = attr(el, a);
+        if (v !== undefined) check(el, a, v.split(/\s+/).filter(Boolean));
+      }
+      const idrefs: Array<[string, string]> = [];
+      if (el.name === 'qti-text-entry-interaction') {
+        idrefs.push(
+          ['response-identifier', 'response-identifier'],
+          ['string-identifier', 'string-identifier'],
+        );
+      }
+      if (el.name === 'qti-outcome-declaration')
+        idrefs.push(['variable-identifier-ref', 'variable-identifier-ref']);
+      for (const [a] of idrefs) {
+        const v = attr(el, a);
+        if (v !== undefined) check(el, a, [v.trim()]);
+      }
+    }
+  },
+});
+
+export const CAT_01 = defineRule({
+  id: 'CAT-01',
+  scopes: ['item', 'stimulus'],
+  messages: ['no-catalog'],
+  check(ctx, report) {
+    const catalogs = new Set(
+      qDescendants(ctx.root, 'qti-catalog')
+        .map((c) => attr(c, 'id'))
+        .filter((v): v is string => v !== undefined),
+    );
+    for (const el of ctx.elements) {
+      const ref = attr(el, 'data-catalog-idref');
+      if (ref !== undefined && !catalogs.has(ref.trim())) {
+        report(el, 'no-catalog', { id: ref }, { attribute: 'data-catalog-idref' });
+      }
+    }
+  },
+});
+
+export const CAT_02 = defineRule({
+  id: 'CAT-02',
+  scopes: ['item', 'stimulus'],
+  messages: ['duplicate-support', 'multiple-defaults'],
+  check(ctx, report) {
+    for (const catalog of qDescendants(ctx.root, 'qti-catalog')) {
+      const seen = new Set<string>();
+      for (const card of kids(catalog, 'qti-card')) {
+        const support = attr(card, 'support');
+        if (support !== undefined) {
+          if (seen.has(support))
+            report(card, 'duplicate-support', { support }, { attribute: 'support' });
+          seen.add(support);
+        }
+        const defaults = kids(card, 'qti-card-entry').filter((e) => attr(e, 'default') === 'true');
+        defaults.slice(1).forEach((e) => {
+          report(e, 'multiple-defaults', {}, { attribute: 'default' });
+        });
+      }
+    }
+  },
+});

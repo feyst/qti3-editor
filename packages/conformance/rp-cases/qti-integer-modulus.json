@@ -1,0 +1,154 @@
+{
+  "subject": "qti-integer-modulus",
+  "specRef": "info§5.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "positive",
+      "title": "7 mod 3: z = 2, 7 - 2*3 = 1",
+      "note": "info§2.11.3.25 (qti-integer-modulus): 2 single integers; with z the result of qti-integer-divide the result is x - z*y; if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-base-value base-type='integer'>7</qti-base-value><qti-base-value base-type='integer'>3</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "exact",
+      "title": "6 mod 3: z = 2, 6 - 6 = 0",
+      "note": "info§2.11.3.25 (qti-integer-modulus): 2 single integers; with z the result of qti-integer-divide the result is x - z*y; if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-base-value base-type='integer'>6</qti-base-value><qti-base-value base-type='integer'>3</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "negative-dividend",
+      "title": "-7 mod 3: z = floor(-7/3) = -3, -7 - (-3*3) = 2",
+      "note": "info§2.11.3.25 (qti-integer-modulus): 2 single integers; with z the result of qti-integer-divide the result is x - z*y; if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-base-value base-type='integer'>-7</qti-base-value><qti-base-value base-type='integer'>3</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "negative-divisor",
+      "title": "7 mod -3: z = floor(7/-3) = -3, 7 - (-3*-3) = -2",
+      "note": "info§2.11.3.25 (qti-integer-modulus): 2 single integers; with z the result of qti-integer-divide the result is x - z*y; if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-base-value base-type='integer'>7</qti-base-value><qti-base-value base-type='integer'>-3</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -2
+        }
+      }
+    },
+    {
+      "id": "both-negative",
+      "title": "-7 mod -3: z = floor(-7/-3) = 2, -7 - (2*-3) = -1",
+      "note": "info§2.11.3.25 (qti-integer-modulus): 2 single integers; with z the result of qti-integer-divide the result is x - z*y; if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-base-value base-type='integer'>-7</qti-base-value><qti-base-value base-type='integer'>-3</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -1
+        }
+      }
+    },
+    {
+      "id": "smaller-dividend",
+      "title": "2 mod 5: z = 0, remainder 2",
+      "note": "info§2.11.3.25 (qti-integer-modulus): 2 single integers; with z the result of qti-integer-divide the result is x - z*y; if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-base-value base-type='integer'>2</qti-base-value><qti-base-value base-type='integer'>5</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "divisor-zero-gives-null",
+      "title": "y = 0 gives NULL",
+      "note": "info§2.11.3.25 (qti-integer-modulus): 2 single integers; with z the result of qti-integer-divide the result is x - z*y; if y is 0 or either operand is NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-base-value base-type='integer'>5</qti-base-value><qti-base-value base-type='integer'>0</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "first-null",
+      "title": "NULL dividend gives NULL",
+      "note": "info§2.11.3.25 (qti-integer-modulus): 2 single integers; with z the result of qti-integer-divide the result is x - z*y; if y is 0 or either operand is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-variable identifier='R'/><qti-base-value base-type='integer'>2</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "second-null",
+      "title": "NULL divisor gives NULL",
+      "note": "info§2.11.3.25 (qti-integer-modulus): 2 single integers; with z the result of qti-integer-divide the result is x - z*y; if y is 0 or either operand is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-base-value base-type='integer'>2</qti-base-value><qti-variable identifier='R'/></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

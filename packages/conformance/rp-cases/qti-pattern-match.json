@@ -1,0 +1,315 @@
+{
+  "subject": "qti-pattern-match",
+  "specRef": "info§5.104#Data_PatternMatch",
+  "context": "response",
+  "cases": [
+    {
+      "id": "full-match",
+      "title": "a string that matches the whole pattern gives true",
+      "note": "info§2.11.3.41: true if the sub-expression matches the regular expression given by pattern, false if not; pattern syntax is XML Schema regex (5.104.1: Appendix F of XML Schema); whole-string match.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='[A-Z]{3}[0-9]{2}'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "ABC12"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "no-match-at-all",
+      "title": "a string with no part matching gives false",
+      "note": "info§2.11.3.41: true if the sub-expression matches the regular expression given by pattern, false if not; pattern syntax is XML Schema regex (5.104.1: Appendix F of XML Schema); nothing in the string matches.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='[A-Z]{3}[0-9]{2}'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "abc12"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "alternation",
+      "title": "alternation branch matches",
+      "note": "info§2.11.3.41: true if the sub-expression matches the regular expression given by pattern, false if not; pattern syntax is XML Schema regex (5.104.1: Appendix F of XML Schema); Appendix F branches with |.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='cat|dog'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "dog"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "digit-escape",
+      "title": "\\d multi-char escape matches digits",
+      "note": "info§2.11.3.41: true if the sub-expression matches the regular expression given by pattern, false if not; pattern syntax is XML Schema regex (5.104.1: Appendix F of XML Schema); \\d is a multi-character escape in Appendix F.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='\\d+'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "123"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "digit-escape-no-digits",
+      "title": "\\d does not match letters",
+      "note": "info§2.11.3.41: true if the sub-expression matches the regular expression given by pattern, false if not; pattern syntax is XML Schema regex (5.104.1: Appendix F of XML Schema); no digit in the string.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='\\d+'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "abc"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "class-subtraction-match",
+      "title": "character class subtraction (XML Schema regex)",
+      "note": "info§2.11.3.41: true if the sub-expression matches the regular expression given by pattern, false if not; pattern syntax is XML Schema regex (5.104.1: Appendix F of XML Schema); [a-z-[aeiou]] is class subtraction defined in Appendix F.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='[a-z-[aeiou]]+'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "bcd"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "class-subtraction-no-match",
+      "title": "character class subtraction excludes vowels",
+      "note": "info§2.11.3.41: true if the sub-expression matches the regular expression given by pattern, false if not; pattern syntax is XML Schema regex (5.104.1: Appendix F of XML Schema); only vowels in the string, none allowed by the class.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='[a-z-[aeiou]]+'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "ae"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "case-sensitive",
+      "title": "pattern matching is case sensitive",
+      "note": "info§2.11.3.41: true if the sub-expression matches the regular expression given by pattern, false if not; pattern syntax is XML Schema regex (5.104.1: Appendix F of XML Schema); Appendix F regex has no case-insensitive flag and qti-pattern-match has no attribute for it.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='abc'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "ABC"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "partial-match-anchoring",
+      "title": "pattern covers only part of the string",
+      "note": "info§2.11.3.41: true if the sub-expression matches the regular expression given by pattern, false if not; pattern syntax is XML Schema regex (5.104.1: Appendix F of XML Schema); anchoring not worded.",
+      "ambiguity": {
+        "question": "qti-pattern-match: the spec says the value 'matches the regular expression' (syntax: XML Schema Appendix F) but does not say whether the match must cover the whole string. Candidates: (a) implicitly anchored (whole-string match, as in XML Schema pattern facets); (b) unanchored search (any substring match).",
+        "decision": "Pattern is anchored: the whole string must match",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='[a-z]+'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "abc1"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "caret-dollar-literal",
+      "title": "^ and $ are ordinary characters, not anchors",
+      "note": "info§2.11.3.41: true if the sub-expression matches the regular expression given by pattern, false if not; pattern syntax is XML Schema regex (5.104.1: Appendix F of XML Schema); Appendix F has no ^ and $ anchors.",
+      "ambiguity": {
+        "question": "qti-pattern-match: pattern '^abc$' on 'abc'. XML Schema regex (Appendix F) has no ^/$ anchor metacharacters, but the spec does not say what an engine must do with them. Candidates: (a) they are ordinary characters (or invalid), so the result is false; (b) the engine treats them as anchors (PCRE/JS style), so the result is true.",
+        "decision": "^ and $ are ordinary characters in XML Schema regex: false",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='^abc$'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "abc"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "null-response",
+      "title": "a NULL operand gives NULL",
+      "note": "info§2.11.3.41: if the sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='.*'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-string-is-null",
+      "title": "an empty-string response is NULL even for a pattern that matches the empty string",
+      "note": "info§2.2.2: empty strings are always treated as NULL values; info§2.11.3.41: NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern='.*'><qti-variable identifier='A'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": ""
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

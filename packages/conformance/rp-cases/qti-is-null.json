@@ -1,0 +1,430 @@
+{
+  "subject": "qti-is-null",
+  "specRef": "info§5.86#Data_LogicSingle",
+  "context": "response",
+  "cases": [
+    {
+      "id": "unanswered-single",
+      "title": "unanswered single response is NULL",
+      "note": "info§2.11.3.34: true if the sub-expression is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "answered-single",
+      "title": "answered single identifier is not NULL",
+      "note": "info§2.11.3.34: false otherwise.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "integer-zero",
+      "title": "integer 0 is not NULL",
+      "note": "info§2.11.3.34: true only if NULL; 0 is a value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "boolean-false",
+      "title": "boolean false is not NULL",
+      "note": "info§2.11.3.34: true only if NULL; false is a value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='boolean'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "empty-string-response",
+      "title": "empty string response is treated as NULL",
+      "note": "info§2.11.3.34: empty containers and empty strings are both treated as NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": ""
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "empty-string-base-value",
+      "title": "empty string base-value is treated as NULL",
+      "note": "info§2.11.3.34: empty containers and empty strings are both treated as NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-base-value base-type='string'></qti-base-value></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "non-empty-string",
+      "title": "non-empty string is not NULL",
+      "note": "info§2.11.3.34: false otherwise.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-base-value base-type='string'>x</qti-base-value></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "whitespace-string",
+      "title": "a string of one space is not an empty string",
+      "note": "info§2.11.3.34: only the empty string is treated as NULL; \" \" is a non-empty string.",
+      "ambiguity": {
+        "question": "Is a string consisting only of whitespace (here one space) 'empty' for qti-is-null? Assumed false (only the zero-length string is empty), but the spec does not say whether whitespace is normalised first.",
+        "decision": "Only the zero-length string is empty: false",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-base-value base-type='string'> </qti-base-value></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "empty-multiple",
+      "title": "empty multiple container is NULL",
+      "note": "info§2.11.3.34: empty containers are treated as NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "empty-ordered",
+      "title": "empty ordered container is NULL",
+      "note": "info§2.11.3.34: empty containers are treated as NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "empty-record",
+      "title": "empty record is NULL",
+      "note": "info§2.11.3.34: empty containers are treated as NULL (a record is a container).",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {}
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "unanswered-multiple",
+      "title": "unanswered multiple response is NULL",
+      "note": "info§2.11.3.34: true if the sub-expression is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "non-empty-multiple",
+      "title": "multiple container with one value is not NULL",
+      "note": "info§2.11.3.34: false otherwise.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "non-empty-ordered",
+      "title": "ordered container with values is not NULL",
+      "note": "info§2.11.3.34: false otherwise.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "non-empty-record",
+      "title": "record with a field is not NULL",
+      "note": "info§2.11.3.34: false otherwise.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "a": {
+              "baseType": "integer",
+              "value": 1
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "qti-null",
+      "title": "qti-null is NULL",
+      "note": "info§2.11.3.34: true if the sub-expression is NULL; info§6.9.19: qti-null returns the NULL value.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-null/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "null-result-of-and",
+      "title": "a NULL result of qti-and is NULL",
+      "note": "info§2.11.3.34: true if the sub-expression is NULL; qti-and of true and NULL is NULL (info§2.11.3.10).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-and><qti-base-value base-type='boolean'>true</qti-base-value><qti-null/></qti-and></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "container-emptied-by-delete",
+      "title": "container emptied by qti-delete is NULL",
+      "note": "info§2.11.3.34: empty containers are treated as NULL; info§2.11.3.18 deleting all instances leaves an empty container.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-delete><qti-base-value base-type='identifier'>A</qti-base-value><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>A</qti-base-value></qti-multiple></qti-delete></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-of-nulls",
+      "title": "qti-multiple of only NULLs is NULL",
+      "note": "info§2.11.3.34: true if NULL; info§2.11.3.8: if all sub-expressions are NULL the result of qti-multiple is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-multiple><qti-null/><qti-null/></qti-multiple></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    }
+  ]
+}

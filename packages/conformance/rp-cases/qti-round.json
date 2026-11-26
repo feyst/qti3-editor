@@ -1,0 +1,228 @@
+{
+  "subject": "qti-round",
+  "specRef": "info§5.86#Data_LogicSingle",
+  "context": "response",
+  "cases": [
+    {
+      "id": "six-point-eight",
+      "title": "6.8 rounds up to 7",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>6.8</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        }
+      }
+    },
+    {
+      "id": "six-point-five",
+      "title": "6.5 rounds up to 7 (half-way goes up)",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>6.5</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        }
+      }
+    },
+    {
+      "id": "six-point-four-nine",
+      "title": "6.49 rounds down to 6",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>6.49</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        }
+      }
+    },
+    {
+      "id": "minus-six-point-five",
+      "title": "-6.5 rounds up to -6 (half-way goes towards +infinity)",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>-6.5</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -6
+        }
+      }
+    },
+    {
+      "id": "minus-six-point-eight",
+      "title": "-6.8 rounds to -7",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>-6.8</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -7
+        }
+      }
+    },
+    {
+      "id": "minus-six-point-five-one",
+      "title": "-6.51 lies in [-7.5, ... ) below the half: -7",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>-6.51</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -7
+        }
+      }
+    },
+    {
+      "id": "minus-one-point-five",
+      "title": "-1.5 lies in [-1.5,-0.5) and gives -1",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>-1.5</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -1
+        }
+      }
+    },
+    {
+      "id": "zero-point-five",
+      "title": "0.5 rounds up to 1",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>0.5</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "minus-zero-point-five",
+      "title": "-0.5 lies in [-0.5,0.5) and gives 0",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>-0.5</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "integer-input",
+      "title": "an integer operand is unchanged",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='integer'>5</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      }
+    },
+    {
+      "id": "null-gives-null",
+      "title": "NULL gives NULL",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-variable identifier='R'/></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "nan-gives-null",
+      "title": "NaN gives NULL",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>NaN</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "inf",
+      "title": "INF gives INF",
+      "note": "info§2.11.3.37 (qti-round): a single numerical sub-expression; the result is the integer n for all input values in [n-0.5, n+0.5) (6.8 and 6.5 give 7, 6.49 gives 6, -6.5 gives -6); NULL gives NULL; NaN gives NULL; INF gives INF; -INF gives -INF.",
+      "ambiguity": {
+        "question": "The spec says the result has base-type integer but also that INF gives INF; the integer value set contains no infinity. What does the outcome (integer) hold: NULL, INF as a special value, or is the case outside the integer type? (expected value left open)",
+        "decision": "The result may be +-INF, literally per the spec (on the 1EdTech list)",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round><qti-base-value base-type='float'>INF</qti-base-value></qti-round></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": "INF"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+{
+  "subject": "qti-ordered",
+  "specRef": "info\u00a75.83#Data_Logic0toMany",
+  "context": "response",
+  "cases": [
+    {
+      "id": "three-singles",
+      "title": "three single values give an ordered container",
+      "note": "info\u00a72.11.3.9: the result is a container with ordered cardinality containing the values of the sub-expressions.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value><qti-base-value base-type='identifier'>C</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      }
+    },
+    {
+      "id": "order-kept",
+      "title": "operand order is the result order",
+      "note": "info\u00a72.11.3.9: values are added in the order of the sub-expressions.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-base-value base-type='identifier'>C</qti-base-value><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["C", "A", "B"]
+        }
+      }
+    },
+    {
+      "id": "spec-example-flatten",
+      "title": "A, B and [C,D] give [A,B,C,D]",
+      "note": "info\u00a72.11.3.9: spec example: applied to A, B, {C,D} the result is {A,B,C,D}.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value><qti-ordered><qti-base-value base-type='identifier'>C</qti-base-value><qti-base-value base-type='identifier'>D</qti-base-value></qti-ordered></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C", "D"]
+        }
+      }
+    },
+    {
+      "id": "response-ordered-flatten",
+      "title": "an ordered response operand is flattened in place",
+      "note": "info\u00a72.11.3.9: sub-expressions with ordered cardinality have their individual values added (in order); containers cannot contain other containers.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-base-value base-type='identifier'>A</qti-base-value><qti-variable identifier='R'/><qti-base-value base-type='identifier'>Z</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["D", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "D", "C", "Z"]
+        }
+      }
+    },
+    {
+      "id": "container-first",
+      "title": "an ordered container first, then a single",
+      "note": "info\u00a72.11.3.9: ordered operands add their values in order.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-ordered><qti-base-value base-type='identifier'>X</qti-base-value><qti-base-value base-type='identifier'>Y</qti-base-value></qti-ordered><qti-base-value base-type='identifier'>Z</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["X", "Y", "Z"]
+        }
+      }
+    },
+    {
+      "id": "nested-flatten",
+      "title": "a nested qti-ordered is flattened",
+      "note": "info\u00a72.11.3.9: containers cannot contain other containers.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-ordered><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value></qti-ordered><qti-ordered><qti-base-value base-type='identifier'>C</qti-base-value></qti-ordered><qti-base-value base-type='identifier'>D</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C", "D"]
+        }
+      }
+    },
+    {
+      "id": "duplicates-kept",
+      "title": "equal single values both stay in the sequence",
+      "note": "info\u00a72.11.3.9: values of the sub-expressions are all added.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>A</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "A"]
+        }
+      }
+    },
+    {
+      "id": "null-ignored",
+      "title": "a NULL operand between values is ignored",
+      "note": "info\u00a72.11.3.9: all sub-expressions with NULL values are ignored.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-base-value base-type='identifier'>A</qti-base-value><qti-null/><qti-base-value base-type='identifier'>B</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "unanswered-ignored",
+      "title": "an unanswered single response operand is ignored",
+      "note": "info\u00a72.11.3.9: all sub-expressions with NULL values are ignored.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-variable identifier='R'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      }
+    },
+    {
+      "id": "empty-container-ignored",
+      "title": "an empty ordered container operand is ignored",
+      "note": "info\u00a72.11.3.9: empty containers are NULL (info\u00a72.2.2); NULL sub-expressions are ignored.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-base-value base-type='identifier'>A</qti-base-value><qti-variable identifier='R'/></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      }
+    },
+    {
+      "id": "all-null",
+      "title": "only NULL operands give NULL",
+      "note": "info\u00a72.11.3.9: if all sub-expressions are NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-null/><qti-null/></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "only-empty-container",
+      "title": "only an empty ordered container gives NULL",
+      "note": "info\u00a72.11.3.9: the ordered operator never results in an empty container; if all are NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-variable identifier='R'/></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "no-operands",
+      "title": "no operands give NULL",
+      "note": "info\u00a72.11.3.9: if no sub-expressions are given the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "integers",
+      "title": "integer singles and an ordered integer container",
+      "note": "info\u00a72.11.3.9: all operands share the base-type integer.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-base-value base-type='integer'>3</qti-base-value><qti-ordered><qti-base-value base-type='integer'>1</qti-base-value><qti-base-value base-type='integer'>2</qti-base-value></qti-ordered></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [3, 1, 2]
+        }
+      }
+    },
+    {
+      "id": "directed-pairs",
+      "title": "directedPair values keep their order in the container",
+      "note": "info\u00a72.11.3.9: any base-type is allowed if all operands share it.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='directedPair'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-base-value base-type='directedPair'>B A</qti-base-value><qti-base-value base-type='directedPair'>A B</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "directedPair",
+          "value": [
+            ["B", "A"],
+            ["A", "B"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "index-of-built",
+      "title": "qti-index into a qti-ordered result",
+      "note": "info\u00a72.11.3.9: A, B and [C,D] give [A,B,C,D]; the 3rd value (info\u00a72.11.3.6) is C.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-index n='3'><qti-ordered><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value><qti-ordered><qti-base-value base-type='identifier'>C</qti-base-value><qti-base-value base-type='identifier'>D</qti-base-value></qti-ordered></qti-ordered></qti-index></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "C"
+        }
+      }
+    }
+  ]
+}

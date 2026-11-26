@@ -1,0 +1,178 @@
+{
+  "subject": "qti-subtract",
+  "specRef": "info§5.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "int-int-gives-integer",
+      "title": "integer minus integer is integer",
+      "note": "info§2.11.3.31 (qti-subtract): 2 single numerical sub-expressions; float or, if both integer, integer: first minus second; either NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-subtract><qti-base-value base-type='integer'>7</qti-base-value><qti-base-value base-type='integer'>10</qti-base-value></qti-subtract></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -3
+        }
+      }
+    },
+    {
+      "id": "float-float",
+      "title": "float minus float",
+      "note": "info§2.11.3.31 (qti-subtract): 2 single numerical sub-expressions; float or, if both integer, integer: first minus second; either NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-subtract><qti-base-value base-type='float'>0.75</qti-base-value><qti-base-value base-type='float'>0.5</qti-base-value></qti-subtract></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.25
+        }
+      }
+    },
+    {
+      "id": "int-float-gives-float",
+      "title": "integer minus float is float",
+      "note": "info§2.11.3.31 (qti-subtract): 2 single numerical sub-expressions; float or, if both integer, integer: first minus second; either NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-subtract><qti-base-value base-type='integer'>3</qti-base-value><qti-base-value base-type='float'>0.5</qti-base-value></qti-subtract></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      }
+    },
+    {
+      "id": "float-int-gives-float",
+      "title": "float minus integer is float (result type float although the value is integral)",
+      "note": "info§2.11.3.31 (qti-subtract): 2 single numerical sub-expressions; float or, if both integer, integer: first minus second; either NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-subtract><qti-base-value base-type='float'>5.5</qti-base-value><qti-base-value base-type='integer'>1</qti-base-value></qti-subtract></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4.5
+        }
+      }
+    },
+    {
+      "id": "order-matters",
+      "title": "the result is first minus second",
+      "note": "info§2.11.3.31 (qti-subtract): 2 single numerical sub-expressions; float or, if both integer, integer: first minus second; either NULL gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-subtract><qti-base-value base-type='integer'>1</qti-base-value><qti-base-value base-type='integer'>10</qti-base-value></qti-subtract></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -9
+        }
+      }
+    },
+    {
+      "id": "first-null",
+      "title": "first operand NULL gives NULL",
+      "note": "info§2.11.3.31 (qti-subtract): 2 single numerical sub-expressions; float or, if both integer, integer: first minus second; either NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-subtract><qti-variable identifier='R'/><qti-base-value base-type='integer'>1</qti-base-value></qti-subtract></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "second-null",
+      "title": "second operand NULL gives NULL",
+      "note": "info§2.11.3.31 (qti-subtract): 2 single numerical sub-expressions; float or, if both integer, integer: first minus second; either NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-subtract><qti-base-value base-type='integer'>1</qti-base-value><qti-variable identifier='R'/></qti-subtract></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "response-variables",
+      "title": "operands read from response variables",
+      "note": "info§2.11.3.31 (qti-subtract): 2 single numerical sub-expressions; float or, if both integer, integer: first minus second; either NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-subtract><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-subtract></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      }
+    },
+    {
+      "id": "integer-underflow",
+      "title": "integer difference below the 32-bit range",
+      "note": "info§2.11.3.31 (qti-subtract): 2 single numerical sub-expressions; float or, if both integer, integer: first minus second; either NULL gives NULL.",
+      "ambiguity": {
+        "question": "Does qti-integer have a bounded value set (32-bit signed, 2147483647 is the largest, as the 'Int' data-type listing suggests) so that an out-of-range integer result is NULL, or is it an unbounded integer? Candidates: -2147483649 (unbounded), NULL (out of the integer value set).",
+        "decision": "No 32-bit limit: -2147483649 (outside +-(2^53-1) the engine gives NULL)",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-subtract><qti-base-value base-type='integer'>-2147483648</qti-base-value><qti-base-value base-type='integer'>1</qti-base-value></qti-subtract></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -2147483649
+        }
+      }
+    }
+  ]
+}

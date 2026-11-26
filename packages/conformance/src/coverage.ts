@@ -1,0 +1,510 @@
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
+import { COVERAGE_DIR, REPO_ROOT } from './paths';
+import { loadRpCaseFiles, refsOf } from './rp/load';
+
+/** The subset of a matrix row (spec/coverage, 04-qti3-scope) the coverage test needs. */
+export interface MatrixRow {
+  readonly id: string;
+  readonly kind: string;
+  readonly category?: string;
+  readonly specRef?: string | null;
+  readonly attribute?: string;
+  readonly declaredIn?: string | null;
+  readonly schema?: string;
+  readonly uiLocation?: string | null;
+  readonly tests?: readonly string[];
+  readonly status?: string;
+  /** A deliberate exception to "feature-complete" (ADR 0014). Hand-maintained. */
+  readonly exception?: RowException | null;
+}
+
+export interface RowException {
+  readonly adr: string;
+  /** What is not required: `ui` (no uiLocation), `tests` or `all`. */
+  readonly scope: 'ui' | 'tests' | 'all';
+  readonly reason: string;
+}
+
+const exemptFromUi = (r: MatrixRow): boolean =>
+  r.exception?.scope === 'ui' || r.exception?.scope === 'all';
+const exemptFromTests = (r: MatrixRow): boolean =>
+  r.exception?.scope === 'tests' || r.exception?.scope === 'all';
+
+export interface MatrixCategory {
+  readonly id: string;
+  readonly label: string;
+}
+
+/** A generic coverage for an inherited attribute (ADR 0008, `shared` in index.json). */
+export interface SharedCoverage {
+  readonly declaredIn: string;
+  readonly attribute: string;
+  readonly uiLocation?: string | null;
+  readonly tests?: readonly string[];
+}
+
+export interface Matrix {
+  readonly categories: readonly MatrixCategory[];
+  readonly rows: readonly MatrixRow[];
+  readonly shared: readonly SharedCoverage[];
+  readonly files: readonly string[];
+  /** Row count the index announces, `null` without an index. */
+  readonly expectedRows: number | null;
+}
+
+interface IndexFile {
+  readonly categories?: MatrixCategory[];
+  readonly files?: { readonly file: string; readonly rows?: number }[];
+  readonly shared?: SharedCoverage[];
+}
+
+/**
+ * Loads the coverage matrix (ADR 0008): `index.json` lists the per-category files (`files`),
+ * the categories and the generic coverages (`shared`); every category file has `entries`.
+ * Without an index every JSON file with an `entries` array under the directory is merged, which
+ * also covers the old single `matrix.json`. Rows are de-duplicated by `id`.
+ */
+export function loadMatrix(dir: string = COVERAGE_DIR): Matrix {
+  const indexPath = join(dir, 'index.json');
+  const index = existsSync(indexPath)
+    ? (JSON.parse(readFileSync(indexPath, 'utf8')) as IndexFile)
+    : undefined;
+  const names = index?.files
+    ? index.files.map((f) => f.file)
+    : readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.json'));
+  const rows = new Map<string, MatrixRow>();
+  let categories: readonly MatrixCategory[] = index?.categories ?? [];
+  const used: string[] = index ? [relative(REPO_ROOT, indexPath)] : [];
+  for (const name of names.sort()) {
+    const file = join(dir, name);
+    if (file === indexPath) continue;
+    const json = JSON.parse(readFileSync(file, 'utf8')) as {
+      categories?: MatrixCategory[];
+      entries?: MatrixRow[];
+    };
+    if (json.categories && categories.length === 0) categories = json.categories;
+    if (!Array.isArray(json.entries)) continue;
+    used.push(relative(REPO_ROOT, file));
+    for (const row of json.entries) rows.set(row.id, row);
+  }
+  if (rows.size === 0) throw new Error(`no matrix rows found under ${dir}`);
+  const expectedRows = index?.files ? index.files.reduce((n, f) => n + (f.rows ?? 0), 0) : null;
+  return {
+    categories,
+    rows: [...rows.values()],
+    shared: index?.shared ?? [],
+    files: used,
+    expectedRows,
+  };
+}
+
+/** A spec reference found in a test. */
+export interface SpecTestRef {
+  readonly ref: string;
+  /** Stable test id: `<file relative to repo root>#<test name>`. */
+  readonly testId: string;
+}
+
+const SPEC_TEST_FILE = /\.(test|spec)\.(ts|tsx|mts)$/;
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-tauri', 'coverage', '.turbo']);
+
+function* walkTests(dir: string): Generator<string> {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP_DIRS.has(entry.name)) continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) yield* walkTests(full);
+    else if (SPEC_TEST_FILE.test(entry.name)) yield full;
+  }
+}
+
+/** A quoted string literal: single, double or backtick quotes, with escapes. */
+const QUOTED = String.raw`(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|\x60(?:\\.|[^\x60\\])*\x60)`;
+/**
+ * specTest('ref', 'name' ...) and specTest(['a', 'b'], 'name' ...), also specTest.concurrent.
+ * Skipped and todo variants do not match: they are not coverage.
+ */
+const SPEC_TEST_CALL = new RegExp(
+  String.raw`\bspecTest(?:\.concurrent)?\(\s*(\[[^\]]*\]|${QUOTED})\s*,\s*(${QUOTED})`,
+  'g',
+);
+/** it('[ref1 | ref2] name') and test('[ref] name'): the form used for Playwright tests. */
+const TITLE_CALL =
+  /\b(?:it|test)(?:\.concurrent)?\(\s*(['"`])\[(.+?)\](?=\s)\s*((?:\\.|(?!\1)[^\\])*)\1/g;
+
+const unquote = (s: string): string => s.slice(1, -1);
+
+/**
+ * Scans test sources for `specTest(...)` and `[ref] name` titles. The harness's own self-tests
+ * (`packages/conformance`) are skipped: they test the tooling, not the editor, and must not
+ * count as coverage of matrix rows.
+ */
+export function discoverSpecTests(
+  roots: readonly string[] = ['packages', 'apps'],
+  /** Directories (relative to the repo root) that are skipped: the harness's own self-tests. */
+  exclude: readonly string[] = ['packages/conformance'],
+): SpecTestRef[] {
+  const excluded = exclude.map((e) => resolve(REPO_ROOT, e));
+  let wiresRpCases = false;
+  const found: SpecTestRef[] = [];
+  for (const root of roots) {
+    const abs = resolve(REPO_ROOT, root);
+    if (!existsSync(abs)) continue;
+    for (const file of walkTests(abs)) {
+      const rel = relative(REPO_ROOT, file).split('\\').join('/');
+      const text = readFileSync(file, 'utf8');
+      // The engine is wired into runRpCases from a test in packages/conformance itself (ADR
+      // 0017), so this check also looks at the excluded self-test directory.
+      if (/\brunRpCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text)) wiresRpCases = true;
+      if (excluded.some((e) => file.startsWith(e + sep))) continue;
+      for (const m of text.matchAll(SPEC_TEST_CALL)) {
+        const first = m[1] ?? '';
+        const refs = first.startsWith('[')
+          ? [...first.matchAll(new RegExp(QUOTED, 'g'))].map((r) => unquote(r[0]))
+          : [unquote(first)];
+        const name = unquote(m[2] ?? "''");
+        for (const ref of refs) found.push({ ref, testId: `${rel}#${name}` });
+      }
+      for (const m of text.matchAll(TITLE_CALL)) {
+        const name = (m[3] ?? '').trim();
+        for (const ref of (m[2] ?? '').split(' | '))
+          found.push({ ref: ref.trim(), testId: `${rel}#${name}` });
+      }
+    }
+  }
+  // runRpCases registers its tests with computed refs, which the scan cannot read. When some
+  // test wires an engine into it, the cases that actually run (not skipped, no open question)
+  // count as spec-bound tests.
+  if (wiresRpCases) {
+    for (const file of loadRpCaseFiles()) {
+      for (const c of file.cases) {
+        if (c.skip ?? (c.ambiguity && !c.ambiguity.decision)) continue;
+        for (const ref of refsOf(file, c)) {
+          found.push({ ref, testId: `packages/conformance/rp-cases/${file.file}#${c.id}` });
+        }
+      }
+    }
+  }
+  return found;
+}
+
+export type Grouping = 'declaredIn' | 'off';
+
+export interface CoverageCounts {
+  readonly total: number;
+  /** Rows exempt from a UI location by an `exception` (ADR 0014); not in the UI figures. */
+  readonly uiExempt: number;
+  /** Rows exempt from tests by an `exception`; not in the test figures. */
+  readonly testsExempt: number;
+  readonly withUi: number;
+  readonly withTests: number;
+}
+
+export interface CategoryCoverage {
+  readonly id: string;
+  readonly label: string;
+  readonly elements: CoverageCounts;
+  /** Attributes; with grouping on, a shared coverage per (declaredIn, attribute) counts. */
+  readonly attributes: CoverageCounts;
+  /** Attributes, only their own uiLocation and tests (no shared coverage). */
+  readonly attributesStrict: CoverageCounts;
+  readonly constraints: CoverageCounts;
+  readonly vocabulary: CoverageCounts;
+}
+
+export interface CoverageReport {
+  readonly grouping: Grouping;
+  readonly matrixFiles: readonly string[];
+  readonly categories: readonly CategoryCoverage[];
+  /** Elements + grouped attributes over all categories: the figure 04 asks to enforce. */
+  readonly overall: CoverageCounts;
+  readonly specTestCount: number;
+  readonly specTestsLinked: number;
+  /** Refs with an anchor or row id that match no matrix row (typos or stale anchors). */
+  readonly dangling: readonly string[];
+  /** Refs without anchor (section references): recorded, link to no row. */
+  readonly sectionRefs: readonly string[];
+  readonly statusCounts: Readonly<Record<string, number>>;
+  /** Rows with an `exception`, counted per ADR and scope. */
+  readonly exceptions: readonly { adr: string; scope: string; rows: number; reason: string }[];
+}
+
+const isRef = (s: string): boolean => s.includes('#') || /^[\w.-]+:/.test(s);
+
+/** Tests (from the scan and the matrix's own `tests` field) that cover each row. */
+function linkTests(
+  rows: readonly MatrixRow[],
+  specTests: readonly SpecTestRef[],
+): {
+  byRow: Map<string, Set<string>>;
+  linked: Set<string>;
+  dangling: string[];
+  sectionRefs: string[];
+} {
+  const byRef = new Map<string, MatrixRow[]>();
+  const byPrefix: { prefix: string; rows: MatrixRow[] }[] = [];
+  const index = (key: string, row: MatrixRow): void => {
+    const list = byRef.get(key);
+    if (list) list.push(row);
+    else byRef.set(key, [row]);
+  };
+  for (const row of rows) {
+    index(row.id, row);
+    if (row.specRef) index(row.specRef, row);
+  }
+  const byRow = new Map<string, Set<string>>();
+  const linked = new Set<string>();
+  const dangling = new Set<string>();
+  const sectionRefs = new Set<string>();
+  const add = (row: MatrixRow, testId: string): void => {
+    let set = byRow.get(row.id);
+    if (!set) byRow.set(row.id, (set = new Set()));
+    set.add(testId);
+  };
+  for (const { ref, testId } of specTests) {
+    let hits: MatrixRow[];
+    if (ref.endsWith('*')) {
+      const prefix = ref.slice(0, -1);
+      let entry = byPrefix.find((p) => p.prefix === prefix);
+      if (!entry) {
+        entry = {
+          prefix,
+          rows: rows.filter((r) => r.id.startsWith(prefix) || r.specRef?.startsWith(prefix)),
+        };
+        byPrefix.push(entry);
+      }
+      hits = entry.rows;
+    } else hits = byRef.get(ref) ?? [];
+    if (hits.length > 0) {
+      linked.add(testId);
+      for (const row of hits) add(row, testId);
+    } else if (isRef(ref)) dangling.add(`${ref}  (${testId})`);
+    else sectionRefs.add(ref);
+  }
+  for (const row of rows) for (const t of row.tests ?? []) add(row, t);
+  return { byRow, linked, dangling: [...dangling].sort(), sectionRefs: [...sectionRefs].sort() };
+}
+
+interface Predicates {
+  readonly hasUi: (r: MatrixRow) => boolean;
+  readonly hasTests: (r: MatrixRow) => boolean;
+}
+
+function count(rows: readonly MatrixRow[], p: Predicates): CoverageCounts {
+  return {
+    total: rows.length,
+    uiExempt: rows.filter(exemptFromUi).length,
+    testsExempt: rows.filter(exemptFromTests).length,
+    withUi: rows.filter((r) => !exemptFromUi(r) && p.hasUi(r)).length,
+    withTests: rows.filter((r) => !exemptFromTests(r) && p.hasTests(r)).length,
+  };
+}
+
+function summariseExceptions(rows: readonly MatrixRow[]): CoverageReport['exceptions'] {
+  const groups = new Map<string, { adr: string; scope: string; rows: number; reason: string }>();
+  for (const r of rows) {
+    if (!r.exception) continue;
+    const key = `${r.exception.adr}|${r.exception.scope}`;
+    const g = groups.get(key);
+    if (g) groups.set(key, { ...g, rows: g.rows + 1 });
+    else groups.set(key, { ...r.exception, rows: 1 });
+  }
+  return [...groups.values()].sort((a, b) => a.adr.localeCompare(b.adr));
+}
+
+/** Computes coverage per category from matrix rows and discovered spec tests. */
+export function computeCoverage(
+  matrix: Matrix,
+  specTests: readonly SpecTestRef[],
+  grouping: Grouping = 'declaredIn',
+): CoverageReport {
+  const { byRow, linked, dangling, sectionRefs } = linkTests(matrix.rows, specTests);
+  const shared = new Map<string, SharedCoverage>();
+  if (grouping === 'declaredIn') {
+    for (const sc of matrix.shared) shared.set(`${sc.declaredIn}|${sc.attribute}`, sc);
+  }
+  const sharedOf = (r: MatrixRow): SharedCoverage | undefined =>
+    r.kind === 'attribute' && r.declaredIn && r.attribute
+      ? shared.get(`${r.declaredIn}|${r.attribute}`)
+      : undefined;
+  const ownTests = (r: MatrixRow): boolean => (byRow.get(r.id)?.size ?? 0) > 0;
+  const effective: Predicates = {
+    hasUi: (r) => Boolean(r.uiLocation) || Boolean(sharedOf(r)?.uiLocation),
+    hasTests: (r) => ownTests(r) || (sharedOf(r)?.tests?.length ?? 0) > 0,
+  };
+  const strict: Predicates = { hasUi: (r) => Boolean(r.uiLocation), hasTests: ownTests };
+  const ids = matrix.categories.length
+    ? matrix.categories
+    : [...new Set(matrix.rows.map((r) => r.category ?? '?'))].map((id) => ({ id, label: id }));
+  const categories = ids.map(({ id, label }): CategoryCoverage => {
+    const inCat = matrix.rows.filter((r) => (r.category ?? '?') === id);
+    const of = (...kinds: string[]): MatrixRow[] => inCat.filter((r) => kinds.includes(r.kind));
+    return {
+      id,
+      label,
+      elements: count(of('element'), effective),
+      attributes: count(of('attribute'), effective),
+      attributesStrict: count(of('attribute'), strict),
+      constraints: count(of('constraint'), effective),
+      vocabulary: count(of('vocabulary-class', 'vocabulary-attribute'), effective),
+    };
+  });
+  const sum = (pick: (c: CategoryCoverage) => CoverageCounts): CoverageCounts =>
+    categories.reduce(
+      (a, c) => ({
+        total: a.total + pick(c).total,
+        uiExempt: a.uiExempt + pick(c).uiExempt,
+        testsExempt: a.testsExempt + pick(c).testsExempt,
+        withUi: a.withUi + pick(c).withUi,
+        withTests: a.withTests + pick(c).withTests,
+      }),
+      { total: 0, uiExempt: 0, testsExempt: 0, withUi: 0, withTests: 0 },
+    );
+  const el = sum((c) => c.elements);
+  const at = sum((c) => c.attributes);
+  const statusCounts: Record<string, number> = {};
+  for (const r of matrix.rows)
+    statusCounts[r.status ?? '?'] = (statusCounts[r.status ?? '?'] ?? 0) + 1;
+  return {
+    grouping,
+    matrixFiles: matrix.files,
+    categories,
+    overall: {
+      total: el.total + at.total,
+      uiExempt: el.uiExempt + at.uiExempt,
+      testsExempt: el.testsExempt + at.testsExempt,
+      withUi: el.withUi + at.withUi,
+      withTests: el.withTests + at.withTests,
+    },
+    specTestCount: new Set(specTests.map((t) => t.testId)).size,
+    specTestsLinked: linked.size,
+    dangling,
+    sectionRefs,
+    statusCounts,
+    exceptions: summariseExceptions(matrix.rows),
+  };
+}
+
+const pct = (n: number, total: number): string =>
+  total === 0 ? '-' : `${((100 * n) / total).toFixed(1)}%`;
+const cell = (c: CoverageCounts, what: 'withUi' | 'withTests'): string => {
+  const total = c.total - (what === 'withUi' ? c.uiExempt : c.testsExempt);
+  return `${pct(c[what], total)} (${String(c[what])}/${String(total)})`;
+};
+
+/** Markdown report for spec/coverage/report.md. Deterministic: no timestamps. */
+export function renderReport(r: CoverageReport): string {
+  const out: string[] = [
+    '# Coverage report',
+    '',
+    'Generated by `packages/conformance` (coverage test); do not edit. Source: ' +
+      r.matrixFiles.map((f) => `\`${f}\``).join(', ') +
+      '.',
+    '',
+    'A row has a UI location when `uiLocation` is set. It has a test when `tests` is non-empty or a',
+    '`specTest(...)` / `[ref] name` test refers to its `specRef` or `id` (see',
+    '`packages/conformance/README.md`). Linked tests are not checked for passing here; the test',
+    'run itself does that.',
+    '',
+    r.grouping === 'declaredIn'
+      ? 'Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has ' +
+        'a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the ' +
+        'attribute on every element that inherits it (for example the ARIA attributes).'
+      : 'Shared coverage is ignored (grouping off): every row needs its own coverage.',
+    '',
+    `Elements and attributes together: **UI ${cell(r.overall, 'withUi')}**, **tests ${cell(r.overall, 'withTests')}**.`,
+    '',
+    '## Elements and attributes',
+    '',
+    '| Category | Elements UI | Elements tests | Attributes UI | Attributes tests |',
+    '|---|---:|---:|---:|---:|',
+    ...r.categories.map(
+      (c) =>
+        `| ${c.label} | ${cell(c.elements, 'withUi')} | ${cell(c.elements, 'withTests')} | ${cell(c.attributes, 'withUi')} | ${cell(c.attributes, 'withTests')} |`,
+    ),
+    '',
+    '## Attributes without shared coverage (own coverage only)',
+    '',
+    '| Category | UI | Tests |',
+    '|---|---:|---:|',
+    ...r.categories.map(
+      (c) =>
+        `| ${c.label} | ${cell(c.attributesStrict, 'withUi')} | ${cell(c.attributesStrict, 'withTests')} |`,
+    ),
+    '',
+    '## Constraints (Schematron) and vocabulary',
+    '',
+    '| Category | Constraints UI | Constraints tests | Vocabulary UI | Vocabulary tests |',
+    '|---|---:|---:|---:|---:|',
+    ...r.categories.map(
+      (c) =>
+        `| ${c.label} | ${cell(c.constraints, 'withUi')} | ${cell(c.constraints, 'withTests')} | ${cell(c.vocabulary, 'withUi')} | ${cell(c.vocabulary, 'withTests')} |`,
+    ),
+    '',
+    '## Spec-bound tests',
+    '',
+    `- Tests that name a spec reference: ${String(r.specTestCount)}; linked to at least one matrix row: ${String(r.specTestsLinked)}.`,
+    `- References to a section without a matrix row: ${String(r.sectionRefs.length)}.`,
+    `- References that match no matrix row (typo or stale anchor): ${String(r.dangling.length)}.`,
+    ...r.dangling.slice(0, 50).map((d) => `  - \`${d}\``),
+    '',
+    '## Exceptions',
+    '',
+    'Rows with a deliberate exception (`exception` in the matrix) are left out of the figure the',
+    'exception covers, and listed here. Tests stay required unless the scope says otherwise.',
+    '',
+    ...(r.exceptions.length === 0
+      ? ['None.']
+      : r.exceptions.map(
+          (e) => `- ADR ${e.adr}, scope ${e.scope}: ${String(e.rows)} row(s). ${e.reason}`,
+        )),
+    '',
+    '## Status (all rows)',
+    '',
+    Object.entries(r.statusCounts)
+      .map(([k, v]) => `${k}: ${String(v)}`)
+      .join(', '),
+    '',
+  ];
+  return out.join('\n');
+}
+
+export function writeReport(report: CoverageReport, path = join(COVERAGE_DIR, 'report.md')): void {
+  writeFileSync(path, renderReport(report));
+}
+
+export interface Thresholds {
+  readonly minUi: number;
+  readonly minTests: number;
+}
+
+/**
+ * Thresholds from the environment. Reporting only by default. `QTI_COVERAGE_ENFORCE=1` demands
+ * 100% (04: "faalt als een XSD-element of -attribuut geen uiLocation of geen test heeft");
+ * `QTI_COVERAGE_MIN_UI` / `QTI_COVERAGE_MIN_TESTS` (percentages) set a ratchet in between.
+ */
+export function thresholdsFromEnv(env: NodeJS.ProcessEnv = process.env): Thresholds {
+  const base = env['QTI_COVERAGE_ENFORCE'] === '1' ? 100 : 0;
+  const num = (v: string | undefined): number => {
+    const n = Number(v);
+    return v !== undefined && v !== '' && Number.isFinite(n) ? n : base;
+  };
+  return { minUi: num(env['QTI_COVERAGE_MIN_UI']), minTests: num(env['QTI_COVERAGE_MIN_TESTS']) };
+}
+
+/** Human-readable threshold violations per category (empty when everything passes). */
+export function thresholdViolations(report: CoverageReport, t: Thresholds): string[] {
+  const out: string[] = [];
+  for (const c of report.categories) {
+    const all = [c.elements, c.attributes];
+    const uiTotal = all.reduce((n, x) => n + x.total - x.uiExempt, 0);
+    const testsTotal = all.reduce((n, x) => n + x.total - x.testsExempt, 0);
+    const ui = uiTotal === 0 ? 100 : (all.reduce((n, x) => n + x.withUi, 0) / uiTotal) * 100;
+    const tests =
+      testsTotal === 0 ? 100 : (all.reduce((n, x) => n + x.withTests, 0) / testsTotal) * 100;
+    if (ui < t.minUi) out.push(`${c.id}: uiLocation ${ui.toFixed(1)}% < ${String(t.minUi)}%`);
+    if (tests < t.minTests)
+      out.push(`${c.id}: tests ${tests.toFixed(1)}% < ${String(t.minTests)}%`);
+  }
+  return out;
+}

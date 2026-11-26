@@ -1,0 +1,704 @@
+{
+  "subject": "qti-match",
+  "specRef": "info§5.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "single-identifier-equal",
+      "title": "two equal single identifiers match",
+      "note": "info§2.11.3: qti-match is true if the two values are identical; both single here.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "null-response-gives-null",
+      "title": "a NULL operand makes qti-match NULL, so the outcome stays NULL",
+      "note": "info§2.11.3: if either sub-expression is NULL the result is NULL; qti-set-outcome-value with NULL sets the variable to NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "single-identifier-different",
+      "title": "two different single identifiers do not match",
+      "note": "info§2.11.3.28: true if the two expressions represent the same value, false if they do not.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "single-integer-equal",
+      "title": "two equal single integers match",
+      "note": "info§2.11.3.28: same base-type and cardinality; same value gives true.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "single-integer-different",
+      "title": "two different single integers do not match",
+      "note": "info§2.11.3.28: different values give false.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "single-boolean-equal",
+      "title": "two equal single booleans match",
+      "note": "info§2.11.3.28: same value gives true.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='boolean'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='boolean'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "single-string-equal",
+      "title": "two equal single strings match",
+      "note": "info§2.11.3.28: same value gives true.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "hello"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "hello"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "single-point-equal",
+      "title": "two equal single points match",
+      "note": "info§2.11.3.28: same value gives true.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='point'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [3, 4]
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [3, 4]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "single-point-different",
+      "title": "two different single points do not match",
+      "note": "info§2.11.3.28: different values give false.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='point'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [3, 4]
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [4, 3]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "pair-unordered",
+      "title": "pair (A,B) matches pair (B,A)",
+      "note": "info§2.11.3.28: info§8.x pair: the association is undirected so (A,B) and (B,A) are equivalent; so they represent the same value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='pair'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='pair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "B"]
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "directed-pair-order-matters",
+      "title": "directedPair (A,B) does not match (B,A)",
+      "note": "info§2.11.3.28: directedPair: the two identifiers are source and destination, so (A,B) and (B,A) are different values.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='directedPair'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='directedPair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "directed-pair-equal",
+      "title": "directedPair (A,B) matches (A,B)",
+      "note": "info§2.11.3.28: same value gives true.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='directedPair'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='directedPair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-same-order",
+      "title": "multiple containers with the same values match",
+      "note": "info§2.11.3.28: same cardinality (multiple) and same values represent the same value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-different-order",
+      "title": "multiple containers with the same values in another order match",
+      "note": "info§2.11.3.28: multiple containers are unordered (info§2.11.3.17: unordered containers are compared without regard for ordering), so the same values are the same value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-different-values",
+      "title": "multiple containers with different values do not match",
+      "note": "info§2.11.3.28: different value sets give false.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "multiple-subset",
+      "title": "multiple container {A,B} does not match {A,B,C}",
+      "note": "info§2.11.3.28: a proper subset is not the same value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ordered-same-order",
+      "title": "ordered containers with the same sequence match",
+      "note": "info§2.11.3.28: same cardinality and same sequence represent the same value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ordered-different-order",
+      "title": "ordered containers with the same values in another order do not match",
+      "note": "info§2.11.3.28: for ordered containers the order is part of the value (info§2.11.3.17: [A,B,C] and [C,A] differ by order).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["C", "B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "multiple-empty-vs-value",
+      "title": "an empty container (NULL) against a container gives NULL",
+      "note": "info§2.11.3.28: empty containers are treated as NULL (info§2.2.2); if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": []
+        },
+        "B": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "both-null",
+      "title": "both operands NULL gives NULL",
+      "note": "info§2.11.3.28: if either sub-expression is NULL the result is NULL; NULL does not match NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "second-null",
+      "title": "second operand NULL gives NULL",
+      "note": "info§2.11.3.28: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "with-qti-null",
+      "title": "qti-null as second operand gives NULL",
+      "note": "info§2.11.3.28: if either sub-expression is NULL the result is NULL; qti-null is NULL of any base-type (info§6.9.19).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-null/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "record-equal",
+      "title": "two equal records",
+      "note": "info§2.11.3.28: qti-match on record cardinality.",
+      "ambiguity": {
+        "question": "qti-match requires both sub-expressions to 'have the same base-type and cardinality', but record containers have no base-type (info§8.16). Is qti-match permitted on records at all? If yes, are two records 'the same value' when they have the same set of fields with equal values regardless of field order (assumed here: true), or is the result undefined?",
+        "decision": "qti-match is allowed on records; field order is irrelevant: true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='record'/>",
+        "<qti-response-declaration identifier='B' cardinality='record'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "record",
+          "value": {
+            "a": {
+              "baseType": "integer",
+              "value": 1
+            },
+            "b": {
+              "baseType": "string",
+              "value": "x"
+            }
+          }
+        },
+        "B": {
+          "cardinality": "record",
+          "value": {
+            "b": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "a": {
+              "baseType": "integer",
+              "value": 1
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    }
+  ]
+}

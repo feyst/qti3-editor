@@ -1,0 +1,326 @@
+{
+  "subject": "qti-duration-lt",
+  "specRef": "info§5.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "shorter",
+      "title": "first duration shorter than the second",
+      "note": "info§2.11.3.21 (qti-duration-lt): true if the first duration is shorter than the second, false if longer than (or equal) to the second; 5s < 10s.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "longer",
+      "title": "first duration longer than the second",
+      "note": "info§2.11.3.21 (qti-duration-lt): true if the first duration is shorter than the second, false if longer than (or equal) to the second; 12.5s is longer than 10s.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 12.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "equal-is-false",
+      "title": "equal durations give false (boundary)",
+      "note": "info§2.11.3.21 (qti-duration-lt): true if the first duration is shorter than the second, false if longer than (or equal) to the second; equality is explicitly false.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "equal-fractional-is-false",
+      "title": "equal fractional durations give false (boundary)",
+      "note": "info§2.11.3.21 (qti-duration-lt): true if the first duration is shorter than the second, false if longer than (or equal) to the second; equality is explicitly false.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10.25
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10.25
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "just-shorter",
+      "title": "fractionally shorter",
+      "note": "info§2.11.3.21 (qti-duration-lt): true if the first duration is shorter than the second, false if longer than (or equal) to the second; 9.5s is shorter than 10s.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 9.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "just-longer",
+      "title": "fractionally longer",
+      "note": "info§2.11.3.21 (qti-duration-lt): true if the first duration is shorter than the second, false if longer than (or equal) to the second; 10.5s is longer than 10s.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "zero-vs-zero",
+      "title": "zero against zero is not shorter",
+      "note": "info§2.11.3.21 (qti-duration-lt): true if the first duration is shorter than the second, false if longer than (or equal) to the second; equal durations give false.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "zero-vs-positive",
+      "title": "zero is shorter than a positive duration",
+      "note": "info§2.11.3.21 (qti-duration-lt): true if the first duration is shorter than the second, false if longer than (or equal) to the second; 0s < 1s.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 1
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "null-first",
+      "title": "NULL first operand gives NULL",
+      "note": "info§2.11.3.21: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "Y": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-second",
+      "title": "NULL second operand gives NULL",
+      "note": "info§2.11.3.21: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 10
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-both",
+      "title": "two NULL operands give NULL",
+      "note": "info§2.11.3.21: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='duration'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='duration'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-duration-lt><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-duration-lt></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

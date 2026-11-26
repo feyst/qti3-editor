@@ -1,0 +1,301 @@
+{
+  "subject": "qti-max",
+  "specRef": "info§5.84#Data_Logic1toMany",
+  "context": "response",
+  "cases": [
+    {
+      "id": "integers-give-integer",
+      "title": "all integers: integer result",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-base-value base-type='integer'>3</qti-base-value><qti-base-value base-type='integer'>1</qti-base-value><qti-base-value base-type='integer'>2</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "floats",
+      "title": "all floats",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-base-value base-type='float'>2.5</qti-base-value><qti-base-value base-type='float'>-1.5</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      }
+    },
+    {
+      "id": "mixed-int-float-float-wins",
+      "title": "integer and float: float result, here the greatest is the float",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-base-value base-type='integer'>2</qti-base-value><qti-base-value base-type='float'>1.5</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "mixed-int-float-int-value-float-type",
+      "title": "integer and float: the result is float even when the greatest is the integer operand",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-base-value base-type='integer'>1</qti-base-value><qti-base-value base-type='float'>2.5</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      }
+    },
+    {
+      "id": "single-operand",
+      "title": "a single argument gives its own value",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-base-value base-type='integer'>4</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        }
+      }
+    },
+    {
+      "id": "equal-arguments",
+      "title": "equal arguments give that same value",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-base-value base-type='integer'>5</qti-base-value><qti-base-value base-type='integer'>5</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      }
+    },
+    {
+      "id": "negative-values",
+      "title": "negative values compare numerically",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-base-value base-type='integer'>-3</qti-base-value><qti-base-value base-type='integer'>-7</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -3
+        }
+      }
+    },
+    {
+      "id": "multiple-container",
+      "title": "a multiple container of integers",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-variable identifier='R'/></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [4, 9, 2]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    },
+    {
+      "id": "ordered-container-and-single",
+      "title": "an ordered float container with a single integer",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-variable identifier='R'/><qti-base-value base-type='integer'>3</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "float",
+          "value": [1.5, 6.5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6.5
+        }
+      }
+    },
+    {
+      "id": "two-containers",
+      "title": "a multiple and an ordered container together",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='multiple' base-type='integer'/>",
+        "<qti-response-declaration identifier='B' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [5, 1]
+        },
+        "B": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [8, 3]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 8
+        }
+      }
+    },
+    {
+      "id": "null-gives-null",
+      "title": "a NULL sub-expression gives NULL",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-variable identifier='R'/><qti-base-value base-type='integer'>1</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-container-gives-null",
+      "title": "an empty container is NULL, so the result is NULL",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL. Empty containers are treated as NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-variable identifier='R'/><qti-base-value base-type='integer'>1</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "non-numerical-gives-null",
+      "title": "a sub-expression of a non-numerical base-type gives NULL",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-base-value base-type='integer'>1</qti-base-value><qti-base-value base-type='string'>abc</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "infinity-operand",
+      "title": "INF compared with a finite float: the greatest of 5.0 and INF",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "ambiguity": {
+        "question": "The spec names no INF/NaN rule for qti-min/qti-max. Is INF an ordinary float for ordering (min = 5.0, max = INF, expected here) or is the result NULL?",
+        "decision": "Ordinary IEEE ordering: max is INF",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-base-value base-type='float'>5.0</qti-base-value><qti-base-value base-type='float'>INF</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": "INF"
+        }
+      }
+    },
+    {
+      "id": "nan-operand",
+      "title": "NaN as operand",
+      "note": "info§2.11.3.14 (qti-max): 1 or more numerical sub-expressions (single, multiple or ordered); the result is a float or, if all sub-expressions are integer, an integer equal to the greatest argument value; equal arguments give that value; any NULL gives NULL; any non-numerical sub-expression gives NULL.",
+      "ambiguity": {
+        "question": "The spec names no NaN rule for qti-min/qti-max. Is the result NULL (NaN is not a numerical value), NaN, or the finite operand?",
+        "decision": "NaN operand gives NULL",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-max><qti-base-value base-type='float'>1.0</qti-base-value><qti-base-value base-type='float'>NaN</qti-base-value></qti-max></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

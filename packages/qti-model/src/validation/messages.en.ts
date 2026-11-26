@@ -1,0 +1,290 @@
+/**
+ * English texts of the validation messages. The model never shows sentences (ADR 0002): a problem
+ * carries `messageKey` and `params`; the UI loads this table as its `en` resource (or maps the
+ * keys into its own i18n files) and fills `{name}` placeholders from `params`.
+ * Keys are `validation.<rule id>.<variant>`; a test keeps this file and the rules in step.
+ */
+export const validationMessagesEn: Readonly<Record<string, string>> = {
+  'validation.EXT-01.not-data-attribute':
+    'The attribute "{attribute}" is not allowed here. Extra attributes must start with "data-".',
+  'validation.EXT-01.invalid-data-attribute':
+    'The attribute name "{attribute}" is not valid: after "data-" use at least one character, without capital letters.',
+  'validation.NEST-01.nested':
+    'An interaction ({interaction}) cannot be placed inside another interaction ({outer}).',
+  'validation.MINMAX-01.max-below-min':
+    'The maximum number of choices ({max}) is smaller than the minimum ({min}).',
+  'validation.MINMAX-02.max-below-min':
+    'The maximum number of associations ({max}) is smaller than the minimum ({min}).',
+  'validation.MINMAX-03.max-below-min':
+    'The maximum number of matches ({max}) is smaller than the minimum ({min}).',
+  'validation.MINMAX-04.max-below-min':
+    'The maximum number of plays ({max}) is smaller than the minimum ({min}).',
+  'validation.MINMAX-04.literal-schematron':
+    'A maximum of 0 plays means unlimited, which the specification allows with a minimum of {min}. A validator that applies the Schematron rules literally rejects it.',
+  'validation.MINMAX-05.upper-below-lower':
+    'The upper bound ({upper}) is smaller than the lower bound ({lower}).',
+  'validation.STRID-01.same-as-response':
+    'The string identifier "{identifier}" must differ from the response identifier.',
+  'validation.BIND-01.undeclared':
+    'The response "{identifier}" of this {interaction} is not declared.',
+  'validation.IDREF-01.dangling':
+    'The value "{id}" of {attribute} does not refer to an element in this file.',
+  'validation.IDREF-01.duplicate-id': 'The identifier "{id}" is used more than once in this file.',
+  'validation.BIND-02.wrong-base-type':
+    'A {interaction} needs a response of type {expected}, but the declaration has type {found}.',
+  'validation.BIND-02.wrong-cardinality':
+    'A {interaction} needs a response with cardinality {expected}, but the declaration has {found}.',
+  'validation.BIND-02.literal-schematron':
+    'A record response on a {interaction} is valid, but a validator that applies the Schematron rules literally rejects it unless another string, integer or float response exists.',
+  'validation.BIND-03.needs-multiple':
+    'With a maximum of {max} this {interaction} needs a response with cardinality multiple, not {found}.',
+  'validation.BIND-03.gaps-need-multiple':
+    'More than one gap needs a response with cardinality multiple, not {found}.',
+  'validation.ORDER-01.min-out-of-range':
+    'The minimum number of choices ({min}) must be between 1 and the number of choices ({count}).',
+  'validation.ORDER-01.max-out-of-range':
+    'The maximum number of choices ({max}) must be between the minimum ({min}) and the number of choices ({count}).',
+  'validation.ORDER-01.max-ignored':
+    'The maximum number of choices ({max}) is ignored without a minimum: all choices must be ordered.',
+  'validation.POS-01.min-below-one': 'The minimum number of choices ({min}) must be at least 1.',
+  'validation.STR-01.max-strings-required':
+    'A response with cardinality {cardinality} needs a maximum number of strings.',
+  'validation.STR-01.min-above-max':
+    'The minimum number of strings ({min}) is larger than the maximum ({max}).',
+  'validation.HOT-01.default-not-last': 'A hotspot with shape "default" must be the last hotspot.',
+  'validation.HOT-01.default-in-graphic-gap-match':
+    'A graphic gap match cannot have a hotspot with shape "default".',
+  'validation.COORDS-01.bad-value':
+    'The coordinate "{value}" is not a whole number or a percentage.',
+  'validation.COORDS-01.wrong-count':
+    'The shape "{shape}" needs {expected} coordinates, found {found}.',
+  'validation.COORDS-01.poly-not-closed': 'The first and last point of the polygon differ.',
+  'validation.COORDS-01.ellipse-deprecated':
+    'The shape "ellipse" is deprecated: use "circle" or "poly".',
+  'validation.PCI-03.no-module':
+    'A portable custom interaction needs a module or interaction modules.',
+  'validation.SCOPE-01.gap-outside-gap-match':
+    'A gap can only be used inside a gap match interaction.',
+  'validation.SCOPE-01.hottext-outside-hottext':
+    'Hot text can only be used inside a hottext interaction.',
+  'validation.SCOPE-01.hottext-in-hottext': 'Hot text cannot be placed inside other hot text.',
+  'validation.ID-01.duplicate':
+    'The identifier "{identifier}" is used by more than one choice in this interaction.',
+  'validation.ID-01.clashes-with-variable':
+    'The identifier "{identifier}" is also the name of a variable of this item.',
+  'validation.SHOW-01.undeclared': 'The {kind} variable "{identifier}" is not declared.',
+  'validation.SHOW-01.wrong-base-type':
+    'The variable "{identifier}" has type {found}; showing and hiding needs type identifier.',
+  'validation.SHOW-01.wrong-cardinality':
+    'The variable "{identifier}" has cardinality {found}; showing and hiding needs single or multiple.',
+  'validation.SHOW-02.interaction-in-feedback':
+    'Feedback ({container}) in a non-adaptive item cannot contain an interaction.',
+  'validation.SHOW-02.interaction-in-template':
+    'Template content ({container}) cannot contain an interaction.',
+  'validation.PV-01.not-printable':
+    'The {kind} variable "{identifier}" cannot be printed: use an outcome or template variable.',
+  'validation.PV-01.undeclared': 'The variable "{identifier}" is not declared.',
+  'validation.RP-01.test-level-expression':
+    '{expression} only works in the outcome processing of a test, not in an item.',
+  'validation.RUBRIC-01.nested': 'A rubric block cannot contain another rubric block.',
+  'validation.OUTCOME-01.below-minimum':
+    'The mastery value ({mastery}) is below the normal minimum ({minimum}).',
+  'validation.OUTCOME-01.above-maximum':
+    'The mastery value ({mastery}) is above the normal maximum ({maximum}).',
+  'validation.ARIA-01.role-on-source': 'The element "source" cannot have a role.',
+  'validation.ARIA-02.role-on-h1':
+    'The role "{role}" is not allowed on h1: use heading, tab or presentation.',
+  'validation.PCI-01.undeclared': 'The context variable "{identifier}" is not declared.',
+  'validation.PCI-02.undeclared': 'The template variable "{identifier}" is not declared.',
+  'validation.PCI-02.literal-schematron':
+    'A template variable in a portable custom interaction is valid, but a validator that applies the Schematron rules literally rejects it.',
+  'validation.LABEL-01.missing-tool-name':
+    'This item uses labels, so tool-name must be set on the item.',
+  'validation.LABEL-01.missing-tool-version':
+    'This item uses labels, so tool-version must be set on the item.',
+  'validation.DECL-01.duplicate': 'The variable "{identifier}" is declared more than once.',
+  'validation.DECL-01.reserved': 'The name "{identifier}" is reserved for a built-in variable.',
+  'validation.DECL-02.base-type-required':
+    'The variable "{identifier}" has cardinality {cardinality} and needs a base type.',
+  'validation.DECL-02.base-type-not-allowed':
+    'The variable "{identifier}" has cardinality record and cannot have a base type.',
+  'validation.VAL-01.invalid-value': 'The value "{value}" is not a valid {baseType}.',
+  'validation.VAL-01.wrong-count':
+    'The variable "{identifier}" has cardinality single and needs exactly one value, found {found}.',
+  'validation.VAL-01.record-attributes-missing':
+    'Every value of the record "{identifier}" needs a field identifier and a base type.',
+  'validation.VAL-01.record-attributes-unexpected':
+    'Only values of a record have a field identifier and a base type ("{identifier}").',
+  'validation.MAP-01.area-mapping-needs-point':
+    'An area mapping needs a response of type point, not {baseType}.',
+  'validation.MAP-01.mapping-base-type': 'A mapping cannot be used with type {baseType}.',
+  'validation.MAP-01.mapping-float':
+    'Mapping float values is unreliable because floats are compared exactly.',
+  'validation.MAP-01.invalid-map-key': 'The key "{key}" is not a valid {baseType}.',
+  'validation.MAP-01.duplicate-map-key': 'The key "{key}" is mapped more than once.',
+  'validation.RP-02.undeclared': 'The outcome "{identifier}" is not declared.',
+  'validation.RP-02.type-mismatch':
+    'The outcome "{identifier}" has type {expected}, but the expression gives {found}. Integers and floats are not converted automatically.',
+  'validation.RP-02.no-lookup-table':
+    'The outcome "{identifier}" has no match table or interpolation table to look up.',
+  'validation.RP-02.lookup-input-type':
+    'The lookup table of "{identifier}" needs {expected}, but the expression gives {found}.',
+  'validation.RP-03.not-boolean': 'The condition must be a single boolean, found {found}.',
+  'validation.EXPR-01.operand-count': '{operator} needs {expected} operands, found {found}.',
+  'validation.EXPR-01.operand-type':
+    'Operand {position} of {operator} must be {expected}, found {found}.',
+  'validation.EXPR-01.operand-mismatch':
+    'The operands of {operator} must have the same type ({first} and {second}).',
+  'validation.EXPR-02.test-level-expression':
+    '{expression} only works in the outcome processing of a test, not inside {host}.',
+  'validation.EXPR-03.duration-operand':
+    '{operator} cannot compare durations: use duration-lt or duration-gte.',
+  'validation.EXPR-03.float-operand':
+    '{operator} compares floats exactly, which is unreliable: use equal or equal-rounded.',
+  'validation.EXPR-04.figures-out-of-range':
+    'The number of figures ({figures}) is not allowed with {mode}.',
+  'validation.EXPR-04.index-out-of-range': 'The index n ({n}) must be at least 1.',
+  'validation.EXPR-04.repeats-out-of-range':
+    'The number of repeats ({repeats}) must be at least 1.',
+  'validation.EXPR-04.regex-anchor':
+    'In {attribute}, "^" and "$" are ordinary characters, not anchors: the whole text must match anyway.',
+  'validation.RPT-01.no-response':
+    'The template "{template}" needs a response declaration named RESPONSE.',
+  'validation.RPT-01.no-score':
+    'The template "{template}" needs an outcome declaration named SCORE.',
+  'validation.RPT-01.score-type': 'The template "{template}" needs SCORE to be a single float.',
+  'validation.RPT-01.needs-correct-response':
+    'The template "{template}" needs a correct response on RESPONSE.',
+  'validation.RPT-01.needs-mapping': 'The template "{template}" needs a mapping on RESPONSE.',
+  'validation.RPT-01.needs-point-area-mapping':
+    'The template "{template}" needs RESPONSE to be of type point with an area mapping.',
+  'validation.RPT-02.template-and-rules':
+    'This response processing has a template and its own rules; only the rules are used.',
+  'validation.TPL-01.undeclared': 'The variable "{identifier}" is not declared.',
+  'validation.TPL-01.wrong-kind':
+    'The variable "{identifier}" is a {found} variable; this rule needs a {expected} variable.',
+  'validation.TPL-01.type-mismatch':
+    'The variable "{identifier}" has type {expected}, but the expression gives {found}.',
+  'validation.TPL-01.template-default-unknown': 'The item has no template variable "{identifier}".',
+  'validation.TPL-02.undeclared': 'The variable "{name}" used in {attribute} is not declared.',
+  'validation.TPL-02.not-single':
+    'The variable "{name}" used in {attribute} has cardinality {found}; it must be single.',
+  'validation.TPL-02.wrong-base-type':
+    'The variable "{name}" used in {attribute} has type {found}; it must be {expected}.',
+  'validation.FB-01.never-set':
+    'The outcome "{identifier}" is never given a value, so this feedback is never (or always) shown.',
+  'validation.FB-01.identifier-never-set':
+    'The outcome "{identifier}" is never set to "{shown}", so this feedback is never shown.',
+  'validation.ADAPT-01.no-completed':
+    'An adaptive item should set completionStatus to "completed" when it is done.',
+  'validation.CAT-01.no-catalog': 'There is no catalog with the id "{id}".',
+  'validation.CAT-02.duplicate-support':
+    'The support "{support}" occurs on more than one card of this catalog.',
+  'validation.CAT-02.multiple-defaults': 'A card can have only one default entry.',
+  'validation.CAT-03.file-missing': 'The file "{href}" is not in the package.',
+  'validation.CAT-03.not-verifiable': 'The file "{href}" can only be checked inside a package.',
+  'validation.SSML-01.not-json': 'The value of data-ssml is not valid JSON.',
+  'validation.SSML-01.not-object': 'The value of data-ssml must be a JSON object.',
+  'validation.SSML-01.not-object-member': 'In data-ssml, "{key}" must be an object.',
+  'validation.SSML-01.unknown-key':
+    'In data-ssml, "{key}" is not allowed: use break, phoneme, prosody, say-as or sub.',
+  'validation.SSML-01.unknown-field': 'In data-ssml, "{key}" has no field "{field}".',
+  'validation.SSML-01.bad-field-value':
+    'In data-ssml, the field "{field}" of "{key}" has an invalid value.',
+  'validation.SSML-01.missing-field': 'In data-ssml, "{key}" needs the field "{field}".',
+  'validation.OUT-01.score-not-float':
+    'The outcome {identifier} must be of type float, not {found}.',
+  'validation.OUT-01.passed-not-boolean':
+    'The outcome PASSED must be of type boolean, not {found}.',
+  'validation.OUT-01.passed-not-single':
+    'The outcome PASSED must have cardinality single, not {found}.',
+  'validation.BIND-04.duplicate':
+    'The response "{identifier}" already belongs to another interaction.',
+  'validation.BIND-04.unused':
+    'The response "{identifier}" is not used by any interaction or rule.',
+  'validation.TIME-01.duration-needs-time-dependent':
+    'The duration can only be used in a time-dependent item.',
+  'validation.TEST-01.nonlinear-ignored':
+    '{rule} is ignored in a test part with non-linear navigation.',
+  'validation.TEST-02.unknown-target': 'The branch target "{target}" does not exist.',
+  'validation.TEST-02.not-forward':
+    'The branch target "{target}" is not further on in the test; jumping back is not allowed.',
+  'validation.TEST-03.required-exceeds-select':
+    'More children are required ({required}) than are selected ({select}).',
+  'validation.TEST-03.select-exceeds-children':
+    'The selection ({select}) is larger than the number of children ({children}).',
+  'validation.TEST-04.duplicate':
+    'The identifier "{identifier}" is used more than once in this test.',
+  'validation.TEST-04.dot-in-identifier': 'The identifier "{identifier}" cannot contain a dot.',
+  'validation.TEST-05.adaptive-in-simultaneous':
+    'The adaptive item "{identifier}" cannot be part of a test part with simultaneous submission.',
+  'validation.TEST-06.individual-only':
+    'The setting {attribute} only works with individual submission and is ignored here.',
+  'validation.TEST-06.linear-only':
+    'A minimum time only works with linear navigation and is ignored here.',
+  'validation.TEST-07.file-missing': 'The file "{href}" is not in the package.',
+  'validation.TEST-07.wrong-root': 'The file "{href}" is a {found}, but a {expected} is expected.',
+  'validation.TEST-07.unknown-weight': 'There is no weight "{weight}" for this item.',
+  'validation.TEST-07.unknown-source-variable': 'The item has no outcome "{identifier}".',
+  'validation.STIM-01.duplicate': 'The stimulus reference "{identifier}" is used more than once.',
+  'validation.STIM-01.wrong-root': 'The file "{href}" is a {found}, not a stimulus.',
+  'validation.STIM-01.not-a-resource':
+    'The stimulus "{href}" is not a resource of its own in the package.',
+  'validation.PKG-01.no-manifest': 'The package has no imsmanifest.xml in its root.',
+  'validation.PKG-01.nested-manifest': 'The package contains a nested manifest: {path}.',
+  'validation.PKG-01.organizations-not-empty':
+    'The organizations element of a QTI package must be empty.',
+  'validation.PKG-01.file-not-in-resource': 'The file "{path}" is not listed in any resource.',
+  'validation.PKG-01.file-missing':
+    'The file "{href}" is listed in the manifest but is not in the package.',
+  'validation.PKG-01.href-not-in-files': 'The resource href "{href}" is not one of its files.',
+  'validation.PKG-01.href-not-xml': 'The resource href "{href}" must point at an XML file.',
+  'validation.PKG-02.type-mismatch':
+    'The resource type {type} does not fit the file, which has root element {root} (expected {expected}).',
+  'validation.PKG-03.unknown-dependency':
+    'The dependency "{identifierref}" refers to a resource that does not exist.',
+  'validation.PKG-03.undeclared-dependency':
+    'The resource "{resource}" uses "{href}", which is not one of its files or dependencies.',
+  'validation.PKG-04.identifier-mismatch':
+    'The metadata identifier "{metadata}" differs from the identifier of the item ("{document}").',
+  'validation.PKG-04.title-mismatch':
+    'The metadata title "{metadata}" differs from the title of the document ("{document}").',
+  'validation.PKG-05.doctype': 'The document has a DOCTYPE, which is not processed.',
+  'validation.PKG-05.unsafe-path':
+    'The path "{path}" in the zip file points outside the extraction folder.',
+  'validation.TEST-08.empty-section':
+    'A section needs at least one item, section or section reference.',
+  'validation.LANG-01.conflict':
+    'The language "{lang}" (lang) differs from "{xmlLang}" (xml:lang); lang is used.',
+
+  // checkSerializable: the model would not be XSD-valid QTI
+  'validation.XSD.unknown-root': 'The root element "{element}" is not a QTI document element.',
+  'validation.XSD.missing-attribute': 'The element {element} needs the attribute "{attribute}".',
+  'validation.XSD.invalid-enum-value': 'The value "{value}" is not allowed for "{attribute}".',
+  'validation.XSD.invalid-boolean': 'The value "{value}" of "{attribute}" is not true or false.',
+  'validation.XSD.invalid-integer': 'The value "{value}" of "{attribute}" is not a whole number.',
+  'validation.XSD.invalid-number': 'The value "{value}" of "{attribute}" is not a number.',
+  'validation.XSD.invalid-identifier':
+    'The value "{value}" of "{attribute}" is not a valid identifier.',
+  'validation.XSD.invalid-fixed-value':
+    'The attribute "{attribute}" must have the value "{expected}".',
+  'validation.XSD.unknown-attribute':
+    'The element {element} does not have an attribute "{attribute}".',
+  'validation.XSD.unexpected-text': 'The element {element} cannot contain text.',
+  'validation.XSD.unexpected-child': 'The element {child} is not allowed here, inside {parent}.',
+  'validation.XSD.incomplete-content': 'The element {parent} is missing required content.',
+};
+
+/** Replaces `{name}` in a message template with the problem's parameters. */
+export function formatMessage(
+  problem: {
+    readonly messageKey: string;
+    readonly params: Readonly<Record<string, string | number>>;
+  },
+  messages: Readonly<Record<string, string>> = validationMessagesEn,
+): string {
+  const template = messages[problem.messageKey] ?? problem.messageKey;
+  return template.replace(/\{(\w+)\}/g, (whole, name: string) =>
+    String(problem.params[name] ?? whole),
+  );
+}

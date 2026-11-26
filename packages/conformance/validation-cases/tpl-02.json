@@ -1,0 +1,36 @@
+{
+  "rule": "TPL-02",
+  "specRef": "info§2.7#Main2p7",
+  "cases": [
+    {
+      "id": "figures-names-a-response-variable",
+      "title": "an operator attribute that names a response variable is an error (must be a template or outcome variable)",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='FIG' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='FIG'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "expect": [{ "rule": "TPL-02", "severity": "error" }]
+    },
+    {
+      "id": "figures-names-a-template-variable",
+      "title": "the same attribute naming a template variable is clean",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='FIG' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='FIG'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "expect": []
+    }
+  ]
+}

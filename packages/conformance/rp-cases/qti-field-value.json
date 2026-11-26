@@ -1,0 +1,661 @@
+{
+  "subject": "qti-field-value",
+  "specRef": "info§5.53#Data_FieldValue",
+  "context": "response",
+  "cases": [
+    {
+      "id": "integer-field",
+      "title": "selects an integer field",
+      "note": "info§2.11.3.5: the result is the value of the field with the specified field-identifier.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='count'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "string-field",
+      "title": "selects a string field",
+      "note": "info§2.11.3.5: the value of the field with that identifier.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='string'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='label'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "x"
+        }
+      }
+    },
+    {
+      "id": "boolean-field",
+      "title": "selects a boolean field",
+      "note": "info§2.11.3.5: the value of the field with that identifier.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='ok'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "float-field",
+      "title": "selects a float field",
+      "note": "info§2.11.3.5: the value of the field with that identifier.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='ratio'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      }
+    },
+    {
+      "id": "identifier-field",
+      "title": "selects an identifier field",
+      "note": "info§2.11.3.5: the value of the field with that identifier.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='pick'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "C"
+        }
+      }
+    },
+    {
+      "id": "pair-field",
+      "title": "selects a pair field",
+      "note": "info§2.11.3.5: the value of the field with that identifier.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='pair'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='link'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "point-field",
+      "title": "selects a point field",
+      "note": "info§2.11.3.5: the value of the field with that identifier.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='point'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='at'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [7, 8]
+        }
+      }
+    },
+    {
+      "id": "missing-field",
+      "title": "a field that is not in the record gives NULL",
+      "note": "info§2.11.3.5: if there is no field with that identifier the result is NULL.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='absent'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "case-sensitive-field",
+      "title": "a field identifier differing only in case is a different field",
+      "note": "info§2.11.3.5: if there is no field with that identifier the result is NULL; identifiers are case-sensitive NCNames.",
+      "ambiguity": {
+        "question": "Are field identifiers matched case-sensitively? The record has field 'count'; field-identifier='Count' is requested. Assumed NULL (identifiers are case-sensitive NCNames, info§7.46.1 field-identifier), but the spec does not say so for field names explicitly.",
+        "decision": "Field identifiers are case-sensitive: NULL",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='Count'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "single-field-record",
+      "title": "record with exactly one field",
+      "note": "info§2.11.3.5: the value of the field with that identifier.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='only'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "only": {
+              "baseType": "integer",
+              "value": 42
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 42
+        }
+      }
+    },
+    {
+      "id": "empty-record",
+      "title": "empty record has no fields, so NULL",
+      "note": "info§2.11.3.5: an empty container is NULL (info§2.2.2); there is no field with that identifier, so NULL.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='count'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {}
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "unanswered-record",
+      "title": "NULL record: the field value is NULL",
+      "note": "info§2.11.3.5: the operator takes a record container value; for a NULL record the spec only implies that no field exists.",
+      "ambiguity": {
+        "question": "qti-field-value over a NULL record (unanswered response): the spec defines only 'if there is no field with that identifier then the result is NULL'. Is NULL the result (assumed), or is applying the operator to NULL an error?",
+        "decision": "NULL record gives NULL",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='count'><qti-variable identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "used-in-match",
+      "title": "field-value feeding qti-match",
+      "note": "info§2.11.3.5: the value of field \"count\" is 3; info§2.11.3.28: match of equal integers is true.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-field-value field-identifier='count'><qti-variable identifier='R'/></qti-field-value><qti-base-value base-type='integer'>3</qti-base-value></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "missing-field-through-is-null",
+      "title": "is-null of a missing field is true",
+      "note": "info§2.11.3.5: result NULL for a missing field; info§2.11.3.34 is-null is true for NULL.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-field-value field-identifier='nope'><qti-variable identifier='R'/></qti-field-value></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "count": {
+              "baseType": "integer",
+              "value": 3
+            },
+            "label": {
+              "baseType": "string",
+              "value": "x"
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            },
+            "ratio": {
+              "baseType": "float",
+              "value": 0.5
+            },
+            "pick": {
+              "baseType": "identifier",
+              "value": "C"
+            },
+            "link": {
+              "baseType": "pair",
+              "value": ["A", "B"]
+            },
+            "at": {
+              "baseType": "point",
+              "value": [7, 8]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "from-correct-record",
+      "title": "field of the record in qti-correct-response",
+      "note": "info§2.11.3.5: info§2.11.1.4: qti-correct returns the declared record; field \"n\" is 9.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='record'><qti-correct-response><qti-value field-identifier='n' base-type='integer'>9</qti-value><qti-value field-identifier='s' base-type='string'>abc</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='n'><qti-correct identifier='R'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    }
+  ]
+}

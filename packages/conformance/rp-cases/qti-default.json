@@ -1,0 +1,438 @@
+{
+  "subject": "qti-default",
+  "specRef": "info\u00a77.12#Derived_Default",
+  "context": "response",
+  "cases": [
+    {
+      "id": "response-single",
+      "title": "single response default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='identifier'><qti-default-value><qti-value>A</qti-value></qti-default-value></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      }
+    },
+    {
+      "id": "response-integer",
+      "title": "integer response default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>7</qti-value></qti-default-value></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        }
+      }
+    },
+    {
+      "id": "response-multiple",
+      "title": "multiple response default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='multiple' base-type='identifier'><qti-default-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-default-value></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "response-ordered",
+      "title": "ordered response default keeps order",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='ordered' base-type='identifier'><qti-default-value><qti-value>C</qti-value><qti-value>A</qti-value></qti-default-value></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["C", "A"]
+        }
+      }
+    },
+    {
+      "id": "response-record",
+      "title": "record response default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='record'><qti-default-value><qti-value field-identifier='n' base-type='integer'>5</qti-value><qti-value field-identifier='s' base-type='string'>x</qti-value></qti-default-value></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": ["<qti-outcome-declaration identifier='OUT' cardinality='record'/>"],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "record",
+          "value": {
+            "n": {
+              "baseType": "integer",
+              "value": 5
+            },
+            "s": {
+              "baseType": "string",
+              "value": "x"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response-none-single",
+      "title": "no default declared gives NULL (single response)",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. NULL if no default value was declared.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "response-none-multiple",
+      "title": "no default declared gives NULL (multiple response)",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. NULL if no default value was declared.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "response-none-ordered",
+      "title": "no default declared gives NULL (ordered response)",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. NULL if no default value was declared.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "response-none-record",
+      "title": "no default declared gives NULL (record response)",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. NULL if no default value was declared.",
+      "responseDeclarations": ["<qti-response-declaration identifier='X' cardinality='record'/>"],
+      "outcomeDeclarations": ["<qti-outcome-declaration identifier='OUT' cardinality='record'/>"],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "outcome-single",
+      "title": "single outcome default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "outcome-float",
+      "title": "float outcome default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='float'><qti-default-value><qti-value>0.5</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      }
+    },
+    {
+      "id": "outcome-multiple",
+      "title": "multiple outcome default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>",
+        "<qti-outcome-declaration identifier='X' cardinality='multiple' base-type='identifier'><qti-default-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "outcome-ordered",
+      "title": "ordered outcome default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>",
+        "<qti-outcome-declaration identifier='X' cardinality='ordered' base-type='identifier'><qti-default-value><qti-value>B</qti-value><qti-value>A</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "A"]
+        }
+      }
+    },
+    {
+      "id": "outcome-record",
+      "title": "record outcome default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='record'/>",
+        "<qti-outcome-declaration identifier='X' cardinality='record'><qti-default-value><qti-value field-identifier='score' base-type='float'>1.5</qti-value><qti-value field-identifier='ok' base-type='boolean'>true</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "record",
+          "value": {
+            "score": {
+              "baseType": "float",
+              "value": 1.5
+            },
+            "ok": {
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "outcome-none-single",
+      "title": "no default declared gives NULL (single outcome)",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. NULL if no default value was declared.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "outcome-none-multiple",
+      "title": "no default declared gives NULL (multiple outcome)",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. NULL if no default value was declared.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>",
+        "<qti-outcome-declaration identifier='X' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "outcome-none-record",
+      "title": "no default declared gives NULL (record outcome)",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. NULL if no default value was declared.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='record'/>",
+        "<qti-outcome-declaration identifier='X' cardinality='record'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "template-single",
+      "title": "template variable default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "ignores-candidate-response",
+      "title": "qti-default returns the declared default, not the candidate response",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. it looks up the declaration; the candidate response is irrelevant.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='identifier'><qti-default-value><qti-value>DEF</qti-value></qti-default-value></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "OTHER"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "DEF"
+        }
+      }
+    },
+    {
+      "id": "ignores-current-outcome-value",
+      "title": "qti-default returns the declared default even after the outcome was changed",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. it looks up the declaration, whereas qti-variable (info\u00a72.11.1.2) gives the current value.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>2</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='D' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='C' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>9</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='D'><qti-default identifier='X'/></qti-set-outcome-value><qti-set-outcome-value identifier='C'><qti-variable identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "D": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "C": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9
+        }
+      }
+    },
+    {
+      "id": "correct-not-default",
+      "title": "qti-default is not the correct response",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. a response with a correct response but no default gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-default identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "is-null-when-none",
+      "title": "qti-is-null of qti-default is true when none is declared",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. NULL if no default value was declared; info\u00a72.11.3.34.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-default identifier='X'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "record-field",
+      "title": "field of a declared record default",
+      "note": "info\u00a72.11.1.3: looks up the declaration of an item variable and returns the associated qti-default-value or NULL if no default value was declared. info\u00a72.11.3.5: field \"s\" of the default record.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='record'><qti-default-value><qti-value field-identifier='n' base-type='integer'>5</qti-value><qti-value field-identifier='s' base-type='string'>x</qti-value></qti-default-value></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='string'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-field-value field-identifier='s'><qti-default identifier='X'/></qti-field-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "x"
+        }
+      }
+    }
+  ]
+}

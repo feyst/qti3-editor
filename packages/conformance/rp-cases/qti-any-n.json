@@ -1,0 +1,225 @@
+{
+  "subject": "qti-any-n",
+  "specRef": "info§5.4#Data_AnyN",
+  "context": "response",
+  "cases": [
+    {
+      "id": "spec-example-null",
+      "title": "min 3 max 4 over {true,true,false,NULL} gives NULL",
+      "note": "info§2.11.3.1: spec example: min 3, max 4, values {true,true,false,NULL} results in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='3' max='4'><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value><qti-null/></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "spec-example-false",
+      "title": "min 3 max 4 over {true,false,false,NULL} gives false",
+      "note": "info§2.11.3.1: spec example: {true,false,false,NULL} results in false.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='3' max='4'><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value><qti-null/></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "spec-example-true",
+      "title": "min 3 max 4 over {true,true,true,NULL} gives true",
+      "note": "info§2.11.3.1: spec example: {true,true,true,NULL} results in true.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='3' max='4'><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-null/></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "exactly-one-true",
+      "title": "min 1 max 1 over {true,false,false} gives true",
+      "note": "info§2.11.3.1: true if at least min and at most max of the sub-expressions are true.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='1' max='1'><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "too-many-true",
+      "title": "min 1 max 1 over {true,true,false} gives false",
+      "note": "info§2.11.3.1: more than max sub-expressions true gives false.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='1' max='1'><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "too-many-false",
+      "title": "min 1 max 1 over {false,false,false} gives false",
+      "note": "info§2.11.3.1: more than n - min sub-expressions false (3 > 2) gives false.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='1' max='1'><qti-base-value base-type='boolean'>false</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "at-least-two-of-three",
+      "title": "min 2 max 3 over {true,true,false} gives true",
+      "note": "info§2.11.3.1: 2 true is at least min and at most max.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='2' max='3'><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "min-zero-all-false",
+      "title": "min 0 max 0 over {false,false} gives true",
+      "note": "info§2.11.3.1: no sub-expression is true: at least 0 and at most 0 true.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='0' max='0'><qti-base-value base-type='boolean'>false</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "single-operand",
+      "title": "min 1 max 1 over {true} gives true",
+      "note": "info§2.11.3.1: one sub-expression is the minimum allowed; 1 true is within [1,1].",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='1' max='1'><qti-base-value base-type='boolean'>true</qti-base-value></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "null-decides-false",
+      "title": "min 2 max 2 over {true,true,true,NULL} gives false (already more than max true)",
+      "note": "info§2.11.3.1: more than max sub-expressions true gives false regardless of the NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='2' max='2'><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-null/></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "all-null",
+      "title": "min 1 max 1 over {NULL,NULL} gives NULL",
+      "note": "info§2.11.3.1: with NULL sub-expressions neither the true nor the false condition is satisfied, so NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='1' max='1'><qti-null/><qti-null/></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-indeterminate-ambiguous",
+      "title": "min 1 max 1 over {true,NULL}",
+      "note": "info§2.11.3.1: one known true; the NULL could be false (result true) or true (2 > max, result false).",
+      "ambiguity": {
+        "question": "qti-any-n min=1 max=1 over {true,NULL}: neither false condition holds (0 false <= n-min=1, 1 true <= max=1). Is the result (a) NULL, because the correct value cannot be determined (NULL could be true, giving 2 true > max), or (b) true, because the known values already satisfy 'at least min true and at most max true'? The spec example {true,true,true,NULL} (min 3 max 4) gives true, which fits both readings.",
+        "decision": "NULL: the result cannot be determined when NULL could be true",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='1' max='1'><qti-base-value base-type='boolean'>true</qti-base-value><qti-null/></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "responses",
+      "title": "candidate responses: two true and one unanswered response, min 2 max 3, give true",
+      "note": "info§2.11.3.1: min 2 max 3 over {true,true,NULL}: the NULL can be true or false and either way 2 or 3 true lies within [2,3], so the result is true (compare the example {true,true,true,NULL}).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R1' cardinality='single' base-type='boolean'/>",
+        "<qti-response-declaration identifier='R2' cardinality='single' base-type='boolean'/>",
+        "<qti-response-declaration identifier='R3' cardinality='single' base-type='boolean'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='2' max='3'><qti-variable identifier='R1'/><qti-variable identifier='R2'/><qti-variable identifier='R3'/></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R1": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        },
+        "R2": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    }
+  ]
+}

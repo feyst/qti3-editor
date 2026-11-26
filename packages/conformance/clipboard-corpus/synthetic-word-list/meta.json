@@ -1,0 +1,12 @@
+{
+  "source": "word",
+  "appVersion": "synthetic, modelled on Word 365 HTML clipboard",
+  "capturedAt": "2026-11-26",
+  "synthetic": true,
+  "description": "Numbered list with a nested level, built from mso-list paragraphs; bold and italic runs.",
+  "expect": {
+    "text": ["Eerste punt", "Tweede punt met", "vet", "cursief", "Subpunt"],
+    "elements": ["ol", "li", "strong", "em"],
+    "dropped": ["mso-list markers", "font on the list marker"]
+  }
+}

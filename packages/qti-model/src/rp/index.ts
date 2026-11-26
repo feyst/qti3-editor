@@ -1,0 +1,69 @@
+/**
+ * Response, template and outcome processing: the QTI 3 expression language (info§2.11) and the
+ * rules that run it. See `operators.ts` for the paragraph each operator follows and
+ * `context.ts` for the readings of ambiguous spec text (`RpPolicy`).
+ */
+export { QtiProcessingError } from './errors';
+export {
+  DEFAULT_POLICY,
+  report as reportMessage,
+  type RpContext,
+  type RpPolicy,
+  type TestEnvironment,
+} from './context';
+export {
+  readDeclarations,
+  type Declaration,
+  type LookupTable,
+  type Mapping,
+  type AreaMapping,
+} from './declarations';
+export { evaluate as evaluateExpression, OPERATORS, type Operator } from './operators';
+export { executeRules, TemplateRestart, type Signal } from './rules';
+export {
+  createContext,
+  evaluateRuleCondition,
+  runOutcomeProcessing,
+  runResponseProcessing,
+  runTemplateProcessing,
+  type ProcessingOptions,
+  type ProcessingResult,
+  type TemplateProcessingResult,
+} from './processing';
+export {
+  RPTEMPLATE_BASE,
+  rpTemplateName,
+  rpTemplateUri,
+  standardTemplate,
+  STANDARD_RP_TEMPLATES,
+} from './templates';
+export {
+  BASE_TYPES,
+  bool,
+  container,
+  float,
+  formatScalar,
+  int,
+  isNull,
+  parseScalar,
+  record,
+  scalars,
+  single,
+  valueEquals,
+  type BaseType,
+  type Cardinality,
+  type ContainerValue,
+  type Field,
+  type RecordValue,
+  type Scalar,
+  type SingleValue,
+  type Value,
+} from './value';
+export {
+  decodeValue,
+  encodeValue,
+  rpEngine,
+  type JsonScalar,
+  type JsonValue,
+  type RpEngineInputLike,
+} from './engine-adapter';

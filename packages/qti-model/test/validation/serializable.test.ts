@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import { createItem, parseDocument, setAttribute } from '../../src';
+import { checkSerializable, isSerializable, validate } from '../../src/validation';
+import { loadExamples } from '../helpers/examples';
+import { basicItem, body, choice, choiceInt, item, resp } from './builders';
+
+const variants = (xml: string): string[] =>
+  checkSerializable(parseDocument(xml)).map((p) => p.messageKey.replace('validation.XSD.', ''));
+
+describe('checkSerializable (ADR 0013)', () => {
+  it('accepts a valid item and an item made by createItem', () => {
+    expect(variants(basicItem())).toEqual([]);
+    expect(isSerializable(createItem({ identifier: 'x', title: 'T' }))).toBe(true);
+  });
+
+  it('accepts an incomplete item: an empty choice list is a rule problem, not invalid QTI... except where the XSD demands content', () => {
+    // No correct answer, no response processing: XSD-valid, only problems in the list.
+    const incomplete = item(resp('RESPONSE', 'single', 'identifier') + body(choiceInt()));
+    expect(isSerializable(parseDocument(incomplete))).toBe(true);
+    expect(validate(parseDocument(incomplete)).every((p) => p.kind === 'incomplete')).toBe(true);
+  });
+
+  it('reports a missing required attribute', () => {
+    expect(variants(item('<qti-outcome-declaration identifier="S" base-type="float"/>'))).toEqual([
+      'missing-attribute',
+    ]);
+  });
+
+  it('reports enumeration, boolean and integer values', () => {
+    expect(
+      variants(
+        item(
+          resp() +
+            body(
+              `<qti-choice-interaction response-identifier="RESPONSE" shuffle="maybe" max-choices="x" orientation="up">${choice('A')}</qti-choice-interaction>`,
+            ),
+        ),
+      ).sort(),
+    ).toEqual(['invalid-boolean', 'invalid-integer', 'invalid-enum-value'].sort());
+  });
+
+  it('reports an unknown attribute on an element without extension attributes', () => {
+    expect(
+      variants(
+        item(
+          '<qti-outcome-declaration identifier="S" cardinality="single" base-type="float" bogus="1"/>',
+        ),
+      ),
+    ).toEqual(['unknown-attribute']);
+  });
+
+  it('reports an invalid identifier', () => {
+    expect(variants(item(resp('1bad')))).toEqual(['invalid-identifier']);
+  });
+
+  it('reports content that is out of order, unknown or missing', () => {
+    expect(variants(item(body('<p>x</p>') + resp()))).toEqual(['unexpected-child']);
+    expect(
+      variants(
+        item(
+          resp() +
+            body(
+              `<qti-choice-interaction response-identifier="RESPONSE"><p>no choices</p></qti-choice-interaction>`,
+            ),
+        ),
+      ),
+    ).toContain('unexpected-child');
+    expect(
+      variants(item(body(`<qti-choice-interaction response-identifier="RESPONSE"/>`))),
+    ).toEqual(['incomplete-content']);
+  });
+
+  it('reports text where only elements are allowed', () => {
+    expect(variants(item('stray text' + body('<p>x</p>')))).toEqual(['unexpected-text']);
+  });
+
+  it('reports a root that is not a QTI document element', () => {
+    expect(variants('<foo xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"/>')).toEqual([
+      'unknown-root',
+    ]);
+  });
+
+  it('notices a change made through the model API', () => {
+    const doc = createItem({ identifier: 'x', title: 'T' });
+    setAttribute(doc.root, 'time-dependent', 'perhaps');
+    expect(checkSerializable(doc).map((p) => p.messageKey)).toEqual([
+      'validation.XSD.invalid-boolean',
+    ]);
+    expect(checkSerializable(doc)[0]?.kind).toBe('invalid-qti');
+  });
+
+  it('finds no problem in the official examples that the XSD itself accepts', () => {
+    // These three fail the XSD themselves (docs/spec-inventaris.md: Validatie werkt, twijfelpunt 9).
+    const knownInvalid = new Set([
+      'qtiv3-examples/packaging/items/data-attributes.xml',
+      'qtiv3-examples/packaging/pci/src/fractions_deps_2.xml',
+    ]);
+    const bad: string[] = [];
+    for (const ex of loadExamples()) {
+      const name = ex.name.replace(/^qti-examples\//, '');
+      if (knownInvalid.has(name)) continue;
+      const problems = checkSerializable(parseDocument(ex.xml));
+      if (problems.length > 0)
+        bad.push(`${name}: ${problems.map((p) => p.messageKey + ' ' + p.path).join('; ')}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('does find the known-invalid examples', () => {
+    const found = loadExamples().filter((e) =>
+      /data-attributes\.xml|fractions_deps_2\.xml/.test(e.name),
+    );
+    expect(found.length).toBe(2);
+    for (const ex of found) expect(isSerializable(parseDocument(ex.xml)), ex.name).toBe(false);
+  });
+});

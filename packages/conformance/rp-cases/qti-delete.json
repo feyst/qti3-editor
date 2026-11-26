@@ -1,0 +1,361 @@
+{
+  "subject": "qti-delete",
+  "specRef": "info\u00a75.85#Data_LogicPair",
+  "context": "response",
+  "cases": [
+    {
+      "id": "spec-example-multiple",
+      "title": "delete A from multiple {B,A,C,A} gives {B,C}",
+      "note": "info\u00a72.11.3.18: spec example: applied to A and {B,A,C,A} the result is {B,C}.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "A", "C", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "C"]
+        }
+      }
+    },
+    {
+      "id": "ordered-keeps-order",
+      "title": "delete A from ordered [B,A,C,A] gives [B,C]",
+      "note": "info\u00a72.11.3.18: all instances removed; the result is derived from the second sub-expression, so it stays ordered with the remaining order.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        },
+        "C": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "A", "C", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "C"]
+        }
+      }
+    },
+    {
+      "id": "ordered-order-kept-nontrivial",
+      "title": "delete C from ordered [D,C,A,B] gives [D,A,B]",
+      "note": "info\u00a72.11.3.18: remaining values keep their order.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "C"
+        },
+        "C": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["D", "C", "A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["D", "A", "B"]
+        }
+      }
+    },
+    {
+      "id": "value-absent",
+      "title": "delete of an absent value leaves the container unchanged",
+      "note": "info\u00a72.11.3.18: all instances (none) of the value are removed.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "Z"
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "removes-all-gives-empty",
+      "title": "deleting every value leaves an empty container (NULL)",
+      "note": "info\u00a72.11.3.18: all instances are removed; an empty container is treated as NULL (info\u00a72.2.2).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "A"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "ordered-removes-all",
+      "title": "deleting the only value of an ordered container leaves NULL",
+      "note": "info\u00a72.11.3.18: all instances removed; an empty container is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        },
+        "C": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "integer",
+      "title": "delete 2 from multiple integers {1,2,3,2} gives {1,3}",
+      "note": "info\u00a72.11.3.18: same base-type (integer).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [1, 2, 3, 2]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [1, 3]
+        }
+      }
+    },
+    {
+      "id": "integer-ordered",
+      "title": "delete 0 from ordered integers [0,5,0,7] gives [5,7]",
+      "note": "info\u00a72.11.3.18: same base-type (integer); ordered kept.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='C' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        },
+        "C": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [0, 5, 0, 7]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [5, 7]
+        }
+      }
+    },
+    {
+      "id": "null-first",
+      "title": "NULL value to delete gives NULL",
+      "note": "info\u00a72.11.3.18: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-container",
+      "title": "NULL container gives NULL",
+      "note": "info\u00a72.11.3.18: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-container",
+      "title": "an empty container is NULL, so NULL",
+      "note": "info\u00a72.11.3.18: empty containers are treated as NULL (info\u00a72.2.2); NULL gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        },
+        "C": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "size-after-delete",
+      "title": "container size after delete",
+      "note": "info\u00a72.11.3.18: deleting A from {B,A,C,A} gives {B,C}; qti-container-size (info\u00a72.11.3.32) of that is 2.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='C' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-delete><qti-variable identifier='A'/><qti-variable identifier='C'/></qti-delete></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        },
+        "C": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "A", "C", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    }
+  ]
+}

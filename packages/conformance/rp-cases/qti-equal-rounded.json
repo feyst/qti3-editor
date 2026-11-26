@@ -1,0 +1,1001 @@
+{
+  "subject": "qti-equal-rounded",
+  "specRef": "info§5.47#Data_EqualRounded",
+  "context": "response",
+  "cases": [
+    {
+      "id": "spec-example-sigfig-equal",
+      "title": "spec example: significantFigures, figures=3, 3.175 and 3.183 are equal",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§5.47.2: with significantFigures and figures=3, 3.175 and 3.183 give true (both round to 3.18).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.175
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.183
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "spec-example-sigfig-different",
+      "title": "spec example: significantFigures, figures=3, 3.175 and 3.1749 differ",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§5.47.2: with significantFigures and figures=3, 3.175 and 3.1749 give false (3.18 vs 3.17).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.175
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.1749
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "spec-example-decimals-equal",
+      "title": "spec example: decimalPlaces, figures=2, 1.68572 and 1.69 are equal",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§5.47.2: with decimalPlaces and figures=2, 1.68572 and 1.69 give true.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.68572
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.69
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "spec-example-decimals-different",
+      "title": "spec example: decimalPlaces, figures=2, 1.68572 and 1.68432 differ",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§5.47.2: with decimalPlaces and figures=2, 1.68572 and 1.68432 give false (1.69 vs 1.68).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.68572
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.68432
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "default-mode-is-significant-figures",
+      "title": "rounding-mode defaults to significantFigures",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§5.47.1: default is significantFigures; same pair as the spec example (3.175, 3.183, figures=3 gives true) with the attribute omitted.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.175
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.183
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "default-mode-differs-from-decimal-places",
+      "title": "default mode is not decimalPlaces",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§5.47.1: default significantFigures. 12.34 vs 12.36, figures=2: 12 vs 12 in sig-fig mode (true); in decimalPlaces mode 12.34 vs 12.36 would be false.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded figures='2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 12.34
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 12.36
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "sigfig-deciding-digit-five-rounds-up",
+      "title": "sig figs: deciding digit 5 rounds up",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43 (RoundTo rounding rule): deciding digit 5 or greater increases the nth digit by 1 and discards the rest, below 5 discards the rest; 2.675 to 3 figures: deciding digit 5, so 2.68; equals 2.68.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.675
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.68
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "sigfig-deciding-digit-four-rounds-down",
+      "title": "sig figs: deciding digit 4 rounds down",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43 (RoundTo rounding rule): deciding digit 5 or greater increases the nth digit by 1 and discards the rest, below 5 discards the rest; 2.674 to 3 figures gives 2.67; 2.68 stays 2.68.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.674
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.68
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "sigfig-straddle-boundary",
+      "title": "sig figs: values on either side of the rounding boundary differ",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43 (RoundTo rounding rule): deciding digit 5 or greater increases the nth digit by 1 and discards the rest, below 5 discards the rest; 1.234 gives 1.23, 1.235 gives 1.24.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.234
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.235
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "sigfig-one-figure-leading-zeros",
+      "title": "sig figs counts from the first non-zero digit",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43: when rounding to n significant figures the deciding digit is the (n+1)th digit counting from the first non-zero digit. 0.0149 to 1 figure: deciding digit 4, gives 0.01.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='1'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0149
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.01
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "sigfig-one-figure-leading-zeros-up",
+      "title": "sig figs leading zeros: deciding digit 5 rounds up",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43: 0.0151 to 1 figure: deciding digit 5, gives 0.02, not 0.01.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='1'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0151
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.01
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "sigfig-large-integers",
+      "title": "sig figs on large integers",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43 (RoundTo rounding rule): deciding digit 5 or greater increases the nth digit by 1 and discards the rest, below 5 discards the rest; 123456 to 3 figures gives 123000 (deciding digit 4).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 123456
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 123000
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "sigfig-large-integers-round-up",
+      "title": "sig figs on large integers rounds up",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43 (RoundTo rounding rule): deciding digit 5 or greater increases the nth digit by 1 and discards the rest, below 5 discards the rest; 125500 to 3 figures: deciding digit 5, gives 126000.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 125500
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 126000
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "sigfig-carry",
+      "title": "sig figs: rounding up carries into a new leading digit",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43 (RoundTo rounding rule): deciding digit 5 or greater increases the nth digit by 1 and discards the rest, below 5 discards the rest; 9.996 to 3 figures: deciding digit 6 increases the 3rd digit 9 by 1 (carry), giving 10.0; 10.0 stays 10.0.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.996
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "sigfig-more-figures-than-digits",
+      "title": "sig figs: figures larger than the digit count leaves values unchanged",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43: only digits to the right of the nth are discarded; 1.5 stays 1.5 at 5 figures.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='5'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "decimals-deciding-digit-five-rounds-up",
+      "title": "decimal places: deciding digit 5 rounds up",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43 (RoundTo rounding rule): deciding digit 5 or greater increases the nth digit by 1 and discards the rest, below 5 discards the rest; 1.685 to 2 decimal places: deciding digit 5, gives 1.69.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.685
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.69
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "decimals-straddle-boundary",
+      "title": "decimal places: values on either side of the rounding boundary differ",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43 (RoundTo rounding rule): deciding digit 5 or greater increases the nth digit by 1 and discards the rest, below 5 discards the rest; 1.684 gives 1.68, 1.685 gives 1.69.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.684
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.685
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "decimals-zero-figures",
+      "title": "decimal places with figures=0 rounds to integers",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§5.47.2: with decimalPlaces figures must be an integer >= 0. 2.4 and 2.2 both round to 2.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='0'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.4
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.2
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "decimals-zero-figures-half-up",
+      "title": "decimal places figures=0: deciding digit 5 rounds up",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43 (RoundTo rounding rule): deciding digit 5 or greater increases the nth digit by 1 and discards the rest, below 5 discards the rest; 2.5 rounds to 3, 2.4 to 2.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='0'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.4
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "decimals-integer-vs-float",
+      "title": "decimal places with an integer and a float operand",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§5.47: operands may be integer or float. 3 vs 3.004 at 2 decimals: 3.00 vs 3.00.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.004
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "decimals-integer-integer",
+      "title": "decimal places with two integers",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§5.47: integers have no digits right of the decimal point.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "decimals-integer-integer-different",
+      "title": "decimal places with two different integers",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§5.47: integers are unchanged by decimal rounding, so 5 and 6 differ.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "figures-from-variable",
+      "title": "figures given as a variable reference",
+      "specRef": ["info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"],
+      "note": "info§5.47.2: figures is IntegerOrVariableRef; the referenced variable FIG is a template variable (info§2.7) that holds 2 after template processing. 1.68572 vs 1.69 at 2 decimals is true.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='FIG'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.68572
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.69
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='FIG' cardinality='single' base-type='integer'/>"
+      ],
+      "templateValues": {
+        "FIG": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "null-first",
+      "title": "NULL first operand gives NULL",
+      "note": "info§2.11.3.4: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-second",
+      "title": "NULL second operand gives NULL",
+      "note": "info§2.11.3.4: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "negative-half-sigfig",
+      "title": "negative values at the deciding digit 5",
+      "specRef": [
+        "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
+      ],
+      "note": "info§2.11.3.43 words the rule on digits (nth digit increased by 1), not on sign. -2.5 at 0 decimals vs -3.",
+      "ambiguity": {
+        "question": "qti-equal-rounded with negative numbers: -2.5 rounded to 0 decimal places with deciding digit 5. The rule says the nth digit is increased by 1 (digit-wise, away from zero) but does not mention sign. Candidates: (a) -2.5 becomes -3 (magnitude rounds up), so -2.5 equals -3 (true); (b) arithmetic round-half-up toward +infinity gives -2, so false.",
+        "decision": "Digit-wise rounding away from zero: -2.5 becomes -3, so equal",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='0'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -2.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -3.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "figures-zero-sigfig-invalid",
+      "title": "significantFigures with figures=0 (not allowed)",
+      "specRef": ["info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"],
+      "note": "info§5.47.2: with significantFigures the value of figures must be a non-zero positive integer.",
+      "ambiguity": {
+        "question": "qti-equal-rounded significantFigures with figures=0: the spec says figures must be a non-zero positive integer but not what an engine does with 0. Candidates: (a) the item is invalid, result NULL; (b) treated as an error; (c) treated as 1.",
+        "decision": "Validation error EXPR-04; the engine gives NULL at runtime",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='0'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "inf-both",
+      "title": "INF operands",
+      "specRef": ["info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"],
+      "note": "info§2.11.3.4: numerically equal after rounding; the spec does not say how rounding treats infinity here.",
+      "ambiguity": {
+        "question": "qti-equal-rounded with INF operands: RoundTo (2.11.3.43) says INF stays INF, but qti-equal-rounded does not say how INF compares. Candidates: (a) INF equals INF (true); (b) NULL.",
+        "decision": "INF equals INF: true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded figures='3'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": "INF"
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": "INF"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    }
+  ]
+}

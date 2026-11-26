@@ -1,0 +1,525 @@
+{
+  "subject": "qti-correct",
+  "specRef": "info\u00a77.10#Derived_Correct",
+  "context": "response",
+  "cases": [
+    {
+      "id": "single-identifier",
+      "title": "single identifier",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>B</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        }
+      }
+    },
+    {
+      "id": "single-integer",
+      "title": "single integer",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'><qti-correct-response><qti-value>42</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 42
+        }
+      }
+    },
+    {
+      "id": "single-boolean",
+      "title": "single boolean",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='boolean'><qti-correct-response><qti-value>false</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "single-string",
+      "title": "single string",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='string'><qti-correct-response><qti-value>Paris</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='string'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Paris"
+        }
+      }
+    },
+    {
+      "id": "single-float",
+      "title": "single float",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='float'><qti-correct-response><qti-value>2.5</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      }
+    },
+    {
+      "id": "single-point",
+      "title": "single point",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='point'><qti-correct-response><qti-value>10 20</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='point'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 20]
+        }
+      }
+    },
+    {
+      "id": "single-pair",
+      "title": "single pair",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='pair'><qti-correct-response><qti-value>A B</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='pair'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "single-directed-pair",
+      "title": "single directedPair",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='directedPair'><qti-correct-response><qti-value>A B</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='directedPair'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "multiple",
+      "title": "multiple cardinality gives the declared container",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'><qti-correct-response><qti-value>A</qti-value><qti-value>C</qti-value><qti-value>D</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "C", "D"]
+        }
+      }
+    },
+    {
+      "id": "multiple-pairs",
+      "title": "multiple pairs",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='directedPair'><qti-correct-response><qti-value>A P</qti-value><qti-value>B Q</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='directedPair'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "directedPair",
+          "value": [
+            ["A", "P"],
+            ["B", "Q"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ordered",
+      "title": "ordered cardinality keeps the declared order",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'><qti-correct-response><qti-value>C</qti-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["C", "A", "B"]
+        }
+      }
+    },
+    {
+      "id": "record",
+      "title": "record cardinality gives the declared record",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. ",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='record'><qti-correct-response><qti-value field-identifier='n' base-type='integer'>9</qti-value><qti-value field-identifier='s' base-type='string'>abc</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": ["<qti-outcome-declaration identifier='OUT' cardinality='record'/>"],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "record",
+          "value": {
+            "n": {
+              "baseType": "integer",
+              "value": 9
+            },
+            "s": {
+              "baseType": "string",
+              "value": "abc"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "none-single",
+      "title": "no correct response declared gives NULL (single)",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. NULL if no correct value was declared.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "none-multiple",
+      "title": "no correct response declared gives NULL (multiple)",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. NULL if no correct value was declared.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "none-ordered",
+      "title": "no correct response declared gives NULL (ordered)",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. NULL if no correct value was declared.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "none-record",
+      "title": "no correct response declared gives NULL (record)",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. NULL if no correct value was declared.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": ["<qti-outcome-declaration identifier='OUT' cardinality='record'/>"],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "default-is-not-correct",
+      "title": "a declared default value is not the correct response",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. the correct response is looked up, not the default value; none is declared so NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'><qti-default-value><qti-value>D</qti-value></qti-default-value></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "ignores-candidate-response",
+      "title": "qti-correct returns the declaration, not the candidate response",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. it looks up the declaration, so the candidate response does not matter.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>B</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        }
+      }
+    },
+    {
+      "id": "match-correct-true",
+      "title": "qti-match of the response against qti-correct",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. info\u00a72.11.3.28: equal identifiers match.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>B</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='R'/><qti-correct identifier='R'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "match-correct-false",
+      "title": "qti-match of a wrong response against qti-correct",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. info\u00a72.11.3.28: different identifiers do not match.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>B</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='R'/><qti-correct identifier='R'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "match-correct-multiple",
+      "title": "multiple response equals the correct multiple regardless of order",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. info\u00a72.11.3.28 on multiple containers (unordered).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'><qti-correct-response><qti-value>A</qti-value><qti-value>B</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='R'/><qti-correct identifier='R'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "match-correct-ordered-wrong-order",
+      "title": "ordered response in the wrong order does not match the correct ordered",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. info\u00a72.11.3.28 on ordered containers (order matters).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'><qti-correct-response><qti-value>A</qti-value><qti-value>B</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='R'/><qti-correct identifier='R'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "match-correct-none",
+      "title": "qti-match against a missing correct response gives NULL",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. NULL is returned if none is declared; info\u00a72.11.3.28: a NULL operand gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='R'/><qti-correct identifier='R'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "is-null-when-none",
+      "title": "qti-is-null of qti-correct is true when none is declared",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. NULL if no correct value was declared; info\u00a72.11.3.34.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-correct identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "second-response",
+      "title": "qti-correct selects the response by identifier",
+      "note": "info\u00a72.11.1.4: looks up the declaration of a response variable and returns the associated qti-correct-response or NULL if no correct value was declared. two response declarations; identifier R2.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R1' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>X</qti-value></qti-correct-response></qti-response-declaration>",
+        "<qti-response-declaration identifier='R2' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>Y</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-correct identifier='R2'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "Y"
+        }
+      }
+    }
+  ]
+}

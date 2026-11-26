@@ -1,0 +1,334 @@
+{
+  "subject": "qti-round-to",
+  "specRef": [
+    "info§5.119#Data_RoundTo",
+    "info§5.119.1#DataCharacteristic_RoundTo.Attr_rounding-mode",
+    "info§5.119.2#DataCharacteristic_RoundTo.Attr_figures"
+  ],
+  "context": "response",
+  "cases": [
+    {
+      "id": "sigfig-round-down",
+      "title": "3 significant figures of 1234.5678: deciding digit 4, so 1230",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='significantFigures' figures='3'><qti-base-value base-type='float'>1234.5678</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1230
+        }
+      }
+    },
+    {
+      "id": "sigfig-round-up",
+      "title": "3 significant figures of 1236: deciding digit 6, so 1240",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='significantFigures' figures='3'><qti-base-value base-type='float'>1236</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1240
+        }
+      }
+    },
+    {
+      "id": "sigfig-deciding-five",
+      "title": "3 significant figures of 1235: deciding digit 5 increases the nth digit, 1240",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='significantFigures' figures='3'><qti-base-value base-type='float'>1235</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1240
+        }
+      }
+    },
+    {
+      "id": "sigfig-leading-zeros",
+      "title": "significant figures count from the first non-zero digit: 2 figures of 0.012345 is 0.012",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='significantFigures' figures='2'><qti-base-value base-type='float'>0.012345</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.012
+        }
+      }
+    },
+    {
+      "id": "sigfig-leading-zeros-up",
+      "title": "2 figures of 0.01265: deciding digit 6, so 0.013",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='significantFigures' figures='2'><qti-base-value base-type='float'>0.01265</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.013
+        }
+      }
+    },
+    {
+      "id": "sigfig-integer-input",
+      "title": "an integer operand: 2 figures of 1234 is the float 1200",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='significantFigures' figures='2'><qti-base-value base-type='integer'>1234</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1200
+        }
+      }
+    },
+    {
+      "id": "sigfig-one-figure",
+      "title": "1 significant figure of 0.96 is 1",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='significantFigures' figures='1'><qti-base-value base-type='float'>0.96</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "decimals-round-down",
+      "title": "2 decimal places of 3.14159: deciding digit 1, so 3.14",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='2'><qti-base-value base-type='float'>3.14159</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.14
+        }
+      }
+    },
+    {
+      "id": "decimals-round-up",
+      "title": "2 decimal places of 3.14659: deciding digit 6, so 3.15",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='2'><qti-base-value base-type='float'>3.14659</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.15
+        }
+      }
+    },
+    {
+      "id": "decimals-deciding-five",
+      "title": "2 decimal places of 0.125: deciding digit 5 increases the nth digit, 0.13",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='2'><qti-base-value base-type='float'>0.125</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.13
+        }
+      }
+    },
+    {
+      "id": "decimals-zero",
+      "title": "0 decimal places of 2.5: deciding digit 5, result 3 (as a float)",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='0'><qti-base-value base-type='float'>2.5</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "decimals-integer-input",
+      "title": "an integer operand with decimalPlaces: result is a float with the same value",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='2'><qti-base-value base-type='integer'>7</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 7
+        }
+      }
+    },
+    {
+      "id": "decimals-carry",
+      "title": "rounding up carries into the next digit: 1 decimal place of 0.96 is 1.0",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='1'><qti-base-value base-type='float'>0.96</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "decimals-negative-below-half",
+      "title": "-3.14159 to 2 decimal places: deciding digit 1",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='2'><qti-base-value base-type='float'>-3.14159</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -3.14
+        }
+      }
+    },
+    {
+      "id": "decimals-negative-tie",
+      "title": "-2.5 to 0 decimal places",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "ambiguity": {
+        "question": "The spec says 'if the deciding digit is 5 or greater, the nth digit is increased by 1' without saying whether this applies to the magnitude. Is -2.5 to 0 places -3 (away from zero, magnitude rule) or -2 (increase towards +infinity, as qti-round does for -6.5)?",
+        "decision": "Away from zero: -2.5 becomes -3",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='0'><qti-base-value base-type='float'>-2.5</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -3
+        }
+      }
+    },
+    {
+      "id": "null-gives-null",
+      "title": "NULL gives NULL",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='1'><qti-variable identifier='R'/></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "nan-gives-null",
+      "title": "NaN gives NULL",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='1'><qti-base-value base-type='float'>NaN</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "inf",
+      "title": "INF gives INF",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='significantFigures' figures='3'><qti-base-value base-type='float'>INF</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": "INF"
+        }
+      }
+    },
+    {
+      "id": "minus-inf",
+      "title": "-INF gives -INF",
+      "note": "info§2.11.3.43 (qti-round-to): a single numerical sub-expression; the result is a float, the value rounded by the rounding-mode (significantFigures or decimalPlaces) to the given figures; the deciding digit is the (n+1)th digit; 5 or greater increases the nth digit by 1; NULL gives NULL; INF gives INF; -INF gives -INF; NaN gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-round-to rounding-mode='decimalPlaces' figures='2'><qti-base-value base-type='float'>-INF</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": "-INF"
+        }
+      }
+    }
+  ]
+}

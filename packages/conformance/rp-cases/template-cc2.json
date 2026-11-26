@@ -1,0 +1,416 @@
+{
+  "subject": "template:CC2_*",
+  "specRef": "info§2.5.1",
+  "context": "response",
+  "cases": [
+    {
+      "id": "cc2-match-correct",
+      "title": "CC2_match: correct response gives SCORE 1",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. The template XML is identical to match_correct: SCORE 1 if the response matches the correct response, else 0.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_match"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "id": "cc2-match-incorrect",
+      "title": "CC2_match: incorrect response gives SCORE 0",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. As match_correct.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_match"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "cc2-match-null",
+      "title": "CC2_match: NULL response gives SCORE 0",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. As match_correct: qti-match with NULL is NULL, so the else branch runs.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_match"
+      },
+      "responses": {},
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "cc2-match-multiple-unordered",
+      "title": "CC2_match: multiple response in another order is correct",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. As match_correct.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-correct-response><qti-value>A</qti-value><qti-value>B</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_match"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "id": "cc2-match-basic-correct",
+      "title": "CC2_match_basic: correct response sets SCORE to MAXSCORE and FEEDBACKBASIC to correct",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. Template: if match(RESPONSE, correct) then SCORE = MAXSCORE and FEEDBACKBASIC = identifier correct.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='FEEDBACKBASIC' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_match_basic"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        },
+        "FEEDBACKBASIC": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "correct"
+        }
+      }
+    },
+    {
+      "id": "cc2-match-basic-incorrect",
+      "title": "CC2_match_basic: incorrect response only sets FEEDBACKBASIC, SCORE keeps its default",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. Template: the else branch only sets FEEDBACKBASIC = incorrect; SCORE is not set and keeps its initial value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='FEEDBACKBASIC' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_match_basic"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "B"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -1.0
+        },
+        "FEEDBACKBASIC": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "incorrect"
+        }
+      }
+    },
+    {
+      "id": "cc2-match-basic-null",
+      "title": "CC2_match_basic: NULL response gives FEEDBACKBASIC incorrect",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. qti-match with NULL is NULL so the else branch runs.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='FEEDBACKBASIC' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_match_basic"
+      },
+      "responses": {},
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -1.0
+        },
+        "FEEDBACKBASIC": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "incorrect"
+        }
+      }
+    },
+    {
+      "id": "cc2-match-basic-score-follows-maxscore",
+      "title": "CC2_match_basic: SCORE takes the MAXSCORE value declared on the item",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. Template: SCORE is set to the variable MAXSCORE.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>7.5</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='FEEDBACKBASIC' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_match_basic"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 7.5
+        },
+        "FEEDBACKBASIC": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "correct"
+        }
+      }
+    },
+    {
+      "id": "cc2-map-response-full-marks",
+      "title": "CC2_map_response: SCORE equal to MAXSCORE gives FEEDBACK correct",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. Template: SCORE = map-response (or 0.0 for NULL); FEEDBACK = correct if qti-equal(exact) MAXSCORE and SCORE, else incorrect.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='1'/><qti-map-entry map-key='B' mapped-value='2'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='FEEDBACK' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_map_response"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        },
+        "FEEDBACK": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "correct"
+        }
+      }
+    },
+    {
+      "id": "cc2-map-response-partial",
+      "title": "CC2_map_response: SCORE below MAXSCORE gives FEEDBACK incorrect",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. As above.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='1'/><qti-map-entry map-key='B' mapped-value='2'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='FEEDBACK' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_map_response"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        },
+        "FEEDBACK": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "incorrect"
+        }
+      }
+    },
+    {
+      "id": "cc2-map-response-null",
+      "title": "CC2_map_response: NULL response gives SCORE 0.0 and FEEDBACK incorrect",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. Template: SCORE 0.0 for NULL; 0.0 differs from MAXSCORE 3.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='1'/><qti-map-entry map-key='B' mapped-value='2'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='FEEDBACK' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_map_response"
+      },
+      "responses": {},
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        },
+        "FEEDBACK": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "incorrect"
+        }
+      }
+    },
+    {
+      "id": "cc2-map-response-exceeds-maxscore",
+      "title": "CC2_map_response: SCORE above MAXSCORE is not equal, so FEEDBACK incorrect",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. Template uses qti-equal with tolerance-mode exact between MAXSCORE and SCORE.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping><qti-map-entry map-key='A' mapped-value='2'/><qti-map-entry map-key='B' mapped-value='2'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='FEEDBACK' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_map_response"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4.0
+        },
+        "FEEDBACK": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "incorrect"
+        }
+      }
+    },
+    {
+      "id": "cc2-map-response-upper-bound-reaches-maxscore",
+      "title": "CC2_map_response: upper-bound equal to MAXSCORE makes the capped SCORE equal",
+      "note": "info§2.5.1 lists the Common Cartridge templates (CC2_*) as additional full template URLs of the standard templates; their XML is distributed with the spec. info§5.88.2 caps the container result at 3; MAXSCORE is 3 so qti-equal is true.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-mapping upper-bound='3'><qti-map-entry map-key='A' mapped-value='2'/><qti-map-entry map-key='B' mapped-value='2'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-1</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='FEEDBACK' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": {
+        "template": "CC2_map_response"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        },
+        "FEEDBACK": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "correct"
+        }
+      }
+    }
+  ]
+}

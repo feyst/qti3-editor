@@ -1,0 +1,669 @@
+{
+  "subject": "qti-set-outcome-value",
+  "specRef": "info§5.130#Data_SetValue",
+  "context": "response",
+  "cases": [
+    {
+      "id": "set-integer",
+      "title": "set an integer outcome from a base-value",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='integer'>7</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        }
+      }
+    },
+    {
+      "id": "set-float",
+      "title": "set a float outcome from a base-value",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='float'>2.5</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      }
+    },
+    {
+      "id": "set-boolean",
+      "title": "set a boolean outcome",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='boolean'>true</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "set-string",
+      "title": "set a string outcome",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='string'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='string'>hello world</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "hello world"
+        }
+      }
+    },
+    {
+      "id": "set-identifier",
+      "title": "set an identifier outcome",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='identifier'>correct</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "correct"
+        }
+      }
+    },
+    {
+      "id": "set-pair",
+      "title": "set a pair outcome",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='pair'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='pair'>A B</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "set-directed-pair",
+      "title": "set a directedPair outcome",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='directedPair'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='directedPair'>A B</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "set-point",
+      "title": "set a point outcome",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='point'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='point'>10 20</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 20]
+        }
+      }
+    },
+    {
+      "id": "set-uri",
+      "title": "set a uri outcome",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='uri'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='uri'>http://example.com/x</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "uri",
+          "value": "http://example.com/x"
+        }
+      }
+    },
+    {
+      "id": "set-duration",
+      "title": "set a duration outcome (seconds as float)",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='duration'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='duration'>12.5</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "duration",
+          "value": 12.5
+        }
+      }
+    },
+    {
+      "id": "set-null-overrides-default",
+      "title": "setting an outcome to NULL replaces its default value with NULL",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression. qti-null is the NULL expression (info§6.9.19).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'><qti-default-value><qti-value>5</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-null/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "set-null-from-null-response",
+      "title": "setting an outcome from a NULL response variable gives NULL",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression. A response variable is NULL when no response was given (info§5.115).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'><qti-default-value><qti-value>5</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-variable identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "set-from-response",
+      "title": "set an outcome from a response variable value",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='string'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-variable identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "abc"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "abc"
+        }
+      }
+    },
+    {
+      "id": "numeric-outcome-without-default-is-zero",
+      "title": "an integer outcome that is never set is initialised to 0",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§4.5: if no default is given the outcome is initialised to NULL unless it is of a numeric type (integer or float), in which case it is initialised to 0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='OTHER' cardinality='single' base-type='string'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OTHER'><qti-base-value base-type='string'>x</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        },
+        "OTHER": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "x"
+        }
+      }
+    },
+    {
+      "id": "float-outcome-without-default-is-zero",
+      "title": "a float outcome that is never set is initialised to 0.0",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§4.5: numeric outcomes without default are initialised to 0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "non-numeric-outcome-without-default-is-null",
+      "title": "string, identifier and boolean outcomes without default are initialised to NULL",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§4.5: without a default the outcome is NULL unless numeric.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='S' cardinality='single' base-type='string'/>",
+        "<qti-outcome-declaration identifier='I' cardinality='single' base-type='identifier'/>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "S": null,
+        "I": null,
+        "B": null
+      }
+    },
+    {
+      "id": "default-stays-when-not-set",
+      "title": "an outcome with a default keeps it when response processing does not set it",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§4.5: outcome variables may be initialised with a default and/or set during response processing; the default stays when no rule sets it.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'><qti-default-value><qti-value>7</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='OTHER' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OTHER'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        },
+        "OTHER": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "default-replaced-when-set",
+      "title": "setting an outcome with a default replaces the default",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier"
+      ],
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='string'><qti-default-value><qti-value>init</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='string'>changed</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "changed"
+        }
+      }
+    },
+    {
+      "id": "overwrite-last-wins",
+      "title": "two assignments to the same outcome: the last one wins",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: a variable is set to the value of the expression; rules are followed in order, so the later assignment replaces the earlier.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "self-reference-uses-previous-value",
+      "title": "the outcome being set may appear in its own expression and then has its previous value",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: the variable being set may appear in the expression where it takes the value previously assigned to it. qti-sum of integers is an integer (info§2.11.3.40).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'><qti-default-value><qti-value>10</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-variable identifier='OUT'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value><qti-set-outcome-value identifier='OUT'><qti-sum><qti-variable identifier='OUT'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 12
+        }
+      }
+    },
+    {
+      "id": "set-null-then-set-again",
+      "title": "assigning NULL and then a value in a later rule gives the value",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: rules assign in order; the last assignment wins, also over a NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-null/></qti-set-outcome-value><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='integer'>3</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "integer-to-float-conversion",
+      "title": "an integer value is assigned to a float outcome through qti-integer-to-float",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: floating point values cannot be assigned to integer variables and vice-versa; truncate, round or integerToFloat must be used (info§2.11.3.33: same numeric value, base-type float).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-to-float><qti-base-value base-type='integer'>3</qti-base-value></qti-integer-to-float></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        }
+      }
+    },
+    {
+      "id": "truncate-float-to-integer",
+      "title": "a float value is assigned to an integer outcome through qti-truncate",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: truncate, round or integerToFloat must be used for conversion; info§2.11.3.38: truncate rounds toward zero (6.8 becomes 6, -6.8 becomes -6).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='A'><qti-truncate><qti-base-value base-type='float'>6.8</qti-base-value></qti-truncate></qti-set-outcome-value><qti-set-outcome-value identifier='B'><qti-truncate><qti-base-value base-type='float'>-6.8</qti-base-value></qti-truncate></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -6
+        }
+      }
+    },
+    {
+      "id": "set-multiple-from-qti-multiple",
+      "title": "set a multiple-cardinality outcome from qti-multiple",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression. info§2.11.3.8: qti-multiple builds a container of cardinality multiple.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value><qti-base-value base-type='identifier'>C</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      }
+    },
+    {
+      "id": "set-ordered-from-qti-ordered",
+      "title": "set an ordered outcome from qti-ordered, order preserved",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression. info§2.11.3.9: qti-ordered builds an ordered container preserving the argument order.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-ordered><qti-base-value base-type='identifier'>C</qti-base-value><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value></qti-ordered></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["C", "A", "B"]
+        }
+      }
+    },
+    {
+      "id": "set-multiple-from-response",
+      "title": "copy a multiple-cardinality response into a multiple outcome",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-variable identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "set-ordered-from-response",
+      "title": "copy an ordered response into an ordered outcome, order preserved",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-variable identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "A", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "A", "C"]
+        }
+      }
+    },
+    {
+      "id": "set-record-from-response",
+      "title": "copy a record response into a record outcome",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='record'/>"
+      ],
+      "outcomeDeclarations": ["<qti-outcome-declaration identifier='OUT' cardinality='record'/>"],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-variable identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "record",
+          "value": {
+            "a": {
+              "baseType": "integer",
+              "value": 1
+            },
+            "b": {
+              "baseType": "string",
+              "value": "x"
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "record",
+          "value": {
+            "a": {
+              "baseType": "integer",
+              "value": 1
+            },
+            "b": {
+              "baseType": "string",
+              "value": "x"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "container-default-stays-when-not-set",
+      "title": "multiple and ordered outcome defaults stay when no rule sets them",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§4.5: the default stays when response processing does not set the outcome; info§5.41.2: for ordered cardinality the order of the qti-value elements is significant.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='M' cardinality='multiple' base-type='identifier'><qti-default-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='O' cardinality='ordered' base-type='identifier'><qti-default-value><qti-value>Z</qti-value><qti-value>Y</qti-value><qti-value>X</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "M": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        },
+        "O": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["Z", "Y", "X"]
+        }
+      }
+    },
+    {
+      "id": "container-set-to-null-from-null-response",
+      "title": "a container outcome with a default is set to NULL from a NULL container response",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression. An empty container is NULL (info§2.11.3.34).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'><qti-default-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-variable identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "set-container-replaces-default",
+      "title": "assigning a container replaces the default container entirely (no merging)",
+      "specRef": "info§5.130#Data_SetValue",
+      "note": "info§5.130: the rule sets the value of the variable to the value obtained from the expression.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'><qti-default-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='identifier'>C</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["C"]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "subject": "qti-math-constant",
+  "specRef": [
+    "info§7.24#Derived_MathConstant",
+    "info§7.24.1#DerivedCharacteristic_MathConstant.Attr_name"
+  ],
+  "context": "response",
+  "cases": [
+    {
+      "id": "pi",
+      "title": "name='pi' gives the constant pi as a float",
+      "note": "info§2.11.1 (qti-math-constant): the result is a mathematical constant returned as a single float, e.g. Pi and e.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-constant name='pi'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.141592653589793
+        }
+      }
+    },
+    {
+      "id": "e",
+      "title": "name='e' gives Euler's number as a float",
+      "note": "info§2.11.1 (qti-math-constant): the result is a mathematical constant returned as a single float, e.g. Pi and e.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-constant name='e'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.718281828459045
+        }
+      }
+    },
+    {
+      "id": "pi-in-expression",
+      "title": "pi used as operand: pi / 2",
+      "note": "info§2.11.1 (qti-math-constant): the result is a mathematical constant returned as a single float, e.g. Pi and e.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-math-constant name='pi'/><qti-base-value base-type='integer'>2</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5707963267948966
+        }
+      }
+    },
+    {
+      "id": "pi-times-integer",
+      "title": "pi times an integer stays float: product of pi and 2",
+      "note": "info§2.11.1 (qti-math-constant): the result is a mathematical constant returned as a single float, e.g. Pi and e.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-product><qti-math-constant name='pi'/><qti-base-value base-type='integer'>2</qti-base-value></qti-product></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6.283185307179586
+        }
+      }
+    },
+    {
+      "id": "e-power",
+      "title": "e squared via qti-power",
+      "note": "info§2.11.1 (qti-math-constant): the result is a mathematical constant returned as a single float, e.g. Pi and e.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-power><qti-math-constant name='e'/><qti-base-value base-type='integer'>2</qti-base-value></qti-power></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 7.3890560989306495
+        }
+      },
+      "epsilon": 1e-9
+    }
+  ]
+}

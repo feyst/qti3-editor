@@ -1,0 +1,226 @@
+{
+  "subject": "qti-lcm",
+  "specRef": "info§5.84#Data_Logic1toMany",
+  "context": "response",
+  "cases": [
+    {
+      "id": "two-integers",
+      "title": "lcm(4,6) = 12",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-base-value base-type='integer'>4</qti-base-value><qti-base-value base-type='integer'>6</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 12
+        }
+      }
+    },
+    {
+      "id": "coprime",
+      "title": "coprime numbers give their product: lcm(3,5) = 15",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-base-value base-type='integer'>3</qti-base-value><qti-base-value base-type='integer'>5</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 15
+        }
+      }
+    },
+    {
+      "id": "single-operand",
+      "title": "a single argument gives that value, lcm(7) = 7",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-base-value base-type='integer'>7</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        }
+      }
+    },
+    {
+      "id": "multiple-container",
+      "title": "a multiple container: lcm(2,3,4) = 12",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-variable identifier='R'/></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [2, 3, 4]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 12
+        }
+      }
+    },
+    {
+      "id": "ordered-container-and-single",
+      "title": "an ordered container plus a single value: lcm(4,6,10) = 60",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-variable identifier='R'/><qti-base-value base-type='integer'>10</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": [4, 6]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 60
+        }
+      }
+    },
+    {
+      "id": "zero-argument",
+      "title": "lcm(0,5) = 0",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>5</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "all-zero",
+      "title": "lcm(0,0) = 0",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>0</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "null-gives-null",
+      "title": "a NULL sub-expression gives NULL",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-variable identifier='R'/><qti-base-value base-type='integer'>4</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-container-gives-null",
+      "title": "an empty container is NULL, so the result is NULL",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL. Empty containers are treated as NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-variable identifier='R'/><qti-base-value base-type='integer'>4</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "ordered",
+          "baseType": "integer",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "negative-argument",
+      "title": "lcm(-4,6)",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-base-value base-type='integer'>-4</qti-base-value><qti-base-value base-type='integer'>6</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 12
+        }
+      },
+      "ambiguity": {
+        "question": "The spec says nothing about negative arguments. Is lcm(-4,6) = 12 (never negative, the usual convention), -12, or NULL (undefined)?",
+        "decision": "lcm is never negative: 12",
+        "decidedBy": "ADR 0018"
+      }
+    },
+    {
+      "id": "overflow",
+      "title": "lcm(100000,99999) = 9999900000 exceeds the 32-bit integer range",
+      "note": "info§2.11.3.12 (qti-lcm): 1 or more integer sub-expressions (single, multiple or ordered); the result is the lowest common multiple; if any argument is zero the result is 0 (lcm(0,n)=0); NULL gives NULL; non-numerical gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-base-value base-type='integer'>100000</qti-base-value><qti-base-value base-type='integer'>99999</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9999900000
+        }
+      },
+      "ambiguity": {
+        "question": "Does qti-integer have a bounded value set (32-bit signed, 2147483647 is the largest, as the 'Int' data-type listing suggests) so that an out-of-range integer result is NULL, or is it an unbounded integer? Candidates: 9999900000 (unbounded), NULL (out of the integer value set).",
+        "decision": "No 32-bit limit: 9999900000 (outside +-(2^53-1) the engine gives NULL)",
+        "decidedBy": "ADR 0018"
+      }
+    }
+  ]
+}

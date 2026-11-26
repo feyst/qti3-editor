@@ -1,0 +1,21 @@
+import type { RuleDef } from '../types';
+import * as interactions from './interactions';
+import * as structure from './structure';
+import * as variables from './variables';
+import * as processing from './processing';
+import * as tests from './tests';
+import * as pkg from './package';
+
+const modules: ReadonlyArray<Record<string, unknown>> = [
+  structure,
+  interactions,
+  variables,
+  processing,
+  tests,
+  pkg,
+];
+
+/** Every implemented rule. */
+export const RULES: readonly RuleDef[] = modules
+  .flatMap((m) => Object.values(m))
+  .filter((v): v is RuleDef => typeof v === 'object' && v !== null && 'check' in v && 'id' in v);

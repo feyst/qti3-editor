@@ -1,0 +1,537 @@
+{
+  "subject": "qti-string-match",
+  "specRef": "info§5.138#Data_StringMatch",
+  "context": "response",
+  "cases": [
+    {
+      "id": "equal-case-sensitive",
+      "title": "identical strings match with case-sensitive true",
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; identical strings match.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "case-differs-sensitive",
+      "title": "strings differing only in case do not match when case-sensitive is true",
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; case-sensitive=true compares case sensitively (5.138.1).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "hello"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "case-differs-insensitive",
+      "title": "strings differing only in case match when case-sensitive is false",
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; case-sensitive=false compares case insensitively (5.138.1).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='false'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "hello"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "different-strings-insensitive",
+      "title": "different strings do not match even when case-insensitive",
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; different content gives false.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='false'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "World"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "prefix-is-no-match",
+      "title": "without substring attribute the match must be on the whole string",
+      "specRef": "info§5.138.2#DataCharacteristic_StringMatch.Attr_substring",
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; 5.138.2: otherwise (substring false/default) it returns true only if they match entirely.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello world"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "substring-explicit-false",
+      "title": "substring=false requires an entire match",
+      "specRef": "info§5.138.2#DataCharacteristic_StringMatch.Attr_substring",
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; 5.138.2: substring=false: true only if they match entirely.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true' substring='false'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello world"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "world"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "substring-true-contained",
+      "title": "substring=true: true when the first string contains the second",
+      "specRef": "info§5.138.2#DataCharacteristic_StringMatch.Attr_substring",
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; 5.138.2 (deprecated attribute): if true, the comparison returns true if the first string contains the second one.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true' substring='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello world"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "world"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "substring-true-reversed",
+      "title": "substring=true: false when the first string is contained in the second instead",
+      "specRef": "info§5.138.2#DataCharacteristic_StringMatch.Attr_substring",
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; 5.138.2: the first string must contain the second, not the other way round.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true' substring='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "world"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello world"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "substring-true-equal",
+      "title": "substring=true: equal strings still match",
+      "specRef": "info§5.138.2#DataCharacteristic_StringMatch.Attr_substring",
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; 5.138.2: a string contains itself.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true' substring='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "world"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "world"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "substring-true-case-insensitive",
+      "title": "substring=true combines with case-sensitive=false",
+      "specRef": [
+        "info§5.138.2#DataCharacteristic_StringMatch.Attr_substring",
+        "info§5.138.1#DataCharacteristic_StringMatch.Attr_case-sensitive"
+      ],
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; 5.138.2 with 5.138.1: containment is tested case insensitively.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='false' substring='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "HELLO WORLD"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "world"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "substring-true-case-sensitive-miss",
+      "title": "substring=true with case-sensitive=true does not find a differently-cased substring",
+      "specRef": [
+        "info§5.138.2#DataCharacteristic_StringMatch.Attr_substring",
+        "info§5.138.1#DataCharacteristic_StringMatch.Attr_case-sensitive"
+      ],
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; 5.138.2 with 5.138.1.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true' substring='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "HELLO WORLD"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "world"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "null-first",
+      "title": "NULL first operand gives NULL",
+      "note": "info§2.11.3.45: if either sub-expression is NULL then the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-second",
+      "title": "NULL second operand gives NULL",
+      "note": "info§2.11.3.45: if either sub-expression is NULL then the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-both",
+      "title": "two NULL operands give NULL",
+      "note": "info§2.11.3.45: if either sub-expression is NULL then the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='false'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-string-is-null",
+      "title": "an empty-string response is NULL, so the result is NULL",
+      "note": "info§2.2.2: empty strings are always treated as NULL values; info§2.11.3.45: a NULL operand gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": ""
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": ""
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "whitespace-not-ignored",
+      "title": "leading or trailing whitespace is part of the string",
+      "note": "info§2.11.3.45: true if the two strings match according to the comparison rules defined by the attributes, false if they do not; the spec words no whitespace normalisation; the strings differ.",
+      "ambiguity": {
+        "question": "qti-string-match: the spec does not say whether leading/trailing whitespace is trimmed or collapsed before comparing. Candidates: (a) compared verbatim, so 'Hello ' vs 'Hello' is false; (b) whitespace is normalised/trimmed, so it is true.",
+        "decision": "Compared verbatim, whitespace is significant: false",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello "
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "non-ascii-case-folding",
+      "title": "case-insensitive comparison of non-ASCII letters",
+      "note": "info§5.138.1: whether or not the match is to be carried out case sensitively; the spec does not define the case mapping.",
+      "ambiguity": {
+        "question": "qti-string-match case-sensitive=false: the spec does not say which case mapping is used. Candidates: (a) full Unicode case folding, so 'Ecole' with acute accent in upper and lower case match (true); (b) ASCII-only case folding, so they differ (false).",
+        "decision": "Unicode case folding: true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='false'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "École"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "école"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    }
+  ]
+}

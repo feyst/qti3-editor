@@ -1,0 +1,1513 @@
+{
+  "subject": "qti-equal",
+  "specRef": "info§5.46#Data_Equal",
+  "context": "response",
+  "cases": [
+    {
+      "id": "exact-default-equal",
+      "title": "default tolerance-mode is exact: equal floats",
+      "specRef": "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+      "note": "info§2.11.3.3: true if the two expressions are numerically equal, false if not; 5.46.1: default tolerance-mode is exact.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.14
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.14
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "exact-default-different",
+      "title": "default tolerance-mode exact: different floats",
+      "specRef": "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+      "note": "info§2.11.3.3: true if the two expressions are numerically equal, false if not; 5.46.1: default exact.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.14
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.15
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "exact-explicit-tiny-difference",
+      "title": "exact mode distinguishes values differing in the 7th decimal",
+      "specRef": "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+      "note": "info§2.11.3.3: true if the two expressions are numerically equal, false if not; 5.46.1: the mode determines whether the comparison is done exactly.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='exact'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0000001
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "exact-ignores-tolerance",
+      "title": "exact mode compares exactly even if a tolerance is present",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.1: tolerance mode determines whether the comparison is done exactly, using an absolute range or a relative range; 5.46.2: tolerance is only used if the mode is absolute or relative.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='exact' tolerance='0.5'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.4
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "integer-integer-equal",
+      "title": "two integers, equal",
+      "note": "info§2.11.3.3: true if the two expressions are numerically equal, false if not; integer is a numerical base-type.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "integer-integer-different",
+      "title": "two integers, different",
+      "note": "info§2.11.3.3: true if the two expressions are numerically equal, false if not; integer is a numerical base-type.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 8
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "integer-float-equal",
+      "title": "integer and float with the same numerical value are equal",
+      "note": "info§2.11.3.3: true if the two expressions are numerically equal, false if not; both numerical base-types; integer 3 equals float 3.0.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "float-integer-different",
+      "title": "float and integer with different values",
+      "note": "info§2.11.3.3: true if the two expressions are numerically equal, false if not; both numerical base-types.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "absolute-inside",
+      "title": "absolute: second value within x-t0 .. x+t1 (upper side)",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: absolute mode: true if y is within x-t0, x+t1; one tolerance value is used for both.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.25
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "absolute-inside-lower-side",
+      "title": "absolute: second value within the range on the lower side",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: absolute mode range x-t0, x+t1; one value used for both.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.75
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "absolute-outside-above",
+      "title": "absolute: second value beyond the upper bound",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: absolute mode range x-t0, x+t1.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.75
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "absolute-outside-below",
+      "title": "absolute: second value below the lower bound",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: absolute mode range x-t0, x+t1.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.25
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "absolute-integers",
+      "title": "absolute mode with integer operands",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: absolute mode range x-t0, x+t1; operands may be integers.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "absolute-two-values-upper",
+      "title": "absolute with t0 != t1: upper bound uses t1",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: absolute range x-t0, x+t1 with two values.",
+      "ambiguity": {
+        "question": "qti-equal tolerance with two values: info§5.46.2 says the tolerance 'consists of two positive numbers, t0 and t1' and its XSD type is a union of string and double, but the spec does not state the list separator. Candidates: (a) whitespace-separated ('0.5 2', the case); (b) comma-separated ('0.5,2'). The case assumes (a) only for lack of a statement.",
+        "decision": "Whitespace-separated '0.5 2' (a comma is also accepted when reading)",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5 2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 11.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "absolute-two-values-lower",
+      "title": "absolute with t0 != t1: lower bound uses t0",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: absolute range x-t0, x+t1 with two values.",
+      "ambiguity": {
+        "question": "qti-equal tolerance with two values: info§5.46.2 says the tolerance 'consists of two positive numbers, t0 and t1' and its XSD type is a union of string and double, but the spec does not state the list separator. Candidates: (a) whitespace-separated ('0.5 2', the case); (b) comma-separated ('0.5,2'). The case assumes (a) only for lack of a statement.",
+        "decision": "Whitespace-separated '0.5 2' (a comma is also accepted when reading)",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5 2'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.25
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "relative-inside",
+      "title": "relative: second value within x*(1-t/100) .. x*(1+t/100)",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: relative mode: t0, t1 are percentages, range x*(1-t0/100), x*(1+t1/100); one value used for both.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='25'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 8.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "relative-outside",
+      "title": "relative: second value outside the percentage range",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: relative range x*(1-t0/100), x*(1+t1/100).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='25'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 8.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 11.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "relative-asymmetric-in",
+      "title": "relative range is computed from the FIRST operand (second is in range)",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: range is based on the first expression x; y is the second. x=110.5, tol 50%: [55.25,165.75], y=100 inside.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='50'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 110.5
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 100.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "relative-asymmetric-out",
+      "title": "relative range is computed from the FIRST operand (swapped, out of range)",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: range based on x. x=100, tol 5%: [95,105], y=110.5 outside (while swapping the operands would put it inside).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='5'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 100.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 110.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "relative-two-values-upper",
+      "title": "relative with t0 != t1: upper percentage is t1",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: relative range x*(1-t0/100), x*(1+t1/100). x=100, t=10 20: [90,120].",
+      "ambiguity": {
+        "question": "qti-equal tolerance with two values: info§5.46.2 says the tolerance 'consists of two positive numbers, t0 and t1' and its XSD type is a union of string and double, but the spec does not state the list separator. Candidates: (a) whitespace-separated ('0.5 2', the case); (b) comma-separated ('0.5,2'). The case assumes (a) only for lack of a statement.",
+        "decision": "Whitespace-separated '0.5 2' (a comma is also accepted when reading)",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='10 20'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 100.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 115.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "relative-two-values-lower",
+      "title": "relative with t0 != t1: lower percentage is t0",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: relative range x*(1-t0/100), x*(1+t1/100). x=100, t=10 20: [90,120].",
+      "ambiguity": {
+        "question": "qti-equal tolerance with two values: info§5.46.2 says the tolerance 'consists of two positive numbers, t0 and t1' and its XSD type is a union of string and double, but the spec does not state the list separator. Candidates: (a) whitespace-separated ('0.5 2', the case); (b) comma-separated ('0.5,2'). The case assumes (a) only for lack of a statement.",
+        "decision": "Whitespace-separated '0.5 2' (a comma is also accepted when reading)",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='10 20'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 100.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 85.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "relative-zero-first",
+      "title": "relative with x=0 gives the single-point range [0,0]",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance",
+        "info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound",
+        "info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound"
+      ],
+      "note": "info§5.46.2: range x*(1-t0/100), x*(1+t1/100) = [0,0] for x=0 (bounds included by default).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='10'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "relative-zero-first-nonzero-y",
+      "title": "relative with x=0 excludes any non-zero y",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.2: range [0,0] for x=0.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='10'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.001
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "relative-negative-first",
+      "title": "relative mode with a negative first operand",
+      "note": "info§5.46.2: range given literally as x*(1-t0/100), x*(1+t1/100); for negative x the first number is greater than the second.",
+      "ambiguity": {
+        "question": "qti-equal relative mode with negative x: the spec gives the range as 'x*(1-t0/100), x*(1+t1/100)'. For x=-100, t=10 that is (-90, -110), a reversed interval. Candidates: (a) the interval is taken between the two numbers whichever is smaller, so y=-95 is inside (true); (b) taken literally lower=-90, upper=-110, so the range is empty and the result is false; (c) the lower bound is always the smaller of the two numbers but bound inclusion flags follow t0/t1, not the numeric order.",
+        "decision": "Interval from min to max of the two bounds; include-lower-bound applies to the numerically lowest bound: true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='10'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -100.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -95.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "abs-upper-bound-included-default",
+      "title": "absolute: the upper bound itself counts by default",
+      "specRef": ["info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound"],
+      "note": "info§5.46.4: include-upper-bound default is true. x=10, t=0.5, y=10.5 is exactly the upper bound.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "abs-lower-bound-included-default",
+      "title": "absolute: the lower bound itself counts by default",
+      "specRef": ["info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound"],
+      "note": "info§5.46.3: include-lower-bound default is true. y=9.5 is exactly the lower bound.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "abs-upper-bound-excluded",
+      "title": "absolute: include-upper-bound=false excludes the upper bound",
+      "specRef": ["info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound"],
+      "note": "info§5.46.4: controls whether the upper bound is included. y=10.5 is exactly the upper bound.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5' include-upper-bound='false'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "abs-lower-bound-excluded",
+      "title": "absolute: include-lower-bound=false excludes the lower bound",
+      "specRef": ["info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound"],
+      "note": "info§5.46.3: controls whether the lower bound is included. y=9.5 is exactly the lower bound.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5' include-lower-bound='false'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "abs-lower-excluded-upper-still-included",
+      "title": "absolute: excluding the lower bound leaves the upper bound included",
+      "specRef": [
+        "info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound",
+        "info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound"
+      ],
+      "note": "info§5.46.3/5.46.4: the flags act independently; y=10.5 is the upper bound, include-upper-bound defaults to true.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5' include-lower-bound='false'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "abs-upper-excluded-lower-still-included",
+      "title": "absolute: excluding the upper bound leaves the lower bound included",
+      "specRef": [
+        "info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound",
+        "info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound"
+      ],
+      "note": "info§5.46.3/5.46.4: the flags act independently; y=9.5 is the lower bound, include-lower-bound defaults to true.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5' include-upper-bound='false'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "abs-both-bounds-excluded-inside",
+      "title": "absolute: both bounds excluded, interior value still matches",
+      "specRef": [
+        "info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound",
+        "info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound"
+      ],
+      "note": "info§5.46.3/5.46.4: only the bounds themselves are affected.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5' include-lower-bound='false' include-upper-bound='false'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.25
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "abs-both-bounds-explicit-true",
+      "title": "absolute: both bounds explicitly included",
+      "specRef": [
+        "info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound",
+        "info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound"
+      ],
+      "note": "info§5.46.3/5.46.4: include-*-bound=true includes the bound.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5' include-lower-bound='true' include-upper-bound='true'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.5
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "rel-upper-bound-included-default",
+      "title": "relative: the upper bound itself counts by default",
+      "specRef": [
+        "info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.4: default true. x=8, 25% gives [6,10]; y=10 is the upper bound.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='25'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 8.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "rel-lower-bound-included-default",
+      "title": "relative: the lower bound itself counts by default",
+      "specRef": [
+        "info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.3: default true. x=8, 25% gives [6,10]; y=6 is the lower bound.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='25'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 8.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "rel-upper-bound-excluded",
+      "title": "relative: include-upper-bound=false excludes the upper bound",
+      "specRef": [
+        "info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.4: x=8, 25% gives [6,10]; y=10 is the upper bound.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='25' include-upper-bound='false'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 8.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "rel-lower-bound-excluded",
+      "title": "relative: include-lower-bound=false excludes the lower bound",
+      "specRef": [
+        "info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound",
+        "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance"
+      ],
+      "note": "info§5.46.3: x=8, 25% gives [6,10]; y=6 is the lower bound.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='25' include-lower-bound='false'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 8.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "exact-with-bound-flags",
+      "title": "exact mode: bound flags do not make equal values unequal",
+      "specRef": [
+        "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
+        "info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound"
+      ],
+      "note": "info§5.46.1: exact mode compares exactly; the bound flags concern the tolerance range (5.46.3/5.46.4).",
+      "ambiguity": {
+        "question": "qti-equal tolerance-mode exact with include-lower-bound='false' (or include-upper-bound='false'): the spec does not say what the bound flags do when there is no tolerance range. Candidates: (a) flags are ignored in exact mode, equal values stay equal (true); (b) exact mode is the degenerate range [x,x], so excluding a bound makes even equal values unequal (false).",
+        "decision": "Bound flags are ignored in exact mode: true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='exact' include-lower-bound='false'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4.0
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 4.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "null-first",
+      "title": "NULL first operand gives NULL",
+      "note": "info§2.11.3.3: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-second",
+      "title": "NULL second operand gives NULL",
+      "note": "info§2.11.3.3: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-with-tolerance",
+      "title": "NULL operand gives NULL also with a tolerance",
+      "specRef": ["info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode"],
+      "note": "info§2.11.3.3: if either sub-expression is NULL the operator results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='1'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "inf-equals-inf",
+      "title": "INF compared with INF in exact mode",
+      "note": "info§2.11.3.3: numerically equal; the spec does not say how infinity compares.",
+      "ambiguity": {
+        "question": "qti-equal: are INF and INF numerically equal? Candidates: (a) yes, equal (true, as in IEEE 754 comparison); (b) no/undefined, the result is NULL or false.",
+        "decision": "INF equals INF: true",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": "INF"
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": "INF"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "nan-equals-nan",
+      "title": "NaN compared with NaN in exact mode",
+      "note": "info§2.11.3.3: numerically equal; the spec does not say how NaN compares.",
+      "ambiguity": {
+        "question": "qti-equal: what is the result when an operand is NaN? Candidates: (a) false (IEEE 754: NaN is never equal to anything); (b) NULL (the RoundTo operator treats NaN as NULL); (c) true when both are NaN.",
+        "decision": "NaN gives NULL",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>",
+        "<qti-response-declaration identifier='Y' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": "NaN"
+        },
+        "Y": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": "NaN"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "decimal-sum-absolute-tolerance",
+      "title": "0.1+0.2 equals 0.3 within a small absolute tolerance",
+      "specRef": ["info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode"],
+      "note": "info§5.46.1: spec motivates tolerances by rounding errors in floating point comparison; absolute mode range x-t0, x+t1 with x=0.1+0.2.",
+      "responseDeclarations": [],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.000001'><qti-sum><qti-base-value base-type='float'>0.1</qti-base-value><qti-base-value base-type='float'>0.2</qti-base-value></qti-sum><qti-base-value base-type='float'>0.3</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "decimal-sum-exact",
+      "title": "0.1+0.2 compared with 0.3 in exact mode",
+      "specRef": ["info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode"],
+      "note": "info§5.46.1: the spec warns about rounding errors in floating point comparison but does not say whether exact mode compares binary doubles or decimal values.",
+      "ambiguity": {
+        "question": "qti-equal exact mode on 0.1+0.2 vs 0.3: in IEEE 754 doubles the sum is 0.30000000000000004. Candidates: (a) compare the binary doubles exactly, so false; (b) compare the mathematical/decimal values, so true. The spec says only 'numerically equal' and warns about rounding errors.",
+        "decision": "Exact IEEE comparison of the doubles: false",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-sum><qti-base-value base-type='float'>0.1</qti-base-value><qti-base-value base-type='float'>0.2</qti-base-value></qti-sum><qti-base-value base-type='float'>0.3</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "subject": "qti-not",
+  "specRef": "info\u00a75.86#Data_LogicSingle",
+  "context": "response",
+  "cases": [
+    {
+      "id": "true",
+      "title": "not true is false",
+      "note": "info\u00a72.11.3.35: result is the logical negation of the sub-expression value.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-base-value base-type='boolean'>true</qti-base-value></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "false",
+      "title": "not false is true",
+      "note": "info\u00a72.11.3.35: result is the logical negation of the sub-expression value.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-base-value base-type='boolean'>false</qti-base-value></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "null",
+      "title": "not NULL is NULL",
+      "note": "info\u00a72.11.3.35: if the sub-expression is NULL then qti-not also results in NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-null/></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "response-unanswered",
+      "title": "not of an unanswered boolean response is NULL",
+      "note": "info\u00a72.11.3.35: if the sub-expression is NULL then qti-not also results in NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='boolean'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-variable identifier='R'/></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "response-true",
+      "title": "not of a candidate response true is false",
+      "note": "info\u00a72.11.3.35: logical negation of the sub-expression value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='boolean'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-variable identifier='R'/></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "double-negation",
+      "title": "not not true is true",
+      "note": "info\u00a72.11.3.35: logical negation applied twice.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-not><qti-base-value base-type='boolean'>true</qti-base-value></qti-not></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "not-of-null-result",
+      "title": "not of an and that is NULL stays NULL",
+      "note": "info\u00a72.11.3.35: NULL sub-expression (qti-and of true and NULL, info\u00a72.11.3.10) gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-and><qti-base-value base-type='boolean'>true</qti-base-value><qti-null/></qti-and></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "not-of-false-and-null",
+      "title": "not of an and that is false (false and NULL) is true",
+      "note": "info\u00a72.11.3.35: negation of false; info\u00a72.11.3.10: false if any operand is false.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-and><qti-base-value base-type='boolean'>false</qti-base-value><qti-null/></qti-and></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    }
+  ]
+}

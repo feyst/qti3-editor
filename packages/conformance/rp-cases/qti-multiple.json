@@ -1,0 +1,300 @@
+{
+  "subject": "qti-multiple",
+  "specRef": "info\u00a75.83#Data_Logic0toMany",
+  "context": "response",
+  "cases": [
+    {
+      "id": "three-singles",
+      "title": "three single values give a multiple container",
+      "note": "info\u00a72.11.3.8: the result is a container with multiple cardinality containing the values of the sub-expressions.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value><qti-base-value base-type='identifier'>C</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      }
+    },
+    {
+      "id": "spec-example-flatten",
+      "title": "A, B and {C,D} give {A,B,C,D}",
+      "note": "info\u00a72.11.3.8: spec example: applied to A, B and {C,D} the result is {A,B,C,D}; multiple operands add their individual values.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value><qti-multiple><qti-base-value base-type='identifier'>C</qti-base-value><qti-base-value base-type='identifier'>D</qti-base-value></qti-multiple></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C", "D"]
+        }
+      }
+    },
+    {
+      "id": "response-multiple-flatten",
+      "title": "a multiple response operand is flattened between singles",
+      "note": "info\u00a72.11.3.8: sub-expressions with multiple cardinality have their individual values added to the result; containers cannot contain other containers.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-variable identifier='R'/><qti-base-value base-type='identifier'>Z</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["C", "D"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "C", "D", "Z"]
+        }
+      }
+    },
+    {
+      "id": "nested-flatten",
+      "title": "a nested qti-multiple is flattened",
+      "note": "info\u00a72.11.3.8: containers cannot contain other containers.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value></qti-multiple><qti-base-value base-type='identifier'>C</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      }
+    },
+    {
+      "id": "two-containers",
+      "title": "two multiple operands are merged",
+      "note": "info\u00a72.11.3.8: sub-expressions with multiple cardinality have their individual values added.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value></qti-multiple><qti-multiple><qti-base-value base-type='identifier'>C</qti-base-value><qti-base-value base-type='identifier'>D</qti-base-value></qti-multiple></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C", "D"]
+        }
+      }
+    },
+    {
+      "id": "duplicates-kept",
+      "title": "equal single values both stay in the container",
+      "note": "info\u00a72.11.3.8: the result contains the values of the sub-expressions (no duplicate elimination is mentioned).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>A</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "A"]
+        }
+      }
+    },
+    {
+      "id": "null-ignored",
+      "title": "a NULL operand between values is ignored",
+      "note": "info\u00a72.11.3.8: all sub-expressions with NULL values are ignored.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-null/><qti-base-value base-type='identifier'>B</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      }
+    },
+    {
+      "id": "unanswered-ignored",
+      "title": "an unanswered single response operand is ignored",
+      "note": "info\u00a72.11.3.8: all sub-expressions with NULL values are ignored.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-variable identifier='R'/></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      }
+    },
+    {
+      "id": "empty-container-ignored",
+      "title": "an empty multiple container (NULL) operand is ignored",
+      "note": "info\u00a72.11.3.8: empty containers are NULL (info\u00a72.2.2) and NULL sub-expressions are ignored.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-variable identifier='R'/></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      }
+    },
+    {
+      "id": "all-null",
+      "title": "only NULL operands give NULL",
+      "note": "info\u00a72.11.3.8: if all sub-expressions are NULL the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-null/><qti-null/></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "only-empty-container",
+      "title": "only an empty container gives NULL",
+      "note": "info\u00a72.11.3.8: empty container is NULL; if all are NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-variable identifier='R'/></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": []
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "no-operands",
+      "title": "no operands give NULL",
+      "note": "info\u00a72.11.3.8: if no sub-expressions are given the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "integers",
+      "title": "integer singles and an integer multiple",
+      "note": "info\u00a72.11.3.8: sub-expressions may be of any base-type but all of the same base-type.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='integer'>1</qti-base-value><qti-multiple><qti-base-value base-type='integer'>2</qti-base-value><qti-base-value base-type='integer'>3</qti-base-value></qti-multiple><qti-base-value base-type='integer'>2</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "integer",
+          "value": [1, 2, 3, 2]
+        }
+      }
+    },
+    {
+      "id": "pairs",
+      "title": "pair values give a multiple pair container",
+      "note": "info\u00a72.11.3.8: any base-type is allowed if all operands share it.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='pair'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='pair'>A B</qti-base-value><qti-base-value base-type='pair'>C D</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "pair",
+          "value": [
+            ["A", "B"],
+            ["C", "D"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "single-operand",
+      "title": "a single operand gives a one-element container",
+      "note": "info\u00a72.11.3.8: the result is a container with multiple cardinality containing the value.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      }
+    },
+    {
+      "id": "size-of-flattened",
+      "title": "qti-container-size counts the flattened values",
+      "note": "info\u00a72.11.3.8: A, B and {C,D} give {A,B,C,D}; its size (info\u00a72.11.3.32) is 4, so the container holds no nested container.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-container-size><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value><qti-multiple><qti-base-value base-type='identifier'>C</qti-base-value><qti-base-value base-type='identifier'>D</qti-base-value></qti-multiple></qti-multiple></qti-container-size></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        }
+      }
+    }
+  ]
+}

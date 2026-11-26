@@ -1,0 +1,422 @@
+{
+  "subject": "qti-substring",
+  "specRef": "info§5.139#Data_Substring",
+  "context": "response",
+  "cases": [
+    {
+      "id": "equal-strings",
+      "title": "identical strings are substrings of each other",
+      "note": "info§2.11.3.46/5.139: true if one expression is a substring of the other, false if not; a string is a substring of itself (operand order irrelevant).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hello"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "disjoint-strings",
+      "title": "unrelated strings give false",
+      "note": "info§2.11.3.46/5.139: true if one expression is a substring of the other, false if not; neither contains the other (operand order irrelevant).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "abc"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "xyz"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "case-differs-sensitive",
+      "title": "case-sensitive=true: differing case is not a substring (equal-length strings)",
+      "specRef": "info§5.139.1#DataCharacteristic_Substring.Attr_case-sensitive",
+      "note": "info§5.139.1: if true the match is case sensitive.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "HELLO"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "hello"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "case-differs-insensitive",
+      "title": "case-sensitive=false: differing case still matches (equal-length strings)",
+      "specRef": "info§5.139.1#DataCharacteristic_Substring.Attr_case-sensitive",
+      "note": "info§5.139.1: if false the match is not case sensitive.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='false'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "HELLO"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "hello"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "spec-example-hell-shell-sensitive",
+      "title": "spec example: \"Hell\" is not a substring of \"Shell\" when case-sensitive",
+      "specRef": "info§5.139.1#DataCharacteristic_Substring.Attr_case-sensitive",
+      "note": "info§5.139.1: if 'true' then the match is case sensitive and, for example, \"Hell\" is not a substring of \"Shell\". (False under either operand order.)",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hell"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Shell"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "spec-example-hell-shell-insensitive-needle-first",
+      "title": "spec example: \"Hell\" is a substring of \"Shell\" when not case-sensitive (Hell first)",
+      "specRef": "info§5.139.1#DataCharacteristic_Substring.Attr_case-sensitive",
+      "note": "info§5.139.1: if 'false' then the match is not case sensitive and \"Hell\" is a substring of \"Shell\". Operand order of the example is not given.",
+      "ambiguity": {
+        "question": "qti-substring operand order is stated two ways. info§2.11.3.46: 'true if the first expression is a substring of the second expression'. info§5.139.2: the two expressions 'provide the source string and the substring to be located in the full string' (listing the source/full string first). Candidates: (a) first operand = the needle, second = the haystack (first is a substring of the second); (b) first operand = the full string, second = the substring to find.",
+        "decision": "First operand is the substring searched for, second operand is the full string",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='false'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hell"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Shell"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "spec-example-hell-shell-insensitive-haystack-first",
+      "title": "\"Shell\" first, \"Hell\" second, not case-sensitive: the first operand is the needle, so false",
+      "specRef": "info§5.139.1#DataCharacteristic_Substring.Attr_case-sensitive",
+      "note": "info§5.139.1: if 'false' then the match is not case sensitive and \"Hell\" is a substring of \"Shell\". Operand order of the example is not given.",
+      "ambiguity": {
+        "question": "qti-substring operand order is stated two ways. info§2.11.3.46: 'true if the first expression is a substring of the second expression'. info§5.139.2: the two expressions 'provide the source string and the substring to be located in the full string' (listing the source/full string first). Candidates: (a) first operand = the needle, second = the haystack (first is a substring of the second); (b) first operand = the full string, second = the substring to find.",
+        "decision": "First operand is the substring searched for, second operand is the full string: 'Shell' is not a substring of 'Hell', false",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='false'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Shell"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hell"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "strict-containment-needle-first",
+      "title": "\"ell\" first, \"Shell\" second, case-sensitive: containment in one direction only",
+      "note": "info§2.11.3.46: first expression is a substring of the second.",
+      "ambiguity": {
+        "question": "qti-substring operand order is stated two ways. info§2.11.3.46: 'true if the first expression is a substring of the second expression'. info§5.139.2: the two expressions 'provide the source string and the substring to be located in the full string' (listing the source/full string first). Candidates: (a) first operand = the needle, second = the haystack (first is a substring of the second); (b) first operand = the full string, second = the substring to find.",
+        "decision": "First operand is the substring searched for, second operand is the full string",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "ell"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Shell"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "strict-containment-haystack-first",
+      "title": "\"Shell\" first, \"ell\" second, case-sensitive: containment in the other direction only",
+      "note": "info§2.11.3.46: first expression is a substring of the second.",
+      "ambiguity": {
+        "question": "qti-substring operand order is stated two ways. info§2.11.3.46: 'true if the first expression is a substring of the second expression'. info§5.139.2: the two expressions 'provide the source string and the substring to be located in the full string' (listing the source/full string first). Candidates: (a) first operand = the needle, second = the haystack (first is a substring of the second); (b) first operand = the full string, second = the substring to find.",
+        "decision": "First operand is the substring searched for, second operand is the full string",
+        "decidedBy": "ADR 0018"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Shell"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "ell"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "null-first",
+      "title": "NULL first operand gives NULL",
+      "note": "info§2.11.3.46: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Shell"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-second",
+      "title": "NULL second operand gives NULL",
+      "note": "info§2.11.3.46: if either sub-expression is NULL the result is NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Hell"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-string-is-null",
+      "title": "an empty-string operand is NULL, so the result is NULL",
+      "note": "info§2.2.2: empty strings are always treated as NULL values; info§2.11.3.46: NULL operand gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='true'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": ""
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Shell"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "empty-string-second-is-null",
+      "title": "an empty-string second operand is NULL too",
+      "note": "info§2.2.2: empty strings are always treated as NULL values; info§2.11.3.46: NULL operand gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='A' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='B' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-substring case-sensitive='false'><qti-variable identifier='A'/><qti-variable identifier='B'/></qti-substring></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "Shell"
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": ""
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    }
+  ]
+}

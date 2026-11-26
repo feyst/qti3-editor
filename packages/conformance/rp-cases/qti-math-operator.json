@@ -1,0 +1,1454 @@
+{
+  "subject": "qti-math-operator",
+  "specRef": [
+    "info§5.91#Data_MathOperator",
+    "info§5.91.1#DataCharacteristic_MathOperator.Attr_name"
+  ],
+  "context": "response",
+  "cases": [
+    {
+      "id": "sin",
+      "title": "sin(pi/6) = 0.5",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sin'><qti-base-value base-type='float'>0.5235987755982988</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "cos",
+      "title": "cos(pi/3) = 0.5",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='cos'><qti-base-value base-type='float'>1.0471975511965976</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "tan",
+      "title": "tan(pi/4) = 1",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='tan'><qti-base-value base-type='float'>0.7853981633974483</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "sec",
+      "title": "sec(0) = 1/cos(0) = 1",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sec'><qti-base-value base-type='float'>0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "sec-pi-third",
+      "title": "sec(pi/3) = 1/cos(pi/3) = 2",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sec'><qti-base-value base-type='float'>1.0471975511965976</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "csc",
+      "title": "csc(pi/2) = 1/sin(pi/2) = 1",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='csc'><qti-base-value base-type='float'>1.5707963267948966</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "csc-pi-sixth",
+      "title": "csc(pi/6) = 1/sin(pi/6) = 2",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='csc'><qti-base-value base-type='float'>0.5235987755982988</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "cot",
+      "title": "cot(pi/4) = 1/tan(pi/4) = 1",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='cot'><qti-base-value base-type='float'>0.7853981633974483</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "asin",
+      "title": "asin(1) = pi/2",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='asin'><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5707963267948966
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "acos",
+      "title": "acos(0.5) = pi/3",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='acos'><qti-base-value base-type='float'>0.5</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0471975511965976
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan",
+      "title": "atan(1) = pi/4",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan'><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.7853981633974483
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2",
+      "title": "atan2(1,1) = pi/4 (first argument is y, second is x)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>1.0</qti-base-value><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.7853981633974483
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-second-quadrant",
+      "title": "atan2(1,-1) = 3*pi/4",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>1.0</qti-base-value><qti-base-value base-type='float'>-1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.356194490192345
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "asec",
+      "title": "asec(2) = acos(1/2) = pi/3",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='asec'><qti-base-value base-type='float'>2.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0471975511965976
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "acsc",
+      "title": "acsc(2) = asin(1/2) = pi/6",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='acsc'><qti-base-value base-type='float'>2.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5235987755982988
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "acot",
+      "title": "acot(1) = atan(1/1) = pi/4",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='acot'><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.7853981633974483
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "sinh",
+      "title": "sinh(1)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sinh'><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.1752011936438014
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "cosh",
+      "title": "cosh(1)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='cosh'><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5430806348152437
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "tanh",
+      "title": "tanh(1)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='tanh'><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.7615941559557649
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "sech",
+      "title": "sech(1) = 1/cosh(1)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sech'><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.6480542736638855
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "csch",
+      "title": "csch(1) = 1/sinh(1)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='csch'><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.8509181282393216
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "coth",
+      "title": "coth(1) = 1/tanh(1)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='coth'><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.3130352854993315
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "log",
+      "title": "log(100)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "ambiguity": {
+        "question": "The spec does not say which base 'log' uses (and 'ln' is a separate name). Is log(100) = 2 (base 10) or 4.605... (natural logarithm)?",
+        "decision": "log is base 10: log(100) = 2",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='log'><qti-base-value base-type='float'>100.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "ln",
+      "title": "ln(10) natural logarithm",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='ln'><qti-base-value base-type='float'>10.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.302585092994046
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "exp",
+      "title": "exp(1) = e",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='exp'><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.718281828459045
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "abs-float",
+      "title": "abs(-2.5) = 2.5",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='abs'><qti-base-value base-type='float'>-2.5</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        }
+      }
+    },
+    {
+      "id": "abs-integer-result-float",
+      "title": "abs of an integer operand: the result is a float (only signum, floor, ceil return integers)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='abs'><qti-base-value base-type='integer'>-3</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "signum-negative",
+      "title": "signum(-2.5) = -1, an integer",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='signum'><qti-base-value base-type='float'>-2.5</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -1
+        }
+      }
+    },
+    {
+      "id": "signum-zero",
+      "title": "signum(0) = 0, an integer",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='signum'><qti-base-value base-type='integer'>0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "signum-positive",
+      "title": "signum(7) = 1, an integer",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='signum'><qti-base-value base-type='integer'>7</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "floor-positive",
+      "title": "floor(2.7) = 2, an integer",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='floor'><qti-base-value base-type='float'>2.7</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "floor-negative",
+      "title": "floor(-2.5) = -3 (towards -infinity)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='floor'><qti-base-value base-type='float'>-2.5</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -3
+        }
+      }
+    },
+    {
+      "id": "floor-integer-operand",
+      "title": "floor of an integer operand is that integer",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='floor'><qti-base-value base-type='integer'>5</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      }
+    },
+    {
+      "id": "ceil-positive",
+      "title": "ceil(2.1) = 3, an integer",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='ceil'><qti-base-value base-type='float'>2.1</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "ceil-negative",
+      "title": "ceil(-2.5) = -2 (towards +infinity)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='ceil'><qti-base-value base-type='float'>-2.5</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -2
+        }
+      }
+    },
+    {
+      "id": "toDegrees",
+      "title": "toDegrees(pi) = 180",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='toDegrees'><qti-base-value base-type='float'>3.141592653589793</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 180
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "toRadians",
+      "title": "toRadians(180) = pi",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='toRadians'><qti-base-value base-type='float'>180.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.141592653589793
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "integer-operand-sin",
+      "title": "an integer operand is accepted for sin: sin(0) = 0",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sin'><qti-base-value base-type='integer'>0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "response-operand",
+      "title": "operand taken from a response variable: cos(0) = 1",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='cos'><qti-variable identifier='R'/></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "null-operand",
+      "title": "a NULL operand gives NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sin'><qti-variable identifier='R'/></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "null-operand-floor",
+      "title": "a NULL operand gives NULL also for integer-valued floor",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='floor'><qti-variable identifier='R'/></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "atan2-null-operand",
+      "title": "atan2 with a NULL second operand gives NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>1.0</qti-base-value><qti-variable identifier='R'/></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "asin-out-of-domain",
+      "title": "asin(2) is outside the natural domain: NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='asin'><qti-base-value base-type='float'>2.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "acos-out-of-domain",
+      "title": "acos(-2) is outside the natural domain: NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='acos'><qti-base-value base-type='float'>-2.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "log-zero",
+      "title": "log(0) is outside the natural domain: NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='log'><qti-base-value base-type='float'>0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "log-negative",
+      "title": "log(-1) is outside the natural domain: NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='log'><qti-base-value base-type='float'>-1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "ln-zero",
+      "title": "ln(0) is outside the natural domain: NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='ln'><qti-base-value base-type='float'>0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "ln-negative",
+      "title": "ln(-1) is outside the natural domain: NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='ln'><qti-base-value base-type='float'>-1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "asec-out-of-domain",
+      "title": "asec(0.5) (|x| < 1) is outside the natural domain: NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='asec'><qti-base-value base-type='float'>0.5</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "acsc-out-of-domain",
+      "title": "acsc(0.5) (|x| < 1) is outside the natural domain: NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='acsc'><qti-base-value base-type='float'>0.5</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "csc-zero",
+      "title": "csc(0): the value of sin is 0, so the reciprocal csc is NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='csc'><qti-base-value base-type='float'>0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "cot-zero",
+      "title": "cot(0): the value of tan is 0, so the reciprocal cot is NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='cot'><qti-base-value base-type='float'>0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "csch-zero",
+      "title": "csch(0): sinh is 0, so the reciprocal csch is NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='csch'><qti-base-value base-type='float'>0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "coth-zero",
+      "title": "coth(0): tanh is 0, so the reciprocal coth is NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='coth'><qti-base-value base-type='float'>0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "csc-minus-zero",
+      "title": "csc(-0): the value of sin is -0, so the reciprocal csc is NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='csc'><qti-base-value base-type='float'>-0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "sec-nan",
+      "title": "sec(NaN): if the argument is NaN the result is NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sec'><qti-base-value base-type='float'>NaN</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "csch-nan",
+      "title": "csch(NaN): if the argument is NaN the result is NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='csch'><qti-base-value base-type='float'>NaN</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "sech-inf",
+      "title": "sech(INF): cosh(INF) is INF, so the reciprocal sech is 0",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sech'><qti-base-value base-type='float'>INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "csch-minus-inf",
+      "title": "csch(-INF): sinh(-INF) is -INF, so the reciprocal csch is 0",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='csch'><qti-base-value base-type='float'>-INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "acot-negative",
+      "title": "acot(-1)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "ambiguity": {
+        "question": "The spec does not define the range of acot. Is acot(-1) = atan(1/-1) = -pi/4 (range (-pi/2, pi/2]) or 3*pi/4 (range (0, pi))?",
+        "decision": "acot(-1) = -pi/4",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='acot'><qti-base-value base-type='float'>-1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -0.7853981633974483
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-zero-positive",
+      "title": "atan2: first +0, second positive: 0",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>0.0</qti-base-value><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-minus-zero-positive",
+      "title": "atan2: first -0, second positive: 0",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>-0.0</qti-base-value><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-zero-negative",
+      "title": "atan2: first +0, second negative: pi",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>0.0</qti-base-value><qti-base-value base-type='float'>-1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.141592653589793
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-minus-zero-negative",
+      "title": "atan2: first -0, second negative: -pi",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>-0.0</qti-base-value><qti-base-value base-type='float'>-1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -3.141592653589793
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-positive-zero",
+      "title": "atan2: first positive, second zero: pi/2",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>1.0</qti-base-value><qti-base-value base-type='float'>0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5707963267948966
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-negative-zero",
+      "title": "atan2: first negative, second zero: -pi/2",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>-1.0</qti-base-value><qti-base-value base-type='float'>0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -1.5707963267948966
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-finite-positive-inf",
+      "title": "atan2: first positive and finite, second INF: 0",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>1.0</qti-base-value><qti-base-value base-type='float'>INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-finite-negative-inf",
+      "title": "atan2: first negative and finite, second INF: 0",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>-1.0</qti-base-value><qti-base-value base-type='float'>INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-finite-positive-minus-inf",
+      "title": "atan2: first positive and finite, second -INF: pi",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>1.0</qti-base-value><qti-base-value base-type='float'>-INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.141592653589793
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-finite-negative-minus-inf",
+      "title": "atan2: first negative and finite, second -INF: -pi",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>-1.0</qti-base-value><qti-base-value base-type='float'>-INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -3.141592653589793
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-inf-finite",
+      "title": "atan2: first INF, second finite: pi/2",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>INF</qti-base-value><qti-base-value base-type='float'>2.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5707963267948966
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-minus-inf-finite",
+      "title": "atan2: first -INF, second finite: -pi/2",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>-INF</qti-base-value><qti-base-value base-type='float'>2.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -1.5707963267948966
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-inf-inf",
+      "title": "atan2: both INF: pi/4",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>INF</qti-base-value><qti-base-value base-type='float'>INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.7853981633974483
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-inf-minus-inf",
+      "title": "atan2: first INF, second -INF: 3*pi/4",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>INF</qti-base-value><qti-base-value base-type='float'>-INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.356194490192345
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-minus-inf-inf",
+      "title": "atan2: first -INF, second INF: -pi/4",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>-INF</qti-base-value><qti-base-value base-type='float'>INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -0.7853981633974483
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-minus-inf-minus-inf",
+      "title": "atan2: both -INF: -3*pi/4",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>-INF</qti-base-value><qti-base-value base-type='float'>-INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -2.356194490192345
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-nan-first",
+      "title": "atan2: first argument NaN: NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>NaN</qti-base-value><qti-base-value base-type='float'>1.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-nan-second",
+      "title": "atan2: second argument NaN: NULL",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>1.0</qti-base-value><qti-base-value base-type='float'>NaN</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "atan2-origin",
+      "title": "atan2(0,0)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "ambiguity": {
+        "question": "The atan2 rules of the spec do not cover (+0,+0). Is the result 0 (usual atan2 convention), NULL (outside the natural domain) or something else?",
+        "decision": "atan2(0,0) = 0",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>0.0</qti-base-value><qti-base-value base-type='float'>0.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "sin-nan",
+      "title": "sin(NaN)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "ambiguity": {
+        "question": "The NaN rule is only worded for the reciprocal functions and atan2. For the other functions (here sin): is the result NULL (NaN is outside the domain) or NaN?",
+        "decision": "sin(NaN) is NULL",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sin'><qti-base-value base-type='float'>NaN</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "sin-inf",
+      "title": "sin(INF)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "ambiguity": {
+        "question": "sin is undefined for INF. The spec has no rule for this: is the result NULL (outside the natural domain) or NaN?",
+        "decision": "sin(INF) is NULL",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='sin'><qti-base-value base-type='float'>INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "exp-overflow",
+      "title": "exp(1000) exceeds the float range",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "ambiguity": {
+        "question": "The spec states no overflow rule for qti-math-operator (it does for qti-divide and qti-power: outside the float value set gives NULL). Is exp(1000) NULL, or INF?",
+        "decision": "exp(1000) is NULL (outside the float value set)",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='exp'><qti-base-value base-type='float'>1000.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "floor-inf",
+      "title": "floor(INF)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "ambiguity": {
+        "question": "floor returns an integer, which has no INF; the spec has no rule for INF operands of floor/ceil/signum. NULL, or INF (as qti-round/qti-truncate word it)?",
+        "decision": "floor(INF) = INF",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='floor'><qti-base-value base-type='float'>INF</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": "INF"
+        }
+      }
+    },
+    {
+      "id": "tan-pi-half",
+      "title": "tan(pi/2)",
+      "note": "info§2.11.3.39 (qti-math-operator): 1 or more single numerical sub-expressions; trigonometric functions take radians; the result is a float, except signum, floor and ceil which return an integer; NULL operand gives NULL; an operand outside the natural domain (log(0), asin(2)) gives NULL. The function itself is taken as the standard mathematical function of that name.",
+      "ambiguity": {
+        "question": "With a double pi/2 the tangent is a huge finite value (1.6e16), not INF. The spec rule 'if the value of tan is INF then cot is 0' cannot be reached with a finite double argument; is this case's expectation right (the huge finite value) or must tan at pi/2 be INF/NULL?",
+        "decision": "The large finite value is correct for a finite double pi/2",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='tan'><qti-base-value base-type='float'>1.5707963267948966</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "responses": {},
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.633123935319537e16
+        }
+      },
+      "epsilon": 100000000000.0
+    }
+  ]
+}
