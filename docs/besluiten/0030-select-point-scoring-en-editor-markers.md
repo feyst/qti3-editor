@@ -61,15 +61,23 @@ Daardoor wordt MAXSCORE (ADR 0029) afhankelijk van het aantal gebieden.
     gerenderde maat kent.
   - Per as: x-waarden (rect x1 en x2, middelpunt-x, horizontale straal van een ellips, x van een
     poly-punt) zijn een percentage van de breedte; y-waarden en de verticale straal van een ellips
-    van de hoogte; de straal van een circle van de **kleinste** van beide zijden (de spec zwijgt;
-    zo blijft de cirkel in beeld). Pixelwaarden en procenten mogen gemengd worden.
+    van de hoogte; de straal van een circle van de **kleinste** van beide zijden. Dat laatste
+    zegt de spec zelf bij Coords (info §7.9): "When the radius value is a percentage value, user
+    agents should calculate the final radius value based on the associated object's width and
+    height. The radius should be the smaller value of the two." Pixelwaarden en procenten mogen
+    gemengd worden.
   - `qti-inside` kijkt naar de afbeelding van de respons in zijn eerste `qti-variable`.
   - Ontbreekt een maat, of is `width` of `height` zelf een percentage: het gebied is niet te
     evalueren. Melding `rp.coords-percent-no-size` (`element`, `response`, `entry`); een
     area-map-entry telt dan als "niet geraakt" en `qti-inside` geeft NULL (tenzij een ander punt
     wel binnen een pixelgebied valt). Nooit stil als pixels rekenen.
-  - Status: interpretatie van model-dev, **ter bevestiging door de spec-analist** (vooral de
-    straal van een circle).
+  - Status: bevestigd door de spec-analist.
+    - De straal en de per-as-regel volgen info §7.9.
+    - Bij een area mapping is "the associated object" de afbeelding van de gebonden interactie.
+      Dat is onze interpretatie, omdat de spec die koppeling voor de declaratie niet legt (zie
+      boven).
+    - Een niet te evalueren gebied melden en niet als pixels rekenen is de veilige keuze. De spec
+      zegt hier niets over.
 - `parseCoords` bewaart `%` per waarde (`{ value, percent }`) in plaats van het weg te laten.
 - Op de 1EdTech-lijst.
 
