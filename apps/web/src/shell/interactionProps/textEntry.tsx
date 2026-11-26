@@ -1,4 +1,4 @@
-import { setAttribute } from '@qti3-editor/editor';
+import { freeStringIdentifier, setAttribute, withAttr } from '@qti3-editor/editor';
 import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
@@ -20,6 +20,11 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
   return (
     <>
       <PropertySection title={editorT('page.props.choice.howAnswer')} count={3}>
+        {state['custom'] === true ? (
+          <p className="qe-hint" role="note">
+            {editorT('editor.interaction.text-entry.customScores')}
+          </p>
+        ) : null}
         <Row id="textEntry.answerIs" label={editorT('editor.interaction.text-entry.answerIs')}>
           {(f) => (
             <select
@@ -27,6 +32,10 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
               className="qe-input"
               value={baseType}
               onChange={(e) => {
+                if (state['custom'] === true && e.target.value !== 'string') {
+                  apply({ announce: editorT('editor.interaction.text-entry.scoresKept') });
+                  return;
+                }
                 apply({ state: { baseType: e.target.value }, step: true });
               }}
             >
@@ -113,9 +122,41 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
       </PropertySection>
       <PropertySection
         title={editorT('page.props.choice.answerVariable')}
-        count={1}
+        count={2}
         defaultOpen={false}
       >
+        <Row
+          id="textEntry.stringIdentifier"
+          label={editorT('page.props.inline.stringId')}
+          extra={
+            xml.attributes['string-identifier']
+              ? {
+                  hint: `${editorT('page.props.choice.answerName')}: ${xml.attributes['string-identifier']}`,
+                }
+              : {}
+          }
+        >
+          {(f) => (
+            <input
+              {...f}
+              type="checkbox"
+              className="qe-checkbox"
+              checked={Boolean(xml.attributes['string-identifier'])}
+              onChange={(e) => {
+                apply({
+                  xml: e.target.checked
+                    ? withAttr(
+                        xml,
+                        'string-identifier',
+                        freeStringIdentifier(ctx.sel.editor.currentItem().root, xml),
+                      )
+                    : withAttr(xml, 'string-identifier', null),
+                  step: true,
+                });
+              }}
+            />
+          )}
+        </Row>
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>

@@ -23,7 +23,11 @@ export interface MenuItemNode {
   readonly role?: 'checkbox' | 'radio';
   readonly checked?: boolean;
   readonly state: CommandState;
+  /** Why a disabled item cannot be used now; shown on the line under its label and described to screen readers. */
+  readonly reason?: string;
   onSelect: () => void;
+  /** Enter or a click on a disabled item that has a reason: the app says the reason (role=status). */
+  onDisabled?: () => void;
 }
 export interface MenuSubmenuNode {
   readonly kind: 'submenu';
@@ -340,7 +344,10 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
   };
 
   const activate = (node: MenuItemNode) => {
-    if (node.state !== 'ready') return;
+    if (node.state !== 'ready') {
+      if (node.reason) node.onDisabled?.();
+      return;
+    }
     closeAll();
     setShowMnemonics(false);
     const target = returnRef.current;
@@ -416,6 +423,7 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
               data-label={node.label}
               data-planned={planned ? 'true' : undefined}
               aria-disabled={disabled ? 'true' : undefined}
+              aria-describedby={disabled && node.reason ? `qe-reason-${node.id}` : undefined}
               aria-checked={node.role ? (node.checked ?? false) : undefined}
               aria-keyshortcuts={node.ariaKeyShortcuts || undefined}
               onClick={() => {
@@ -425,7 +433,14 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
               <span className="qe-menuitem-check" aria-hidden="true">
                 {node.role && node.checked ? '✓' : ''}
               </span>
-              <span className="qe-menuitem-label">{node.label}</span>
+              <span className="qe-menuitem-label">
+                {node.label}
+                {disabled && node.reason ? (
+                  <span id={`qe-reason-${node.id}`} className="qe-menuitem-reason">
+                    {node.reason}
+                  </span>
+                ) : null}
+              </span>
               {planned ? <span className="qe-menuitem-tag">{plannedLabel}</span> : null}
               {node.shortcut ? (
                 <span className="qe-menuitem-shortcut" aria-hidden="true">

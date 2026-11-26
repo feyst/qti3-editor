@@ -9,6 +9,7 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useRef, useState } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
+import { ChangeTypeDialog } from './ChangeTypeDialog';
 import type { Doc } from './store';
 
 type FormulaRequest = Extract<DialogRequest, { kind: 'formula' }>;
@@ -18,6 +19,7 @@ type ImageRequest = Extract<DialogRequest, { kind: 'image' }>;
 export function PageDialogs({ doc }: { doc: Doc }) {
   const request = doc.page.dialog;
   if (!request) return null;
+  if (request.kind === 'changeType') return <ChangeTypeDialog doc={doc} request={request} />;
   return request.kind === 'formula' ? (
     <FormulaDialog doc={doc} request={request} />
   ) : (

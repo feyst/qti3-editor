@@ -5,6 +5,7 @@ import {
   type XmlNode,
 } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
+import { scoreLine, scoreText } from './tryScore';
 import { h, setAttr, setText, setValue, syncList } from './dom';
 import type { Binding, InteractionKind, RenderContext } from './kind';
 import { elementsOf, sameList, textOf, withAttr } from './model';
@@ -31,6 +32,8 @@ type EntryState = {
   answers: string[];
   ignoreCase: boolean;
   baseType: BaseType;
+  /** The mapping has its own scores or bounds (an imported item); they are kept, never reset. */
+  custom?: boolean;
 };
 
 const declarationOf = (root: XmlElement, id: string | undefined) =>
@@ -52,11 +55,18 @@ export function readEntryState(decl: XmlElement): EntryState | null {
       : first !== undefined
         ? [first]
         : [];
+  const custom =
+    mapping !== undefined &&
+    (entries.some((e) => (e.attributes['mapped-value'] ?? '1') !== '1') ||
+      mapping.attributes['lower-bound'] !== undefined ||
+      mapping.attributes['upper-bound'] !== undefined ||
+      (mapping.attributes['default-value'] ?? '0') !== '0');
   return {
     answers,
     ignoreCase:
       entries.length > 0 && entries.every((e) => e.attributes['case-sensitive'] === 'false'),
     baseType: base as BaseType,
+    custom,
   };
 }
 
@@ -125,18 +135,28 @@ function syncDeclaration(
     ignoreCase === current.ignoreCase &&
     !(baseType !== 'string' && hasMapping);
   if (same) return next;
+  const existing = elementsOf(decl, 'qti-mapping')[0];
   const rest = next.children.filter((c) => !(c.kind === 'element' && c.name === 'qti-mapping'));
-  if (wantMapping) {
+  // Scores and bounds the item already has are kept: only the answer list and, when the author
+  // toggled it, Ignore capitals change. A new answer gets the default (mapped-value 1).
+  const custom = current?.custom === true;
+  const toggled = current !== null && ignoreCase !== current.ignoreCase;
+  if (custom && baseType !== 'string') return next;
+  if (wantMapping || custom) {
+    const previous = existing ? elementsOf(existing, 'qti-map-entry') : [];
     const mapping = createElement(
       'qti-mapping',
-      { 'default-value': '0' },
-      answers.map((a) =>
-        createElement('qti-map-entry', {
+      existing ? { ...existing.attributes } : { 'default-value': '0' },
+      answers.map((a) => {
+        const prev = previous.find((e) => e.attributes['map-key'] === a);
+        if (prev)
+          return toggled ? withAttr(prev, 'case-sensitive', ignoreCase ? 'false' : 'true') : prev;
+        return createElement('qti-map-entry', {
           'map-key': a,
           'mapped-value': '1',
           'case-sensitive': ignoreCase ? 'false' : 'true',
-        }),
-      ) as QtiChild<'qti-mapping'>[],
+        });
+      }) as QtiChild<'qti-mapping'>[],
     );
     const at = rest.findLastIndex(
       (c) =>
@@ -279,21 +299,22 @@ function build(host: HTMLElement): HTMLElement {
   });
   typeSelect.addEventListener('change', () => {
     const c = ctx();
-    if (c) c.edit({ state: { baseType: typeSelect.value }, step: true });
+    if (!c) return;
+    // Numbers have no mapping (MAP-01): scores the item already has would be lost.
+    if (entryState(c.state).custom === true && typeSelect.value !== 'string') {
+      typeSelect.value = entryState(c.state).baseType ?? 'string';
+      c.announce(c.t('editor.interaction.text-entry.scoresKept'));
+      return;
+    }
+    c.edit({ state: { baseType: typeSelect.value }, step: true });
   });
   const result = (c: RenderContext) => {
     const s = entryState(c.state);
     const base = s.baseType ?? 'string';
-    const ok = answersOf(c.key, c.state)
-      .filter((a) => a !== '')
-      .some(
-        (a) =>
-          normal(a, s.ignoreCase === true, base) ===
-          normal(tryInput.value, s.ignoreCase === true, base),
-      );
-    const text = ok
-      ? c.t('editor.interaction.try.correct', { s: 1, max: 1 })
-      : c.t('editor.interaction.try.wrong', { max: 1 });
+    const text = scoreLine(
+      c.t,
+      scoreText(answersOf(c.key, c.state), s.ignoreCase === true, base, tryInput.value),
+    );
     setText(status, text);
     c.announce(text);
   };
@@ -394,8 +415,16 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   );
   typeSelect.value = s.baseType ?? 'string';
   const multiple = rows.filter((a) => a !== '').length > 1;
-  hint.hidden = !multiple;
-  setText(hint, multiple ? t('editor.interaction.text-entry.moreHint') : '');
+  const custom = s.custom === true;
+  hint.hidden = !multiple && !custom;
+  setText(
+    hint,
+    custom
+      ? t('editor.interaction.text-entry.customScores')
+      : multiple
+        ? t('editor.interaction.text-entry.moreHint')
+        : '',
+  );
   setAttr(trying, 'aria-label', t('editor.interaction.try.title'));
   setAttr(tryInput, 'aria-label', t('editor.interaction.try.typeAnswer'));
   setText(check, t('editor.interaction.try.check'));
@@ -421,3 +450,20 @@ export const textEntryKind: InteractionKind = {
   render,
   firstControl: '.qe-ix-text',
 };
+
+/**
+ * A free identifier for "Also keep raw text in": `STRING`, `STRING_2`, ...; never the response
+ * identifier of the interaction (STRID-01) and never one the item uses for a variable.
+ */
+export function freeStringIdentifier(item: XmlElement, interaction: XmlElement): string {
+  const taken = new Set<string>([interaction.attributes['response-identifier'] ?? '']);
+  for (const name of [
+    'qti-response-declaration',
+    'qti-outcome-declaration',
+    'qti-template-declaration',
+    'qti-context-declaration',
+  ])
+    for (const d of elementsOf(item, name)) taken.add(d.attributes['identifier'] ?? '');
+  if (!taken.has('STRING')) return 'STRING';
+  for (let n = 2; ; n += 1) if (!taken.has(`STRING_${String(n)}`)) return `STRING_${String(n)}`;
+}

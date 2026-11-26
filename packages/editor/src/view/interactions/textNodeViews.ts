@@ -374,6 +374,9 @@ function gapView(env: NodeViewEnv): NodeViewConstructor {
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
         dispatchOp(view, env, removeGap(view.state, at));
+      } else if (e.key === 'F10' && e.shiftKey) {
+        e.preventDefault();
+        env.openMenu?.(at, dom);
       } else if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
@@ -587,6 +590,9 @@ function hottextWordView(env: NodeViewEnv): NodeViewConstructor {
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
         dispatchOp(view, env, makePlain(view.state, at));
+      } else if (e.key === 'F10' && e.shiftKey) {
+        e.preventDefault();
+        env.openMenu?.(at, dom);
       } else if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();

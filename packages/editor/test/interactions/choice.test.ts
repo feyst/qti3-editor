@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
+import { createItem, parseItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { createPageEditor } from '../../src/view/createPageEditor';
 import {
@@ -172,5 +172,74 @@ describe('choice object on the page', () => {
     expect(values(decl)).toEqual(['ChoiceB', 'ChoiceA', 'ChoiceC']);
     const result = await validateXsd({ item: serializeItem(page.currentItem()) });
     expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
+  });
+});
+
+describe('an imported order item', () => {
+  // The key says C, A, B; the document lists A, B, C.
+  const imported = () =>
+    parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="t" time-dependent="false" xml:lang="en">
+<qti-response-declaration identifier="RESPONSE" cardinality="ordered" base-type="identifier">
+<qti-correct-response><qti-value>C</qti-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-correct-response>
+</qti-response-declaration>
+<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+<qti-item-body><qti-order-interaction response-identifier="RESPONSE" shuffle="true"><qti-simple-choice identifier="A">a</qti-simple-choice><qti-simple-choice identifier="B">b</qti-simple-choice><qti-simple-choice identifier="C">c</qti-simple-choice></qti-order-interaction></qti-item-body>
+<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`);
+
+  const open = () => {
+    const mount = document.createElement('div');
+    document.body.appendChild(mount);
+    const original = imported();
+    const page = createPageEditor(mount, {
+      item: original,
+      t,
+      itemLanguage: 'en',
+      callbacks: {
+        announce: () => undefined,
+        status: () => undefined,
+        onChange: () => undefined,
+        onSelection: () => undefined,
+        onPasteReport: () => undefined,
+        requestDialog: () => undefined,
+        requestBlockMenu: () => undefined,
+        requestLeave: () => undefined,
+      },
+      label: 'Item text',
+      describedBy: 'help',
+    });
+    return { page, mount, original };
+  };
+
+  it('shows the rows in the order of the key and writes nothing when opened', () => {
+    const { page, mount, original } = open();
+    const shown = Array.from(mount.querySelectorAll<HTMLInputElement>('.qe-ix-row input')).map(
+      (i) => i.value,
+    );
+    expect(shown).toEqual(['c', 'a', 'b']);
+    expect(serializeItem(page.currentItem())).toBe(serializeItem(original));
+  });
+
+  it('the first move rewrites the key to the shown order and keeps the start order', () => {
+    const { page, mount } = open();
+    const first = mount.querySelectorAll<HTMLInputElement>('.qe-ix-row input')[0];
+    first?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        altKey: true,
+        shiftKey: true,
+        bubbles: true,
+      }),
+    );
+    const xml = serializeItem(page.currentItem());
+    expect(xml.match(/<qti-value>(\w)<\/qti-value>/g)).toEqual([
+      '<qti-value>A</qti-value>',
+      '<qti-value>C</qti-value>',
+      '<qti-value>B</qti-value>',
+    ]);
+    // The document order (the start order when not shuffled) is untouched.
+    expect(xml.indexOf('identifier="A"')).toBeLessThan(xml.indexOf('identifier="B"'));
+    expect(xml.indexOf('identifier="B"')).toBeLessThan(xml.indexOf('identifier="C"'));
   });
 });

@@ -125,6 +125,9 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('insert.dropdown', 'menu.insert.question.dropdown'),
       item('insert.order', 'menu.insert.question.order'),
       item('insert.match', 'menu.insert.question.match'),
+      item('insert.associate', 'menu.insert.question.associate'),
+      item('insert.gapMatch', 'menu.insert.question.gapMatch'),
+      item('insert.hottext', 'menu.insert.question.hottext'),
       sep(),
       item('insert.allQuestions', 'menu.insert.question.all'),
     ]),
@@ -171,6 +174,11 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('format.speech.emphasis', 'menu.format.speechMenu.emphasis'),
     ]),
     item('format.screenReaderLabel', 'menu.format.screenReaderLabel'),
+    sep(),
+    item('format.makeGap', 'menu.format.makeGap'),
+    item('format.makeDropdown', 'menu.format.makeDropdown'),
+    item('format.makeAnswerBox', 'menu.format.makeAnswerBox'),
+    item('format.makeSelectable', 'menu.format.makeSelectable'),
   ];
 
   const itemMenu: Spec[] = [
@@ -178,6 +186,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('item.nextProblem', 'menu.item.nextProblem'),
     item('item.previousProblem', 'menu.item.previousProblem'),
     sep(),
+    item('item.changeType', 'menu.item.changeType'),
     item('item.scoring', 'menu.item.scoring'),
     item('item.feedback', 'menu.item.feedback'),
     item('item.accessibility', 'menu.item.accessibility'),
@@ -214,6 +223,23 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     { id: 'help', key: 'menu.help.title', mnemonic: 'H', items: help },
   ];
 }
+
+/** QTI element names of commands, so Alt+Q finds them on the QTI name too. */
+export const COMMAND_QTI_NAMES: Readonly<Record<string, readonly string[]>> = {
+  'insert.multipleChoice': ['qti-choice-interaction'],
+  'insert.order': ['qti-order-interaction'],
+  'insert.match': ['qti-match-interaction'],
+  'insert.associate': ['qti-associate-interaction'],
+  'insert.gapMatch': ['qti-gap-match-interaction', 'qti-gap-text'],
+  'insert.hottext': ['qti-hottext-interaction'],
+  'insert.shortAnswer': ['qti-text-entry-interaction'],
+  'insert.longAnswer': ['qti-extended-text-interaction'],
+  'insert.dropdown': ['qti-inline-choice-interaction'],
+  'format.makeGap': ['qti-gap'],
+  'format.makeDropdown': ['qti-inline-choice-interaction'],
+  'format.makeAnswerBox': ['qti-text-entry-interaction'],
+  'format.makeSelectable': ['qti-hottext'],
+};
 
 /** Every command id with its label key: all menu items, plus keymap-only commands. */
 export function allCommandDefs(

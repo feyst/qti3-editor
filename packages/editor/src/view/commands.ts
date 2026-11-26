@@ -19,6 +19,7 @@ import { headingShift } from '../page/schema';
 import { markType, nodeType } from '../page/schemaAccess';
 import { freeResponseIdentifier } from './choice';
 import { commandOf, kindById } from './interactions/registry';
+import { selectedWord } from './interactions/textShared';
 import './interactions';
 import { pasteTextOnlyFromClipboard, undoPaste } from './pastePlugin';
 import type { CommandResult, PageCommandId, PageEditorCallbacks, Translate } from './types';
@@ -50,11 +51,58 @@ const MARK_OF: Record<string, string> = {
   'mark.link': 'link',
 };
 
-/** Whether a command is allowed at the selection, without running it. */
-export function canRunCommand(state: EditorState, id: PageCommandId): CommandResult {
+const INLINE_KINDS = new Set(['inline-choice', 'text-entry']);
+const FROM_TEXT_KINDS = new Set(['gap-match', 'hottext']);
+
+const refused = (reasonKey: string): CommandResult => ({ ok: false, reasonKey });
+
+/**
+ * Whether a command is allowed at the selection, without running it. For `insert.interaction`
+ * `args.kind` says which kind: a gap match or hottext needs a selected word (or an empty
+ * paragraph for the placeholder sentence), and nothing goes into a sentence that already holds
+ * a dropdown or an answer box (NEST-01). The `make.*` commands need a selected word.
+ */
+export function canRunCommand(
+  state: EditorState,
+  id: PageCommandId,
+  args: Record<string, unknown> = {},
+): CommandResult {
   const kind = INSERT_KIND[id];
-  if (kind) return canInsert(kind, state.selection.$from);
+  const sel = state.selection;
+  if (id === 'insert.interaction') {
+    const which = str(args['kind']);
+    const check = canInsert(
+      INLINE_KINDS.has(which) ? 'inlineInteraction' : 'blockInteraction',
+      sel.$from,
+    );
+    if (!check.ok) return check;
+    if (FROM_TEXT_KINDS.has(which)) return textKindCheck(state);
+    return OK;
+  }
+  if (id === 'make.gap' || id === 'make.hottext') return textKindCheck(state);
+  if (id === 'make.dropdown' || id === 'make.answerBox') {
+    const check = canInsert('inlineInteraction', sel.$from);
+    if (!check.ok) return check;
+    return selectedWord(state) === 'empty' ? refused('editor.interaction.insert.notFromText') : OK;
+  }
+  if (kind) return canInsert(kind, sel.$from);
   return OK;
+}
+
+/** A gap or selectable word is made from a selected word (or in an empty paragraph, a placeholder). */
+function textKindCheck(state: EditorState): CommandResult {
+  const { $from } = state.selection;
+  const inside = ['gm_paragraph', 'ht_paragraph'].includes($from.parent.type.name);
+  const word = selectedWord(state);
+  if (word !== 'empty' && word !== 'notText') {
+    if ($from.parent.content.content.some((c) => c.type.name === 'interaction_inline'))
+      return refused('editor.interaction.insert.sentenceHasInline');
+    return OK;
+  }
+  if (word === 'notText') return refused('editor.interaction.insert.plainWord');
+  if (!inside && $from.parent.type.name === 'paragraph' && $from.parent.content.size === 0)
+    return OK;
+  return refused('editor.interaction.insert.selectWord');
 }
 
 // ---- placing nodes -----------------------------------------------------------------------------

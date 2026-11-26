@@ -128,6 +128,8 @@ export interface ToolMenuItem {
   readonly label: string;
   readonly disabled?: boolean;
   readonly plannedTag?: string;
+  /** Why the item is disabled now; shown under the label. */
+  readonly reason?: string;
   onAction(): void;
 }
 
@@ -171,7 +173,12 @@ export function ToolMenuButton({
           {items.map((item) => (
             <MenuItem key={item.id} id={item.id} textValue={item.label} className="qe-menuitem">
               <span className="qe-menuitem-check" aria-hidden="true" />
-              <span className="qe-menuitem-label">{item.label}</span>
+              <span className="qe-menuitem-label">
+                {item.label}
+                {item.disabled && item.reason ? (
+                  <span className="qe-menuitem-reason">{item.reason}</span>
+                ) : null}
+              </span>
               {item.plannedTag ? <span className="qe-menuitem-tag">{item.plannedTag}</span> : null}
             </MenuItem>
           ))}

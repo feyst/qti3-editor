@@ -13,6 +13,7 @@ import { applyDocToItem, interactionNodeXml, itemToDoc } from '../page/mapping';
 import { nodeType } from '../page/schemaAccess';
 import { type PageProblem, pageProblems } from '../page/problems';
 import { bodyOf, interactionIdentifiers } from './choice';
+import { editorProblems } from './interactions/problems';
 import { kindOf } from './interactions/registry';
 import { elementsOf, sameList, textOf } from './interactions/model';
 import './interactions';
@@ -214,6 +215,52 @@ function syncDeclaration(
 }
 
 /**
+ * `string-identifier` (text entry, "Also keep raw text in"): the second declaration, a single
+ * string, is made when an interaction names one that does not exist, and removed when the author
+ * took the attribute away (or the interaction itself). A declaration the item already has is
+ * never touched, so an imported item stays as it was.
+ */
+function syncStringDeclarations(
+  children: XmlNode[],
+  originals: ReadonlyMap<string, XmlElement>,
+  inDoc: ReadonlyMap<string, Placed>,
+): boolean {
+  let changed = false;
+  const wanted = new Set<string>();
+  for (const { xml } of inDoc.values()) {
+    const sid = xml.attributes['string-identifier'];
+    if (sid !== undefined && sid !== '') wanted.add(sid);
+  }
+  for (const original of originals.values()) {
+    const sid = original.attributes['string-identifier'];
+    if (sid === undefined || wanted.has(sid)) continue;
+    const at = children.findIndex(
+      (c) => isEl(c, 'qti-response-declaration') && c.attributes['identifier'] === sid,
+    );
+    if (at >= 0) {
+      children.splice(at, 1);
+      changed = true;
+    }
+  }
+  for (const sid of wanted) {
+    const exists = children.some(
+      (c) => isEl(c, 'qti-response-declaration') && c.attributes['identifier'] === sid,
+    );
+    if (exists) continue;
+    insertInOrder(
+      children,
+      createElement('qti-response-declaration', {
+        identifier: sid,
+        cardinality: 'single',
+        'base-type': 'string',
+      }),
+    );
+    changed = true;
+  }
+  return changed;
+}
+
+/**
  * BIND-01 and scoring follow the interactions (vlak.md section 2): a declaration is created for an
  * interaction that has none, and removed when its interaction was in the item body that was read
  * and is gone from the document. Declarations nobody touched stay as they are. With one fresh
@@ -291,6 +338,7 @@ function syncDeclarations(
       changed = true;
     }
   });
+  if (syncStringDeclarations(children, originals, inDoc)) changed = true;
   const hasRp = children.some((c) => isEl(c, 'qti-response-processing'));
   if (added && !hasRp && inDoc.size === 1 && inDoc.has('RESPONSE')) {
     if (
@@ -337,5 +385,5 @@ export function writeItem(item: ItemDocument, doc: PMNode): ItemDocument {
  * `category` of each problem is kept.
  */
 export function pageProblemsFor(item: ItemDocument, doc: PMNode): PageProblem[] {
-  return pageProblems(writeItem(item, doc), doc);
+  return [...pageProblems(writeItem(item, doc), doc), ...editorProblems(doc)];
 }

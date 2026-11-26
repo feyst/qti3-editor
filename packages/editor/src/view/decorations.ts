@@ -10,10 +10,30 @@ import type { Translate } from './types';
  * line and typing carries on.
  */
 
+/** A problem flag on an object: the first problem of the object at `pos` (interacties.md 1.1). */
+export interface PageFlag {
+  pos: number;
+  severity: 'error' | 'warning' | 'note';
+  text: string;
+}
+
 export interface PageViewState {
   situation: Situation;
   margin: boolean;
+  /** Flags of the objects; positions are mapped through every change of the document. */
+  flags?: readonly PageFlag[];
 }
+
+/** Node types that carry a flag. */
+const FLAGGED = new Set([
+  'interaction',
+  'interaction_inline',
+  'gap_match_interaction',
+  'hottext_interaction',
+  'feedback_block',
+  'rubric_block',
+  'template_block',
+]);
 
 export const pageViewKey = new PluginKey<PageViewState>('qe-page-view');
 
@@ -47,7 +67,14 @@ export function createPageViewPlugin(
       init: () => initial,
       apply(tr, value) {
         const meta = tr.getMeta(pageViewKey) as Partial<PageViewState> | undefined;
-        return meta ? { ...value, ...meta } : value;
+        let next = meta ? { ...value, ...meta } : value;
+        if (tr.docChanged && !meta?.flags && next.flags?.length) {
+          next = {
+            ...next,
+            flags: next.flags.map((f) => ({ ...f, pos: tr.mapping.map(f.pos, 1) })),
+          };
+        }
+        return next;
       },
     },
     props: {
@@ -106,6 +133,21 @@ export function createPageViewPlugin(
               );
             }
           });
+          // The flag of an object: its first problem, drawn by CSS (`::after`) so it is neither in
+          // the content nor in the accessibility tree; the problem itself is in Problems.
+          const flagged = new Set<number>();
+          for (const flag of v.flags ?? []) {
+            if (flagged.has(flag.pos)) continue;
+            const node = state.doc.nodeAt(flag.pos);
+            if (!node || !FLAGGED.has(node.type.name)) continue;
+            flagged.add(flag.pos);
+            decorations.push(
+              Decoration.node(flag.pos, flag.pos + node.nodeSize, {
+                class: `qe-flagged qe-flag-${flag.severity}`,
+                'data-flag': flag.text,
+              }),
+            );
+          }
           state.doc.descendants((node, pos) => {
             if (node.attrs['pasteNote']) {
               decorations.push(

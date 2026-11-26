@@ -121,6 +121,9 @@
         "dropdown": "Dropdown in text",
         "order": "Put in order",
         "match": "Match pairs",
+        "associate": "Connect pairs",
+        "gapMatch": "Drag words into gaps",
+        "hottext": "Select words in a text",
         "all": "All question types…"
       },
       "feedbackMenu": {
@@ -167,14 +170,20 @@
         "pause": "Pause",
         "emphasis": "Emphasis"
       },
-      "screenReaderLabel": "Screen-reader label…"
+      "screenReaderLabel": "Screen-reader label…",
+      "makeGap": "Make gap",
+      "makeDropdown": "Make dropdown",
+      "makeAnswerBox": "Make answer box",
+      "makeSelectable": "Make selectable"
     },
     "item": {
       "title": "Item",
       "check": "Check item",
+      "tryIt": "Try this question",
       "nextProblem": "Next problem",
       "previousProblem": "Previous problem",
       "scoring": "Scoring…",
+      "changeType": "Change question type…",
       "feedback": "Feedback…",
       "accessibility": "Accessibility…",
       "settings": "Item settings…",
@@ -222,7 +231,8 @@
     "markCorrect": "Mark correct",
     "addAnswer": "Add answer",
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "fromSelection": "Make from selected text"
   },
   "search": {
     "title": "Search commands and settings",

@@ -8,6 +8,7 @@ import {
   isPlainText,
   letter,
   mapChildren,
+  sameList,
   textOf,
   withAttr,
   withChildren,
@@ -48,19 +49,64 @@ export function createChoiceKind(order: boolean): { xml: XmlElement; key: string
 
 // ---- operations ---------------------------------------------------------------------------------
 
-/** The key of an order interaction is the order of its rows. */
+const isOrder = (xml: XmlElement) => xml.name === 'qti-order-interaction';
+
 /**
- * The key of an order interaction: the order of its rows; with "Only some" (`max-choices` = b) the
+ * The rows as the page shows them. For Put in order the page shows the order of the key (the
+ * order on the page is the answer, interacties.md 2.2): the key first, then rows that are not in
+ * it (distractors of "Only some"). Opening an item changes nothing in its XML; the document
+ * order of an imported item may differ from its key and is kept until the author reorders.
+ */
+export function displayRows(xml: XmlElement, key: readonly string[]): XmlElement[] {
+  const rows = choicesOf(xml);
+  if (!isOrder(xml)) return rows;
+  const byId = new Map(rows.map((r) => [idOf(r), r]));
+  const first: XmlElement[] = [];
+  for (const k of key) {
+    const row = byId.get(k);
+    if (row && !first.includes(row)) first.push(row);
+  }
+  return [...first, ...rows.filter((r) => !first.includes(r))];
+}
+
+const displayIds = (xml: XmlElement, key: readonly string[]): string[] =>
+  displayRows(xml, key).map(idOf);
+
+/**
+ * The key of an order interaction: the displayed order; with "Only some" (`max-choices` = b) the
  * first b rows, the rest are distractors (ADR 0026, interacties.md 1.4).
  */
-export function orderKey(xml: XmlElement): string[] {
-  const ids = choicesOf(xml).map(idOf);
+export function orderKeyFor(xml: XmlElement, key: readonly string[]): string[] {
+  const ids = displayIds(xml, key);
   const max = Number.parseInt(xml.attributes['max-choices'] ?? '0', 10) || 0;
   return max > 0 ? ids.slice(0, max) : ids;
 }
-const isOrder = (xml: XmlElement) => xml.name === 'qti-order-interaction';
+
+/** The XML with its choices in the order of `ids` (other children stay where they are). */
+function reorderXml(xml: XmlElement, ids: readonly string[]): XmlElement {
+  const byId = new Map(choicesOf(xml).map((c) => [idOf(c), c]));
+  let n = 0;
+  return mapChildren(xml, () => byId.get(ids[n++] ?? '') ?? null, 'qti-simple-choice');
+}
+
+/**
+ * The change for a new displayed order of an order interaction. The XML order follows the
+ * displayed order only when it was the same before (a new item); an imported item keeps its own
+ * start order until the author reorders it.
+ */
+function orderChange(
+  before: XmlElement,
+  key: readonly string[],
+  after: XmlElement,
+  next: readonly string[],
+): EditChange {
+  const followed = sameList(choicesOf(before).map(idOf), displayIds(before, key));
+  const xml = followed ? reorderXml(after, next) : after;
+  return { xml, key: orderKeyFor(xml, next), step: true };
+}
+
 const keyAfter = (xml: XmlElement, key: readonly string[]): string[] =>
-  isOrder(xml) ? orderKey(xml) : key.filter((k) => choicesOf(xml).some((c) => idOf(c) === k));
+  key.filter((k) => choicesOf(xml).some((c) => idOf(c) === k));
 
 export function setPrompt(xml: XmlElement, value: string): XmlElement {
   const prompt = elementsOf(xml, 'qti-prompt')[0];
@@ -98,6 +144,13 @@ export function addChoice(
   }
   if (!placed) out.push(fresh);
   const next = withChildren(xml, out);
+  if (isOrder(xml)) {
+    const ids = displayIds(xml, key);
+    const at = afterId === null ? -1 : ids.indexOf(afterId);
+    const shown = [...ids];
+    shown.splice(at < 0 ? shown.length : at + 1, 0, id);
+    return { change: orderChange(xml, key, next, shown), id };
+  }
   return { change: { xml: next, key: keyAfter(next, key), step: true }, id };
 }
 
@@ -108,6 +161,14 @@ export function removeChoice(
 ): EditChange | null {
   if (choicesOf(xml).length <= 1) return null;
   const next = mapChildren(xml, (c) => (idOf(c) === id ? null : c), 'qti-simple-choice');
+  if (isOrder(xml)) {
+    return orderChange(
+      xml,
+      key,
+      next,
+      displayIds(xml, key).filter((k) => k !== id),
+    );
+  }
   return { xml: next, key: keyAfter(next, key), step: true };
 }
 
@@ -117,7 +178,7 @@ export function moveChoice(
   id: string,
   direction: -1 | 1,
 ): EditChange | null {
-  const rows = choicesOf(xml);
+  const rows = displayRows(xml, key);
   const from = rows.findIndex((c) => idOf(c) === id);
   const to = from + direction;
   if (from < 0 || to < 0 || to >= rows.length) return null;
@@ -125,6 +186,8 @@ export function moveChoice(
   const moved = swapped.splice(from, 1)[0];
   if (!moved) return null;
   swapped.splice(to, 0, moved);
+  if (isOrder(xml))
+    return { ...orderChange(xml, key, xml, swapped.map(idOf)), state: { checkOrder: false } };
   let n = 0;
   const next = mapChildren(xml, () => swapped[n++] ?? null, 'qti-simple-choice');
   return { xml: next, key: keyAfter(next, key), step: true };
@@ -255,7 +318,7 @@ function build(host: HTMLElement): HTMLElement {
   add.addEventListener('click', () => {
     const c = ctx();
     if (!c) return;
-    const last = choicesOf(c.xml).at(-1);
+    const last = displayRows(c.xml, c.key).at(-1);
     const { change, id } = addChoice(c.xml, c.key, last ? idOf(last) : null);
     c.edit({
       ...change,
@@ -351,7 +414,7 @@ function build(host: HTMLElement): HTMLElement {
     if (e.altKey && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && id) {
       e.preventDefault();
       const change = moveChoice(c.xml, c.key, id, e.key === 'ArrowUp' ? -1 : 1);
-      const rows = choicesOf(c.xml);
+      const rows = displayRows(c.xml, c.key);
       const index = rows.findIndex((x) => idOf(x) === id);
       if (!change) {
         c.announce(
@@ -385,7 +448,7 @@ function build(host: HTMLElement): HTMLElement {
         all[1]?.focus();
         return;
       }
-      const rows = choicesOf(c.xml);
+      const rows = displayRows(c.xml, c.key);
       const index = rows.findIndex((x) => idOf(x) === id);
       const next = rows[index + 1];
       const current = rows[index];
@@ -421,7 +484,7 @@ function build(host: HTMLElement): HTMLElement {
       const change = removeChoice(c.xml, c.key, id);
       if (!change) return;
       e.preventDefault();
-      const rows = choicesOf(c.xml);
+      const rows = displayRows(c.xml, c.key);
       const index = rows.findIndex((x) => idOf(x) === id);
       const near = rows[index - 1] ?? rows[index + 1];
       c.edit({
@@ -447,7 +510,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   live.set(root, ctx);
   const { t, xml } = ctx;
   const order = isOrder(xml);
-  const rows = choicesOf(xml);
+  const rows = displayRows(xml, ctx.key);
   const prompt = root.querySelector<HTMLInputElement>('.qe-ix-prompt');
   const list = root.querySelector<HTMLElement>('.qe-ix-rows');
   const offer = root.querySelector<HTMLElement>('.qe-ix-offer');
@@ -524,6 +587,28 @@ function render(host: HTMLElement, ctx: RenderContext): void {
     offer.hidden = true;
     offer.replaceChildren();
   }
+
+  // After a change from multiple choice the order is only a guess: ask the author to check it.
+  let check = root.querySelector<HTMLElement>(':scope > .qe-ix-check');
+  if (order && ctx.state['checkOrder'] === true && !pending) {
+    if (!check) {
+      check = h('div', 'qe-ix-check', { role: 'group', 'data-ix': 'check-order' });
+      const text = h('span', 'qe-ix-check-text');
+      const ok = h('button', 'qe-ix-check-ok', { type: 'button', 'data-ix': 'order-ok' });
+      ok.addEventListener('click', () => {
+        const c = live.get(root);
+        if (c) c.edit({ state: { checkOrder: false }, focus: '.qe-ix-row input', step: true });
+      });
+      check.append(text, ok);
+      offer.after(check);
+    }
+    setAttr(check, 'aria-label', t('editor.convert.checkOrderLabel'));
+    const [text, ok] = Array.from(check.children);
+    if (text && ok) {
+      setText(text, t('editor.convert.checkOrder'));
+      setText(ok, t('editor.convert.orderIsRight'));
+    }
+  } else check?.remove();
 
   setText(sum, summary(t, xml, ctx.key));
   setText(add, t('editor.interaction.choice.add'));

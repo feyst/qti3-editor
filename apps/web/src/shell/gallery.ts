@@ -1,0 +1,54 @@
+import type { CommandResult, PageCommandId } from '@qti3-editor/editor';
+import { editorT } from './editorTexts';
+import type { ShellController } from './controller';
+import type { Doc } from './store';
+
+/**
+ * Insert and Make commands that depend on the cursor: the page says whether they work here and,
+ * when not, why (vlak.md section 2: disabled, with the reason). The menu shows the reason under
+ * the item; Enter on the item says it through the status region.
+ */
+export interface GalleryEntry {
+  readonly command: PageCommandId;
+  readonly args?: Record<string, unknown>;
+}
+
+const insert = (kind: string): GalleryEntry => ({ command: 'insert.interaction', args: { kind } });
+
+export const GALLERY: Readonly<Record<string, GalleryEntry>> = {
+  'insert.order': insert('order'),
+  'insert.match': insert('match'),
+  'insert.associate': insert('associate'),
+  'insert.gapMatch': insert('gap-match'),
+  'insert.hottext': insert('hottext'),
+  'insert.shortAnswer': insert('text-entry'),
+  'insert.dropdown': insert('inline-choice'),
+  'insert.longAnswer': insert('extended-text'),
+  'format.makeGap': { command: 'make.gap' },
+  'format.makeDropdown': { command: 'make.dropdown' },
+  'format.makeAnswerBox': { command: 'make.answerBox' },
+  'format.makeSelectable': { command: 'make.hottext' },
+};
+
+/** The page's answer for a gallery command at the cursor; `null` when the page is not shown. */
+export function galleryCheck(
+  controller: ShellController,
+  doc: Doc | null,
+  id: string,
+): CommandResult | null {
+  const entry = GALLERY[id];
+  if (!entry || !doc || doc.view !== 'page') return null;
+  const editor = controller.page.editor(doc.id);
+  if (!editor) return null;
+  return editor.can(entry.command, entry.args);
+}
+
+/** The translated reason a gallery command is disabled now, or `null`. */
+export function galleryReason(
+  controller: ShellController,
+  doc: Doc | null,
+  id: string,
+): string | null {
+  const check = galleryCheck(controller, doc, id);
+  return check && !check.ok ? editorT(check.reasonKey) : null;
+}

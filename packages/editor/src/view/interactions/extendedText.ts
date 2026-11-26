@@ -138,6 +138,14 @@ export const extendedTextKind: InteractionKind = {
     const base = decl?.attributes['base-type'];
     return base && BASE_TYPES.includes(base) ? { baseType: base } : null;
   },
+  /** A long answer is scored by a person: after a change from an answer box its mapping goes. */
+  syncDeclaration(decl, _xml, _key, state) {
+    if (state['dropMapping'] !== true) return decl;
+    const children = decl.children.filter(
+      (c) => !(c.kind === 'element' && c.name === 'qti-mapping'),
+    );
+    return children.length === decl.children.length ? decl : { ...decl, children };
+  },
   render,
   firstControl: '.qe-ix-prompt',
 };

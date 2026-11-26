@@ -18,6 +18,7 @@ import { undoDepth } from '@tiptap/pm/history';
 import type { EditorState } from '@tiptap/pm/state';
 import { applyAttrs } from './itemModel';
 import { editorT } from './editorTexts';
+import { computeProblems } from './problems';
 import type { ShellStore } from './store';
 
 /** What the shell keeps of one document's page outside the store: the item and the editor. */
@@ -36,8 +37,14 @@ export interface PageHostDeps {
   announce: (text: string) => void;
   /** Called when the page asks to leave with Tab (`1`) or Shift+Tab (`-1`). */
   leave: (direction: 1 | -1) => void;
-  /** The page asks for the block menu. */
-  blockMenu: (docId: string, info: PageSelectionInfo, anchor: HTMLElement | null) => void;
+}
+
+/** The object menu that is open (it holds DOM, so it lives here and not in the zustand store). */
+export interface OpenMenu {
+  docId: string;
+  info: PageSelectionInfo;
+  /** The control the menu was opened on, and where the focus goes back to. */
+  anchor: HTMLElement | null;
 }
 
 /** The ProseMirror side of the shell: sessions per document, the editor callbacks, the item. */
@@ -45,6 +52,12 @@ export function createPageHost(deps: PageHostDeps) {
   const { store } = deps;
   const sessions = new Map<string, PageSession>();
   const timers = new Map<string, number>();
+  let menu: OpenMenu | null = null;
+  const menuListeners = new Set<() => void>();
+  const setMenu = (next: OpenMenu | null) => {
+    menu = next;
+    for (const listener of menuListeners) listener();
+  };
 
   const attrsOf = (docId: string) => store.getState().docs.find((d) => d.id === docId)?.attrs;
 
@@ -105,6 +118,17 @@ export function createPageHost(deps: PageHostDeps) {
           d.page.situation = situations[0] ?? d.page.situation;
         }
       });
+      // Each object shows a flag for its first problem, errors before warnings.
+      const fresh = store.getState().docs.find((d) => d.id === docId);
+      const rank = { error: 0, warning: 1, note: 2 } as const;
+      editor.setProblems(
+        fresh
+          ? computeProblems(fresh)
+              .filter((p) => p.pos !== null)
+              .sort((a, b) => rank[a.severity] - rank[b.severity])
+              .map((p) => ({ pos: p.pos as number, severity: p.severity, text: p.message }))
+          : [],
+      );
     }
   }
 
@@ -152,7 +176,7 @@ export function createPageHost(deps: PageHostDeps) {
         });
       },
       requestBlockMenu: (info, anchor) => {
-        deps.blockMenu(docId, info, anchor);
+        setMenu({ docId, info, anchor });
       },
       requestLeave: (direction) => {
         deps.leave(direction);
@@ -258,6 +282,18 @@ export function createPageHost(deps: PageHostDeps) {
     setSituation,
     setMargin,
     closeDialog,
+    menu: {
+      get: (): OpenMenu | null => menu,
+      subscribe: (listener: () => void): (() => void) => {
+        menuListeners.add(listener);
+        return () => {
+          menuListeners.delete(listener);
+        };
+      },
+      close: (): void => {
+        setMenu(null);
+      },
+    },
     situationLabel: (s: Situation): string => {
       const { key, params } = situationLabelKey(s);
       return editorT(key, params);

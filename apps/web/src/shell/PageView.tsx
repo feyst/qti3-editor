@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { editorT } from './editorTexts';
+import { ObjectMenu } from './ObjectMenu';
 import { PageDialogs } from './PageDialogs';
 import { PasteBar } from './PasteBar';
 import { ShowBar } from './ShowBar';
@@ -40,6 +41,7 @@ export function PageView({ doc }: { doc: Doc }) {
         <div ref={hostRef} className="qe-sheet-host" />
       </article>
       <PageDialogs doc={doc} />
+      <ObjectMenu doc={doc} />
     </div>
   );
 }

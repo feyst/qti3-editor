@@ -31,6 +31,12 @@ export function buildMenus(
   t: TFunction,
   services: ShellServices,
   state: ShellState,
+  reasons?: {
+    /** Why a disabled command cannot be used now (translated), or `null`. */
+    reasonOf: (id: string) => string | null;
+    /** Enter on a disabled item with a reason. */
+    onDisabled: (reason: string) => void;
+  },
 ): MenuDef[] {
   const { commands, bindings } = services;
   const convert = (spec: Spec): MenuNode => {
@@ -39,6 +45,8 @@ export function buildMenus(
       return { kind: 'submenu', id: spec.id, label: t(spec.key), items: spec.items.map(convert) };
     }
     const binding = bindings.get(spec.id);
+    const itemState = commands.state(spec.id);
+    const reason = itemState === 'disabled' ? (reasons?.reasonOf(spec.id) ?? null) : null;
     return {
       kind: 'item',
       id: spec.id,
@@ -46,7 +54,15 @@ export function buildMenus(
       ...(binding?.label ? { shortcut: binding.label } : {}),
       ...(binding?.ariaKeyShortcuts ? { ariaKeyShortcuts: binding.ariaKeyShortcuts } : {}),
       ...(spec.role ? { role: spec.role, checked: isChecked(spec.id, state) } : {}),
-      state: commands.state(spec.id),
+      state: itemState,
+      ...(reason
+        ? {
+            reason,
+            onDisabled: () => {
+              reasons?.onDisabled(reason);
+            },
+          }
+        : {}),
       onSelect: () => {
         commands.execute(spec.id);
       },

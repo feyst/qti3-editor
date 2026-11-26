@@ -1,5 +1,6 @@
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
+import { scoreLine, scoreResponse } from './tryScore';
 import { h, setAttr, setText, setValue, syncList } from './dom';
 import type { Binding, EditChange, InteractionKind, RenderContext } from './kind';
 import {
@@ -207,10 +208,13 @@ function build(host: HTMLElement): HTMLElement {
   check.addEventListener('click', () => {
     const c = ctx();
     if (!c) return;
-    const right = c.key.includes(select.value);
-    const text = right
-      ? c.t('editor.interaction.try.correct', { s: 1, max: 1 })
-      : c.t('editor.interaction.try.wrong', { max: 1 });
+    // The same scoring as the student view of the block kinds (one identifier, single).
+    const score = scoreResponse(
+      { baseType: 'identifier', cardinality: 'single' },
+      c.key,
+      select.value === '' ? [] : [select.value],
+    );
+    const text = scoreLine(c.t, score);
     setText(status, text);
     c.announce(text);
   });

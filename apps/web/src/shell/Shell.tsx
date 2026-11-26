@@ -20,6 +20,7 @@ import {
   ToolBar,
   ToolButton,
   ToolMenuButton,
+  ContextGroup,
   Splitter,
   ToolSeparator,
   installFocusGuard,
@@ -39,6 +40,7 @@ import { Dialogs } from './Dialogs';
 import { flags } from './flags';
 import { focusSoon } from './focus';
 import { useLayout } from './useNarrow';
+import { galleryReason } from './gallery';
 import { buildMenus } from './menuModel';
 import { menuSpecs } from './menus';
 import { OtherViews } from './OtherViews';
@@ -49,6 +51,7 @@ import { PropertiesPanel } from './PropertiesPanel';
 import { createSearchSources } from './searchSources';
 import { StartView } from './StartView';
 import { StatusBarView } from './StatusBarView';
+import { TextSelection } from '@tiptap/pm/state';
 import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
 import { activeDoc, START_ID, type Doc } from './store';
@@ -229,6 +232,30 @@ export function Shell() {
     return installFocusGuard();
   }, [controller]);
 
+  // Shift+F6 from a text selection on the page lands on the context group; F6 from the group
+  // puts the selection back (interacties.md 4.1). Everything else is the ordinary F6 ring.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'F6' || event.ctrlKey || event.altKey || event.metaKey) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (!target) return;
+      const group = document.querySelector<HTMLElement>('.qe-commands .qe-contextgroup button');
+      if (event.shiftKey && target.closest('.qe-sheet') && group) {
+        event.preventDefault();
+        event.stopPropagation();
+        group.focus();
+      } else if (!event.shiftKey && target.closest('.qe-contextgroup')) {
+        event.preventDefault();
+        event.stopPropagation();
+        controller.focusDocument();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [controller]);
+
   useShortcuts(() => state.dialog !== null);
 
   useEffect(
@@ -288,9 +315,15 @@ export function Shell() {
 
   // ---- menu model ----
   const menus = useMemo(
-    () => buildMenus(menuSpecs(env), t, services, state),
+    () =>
+      buildMenus(menuSpecs(env), t, services, state, {
+        reasonOf: (id) => galleryReason(controller, doc, id),
+        onDisabled: (reason) => {
+          controller.announce(reason);
+        },
+      }),
     // `state` and the command version change what the menus show.
-    [env, t, services, state],
+    [env, t, services, state, controller, doc],
   );
 
   // ---- toolbar ----
@@ -343,79 +376,32 @@ export function Shell() {
     plannedTag: t('common.later'),
     onAction: () => undefined,
   });
+  // A selection of text on the page: the context group with Make gap / dropdown / answer box / selectable.
+  const pageEditor = doc && doc.view === 'page' ? controller.page.editor(doc.id) : null;
+  const pageSelection = pageEditor?.view.state.selection;
+  const textSelected = pageSelection instanceof TextSelection && !pageSelection.empty;
+  const galleryItem = (id: string, label: string) => {
+    const reason = galleryReason(controller, doc, id);
+    return {
+      id,
+      label,
+      disabled: toolbarDisabled || commands.state(id) !== 'ready',
+      ...(reason ? { reason } : {}),
+      onAction: () => {
+        commands.execute(id);
+      },
+    };
+  };
   const questionItems = [
-    {
-      id: 'insert.multipleChoice',
-      label: t('menu.insert.question.multipleChoice'),
-      disabled: toolbarDisabled,
-      onAction: () => {
-        commands.execute('insert.multipleChoice');
-      },
-    },
-    {
-      id: 'insert.shortAnswer',
-      label: t('menu.insert.question.shortAnswer'),
-      disabled: toolbarDisabled,
-      onAction: () => {
-        commands.execute('insert.shortAnswer');
-      },
-    },
-    {
-      id: 'insert.longAnswer',
-      label: t('menu.insert.question.longAnswer'),
-      disabled: toolbarDisabled,
-      onAction: () => {
-        commands.execute('insert.longAnswer');
-      },
-    },
-    {
-      id: 'insert.dropdown',
-      label: t('menu.insert.question.dropdown'),
-      disabled: toolbarDisabled,
-      onAction: () => {
-        commands.execute('insert.dropdown');
-      },
-    },
-    {
-      id: 'insert.order',
-      label: t('menu.insert.question.order'),
-      disabled: toolbarDisabled,
-      onAction: () => {
-        commands.execute('insert.order');
-      },
-    },
-    {
-      id: 'insert.match',
-      label: t('menu.insert.question.match'),
-      disabled: toolbarDisabled,
-      onAction: () => {
-        commands.execute('insert.match');
-      },
-    },
-    {
-      id: 'insert.associate',
-      label: editorT('page.insert.associate'),
-      disabled: toolbarDisabled,
-      onAction: () => {
-        controller.runPage('insert.interaction', { kind: 'associate' });
-      },
-    },
-    {
-      id: 'insert.gapMatch',
-      label: editorT('page.insert.gapMatch'),
-      disabled: toolbarDisabled,
-      onAction: () => {
-        controller.runPage('insert.interaction', { kind: 'gap-match' });
-      },
-    },
-    {
-      id: 'insert.hottext',
-      label: editorT('page.insert.hottext'),
-      disabled: toolbarDisabled,
-      onAction: () => {
-        controller.runPage('insert.interaction', { kind: 'hottext' });
-      },
-    },
+    galleryItem('insert.multipleChoice', t('menu.insert.question.multipleChoice')),
+    galleryItem('insert.shortAnswer', t('menu.insert.question.shortAnswer')),
+    galleryItem('insert.longAnswer', t('menu.insert.question.longAnswer')),
+    galleryItem('insert.dropdown', t('menu.insert.question.dropdown')),
+    galleryItem('insert.order', t('menu.insert.question.order')),
+    galleryItem('insert.match', t('menu.insert.question.match')),
+    galleryItem('insert.associate', t('menu.insert.question.associate')),
+    galleryItem('insert.gapMatch', t('menu.insert.question.gapMatch')),
+    galleryItem('insert.hottext', t('menu.insert.question.hottext')),
     planned('insert.allQuestions', t('menu.insert.question.all')),
   ];
   const drawerOpen = state.drawer;
@@ -588,6 +574,28 @@ export function Shell() {
               planned('insert.equation', t('toolbar.equation')),
             ]}
           />
+          <ContextGroup name={textSelected ? t('context.fromSelection') : null}>
+            {textSelected ? (
+              <>
+                {(
+                  [
+                    ['format.makeGap', 'menu.format.makeGap'],
+                    ['format.makeDropdown', 'menu.format.makeDropdown'],
+                    ['format.makeAnswerBox', 'menu.format.makeAnswerBox'],
+                    ['format.makeSelectable', 'menu.format.makeSelectable'],
+                  ] as const
+                ).map(([id, key]) => (
+                  <ToolButton
+                    key={id}
+                    {...commandButton(id, t(key), null, {
+                      text: t(key),
+                      controlId: `context.${id}`,
+                    })}
+                  />
+                ))}
+              </>
+            ) : null}
+          </ContextGroup>
           <div className="qe-toolbar-spacer" />
           <ToolButton
             {...commandButton('item.check', t('toolbar.check'), <IconCheck />, {

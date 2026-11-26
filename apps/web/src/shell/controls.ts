@@ -142,6 +142,11 @@ export const CONTROLS = {
     labelKey: 'page.props.choice.correct',
     where: 'properties',
   },
+  'choice.keepInPlace': {
+    xsdPath: 'qti-simple-choice/@fixed',
+    labelKey: 'page.props.choice.keepInPlace',
+    where: 'properties',
+  },
   'order.pick': {
     xsdPath: 'qti-order-interaction/@max-choices',
     labelKey: 'page.props.order.students',
@@ -282,6 +287,11 @@ export const CONTROLS = {
     labelKey: 'page.props.inline.ignoreCapitals',
     where: 'properties',
   },
+  'textEntry.stringIdentifier': {
+    xsdPath: 'qti-text-entry-interaction/@string-identifier',
+    labelKey: 'page.props.inline.stringId',
+    where: 'properties',
+  },
   'textEntry.length': {
     xsdPath: 'qti-text-entry-interaction/@expected-length',
     labelKey: 'page.props.inline.boxLength',
@@ -416,6 +426,11 @@ export const CONTROLS = {
     xsdPath: 'qti-correct-response/qti-value',
     labelKey: 'page.props.choice.correctHelp',
     where: 'properties',
+  },
+  'page.changeType': {
+    xsdPath: 'qti-choice-interaction',
+    labelKey: 'page.props.changeType',
+    where: 'page',
   },
 } as const satisfies Record<string, ControlInfo>;
 

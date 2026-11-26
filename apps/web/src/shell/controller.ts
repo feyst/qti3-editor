@@ -91,12 +91,6 @@ export function createController(deps: ControllerDeps) {
       if (direction === 1) services.regions.focusNext();
       else services.regions.focusPrevious();
     },
-    blockMenu: () => {
-      // The block menu is a later step; Properties shows the block meanwhile.
-      state().set({ propsTab: 'properties' });
-      state().setPanel('properties', true);
-      services.regions.enter('properties');
-    },
   });
   let itemCounter = 0;
 
@@ -206,6 +200,13 @@ export function createController(deps: ControllerDeps) {
     const { view } = editor;
     const run = direction === 'undo' ? undo : redo;
     run(view.state, view.dispatch);
+  }
+
+  /** Properties or Accessibility of what is selected on the page, with the focus in the panel. */
+  function openProperties(tab: 'properties' | 'accessibility'): void {
+    state().set({ propsTab: tab });
+    state().setPanel('properties', true);
+    services.regions.enter('properties');
   }
 
   function setInterfaceScale(scale: number): void {
@@ -617,6 +618,7 @@ export function createController(deps: ControllerDeps) {
     insertChoice,
     page,
     runPage,
+    openProperties,
     undoRedo,
     setInterfaceScale,
     announce,

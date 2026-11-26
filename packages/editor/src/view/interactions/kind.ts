@@ -55,6 +55,52 @@ export interface RenderContext {
   uid: string;
 }
 
+/**
+ * One item of the object menu (Shift+F10 / Menu key). Texts are i18n keys of the page; `run`
+ * makes the change (one transaction). The ids `properties` and `accessibility` are reserved: the
+ * app fills in what they do (it owns the panel); the kind only names them.
+ */
+export interface MenuEntry {
+  id: string;
+  labelKey: string;
+  params?: Record<string, string | number>;
+  /** A menu item with a state (Keep in place when shuffling). */
+  checked?: boolean;
+  disabled?: boolean;
+  /** Why it is disabled, shown under the item. */
+  reasonKey?: string;
+  run(): void;
+}
+
+/** What Try it (dit object, interacties.md 1.5) gets: the object as it is, never changed by it. */
+export interface TryCtx {
+  t: Translate;
+  xml: XmlElement;
+  key: readonly string[];
+  state: Readonly<Record<string, unknown>>;
+  /** Unique per object, for names of its controls. */
+  uid: string;
+}
+
+export interface TryScore {
+  score: number;
+  max: number;
+}
+
+export interface TryHandle {
+  /** What the student gave now, as lexical values (the same form as the key). */
+  given(): string[];
+  /** Puts the correct answer into the student controls ("Fill in the correct answer"). */
+  fill(): void;
+}
+
+/** The student view of a kind. Pure DOM and a pure `evaluate`; nothing here touches the document. */
+export interface TryItSpec {
+  build(host: HTMLElement, ctx: TryCtx): TryHandle;
+  /** `null`: scored by a person (no automatic score). */
+  evaluate(ctx: TryCtx, given: readonly string[]): TryScore | null;
+}
+
 export interface InteractionKind {
   /** Element name, e.g. `qti-choice-interaction`. */
   element: string;
@@ -99,6 +145,14 @@ export interface InteractionKind {
   ): { text: string; label: string };
   /** Inline kinds only: accessible name of the popover that `render` fills. */
   popoverLabel?(t: Translate): string;
+  /**
+   * The menu items of the object, or of the row, word or chip `anchor` the menu was opened on
+   * (`null`: the object itself). The standard items (move, delete, Try it, ...) come from the
+   * page; this is only what is particular to the kind. Attached from `menus.ts`.
+   */
+  menu?(ctx: RenderContext, anchor: Element | null): MenuEntry[];
+  /** Try it: the student view and its score. Kinds without one use the default of `tryIt.ts`. */
+  tryIt?: TryItSpec;
   /** CSS selector of the control that gets the focus after insertion and after Enter on the selected object. */
   firstControl: string;
   /**

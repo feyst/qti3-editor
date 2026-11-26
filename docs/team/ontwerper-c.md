@@ -1,27 +1,37 @@
 # Overdracht ontwerper-c
 
-Stand: 2026-11-26, na de jury van 3b. Dit bestand wordt telkens overschreven; het is geen logboek.
+Stand: 2026-11-26. Dit bestand wordt telkens overschreven; het is geen logboek.
 
 ## Opdracht
-Twee opdrachten van de lead, na elkaar; na elke opdracht apart rapporteren, niet committen.
-1. **3b afwerken** (variant C heeft gewonnen, ADR 0027, `3b/jury.md`). Opleveren in
-   `docs/ontwerpen/03-interactie-editors/3b/definitief/`: `index.html`, `kaart.md`, `grafisch.md`
-   (bouwspec voor frontend-dev) en `bron/` (bouw- en testscripts). Alle overnames, herstelpunten en
-   beslispunten uit ADR 0027; serializerfouten herstellen; XML geldig in beide validators; testen in
-   Chromium en WebKit, ook alleen toetsenbord.
-2. **3c variant C** (overige interacties), brief `brief-3c.md`, in `3c/variant-c/` met `bron/`.
+Drie opdrachten van de lead, in deze volgorde; na elke opdracht apart rapporteren, niet committen.
+1. **0b visuele herziening, variant C** (voorrang; ADR 0028, brief
+   `docs/ontwerpen/00b-visuele-herziening/brief.md`). Op de echte app, opleveren in
+   `00b-visuele-herziening/variant-c/`. Bewust eigen richting; richting in drie zinnen rapporteren.
+2. **3b afwerken** (variant C won; ADR 0027, `3b/jury.md`) in
+   `docs/ontwerpen/03-interactie-editors/3b/definitief/`.
+3. **3c variant C** (overige interacties), brief `brief-3c.md`, in `3c/variant-c/` met `bron/`.
 
 ## Klaar
 - 3b/variant-c (prototype, kaart, rationale, bron) — gecommit door de lead.
+- 3b/definitief, **bijna af**:
+  - `bron/part1.html`, `part2.js`, `part3.js` + gebouwde `index.html`: alle overnames, herstelpunten
+    en beslispunten van ADR 0027 zijn verwerkt (ook de serializerfouten).
+  - `bron/test-adr0027.mjs` (nieuw) en de vijf oudere scripts: groen in Chromium en WebKit, 0× focus
+    op `body`; axe schoon; 11 XML-bestanden geldig in `validate.mjs` en `validate-xerces.mjs`.
+  - `grafisch.md` (bouwspec) is geschreven.
 
 ## Bezig
-- `3b/definitief/bron/part*.js|html` + `index.html`: alle punten van ADR 0027 zijn verwerkt en getest
-  (`test-adr0027.mjs` groen in Chromium en WebKit, de andere vijf scripts ook; 11 XML-bestanden
-  geldig in beide validators).
-- Nog te schrijven: `3b/definitief/kaart.md`, `3b/definitief/grafisch.md`, `bron/README.md` bijwerken.
+- **0b variant C**: nog niet begonnen.
+- **3b/definitief, nog onaf:**
+  - `kaart.md` ontbreekt. Basis: `3b/variant-c/kaart.md`; bijwerken naar ADR 0027 (geen
+    "Decorative only"; leesvolgorde op tab Accessibility; juist punt met `T`; Snap/Zoom; 1–9;
+    schaalvinkjes; `match-group` en *Show only when* echt; *Author label* schrijft `tool-name`;
+    *Done*; regel-id's in Problems).
+  - `bron/README.md` noemt `test-adr0027.mjs` nog niet.
+  - In `grafisch.md` §10 staat "63 controles": natellen (`node test-adr0027.mjs chromium | grep -c "^ok"`).
+  - Daarna rapporteren aan de lead (wat gedaan, wat bewust niet, spec-paragrafen, hoe getest).
 
 ## Volgende stap
-1. `kaart.md` (basis: `3b/variant-c/kaart.md`, bijwerken naar ADR 0027) en `grafisch.md` (bouwspec;
-   vorm zoals `definitief/interacties.md` van 3a) schrijven.
-2. Rapporteren aan de lead.
-3. Dan 3c variant C: `brief-3c.md`, `spec-brief.md` familie 4, in `3c/variant-c/` met `bron/`.
+1. `00b-visuele-herziening/brief.md` en ADR 0028 lezen; variant C maken op de echte app.
+2. Terug naar 3b/definitief: de drie punten onder Bezig, dan rapporteren.
+3. 3c variant C.

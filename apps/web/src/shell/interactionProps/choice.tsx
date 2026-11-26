@@ -1,4 +1,4 @@
-import { choicesOf, orderKey, setPick, setShuffle, textOf, withAttr } from '@qti3-editor/editor';
+import { choicesOf, orderKeyFor, setPick, setShuffle, textOf, withAttr } from '@qti3-editor/editor';
 import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
@@ -30,11 +30,11 @@ export function ChoiceProperties({ ctx }: { ctx: InteractionPropsContext }) {
     // Put in order, all answers: neither `min-choices` nor `max-choices` is written.
     if (order && next === 0) {
       const all = withAttr(withAttr(xml, 'max-choices', null), 'min-choices', null);
-      apply({ xml: all, key: orderKey(all), step: true });
+      apply({ xml: all, key: orderKeyFor(all, key), step: true });
       return;
     }
     const picked = setPick(xml, next, lowest);
-    apply({ xml: picked, ...(order ? { key: orderKey(picked) } : {}), step: true });
+    apply({ xml: picked, ...(order ? { key: orderKeyFor(picked, key) } : {}), step: true });
   };
   return (
     <>

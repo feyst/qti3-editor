@@ -21,8 +21,12 @@ export const commandOf = (id: string): KindCommand | undefined => commands.get(i
 
 const kinds = new Map<string, InteractionKind>();
 
+/** Menus attached before or after their kind is registered (import order does not matter). */
+const menus = new Map<string, NonNullable<InteractionKind['menu']>>();
+
 export function registerKind(kind: InteractionKind): void {
-  kinds.set(kind.element, kind);
+  const menu = menus.get(kind.id);
+  kinds.set(kind.element, menu && !kind.menu ? { ...kind, menu } : kind);
 }
 
 /** The kind that edits an interaction element, or `undefined` for the generic frame. */
@@ -50,3 +54,10 @@ export const registerPlugin = (make: (env: CommandEnv) => Plugin): void => {
   pluginFactories.push(make);
 };
 export const kindPlugins = (env: CommandEnv): Plugin[] => pluginFactories.map((make) => make(env));
+
+/** Gives a kind its menu items (kept out of the kind files; see `menus.ts`). */
+export function attachMenu(kindId: string, menu: NonNullable<InteractionKind['menu']>): void {
+  menus.set(kindId, menu);
+  const kind = kindById(kindId);
+  if (kind) kinds.set(kind.element, { ...kind, menu });
+}

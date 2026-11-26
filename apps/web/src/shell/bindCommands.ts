@@ -1,4 +1,5 @@
 import type { PageCommandId } from '@qti3-editor/editor';
+import { GALLERY, galleryCheck } from './gallery';
 import type { ShellController } from './controller';
 import type { ControllerDeps } from './controller';
 import { activeDoc, START_ID } from './store';
@@ -83,22 +84,24 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     });
   }
 
-  bind('insert.order', () => {
-    c.runPage('insert.interaction', { kind: 'order' });
-  });
-  bind('insert.match', () => {
-    c.runPage('insert.interaction', { kind: 'match' });
-  });
-  // Inline kinds: from the selected word, else empty at the cursor (the popover takes the focus).
-  bind('insert.shortAnswer', () => {
-    c.runPage('insert.interaction', { kind: 'text-entry' });
-  });
-  bind('insert.dropdown', () => {
-    c.runPage('insert.interaction', { kind: 'inline-choice' });
-  });
-  bind('insert.longAnswer', () => {
-    c.runPage('insert.interaction', { kind: 'extended-text' });
-  });
+  // Cursor-dependent commands: enabled when the page says they work here (reason in the menu).
+  for (const [id, entry] of Object.entries(GALLERY)) {
+    const make = id.startsWith('format.make');
+    bind(
+      id,
+      () => {
+        c.runPage(entry.command, entry.args);
+      },
+      () => {
+        const d = doc();
+        if (!d) return false;
+        const check = galleryCheck(c, d, id);
+        // A make command needs a page with a selection; the insert ones also work from another view.
+        if (!check) return !make;
+        return check.ok;
+      },
+    );
+  }
   bind('insert.multipleChoice', () => {
     c.insertChoice();
   });
@@ -159,6 +162,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     },
     onPage,
   );
+  bind('interaction.tryIt', page('interaction.tryIt'), onPage);
   bind('insert.feedback.block', page('insert.feedbackBlock'), onPage);
   bind('insert.rubric', page('insert.rubricBlock'), onPage);
   bind('format.bold', page('mark.strong'), onPage);

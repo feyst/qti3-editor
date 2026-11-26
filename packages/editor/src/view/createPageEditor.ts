@@ -10,6 +10,7 @@ import { createPageViewPlugin, pageViewKey } from './decorations';
 import { createFocusGuard, focusSelection } from './focusGuard';
 import { canRunCommand, runCommand, type CommandEnv } from './commands';
 import { initialDoc, pageProblemsFor, writeItem } from './itemBridge';
+import { menuEntries } from './interactions/menus';
 import { kindPlugins } from './interactions/registry';
 import { createNodeViews, nodeLabel } from './nodeViews';
 import { createPastePlugin } from './pastePlugin';
@@ -67,7 +68,11 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
       },
       openMenu: (pos, anchor) => {
         const node = view.state.doc.nodeAt(pos);
-        if (node) callbacks.requestBlockMenu(selectionInfo(view.state), anchor);
+        if (node)
+          callbacks.requestBlockMenu(
+            { ...selectionInfo(view.state), pos, nodeType: node.type.name },
+            anchor,
+          );
       },
     }),
     attributes: {
@@ -113,7 +118,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
       if (id.startsWith('block.') && result.ok) focusSelection(view);
       return result;
     },
-    can: (id: PageCommandId) => canRunCommand(view.state, id),
+    can: (id: PageCommandId, args?: Record<string, unknown>) => canRunCommand(view.state, id, args),
     setSituation(situation) {
       dispatchMeta({ situation });
       if (situation.kind === 'author')
@@ -130,6 +135,9 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     },
     setMargin(on) {
       dispatchMeta({ margin: on });
+    },
+    setProblems(list) {
+      dispatchMeta({ flags: [...list] });
     },
     setNodeAttrs(pos, attrs) {
       const node = view.state.doc.nodeAt(pos);
@@ -154,6 +162,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     announce: (text) => {
       callbacks.announce(text);
     },
+    menuFor: (pos, anchor) => menuEntries(view, env, pos, anchor),
     describePicture(pos) {
       const node = view.state.doc.nodeAt(pos);
       if (node?.type.name !== 'image') return;

@@ -1,8 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { ShellServices, SearchHit, SearchSource } from '@qti3-editor/ui';
-import { menuSpecs, type Spec } from './menus';
+import { COMMAND_QTI_NAMES, menuSpecs, type Spec } from './menus';
 import { CONTROLS, controlLabel, qtiName, type ControlId } from './controls';
-import { editorT } from './editorTexts';
 import { controlEl } from './focus';
 import { focusSoon } from './focus';
 import { STRUCTURE_NODES } from './structure';
@@ -48,6 +47,7 @@ export function createSearchSources(
             label: t(def.labelKey),
             ...(path ? { detail: path } : {}),
             ...(binding?.label ? { shortcut: binding.label } : {}),
+            ...(COMMAND_QTI_NAMES[def.id] ? { qtiNames: COMMAND_QTI_NAMES[def.id] } : {}),
             ...(state === 'planned' ? { planned: true } : {}),
             disabled: state !== 'ready',
             perform: () => {
@@ -116,25 +116,5 @@ export function createSearchSources(
     },
   };
 
-  /** Insert commands that have no menu item yet: Connect pairs. */
-  const associateSource: SearchSource = {
-    id: 'insert-associate',
-    hits() {
-      return [
-        {
-          id: 'insert.associate',
-          kind: 'command',
-          label: editorT('page.insert.associate'),
-          detail: t('menu.insert.question.title'),
-          qtiNames: ['qti-associate-interaction'],
-          disabled: activeDoc(store.getState()) === null,
-          perform: () => {
-            controller.runPage('insert.interaction', { kind: 'associate' });
-          },
-        },
-      ];
-    },
-  };
-
-  return [commandSource, propertySource, structureSource, associateSource];
+  return [commandSource, propertySource, structureSource];
 }

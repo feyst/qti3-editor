@@ -161,6 +161,16 @@ describe('Answer box Properties set the XML', () => {
     expect(t.xml()).not.toContain('qti-mapping');
   });
 
+  it('Also keep raw text in sets string-identifier and the second declaration; off removes both', () => {
+    const t = setup('answerBox');
+    t.click('textEntry.stringIdentifier');
+    expect(t.xml()).toContain('string-identifier="STRING"');
+    expect(t.xml()).toMatch(/<qti-response-declaration[^>]*identifier="STRING"/);
+    t.click('textEntry.stringIdentifier');
+    expect(t.xml()).not.toContain('string-identifier');
+    expect(t.xml()).not.toMatch(/identifier="STRING"/);
+  });
+
   it('renders every registered answer box control', () => {
     const t = setup('answerBox');
     t.change('textEntry.answerIs', 'integer');

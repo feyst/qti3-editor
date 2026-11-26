@@ -236,6 +236,17 @@ footer:focus-visible {
 .qe-menuitem-label {
   flex: 1;
 }
+.qe-menuitem-reason {
+  display: block;
+  white-space: normal;
+  max-width: calc(var(--qe-space-4) * 16);
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+}
+.qe-menuitem:has(.qe-menuitem-reason) {
+  padding-top: var(--qe-space-1);
+  padding-bottom: var(--qe-space-1);
+}
 .qe-menuitem-shortcut {
   color: var(--qe-text-muted);
   font-size: var(--qe-fs-m);

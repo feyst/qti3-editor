@@ -2,10 +2,12 @@ import type { ItemDocument } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
+import type { PageFlag } from './decorations';
 import type { InsertCheck } from '../page/insertRules';
 import type { PasteSummary } from '../page/paste';
 import type { PageProblem } from '../page/problems';
 import type { Situation } from '../page/show';
+import type { MenuEntry } from './interactions/kind';
 
 /**
  * Contract between the page engine (`createPageEditor`), the plugin/command modules and the app
@@ -32,6 +34,7 @@ export interface PageSelectionInfo {
 }
 
 export type DialogRequest =
+  | { kind: 'changeType'; pos: number }
   | { kind: 'formula'; mode: 'insert' | 'edit'; pos: number | null; mathml: string; spoken: string }
   | {
       kind: 'image';
@@ -91,6 +94,7 @@ export interface PageEditorOptions {
 export type PageCommandId =
   | 'insert.choice'
   | 'insert.interaction'
+  | 'interaction.changeType'
   | 'insert.formula'
   | 'insert.image'
   | 'insert.feedbackBlock'
@@ -111,6 +115,7 @@ export type PageCommandId =
   | 'block.delete'
   | 'block.select'
   | 'block.enter'
+  | 'interaction.tryIt'
   | 'make.gap'
   | 'make.hottext'
   | 'make.dropdown'
@@ -131,9 +136,14 @@ export interface PageEditor {
   /** Runs a command; `{ ok: false }` has the rule and reason. Never throws for a refusal. */
   run(id: PageCommandId, args?: Record<string, unknown>): CommandResult;
   /** Whether the command would run here, without running it. */
-  can(id: PageCommandId): CommandResult;
+  can(id: PageCommandId, args?: Record<string, unknown>): CommandResult;
   setSituation(situation: Situation): void;
   setMargin(on: boolean): void;
+  /**
+   * The problems of the objects on the page. Each object shows a flag for its first problem
+   * (interacties.md 1.1). No document change; positions follow the document.
+   */
+  setProblems(list: readonly PageFlag[]): void;
   /** Sets attributes on the node at `pos` (Properties). One transaction. */
   setNodeAttrs(pos: number, attrs: Record<string, unknown>): boolean;
   /** Moves the DOM focus into the sheet (R3: `view.dom.focus()`), restoring the selection. */
@@ -143,5 +153,10 @@ export interface PageEditor {
   describePicture(pos: number): void;
   /** Says something through the page's status region. */
   announce(text: string): void;
+  /**
+   * The items of the object menu for the node at `pos` (a block, an object, or a row, word, gap or
+   * chip inside one: `anchor` is the control the menu was opened on, `null` for the object).
+   */
+  menuFor(pos: number, anchor: Element | null): MenuEntry[];
   destroy(): void;
 }
