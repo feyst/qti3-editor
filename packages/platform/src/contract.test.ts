@@ -18,7 +18,7 @@ describe.each<StorageMode>(['native', 'fs-access'])('write-back mode (%s)', (mod
     const doc = platform.storage.create('Exam');
     expect(doc.status).toEqual({ kind: 'never' });
     doc.recordChange();
-    expect(doc.status).toEqual({ kind: 'never' });
+    expect(doc.status).toEqual({ kind: 'dirty', savedAt: null });
     expect(doc.hasUnsavedChanges).toBe(true);
     expect(await doc.save(pkg())).toEqual({ kind: 'needs-save-as' });
   });
@@ -48,7 +48,7 @@ describe.each<StorageMode>(['native', 'fs-access'])('write-back mode (%s)', (mod
     doc.recordChange();
     controller.nextPick(null);
     expect(await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg())).toEqual({ kind: 'cancelled' });
-    expect(doc.status).toEqual({ kind: 'never' });
+    expect(doc.status).toEqual({ kind: 'dirty', savedAt: null });
     expect(doc.hasUnsavedChanges).toBe(true);
   });
 
@@ -182,7 +182,7 @@ describe.each<StorageMode>(['native', 'fs-access'])('write-back mode (%s)', (mod
     // A single xml with two files fails while encoding, before touching the disk.
     doc.recordChange();
     await expect(doc.saveAs({ name: 'Exam', format: 'xml' }, pkg())).rejects.toBeDefined();
-    expect(doc.status).toEqual({ kind: 'never' });
+    expect(doc.status).toEqual({ kind: 'dirty', savedAt: null });
   });
 });
 

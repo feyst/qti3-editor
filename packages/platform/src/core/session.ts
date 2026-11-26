@@ -313,8 +313,8 @@ export class DocumentSession implements StorageDocument {
         reason: this.incomplete.reason ?? null,
       };
     }
-    if (!this.target && !this.opened) return { kind: 'never' };
     if (this.changes > 0) return { kind: 'dirty', savedAt: this.savedAt };
+    if (!this.target && !this.opened) return { kind: 'never' };
     return { kind: 'saved', savedAt: this.savedAt };
   }
 

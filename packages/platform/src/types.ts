@@ -78,10 +78,11 @@ export class PlatformNotImplementedError extends Error {
 /**
  * What the status bar shows. The i18n key per kind is in `SAVE_STATUS_I18N_KEY`.
  *
- * - `never` (`status.save.never`): new package, nothing written yet.
+ * - `never` (`status.save.never`): new package, nothing written yet and no changes.
  * - `saved` (`status.save.saved`): nothing to save. `savedAt` is `null` for a package that was
  *   opened and not changed since.
- * - `dirty` (`status.save.dirty`): changes since the last save, kept for recovery.
+ * - `dirty` (`status.save.dirty`): changes since the last save, kept for recovery. Also for a
+ *   new package with changes (`savedAt: null`).
  * - `partial` (`status.save.partial`, ADR 0013): saved, but `pendingChanges` intermediate states
  *   are not valid QTI yet; the last valid version was written. `reason` is a caller-supplied
  *   i18n key or text for "scoring rule is incomplete".
