@@ -173,7 +173,8 @@ Op een object met focus werken `Enter` (selecteren, daarna erin), de pijltjes, `
 `Shift+F10` en `Delete`, net als bij een blok.
 
 **Knoppen op het vel** (*Mark correct*, *Add choice*, de "Not shown…"-regel) houden hun eigen
-toetsen. De blok-keymap reageert niet als `event.target` een knop is. (Dit was een fout in het
+toetsen. Esc op zo'n knop selecteert het object (R4, §5.2). Elke knopactie heeft ook een toets
+zonder Tab, omdat Safari knoppen overslaat (§5.3). De blok-keymap reageert niet als `event.target` een knop is. (Dit was een fout in het
 prototype: Enter op *Mark correct* maakte een nieuwe keuze.)
 
 **F6-regio's:** menubalk → werkbalk → *Show as* → plakbalk (als die zichtbaar is) → vel →
@@ -222,50 +223,83 @@ via Tab.
 
 ---
 
-## 5. Schermlezermodel — HYPOTHESE (de spike test dit)
+## 5. Schermlezermodel — uitkomst van de spike
 
-**Uitgangspunt (ADR 0019):** het vel is **geen** `role="textbox"` met interactieve kinderen.
-In ARIA zijn kinderen van een textbox presentational, waardoor *Mark correct* en objecten wegvallen.
+Bron: [../schermlezer-spike.md](../schermlezer-spike.md) (toegankelijkheid). De code en logs staan in
+`../schermlezer-spike/`. Getest in Chromium en WebKit headless: axe is schoon, de
+toegankelijkheidsboom klopt, en de focus komt nooit op `body`. **Nog niet getest met echte NVDA,
+JAWS of VoiceOver**; de scripts en de beslisregel staan in §5 van de spike. Tot die uitslag geldt
+het model hieronder.
 
-**Hypothese H1 (voorkeur):**
-- **De editor-root** (`view.dom`) krijgt `contenteditable=true` en **geen expliciete rol**. Verder:
-  - `aria-label="Item text"`;
-  - `aria-describedby` naar de toetsenhulp;
-  - `aria-multiline` wordt niet gezet.
+### 5.1 Model (spike-variant B, met C als terugval per object)
 
-  Browsers stellen een contenteditable zonder rol bloot als bewerkbaar gebied. NVDA en JAWS
-  schakelen daar naar focusmodus, VoiceOver leest het als "bewerkbare tekst".
-- **Elk object** is een node-view met:
-  - een buitenkader `contenteditable=false`, `role="group"`, `aria-label` (tabje) en
-    `aria-describedby` (hulp);
-  - echte `<button>`s voor *Mark correct* en *Add choice*;
-  - bewerkbare contentDOM-gebieden (`contenteditable=true`) met een eigen `aria-label` ("Prompt",
-    "Choice A"), **zonder** `role=textbox`.
-- **De werkelijke stand** gaat via `role=status`: selectie, verplaatsing, Show.
+| Onderdeel | Rol en naam |
+|---|---|
+| Vel (`view.dom`) | `contenteditable=true`, **`role="document"`**, `aria-label="Item text"`, `aria-describedby` naar de toetsenhulp. Nooit `role="textbox"` (spike-variant A afgewezen: kinderen van een textbox zijn presentational). |
+| Blokobject (vraag, feedback, rubric) | Node-view, kader `contenteditable=false`, `role="group"`, `aria-roledescription` ("multiple choice question", "feedback"), en een **berekende** `aria-label`, bijvoorbeeld "Multiple choice question, 3 answers, no correct answer yet". |
+| Keuze in een object | `role="group"` "Answer A", met een knop **"Mark correct, answer A"**. De naam blijft constant; de toestand gaat via `aria-pressed`. |
+| Inline atoom (text entry, inline choice, formule, afbeelding) | `role="img"` met label ("Text entry box, correct answer oxygen"). Faalt dat in de test (de zin valt uit elkaar), dan wordt het `role="group"` (beslisregel). |
+| Esc | Selecteert het object **en zet de DOM-focus op het object**, niet alleen een melding |
+| Terugval per object (spike-variant C) | Het object is één atoom met een samenvattingsknop. Enter opent een paneel **buiten** de editable met echte velden; Esc of *Done* geeft de focus terug aan het object. **Standaard voor** match, hotspot en de andere grafische interacties, graphic gap match, de formule-editor en PCI. Ook voor elk objecttype waarvoor de NVDA/VoiceOver-test van B faalt. |
 
-**Wat de spike moet aantonen.** Opstelling: NVDA 2026 met Firefox en Chrome, JAWS 2026 met Chrome,
-VoiceOver met Safari en WebKit (Tauri macOS), plus een rooktest met Orca en WebKitGTK. Een echte
-ProseMirror-opzet met de nodes uit §1.2 voor `paragraph`, `heading`, `table`, `image`, `math`,
-`choice_interaction` en `feedback_block`.
+Het toetsenbordmodel blijft voor B en C gelijk (§3). Een pijl over een inline atoom kost één
+extra toetsaanslag: de eerste pijl selecteert het atoom, met de melding "Answer box,
+selected". Enter op het atoom opent zijn eigenschappen.
 
-| # | Taak | Geslaagd als |
+### 5.2 Bouwregels (verplicht; in de spike bewezen)
+
+- **R1**: Elke node-view met interactieve kinderen implementeert `update()`. Anders bouwt PM hem
+  opnieuw op, en valt de focus naar `body`.
+- **R2**: Zet `aria-*` in de node-view zelf, of geef `ignoreMutation` voor attributen. Anders draait
+  de MutationObserver ze stil terug (axe ziet dat niet, de toegankelijkheidsboom wel).
+- **R3**: Van een object naar de tekst gaat met `view.dom.focus()`, niet met `view.focus()`.
+- **R4**: Toetsen uit knoppen in een node-view bereiken de editor niet (`stopEvent` → `true`). Esc op
+  een knop in een object selecteert daarom het object en wordt **door de knop zelf** afgehandeld.
+  Pijlen blijven bij de knop.
+- **R5**: Eigen parseregels krijgen een hogere `priority` dan StarterKit. Anders wordt een vraag
+  zonder melding een gewone alinea. Dit raakt plakken (§7) en import.
+- **R6**: Eén `role=status` voor alle meldingen, met ~30 ms tussen leegmaken en vullen (al zo in §4).
+- **R7**: Inline atomen kosten één extra toetsaanslag; kondig de selectie aan (zie 5.1).
+- **R8**: Na een muisklik op een knop in een node-view roep je `view.focus()` aan als de focus niet
+  al in de editor stond. Anders blijft hij op `body` staan (Chromium en WebKit).
+
+### 5.3 Safari: knoppen buiten Tab
+
+Safari slaat knoppen standaard over bij Tab, tenzij "Druk op Tab om elk onderdeel te markeren"
+aanstaat of de gebruiker Option+Tab gebruikt. Daarom krijgt **elke objectactie een toets die
+niet van Tab afhangt**. Die staat in `keymap.ts`, is vindbaar via Alt+Q en heeft een tegenhanger in
+Properties.
+
+| Actie | Toets (Windows/Linux · macOS) | Ook via |
 |---|---|---|
-| S1 | Tekst typen, pijltjes, Shift-selectie over twee alinea's | Wordt voorgelezen zoals in een gewone editor; geen modus-wissels midden in de tekst |
-| S2 | Met Tab naar een meerkeuzevraag | De naam van de groep ("Multiple choice, question 1, no correct answer yet") en de hulptekst worden gehoord |
-| S3 | *Mark correct* bedienen | De knop is bereikbaar en de toestand (`aria-pressed`) wordt gemeld, in focusmodus én in bladermodus |
-| S4 | In de prompt/keuze typen | Het bewerkbare gebied krijgt de juiste naam; Enter gedraagt zich volgens §3 |
-| S5 | `Esc`, `↑/↓`, `Alt+Shift+↑/↓`, `Shift+F10` | De `role=status`-meldingen komen door en botsen niet met de schermlezertoetsen. NVDA gebruikt zelf `Alt+Shift`-combinaties niet; controleren. |
-| S6 | Show-stand wisselen | De melding komt één keer, en de banner is met bladermodus vindbaar |
-| S7 | Formule | Het object wordt voorgelezen als "Equation: v = h over t", ofwel via `aria-label`, ofwel via MathML-ondersteuning |
-| S8 | Plakken | De meldbalk is met F6 bereikbaar en de aantallen worden voorgelezen |
+| Mark correct (vanuit de antwoordtekst) | **Ctrl+Enter · ⌘↩** | Properties › Correct answer, antwoordmenu |
+| Antwoord toevoegen | Enter aan het eind van het laatste antwoord | *Add answer*, antwoordmenu |
+| Antwoord verwijderen | Backspace in een leeg antwoord | antwoordmenu (Shift+F10) |
+| Object-/blokacties | Shift+F10 / Menu-toets | Edit-menu |
 
-**Terugvalopties als H1 faalt:**
-- **H2**: de objectknoppen verhuizen naar de contextgroep in de werkbalk en naar Properties, en
-  het object op het vel wordt alleen-lezen voor AT (`aria-hidden` op de knoppen, rest
-  voorgelezen).
-- **H3**: `role="application"` alleen op het object, met eigen toetsafhandeling.
+### 5.4 Nog te beslissen na de schermlezertest
 
-Kies niet zonder de spike.
+De beslisregel staat in §5 van de spike. Kort samengevat:
+- Is de objectnaam niet hoorbaar maar werkt de Esc-focus: B blijft, met een `selectionchange`-melding
+  ("Entering: …").
+- Faalt ook de Esc-focus: C voor dat objecttype.
+- Werkt alleen C: alle objecten worden atoom + paneel.
+
+De uitkomsten worden per regel ingevuld ("script · stap · combinatie · gehoord · oordeel").
+Daarna worden dit hoofdstuk en de testcases bijgewerkt.
+
+### 5.5 Eisen aan de tests (CI)
+
+- Een Playwright-test op de **toegankelijkheidsboom** (CDP `Accessibility.getFullAXTree`) met
+  namen en rollen per objecttype. Axe alleen is niet genoeg (R2).
+- **"Focus nooit op `body`"** na: object selecteren, bewerken, verwijderen en verplaatsen, *Mark
+  correct* (toets én muisklik), paneel sluiten, menu en dialoog sluiten, en Show wisselen.
+- Axe op alle toestanden van het vel, ook in de Show-standen.
+- Alles draait in **Chromium én WebKit**.
+- Caretverloop wordt getest op het bereiken van het object en het eindblok, **niet op een vast
+  aantal pijltoetsen** (afgebroken regels verschillen per engine).
+- Een parse-test: het model na het parsen van de voorbeeld-QTI en het plakcorpus is gelijk aan het
+  verwachte model (R5). Dit komt naast de XSD-eis van §7.5.
 
 ---
 

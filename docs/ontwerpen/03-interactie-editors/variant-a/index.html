@@ -296,7 +296,7 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
   <div id="live" class="sr" role="status" aria-live="polite"></div>
   <div class="scrim" id="scrim" hidden></div>
 </div>
-<p class="note">Keyboard (adds to ADR 0019's block model): <kbd>Esc</kbd> selects the object · <kbd>Enter</kbd> in an answer = next/new answer · <kbd>Backspace</kbd> in an empty answer removes it · <kbd>Alt+Enter</kbd> marks the answer, gap or pair at the cursor correct · <kbd>Alt+Shift+↑/↓</kbd> moves the answer at the cursor (the object when it is selected) · <kbd>Shift+F10</kbd> answer menu · arrows + <kbd>Space</kbd> in the pairs grid · <kbd>Ctrl+Shift+F2</kbd> Try it (this object only) · <kbd>Esc</kbd> back.</p>
+<p class="note">Keyboard (adds to ADR 0019's block model): <kbd>Esc</kbd> selects the object · <kbd>Enter</kbd> in an answer = next/new answer · <kbd>Backspace</kbd> in an empty answer removes it · <kbd>Ctrl+Enter</kbd> (⌘↩) marks the answer at the cursor correct — a key that does not depend on Tab, because Safari skips buttons · <kbd>Alt+Shift+↑/↓</kbd> moves the answer at the cursor (the object when it is selected) · <kbd>Shift+F10</kbd> answer menu · arrows + <kbd>Space</kbd> in the pairs grid · <kbd>Ctrl+Shift+F2</kbd> Try it (this object only) · <kbd>Esc</kbd> back.</p>
 </div>
 
 <script>
@@ -475,7 +475,7 @@ function bodyHtml(o) {
     case 'assoc':
       return '<ul class="rows" aria-label="Items">' + o.choices.map(function (c, i) { return '<li class="row" style="grid-template-columns:24px 1fr auto"><span class="gut">' + (i + 1) + '</span><span class="rt" contenteditable="true" data-f="choice" data-c="' + c.id + '" aria-label="Item ' + (i + 1) + '">' + esc(c.text) + '</span><span class="qn">match-max 1</span></li>'; }).join('') + '</ul><div class="setlabel">Correct pairs</div><div class="bank">' + o.pairs.map(function (p) { var a = p.split(' '); return '<span class="chip">' + esc(o.choices.filter(function (c) { return c.id === a[0]; })[0].text) + ' — ' + esc(o.choices.filter(function (c) { return c.id === a[1]; })[0].text) + '</span>'; }).join('') + '<select class="sel" style="width:auto" data-a="assoc1" aria-label="First item of a new pair"><option value="">Pair…</option>' + o.choices.map(function (c) { return '<option value="' + c.id + '">' + esc(c.text) + '</option>'; }).join('') + '</select><select class="sel" style="width:auto" data-a="assoc2" aria-label="Second item of the new pair"><option value="">with…</option>' + o.choices.map(function (c) { return '<option value="' + c.id + '">' + esc(c.text) + '</option>'; }).join('') + '</select></div>';
     case 'hot':
-      return '<p class="gtext" data-f="hottext" aria-label="Text with selectable words. Alt+Enter on a selectable word marks it correct.">' + o.html.replace(/<span data-hot="([^"]+)">([^<]*)<\/span>/g, function (m, id, t) { var ok = o.correct.indexOf(id) >= 0; return '<span class="hot' + (ok ? ' ok' : '') + '" tabindex="0" role="button" aria-pressed="' + ok + '" data-hot="' + id + '" aria-label="Selectable word ' + esc(t) + (ok ? ', correct' : '') + '">' + esc(t) + '</span>'; }) + '</p>';
+      return '<p class="gtext" data-f="hottext" aria-label="Text with selectable words. Enter on a selectable word marks it correct.">' + o.html.replace(/<span data-hot="([^"]+)">([^<]*)<\/span>/g, function (m, id, t) { var ok = o.correct.indexOf(id) >= 0; return '<span class="hot' + (ok ? ' ok' : '') + '" tabindex="0" role="button" aria-pressed="' + ok + '" data-hot="' + id + '" aria-label="Selectable word ' + esc(t) + (ok ? ', correct' : '') + '">' + esc(t) + '</span>'; }) + '</p>';
     case 'ext':
       return '<div class="extbox box" style="min-height:' + (o.lines * 1.5 + 0.8) + 'em" aria-hidden="true">' + esc(o.placeholder || 'The student writes here') + ' <br><span style="font-size:11px">about ' + o.lines + ' lines · ' + ({ plain: 'plain text', preformatted: 'preformatted', xhtml: 'with formatting' }[o.format]) + (o.counter ? ' · ' + (o.counter === 'up' ? 'counts up' : 'counts down') : '') + '</span></div>';
   }
@@ -709,9 +709,9 @@ page.addEventListener('keydown', function (e) {
   var c = t.dataset && t.dataset.c, f = t.dataset && t.dataset.f;
   if (inField && o && (f === 'choice' || f === 'src' || f === 'tgt')) {
     var list = f === 'src' ? o.src : f === 'tgt' ? o.tgt : o.choices, idx = list.indexOf(findChoice(o, c));
-    if (k === 'Enter' && !e.altKey) { e.preventDefault(); var nx = list[idx + 1]; if (nx && !nx.text.trim()) { focusAt(o, 'choice:' + nx.id); return; } if (!t.textContent.trim() && idx === list.length - 1 && list.length > 2) { list.pop(); rerender(o); leaveObj(o); say('Left the question.'); return; } var n = mkChoice(); list.splice(idx + 1, 0, n); rerender(o, 'choice:' + n.id); say('New answer ' + L(idx + 1) + '.'); done1(o); return; }
+    if (k === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); var nx = list[idx + 1]; if (nx && !nx.text.trim()) { focusAt(o, 'choice:' + nx.id); return; } if (!t.textContent.trim() && idx === list.length - 1 && list.length > 2) { list.pop(); rerender(o); leaveObj(o); say('Left the question.'); return; } var n = mkChoice(); list.splice(idx + 1, 0, n); rerender(o, 'choice:' + n.id); say('New answer ' + L(idx + 1) + '.'); done1(o); return; }
     if (k === 'Backspace' && !t.textContent.length && list.length > 1) { e.preventDefault(); list.splice(idx, 1); if (o.correct) o.correct = o.correct.filter(function (x) { return x !== c; }); if (o.pairs) o.pairs = o.pairs.filter(function (p) { return p.split(' ').indexOf(c) < 0; }); rerender(o, 'choice:' + list[Math.max(0, idx - 1)].id); say('Answer removed.'); return; }
-    if (k === 'Enter' && e.altKey && o.type === 'choice') { e.preventDefault(); markCorrect(o, c, false, true); return; }
+    if (k === 'Enter' && (e.ctrlKey || e.metaKey || e.altKey) && o.type === 'choice') { e.preventDefault(); markCorrect(o, c, false, true); return; }
     if (e.altKey && e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); var j = idx + (k === 'ArrowUp' ? -1 : 1); if (j < 0 || j >= list.length) { say(j < 0 ? 'Already first.' : 'Already last.'); return; } var x = list[idx]; list[idx] = list[j]; list[j] = x; rerender(o, 'choice:' + c); say('Moved to position ' + (j + 1) + ' of ' + list.length + (o.type === 'order' ? '. This is also its place in the correct order.' : '.')); if (o.type === 'order') done('p2'); return; }
     if ((e.shiftKey && k === 'F10') || k === 'ContextMenu') { e.preventDefault(); rowMenu(o, c, t); return; }
   }
@@ -756,7 +756,7 @@ function menuAt(anchor, label, items, onAct, back) {
 }
 function rowMenu(o, c, field) {
   var ch = findChoice(o, c), items = [];
-  if (o.type === 'choice') items.push([o.correct.indexOf(c) >= 0 ? 'Not correct' : 'Mark correct', 'Alt+Enter', 'correct']);
+  if (o.type === 'choice') items.push([o.correct.indexOf(c) >= 0 ? 'Not correct' : 'Mark correct', 'Ctrl+Enter', 'correct']);
   items.push(['Move up', 'Alt+Shift+↑', 'up'], ['Move down', 'Alt+Shift+↓', 'down']);
   if (o.shuffle && ch.fixed !== undefined) items.push([ch.fixed ? 'Shuffle with the others' : 'Keep in place when shuffling', '', 'fixed']);
   items.push(['Answer properties', '', 'props'], ['Delete answer', 'Backspace (empty)', 'del']);
@@ -1010,7 +1010,7 @@ function rangeMsg(o) {
 function keyHint(o) { var cv = correctValues(o); if (o.type === 'ext') return 'by a person'; if (o.type === 'order') return 'as listed'; return cv.length ? cv.length + ' set' : 'not set'; }
 function keyFields(o) {
   var h = '';
-  if (o.type === 'choice') h += '<div class="field top"><span>Correct</span><div>' + o.choices.map(function (c, i) { return '<label class="chkl" style="display:flex"><input type="checkbox" data-key="' + c.id + '"' + (o.correct.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + L(i) + ' — ' + esc(c.text || '(empty)') + '</label>'; }).join('') + '</div><span class="help">Same as "Mark correct" on the page (Alt+Enter in an answer).</span><span class="qn">qti-correct-response</span></div>';
+  if (o.type === 'choice') h += '<div class="field top"><span>Correct</span><div>' + o.choices.map(function (c, i) { return '<label class="chkl" style="display:flex"><input type="checkbox" data-key="' + c.id + '"' + (o.correct.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + L(i) + ' — ' + esc(c.text || '(empty)') + '</label>'; }).join('') + '</div><span class="help">Same as "Mark correct" on the page (Ctrl+Enter in an answer).</span><span class="qn">qti-correct-response</span></div>';
   if (o.type === 'order') h += '<p class="help" style="margin:0">The order on the page is the correct order. Move answers with Alt+Shift+↑/↓ or the answer menu (Shift+F10).</p>';
   if (o.type === 'match') h += '<p class="help" style="margin:0">Mark pairs in the grid on the page (arrows + Space). ' + o.pairs.length + ' correct pairs.</p>';
   if (o.type === 'gap') h += '<p class="help" style="margin:0">Each gap shows its correct word. Enter on a gap changes it.</p>';

@@ -34,7 +34,7 @@ Die anatomie werkt daarna door naar 3b en 3c.
 
    | Soort | Snelste weg |
    |---|---|
-   | Choice | *Mark correct* op de rij (Alt+Enter) |
+   | Choice | *Mark correct* op de rij (Ctrl+Enter (⌘↩)) |
    | Order | De volgorde op het vel **is** de sleutel. Je zet de antwoorden goed en de leerling krijgt ze geshuffeld. Shuffle staat standaard aan, want anders verklapt de vraag het antwoord. |
    | Match | Een parenraster, links × rechts, met pijltjes en Spatie. Het raster is meteen het toegankelijke alternatief voor slepen. |
    | Gap, dropdown, answer box | Selecteer het woord dat het antwoord is. Het juiste antwoord ontstaat tegelijk met de vraag. |
@@ -71,7 +71,7 @@ Die anatomie werkt daarna door naar 3b en 3c.
 6. **Het toetsenbord volgt het blokmodel van ADR 0019, één niveau dieper.**
    - In een antwoord: Enter gaat naar het volgende of maakt een nieuw antwoord, Backspace op een
      leeg antwoord verwijdert het, Alt+Shift+↑/↓ verplaatst het antwoord, Shift+F10 opent het
-     antwoordmenu en Alt+Enter zet *correct* aan of uit.
+     antwoordmenu en Ctrl+Enter (⌘↩) zet *correct* aan of uit.
    - Op het object (na Esc) gelden dezelfde toetsen voor het hele object.
    - Gaps, chipjes en selecteerbare woorden zijn tabstops; Enter opent hun editor.
    - Het parenraster werkt als een raster (pijltjes, Spatie).
@@ -128,7 +128,7 @@ doorlopen, voor zover mogelijk met het toetsenbord:
 1. **Meerkeuze**
    - Insert question met pijltjes en Enter; de cursor staat in de prompt.
    - Antwoorden met Enter: 4 antwoorden.
-   - Alt+Enter op A, daarna Alt+Enter op B: de vraag "let students pick up to 2" verschijnt;
+   - Ctrl+Enter (⌘↩) op A, daarna Ctrl+Enter (⌘↩) op B: de vraag "let students pick up to 2" verschijnt;
      Enter → max 2, twee juiste antwoorden.
    - Shuffle aan, pin op het laatste antwoord.
 2. **Order**: Alt+Shift+↑ zet "Seed" op plaats 1, met de melding "This is also its place in the

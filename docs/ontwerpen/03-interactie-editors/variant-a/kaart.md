@@ -57,7 +57,7 @@ ontworpen.
 | `min-choices` (MINMAX-01) | Hetzelfde bereik. Min en max bewegen samen: wie de minimum boven het maximum zet, verhoogt het maximum, met de melding "Maximum raised to 3…". |
 | Twee juiste antwoorden bij *One answer* | Geen stille vervanging. Op het object verschijnt een keuze: *Let students pick up to 2* of *No, replace the correct answer*. |
 | `shuffle` | *How students answer › Shuffle answers for each student* |
-| Juist antwoord | **Mark correct** in de sleutel van elke rij (Alt+Enter in een antwoord). Ook de vinkjes in *Correct answer*. |
+| Juist antwoord | **Mark correct** in de sleutel van elke rij (Ctrl+Enter (⌘↩) in een antwoord). Ook de vinkjes in *Correct answer*. |
 | `orientation` + `qti-orientation-*` | *Look › Layout*. Bij het schrijven worden attribuut en klasse gelijk gehouden (ADR 0011). |
 | `qti-labels-*`, `qti-labels-suffix-*` | *Look › Number the answers* (A, B, C / a, b, c / 1, 2, 3 / 一二三 / none) en *After the label* |
 | `qti-choices-stacking-1…5` | *Look › Columns* |
