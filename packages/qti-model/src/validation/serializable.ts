@@ -167,27 +167,17 @@ function checkContent(el: XmlElement, contentId: string | undefined, issues: Iss
   }
 }
 
-function walk(
-  el: XmlElement,
-  typeName: string | undefined,
-  issues: Issue[],
-  parentName?: string,
-): void {
+function walk(el: XmlElement, typeName: string | undefined, issues: Issue[]): void {
   if (el.ns !== QTI_ASI_NAMESPACE) return;
   // The generated tables miss a few local elements (e.g. qti-resource-icon); the parent's content
   // model has already accepted the name, so what is inside is not checked.
-  if (typeName === undefined) return;
+  // (Simple-content types of the tables have no complex type: nothing structural to check.)
+  if (typeName === undefined || COMPLEX_TYPES[typeName] === undefined) return;
   const t = mergedAttributes(typeName);
   for (const [name, info] of t.attrs) {
     const v = el.attributes[name];
     if (v === undefined) {
-      // Generator gap: qti-file-href has two XSD types (card: mime-type required; digital material:
-      // optional) but the tables keep one. Do not demand it where the XSD does not.
-      const gap =
-        el.name === 'qti-file-href' &&
-        name === 'mime-type' &&
-        parentName === 'qti-digital-material';
-      if (info.required && info.fixed === undefined && !gap) {
+      if (info.required && info.fixed === undefined) {
         issues.push({
           el,
           variant: 'missing-attribute',
@@ -244,7 +234,7 @@ function walk(
   }
   for (const c of el.children) {
     if (c.kind === 'element' && c.ns === QTI_ASI_NAMESPACE)
-      walk(c, childTypeName(typeName, c.name), issues, el.name);
+      walk(c, childTypeName(typeName, c.name), issues);
   }
 }
 

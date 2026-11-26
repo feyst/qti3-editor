@@ -124,6 +124,20 @@ export const packageCases: RuleCase[] = [
     },
     expect: ['undeclared-dependency', 'unknown-dependency'],
   },
+  {
+    rule: 'PKG-03',
+    polarity: 'deviation',
+    name: 'file listed by another resource without dependency is only a warning (corpus: many packages)',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml') + res('img', 'webcontent', 'x.png')),
+        'a.xml': itemDoc('<qti-item-body><img src="x.png" alt="x"/></qti-item-body>'),
+        'x.png': 'x',
+      },
+    },
+    expect: ['undeclared-dependency'],
+    severities: ['warning'],
+  },
   // PKG-04
   {
     rule: 'PKG-04',

@@ -172,6 +172,13 @@ export const processingCases: RuleCase[] = [
     expect: ['score-not-float', 'passed-not-boolean', 'passed-not-single'],
   },
   {
+    rule: 'OUT-01',
+    polarity: 'deviation',
+    name: 'SCORE as integer stays an error although official examples do it (MUST be float)',
+    xml: item(outc('SCORE', 'integer')),
+    expect: ['score-not-float'],
+  },
+  {
     rule: 'OUTCOME-01',
     polarity: 'positive',
     name: 'mastery within the normal range',

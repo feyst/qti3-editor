@@ -330,6 +330,11 @@ describe('validation rules (catalog cases)', () => {
   it('[info§2.2.2#Variables] OUT-01 negative: SCORE integer, PASSED string/multiple', () => {
     runCase('OUT-01 negative: SCORE integer, PASSED string/multiple');
   });
+  it('[info§2.2.2#Variables] OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float)', () => {
+    runCase(
+      'OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float)',
+    );
+  });
   it('[info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value | bind-3.0.1#SchematronRules] OUTCOME-01 positive: mastery within the normal range', () => {
     runCase('OUTCOME-01 positive: mastery within the normal range');
   });
@@ -562,6 +567,11 @@ describe('validation rules (catalog cases)', () => {
   });
   it('[impl§6#h.5esb962k7g83] PKG-03 negative: image without dependency, and a dependency on a missing resource', () => {
     runCase('PKG-03 negative: image without dependency, and a dependency on a missing resource');
+  });
+  it('[impl§6#h.5esb962k7g83] PKG-03 deviation: file listed by another resource without dependency is only a warning (corpus: many packages)', () => {
+    runCase(
+      'PKG-03 deviation: file listed by another resource without dependency is only a warning (corpus: many packages)',
+    );
   });
   it('[md§2.7#LOM | info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier] PKG-04 positive: metadata identifier and title equal those of the item', () => {
     runCase('PKG-04 positive: metadata identifier and title equal those of the item');

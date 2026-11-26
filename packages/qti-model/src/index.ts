@@ -128,3 +128,6 @@ export {
 
 // Validation layer (ADR 0007, ADR 0013)
 export * as validation from './validation';
+
+// Validation layer (src/validation/).
+export * from './validation';

@@ -361,9 +361,13 @@ emit('}\n');
 emit('/** QTI element name -> names of its required attributes. */');
 emit('export interface QtiRequiredAttributeNames {');
 for (const n of names) {
-  const req = attrsOf(n)
-    .filter((a) => a.use === 'required')
-    .map((a) => quote(a.name));
+  // A simple-typed variant of the same name has no attributes, so nothing is required for all.
+  const req =
+    (simpleElements.get(n)?.size ?? 0) > 0
+      ? []
+      : attrsOf(n)
+          .filter((a) => a.use === 'required')
+          .map((a) => quote(a.name));
   emit(`  ${quote(n)}: ${req.length ? req.join(' | ') : 'never'};`);
 }
 emit('}\n');
@@ -445,7 +449,9 @@ emit('  /** XSD complex types of this element; several when the same name has di
 emit('  readonly types: readonly string[];');
 emit('  /** Only simple-typed (text only, no attributes): `types` is empty. */');
 emit('  readonly simple?: true;');
-emit('  /** Named XSD simple types of the same element name used in other parents (e.g. qti-file-href). */');
+emit(
+  '  /** Named XSD simple types of the same element name used in other parents (e.g. qti-file-href). */',
+);
 emit('  readonly simpleTypes?: readonly string[];');
 emit('}\n');
 emit('export const ELEMENTS: Readonly<Record<QtiElementName, ElementInfo>> = {');

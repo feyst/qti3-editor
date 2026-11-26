@@ -265,6 +265,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'OUT-01': {
     severity: 'error',
     specRef: ['info§2.2.2#Variables'],
+    correction: 'opmerking',
   },
   'BIND-04': {
     severity: 'error',
@@ -332,8 +333,9 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     correction: 'tegenstrijdigheid',
   },
   'PKG-03': {
-    severity: 'error',
+    severity: 'warning',
     specRef: ['impl§6#h.5esb962k7g83'],
+    correction: 'opmerking',
   },
   'PKG-04': {
     severity: 'error',

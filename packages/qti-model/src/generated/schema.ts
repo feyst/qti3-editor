@@ -1870,7 +1870,7 @@ export interface QtiRequiredAttributeNames {
   'qti-feedback-block': 'outcome-identifier' | 'identifier';
   'qti-feedback-inline': 'outcome-identifier' | 'identifier';
   'qti-field-value': 'field-identifier';
-  'qti-file-href': 'mime-type';
+  'qti-file-href': never;
   'qti-gap': 'identifier';
   'qti-gap-img': 'identifier' | 'match-max';
   'qti-gap-match-interaction': 'response-identifier';

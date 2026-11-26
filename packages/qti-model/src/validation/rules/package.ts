@@ -213,7 +213,17 @@ export const PKG_03 = defineRule({
         if (isExternalReference(ref)) continue;
         const path = resolvePackagePath(docPath, ref);
         if (path !== undefined && !files.has(path)) {
-          report(r.el, 'undeclared-dependency', { href: ref, path, resource: r.identifier ?? '' });
+          // The Implementation Guide says a dependency "can be used": a file that another
+          // resource lists is only a warning; one the manifest lists nowhere is an error.
+          const listedElsewhere = resources.some((x) =>
+            x.files.some((f) => (resolvePackagePath(undefined, f) ?? f) === path),
+          );
+          report(
+            r.el,
+            'undeclared-dependency',
+            { href: ref, path, resource: r.identifier ?? '' },
+            listedElsewhere ? { severity: 'warning' } : {},
+          );
         }
       }
     }
