@@ -1,20 +1,16 @@
 # Overdracht — jury
 
-**Opdracht**: jurybeoordeling ontwerpstap 0b, de visuele herziening (ADR 0028). Brief:
-`docs/ontwerpen/00b-visuele-herziening/brief.md`, rubric uit `docs/specs/03-ontwerpproces.md`.
+**Opdracht**: jurybeoordeling ontwerpstap 3c (overige interacties). Brief:
+`docs/ontwerpen/03-interactie-editors/brief-3c.md`.
 
 **Klaar**:
-- Rapport `docs/ontwerpen/00b-visuele-herziening/jury.md`, met 25 screenshots in `jury-screenshots/`.
-- Scores: ontwerp 1 62, ontwerp 2 64, ontwerp 3 59. Winnaar 2, nummer twee 1.
-- Het rapport bevat ook de overnames en het advies over drie beslispunten: het font van het vel, randen
-  onder 3:1 en de donkere band.
-- Getest op de echte app (e2e-build buiten de repo, tokens gebouwd met een ongewijzigde kopie van
-  `build-tokens.mjs`), in licht, donker en forced colors, in Chromium en WebKit. axe gedraaid en
-  contrast zelf nagerekend.
-- Eerder: jury 3b (`docs/ontwerpen/03-interactie-editors/3b/jury.md`), klaar.
+- Rapport `docs/ontwerpen/03-interactie-editors/3c/jury.md`, met het spec-oordeel van spec-analist erin
+  verwerkt. Scores: ontwerp 1 53, ontwerp 2 59, ontwerp 3 54. Winnaar 2, nummer twee 3. Advies over
+  vijf beslispunten.
+- Screenshots in `3c/jury-screenshots/`.
+- Eerder af: jury 3b en jury 0b.
 - Lead geïnformeerd.
 
 **Bezig**: niets.
 
-**Volgende stap**: geen. Scripts staan in de scratchpad (`j0b/cap.mjs`, `j0b/cr.mjs`); de map kan
-verdwenen zijn.
+**Volgende stap**: geen. Scripts in de scratchpad (`jt/`, `JROOT`/`JOUT` per stap); kunnen weg zijn.

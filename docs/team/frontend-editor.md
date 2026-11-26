@@ -20,6 +20,9 @@ Niets onaf.
 2. ADR 0029: standaard-RP bij meer dan één interactie in `writeItem` (`packages/editor/src/view/itemBridge.ts`): template bij precies één interactie (RESPONSE, niet adaptief, zonder feedback); anders de standaardvorm; adaptief niet aanraken; herkennen bij openen, herschrijven als een vraag erbij komt/verdwijnt of een sleutel verandert, feedbackdeel laten staan; niet herkend: niets aanraken en melden "Scoring is custom; new questions are not added to the score"; MAXSCORE-afleiding en "maximum unknown"; menselijk gescoorde interacties in een eigen outcome met `external-scored="human"`. Voorbeeld: `docs/besluiten/voorbeelden/0029-standaard-rp-meerdere-interacties.xml` (4, 0, 2 punten).
 3. ADR 0030 voor de grafische interacties (stap 3b, nog niet gebouwd): select point 1 per interactie ((⌊10⁶/k⌋+1)/10⁶ bij k ≥ 2, `upper-bound="1"`), area mapping alleen pixels, `data-qte-not-drawn` als lijst op de interactie, `data-qte-keep-order` blijft, AUTH-13/14.
 
+## Wachten op model-validatie
+- AUTH-15 (gap zonder juist woord, warning; graphic gap match valt erbuiten; `required`/`match-min` ontbreekt in de sleutel is AUTH-11 clausule (d), error): zodra model-validatie hem gebouwd heeft, `EDITOR-GAP-NO-WORD` verwijderen uit `packages/editor/src/view/interactions/problems.ts`, de test en `packages/editor/README.md`.
+
 ## Bekende beperkingen
 - Text entry: Try it voor dropdown/answer box via de RP-engine is door de Try it-fork afgerond; controleer bij nieuwe soorten dat `scoreItem` ze dekt.
 - Taal op een tekstselectie (`span_attrs`), "Show as" als eigen F6-regio, echte schermlezertest staan open.
