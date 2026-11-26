@@ -100,6 +100,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-09](#auth-09) | Gebied zonder beschrijving | qti-hotspot-choice, qti-associable-hotspot | authoring | warning | – |
 | [AUTH-10](#auth-10) | Documentvolgorde verraadt de juiste volgorde | qti-graphic-order-interaction; qti-order-interaction[not(@shuffle='true') or … | authoring | warning | – |
 | [AUTH-11](#auth-11) | Sleutel past niet binnen de grenzen | qti-correct-response van de responsvariabele van een interactie | authoring | error | – |
+| [AUTH-12](#auth-12) | Menselijk gescoord zonder aanwijzing voor de beoordelaar | qti-assessment-item met qti-outcome-declaration[@external-scored='human'] | authoring | note | – |
 
 ## EXT-01
 
@@ -1039,6 +1040,17 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Ernst: error
 - specRef: `info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response`, `info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices`, `info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations`, `info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max`, `info§5.57#Data_GapMatchInteraction`, `info§5.60#Data_GraphicGapMatchInteraction`
 - Bron: editor (ADR 0022, 0026), ontwerp 3a
+
+## AUTH-12
+
+**Menselijk gescoord zonder aanwijzing voor de beoordelaar.** Een item heeft een outcome-declaratie met external-scored='human', maar de item body bevat geen qti-rubric-block waarvan view 'scorer' bevat. De beoordelaar krijgt dan in het item geen beoordelingscriteria. Geen spec-eis: external-scored zegt alleen dat een mens de waarde zet (info §4.5.10), en het voorbeeld van de Implementation Guide bij External Scoring heeft ook geen rubric. Daarom een note (ADR 0022: hint die ook bedoeld kan zijn, bijvoorbeeld als de criteria in het scoringssysteem staan). De editor schrijft een eigen aanwijzing als qti-rubric-block met use='scoring' en view='scorer'; beide attributen zijn verplicht (info §5.120.1, §5.120.2).
+
+- Context: qti-assessment-item met qti-outcome-declaration[@external-scored='human']
+- Controle: `∃ qti-outcome-declaration[@external-scored='human'] ∧ ¬∃ qti-item-body//qti-rubric-block[contains(concat(' ',@view,' '),' scorer ')] ⇒ note.`
+- Categorie: authoring
+- Ernst: note
+- specRef: `info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored`, `info§5.120.2#DataCharacteristic_RubricBlock.Attr_view`, `info§5.120.1#DataCharacteristic_RubricBlock.Attr_use`
+- Bron: editor (ADR 0022), ontwerp 3c
 
 ## Weggelaten bronregels
 
