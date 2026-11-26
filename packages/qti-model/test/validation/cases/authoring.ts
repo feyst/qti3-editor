@@ -526,4 +526,101 @@ export const authoringCases: RuleCase[] = [
     expect: ['no-scorer-rubric'],
     severities: ['note'],
   },
+  // AUTH-10 (ADR 0030)
+  {
+    rule: 'AUTH-10',
+    polarity: 'positive',
+    name: 'document order equals the answer, but the author kept it (data-qte-keep-order)',
+    xml: item(
+      resp('RESPONSE', 'ordered', 'identifier', correct('A', 'B', 'C')) +
+        body(
+          `<qti-order-interaction response-identifier="RESPONSE" data-qte-keep-order="true">${ch3}</qti-order-interaction>`,
+        ),
+    ),
+  },
+  // AUTH-13
+  {
+    rule: 'AUTH-13',
+    polarity: 'positive',
+    name: 'the key point lies in an area with a positive value; overlap: the first area wins',
+    xml: item(
+      resp(
+        'RESPONSE',
+        'single',
+        'point',
+        correct('10 10') +
+          '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,50,50" mapped-value="1"/><qti-area-map-entry shape="rect" coords="0,0,100,100" mapped-value="0"/></qti-area-mapping>',
+      ) +
+        body(
+          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="1"><object type="image/png" data="a.png" width="100" height="100"/></qti-select-point-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-13',
+    polarity: 'positive',
+    name: 'areas with percentages cannot be checked',
+    xml: item(
+      resp(
+        'RESPONSE',
+        'single',
+        'point',
+        correct('90 90') +
+          '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,50%,50%" mapped-value="1"/></qti-area-mapping>',
+      ) +
+        body(
+          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="1"><object type="image/png" data="a.png" width="100" height="100"/></qti-select-point-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-13',
+    polarity: 'negative',
+    name: 'key point in no area, and in a first area with value 0',
+    xml: item(
+      resp(
+        'RESPONSE',
+        'multiple',
+        'point',
+        correct('90 90', '10 10') +
+          '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,50,50" mapped-value="0"/><qti-area-map-entry shape="rect" coords="0,0,60,60" mapped-value="1"/></qti-area-mapping>',
+      ) +
+        body(
+          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="2"><object type="image/png" data="a.png" width="100" height="100"/></qti-select-point-interaction>',
+        ),
+    ),
+    expect: ['key-outside-areas', 'key-outside-areas'],
+    severities: ['warning', 'warning'],
+  },
+  // AUTH-14
+  {
+    rule: 'AUTH-14',
+    polarity: 'positive',
+    name: 'not-drawn marker absent, empty or false',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('h1')) +
+        body(
+          '<qti-hotspot-interaction response-identifier="RESPONSE"><object type="image/png" data="a.png" width="10" height="10"/><qti-hotspot-choice identifier="h1" shape="rect" coords="0,0,1,1" hotspot-label="a" data-qte-not-drawn="false"/><qti-hotspot-choice identifier="h2" shape="rect" coords="0,0,1,1" hotspot-label="b" data-qte-not-drawn=""/></qti-hotspot-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-14',
+    polarity: 'negative',
+    name: 'placeholder hotspot and select point with placeholder positions',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('h1')) +
+        resp(
+          'P',
+          'single',
+          'point',
+          '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,1,1" mapped-value="1"/></qti-area-mapping>',
+        ) +
+        body(
+          '<qti-hotspot-interaction response-identifier="RESPONSE"><object type="image/png" data="a.png" width="10" height="10"/><qti-hotspot-choice identifier="h1" shape="rect" coords="0,0,1,1" hotspot-label="a" data-qte-not-drawn="true"/></qti-hotspot-interaction><qti-select-point-interaction response-identifier="P" max-choices="1" data-qte-not-drawn="1"><object type="image/png" data="a.png" width="10" height="10"/></qti-select-point-interaction>',
+        ),
+    ),
+    expect: ['not-drawn', 'not-drawn'],
+    severities: ['error', 'error'],
+  },
 ];

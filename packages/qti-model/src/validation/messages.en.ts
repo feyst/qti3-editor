@@ -58,6 +58,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The coordinate "{value}" is not a whole number or a percentage.',
   'validation.COORDS-01.wrong-count':
     'The shape "{shape}" needs {expected} coordinates, found {found}.',
+  'validation.COORDS-01.percent-in-area-map':
+    'Percentages in an area map entry have no defined reference: use pixels.',
   'validation.COORDS-01.poly-not-closed': 'The first and last point of the polygon differ.',
   'validation.COORDS-01.ellipse-deprecated':
     'The shape "ellipse" is deprecated: use "circle" or "poly".',
@@ -295,6 +297,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The correct response value "{value}" does not match the choices of this {interaction}, or its parts are in the wrong order.',
   'validation.AUTH-12.no-scorer-rubric':
     'This item is scored by a person, but has no rubric block for the scorer.',
+  'validation.AUTH-13.key-outside-areas':
+    'The correct point {point} is not in an area that scores points, so the shown solution scores nothing.',
+  'validation.AUTH-14.not-drawn': 'This area is not drawn yet: draw it or remove it.',
   'validation.AUTH-10.document-order-is-answer':
     'The correct order is the same as the order of the choices in the document, so a screen reader reads out the answer.',
 

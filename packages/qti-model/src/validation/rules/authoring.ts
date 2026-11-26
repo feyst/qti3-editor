@@ -6,6 +6,7 @@ import { XINCLUDE_NAMESPACE } from '../../namespaces';
 import type { XmlElement } from '../../xml/nodes';
 import { attr, isQ, kids, numAttr, qDescendants, textOf } from '../context';
 import type { RuleContext } from '../types';
+import { insideShape } from '../../rp/geometry';
 import { defineRule } from './define';
 import { interactionsOf, responseOf } from './interactions';
 
@@ -250,6 +251,8 @@ export const AUTH_10 = defineRule({
       'qti-order-interaction',
       'qti-graphic-order-interaction',
     )) {
+      // The author deliberately kept this order (ADR 0030).
+      if (attr(el, 'data-qte-keep-order') === 'true') continue;
       // Order without shuffle="true" keeps its document order; graphic order has no shuffle.
       // Shuffle with every choice fixed shuffles nothing (info 5.132.2).
       if (
@@ -439,5 +442,68 @@ export const AUTH_12 = defineRule({
         ctx.ancestors(e).some((a) => isQ(a, 'qti-item-body')),
     );
     if (!hasScorerRubric) report(human, 'no-scorer-rubric', {}, { attribute: 'external-scored' });
+  },
+});
+
+export const AUTH_13 = defineRule({
+  id: 'AUTH-13',
+  scopes: ITEM,
+  messages: ['key-outside-areas'],
+  check(ctx, report) {
+    for (const decl of qDescendants(ctx.root, 'qti-response-declaration')) {
+      if (attr(decl, 'base-type') !== 'point') continue;
+      const key = kids(decl, 'qti-correct-response')[0];
+      const mapping = kids(decl, 'qti-area-mapping')[0];
+      if (!key || !mapping) continue;
+      const entries = kids(mapping, 'qti-area-map-entry');
+      for (const v of kids(key, 'qti-value')) {
+        const nums = textOf(v).trim().split(/\s+/).map(Number);
+        if (nums.length !== 2 || nums.some(Number.isNaN)) continue;
+        const p: readonly [number, number] = [nums[0] as number, nums[1] as number];
+        let verdict: 'positive' | 'not-positive' | 'unknown' = 'not-positive';
+        let skipped = false;
+        for (const e of entries) {
+          const coords = attr(e, 'coords') ?? '';
+          if (coords.includes('%')) {
+            skipped = true;
+            continue;
+          }
+          const c = coords
+            .split(/[\s,]+/)
+            .filter(Boolean)
+            .map(Number);
+          if (insideShape(attr(e, 'shape') ?? '', c, p)) {
+            verdict = Number(attr(e, 'mapped-value')) > 0 ? 'positive' : 'not-positive';
+            skipped = false;
+            break;
+          }
+        }
+        // Percentages cannot be checked: no verdict when an unchecked area might hold the point.
+        if (skipped) verdict = 'unknown';
+        if (verdict === 'not-positive') report(v, 'key-outside-areas', { point: textOf(v).trim() });
+      }
+    }
+  },
+});
+
+const NOT_DRAWN_ON = [
+  'qti-hotspot-choice',
+  'qti-associable-hotspot',
+  'qti-select-point-interaction',
+  'qti-position-object-interaction',
+];
+
+export const AUTH_14 = defineRule({
+  id: 'AUTH-14',
+  scopes: ITEM,
+  messages: ['not-drawn'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el, ...NOT_DRAWN_ON)) continue;
+      const v = attr(el, 'data-qte-not-drawn');
+      if (v !== undefined && v.trim() !== '' && v.trim() !== 'false') {
+        report(el, 'not-drawn', { element: el.name }, { attribute: 'data-qte-not-drawn' });
+      }
+    }
   },
 });

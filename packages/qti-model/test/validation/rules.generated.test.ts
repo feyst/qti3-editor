@@ -283,6 +283,9 @@ describe('validation rules (catalog cases)', () => {
   it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum] COORDS-01 negative: open polygon and ellipse give warnings', () => {
     runCase('COORDS-01 negative: open polygon and ellipse give warnings');
   });
+  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum] COORDS-01 negative: a percentage in an area map entry is only a warning (ADR 0030)', () => {
+    runCase('COORDS-01 negative: a percentage in an area map entry is only a warning (ADR 0030)');
+  });
   it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum] COORDS-01 deviation: default shape may carry the whole-image coordinates (not counted)', () => {
     runCase(
       'COORDS-01 deviation: default shape may carry the whole-image coordinates (not counted)',
@@ -798,5 +801,27 @@ describe('validation rules (catalog cases)', () => {
   });
   it('[info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored | info§5.120.2#DataCharacteristic_RubricBlock.Attr_view | info§5.120.1#DataCharacteristic_RubricBlock.Attr_use] AUTH-12 negative: human scored without a scorer rubric', () => {
     runCase('AUTH-12 negative: human scored without a scorer rubric');
+  });
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle | info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed] AUTH-10 positive: document order equals the answer, but the author kept it (data-qte-keep-order)', () => {
+    runCase(
+      'AUTH-10 positive: document order equals the answer, but the author kept it (data-qte-keep-order)',
+    );
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 positive: the key point lies in an area with a positive value; overlap: the first area wins', () => {
+    runCase(
+      'AUTH-13 positive: the key point lies in an area with a positive value; overlap: the first area wins',
+    );
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 positive: areas with percentages cannot be checked', () => {
+    runCase('AUTH-13 positive: areas with percentages cannot be checked');
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 negative: key point in no area, and in a first area with value 0', () => {
+    runCase('AUTH-13 negative: key point in no area, and in a first area with value 0');
+  });
+  it('[info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension | info§7.9#Derived_Coords] AUTH-14 positive: not-drawn marker absent, empty or false', () => {
+    runCase('AUTH-14 positive: not-drawn marker absent, empty or false');
+  });
+  it('[info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension | info§7.9#Derived_Coords] AUTH-14 negative: placeholder hotspot and select point with placeholder positions', () => {
+    runCase('AUTH-14 negative: placeholder hotspot and select point with placeholder positions');
   });
 });

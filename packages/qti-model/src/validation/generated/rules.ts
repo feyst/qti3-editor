@@ -544,6 +544,23 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.120.1#DataCharacteristic_RubricBlock.Attr_use',
     ],
   },
+  'AUTH-13': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: [
+      'info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response',
+      'info§7.4#Derived_AreaMapEntry',
+      'info§5.5#Data_AreaMapping',
+    ],
+  },
+  'AUTH-14': {
+    severity: 'error',
+    category: 'authoring',
+    specRef: [
+      'info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension',
+      'info§7.9#Derived_Coords',
+    ],
+  },
 };
 
 /** BIND-02: base types and cardinalities allowed for the response declaration of an interaction. */

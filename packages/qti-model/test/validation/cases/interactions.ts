@@ -401,6 +401,24 @@ export const interactionCases: RuleCase[] = [
   },
   {
     rule: 'COORDS-01',
+    polarity: 'negative',
+    name: 'a percentage in an area map entry is only a warning (ADR 0030)',
+    xml: item(
+      resp(
+        'RESPONSE',
+        'single',
+        'point',
+        '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,50%,50%" mapped-value="1"/></qti-area-mapping>',
+      ) +
+        body(
+          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="1"><object type="image/png" data="a.png" width="10" height="10"/></qti-select-point-interaction>',
+        ),
+    ),
+    expect: ['percent-in-area-map'],
+    severities: ['warning'],
+  },
+  {
+    rule: 'COORDS-01',
     polarity: 'deviation',
     name: 'default shape may carry the whole-image coordinates (not counted)',
     xml: hotItem(hot('default', '0,0,100%,100%')),

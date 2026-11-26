@@ -418,7 +418,13 @@ const COORD_VALUE = /^-?\d+%?$/;
 export const COORDS_01 = defineRule({
   id: 'COORDS-01',
   scopes: ITEM,
-  messages: ['bad-value', 'wrong-count', 'poly-not-closed', 'ellipse-deprecated'],
+  messages: [
+    'bad-value',
+    'wrong-count',
+    'poly-not-closed',
+    'ellipse-deprecated',
+    'percent-in-area-map',
+  ],
   check(ctx, report) {
     for (const el of ctx.elements) {
       if (
@@ -441,6 +447,10 @@ export const COORDS_01 = defineRule({
       if (bad !== undefined) {
         report(el, 'bad-value', { value: bad }, { attribute: 'coords' });
         continue;
+      }
+      // Percentages in an area map entry are XSD-valid but have no defined reference (ADR 0030).
+      if (el.name === 'qti-area-map-entry' && values.some((v) => v.endsWith('%'))) {
+        report(el, 'percent-in-area-map', {}, { attribute: 'coords', severity: 'warning' });
       }
       const n = values.length;
       const expected =
