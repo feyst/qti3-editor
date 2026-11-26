@@ -559,7 +559,7 @@ export const authoringCases: RuleCase[] = [
   {
     rule: 'AUTH-13',
     polarity: 'positive',
-    name: 'areas with percentages cannot be checked',
+    name: 'areas with percentages cannot be checked without an image size',
     xml: item(
       resp(
         'RESPONSE',
@@ -569,7 +569,7 @@ export const authoringCases: RuleCase[] = [
           '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,50%,50%" mapped-value="1"/></qti-area-mapping>',
       ) +
         body(
-          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="1"><object type="image/png" data="a.png" width="100" height="100"/></qti-select-point-interaction>',
+          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="1"><object type="image/png" data="a.png"/></qti-select-point-interaction>',
         ),
     ),
   },
@@ -586,7 +586,7 @@ export const authoringCases: RuleCase[] = [
           '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,50,50" mapped-value="0"/><qti-area-map-entry shape="rect" coords="0,0,60,60" mapped-value="1"/></qti-area-mapping>',
       ) +
         body(
-          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="2"><object type="image/png" data="a.png" width="100" height="100"/></qti-select-point-interaction>',
+          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="2"><object type="image/png" data="a.png"/></qti-select-point-interaction>',
         ),
     ),
     expect: ['key-outside-areas', 'key-outside-areas'],
@@ -622,5 +622,41 @@ export const authoringCases: RuleCase[] = [
     ),
     expect: ['not-drawn', 'not-drawn'],
     severities: ['error', 'error'],
+  },
+  {
+    rule: 'AUTH-13',
+    polarity: 'positive',
+    name: 'percentage area is resolved against the image size (50% of 200 is 100)',
+    xml: item(
+      resp(
+        'RESPONSE',
+        'single',
+        'point',
+        correct('90 40') +
+          '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,50%,50%" mapped-value="1"/></qti-area-mapping>',
+      ) +
+        body(
+          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="1"><object type="image/png" data="a.png" width="200" height="100"/></qti-select-point-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-13',
+    polarity: 'negative',
+    name: 'key point outside a percentage area once the image size is known',
+    xml: item(
+      resp(
+        'RESPONSE',
+        'single',
+        'point',
+        correct('90 40') +
+          '<qti-area-mapping default-value="0"><qti-area-map-entry shape="rect" coords="0,0,25%,25%" mapped-value="1"/></qti-area-mapping>',
+      ) +
+        body(
+          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="1"><object type="image/png" data="a.png" width="200" height="100"/></qti-select-point-interaction>',
+        ),
+    ),
+    expect: ['key-outside-areas'],
+    severities: ['warning'],
   },
 ];

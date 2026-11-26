@@ -812,8 +812,8 @@ describe('validation rules (catalog cases)', () => {
       'AUTH-13 positive: the key point lies in an area with a positive value; overlap: the first area wins',
     );
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 positive: areas with percentages cannot be checked', () => {
-    runCase('AUTH-13 positive: areas with percentages cannot be checked');
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 positive: areas with percentages cannot be checked without an image size', () => {
+    runCase('AUTH-13 positive: areas with percentages cannot be checked without an image size');
   });
   it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 negative: key point in no area, and in a first area with value 0', () => {
     runCase('AUTH-13 negative: key point in no area, and in a first area with value 0');
@@ -823,5 +823,13 @@ describe('validation rules (catalog cases)', () => {
   });
   it('[info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension | info§7.9#Derived_Coords] AUTH-14 negative: placeholder hotspot and select point with placeholder positions', () => {
     runCase('AUTH-14 negative: placeholder hotspot and select point with placeholder positions');
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 positive: percentage area is resolved against the image size (50% of 200 is 100)', () => {
+    runCase(
+      'AUTH-13 positive: percentage area is resolved against the image size (50% of 200 is 100)',
+    );
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 negative: key point outside a percentage area once the image size is known', () => {
+    runCase('AUTH-13 negative: key point outside a percentage area once the image size is known');
   });
 });

@@ -6,7 +6,9 @@ import { XINCLUDE_NAMESPACE } from '../../namespaces';
 import type { XmlElement } from '../../xml/nodes';
 import { attr, isQ, kids, numAttr, qDescendants, textOf } from '../context';
 import type { RuleContext } from '../types';
-import { insideShape } from '../../rp/geometry';
+import { parseCoords } from '../../rp/declarations';
+import { insideShape, resolveCoords } from '../../rp/geometry';
+import { readImageSizes } from '../../rp/image-size';
 import { defineRule } from './define';
 import { interactionsOf, responseOf } from './interactions';
 
@@ -456,6 +458,7 @@ export const AUTH_13 = defineRule({
       const mapping = kids(decl, 'qti-area-mapping')[0];
       if (!key || !mapping) continue;
       const entries = kids(mapping, 'qti-area-map-entry');
+      const size = readImageSizes(ctx.root).get(attr(decl, 'identifier') ?? '');
       for (const v of kids(key, 'qti-value')) {
         const nums = textOf(v).trim().split(/\s+/).map(Number);
         if (nums.length !== 2 || nums.some(Number.isNaN)) continue;
@@ -463,22 +466,21 @@ export const AUTH_13 = defineRule({
         let verdict: 'positive' | 'not-positive' | 'unknown' = 'not-positive';
         let skipped = false;
         for (const e of entries) {
-          const coords = attr(e, 'coords') ?? '';
-          if (coords.includes('%')) {
+          const shape = attr(e, 'shape') ?? '';
+          // Percentages are resolved against the interaction image; without its size we skip.
+          const c = resolveCoords(shape, parseCoords(attr(e, 'coords') ?? ''), size);
+          if (c === undefined) {
             skipped = true;
             continue;
           }
-          const c = coords
-            .split(/[\s,]+/)
-            .filter(Boolean)
-            .map(Number);
-          if (insideShape(attr(e, 'shape') ?? '', c, p)) {
+          if (insideShape(shape, c, p)) {
             verdict = Number(attr(e, 'mapped-value')) > 0 ? 'positive' : 'not-positive';
             skipped = false;
             break;
           }
         }
-        // Percentages cannot be checked: no verdict when an unchecked area might hold the point.
+        // Percentages without a known image size cannot be checked: no verdict when such an area
+        // might hold the point.
         if (skipped) verdict = 'unknown';
         if (verdict === 'not-positive') report(v, 'key-outside-areas', { point: textOf(v).trim() });
       }
