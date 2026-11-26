@@ -37,8 +37,7 @@ describe('controller with the memory platform', () => {
       'field-paragraph',
     );
     expect(activeDoc(runtime.store.getState())?.changes).toBe(1);
-    // The platform reports `never` until the first save; the status bar shows changes as unsaved.
-    expect(activeDoc(runtime.store.getState())?.status.kind).toBe('never');
+    expect(activeDoc(runtime.store.getState())?.status.kind).toBe('dirty');
   });
 
   it('a run of typing in one field is one change; a new field is a new one', () => {

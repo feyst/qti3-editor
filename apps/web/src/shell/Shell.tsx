@@ -32,6 +32,7 @@ import {
   type ToolButtonProps,
 } from '@qti3-editor/ui';
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { bindShellCommands } from './bindCommands';
 import { useShell, useShellState } from './context';
@@ -99,25 +100,35 @@ export function Shell() {
     },
     [],
   );
-  const enterPackageDrawer = useCallback(() => {
-    if (!narrow) return false;
-    store.getState().set({ drawer: 'package' });
-    focusSoon(
-      () => packageRef.current?.querySelector<HTMLElement>('button, input, [tabindex="0"]') ?? null,
-    );
-    return true;
-  }, [narrow, store]);
-  const enterPropsDrawer = useCallback(() => {
-    if (!narrow) return false;
-    store.getState().set({ drawer: 'properties' });
-    focusSoon(
-      () =>
-        propsRef.current?.querySelector<HTMLElement>(
-          'button, input, [tabindex="0"], [role="tab"]',
-        ) ?? null,
-    );
-    return true;
-  }, [narrow, store]);
+  /** Opens a drawer and focuses into it within the same key press (no async gap). */
+  const openDrawer = useCallback(
+    (name: 'package' | 'properties', root: () => HTMLElement | null, selector: string) => {
+      flushSync(() => {
+        store.getState().set({ drawer: name });
+      });
+      const find = () => root()?.querySelector<HTMLElement>(selector) ?? null;
+      const target = find();
+      target?.focus();
+      if (document.activeElement !== target) focusSoon(find);
+      return true;
+    },
+    [store],
+  );
+  const enterPackageDrawer = useCallback(
+    () =>
+      narrow && openDrawer('package', () => packageRef.current, 'button, input, [tabindex="0"]'),
+    [narrow, openDrawer],
+  );
+  const enterPropsDrawer = useCallback(
+    () =>
+      narrow &&
+      openDrawer(
+        'properties',
+        () => propsRef.current,
+        'button, input, [tabindex="0"], [role="tab"]',
+      ),
+    [narrow, openDrawer],
+  );
   const packageOpen = state.panels.package;
   const propsOpen = state.panels.properties;
   const problemsOpen = state.panels.problems;

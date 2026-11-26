@@ -44,8 +44,7 @@ export function StatusBarView() {
     const st = doc.status;
     switch (st.kind) {
       case 'never':
-        // The platform keeps `never` until the first save; changes still make it "unsaved".
-        saveText = doc.changes > 0 ? t('status.save.dirty') : t('status.save.never');
+        saveText = t('status.save.never');
         break;
       case 'saved':
         saveText = st.savedAt

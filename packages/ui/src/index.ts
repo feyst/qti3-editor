@@ -75,3 +75,4 @@ export {
 export { CommandSearch, type CommandSearchHandle } from './components/CommandSearch';
 export { InfoBar } from './components/InfoBar';
 export { Splitter } from './components/Splitter';
+export { IconButton } from './components/IconButton';

@@ -156,7 +156,7 @@ function HowAnswer() {
   const { t } = useTranslation();
   const { controller } = useShell();
   const later = (label: string) => (
-    <button type="button" className="qe-btn" disabled title={t('common.notBuilt')}>
+    <button type="button" className="qe-btn" disabled>
       {label}
       <span className="qe-sr"> {t('common.notBuilt')}</span>
     </button>

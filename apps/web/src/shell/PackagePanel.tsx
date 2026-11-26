@@ -1,4 +1,5 @@
 import {
+  IconButton,
   IconPlus,
   PanelHeader,
   TreeView,
@@ -134,17 +135,14 @@ export function PackagePanel() {
       <PanelHeader
         title={pkg?.name ?? t('package.title')}
         actions={
-          <button
-            type="button"
-            className="qe-iconbtn"
-            aria-label={t('package.newInPackage')}
-            title={t('package.newInPackage')}
-            onClick={() => {
+          <IconButton
+            label={t('package.newInPackage')}
+            onPress={() => {
               controller.newItem();
             }}
           >
             <IconPlus />
-          </button>
+          </IconButton>
         }
       />
       {pkg ? (
