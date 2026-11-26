@@ -156,10 +156,9 @@
     "status": "example-violates-spec",
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/feedbackBlock-solution-random.xml",
-      "qti-examples/qtiv3-examples/packaging/items/audio-video.xml",
       "qti-examples/qtiv3-examples/packaging/items/media_coords.xml"
     ],
-    "note": "label on content elements without tool-name/tool-version (info§5.15.5/§5.16.5/§5.20.5). BPIG feedbackBlock-solution-random: label on qti-text-entry-interaction (the packaging copy of the same item does have tool-name). media_coords: label on qti-media-interaction and object. label on track is excluded by ADR 0024: audio-video.xml is pending ADR 0024 (it drops out once model-validatie updates the rule; remove it from the baseline then). Confirmed by the spec-analist."
+    "note": "label on content elements without tool-name/tool-version (info§5.15.5/§5.16.5/§5.20.5). BPIG feedbackBlock-solution-random: label on qti-text-entry-interaction (the packaging copy of the same item does have tool-name). media_coords: label on qti-media-interaction and object. label on track is excluded by ADR 0024: audio-video.xml no longer reports it (ADR 0024). Confirmed by the spec-analist."
   },
   "MAP-01": {
     "status": "example-violates-spec",
