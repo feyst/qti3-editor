@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clear desk tokens</title>
+<!-- Fonts (Source Serif 4 @font-face) from the guideline, then variant B's generated tokens, the real shell CSS, and the overrides. -->
+<link rel="stylesheet" href="../../00-visuele-richtlijn/definitief/tokens.css">
+<link rel="stylesheet" href="bron/tokens.css">
+<link rel="stylesheet" href="../../../../packages/ui/src/styles/shell.css">
+<link rel="stylesheet" href="../../../../apps/web/src/app.css">
+<link rel="stylesheet" href="overrides.css">
+<style>
+  html, body { height: auto; }
+  body { background: var(--qe-panel); margin: 0; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; display: grid; gap: 28px; }
+  header.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; }
+  header.top h1 { font-size: 1.5385rem; font-weight: 600; letter-spacing: -0.01em; }
+  header.top p { color: var(--qe-text-muted); max-width: 70ch; }
+  h2.sec { font-size: var(--qe-fs-l); font-weight: 600; margin-bottom: 8px; }
+  .card { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); padding: 16px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .sw div { border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); overflow: hidden; font-size: var(--qe-fs-s); background: var(--qe-surface); }
+  .sw span.c { display: block; height: 40px; }
+  .sw b { display: block; padding: 4px 6px 0; font-weight: 600; }
+  .sw code { display: block; padding: 0 6px 4px; color: var(--qe-text-muted); }
+  .type p { margin: 4px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  table.ct { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); font-variant-numeric: tabular-nums; }
+  table.ct th, table.ct td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--qe-rule); }
+  table.ct th { color: var(--qe-text-muted); font-weight: 600; }
+  .pass { color: var(--qe-ok); font-weight: 600; } .fail { color: var(--qe-error); font-weight: 600; }
+  .demoapp { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); overflow: hidden; box-shadow: var(--qe-menu-shadow); }
+  .demoapp .qe-body { display: grid; grid-template-columns: 200px minmax(0, 1fr) 240px; min-height: 260px; }
+  .demopage { margin: 16px auto; max-width: 420px; background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); padding: 28px 24px; font: 1rem/1.5 var(--qe-font-page); font-size: 15px; border-radius: 4px; }
+  .demopage .qe-object { margin-top: 10px; }
+  .menu-demo { position: relative; display: inline-block; }
+  .menu-demo .qe-menu { position: static; display: block; }
+  .dlg-demo { position: relative; }
+  .dlg-demo .qe-dialog { position: static; margin: 0; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .shots a { display: grid; gap: 4px; color: var(--qe-text); text-decoration: none; font-size: var(--qe-fs-s); }
+  .shots img { width: 100%; border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); }
+  .themebtn { margin-left: auto; }
+  @media (max-width: 700px) { .demoapp .qe-body { grid-template-columns: minmax(0, 1fr); } .demoapp .qe-side { display: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <h1>Clear desk</h1>
+    <p>Step 0b, variant B. Cool slate neutrals, one signal-blue ink for selection, focus and the primary action, soft 6/10 px corners and layered elevation, on the system font. The page keeps the renderer’s Source Serif.</p>
+    <span class="qe-segment themebtn" role="group" aria-label="Theme">
+      <button type="button" data-t="light" aria-pressed="true">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button>
+    </span>
+  </header>
+
+  <section>
+    <h2 class="sec">Colour</h2>
+    <div class="card"><div class="sw" id="sw"></div></div>
+  </section>
+
+  <section>
+    <h2 class="sec">Contrast (live, for the theme shown)</h2>
+    <div class="card"><table class="ct"><thead><tr><th scope="col">Foreground</th><th scope="col">Background</th><th scope="col">Ratio</th><th scope="col">Needs</th><th scope="col">Result</th></tr></thead><tbody id="ct"></tbody></table></div>
+  </section>
+
+  <section>
+    <h2 class="sec">Type, shape, depth</h2>
+    <div class="card type">
+      <p style="font-size:1.5385rem;font-weight:600;letter-spacing:-.01em">Start title 20 / 600</p>
+      <p style="font-size:var(--qe-fs-l);font-weight:600">Panel and dialog title 15 / 600</p>
+      <p>Interface text 13 / 400 — system font: Segoe UI Variable, SF Pro, Noto Sans or Cantarell</p>
+      <p style="font-size:var(--qe-fs-m);font-weight:600">Section and field label 12 / 600</p>
+      <p style="font-size:var(--qe-fs-s);color:var(--qe-text-muted)">Hint and status 11.5</p>
+      <p><code>qti-choice-interaction</code> QTI name 11 mono</p>
+      <p style="font:1rem/1.5 var(--qe-font-page);font-size:16px">The page: Source Serif 4, 16 / 1.5, as the renderer.</p>
+      <div class="row" style="margin-top:12px">
+        <span style="width:64px;height:40px;border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius);display:grid;place-items:center;font-size:11px">6 px</span>
+        <span style="width:64px;height:40px;border:1px solid var(--qe-ctrl-border);border-radius:var(--qe-radius-l);display:grid;place-items:center;font-size:11px">10 px</span>
+        <span style="width:120px;height:40px;background:var(--qe-surface);border-radius:var(--qe-radius-l);box-shadow:var(--qe-menu-shadow);display:grid;place-items:center;font-size:11px">menu-shadow</span>
+        <span style="width:120px;height:40px;background:var(--qe-page-bg);color:var(--qe-page-text);box-shadow:var(--qe-page-shadow);display:grid;place-items:center;font-size:11px">page-shadow</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">Components (real shell classes)</h2>
+    <div class="demoapp">
+      <div class="qe-commands">
+        <div class="qe-topbar"><div class="qe-menubar" role="menubar" aria-label="Main menu (sample)"><span class="qe-menutitle" role="menuitem" tabindex="0">File</span><span class="qe-menutitle" role="menuitem" tabindex="-1" aria-expanded="true">Edit</span><span class="qe-menutitle" role="menuitem" tabindex="-1">View</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Insert</span></div></div>
+        <div class="qe-toolbar" role="toolbar" aria-label="Sample toolbar"><button class="qe-tbtn" type="button">B</button><button class="qe-tbtn" type="button" aria-pressed="true"><i>I</i></button><button class="qe-tbtn" type="button" data-disabled="true" aria-disabled="true">Paragraph style</button><span class="qe-toolbar-sep"></span><button class="qe-btn" type="button">Insert question</button><span style="flex:1"></span><button class="qe-btn" type="button">Preview as student</button></div>
+      </div>
+      <div class="qe-doctabs" role="tablist" aria-label="Sample documents"><div class="qe-doctab-wrap"><span class="qe-doctab" role="tab" aria-selected="false" tabindex="-1">Start</span></div><div class="qe-doctab-wrap"><span class="qe-doctab" role="tab" aria-selected="true" tabindex="0">Plants and light •</span></div></div>
+      <div class="qe-body">
+        <nav class="qe-side qe-side-left" aria-label="Sample package"><div class="qe-panelhead"><span class="qe-panelhead-title">Package</span></div><ul class="qe-tree" role="tree" aria-label="Items" style="padding:6px 0"><li class="qe-treeitem" role="treeitem" data-selected="true" aria-selected="true" style="padding-left:8px">Plants and light</li><li class="qe-treeitem" role="treeitem" aria-selected="false" style="padding-left:8px">Water cycle</li></ul></nav>
+        <div style="background:var(--qe-canvas);overflow:hidden">
+          <div class="demopage"><p>Plants and light</p>
+            <div class="qe-object" data-selected="true"><span class="qe-object-tab">Multiple choice question, 3 answers</span><p style="font-weight:600">Which pigment makes leaves green?</p><ol style="margin:4px 0 0 18px;padding:0"><li>Xanthophyll</li><li style="background:var(--qe-page-ok-weak);border-radius:4px">Chlorophyll <span style="color:var(--qe-page-ok);font:600 12px var(--qe-font-ui)">✓ Correct</span></li><li>Carotene</li></ol></div>
+          </div>
+        </div>
+        <aside class="qe-side qe-side-right" aria-label="Sample properties"><div class="qe-panelhead"><span class="qe-panelhead-title">Properties</span></div>
+          <div class="qe-tablist" role="tablist" aria-label="Sample property tabs"><span class="qe-tab" role="tab" data-selected="true" aria-selected="true" tabindex="0" style="display:flex;align-items:center">Properties</span><span class="qe-tab" role="tab" aria-selected="false" tabindex="-1" style="display:flex;align-items:center">Item</span></div>
+          <div style="padding:10px 12px;display:grid;gap:8px"><label class="qe-field"><span class="qe-field-label" style="font-size:var(--qe-fs-m);font-weight:600">Students pick</span><select class="qe-input"><option>One answer</option></select></label><label class="qe-field"><span class="qe-field-label" style="font-size:var(--qe-fs-m);font-weight:600">Answer name</span><input class="qe-input" value="RESPONSE"></label><label class="qe-field"><span class="qe-field-label" style="font-size:var(--qe-fs-m);font-weight:600">Invalid</span><input class="qe-input" aria-invalid="true" value="1RESPONSE"></label></div></aside>
+      </div>
+      <section class="qe-problems-panel" aria-label="Sample problems"><ul class="qe-problems"><li><button type="button" class="qe-problem qe-sev-error"><span class="qe-problem-sev">⬣ Error</span><span class="qe-problem-msg">The template “match_correct” needs a correct response.</span><span class="qe-problem-place">in response processing</span></button></li><li><button type="button" class="qe-problem qe-sev-warning"><span class="qe-problem-sev">⚠ Warning</span><span class="qe-problem-msg">This choice is empty: add text or a picture.</span><span class="qe-problem-place">in simple choice</span></button></li><li><button type="button" class="qe-problem qe-sev-note"><span class="qe-problem-sev">○ Note</span><span class="qe-problem-msg">The prompt is empty.</span><span class="qe-problem-place">in prompt</span></button></li></ul></section>
+      <footer class="qe-statusbar" aria-label="Sample status bar"><span class="qe-status-seg">Item 1 of 1</span><span class="qe-status-seg qe-sev-error">⬣ 1 error</span><span class="qe-status-grow" style="flex:1"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" aria-pressed="true">Page</button><button type="button" aria-pressed="false">Structure</button><button type="button" aria-pressed="false">XML</button></span></footer>
+    </div>
+    <div class="row" style="margin-top:16px;align-items:flex-start;gap:24px">
+      <div class="menu-demo"><ul class="qe-menu" role="menu" aria-label="Edit (sample)"><li class="qe-menuitem" role="menuitem" tabindex="-1" style="background:var(--qe-accent-weak);color:var(--qe-sel-text);box-shadow:inset 3px 0 0 var(--qe-accent)">Undo<span style="margin-left:auto;color:var(--qe-text-muted)">Ctrl+Z</span></li><li class="qe-menuitem" role="menuitem" tabindex="-1">Redo<span style="margin-left:auto;color:var(--qe-text-muted)">Ctrl+Y</span></li><li class="qe-menuitem" role="menuitem" tabindex="-1" aria-disabled="true">Find and replace…</li></ul></div>
+      <div class="dlg-demo"><div class="qe-dialog" role="dialog" aria-label="Save package (sample)" style="width:360px"><div class="qe-dialog-title">Save package</div><div class="qe-dialog-body"><label class="qe-field"><span style="font-weight:600;font-size:var(--qe-fs-m)">Name</span><input class="qe-input" value="Plants and light"></label></div><div class="qe-dialog-buttons"><button class="qe-btn qe-btn-default" type="button">Save</button><button class="qe-btn" type="button">Cancel</button></div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">The real app (screenshots)</h2>
+    <div class="shots" id="shots"></div>
+  </section>
+</main>
+<script>
+  const COLORS = ['canvas','chrome','panel','surface','text','text-muted','rule','rule-strong','ctrl-border','hover','pressed','accent','accent-weak','sel-text','on-accent','focus','error','error-weak','warn','warn-weak','ok','page-bg','page-text','page-accent','page-ok-weak','page-object-rule'];
+  const PAIRS = [['text','surface',4.5],['text','panel',4.5],['text','chrome',4.5],['text','canvas',4.5],['text-muted','panel',4.5],['text-muted','chrome',4.5],['text-muted','hover',4.5],['sel-text','accent-weak',4.5],['on-accent','accent',4.5],['accent','panel',4.5],['error','panel',4.5],['error','error-weak',4.5],['warn','panel',4.5],['warn','warn-weak',4.5],['ok','panel',4.5],['ctrl-border','panel',3],['ctrl-border','surface',3],['ctrl-border','chrome',3],['focus','canvas',3],['focus','accent-weak',3],['page-text','page-bg',4.5],['page-muted','page-bg',4.5],['page-object-rule','page-bg',3],['page-control','page-bg',3],['page-on-accent','page-accent',4.5],['page-ok','page-ok-weak',4.5]];
+  const v = (n) => getComputedStyle(document.documentElement).getPropertyValue('--qe-' + n).trim();
+  const lum = (hex) => { const h = hex.replace('#',''); return [0,2,4].map((i) => parseInt(h.slice(i,i+2),16)/255).map((c) => c <= .03928 ? c/12.92 : ((c+.055)/1.055)**2.4).reduce((s,c,i) => s + c*[.2126,.7152,.0722][i], 0); };
+  const ratio = (a,b) => { const [x,y] = [lum(a),lum(b)].sort((p,q) => q-p); return (x+.05)/(y+.05); };
+  function draw() {
+    document.getElementById('sw').innerHTML = COLORS.map((n) => `<div><span class="c" style="background:var(--qe-${n})"></span><b>${n}</b><code>${v(n)}</code></div>`).join('');
+    document.getElementById('ct').innerHTML = PAIRS.map(([f,b,need]) => { const r = ratio(v(f), v(b)); return `<tr><td><code>${f}</code></td><td><code>${b}</code></td><td>${r.toFixed(2)}</td><td>${need}</td><td class="${r >= need ? 'pass' : 'fail'}">${r >= need ? '✓ passes' : '✗ fails'}</td></tr>`; }).join('');
+  }
+  const shots = ['start','item-choice','menu','problems','dialog','narrow'];
+  document.getElementById('shots').innerHTML = shots.flatMap((s) => ['light','dark'].map((t) => `<a href="screenshots/${s}-${t}.png"><img src="screenshots/${s}-${t}.png" alt="Screenshot: ${s.replace('-', ' ')}, ${t} theme" loading="lazy">${s.replace('-', ' ')} · ${t}</a>`)).join('') + '<a href="screenshots/forced-colors.png"><img src="screenshots/forced-colors.png" alt="Screenshot: forced colours" loading="lazy">forced colours</a>';
+  document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { document.documentElement.dataset.theme = b.dataset.t; document.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); });
+  draw();
+</script>
+</body>
+</html>
