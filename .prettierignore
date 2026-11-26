@@ -1,0 +1,14 @@
+docs/
+spec/
+pnpm-lock.yaml
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/icons/
+licenses/
+**/dist/
+**/dist-tauri/
+playwright-report/
+test-results/
+.claude/
+CLAUDE.md
+packages/conformance/clipboard-corpus/

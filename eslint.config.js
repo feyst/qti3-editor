@@ -1,0 +1,127 @@
+// @ts-check
+import js from '@eslint/js';
+import prettier from 'eslint-config-prettier';
+import i18next from 'eslint-plugin-i18next';
+import reactHooks from 'eslint-plugin-react-hooks';
+import { defineConfig } from 'eslint/config';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+/**
+ * Import boundaries (ADR 0002, 0003, 0004). `no-restricted-imports` is a single rule, so each
+ * scope lists its complete set of restrictions.
+ */
+const citolab = {
+  group: ['@citolab/*'],
+  message:
+    '@citolab/* is GPL-3.0-only: only packages/preview-citolab and apps/* may import it (ADR 0003).',
+};
+const tauri = {
+  group: ['@tauri-apps/*'],
+  message:
+    'Tauri APIs belong in packages/platform/src/tauri, apps/web/src/platform/tauri or apps/desktop only (ADR 0004).',
+};
+const uiAndEditor = {
+  group: [
+    'react',
+    'react-dom',
+    'react/*',
+    'react-dom/*',
+    '@tiptap/*',
+    'prosemirror-*',
+    '@qti3-editor/*',
+    '!@qti3-editor/conformance', // reported by its own pattern below, with the ADR 0017 message
+  ],
+  message: 'packages/qti-model must stay free of UI, editor and app dependencies (ADR 0002).',
+};
+const conformance = {
+  group: ['@qti3-editor/conformance', '@qti3-editor/conformance/*'],
+  message:
+    'packages/qti-model must not depend on the conformance harness; the dependency runs from conformance to qti-model only (ADR 0017).',
+};
+const restrict = (...patterns) => ['error', { patterns }];
+
+export default defineConfig(
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/dist-tauri/**',
+      '**/dist-e2e/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
+      'apps/desktop/src-tauri/**',
+      'docs/**',
+      'spec/**',
+      '.claude/**',
+    ],
+  },
+  js.configs.recommended,
+  tseslint.configs.strictTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: {
+        project: [
+          './packages/*/tsconfig.json',
+          './apps/*/tsconfig.json',
+          './apps/web/tsconfig.node.json',
+        ],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      globals: { ...globals.browser },
+    },
+  },
+  {
+    files: ['eslint.config.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      'no-restricted-imports': restrict(citolab, tauri),
+    },
+  },
+  // Boundaries per scope.
+  {
+    files: ['packages/qti-model/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': restrict(citolab, tauri, uiAndEditor, conformance) },
+  },
+  {
+    files: ['packages/preview-citolab/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': restrict(tauri) },
+  },
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': restrict(tauri) },
+  },
+  {
+    files: [
+      'apps/web/src/platform/tauri/**/*.{ts,tsx}',
+      'packages/platform/src/tauri/**/*.{ts,tsx}',
+      'apps/desktop/**/*.{ts,tsx}',
+    ],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  // Tests index into results they have just asserted on; `!` keeps them readable.
+  {
+    files: [
+      'packages/platform/**/*.test.ts',
+      'packages/platform/e2e/**/*.ts',
+      'apps/desktop/test/**/*.ts',
+    ],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+  // UI texts only through i18n keys, never hardcoded (CLAUDE.md, ADR 0002).
+  {
+    files: ['packages/ui/src/**/*.tsx', 'apps/web/src/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
+    plugins: { i18next },
+    rules: {
+      'i18next/no-literal-string': ['error', { mode: 'jsx-text-only' }],
+    },
+  },
+  prettier,
+);

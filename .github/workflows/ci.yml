@@ -1,0 +1,185 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  web:
+    name: Lint, typecheck, test, e2e
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # reads the version from packageManager
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # 1EdTech sources are not redistributable (docs/bronnen.md): fetch and cache, never commit.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            spec/xsd
+            spec/docs
+            spec/rptemplates
+            spec/examples
+            spec/tools/node_modules
+          key: spec-${{ hashFiles('spec/sources.json', 'spec/sources.lock.json', 'spec/tools/package-lock.json') }}
+      - run: spec/fetch.sh
+      - name: Check generated spec inventory and validation rules
+        run: |
+          node spec/tools/generate-inventory.mjs --check
+          node spec/tools/render-rules.mjs --check
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      # The conformance corpus is slow and runs in its own job below.
+      - run: pnpm exec turbo run test --filter='!@qti3-editor/conformance'
+      - run: pnpm --filter @qti3-editor/web exec playwright install --with-deps chromium webkit
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
+  conformance:
+    name: Conformance (XSD corpus, coverage)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      # The round-trip tests write their serialized XML here; conformance-xerces validates it.
+      QTI_ROUNDTRIP_OUT: ${{ github.workspace }}/roundtrip-out
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v6
+        with:
+          path: |
+            spec/xsd
+            spec/docs
+            spec/rptemplates
+            spec/examples
+            spec/tools/node_modules
+          key: spec-${{ hashFiles('spec/sources.json', 'spec/sources.lock.json', 'spec/tools/package-lock.json') }}
+      - run: spec/fetch.sh
+      # CI=true: the harness never skips spec-dependent tests, so a missing spec/ fails the build.
+      # Coverage is reporting only for now; set QTI_COVERAGE_ENFORCE=1 here when the build phase ends.
+      - run: pnpm --filter @qti3-editor/conformance test
+        timeout-minutes: 20
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-report
+          path: spec/coverage/report.md
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: roundtrip-output
+          path: roundtrip-out
+          if-no-files-found: warn
+          retention-days: 7
+
+  conformance-xerces:
+    name: Conformance (second validator, Xerces)
+    # Xerces also checks ID/IDREF integrity, which libxml2 does not (rule IDREF-01, ADR 0007).
+    # libxml2 (spec/tools/validate.mjs) stays the primary gate; this is an independent check.
+    needs: conformance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v6
+        with:
+          path: |
+            spec/xsd
+            spec/docs
+            spec/rptemplates
+            spec/examples
+            spec/tools/node_modules
+          key: spec-${{ hashFiles('spec/sources.json', 'spec/sources.lock.json', 'spec/tools/package-lock.json') }}
+      - run: spec/fetch.sh
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: roundtrip-output
+          path: roundtrip-out
+      - name: Validate round-trip output with Xerces
+        run: |
+          count=$(find roundtrip-out -name '*.xml' 2>/dev/null | wc -l)
+          if [ "$count" -eq 0 ]; then
+            # TODO: fail hard once the round-trip tests write to QTI_ROUNDTRIP_OUT.
+            echo "::warning::No round-trip output to validate (QTI_ROUNDTRIP_OUT is empty)"
+            exit 0
+          fi
+          # Layout: roundtrip-out/asi (items, tests, stimuli) and roundtrip-out/cp (manifests).
+          # One call per schema: compilation costs ~10 s per call.
+          status=0
+          for kind in asi cp; do
+            [ -d "roundtrip-out/$kind" ] || continue
+            node spec/tools/validate-xerces.mjs --schema "$kind-3.0.1" --json "roundtrip-out/$kind" \
+              > "xerces-$kind.json" || status=$?
+          done
+          exit $status
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: xerces-report
+          path: xerces-*.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  tauri-check:
+    name: Tauri check (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-22.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Linux system dependencies
+        if: startsWith(matrix.platform, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - run: pnpm install --frozen-lockfile
+      # generate_context! embeds the frontend, so it must exist before cargo runs.
+      - run: pnpm --filter @qti3-editor/web build:tauri
+      - run: cargo check --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml

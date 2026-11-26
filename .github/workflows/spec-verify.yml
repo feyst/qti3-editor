@@ -1,0 +1,23 @@
+name: Spec sources verify
+
+# Re-downloads the official 1EdTech sources and fails when a file changed upstream
+# (sha256 against spec/sources.lock.json). Weekly instead of per PR, so regular CI does not
+# depend on the uptime of imsglobal.org. A mismatch only in the examples tarball from
+# codeload.github.com is not guaranteed byte-stable: treat it as a signal first.
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: spec/fetch.sh --verify

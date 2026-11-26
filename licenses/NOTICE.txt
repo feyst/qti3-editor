@@ -1,0 +1,16 @@
+QTI 3 Editor
+Copyright (c) 2026 QTI 3 Editor contributors
+
+The source code of QTI 3 Editor is licensed under the MIT License (LICENSE-MIT.txt).
+
+This distribution of the application includes @citolab/qti-components, which is
+licensed under the GNU General Public License v3.0 only (GPL-3.0-only). The
+distributed application is therefore, as a whole, conveyed under the terms of
+GPL-3.0-only (LICENSE.txt). The MIT-licensed packages of QTI 3 Editor remain
+available under the MIT License when used on their own.
+
+The complete corresponding source code is available from the project repository
+listed in the application's About dialog and README.
+
+Third-party components and their licenses and notices are listed in
+THIRD-PARTY-NOTICES.txt.
