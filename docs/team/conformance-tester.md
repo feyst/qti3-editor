@@ -55,6 +55,9 @@ wordt gebruikt door `packages/conformance` (validator en C14N), `packages/qti-mo
 Java en valt er niet onder.
 
 ## Werkwijze
+- Onder vitest-jsdom is de globale `URL` die van jsdom: `new URL(x, import.meta.url)` geeft daar een http-URL. In
+  `packages/xmllint-runner` dus `fileURLToPath(import.meta.url)` gebruiken; de editor-tests laden de runner via
+  qti-model/test/helpers.
 - Spec-twijfel gaat naar de qti-spec-analist; ik beslis niet over interpretaties.
 - Tests die spec-gedrag vastleggen noemen een spec-paragraaf (`specTest`).
 - De suite duurt ongeveer 2 minuten; bij veel parallelle vitest-processen kan dat vier keer zo lang zijn.
