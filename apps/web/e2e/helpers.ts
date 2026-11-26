@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page } from './fixtures';
 
 /** Focus must never be on `body` after an action (schil.md section 2). Polls briefly: the
  * app moves focus a frame after state changes. */

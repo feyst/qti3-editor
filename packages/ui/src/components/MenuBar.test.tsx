@@ -47,7 +47,7 @@ describe('MenuBar disabled items with a reason', () => {
     const onDisabled = vi.fn();
     const m = menus(onDisabled, () => undefined);
     const first = m[0]?.items[0];
-    if (first?.kind === 'item') (first as { reason?: string }).reason = undefined;
+    if (first?.kind === 'item') Reflect.deleteProperty(first, 'reason');
     render(<MenuBar menus={m} label="Main menu" plannedLabel="Later" />);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Insert' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /Drag words into gaps/ }));

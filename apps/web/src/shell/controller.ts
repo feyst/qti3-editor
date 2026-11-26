@@ -96,17 +96,30 @@ export function createController(deps: ControllerDeps) {
 
   // ---- focus ----
   /** The page of the active document, else the document region. */
+  let focusingDocument = false;
   function focusDocument(): boolean {
-    const current = doc();
-    if (current?.view === 'page') {
-      const editor = page.editor(current.id);
-      if (editor) {
-        editor.focus();
-        if (document.activeElement === editor.view.dom) return true;
-      }
+    // `regions.enter('document')` calls this function again (it is the region's entry). Without
+    // the guard a failed focus recursed until "Maximum call stack size exceeded".
+    if (focusingDocument) {
+      const region = document.querySelector<HTMLElement>('[data-region="document"]');
+      region?.focus();
+      return region !== null && document.activeElement === region;
     }
-    if (current && current.view !== 'page' && services.cursor.restore(current.id)) return true;
-    return services.regions.enter('document');
+    focusingDocument = true;
+    try {
+      const current = doc();
+      if (current?.view === 'page') {
+        const editor = page.editor(current.id);
+        if (editor) {
+          editor.focus();
+          if (document.activeElement === editor.view.dom) return true;
+        }
+      }
+      if (current && current.view !== 'page' && services.cursor.restore(current.id)) return true;
+      return services.regions.enter('document');
+    } finally {
+      focusingDocument = false;
+    }
   }
 
   function focusStartTile(): void {

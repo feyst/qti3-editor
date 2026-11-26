@@ -21,12 +21,19 @@ Drie opdrachten van de lead, in deze volgorde; na elke opdracht apart rapportere
   Alle punten van ADR 0027 verwerkt; alle scripts groen in Chromium en WebKit, 0× focus op `body`,
   axe schoon, 11 XML-bestanden geldig in beide validators. Gerapporteerd aan de lead.
 
+- **3c variant C "De zin is het formulier"**: compleet in
+  `docs/ontwerpen/03-interactie-editors/3c/variant-c/` (`index.html`, `kaart.md`, `rationale.md`,
+  `bron/` met `shell.html`, `app.js`, `build.sh`, `test-paths.mjs`, `test-extra.mjs`). Beide scripts
+  groen in Chromium en WebKit; axe schoon; 14 XML-bestanden geldig in beide validators.
+  Gerapporteerd aan de lead.
+
 ## Bezig
-- **3c variant C**: nog niet begonnen. Map `docs/ontwerpen/03-interactie-editors/3c/variant-c/` bestaat nog niet.
+Niets onaf.
 
 ## Volgende stap
-1. 3c variant C: `brief-3c.md` en `spec-brief.md` familie 4 lezen; patroon ADR 0023 + ADR 0027
-   (`3b/definitief/grafisch.md`); prototype + `kaart.md` + `rationale.md` + `bron/` in `3c/variant-c/`.
-   De bron van 3b/definitief (`part1.html`, `part2.js`, `part3.js`, `build.sh`) is een bruikbare basis
-   voor schil, Properties, dialogen, menu's en XML-weergave.
-2. Jury 0b afwachten; bij winst de overname met frontend afstemmen (`00b-visuele-herziening/variant-c/rationale.md`).
+Wachten op de jury's van 0b en 3c.
+- 0b gewonnen: overname met frontend afstemmen (`00b-visuele-herziening/variant-c/rationale.md`,
+  "Overnemen vraagt drie dingen").
+- 3c gewonnen: afwerken in `3c/definitief/` met de overnames, en een bouwspec zoals
+  `3b/definitief/grafisch.md`.
+- Open beslispunten van 3c staan in `3c/variant-c/rationale.md` ("Waar het afwijkt", punt 3 en 4).

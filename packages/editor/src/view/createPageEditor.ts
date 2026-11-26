@@ -31,7 +31,11 @@ export interface PageEditorExtraCallbacks extends PageEditorCallbacks {
  */
 export function createPageEditor(mount: HTMLElement, options: PageEditorOptions): PageEditor {
   const { t, callbacks, item } = options;
-  const env: CommandEnv = { t, callbacks, item: (): ItemDocument => writeItem(item, view.state.doc) };
+  const env: CommandEnv = {
+    t,
+    callbacks,
+    item: (): ItemDocument => writeItem(item, view.state.doc),
+  };
   const extra = callbacks;
   let editor: PageEditor | null = null;
 

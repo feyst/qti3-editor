@@ -19,7 +19,7 @@ describe('tokens', () => {
     expect(css).not.toMatch(/https?:\/\//);
   });
   it('sizes are rem so they follow the interface size', () => {
-    expect(css).toContain('--qe-h-ctrl: 1.8462rem;');
-    expect(css).toContain('--qe-radius: 2px;');
+    expect(css).toContain('--qe-h-ctrl: 2rem;');
+    expect(css).toContain('--qe-radius: 6px;');
   });
 });

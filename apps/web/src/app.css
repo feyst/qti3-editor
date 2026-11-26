@@ -6,7 +6,7 @@
 }
 .qe-start-title {
   font-size: var(--qe-fs-l);
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
   margin-bottom: var(--qe-space-4);
 }
 .qe-start-cols {
@@ -16,7 +16,7 @@
 }
 .qe-start-h {
   font-size: var(--qe-fs-m);
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
   margin: 0 0 var(--qe-space-2);
 }
 .qe-start-left > section,
@@ -144,7 +144,7 @@
   color: var(--qe-page-on-accent);
 }
 .qe-prompt {
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
   margin-bottom: var(--qe-space-2);
 }
 .qe-answers {
@@ -182,7 +182,7 @@
   color: var(--qe-page-ok);
   border-color: var(--qe-page-ok);
   background: transparent;
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
 }
 .qe-answers[data-has-correct='true'] .qe-markcorrect[aria-pressed='false'] {
   opacity: 0;
@@ -237,7 +237,7 @@
 }
 .qe-structure-title {
   font-size: var(--qe-fs-l);
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
   margin-bottom: var(--qe-space-2);
 }
 .qe-structure .qe-tree {
@@ -272,7 +272,7 @@
   gap: var(--qe-space-3);
 }
 .qe-result-summary {
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
 }
 .qe-result-list {
   display: grid;
@@ -289,7 +289,7 @@
 }
 .qe-details summary {
   cursor: default;
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
   font-size: var(--qe-fs-m);
 }
 .qe-details summary:focus-visible {
@@ -331,23 +331,23 @@
   font-family: monospace;
 }
 input[data-invalid='true'] {
-  border-color: var(--qe-error, #b00020);
-  outline: 2px solid var(--qe-error, #b00020);
+  border-color: var(--qe-error);
+  outline: 2px solid var(--qe-error);
 }
 .qe-error {
-  color: var(--qe-error, #b00020);
+  color: var(--qe-error);
 }
 
 /* page properties */
 .qe-page-title {
   margin: 0 0 8px;
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
   overflow-wrap: anywhere;
 }
 .qe-page-note {
   margin: 0 0 8px;
   padding: 6px 8px;
-  border-left: 3px solid var(--qe-warning, #b26a00);
+  border-left: 3px solid var(--qe-warn);
   overflow-wrap: anywhere;
 }
 .qe-page-classes {
@@ -358,7 +358,7 @@ input[data-invalid='true'] {
 }
 .qe-page-classes legend {
   padding: 0;
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
 }
 .qe-page-class {
   display: flex;
@@ -579,7 +579,7 @@ input[data-invalid='true'] {
   border-radius: var(--qe-radius);
 }
 .qe-ix-pairs .qe-ix-prompt {
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
 }
 .qe-ix-pairs input:focus-visible,
 .qe-ix-pairs button:focus-visible {
@@ -710,7 +710,7 @@ input[data-invalid='true'] {
   gap: var(--qe-space-2);
 }
 .qe-ix-pop .qe-ix-title {
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
 }
 .qe-ix-pop .qe-ix-rows {
   list-style: none;
@@ -774,7 +774,7 @@ input[data-invalid='true'] {
 .qe-ix .qe-ix-prompt {
   width: 100%;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
   background: transparent;
   color: var(--qe-page-text);
   border: 0;
@@ -845,7 +845,7 @@ input[data-invalid='true'] {
   border-style: solid;
   border-color: var(--qe-page-ok);
   color: var(--qe-page-ok);
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
 }
 .qe-gap:focus-visible,
 .qe-hottext-word:focus-visible,
@@ -958,7 +958,7 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-try-legend,
 .qe-try-prompt {
-  font-weight: 600;
+  font-weight: var(--qe-weight-semibold);
   margin-bottom: var(--qe-space-2);
 }
 .qe-try-row {
@@ -1042,4 +1042,42 @@ span.qe-flagged.qe-flag-error {
 .qe-sheet input[type='checkbox'],
 .qe-sheet input[type='radio'] {
   accent-color: var(--qe-page-accent);
+}
+
+/* ===== Visual revision, ADR 0031 (Office family; tokens in tokens.json). Each block refines the rule named in its comment. ===== */
+
+/* → ".qe-start-title": the one large title */
+.qe-start-title {
+  font-size: var(--qe-fs-xl);
+  font-weight: var(--qe-weight-semibold);
+}
+/* → ".qe-tile" / ".qe-tile:hover" (ADR 0031 point 2: soft edge, ≥ 3:1 on hover and focus; disabled stays dashed) */
+.qe-tile {
+  border-color: var(--qe-rule-strong);
+  border-radius: var(--qe-radius-l);
+  font-weight: var(--qe-weight-medium);
+}
+.qe-tile:hover:not(:disabled) {
+  background: var(--qe-surface);
+  border-color: var(--qe-accent);
+  box-shadow: var(--qe-page-shadow);
+}
+/* → ".qe-doc" when it shows Start: no desk colour under the Start panel */
+.qe-doc:has(.qe-start) {
+  background: var(--qe-panel);
+}
+/* → ".qe-object" / ".qe-object-tab": rounded like the controls */
+.qe-object,
+.qe-sheet .qe-object.qe-selected,
+.qe-sheet .ProseMirror-selectednode {
+  border-radius: var(--qe-radius);
+}
+.qe-object-tab {
+  border-radius: var(--qe-radius);
+}
+/* → ".qe-popover" / ".qe-ix-pop": what floats */
+.qe-popover,
+.qe-ix-pop {
+  border-radius: var(--qe-radius-l);
+  box-shadow: var(--qe-menu-shadow);
 }

@@ -1,9 +1,4 @@
-import {
-  rp,
-  type ItemDocument,
-  type ModelMessage,
-  type XmlElement,
-} from '@qti3-editor/qti-model';
+import { rp, type ItemDocument, type ModelMessage, type XmlElement } from '@qti3-editor/qti-model';
 
 /**
  * The one score function of the editor: Try it (per object) and the preview of the whole item both

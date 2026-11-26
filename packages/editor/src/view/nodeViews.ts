@@ -1,4 +1,9 @@
-import { serializeXml, type ItemDocument, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
+import {
+  serializeXml,
+  type ItemDocument,
+  type XmlElement,
+  type XmlNode,
+} from '@qti3-editor/qti-model';
 import { closeHistory } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, Selection } from '@tiptap/pm/state';

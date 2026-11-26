@@ -2,7 +2,7 @@
 
 ## Opdracht
 De validatielaag in `packages/qti-model/src/validation/`: een regel-engine die elke regel uit
-`spec/rules/catalog.json` implementeert (85 regels). Niet committen; `src/cp/` en `src/rp/` zijn van
+`spec/rules/catalog.json` implementeert (86 regels). Niet committen; `src/cp/` en `src/rp/` zijn van
 model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 
 ## Klaar
@@ -15,6 +15,9 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - ADR 0030: AUTH-13 (juist punt buiten scoringsgebieden, warning; %-gebieden overgeslagen, gebruikt `rp/geometry.ts`),
   AUTH-14 (`data-qte-not-drawn`, error), AUTH-10 niet bij `data-qte-keep-order="true"`,
   COORDS-01 waarschuwt bij % in `qti-area-map-entry` (`percent-in-area-map`).
+- AUTH-15 (gap zonder juist woord, warning; alleen gap match, niet met `required`, niet zonder sleutel) en
+  AUTH-11 clausule (d): `required-not-in-key` voor `required` gaps en `match-min` ≥ 1 die de sleutel niet gebruikt.
+- AUTH-13 controleert ook %-gebieden met de afbeeldingsafmeting (`rp/image-size.ts`); zonder afmeting overslaan.
 - AUTH-12 (note): menselijk gescoord zonder `qti-rubric-block` met view `scorer`; één melding per item.
 - AUTH-11 (sleutel buiten de grenzen, error; ADR 0026): min/max-choices, min/max-associations, match-max, gap dubbel gebruikt (alleen gap match; bij graphic gap match begrenst alleen match-max, info §5.60). Clausule (c): `unknown-or-reversed` voor onbekende of omgekeerde identifiers in sleutelwaarden.
 - Stand: tsc, eslint en de volledige qti-model-suite groen (1226 tests).
