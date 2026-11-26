@@ -126,25 +126,31 @@ jobs:
           key: spec-${{ hashFiles('spec/sources.json', 'spec/sources.lock.json', 'spec/tools/package-lock.json') }}
       - run: spec/fetch.sh
       - uses: actions/download-artifact@v8
-        continue-on-error: true
         with:
           name: roundtrip-output
           path: roundtrip-out
       - name: Validate round-trip output with Xerces
         run: |
-          count=$(find roundtrip-out -name '*.xml' 2>/dev/null | wc -l)
-          if [ "$count" -eq 0 ]; then
-            # TODO: fail hard once the round-trip tests write to QTI_ROUNDTRIP_OUT.
-            echo "::warning::No round-trip output to validate (QTI_ROUNDTRIP_OUT is empty)"
-            exit 0
-          fi
-          # Layout: roundtrip-out/asi (items, tests, stimuli) and roundtrip-out/cp (manifests).
+          # Layout (contract with packages/conformance/src/roundtrip.test.ts):
+          #   asi/       items, stimuli, tests, sections   -> asi-3.0.1 (required, must not be empty)
+          #   cp/        manifests upgraded to CP 3.0.1    -> cp-3.0.1  (empty until the upgrade exists)
+          #   cp-3.0.0/  manifests kept at CP 3.0.0        -> cp-3.0.0
           # One call per schema: compilation costs ~10 s per call.
+          has_xml() { [ -n "$(find "roundtrip-out/$1" -name '*.xml' -print -quit 2>/dev/null)" ]; }
+          if ! has_xml asi; then
+            echo "::error::No round-trip output in roundtrip-out/asi"
+            exit 1
+          fi
+          if ! has_xml cp; then
+            # TODO: make this an error once qti-model upgrades manifests to CP 3.0.1 (ADR 0006).
+            echo "::warning::No CP 3.0.1 manifests in roundtrip-out/cp yet"
+          fi
           status=0
-          for kind in asi cp; do
-            [ -d "roundtrip-out/$kind" ] || continue
-            node spec/tools/validate-xerces.mjs --schema "$kind-3.0.1" --json "roundtrip-out/$kind" \
-              > "xerces-$kind.json" || status=$?
+          for pair in asi:asi-3.0.1 cp:cp-3.0.1 cp-3.0.0:cp-3.0.0; do
+            dir=${pair%%:*} schema=${pair#*:}
+            has_xml "$dir" || continue
+            node spec/tools/validate-xerces.mjs --schema "$schema" --json "roundtrip-out/$dir" \
+              > "xerces-$dir.json" || status=$?
           done
           exit $status
       - uses: actions/upload-artifact@v7
