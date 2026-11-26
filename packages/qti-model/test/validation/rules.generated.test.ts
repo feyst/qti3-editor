@@ -777,4 +777,12 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 negative: graphic gap match: an area used more often than its match-max', () => {
     runCase('AUTH-11 negative: graphic gap match: an area used more often than its match-max');
   });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 positive: a valid directed pair refers to a choice and a gap in the right order', () => {
+    runCase(
+      'AUTH-11 positive: a valid directed pair refers to a choice and a gap in the right order',
+    );
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 negative: reversed pair and unknown identifier', () => {
+    runCase('AUTH-11 negative: reversed pair and unknown identifier');
+  });
 });

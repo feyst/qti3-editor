@@ -472,4 +472,18 @@ export const authoringCases: RuleCase[] = [
     ),
     expect: ['match-max-exceeded'],
   },
+  {
+    rule: 'AUTH-11',
+    polarity: 'positive',
+    name: 'a valid directed pair refers to a choice and a gap in the right order',
+    xml: item(resp('G', 'multiple', 'directedPair', correct('W1 G1')) + body(gapMatch)),
+  },
+  {
+    rule: 'AUTH-11',
+    polarity: 'negative',
+    name: 'reversed pair and unknown identifier',
+    xml: item(resp('G', 'multiple', 'directedPair', correct('G1 W1', 'W2 G9')) + body(gapMatch)),
+    expect: ['unknown-or-reversed', 'unknown-or-reversed'],
+    severities: ['error', 'error'],
+  },
 ];

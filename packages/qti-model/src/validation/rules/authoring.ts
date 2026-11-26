@@ -290,10 +290,56 @@ const PAIRS = [
   'qti-graphic-gap-match-interaction',
 ];
 
+const idsOf = (root: XmlElement, ...names: string[]): Set<string> =>
+  new Set(qDescendants(root, ...names).flatMap((c) => attr(c, 'identifier') ?? []));
+
+/** The identifiers allowed at each position of a correct-response value (ADR 0020, ADR 0026). */
+function positions(el: XmlElement): Set<string>[] | undefined {
+  switch (el.name) {
+    case 'qti-choice-interaction':
+    case 'qti-order-interaction':
+      return [idsOf(el, 'qti-simple-choice')];
+    case 'qti-hottext-interaction':
+      return [idsOf(el, 'qti-hottext')];
+    case 'qti-hotspot-interaction':
+    case 'qti-graphic-order-interaction':
+      return [idsOf(el, 'qti-hotspot-choice')];
+    case 'qti-inline-choice-interaction':
+      return [idsOf(el, 'qti-inline-choice')];
+    case 'qti-associate-interaction': {
+      const both = idsOf(el, 'qti-simple-associable-choice');
+      return [both, both];
+    }
+    case 'qti-graphic-associate-interaction': {
+      const both = idsOf(el, 'qti-associable-hotspot');
+      return [both, both];
+    }
+    case 'qti-match-interaction': {
+      const sets = qDescendants(el, 'qti-simple-match-set');
+      const [a, b] = [sets[0], sets[1]];
+      return a && b
+        ? [idsOf(a, 'qti-simple-associable-choice'), idsOf(b, 'qti-simple-associable-choice')]
+        : undefined;
+    }
+    case 'qti-gap-match-interaction':
+      return [idsOf(el, 'qti-gap-text'), idsOf(el, 'qti-gap')];
+    case 'qti-graphic-gap-match-interaction':
+      return [idsOf(el, 'qti-gap-text', 'qti-gap-img'), idsOf(el, 'qti-associable-hotspot')];
+    default:
+      return undefined;
+  }
+}
+
 export const AUTH_11 = defineRule({
   id: 'AUTH-11',
   scopes: ITEM,
-  messages: ['too-many-values', 'too-few-values', 'match-max-exceeded', 'gap-reused'],
+  messages: [
+    'too-many-values',
+    'too-few-values',
+    'match-max-exceeded',
+    'gap-reused',
+    'unknown-or-reversed',
+  ],
   check(ctx, report) {
     for (const el of interactionsOf(ctx, ...CHOICE_DEFAULT_MAX.keys(), ...PAIRS)) {
       const decl = responseOf(ctx, el);
@@ -353,6 +399,25 @@ export const AUTH_11 = defineRule({
         if (mm !== undefined && mm !== 0 && n > mm) {
           report(el, 'match-max-exceeded', { interaction: el.name, identifier: id, max: mm });
         }
+      }
+    }
+    // (c) Every value refers to choices of this interaction, in the right positions.
+    for (const el of interactionsOf(
+      ctx,
+      ...CHOICE_DEFAULT_MAX.keys(),
+      ...PAIRS,
+      'qti-inline-choice-interaction',
+    )) {
+      const decl = responseOf(ctx, el);
+      const holder = decl && kids(decl.el, 'qti-correct-response')[0];
+      const allowed = holder && positions(el);
+      if (!holder || !allowed) continue;
+      for (const v of kids(holder, 'qti-value')) {
+        const value = textOf(v).trim();
+        const parts = value.split(/\s+/);
+        const ok =
+          parts.length === allowed.length && parts.every((id, i) => allowed[i]?.has(id) === true);
+        if (!ok) report(v, 'unknown-or-reversed', { interaction: el.name, value });
       }
     }
   },
