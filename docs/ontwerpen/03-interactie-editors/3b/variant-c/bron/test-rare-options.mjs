@@ -1,0 +1,57 @@
+// Run from anywhere: node test-rare-options.mjs [chromium|webkit]. Output (XML, screenshots) goes to ./out (not committed).
+import { mkdirSync as __mk } from 'node:fs';
+import { fileURLToPath as __f } from 'node:url';
+const ROOT = new URL('../../../../../../', import.meta.url);
+const OUT = __f(new URL('./out', import.meta.url)); __mk(OUT, { recursive: true });
+// rare options: whole picture, oval, percent, picture/object storage, limits, point table, second object
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+const require = createRequire(new URL('node_modules/.pnpm/playwright@1.65.1/node_modules/playwright/', ROOT));
+const pw = require('playwright');
+const D = OUT;
+const eng = process.argv[2] || 'chromium';
+const b = await pw[eng].launch();
+const p = await b.newPage({ viewport: { width: 1320, height: 1100 } });
+p.setDefaultTimeout(4000);
+const errs = []; p.on('pageerror', e => errs.push(String(e)));
+await p.goto(new URL('../index.html', import.meta.url).href);
+await p.click('#fill-all');
+const live = async () => { await p.waitForTimeout(60); return p.textContent('#live'); };
+const K = async (...keys) => { for (const k of keys) await p.keyboard.press(k); };
+const ids = await p.evaluate(() => { const m = window.__qe.M(); return m.blocks.filter(b => b.k === 'obj').map(b => { const o = m.objs[b.id]; return { id: o.id, type: o.type, areas: o.areas.map(a => a.id), pieces: o.pieces.map(a => a.id), objects: o.objects.map(a => a.id) }; }); });
+const by = t => ids.find(o => o.type === t);
+const hs = by('hotspot'), pt = by('point'), go = by('gorder'), gg = by('ggap'), po = by('pos'), ga = by('gassoc');
+try {
+  await p.focus('#lab-' + hs.areas[2]); await K('Enter'); await p.keyboard.type('Anywhere else');
+  const newId = await p.evaluate(() => window.__qe.S.row);
+  await p.click('#sh-' + newId); await K('ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); console.log('default:', await live());
+  await p.focus('#lab-' + newId); await K('Alt+Shift+ArrowUp'); console.log('move default:', await live());
+  await p.focus('#lab-' + hs.areas[0]); await p.selectOption('#f-shape', 'ellipse'); console.log('ellipse:', await live());
+  await p.focus('#lab-' + hs.areas[1]); await p.click('#f-aunit-pct'); console.log('pct:', await live());
+  await p.focus('#lab-' + hs.areas[1]); await p.selectOption('#f-shape', 'circle');
+  await p.focus('#lab-' + hs.areas[1]); await p.click('#f-pick-upto'); await p.fill('#f-min', '3'); await K('Enter'); console.log('min>max:', await live());
+  await p.evaluate(() => { window.__qe.S.open.look = window.__qe.S.open.more = true; }); await p.focus('#lab-' + hs.areas[2]);
+  await p.selectOption('#f-as', 'picture'); await p.selectOption('#f-sel', 'dark'); await p.check('#f-unsel'); await p.fill('#f-msgmax', 'Pick at most three.'); await K('Enter');
+  await p.fill('#f-rid', 'SCORE'); await K('Enter'); console.log('rid clash:', await live(), await p.getAttribute('#f-rid', 'aria-invalid'));
+  await p.fill('#f-rid', 'WATER'); await K('Enter'); console.log('rid:', await live());
+  await p.fill('#f-w', '500'); await K('Enter'); console.log('resize:', await live());
+  await p.click('#showqn'); await p.focus('#lab-' + hs.areas[1]); await p.screenshot({ path: `${D}/props-${eng}.png` });
+  await p.focus('#lab-' + gg.areas[2]); await p.click('#f-pa1'); console.log('pt add:', await live()); await p.fill('#f-x2', '290'); await K('Enter'); await p.click('#f-pd0'); console.log('pt del:', await live());
+  await p.focus('#pl-' + pt.areas[0]); await p.click('#f-pick-any');
+  await p.focus('#lab-' + go.areas[0]); await p.click('#f-part-some'); await p.fill('#f-max', '9'); await K('Enter'); console.log('order max clamp:', await p.inputValue('#f-max'));
+  await p.click('#f-tab-list'); console.log('problems:', JSON.stringify(await p.evaluate(() => window.__qe.problems().map(x => x.sev + ' ' + x.text.slice(0, 100)))));
+  await p.click('#f-tab-auto');
+  await p.focus('#lab-' + gg.areas[0]); await p.selectOption('#f-as', 'object'); await p.selectOption('#f-where', 'bottom');
+  await p.focus('#plab-' + gg.pieces[0]); await p.fill('#f-pol', 'Sun'); await K('Enter'); await p.fill('#f-ptop', '10'); await K('Enter'); await p.fill('#f-pleft', '20'); await K('Enter');
+  await p.focus('#lab-' + po.objects[0]); await p.uncheck('#f-anc'); await p.click('#f-pick-upto'); await p.fill('#f-min', '1'); await K('Enter');
+  await p.click('#add-' + po.id); await p.fill('#ob1-alt', 'Drop of water'); await p.click('#dlg-ok'); console.log('2nd object:', await live());
+  await p.click('#pt-a'); await p.screenshot({ path: `${D}/a11y-${eng}.png` }); await p.click('#pt-p');
+  console.log('triangle cells:', (await p.$$('#rows-' + ga.id + ' table input')).length);
+  await p.focus('#pl-' + pt.areas[0]); await K('Delete'); console.log('del point area:', await live());
+  await p.focus('#lab-' + go.areas[0]); await K('Shift+F10'); await p.screenshot({ path: `${D}/menu-${eng}.png` }); await K('Escape');
+  await p.focus('#obj-' + hs.id); await K('Control+Shift+F2'); await p.screenshot({ path: `${D}/try-hot-${eng}.png` }); await K('Escape');
+} catch (e) { console.log('FAILED', e.message.split('\n')[0]); await p.screenshot({ path: `${D}/fail6-${eng}.png` }); }
+const xml = await p.evaluate(() => window.__qe.xml()); fs.writeFileSync(`${D}/variants-${eng}.xml`, xml);
+console.log(xml.split('\n').filter(l => /hotspot-choice|qti-hotspot-interaction|picture|object data|gap-img|position-object-interaction|select-point|graphic-order-inter|RESPONSE_2|area-map/.test(l)).map(l => l.slice(0, 330)).join('\n'));
+console.log('errors', errs);
+await b.close();
