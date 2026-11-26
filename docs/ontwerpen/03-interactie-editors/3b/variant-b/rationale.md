@@ -143,7 +143,7 @@ Beide zijn voor de spec-analist om te beoordelen; ze zitten nu alleen in het pro
 ## Hoe getest
 
 Headless **Chromium en WebKit** (Playwright 1.65, 1300 × 1000). Het script
-(`paths.mjs`, in de scratchpad van ontwerper B) loopt alle zes paden door via de echte UI: muis
+([`bron/paths.mjs`](bron/paths.mjs); bouwen met `bron/build.sh`, a11y met `bron/axe.mjs`) loopt alle zes paden door via de echte UI: muis
 waar de brief dat toelaat, alleen het toetsenbord bij pad 2 en 6. Na elke stap controleert het dat
 de focus niet op `body` staat. Resultaat: **56 van 56 controles geslaagd in beide engines**, zonder
 consolefouten.

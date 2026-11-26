@@ -1,0 +1,72 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-rect" viewBox="0 0 16 16"><path d="M2.25 3.75h11.5v8.5H2.25z"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/></symbol>
+  <symbol id="i-poly" viewBox="0 0 16 16"><path d="M3 4.5l6-2.25 4.75 5-3 6H4.25L2 9z"/></symbol>
+  <symbol id="i-ellipse" viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="6.25" ry="4"/></symbol>
+  <symbol id="i-default" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5H1.75z" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-select" viewBox="0 0 16 16"><path d="M3.5 2.25l9 6-4 .75 2.25 4.5-1.5.75L7 9.75 3.5 12.5z"/></symbol>
+  <symbol id="i-point" viewBox="0 0 16 16"><path d="M8 1.75v4M8 10.25v4M1.75 8h4M10.25 8h4"/><circle cx="8" cy="8" r="1.25"/></symbol>
+  <symbol id="i-image" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5H1.75z"/><path d="M1.75 11l3.5-3.5 3 3 2-2 4 4"/><circle cx="10.5" cy="5.75" r="1.25"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 16 16"><path d="M3.5 8h.5M7.75 8h.5M12 8h.5" stroke-width="2.25"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.75 4.25h10.5M6.25 4.25V2.75h3.5v1.5M4.25 4.25l.75 9h6l.75-9"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 3b · Graphic interactions · variant B — “Picture with a legend”</h1>
+  <span class="note" style="margin:0">The picture question is one object on the page. <b>Enter</b> opens the <b>picture editor</b> next to the page (outside the text), with the picture on the left and its <b>legend</b> on the right: one row per area, the same rows, key and footer as in 3a.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option><option value="assoc">Sketch: connect areas</option></select></label>
+  <button class="btn" type="button" id="fillone">Do it for me</button>
+  <button class="btn" type="button" id="fillall">Fill in all six</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 Hotspot: 3 rectangle/circle areas, one correct</li><li data-s="p2">2 Select point with an accepted area</li><li data-s="p3">3 Graphic order of 4 areas</li><li data-s="p4">4 Graphic gap match with 3 pictures</li><li data-s="p5">5 Position object with one object</li><li data-s="p6">6 A polygon area, keyboard only</li><li data-s="try">Try it with a score</li>
+</ol>
+
+<div class="stage">
+<div class="window" id="win">
+  <div class="titlebar"><span>Body and earth • — Science year 2 — QTI Editor</span><span class="grow"></span><span class="muted" style="padding-right:12px">– □ ×</span></div>
+  <div class="commands" role="region" aria-label="Commands">
+    <ul class="menubar" role="menubar" aria-label="Main menu">
+      <li role="none"><button class="top" role="menuitem" type="button" tabindex="0">File</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Edit</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">View</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Insert</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Format</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Item</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Help</button></li>
+    </ul>
+    <div class="toolbar" role="toolbar" aria-label="Edit and insert" id="toolbar">
+      <button class="tbtn" type="button" tabindex="0" aria-label="Bold (Ctrl+B)"><span class="g">B</span></button>
+      <button class="tbtn" type="button" tabindex="-1" aria-label="Italic (Ctrl+I)"><span class="g" style="font-style:italic;font-weight:400">I</span></button>
+      <span class="tb-sep"></span>
+      <button class="tbtn" type="button" tabindex="-1" id="insq" aria-haspopup="menu" aria-expanded="false"><svg class="i"><use href="#i-insert"/></svg>Insert question<svg class="i" style="width:10px"><use href="#i-chev-d"/></svg></button>
+      <span class="ctx" id="ctx" role="group" aria-label="For the selection"></span>
+      <span class="grow"></span>
+      <button class="tbtn" type="button" tabindex="-1" data-cmd="showqn" aria-pressed="false">QTI names</button>
+    </div>
+  </div>
+  <div class="work">
+    <main class="doc" aria-label="Document">
+      <div class="doctabs" role="tablist" aria-label="Open documents"><span class="doctab" role="tab" aria-selected="true">Body and earth •</span></div>
+      <div class="desk" id="desk">
+        <article class="paper" id="page" aria-label="Item text" role="document" lang="en"></article>
+        <div id="panehost" hidden></div>
+        <div id="altview" hidden></div>
+      </div>
+      <section class="dock" aria-label="Problems"><h2 class="sr">Problems</h2><ul class="problems" id="problems"></ul></section>
+    </main>
+    <aside class="props" aria-label="Properties">
+      <h2 class="sr">Properties</h2>
+      <div class="ptabs" role="tablist" aria-label="Properties of the selection">
+        <button class="ptab" role="tab" type="button" id="pt-p" aria-selected="true" aria-controls="pb-p">Properties</button>
+        <button class="ptab" role="tab" type="button" id="pt-a" aria-selected="false" aria-controls="pb-a" tabindex="-1">Accessibility</button>
+      </div>
+      <div class="pbody" id="pb-p" role="tabpanel" aria-labelledby="pt-p"></div>
+      <div class="pbody" id="pb-a" role="tabpanel" aria-labelledby="pt-a" hidden></div>
+    </aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar">
+    <button type="button" id="sb-probs"></button>
+    <span class="grow" id="sb-msg"></span>
+    <span class="views" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span>
+  </footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard, on top of ADR 0019 and 3a: on the page <kbd>Tab</kbd>/<kbd>Esc</kbd> reaches the question object, <kbd>Enter</kbd> opens the picture editor, <kbd>Esc</kbd> or <b>Done</b> returns to the object. In the picture: <kbd>V</kbd> select · <kbd>R</kbd> rectangle · <kbd>C</kbd> circle · <kbd>P</kbd> polygon · <kbd>T</kbd> correct point · arrows move the crosshair or the selected area by the step (10 px), <kbd>Shift</kbd>+arrows by 1 px · <kbd>Enter</kbd> sets a point · <kbd>Shift+Enter</kbd> closes a polygon · <kbd>Backspace</kbd> removes the last point · <kbd>1</kbd>–<kbd>9</kbd> select area n · <kbd>Alt</kbd>+arrows resize · <kbd>Enter</kbd> on a polygon edits its points (<kbd>[</kbd> <kbd>]</kbd> previous/next, <kbd>Insert</kbd> add, <kbd>Delete</kbd> remove) · <kbd>Ctrl+Enter</kbd> (⌘↩) marks the selected area correct (or gives it the next position) — in the picture and in the legend row · <kbd>Alt+Shift+↑/↓</kbd> moves a legend row (= the order students tab through the areas) · <kbd>Ctrl+Shift+F2</kbd> Try it.</p>
+</div>

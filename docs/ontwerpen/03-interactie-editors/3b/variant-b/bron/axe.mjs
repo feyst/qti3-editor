@@ -1,0 +1,20 @@
+import { fileURLToPath, pathToFileURL } from 'url';
+import path from 'path';
+import os from 'os';
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '../../../../../..');
+const PNPM = path.join(ROOT, 'node_modules/.pnpm');
+const { chromium, webkit } = await import(pathToFileURL(path.join(PNPM, 'playwright@1.65.1/node_modules/playwright/index.mjs')).href);
+const { default: AxeBuilder } = await import(pathToFileURL(path.join(PNPM, '@axe-core+playwright@4.14.1_playwright-core@1.65.1/node_modules/@axe-core/playwright/dist/index.mjs')).href);
+const URL = pathToFileURL(path.resolve(HERE, '../index.html')).href;
+const eng = process.argv[2] === 'webkit' ? webkit : chromium;
+const b = await eng.launch(); const ctx = await b.newContext({ viewport: { width: 1300, height: 1000 } }); const p = await ctx.newPage();
+await p.goto(URL);
+const run = async (name) => { const r = await new AxeBuilder({ page: p }).include('#win').analyze(); console.log(name, r.violations.map(v => `${v.impact} ${v.id} (${v.nodes.length}) ${v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | ')}`)); };
+await run('start');
+await p.click('#fillall'); await run('sheet-filled');
+for (const k of ['1','3','4','5']) { await p.selectOption('#fillsel', k); await p.click('#fillone'); await run('pane-'+k); }
+await p.click('#pane-try'); await run('try-5');
+await p.click('#pane-try'); await p.click('#pane-done');
+await p.click('#insq'); await run('gallery'); await p.click('#gal [data-v="hotspot"]'); await run('dialog');
+await b.close();

@@ -592,7 +592,7 @@ function renderPop(o) {
       '<div class="tryzone"><label for="pt-in">Try it</label><input class="inp" id="pt-in" style="width:140px"><button class="btn" type="button" data-pa="trycheck">Check</button><button class="btn" type="button" data-pa="tryfill">Fill in the correct answer</button><span id="pt-res" role="status"></span></div>' +
       '<div class="row2"><button class="btn link" type="button" data-pa="more">More settings in Properties</button><button class="btn primary" type="button" data-pa="done">Done</button></div>';
   }
-  var f = $('input.inp:placeholder-shown, input.inp', pop); var empty = $$('input.inp', pop).filter(function (x) { return !x.value; })[0]; (empty || f || $('button', pop)).focus();
+  var f = $('input.inp[data-pa]', pop); var empty = $$('input.inp[data-pa]', pop).filter(function (x) { return !x.value; })[0]; (empty || f || $('button', pop)).focus();
 }
 document.addEventListener('mousedown', function (e) { if (pop && !pop.contains(e.target) && !e.target.closest('.ichip, .tchip')) closePop(false); if (galleryEl && !galleryEl.contains(e.target) && !e.target.closest('#insq, #menu-insert')) closeGallery(false); });
 
@@ -843,6 +843,8 @@ page.addEventListener('keydown', function (e) {
   if (o && S.tries[o.id]) { if (k === 'Escape') { e.preventDefault(); tryAction(o, 'back'); } return; }
   if (mod && !e.shiftKey && !e.altKey && (k === 'g' || k === 'G')) { e.preventDefault(); makeGap(); return; }
   if (inField && !o && k === 'Enter' && t.dataset.b) { e.preventDefault(); splitPara(t); return; }
+  // WebKit does not move End past an inline object at the end of the line; do it when the caret did not move
+  if (inField && k === 'End' && !e.shiftKey) { var s0 = getSelection(), n0 = s0.focusNode, f0 = s0.focusOffset; setTimeout(function () { var s1 = getSelection(); if (s1.focusNode === n0 && s1.focusOffset === f0 && t.lastChild && t.lastChild.nodeType === 1) placeCaretEnd(t); }, 0); }
   if (inField && o && k === 'Enter' && (t.dataset.f === 'gtext' || t.dataset.f === 'hottext')) { e.preventDefault(); return; }
   // object focused (block model, ADR 0019)
   if (o && t.classList.contains('obj')) {
@@ -883,6 +885,8 @@ page.addEventListener('keydown', function (e) {
   var chip = t.closest && t.closest('.ichip, .tchip');
   if (chip && (k === 'Enter' || k === ' ')) { e.preventDefault(); S.sel = chip.dataset.obj; markSel(); renderProps(); openInlineEditor(M.objs[chip.dataset.obj]); return; }
   if (chip && k === 'Escape') { e.preventDefault(); selectObj(M.objs[chip.dataset.obj]); return; }
+  if (chip && ((e.shiftKey && k === 'F10') || k === 'ContextMenu')) { e.preventDefault(); S.sel = chip.dataset.obj; markSel(); renderProps(); objMenu(M.objs[chip.dataset.obj], chip); return; }
+  if (chip && k === 'Delete') { e.preventDefault(); deleteObj(M.objs[chip.dataset.obj]); return; }
 });
 function done1(o) {
   if (o.type === 'choice' && o.choices.length >= 4 && o.max === 2 && o.correct.length === 2 && o.choices[o.choices.length - 1].fixed && o.shuffle) done('p1');
@@ -930,15 +934,17 @@ function hotMenu(o, id, el) {
 }
 function deleteObj(o) {
   snapshot(null);
+  if (o.inlineHost) { var pi = blockIndexOfInline(o.id), pb = M.blocks[pi]; pb.html = pb.html.replace('<span data-obj="' + o.id + '"></span>', ''); delete M.objs[o.id]; S.sel = null; render(); var pe = page.querySelector('[data-b="' + pb.id + '"]'); pe.focus(); placeCaretEnd(pe); say(TYPES[o.type].name + ' deleted with its answer variable ' + o.rid + '. Ctrl+Z restores both.'); return; }
   var i = M.blocks.findIndex(function (b) { return b.id === o.id; });
   M.blocks = M.blocks.filter(function (b) { return b.id !== o.id; }); delete M.objs[o.id]; S.sel = null; S.row = null; render();
   var nb = M.blocks[Math.min(i, M.blocks.length - 1)]; var el = nb && page.querySelector('[data-b="' + nb.id + '"]'); if (el) el.focus();
   say(TYPES[o.type].name + ' deleted with its answer variable ' + o.rid + '. Ctrl+Z restores both.');
 }
 function objMenu(o, el) {
-  menuAt(el, TYPES[o.type].name + ' actions', [['Edit', 'Enter', 'edit'], ['Try it', 'Ctrl+Shift+F2', 'try'], ['Change question type…', '', 'change'], ['Move up', 'Alt+Shift+↑', 'up'], ['Move down', 'Alt+Shift+↓', 'down'], ['Properties', '', 'props'], ['Scoring… (step 4)', '', 'scoring'], ['Delete', 'Del', 'del']], function (m) {
-    if (m === 'edit') { focusAt(o, 'prompt'); return; }
-    if (m === 'try') { startTry(o); return; }
+  var inl = !!o.inlineHost;
+  menuAt(el, TYPES[o.type].name + ' actions', [['Edit', 'Enter', 'edit'], ['Try it', inl ? '' : 'Ctrl+Shift+F2', 'try'], ['Change question type…', '', 'change']].concat(inl ? [] : [['Move up', 'Alt+Shift+↑', 'up'], ['Move down', 'Alt+Shift+↓', 'down']], [['Properties', '', 'props'], ['Scoring… (step 4)', '', 'scoring'], ['Delete', 'Del', 'del']]), function (m) {
+    if (m === 'edit') { if (inl) openInlineEditor(o); else focusAt(o, 'prompt'); return; }
+    if (m === 'try') { if (inl) { openInlineEditor(o); var ti = $('#pt-in', pop); if (ti) ti.focus(); } else startTry(o); return; }
     if (m === 'change') { changeTypeDialog(o); return; }
     if (m === 'up' || m === 'down') { moveBlock(o.id, m === 'up' ? -1 : 1); return; }
     if (m === 'props') { var f = $('#pb-p select, #pb-p input, #pb-p button'); if (f) f.focus(); return; }
@@ -1009,7 +1015,8 @@ function carryOver(o, to) {
   } else if (o.type === 'match' && to === 'assoc') {
     rows.push(['Prompt', 'kept', '']);
     rows.push(['Left items (' + o.src.length + ') and right items (' + o.tgt.length + ')', 'become one list: left first', 'Associate has one list.']);
-    rows.push(['Correct pairs (' + o.pairs.length + ')', 'kept; <b>the direction is lost</b>', '"Bean A → Sunlight" becomes "Bean A and Sunlight". Students may connect any two items.']);
+    var ex = o.pairs[0] ? o.pairs[0].split(' ').map(function (id) { return itemName(o, findChoice(o, id)); }) : ['Bean A', 'Sunlight'];
+    rows.push(['Correct pairs (' + o.pairs.length + ')', 'kept; <b>the direction is lost</b>', '"' + esc(ex[0]) + ' → ' + esc(ex[1]) + '" becomes "' + esc(ex[0]) + ' and ' + esc(ex[1]) + '". Students may connect any two items.']);
     rows.push(['Can be used … times', 'kept per item', 'match-max stays on every item.']);
     rows.push(['Pairs students may make', 'kept (' + o.max + ')', '']);
     rows.push(idf); var_('kept, now "a set of pairs (no direction)"', 'base-type pair (BIND-02)');
@@ -1075,12 +1082,12 @@ function convert(o, to) {
     } else {
       Object.assign(n, { src: o.choices.map(function (c) { return copy(c, { matchMax: 1 }); }), tgt: [mkChoice('', 0), mkChoice('', 0)], pairs: [], max: o.choices.length, maxAuto: true, min: 0, shuffle: !!o.shuffle, tabular: false });
     }
-    focus = 'btn:input.pc'; msg = n.pairs.length ? n.pairs.length + ' pairs, now left → right. Check the direction.' : 'Mark the correct pairs in the grid: arrows and Space.';
+    focus = 'btn:input.pc'; msg = n.pairs.length ? n.pairs.length + (n.pairs.length === 1 ? ' pair' : ' pairs') + ', now left → right. Check the direction.' : 'Mark the correct pairs in the grid: arrows and Space.';
   }
   if (to === 'assoc') {
     Object.assign(n, { choices: o.src.concat(o.tgt).map(function (c) { return copy(c, { matchMax: c.matchMax == null ? 1 : c.matchMax }); }), pairs: [], max: o.max, maxAuto: o.maxAuto, min: o.min, shuffle: o.shuffle });
     n.pairs = o.pairs.map(function (p) { var a = p.split(' '); return pairKey(n, a[0], a[1]); });
-    focus = 'btn:input.pc'; msg = n.pairs.length + ' pairs kept, without direction.';
+    focus = 'btn:input.pc'; msg = n.pairs.length + (n.pairs.length === 1 ? ' pair' : ' pairs') + ' kept, without direction.';
   }
   M.objs[o.id] = n;
   // inline ↔ block: the object moves between a paragraph and the block list
@@ -1289,7 +1296,8 @@ win.addEventListener('click', function (e) {
 });
 win.addEventListener('keydown', function (e) {
   if (!pop || !pop.contains(e.target) || pop.classList.contains('rowmenu')) return; var o = M.objs[popReturn];
-  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(true); checkPaths(); }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(true); checkPaths(); return; }
+  if (e.key === 'Tab') { var fs = $$('input, select, button', pop), a0 = fs[0], z = fs[fs.length - 1]; if (e.shiftKey && document.activeElement === a0) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a0.focus(); } }
   if (e.key === 'Enter' && e.target.dataset.pa === 'opt') { e.preventDefault(); var last = o.options[o.options.length - 1]; if (e.target.dataset.c === last.id) { o.options.push(mkChoice('')); renderPop(o); } else { var ins = $$('input[data-pa=opt]', pop); ins[ins.indexOf(e.target) + 1].focus(); } }
   if (e.key === 'Enter' && e.target.dataset.pa === 'ans') { e.preventDefault(); o.answers.push(''); renderPop(o); }
 });
@@ -1613,6 +1621,7 @@ var keepSel = null;
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'F6' || !scrim.hidden) return;
   e.preventDefault();
+  renderCtx();
   var regs = [$('#toolbar'), page, $('aside.props'), $('.statusbar')], ae = document.activeElement;
   var cur = regs.findIndex(function (r) { return r.contains(ae); }); if (cur < 0) cur = 1;
   var next = regs[(cur + (e.shiftKey ? regs.length - 1 : 1)) % regs.length];
