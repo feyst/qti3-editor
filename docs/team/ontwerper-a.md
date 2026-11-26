@@ -3,7 +3,11 @@
 Stand: 2026-11-26. Dit bestand wordt telkens overschreven; het is geen logboek.
 
 ## Opdracht
-Laatste opdrachten van de lead, allebei klaar:
+**0b definitief** (ADR 0031: mijn variant won) in `docs/ontwerpen/00b-visuele-herziening/definitief/`:
+tokens met alle overnames, minimale overrides met doelregel, schermafbeeldingen in Chromium en WebKit
+(licht, donker, forced colors), overnameinstructie. Vel blijft Source Serif 4. Klaar, gerapporteerd.
+
+Eerdere opdrachten, allebei klaar:
 1. Ontwerpstap **0b** (visuele herziening, ADR 0028) als variant A op de echte app.
 2. Ontwerpstap **3c** (slider, media, drawing, upload, end attempt, custom, PCI) als variant A,
    binnen ADR 0023 en 0027; brief `brief-3c.md`, `spec-brief.md` familie 4.
@@ -39,10 +43,15 @@ Niet committen; niet in varianten B/C kijken; richting in drie zinnen rapportere
     eerlijk in de rationale.
   - Gerapporteerd aan de lead.
 
+- **0b definitief**: `tokens.json` (koele tint 220°, controls 26, werkbalk 38, bar 2, radius 6/10,
+  weight-medium 500, weight-semibold 600), `overrides.css` (per blok de regel in `shell.css`/`app.css`;
+  zonder de al door frontend opgeloste layout- en velfouten), `overname.md`, `screenshots/` (32),
+  `bron/` (build-tokens ongewijzigd, contrast.mjs, capture.mjs, README). Contrast 47/47; axe schoon
+  op 32/32 schermen, ook de WebKit-meldingen (objecttabje en standaardknop) zijn weg.
+
 ## Bezig
 Niets onaf.
 
 ## Volgende stap
 Wachten op de jury's van 0b en 3c. Wint A in 3c: afwerken in `3c/definitief/` met de overnames
-uit B en C, en een bouwspec zoals `definitief/interacties.md`. Wint A in 0b: helpen met de overname
-in `packages/ui` (tokens.json, overrides verdelen over `shell.css` en `app.css`, `tokens.test.ts`).
+uit B en C, en een bouwspec zoals `definitief/interacties.md`. Bij de overname van 0b door frontend: vragen beantwoorden (zie `definitief/overname.md`).
