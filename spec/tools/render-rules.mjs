@@ -31,7 +31,9 @@ const checkRef = (r, where) => {
   }
 };
 for (const r of cat.rules) {
-  for (const s of r.specRef) checkRef(s, r.id);
+  if (!['spec', 'authoring'].includes(r.category)) problems.push(`${r.id}: category must be spec or authoring`);
+  if (r.category === 'authoring' && !/^(AUTH-\d\d|ALT-01)$/.test(r.id)) problems.push(`${r.id}: authoring rules use the AUTH- prefix`);
+  for (const s of r.specRef) if (!(s === 'policy' && r.category === 'authoring')) checkRef(s, r.id);
   for (const b of r.bindings ?? []) checkRef(b.specRef, `${r.id}/${b.interaction}`);
 }
 if (problems.length) {
@@ -56,17 +58,20 @@ const lines = [
   '',
   'Ernst: ' + Object.entries(cat.severities).map(([k, v]) => `**${k}**: ${v}`).join(' '),
   '',
+  'Categorie: ' + Object.entries(cat.categories).map(([k, v]) => `**${k}**: ${v}`).join(' '),
+  '',
   '## Overzicht',
   '',
-  '| Id | Regel | Context | Ernst | Correctie |',
-  '|---|---|---|---|---|',
-  ...cat.rules.map((r) => `| [${r.id}](#${r.id.toLowerCase()}) | ${esc(r.title)} | ${esc(r.context.length > 80 ? r.context.slice(0, 77) + '…' : r.context)} | ${r.severity} | ${r.correction ? r.correction.kind : '–'} |`),
+  '| Id | Regel | Context | Categorie | Ernst | Correctie |',
+  '|---|---|---|---|---|---|',
+  ...cat.rules.map((r) => `| [${r.id}](#${r.id.toLowerCase()}) | ${esc(r.title)} | ${esc(r.context.length > 80 ? r.context.slice(0, 77) + '…' : r.context)} | ${r.category} | ${r.severity} | ${r.correction ? r.correction.kind : '–'} |`),
   '',
 ];
 for (const r of cat.rules) {
   lines.push(`## ${r.id}`, '', `**${r.title}.** ${r.requirement}`, '');
   lines.push(`- Context: ${r.context}`);
   lines.push(`- Controle: \`${r.check}\``);
+  lines.push(`- Categorie: ${r.category}`);
   lines.push(`- Ernst: ${r.severity}`);
   lines.push(`- specRef: ${r.specRef.map((s) => `\`${s}\``).join(', ')}`);
   lines.push(`- Bron: ${r.source.join(', ')}`);

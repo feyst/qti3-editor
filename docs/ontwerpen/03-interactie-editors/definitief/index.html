@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interaction editors A</title>
+<link rel="stylesheet" href="../../00-visuele-richtlijn/definitief/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* Step 3a, variant A. Shell = ADR 0012 / schil.md, page = ADR 0019 / 02 definitief, tokens = ADR 0005. */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--qe-panel); color: var(--qe-text); font: var(--qe-fs-ui)/1.45 var(--qe-font-ui); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: 1px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; vertical-align: -3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--qe-text-muted); }
+.qn { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); display: none; }
+.show-qn .qn { display: inline; }
+
+.demo { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 16px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); }
+.demo h1 { margin: 0; font-size: var(--qe-fs-l); }
+.path { list-style: none; margin: 0; padding: 6px 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--qe-fs-m); color: var(--qe-text-muted); border-bottom: 1px solid var(--qe-rule); }
+.path li::before { content: "○ "; } .path li.done { color: var(--qe-ok); } .path li.done::before { content: "✓ "; }
+.stage { padding: 12px 16px 28px; overflow-x: auto; }
+.note { font-size: var(--qe-fs-m); color: var(--qe-text-muted); max-width: 110ch; margin: 8px 0 0; }
+
+.window { min-width: 1220px; height: 820px; display: flex; flex-direction: column; background: var(--qe-chrome); border: 1px solid var(--qe-rule-strong); position: relative; overflow: hidden; }
+.titlebar { height: 32px; display: flex; align-items: center; gap: 8px; padding-left: 10px; border-bottom: 1px solid var(--qe-rule); font-size: var(--qe-fs-m); flex: none; }
+.titlebar .grow { flex: 1; }
+.commands { flex: none; }
+.menubar { height: 26px; display: flex; margin: 0; padding: 0 4px; list-style: none; }
+.menubar .top { border: 0; background: transparent; padding: 0 9px; border-radius: var(--qe-radius); height: 26px; }
+.menubar .top:hover { background: var(--qe-hover); }
+.toolbar { min-height: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--qe-rule-strong); }
+.tbtn { background: transparent; border: 1px solid transparent; border-radius: var(--qe-radius); height: 26px; min-width: 26px; padding: 0 6px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tbtn:hover { background: var(--qe-hover); border-color: var(--qe-rule-strong); }
+.tbtn[aria-disabled="true"] { opacity: .5; }
+.tbtn .g { font: 600 14px/1 var(--qe-font-page); }
+.tb-sep { width: 1px; height: 20px; background: var(--qe-rule-strong); margin: 0 5px; }
+.ctx { display: flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--qe-rule-strong); min-width: 250px; flex-wrap: wrap; }
+.ctx .nm { font-size: var(--qe-fs-s); color: var(--qe-text-muted); margin-right: 4px; }
+.toolbar .grow { flex: 1; }
+.work { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+main.doc { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.doctabs { height: 26px; display: flex; padding: 0 4px; border-bottom: 1px solid var(--qe-rule-strong); flex: none; }
+.doctab { display: flex; align-items: center; gap: 6px; padding: 0 10px; margin-top: 3px; border: 1px solid var(--qe-rule-strong); border-bottom: 0; background: var(--qe-canvas); font-size: var(--qe-fs-m); font-weight: 600; box-shadow: inset 0 2px 0 var(--qe-accent); }
+.desk { flex: 1; min-height: 0; overflow: auto; background: var(--qe-canvas); padding: 22px 16px 60px; }
+#altview { max-width: 900px; margin: 0 auto; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); }
+#altview pre { margin: 0; padding: 10px 12px; font: 11.5px/1.45 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+aside.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-strong); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.ptabs { height: 26px; display: flex; border-bottom: 1px solid var(--qe-rule); background: var(--qe-chrome); flex: none; }
+.ptab { border: 0; background: transparent; padding: 0 10px; font-size: var(--qe-fs-m); font-weight: 600; color: var(--qe-text-muted); }
+.ptab[aria-selected="true"] { color: var(--qe-text); background: var(--qe-panel); box-shadow: inset 0 2px 0 var(--qe-accent); }
+.ptab:focus-visible { outline-offset: -2px; }
+.pbody { flex: 1; overflow: auto; overflow-x: hidden; min-height: 0; }
+.statusbar { height: 22px; display: flex; align-items: stretch; border-top: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-s); flex: none; }
+.statusbar > * { display: flex; align-items: center; gap: 4px; padding: 0 10px; border: 0; border-right: 1px solid var(--qe-rule); background: transparent; white-space: nowrap; font-size: var(--qe-fs-s); }
+.statusbar .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.statusbar button:hover { background: var(--qe-hover); }
+.views button { border: 0; border-left: 1px solid var(--qe-rule); background: transparent; padding: 0 10px; font-size: var(--qe-fs-s); }
+.views { padding: 0 !important; }
+.views button[aria-pressed="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); font-weight: 600; box-shadow: inset 0 2px 0 var(--qe-accent); }
+
+/* ===== page ===== */
+.paper { background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); max-width: 720px; margin: 0 auto; padding: 36px 52px 60px; font: var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page); }
+.paper h2 { font-size: 1.3em; margin: 0 0 12px; }
+.paper p { margin: 0 0 12px; }
+.paper [contenteditable="true"] { outline: none; }
+.ph:empty::before { content: attr(data-ph); color: var(--qe-page-muted); font-style: italic; }
+.blk { border-radius: 1px; }
+.blk.blk-sel { box-shadow: 0 0 0 2px var(--qe-page-accent); }
+
+/* interaction object: one anatomy for every type — tab · body (gutter | content | key) · footer */
+.obj { position: relative; margin: 28px -14px 18px; padding: 10px 14px 8px; border: 1px dashed var(--qe-page-object-rule); font-size: 1rem; }
+.obj:hover { border-style: solid; }
+.obj.is-sel { border: 2px solid var(--qe-page-accent); padding: 9px 13px 7px; }
+.obj:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 4px; }
+.otab { position: absolute; left: -1px; top: -19px; height: 18px; padding: 0 6px; display: flex; align-items: center; gap: 4px; font: var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-muted); background: var(--qe-page-bg); border: 1px dashed var(--qe-page-object-rule); border-bottom: 0; white-space: nowrap; user-select: none; }
+.obj.is-sel > .otab { background: var(--qe-page-accent); color: var(--qe-page-on-accent); border: 1px solid var(--qe-page-accent); left: -2px; top: -20px; }
+.otab .i { width: 13px; height: 13px; }
+.flag { position: absolute; right: -1px; top: -19px; height: 18px; padding: 0 6px; display: flex; gap: 4px; align-items: center; font: var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-warn); background: var(--qe-page-warn-weak); border: 1px solid var(--qe-page-warn); border-bottom: 0; }
+.flag.err { color: var(--qe-page-error); background: var(--qe-page-error-weak); border-color: var(--qe-page-error); }
+.flag .i { width: 12px; height: 12px; }
+.prompt { margin: 0 0 6px; min-height: 1.5em; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; min-height: 32px; gap: 6px; padding: 0 4px; border-radius: 1px; }
+.row.correct { background: var(--qe-page-ok-weak); }
+.row.focus-row { box-shadow: inset 2px 0 0 var(--qe-page-accent); }
+.gut { display: flex; align-items: center; gap: 4px; font: 600 var(--qe-fs-m)/1 var(--qe-font-ui); color: var(--qe-page-muted); user-select: none; }
+.gut .ctl { width: 16px; height: 16px; border: 1.5px solid var(--qe-page-control); flex: none; }
+.gut .ctl.radio { border-radius: 50%; }
+.gut .ctl.box { border-radius: 2px; }
+.gut .pos { min-width: 18px; text-align: right; color: var(--qe-page-text); }
+.rt { min-height: 1.5em; }
+.key { display: flex; gap: 4px; align-items: center; }
+.kbtn { font: var(--qe-fs-m) var(--qe-font-ui); height: 24px; padding: 0 8px; border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); color: var(--qe-page-text); border-radius: var(--qe-radius); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.kbtn:hover { background: #F1EEE8; }
+.kbtn[aria-pressed="true"].ok { border-color: var(--qe-page-ok); color: var(--qe-page-ok); font-weight: 600; }
+.kbtn.pin[aria-pressed="true"] { border-color: var(--qe-page-accent); color: var(--qe-page-accent); }
+.kbtn .i { width: 13px; height: 13px; }
+.kbtn.quiet { border-color: transparent; }
+.obj:not(.is-sel) .row:not(.correct):not(:focus-within):not(:hover) .kbtn.ok:not([aria-pressed="true"]) { visibility: hidden; }
+.obj.nokey .kbtn.ok { visibility: visible !important; }
+.obj:not(.is-sel) .row:not(:hover):not(:focus-within) .kbtn.pin[aria-pressed="false"] { visibility: hidden; }
+.ofoot { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dotted var(--qe-page-rule); font: var(--qe-fs-m)/1.35 var(--qe-font-ui); color: var(--qe-page-muted); }
+.ofoot .sum { flex: 1; min-width: 220px; }
+.ofoot .sum b { color: var(--qe-page-text); font-weight: 600; }
+.ok-t { color: var(--qe-page-ok); } .warn-t { color: var(--qe-page-warn); } .err-t { color: var(--qe-page-error); }
+.offer { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; padding: 6px 8px; background: var(--qe-page-warn-weak); border-left: 3px solid var(--qe-page-warn); font: var(--qe-fs-m)/1.35 var(--qe-font-ui); color: var(--qe-page-text); }
+.setlabel { font: 600 var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-muted); margin: 6px 0 2px; text-transform: none; }
+/* match: two sets + key grid */
+.mcols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid { border-collapse: collapse; margin-top: 8px; font: var(--qe-fs-m) var(--qe-font-ui); }
+.grid th, .grid td { border: 1px solid var(--qe-page-rule); padding: 3px 8px; text-align: center; }
+.grid th { font-weight: 600; background: #F4F2ED; }
+.grid th[scope="row"] { text-align: left; }
+.grid td[role="gridcell"] { cursor: default; min-width: 70px; }
+.grid td[role="gridcell"]:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: -2px; }
+.grid td[aria-checked="true"] { background: var(--qe-page-ok-weak); color: var(--qe-page-ok); font-weight: 600; }
+/* gaps, inline chips */
+.bank { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--qe-page-control); padding: 0 6px; min-height: 26px; background: var(--qe-page-bg); }
+.chip .rt { min-width: 3ch; }
+.chip .x { border: 0; background: none; padding: 0; line-height: 0; color: var(--qe-page-muted); }
+.gtext { line-height: 2; }
+.gap, .ichip, .tchip { display: inline-flex; align-items: center; gap: 4px; vertical-align: baseline; border: 1px dashed var(--qe-page-object-rule); padding: 0 6px; min-width: 6em; height: 1.55em; font: var(--qe-fs-m)/1 var(--qe-font-ui); color: var(--qe-page-text); user-select: none; cursor: default; background: var(--qe-page-bg); }
+.gap.ok, .ichip.ok, .tchip.ok { border-style: solid; border-color: var(--qe-page-ok); }
+.gap.empty, .ichip.empty, .tchip.empty { border-color: var(--qe-page-warn); color: var(--qe-page-warn); }
+.gap:focus-visible, .ichip:focus-visible, .tchip:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.gap.is-sel, .ichip.is-sel, .tchip.is-sel { border: 2px solid var(--qe-page-accent); }
+.gap .i, .ichip .i, .tchip .i { width: 12px; height: 12px; }
+.hot { border-bottom: 2px dotted var(--qe-page-accent); cursor: default; }
+.hot.ok { background: var(--qe-page-ok-weak); border-bottom-style: solid; border-bottom-color: var(--qe-page-ok); }
+.box { border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); }
+.extbox { margin-top: 4px; padding: 6px 8px; color: var(--qe-page-muted); font: var(--qe-fs-m)/1.5 var(--qe-font-ui); }
+/* inline popover editor (dropdown / answer box) */
+.pop { position: absolute; z-index: 70; width: 340px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); padding: 8px 10px; font: var(--qe-fs-m)/1.4 var(--qe-font-ui); color: var(--qe-text); }
+.pop h3 { margin: 0 0 6px; font-size: var(--qe-fs-m); }
+.pop .opt { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; margin-bottom: 4px; }
+.pop .row2 { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap; }
+/* try-it (object preview) */
+.try { background: #FBFAF7; }
+.try .cand { display: flex; gap: 8px; align-items: center; padding: 4px 6px; border: 1px solid var(--qe-page-rule); margin-bottom: 4px; background: var(--qe-page-bg); }
+.try .tryres { font: 600 var(--qe-fs-m) var(--qe-font-ui); }
+
+/* properties */
+.crumbs { padding: 6px 10px 0; font-size: var(--qe-fs-s); }
+.crumbs button { border: 0; background: none; padding: 0 2px; color: var(--qe-accent); text-decoration: underline; text-underline-offset: 2px; font-size: var(--qe-fs-s); }
+.ptitle { padding: 2px 10px 8px; border-bottom: 1px solid var(--qe-rule); }
+.ptitle b { display: block; font-size: var(--qe-fs-l); }
+.ptitle select { margin-top: 4px; }
+details.sec { border-bottom: 1px solid var(--qe-rule); }
+details.sec > summary { list-style: none; height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 8px; font-weight: 600; font-size: var(--qe-fs-m); }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary:hover { background: var(--qe-hover); }
+details.sec > summary:focus-visible { outline-offset: -2px; }
+details.sec[open] > summary .chev { transform: rotate(90deg); }
+details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--qe-text-muted); max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fields { padding: 4px 10px 10px; display: grid; gap: 8px; font-size: var(--qe-fs-m); }
+.field { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 8px; align-items: center; }
+.field.top { align-items: start; }
+.field > * { min-width: 0; }
+.field .help, .field .qn, .field .err { grid-column: 2; }
+.field .help { color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.field .err { color: var(--qe-error); font-size: var(--qe-fs-s); }
+.show-qn .field .qn { display: block; }
+.inp, .sel, .num, .ta { height: 24px; width: 100%; font-size: var(--qe-fs-m); background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 0 6px; min-width: 0; }
+.num { width: 64px; }
+.ta { height: 48px; padding: 3px 6px; resize: vertical; }
+.inp:focus-visible, .sel:focus-visible, .num:focus-visible, .ta:focus-visible { outline-offset: -1px; }
+.inp[aria-invalid="true"], .num[aria-invalid="true"] { border: 2px solid var(--qe-error); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); }
+.seg button { border: 0; background: var(--qe-surface); height: 24px; padding: 0 8px; font-size: var(--qe-fs-m); }
+.seg button + button { border-left: 1px solid var(--qe-rule-strong); }
+.seg button[aria-checked="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 0 -2px 0 var(--qe-accent); font-weight: 600; }
+.seg button:focus-visible { outline-offset: -3px; }
+.chkl { display: inline-flex; gap: 6px; align-items: center; }
+.chkl input { margin: 0; accent-color: var(--qe-accent); }
+.btn { font: var(--qe-fs-m) var(--qe-font-ui); background: var(--qe-surface); min-height: 24px; padding: 2px 10px; border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); display: inline-flex; align-items: center; gap: 4px; color: var(--qe-text); text-align: left; }
+.btn:hover { background: var(--qe-hover); }
+.btn.primary { background: var(--qe-accent); border-color: var(--qe-accent); color: var(--qe-on-accent); }
+.btn.link { border: 0; background: none; color: var(--qe-accent); text-decoration: underline; text-underline-offset: 2px; padding: 0 2px; }
+.range { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.declbox { font: var(--qe-fs-s)/1.45 var(--qe-font-ui); background: var(--qe-surface); border: 1px solid var(--qe-rule); padding: 6px 8px; }
+.declbox code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); }
+.alist { display: grid; gap: 4px; }
+.alist .ar { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+
+/* dialogs, problems */
+.scrim { position: absolute; inset: 0; z-index: 80; background: rgba(30,28,24,.28); display: grid; place-items: center; }
+.dialog { background: var(--qe-panel); border: 1px solid var(--qe-ctrl-border); box-shadow: 0 8px 24px rgba(0,0,0,.25); width: 560px; max-width: calc(100% - 40px); }
+.dialog .dh { height: 30px; display: flex; align-items: center; padding: 0 12px; font-weight: 600; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule); }
+.dialog .db { padding: 12px 16px; display: grid; gap: 10px; font-size: var(--qe-fs-m); max-height: 520px; overflow: auto; }
+.dialog .df { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--qe-rule); }
+.carry { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); }
+.carry th, .carry td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--qe-rule); vertical-align: top; }
+.carry th { color: var(--qe-text-muted); font-weight: 600; }
+.gallery { position: absolute; z-index: 60; width: 520px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+.gallery h4 { grid-column: 1 / -1; margin: 6px 4px 2px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.gallery [role="menuitem"] { display: grid; grid-template-columns: 22px 1fr; align-items: center; padding: 3px 6px; cursor: default; }
+.gallery [role="menuitem"]:focus { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 2px 0 0 var(--qe-accent); outline: none; }
+.gallery [role="menuitem"] small { grid-column: 2; color: var(--qe-text-muted); }
+.rowmenu { position: absolute; z-index: 75; min-width: 230px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); padding: 4px 0; margin: 0; list-style: none; font: var(--qe-fs-ui) var(--qe-font-ui); }
+.rowmenu [role="menuitem"] { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 3px 12px; }
+.rowmenu [role="menuitem"]:focus { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 2px 0 0 var(--qe-accent); outline: none; }
+.rowmenu .sc { color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+.dock { border-top: 1px solid var(--qe-rule-strong); max-height: 130px; overflow: auto; background: var(--qe-panel); flex: none; }
+.problems { list-style: none; margin: 0; padding: 0; font-size: var(--qe-fs-m); }
+.problems li { display: grid; grid-template-columns: 78px 1fr auto; gap: 6px; padding: 3px 10px; border-bottom: 1px solid var(--qe-rule); }
+.problems li:focus-visible { outline-offset: -2px; }
+.sev { font-weight: 600; display: inline-flex; gap: 4px; align-items: center; }
+.sev-w { color: var(--qe-warn); } .sev-e { color: var(--qe-error); } .sev-ok { color: var(--qe-ok); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-choice" viewBox="0 0 16 16"><circle cx="3.75" cy="4.25" r="2"/><circle cx="3.75" cy="11.75" r="2"/><path d="M8.25 4.25h6M8.25 11.75h6"/></symbol>
+  <symbol id="i-order" viewBox="0 0 16 16"><path d="M6.25 3.75h7.5M6.25 8h7.5M6.25 12.25h7.5"/><path d="M2.75 2.75v2M2.25 7.25h1.5v1.5h-1.5v1.5h1.5M2.25 11.25h1.5v2h-1.5"/></symbol>
+  <symbol id="i-match" viewBox="0 0 16 16"><path d="M1.75 3.25h3v3h-3zM1.75 9.75h3v3h-3zM11.25 3.25h3v3h-3zM11.25 9.75h3v3h-3z"/><path d="M4.75 4.75l6.5 6.5M4.75 11.25l6.5-6.5"/></symbol>
+  <symbol id="i-gap" viewBox="0 0 16 16"><path d="M1.75 8h2.5M11.75 8h2.5"/><path d="M5.25 5.75h5.5v4.5h-5.5z" stroke-dasharray="1.5 1.5"/></symbol>
+  <symbol id="i-dropdown" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5z"/><path d="M9.75 7l1.5 1.5L12.75 7"/></symbol>
+  <symbol id="i-textentry" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5z"/><path d="M5.25 6.75v2.5"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M4.25 5.75h7.5M4.25 8h7.5M4.25 10.25h4"/></symbol>
+  <symbol id="i-hot" viewBox="0 0 16 16"><path d="M1.75 5.25h12.5M1.75 10.75h12.5"/><path d="M5.25 8h5.5" stroke-width="2.5"/></symbol>
+  <symbol id="i-assoc" viewBox="0 0 16 16"><circle cx="4" cy="4" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="4" r="2"/><path d="M5.5 5.5l5 5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.75 8.25l3.5 3.5 7-7.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 16 16"><path d="M5.75 1.75h4.5l-.75 4 2.5 2.5h-8l2.5-2.5z"/><path d="M8 8.25v6"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5"/><path d="M8 11.5v.5" stroke-width="1.75"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z" fill="currentColor"/><path d="M8 4.75v4M8 10.75v.5" stroke="#fff"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.25 2.75l9 5.25-9 5.25z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="i-insert" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M8 5.25v5.5M5.25 8h5.5"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 16 16"><path d="M6.25 3.75l4.25 4.25-4.25 4.25"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 16 16"><path d="M3.75 6.25l4.25 4.25 4.25-4.25"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 16 16"><path d="M2.25 5.25h10l-2.5-2.5M13.75 10.75h-10l2.5 2.5"/></symbol>
+  <symbol id="i-score" viewBox="0 0 16 16"><path d="M2.25 13.75h11.5"/><path d="M3.75 13.75v-4h2v4M7 13.75v-7h2v7M10.25 13.75V3.75h2v10"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 3a · Interaction editors · variant A</h1>
+  <span class="note" style="margin:0">One anatomy for every interaction: tab · rows with a gutter and an answer key · footer with the summary and <b>Try it</b>. Properties always has the same four sections.</span>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 Multiple choice: 4 answers, pick 2, last fixed, two correct</li><li data-s="p2">2 Order</li><li data-s="p3">3 Match 2 × 3</li><li data-s="p4">4 Gap match in a sentence</li><li data-s="p5">5 Inline choice</li><li data-s="p6">6 Text entry, two accepted answers</li><li data-s="p7">7 Extended text with expected lines</li><li data-s="p8">8 Choice → order</li><li data-s="try">Try it on an object</li>
+</ol>
+
+<div class="stage">
+<div class="window" id="win">
+  <div class="titlebar"><span>Light and growth • — Biology unit 3 — QTI Editor</span><span class="grow"></span><span class="muted" style="padding-right:12px">– □ ×</span></div>
+  <div class="commands" role="region" aria-label="Commands">
+    <ul class="menubar" role="menubar" aria-label="Main menu">
+      <li role="none"><button class="top" role="menuitem" type="button" tabindex="0">File</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Edit</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">View</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1" id="menu-insert" aria-haspopup="true">Insert</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Format</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Item</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Help</button></li>
+    </ul>
+    <div class="toolbar" role="toolbar" aria-label="Edit and insert" id="toolbar">
+      <button class="tbtn" type="button" tabindex="0" aria-label="Bold (Ctrl+B)"><span class="g">B</span></button>
+      <button class="tbtn" type="button" tabindex="-1" aria-label="Italic (Ctrl+I)"><span class="g" style="font-style:italic;font-weight:400">I</span></button>
+      <span class="tb-sep"></span>
+      <button class="tbtn" type="button" tabindex="-1" id="insq" aria-haspopup="menu" aria-expanded="false"><svg class="i"><use href="#i-insert"/></svg>Insert question<svg class="i" style="width:10px"><use href="#i-chev-d"/></svg></button>
+      <span class="ctx" id="ctx" role="group" aria-label="From the selected text"></span>
+      <span class="grow"></span>
+      <button class="tbtn" type="button" tabindex="-1" data-cmd="showqn" aria-pressed="false">QTI names</button>
+    </div>
+  </div>
+  <div class="work">
+    <main class="doc" aria-label="Document">
+      <div class="doctabs" role="tablist" aria-label="Open documents"><span class="doctab" role="tab" aria-selected="true">Light and growth •</span></div>
+      <div class="desk" id="desk">
+        <article class="paper" id="page" aria-label="Item text" lang="en"></article>
+        <div id="altview" hidden></div>
+      </div>
+      <section class="dock" aria-label="Problems"><h2 class="sr">Problems</h2><ul class="problems" id="problems"></ul></section>
+    </main>
+    <aside class="props" aria-label="Properties">
+      <h2 class="sr">Properties</h2>
+      <div class="ptabs" role="tablist" aria-label="Properties of the selection">
+        <button class="ptab" role="tab" type="button" id="pt-p" aria-selected="true" aria-controls="pb-p">Properties</button>
+        <button class="ptab" role="tab" type="button" id="pt-a" aria-selected="false" aria-controls="pb-a" tabindex="-1">Accessibility</button>
+      </div>
+      <div class="pbody" id="pb-p" role="tabpanel" aria-labelledby="pt-p"></div>
+      <div class="pbody" id="pb-a" role="tabpanel" aria-labelledby="pt-a" hidden></div>
+    </aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar">
+    <button type="button" id="sb-probs"></button>
+    <span class="grow" id="sb-msg" role="status"></span>
+    <span class="views" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span>
+  </footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard (adds to ADR 0019's block model): <kbd>Esc</kbd> selects the object · <kbd>Enter</kbd> in an answer = next/new answer · <kbd>Backspace</kbd> in an empty answer removes it · <kbd>Ctrl+Enter</kbd> (⌘↩) marks the answer at the cursor correct — a key that does not depend on Tab, because Safari skips buttons · <kbd>Alt+Shift+↑/↓</kbd> moves the answer at the cursor (the object when it is selected) · <kbd>Shift+F10</kbd> answer menu · arrows + <kbd>Space</kbd> in the pairs grid · <kbd>Ctrl+Shift+F2</kbd> Try it (this object only) · <kbd>Esc</kbd> back.</p>
+</div>
+
+<script>
+(function () {
+'use strict';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function svg(id) { return '<svg class="i" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+var page = $('#page'), win = $('#win');
+function say(t) { var l = $('#live'); l.textContent = ''; setTimeout(function () { l.textContent = t; }, 30); }
+function status(t) { $('#sb-msg').textContent = t; }
+var DONE = {}; function done(k) { DONE[k] = 1; $$('#path li').forEach(function (l) { l.classList.toggle('done', !!DONE[l.dataset.s]); }); }
+
+/* ================= model =================
+   M.blocks: ordered body: {k:'h2'|'p', id, html} or {k:'obj', id}
+   M.objs[id]: one interaction. Inline objects (inline choice, text entry) live in a paragraph as <span data-obj="id">. */
+var M = { blocks: [], objs: {}, n: 0, rid: 0 };
+var S = { sel: null, row: null, tries: {}, view: 'page' };
+function uid(p) { M.n++; return p + M.n; }
+function nextRid() { M.rid++; return M.rid === 1 ? 'RESPONSE' : 'RESPONSE_' + M.rid; }
+var TYPES = {
+  choice: { name: 'Multiple choice', icon: 'i-choice', qti: 'qti-choice-interaction' },
+  order: { name: 'Put in order', icon: 'i-order', qti: 'qti-order-interaction' },
+  match: { name: 'Match two lists', icon: 'i-match', qti: 'qti-match-interaction' },
+  gap: { name: 'Drag words into gaps', icon: 'i-gap', qti: 'qti-gap-match-interaction' },
+  inline: { name: 'Dropdown in the text', icon: 'i-dropdown', qti: 'qti-inline-choice-interaction' },
+  text: { name: 'Answer box in the text', icon: 'i-textentry', qti: 'qti-text-entry-interaction' },
+  ext: { name: 'Long answer', icon: 'i-ext', qti: 'qti-extended-text-interaction' },
+  assoc: { name: 'Connect pairs', icon: 'i-assoc', qti: 'qti-associate-interaction' },
+  hot: { name: 'Select words in a text', icon: 'i-hot', qti: 'qti-hottext-interaction' }
+};
+function L(i) { return String.fromCharCode(65 + i); }
+function mkChoice(text) { return { id: uid('c'), text: text || '', fixed: false, tid: '', showhide: 'show' }; }
+
+M.blocks = [
+  { k: 'h2', id: 'b1', html: 'Plants and light' },
+  { k: 'p', id: 'b2', html: 'A bean plant grew in sunlight for ten days. Another grew in the dark.' },
+  { k: 'p', id: 'b3', html: '' }
+];
+M.n = 10;
+
+/* response declaration: derived, never typed by a teacher (BIND-01..03) */
+function decl(o) {
+  var bt, card;
+  switch (o.type) {
+    case 'choice': bt = 'identifier'; card = o.max === 1 ? 'single' : 'multiple'; break;
+    case 'hot': bt = 'identifier'; card = o.max === 1 ? 'single' : 'multiple'; break;
+    case 'order': bt = 'identifier'; card = 'ordered'; break;
+    case 'match': bt = 'directedPair'; card = o.max === 1 ? 'single' : 'multiple'; break;
+    case 'gap': bt = 'directedPair'; card = o.max === 1 ? 'single' : 'multiple'; break;
+    case 'assoc': bt = 'pair'; card = o.max === 1 ? 'single' : 'multiple'; break;
+    case 'inline': bt = 'identifier'; card = 'single'; break;
+    case 'text': bt = o.baseType; card = 'single'; break;
+    case 'ext': bt = o.baseType; card = o.maxStr > 1 ? 'multiple' : 'single'; break;
+  }
+  return { id: o.rid, baseType: bt, card: card };
+}
+function correctValues(o) {
+  switch (o.type) {
+    case 'choice': return o.choices.filter(function (c) { return o.correct.indexOf(c.id) >= 0; }).map(function (c) { return c.id; });
+    case 'hot': return o.correct.slice();
+    case 'order': return o.choices.map(function (c) { return c.id; });
+    case 'match': return o.pairs.slice();
+    case 'assoc': return o.pairs.slice();
+    case 'gap': return Object.keys(o.gaps).filter(function (g) { return o.gaps[g].correct; }).map(function (g) { return o.gaps[g].correct + ' ' + g; });
+    case 'inline': return o.correct ? [o.correct] : [];
+    case 'text': return o.answers.length && o.answers[0].trim() ? [o.answers[0].trim()] : [];
+    case 'ext': return [];
+  }
+}
+
+/* ================= create ================= */
+function create(type) {
+  var o = { id: uid('o'), type: type, rid: nextRid(), prompt: '', cls: [], msgMin: '', msgMax: '' };
+  if (type === 'choice') Object.assign(o, { choices: [mkChoice(), mkChoice(), mkChoice()], correct: [], max: 1, min: 0, shuffle: false, orient: 'vertical', labels: 'upper-alpha', suffix: 'none', stacking: 0 });
+  if (type === 'order') Object.assign(o, { choices: [mkChoice(), mkChoice(), mkChoice()], shuffle: true, part: false, min: 1, max: 3, orient: 'vertical' });
+  if (type === 'match') Object.assign(o, { src: [mkChoice(), mkChoice()], tgt: [mkChoice(), mkChoice(), mkChoice()], pairs: [], max: 0, min: 0, shuffle: false, tabular: false });
+  if (type === 'assoc') Object.assign(o, { choices: [mkChoice('Sun'), mkChoice('Leaf'), mkChoice('Light'), mkChoice('Chlorophyll')], pairs: [], max: 2, min: 0, shuffle: false });
+  if (type === 'gap') { var g1 = uid('g'); Object.assign(o, { words: [], html: '', gaps: {}, max: 1, min: 0, shuffle: true, reuse: false }); }
+  if (type === 'inline') Object.assign(o, { options: [], correct: '', dataPrompt: 'Choose…', label: '', required: false, shuffle: false });
+  if (type === 'text') Object.assign(o, { answers: [''], ignoreCase: true, baseType: 'string', expLen: '', pattern: '', placeholder: '', format: '', width: '' });
+  if (type === 'ext') Object.assign(o, { lines: 5, placeholder: '', format: 'plain', counter: '', maxStr: 1, minStr: 0, baseType: 'string', expLen: '' });
+  if (type === 'hot') Object.assign(o, { html: 'Plants need <span data-hot="h1">light</span>, <span data-hot="h2">water</span> and <span data-hot="h3">music</span> to grow.', correct: [], max: 2, min: 0 });
+  M.objs[o.id] = o;
+  return o;
+}
+
+/* ================= rendering ================= */
+function render() {
+  page.innerHTML = M.blocks.map(function (b) {
+    if (b.k === 'obj') return objHtml(M.objs[b.id]);
+    var tag = b.k === 'h2' ? 'h2' : 'p';
+    return '<' + tag + ' class="blk ph" data-b="' + b.id + '" contenteditable="true" aria-label="' + (tag === 'h2' ? 'Heading' : 'Paragraph') + '" data-ph="Type here, or select a word and use the context group in the toolbar.">' + inlineHtml(b.html) + '</' + tag + '>';
+  }).join('');
+  bindPage(); renderProps(); renderProblems(); renderCtx();
+}
+function inlineHtml(html) { return html.replace(/<span data-obj="([^"]+)"><\/span>/g, function (m, id) { return chipHtml(M.objs[id]); }); }
+function chipHtml(o) {
+  if (!o) return '';
+  var sel = S.sel === o.id ? ' is-sel' : '';
+  if (o.type === 'inline') {
+    var c = o.options.filter(function (x) { return x.id === o.correct; })[0];
+    return '<span class="ichip' + (c ? ' ok' : ' empty') + sel + '" contenteditable="false" tabindex="0" role="button" data-obj="' + o.id + '" aria-label="Dropdown, ' + o.options.length + ' options, correct: ' + esc(c ? c.text : 'not set') + '. Enter to edit.">' + svg('i-dropdown') + esc(c ? c.text : 'dropdown') + (c ? ' ' + svg('i-check') : '') + '<span class="qn">' + o.rid + '</span></span>';
+  }
+  if (o.type === 'text') {
+    var a = o.answers.filter(function (x) { return x.trim(); });
+    return '<span class="tchip' + (a.length ? ' ok' : ' empty') + sel + '" contenteditable="false" tabindex="0" role="button" data-obj="' + o.id + '" aria-label="Answer box, accepts: ' + esc(a.join(', ') || 'nothing yet') + '. Enter to edit.">' + svg('i-textentry') + esc(a[0] || 'answer box') + (a.length > 1 ? ' <span class="muted">+' + (a.length - 1) + '</span>' : '') + (a.length ? ' ' + svg('i-check') : '') + '<span class="qn">' + o.rid + '</span></span>';
+  }
+  return '';
+}
+function summary(o) {
+  var d = decl(o), n, cv = correctValues(o);
+  switch (o.type) {
+    case 'choice':
+      n = o.correct.length;
+      return (n ? '<span class="ok-t">' + svg('i-check') + ' <b>' + n + ' correct</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' No correct answer yet</span>') + ' · students pick ' + (o.max === 1 ? 'one' : o.max === 0 ? 'any number' : 'up to ' + o.max) + (o.min > 0 ? ' (at least ' + o.min + ')' : '') + (o.shuffle ? ' · shuffled' + (o.choices.some(function (c) { return c.fixed; }) ? ' (' + o.choices.map(function (c, i) { return c.fixed ? L(i) : ''; }).filter(Boolean).join(', ') + ' stays put)' : '') : '');
+    case 'order': return '<span class="ok-t">' + svg('i-check') + ' <b>Correct order: as listed</b></span> · ' + (o.shuffle ? 'students see them shuffled' : '<span class="warn-t">not shuffled: students see the answer</span>') + (o.part ? ' · they order ' + o.min + '–' + o.max + ' of ' + o.choices.length : '');
+    case 'match': return (o.pairs.length ? '<span class="ok-t">' + svg('i-check') + ' <b>' + o.pairs.length + ' correct pair' + (o.pairs.length > 1 ? 's' : '') + '</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' Mark the correct pairs in the grid</span>') + ' · students make ' + (o.max === 0 ? 'any number of' : 'up to ' + o.max) + ' pairs';
+    case 'gap': var gs = Object.keys(o.gaps); return (gs.length ? (cv.length === gs.length ? '<span class="ok-t">' + svg('i-check') + ' <b>Every gap has its word</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' ' + (gs.length - cv.length) + ' gap(s) without a correct word</span>') : '<span class="warn-t">' + svg('i-warn') + ' No gaps yet: select a word and choose Make gap</span>') + ' · ' + o.words.length + ' words, ' + gs.length + ' gaps' + (o.reuse ? ' · words can be used again' : '');
+    case 'assoc': return (o.pairs.length ? '<b>' + o.pairs.length + ' correct pair(s)</b>' : '<span class="warn-t">No correct pairs yet</span>') + ' · sketch';
+    case 'hot': return (o.correct.length ? '<span class="ok-t"><b>' + o.correct.length + ' correct</b></span>' : '<span class="warn-t">No correct words yet</span>') + ' · students select up to ' + o.max + ' · sketch';
+    case 'ext': return '<b>Scored by a person.</b> Expected about ' + o.lines + ' lines' + (o.maxStr > 1 ? ' · ' + o.maxStr + ' separate answers' : '');
+  }
+  return '';
+}
+function objHtml(o) {
+  var t = TYPES[o.type], sel = S.sel === o.id, tr = S.tries[o.id];
+  var nokey = (o.type === 'choice' && !o.correct.length) ? ' nokey' : '';
+  var h = '<div class="obj blk' + (sel ? ' is-sel' : '') + nokey + (tr ? ' try' : '') + '" data-obj="' + o.id + '" data-b="' + o.id + '" contenteditable="false" tabindex="0" role="group" aria-label="' + esc(t.name + ', ' + plainSummary(o)) + '" aria-describedby="obj-help">' +
+    '<span class="otab">' + svg(t.icon) + esc(t.name) + (tr ? ' · trying as a student' : '') + '<span class="qn">' + t.qti + ' · ' + o.rid + '</span></span>' + flagHtml(o);
+  if (tr) return h + tryHtml(o) + '</div>';
+  if (o.type !== 'inline' && o.type !== 'text') h += '<div class="prompt ph" contenteditable="true" data-f="prompt" data-ph="Question or instruction (optional prompt)" aria-label="Prompt">' + esc(o.prompt) + '</div>';
+  h += bodyHtml(o);
+  h += '<div class="ofoot"><span class="sum">' + summary(o) + '</span>' + footBtns(o) + '<button class="kbtn" type="button" data-a="try" title="Ctrl+Shift+F2">' + svg('i-play') + ' Try it</button></div>' + offerHtml(o) + '</div>';
+  return h;
+}
+function plainSummary(o) { var d = document.createElement('div'); d.innerHTML = summary(o); return d.textContent.replace(/\s+/g, ' ').trim(); }
+function footBtns(o) {
+  if (o.type === 'choice' || o.type === 'order') return '<button class="kbtn" type="button" data-a="add">' + svg('i-plus') + ' Add answer</button>';
+  if (o.type === 'match') return '<button class="kbtn" type="button" data-a="addsrc">' + svg('i-plus') + ' Left item</button><button class="kbtn" type="button" data-a="addtgt">' + svg('i-plus') + ' Right item</button>';
+  if (o.type === 'gap') return '<button class="kbtn" type="button" data-a="addword">' + svg('i-plus') + ' Extra word</button>';
+  if (o.type === 'ext') return '<button class="kbtn" type="button" data-a="rubric">Add scorer instructions</button><button class="kbtn" type="button" data-a="scoring">' + svg('i-score') + ' Scoring…</button>';
+  return '';
+}
+function offerHtml(o) {
+  if (o.offer === 'several') return '<div class="offer" role="alert">' + svg('i-warn') + ' Two correct answers need students to pick more than one. <button class="btn primary" type="button" data-a="several">Let students pick up to ' + Math.max(2, o.correct.length + 1) + '</button><button class="btn" type="button" data-a="replace">No, replace the correct answer</button></div>';
+  return '';
+}
+function flagHtml(o) {
+  var p = problems().filter(function (x) { return x.obj === o.id; })[0];
+  if (!p) return '';
+  return '<span class="flag' + (p.s === 'e' ? ' err' : '') + '">' + svg(p.s === 'e' ? 'i-error' : 'i-warn') + ' ' + esc(p.short) + '</span>';
+}
+function rowHtml(o, c, i, opts) {
+  var correct = o.type === 'choice' && o.correct.indexOf(c.id) >= 0;
+  var multi = o.type === 'choice' && o.max !== 1;
+  var gut = o.type === 'order' ? '<span class="pos" aria-hidden="true">' + (i + 1) + '</span>' : '<span class="ctl ' + (multi ? 'box' : 'radio') + '" aria-hidden="true"></span>' + (o.labels !== 'none' && o.type === 'choice' ? labelFor(o, i) : '');
+  var key = '';
+  if (o.type === 'choice') key = '<button class="kbtn ok" type="button" tabindex="-1" data-a="correct" data-c="' + c.id + '" aria-pressed="' + correct + '" aria-label="Answer ' + L(i) + ' is correct">' + (correct ? svg('i-check') + ' Correct' : 'Mark correct') + '</button>';
+  if ((o.type === 'choice' || o.type === 'order') && o.shuffle) key += '<button class="kbtn pin quiet" type="button" tabindex="-1" data-a="fixed" data-c="' + c.id + '" aria-pressed="' + !!c.fixed + '" aria-label="Keep answer ' + L(i) + ' in place when shuffling" title="Keep in place when shuffling (fixed)">' + svg('i-pin') + (c.fixed ? ' Stays put' : '') + '</button>';
+  return '<li class="row' + (correct ? ' correct' : '') + (S.row === c.id ? ' focus-row' : '') + '" data-c="' + c.id + '"><span class="gut">' + gut + '<span class="qn">' + c.id + '</span></span><span class="rt ph" contenteditable="true" data-f="choice" data-c="' + c.id + '" data-ph="Answer ' + L(i) + '" aria-label="Answer ' + L(i) + (o.type === 'order' ? ', position ' + (i + 1) : '') + '">' + esc(c.text) + '</span><span class="key">' + key + '</span></li>';
+}
+function labelFor(o, i) { var m = { 'upper-alpha': L(i), 'lower-alpha': L(i).toLowerCase(), decimal: String(i + 1), 'cjk-ideographic': '一二三四五六七八九十'[i] || i + 1 }[o.labels]; return m ? '<span>' + m + ({ period: '.', parenthesis: ')' }[o.suffix] || '') + '</span>' : ''; }
+function bodyHtml(o) {
+  switch (o.type) {
+    case 'choice': case 'order': return '<ul class="rows" role="list" aria-label="Answers">' + o.choices.map(function (c, i) { return rowHtml(o, c, i); }).join('') + '</ul>';
+    case 'match':
+      var set = function (arr, side, title) { return '<div><div class="setlabel">' + title + '</div><ul class="rows" aria-label="' + title + '">' + arr.map(function (c, i) { return '<li class="row" data-c="' + c.id + '" style="grid-template-columns:24px 1fr auto"><span class="gut">' + (side === 'src' ? i + 1 : L(i)) + '</span><span class="rt ph" contenteditable="true" data-f="' + side + '" data-c="' + c.id + '" data-ph="' + (side === 'src' ? 'Left item ' + (i + 1) : 'Right item ' + L(i)) + '" aria-label="' + (side === 'src' ? 'Left item ' + (i + 1) : 'Right item ' + L(i)) + '">' + esc(c.text) + '</span><span class="qn">' + c.id + '</span></li>'; }).join('') + '</ul></div>'; };
+      var grid = '<table class="grid" role="grid" aria-label="Correct pairs: rows are left items, columns are right items. Space toggles a pair."><thead><tr><th scope="col"><span class="sr">Left item</span></th>' + o.tgt.map(function (t, j) { return '<th scope="col">' + L(j) + ' ' + esc(t.text || '…').slice(0, 14) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        o.src.map(function (s, i) { return '<tr><th scope="row">' + (i + 1) + ' ' + esc(s.text || '…').slice(0, 18) + '</th>' + o.tgt.map(function (t, j) { var on = o.pairs.indexOf(s.id + ' ' + t.id) >= 0; return '<td role="gridcell" tabindex="' + (i === 0 && j === 0 ? 0 : -1) + '" data-p="' + s.id + ' ' + t.id + '" aria-checked="' + on + '" aria-label="' + esc((s.text || 'left ' + (i + 1)) + ' with ' + (t.text || 'right ' + L(j))) + '">' + (on ? '✓ pair' : '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+      return '<div class="mcols">' + set(o.src, 'src', 'Left items (students start here)') + set(o.tgt, 'tgt', 'Right items') + '</div><div class="setlabel" style="margin-top:8px">Correct pairs</div>' + grid;
+    case 'gap':
+      return '<div class="setlabel">Word bank (shown to students' + (o.shuffle ? ', shuffled' : '') + ')</div><div class="bank" role="list" aria-label="Word bank">' + o.words.map(function (w, i) { return '<span class="chip" role="listitem" data-w="' + w.id + '"><span class="rt ph" contenteditable="true" data-f="word" data-c="' + w.id + '" data-ph="word" aria-label="Word ' + (i + 1) + '">' + esc(w.text) + '</span>' + (usedBy(o, w.id).length ? '' : ' <span class="muted" style="font:11px var(--qe-font-ui)">extra</span>') + '<span class="qn">' + w.id + '</span><button type="button" class="x" data-a="delword" data-c="' + w.id + '" aria-label="Remove word ' + esc(w.text) + '" tabindex="-1">' + svg('i-close') + '</button></span>'; }).join('') + (o.words.length ? '' : '<span class="muted" style="font:12px var(--qe-font-ui)">Words appear here when you make gaps.</span>') + '</div>' +
+        '<div class="setlabel">Text with gaps</div><p class="gtext ph" contenteditable="true" data-f="gtext" aria-label="Text with gaps. Select a word and press Make gap." data-ph="Type the sentence, then select a word and choose Make gap in the toolbar.">' + gapTextHtml(o) + '</p>';
+    case 'assoc':
+      return '<ul class="rows" aria-label="Items">' + o.choices.map(function (c, i) { return '<li class="row" style="grid-template-columns:24px 1fr auto"><span class="gut">' + (i + 1) + '</span><span class="rt" contenteditable="true" data-f="choice" data-c="' + c.id + '" aria-label="Item ' + (i + 1) + '">' + esc(c.text) + '</span><span class="qn">match-max 1</span></li>'; }).join('') + '</ul><div class="setlabel">Correct pairs</div><div class="bank">' + o.pairs.map(function (p) { var a = p.split(' '); return '<span class="chip">' + esc(o.choices.filter(function (c) { return c.id === a[0]; })[0].text) + ' — ' + esc(o.choices.filter(function (c) { return c.id === a[1]; })[0].text) + '</span>'; }).join('') + '<select class="sel" style="width:auto" data-a="assoc1" aria-label="First item of a new pair"><option value="">Pair…</option>' + o.choices.map(function (c) { return '<option value="' + c.id + '">' + esc(c.text) + '</option>'; }).join('') + '</select><select class="sel" style="width:auto" data-a="assoc2" aria-label="Second item of the new pair"><option value="">with…</option>' + o.choices.map(function (c) { return '<option value="' + c.id + '">' + esc(c.text) + '</option>'; }).join('') + '</select></div>';
+    case 'hot':
+      return '<p class="gtext" data-f="hottext" aria-label="Text with selectable words. Enter on a selectable word marks it correct.">' + o.html.replace(/<span data-hot="([^"]+)">([^<]*)<\/span>/g, function (m, id, t) { var ok = o.correct.indexOf(id) >= 0; return '<span class="hot' + (ok ? ' ok' : '') + '" tabindex="0" role="button" aria-pressed="' + ok + '" data-hot="' + id + '" aria-label="Selectable word ' + esc(t) + (ok ? ', correct' : '') + '">' + esc(t) + '</span>'; }) + '</p>';
+    case 'ext':
+      return '<div class="extbox box" style="min-height:' + (o.lines * 1.5 + 0.8) + 'em" aria-hidden="true">' + esc(o.placeholder || 'The student writes here') + ' <br><span style="font-size:11px">about ' + o.lines + ' lines · ' + ({ plain: 'plain text', preformatted: 'preformatted', xhtml: 'with formatting' }[o.format]) + (o.counter ? ' · ' + (o.counter === 'up' ? 'counts up' : 'counts down') : '') + '</span></div>';
+  }
+  return '';
+}
+function gapOrder(o) { return (o.html.match(/data-gap="([^"]+)"/g) || []).map(function (m) { return m.slice(10, -1); }); }
+function usedBy(o, wid) { return Object.keys(o.gaps).filter(function (g) { return o.gaps[g].correct === wid; }); }
+function gapTextHtml(o) {
+  return o.html.replace(/<span data-gap="([^"]+)"><\/span>/g, function (m, g) {
+    var w = o.words.filter(function (x) { return x.id === o.gaps[g].correct; })[0], k = gapOrder(o).indexOf(g) + 1;
+    return '<span class="gap' + (w ? ' ok' : ' empty') + (S.row === g ? ' is-sel' : '') + '" contenteditable="false" tabindex="0" role="button" data-gap="' + g + '" aria-label="Gap ' + k + ', correct word: ' + esc(w ? w.text : 'not set') + '. Enter to choose.">' + svg('i-gap') + k + ' · ' + esc(w ? w.text : 'choose word') + (w ? ' ' + svg('i-check') : '') + '<span class="qn">' + g + '</span></span>';
+  });
+}
+
+/* ================= try it: this object only, as the student sees it ================= */
+function tryHtml(o) {
+  var t = S.tries[o.id], h = '<div style="font:12px var(--qe-font-ui);color:var(--qe-page-muted);margin-bottom:6px">Try it — answer as a student. Esc or Back to editing returns.</div>';
+  if (o.prompt) h += '<p class="prompt">' + esc(o.prompt) + '</p>';
+  var order = function (arr) { if (!o.shuffle) return arr; var free = arr.filter(function (c) { return !c.fixed; }).slice().reverse(); return arr.map(function (c) { return c.fixed ? c : free.shift(); }); };
+  if (o.type === 'choice') h += '<div role="' + (o.max === 1 ? 'radiogroup' : 'group') + '" aria-label="Answers">' + order(o.choices).map(function (c) { return '<label class="cand"><input type="' + (o.max === 1 ? 'radio' : 'checkbox') + '" name="t' + o.id + '" value="' + c.id + '"' + (t.ans.indexOf(c.id) >= 0 ? ' checked' : '') + '> ' + esc(c.text) + '</label>'; }).join('') + '</div>';
+  if (o.type === 'order') { if (!t.seq) t.seq = order(o.choices).map(function (c) { return c.id; }); h += '<ol style="padding-left:1.4em;margin:0">' + t.seq.map(function (id, i) { var c = o.choices.filter(function (x) { return x.id === id; })[0]; return '<li class="cand" style="justify-content:space-between">' + esc(c.text) + '<span><button class="kbtn" type="button" data-t="up" data-i="' + i + '" aria-label="Move ' + esc(c.text) + ' up">↑</button> <button class="kbtn" type="button" data-t="down" data-i="' + i + '" aria-label="Move ' + esc(c.text) + ' down">↓</button></span></li>'; }).join('') + '</ol>'; }
+  if (o.type === 'match') h += '<table class="grid"><tr><th></th>' + o.tgt.map(function (x) { return '<th>' + esc(x.text) + '</th>'; }).join('') + '</tr>' + o.src.map(function (s) { return '<tr><th scope="row">' + esc(s.text) + '</th>' + o.tgt.map(function (x) { var k = s.id + ' ' + x.id; return '<td><input type="checkbox" data-t="pair" value="' + k + '" aria-label="' + esc(s.text + ' with ' + x.text) + '"' + (t.ans.indexOf(k) >= 0 ? ' checked' : '') + '></td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  if (o.type === 'gap') h += '<p class="gtext">' + o.html.replace(/<span data-gap="([^"]+)"><\/span>/g, function (m, g) { return '<select class="sel" style="width:auto;display:inline-block" data-t="gap" data-g="' + g + '" aria-label="Gap"><option value="">…</option>' + o.words.map(function (w) { return '<option value="' + w.id + '"' + (t.gaps && t.gaps[g] === w.id ? ' selected' : '') + '>' + esc(w.text) + '</option>'; }).join('') + '</select>'; }) + '</p><p style="font:12px var(--qe-font-ui);color:var(--qe-page-muted)">Players let students drag the words; the prototype uses dropdowns.</p>';
+  if (o.type === 'ext') h += '<textarea class="ta" rows="' + o.lines + '" style="height:auto" placeholder="' + esc(o.placeholder) + '" aria-label="Your answer"></textarea>';
+  h += '<div class="ofoot"><button class="btn primary" type="button" data-t="check">Check answer</button><button class="btn" type="button" data-t="fill">Fill in the correct answer</button><span class="tryres" id="tryres-' + o.id + '" role="status">' + (t.res || '') + '</span><span style="flex:1"></span><button class="btn" type="button" data-t="back">Back to editing</button></div>';
+  return h;
+}
+function score(o, ans) {
+  if (o.type === 'ext') return { s: null, max: null, txt: 'Scored by a person: no automatic score.' };
+  var cv = correctValues(o).slice(), a = ans.slice();
+  if (o.type === 'order') return { s: JSON.stringify(a) === JSON.stringify(cv) ? 1 : 0, max: 1 };
+  cv.sort(); a.sort();
+  return { s: cv.length && JSON.stringify(a) === JSON.stringify(cv) ? 1 : 0, max: 1 };
+}
+function tryCollect(o) {
+  var t = S.tries[o.id], el = objEl(o.id);
+  if (o.type === 'choice') t.ans = $$('input:checked', el).map(function (x) { return x.value; });
+  if (o.type === 'match') t.ans = $$('input[data-t=pair]:checked', el).map(function (x) { return x.value; });
+  if (o.type === 'gap') { t.gaps = {}; $$('select[data-t=gap]', el).forEach(function (s) { if (s.value) t.gaps[s.dataset.g] = s.value; }); t.ans = Object.keys(t.gaps).map(function (g) { return t.gaps[g] + ' ' + g; }); }
+  if (o.type === 'order') t.ans = t.seq.slice();
+}
+
+/* ================= inline popovers for dropdown and answer box ================= */
+var pop = null, popReturn = null;
+function closePop(back) { if (pop) { pop.remove(); pop = null; if (back && popReturn) { var r = document.querySelector('[data-obj="' + popReturn + '"]'); if (r) r.focus(); } } }
+function openInlineEditor(o) {
+  closePop(false); popReturn = o.id;
+  var el = document.querySelector('.ichip[data-obj="' + o.id + '"], .tchip[data-obj="' + o.id + '"]'); var r = el.getBoundingClientRect(), wr = win.getBoundingClientRect();
+  pop = document.createElement('div'); pop.className = 'pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', TYPES[o.type].name);
+  pop.style.left = Math.min(r.left - wr.left, wr.width - 360) + 'px'; pop.style.top = (r.bottom - wr.top + 6) + 'px';
+  win.appendChild(pop); renderPop(o);
+}
+function renderPop(o) {
+  if (o.type === 'inline') {
+    pop.innerHTML = '<h3>Dropdown options</h3><div role="radiogroup" aria-label="Correct option">' + o.options.map(function (x, i) { return '<div class="opt"><input type="radio" name="ic" data-pa="correct" value="' + x.id + '"' + (x.id === o.correct ? ' checked' : '') + ' aria-label="Option ' + (i + 1) + ' is correct"><input class="inp" data-pa="opt" data-c="' + x.id + '" value="' + esc(x.text) + '" aria-label="Option ' + (i + 1) + (x.id === o.correct ? ', correct' : '') + '"><button class="btn" type="button" data-pa="del" data-c="' + x.id + '" aria-label="Remove option ' + (i + 1) + '">' + svg('i-close') + '</button></div>'; }).join('') + '</div>' +
+      '<button class="btn" type="button" data-pa="add">' + svg('i-plus') + ' Add option</button><p class="muted" style="margin:6px 0 0">The radio button marks the correct option. Enter in the last option adds a new one.</p>' +
+      '<div class="row2"><button class="btn primary" type="button" data-pa="done">Done</button></div>';
+  } else {
+    pop.innerHTML = '<h3>Answer box</h3><div class="field top"><span>Accepted answers</span><div class="alist">' + o.answers.map(function (a, i) { return '<div class="ar"><input class="inp" data-pa="ans" data-i="' + i + '" value="' + esc(a) + '" aria-label="Accepted answer ' + (i + 1) + (i === 0 ? ' (the correct answer)' : '') + '"><button class="btn" type="button" data-pa="delans" data-i="' + i + '" aria-label="Remove accepted answer ' + (i + 1) + '">' + svg('i-close') + '</button></div>'; }).join('') + '<button class="btn" type="button" data-pa="addans">' + svg('i-plus') + ' Another accepted answer</button></div></div>' +
+      '<div class="field"><span></span><label class="chkl"><input type="checkbox" data-pa="case"' + (o.ignoreCase ? ' checked' : '') + '>Ignore capitals (Chlorophyll = chlorophyll)</label></div>' +
+      '<div class="field"><label for="pp-bt">Answer is</label><select class="sel" id="pp-bt" data-pa="bt"><option value="string"' + (o.baseType === 'string' ? ' selected' : '') + '>Text</option><option value="integer"' + (o.baseType === 'integer' ? ' selected' : '') + '>A whole number</option><option value="float"' + (o.baseType === 'float' ? ' selected' : '') + '>A number</option></select></div>' +
+      (o.answers.filter(function (a) { return a.trim(); }).length > 1 ? '<p class="muted" style="margin:4px 0 0">More than one accepted answer: each one gives full points. This uses <i>points per answer</i>; fine-tune in Scoring (step 4).</p>' : '') +
+      '<div class="row2"><button class="btn link" type="button" data-pa="more">More settings in Properties</button><button class="btn primary" type="button" data-pa="done">Done</button></div>';
+  }
+  var f = $('input.inp:placeholder-shown, input.inp', pop); var empty = $$('input.inp', pop).filter(function (x) { return !x.value; })[0]; (empty || f || $('button', pop)).focus();
+}
+document.addEventListener('mousedown', function (e) { if (pop && !pop.contains(e.target) && !e.target.closest('.ichip, .tchip')) closePop(false); if (galleryEl && !galleryEl.contains(e.target) && !e.target.closest('#insq, #menu-insert')) closeGallery(false); });
+
+/* ================= page events ================= */
+function objEl(id) { return page.querySelector('.obj[data-obj="' + id + '"]'); }
+function bindPage() {
+  $$('[contenteditable="true"]', page).forEach(function (f) {
+    f.addEventListener('input', function () { onField(f); });
+    f.addEventListener('focus', function () { onFocusField(f); });
+  });
+}
+function objOf(el) { var o = el.closest('[data-obj]'); return o ? M.objs[o.dataset.obj] : null; }
+function onFocusField(f) {
+  var o = objOf(f); var c = f.dataset.c || null;
+  if (o && !o.inlineHost) { if (S.sel !== o.id || S.row !== c) { S.sel = o.id; S.row = c; markSel(); renderProps(true); renderCtx(); } }
+  else if (!o) { if (S.sel) { S.sel = null; S.row = null; markSel(); renderProps(); } renderCtx(); }
+}
+function markSel() { $$('.obj, .ichip, .tchip', page).forEach(function (x) { x.classList.toggle('is-sel', x.dataset.obj === S.sel); }); $$('.row', page).forEach(function (r) { r.classList.toggle('focus-row', r.dataset.c === S.row); }); }
+function onField(f) {
+  var o = objOf(f);
+  if (!o) { var b = M.blocks.filter(function (x) { return x.id === f.dataset.b; })[0]; if (b) b.html = stripChips(f); refreshSoon(); return; }
+  var k = f.dataset.f, c = f.dataset.c;
+  if (k === 'prompt') o.prompt = f.textContent;
+  if (k === 'choice') findChoice(o, c).text = f.textContent;
+  if (k === 'src' || k === 'tgt') findChoice(o, c).text = f.textContent;
+  if (k === 'word') o.words.filter(function (w) { return w.id === c; })[0].text = f.textContent;
+  if (k === 'gtext') o.html = stripGaps(f);
+  refreshSoon(o);
+}
+function stripChips(el) { var c = el.cloneNode(true); $$('[data-obj]', c).forEach(function (x) { var s = document.createElement('span'); s.setAttribute('data-obj', x.dataset.obj); x.replaceWith(s); }); return c.innerHTML.replace(/<span data-obj="([^"]+)"><\/span>/g, '<span data-obj="$1"></span>'); }
+function stripGaps(el) { var c = el.cloneNode(true); $$('[data-gap]', c).forEach(function (x) { var s = document.createElement('span'); s.setAttribute('data-gap', x.dataset.gap); x.replaceWith(s); }); return c.innerHTML; }
+function findChoice(o, id) { return (o.choices || []).concat(o.src || [], o.tgt || []).filter(function (c) { return c.id === id; })[0]; }
+var rt; function refreshSoon(o) { clearTimeout(rt); rt = setTimeout(function () { if (o) refreshFoot(o); renderProblems(); renderProps(true); checkPaths(); }, 200); }
+function refreshFoot(o) { var el = objEl(o.id); if (!el) return; var s = $('.ofoot .sum', el); if (s) s.innerHTML = summary(o); var fl = $('.flag', el); if (fl) fl.remove(); el.insertAdjacentHTML('beforeend', flagHtml(o)); el.setAttribute('aria-label', TYPES[o.type].name + ', ' + plainSummary(o)); }
+
+/* rerender one object and put focus back on the same logical place */
+function focusSelector(o) {
+  var el = objEl(o.id), ae = document.activeElement; if (!el || !el.contains(ae)) return null;
+  if (ae === el) return 'obj';
+  if (ae.dataset.t) return 'btn:[data-t="' + ae.dataset.t + '"]' + (ae.dataset.i ? '[data-i="' + ae.dataset.i + '"]' : '');
+  if (ae.dataset.a) return 'btn:[data-a="' + ae.dataset.a + '"]' + (ae.dataset.c ? '[data-c="' + ae.dataset.c + '"]' : '');
+  if (ae.dataset.p) return 'btn:[data-p="' + ae.dataset.p + '"]';
+  if (ae.dataset.gap) return 'btn:[data-gap="' + ae.dataset.gap + '"]';
+  if (ae.dataset.c && ae.isContentEditable) return 'choice:' + ae.dataset.c;
+  if (ae.dataset.f === 'prompt') return 'prompt';
+  return 'obj';
+}
+function rerender(o, focusKey) {
+  if (!focusKey) focusKey = focusSelector(o);
+  var b = M.blocks.filter(function (x) { return x.id === o.id; })[0];
+  if (!b) { render(); } else { var el = objEl(o.id); var tmp = document.createElement('div'); tmp.innerHTML = objHtml(o); el.replaceWith(tmp.firstChild); $$('[contenteditable="true"]', objEl(o.id)).forEach(function (f) { f.addEventListener('input', function () { onField(f); }); f.addEventListener('focus', function () { onFocusField(f); }); }); }
+  renderProblems(); renderProps(true); renderCtx(); checkPaths();
+  if (focusKey) focusAt(o, focusKey);
+}
+function focusAt(o, key) {
+  var el = objEl(o.id) || page; var t = null;
+  if (key === 'obj') t = el;
+  else if (key.indexOf('choice:') === 0) t = $('.rt[data-c="' + key.slice(7) + '"]', el);
+  else if (key.indexOf('btn:') === 0) t = $(key.slice(4), el);
+  else if (key === 'prompt') t = $('.prompt', el);
+  if (!t) t = el;
+  t.focus();
+  if (t.isContentEditable) { var r = document.createRange(); r.selectNodeContents(t); r.collapse(false); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+}
+
+page.addEventListener('click', function (e) {
+  var a = e.target.closest('[data-a]'), t = e.target.closest('[data-t]'), o = objOf(e.target);
+  if (t && o) { tryAction(o, t.dataset.t, t); return; }
+  if (a && o) { action(o, a.dataset.a, a); return; }
+  var g = e.target.closest('.gap'); if (g) { S.sel = objOf(g).id; S.row = g.dataset.gap; markSel(); renderProps(); gapMenu(objOf(g), g.dataset.gap, g); return; }
+  var h = e.target.closest('.hot'); if (h) { toggleHot(objOf(h), h.dataset.hot); return; }
+  var ch = e.target.closest('.ichip, .tchip'); if (ch) { S.sel = ch.dataset.obj; S.row = null; markSel(); renderProps(); openInlineEditor(M.objs[ch.dataset.obj]); return; }
+  var cell = e.target.closest('td[data-p]'); if (cell) { togglePair(objOf(cell), cell.dataset.p); return; }
+  if (o && e.target.closest('.obj') && !e.target.closest('[contenteditable="true"]')) { S.sel = o.id; S.row = null; markSel(); renderProps(); renderCtx(); }
+});
+page.addEventListener('change', function (e) {
+  var o = objOf(e.target); if (!o) return;
+  if (e.target.dataset.a === 'assoc1' || e.target.dataset.a === 'assoc2') { var a1 = $('[data-a=assoc1]', objEl(o.id)).value, a2 = $('[data-a=assoc2]', objEl(o.id)).value; if (a1 && a2 && a1 !== a2) { o.pairs.push(a1 + ' ' + a2); rerender(o, 'obj'); say('Pair added.'); } }
+});
+
+function action(o, a, btn) {
+  if (a === 'correct') { markCorrect(o, btn.dataset.c); return; }
+  if (a === 'fixed') { var c = findChoice(o, btn.dataset.c); c.fixed = !c.fixed; rerender(o, 'btn:[data-a=fixed][data-c="' + c.id + '"]'); say(c.fixed ? 'Answer stays in place when shuffling.' : 'Answer is shuffled with the others.'); done1(o); return; }
+  if (a === 'add') { var n = mkChoice(); o.choices.push(n); rerender(o, 'choice:' + n.id); return; }
+  if (a === 'addsrc') { var s = mkChoice(); o.src.push(s); rerender(o, 'choice:' + s.id); return; }
+  if (a === 'addtgt') { var t = mkChoice(); o.tgt.push(t); rerender(o, 'choice:' + t.id); return; }
+  if (a === 'addword') { var w = { id: uid('w'), text: '', matchMax: 1 }; o.words.push(w); rerender(o); var f = $('.rt[data-c="' + w.id + '"]', objEl(o.id)); if (f) f.focus(); return; }
+  if (a === 'delword') { o.words = o.words.filter(function (w) { return w.id !== btn.dataset.c; }); Object.keys(o.gaps).forEach(function (g) { if (o.gaps[g].correct === btn.dataset.c) o.gaps[g].correct = ''; }); rerender(o, 'obj'); say('Word removed. Gaps that used it need a new correct word.'); return; }
+  if (a === 'try') { startTry(o); return; }
+  if (a === 'several') { o.max = Math.max(2, o.correct.length + 1); o.offer = null; markCorrect(o, o.pendingCorrect, true, true); say('Students can now pick up to ' + o.max + '. Answer ' + L(o.choices.indexOf(findChoice(o, o.pendingCorrect))) + ' is also correct.'); return; }
+  if (a === 'replace') { o.correct = [o.pendingCorrect]; o.offer = null; rerender(o, 'choice:' + o.pendingCorrect); say('Correct answer replaced.'); return; }
+  if (a === 'rubric') { status('Inserts "Instructions for a role (rubric)" for the scorer after this question (step 2, group I).'); say('Scorer instructions would be inserted after the question.'); return; }
+  if (a === 'scoring') { status('Opens Scoring for this question (step 4): points, rubric, how it is scored.'); return; }
+}
+function markCorrect(o, cid, force, fromKeys) {
+  var i = o.correct.indexOf(cid), c = findChoice(o, cid), idx = o.choices.indexOf(c);
+  if (i >= 0) { o.correct.splice(i, 1); say('Answer ' + L(idx) + ' is no longer correct.'); }
+  else if (o.max === 1 && o.correct.length && !force) {
+    // a second correct answer with "pick one": ask, do not silently replace (MINMAX / BIND-03 prevention)
+    o.pendingCorrect = cid; o.offer = 'several'; rerender(o, 'btn:.offer .btn.primary'); say('Two correct answers need students to pick more than one. Choose: let students pick more, or replace the correct answer.'); return;
+  } else { o.correct.push(cid); if (o.max !== 0 && o.max < o.correct.length) o.max = o.correct.length; say('Answer ' + L(idx) + ' is correct. ' + o.correct.length + ' correct.'); }
+  rerender(o, fromKeys ? 'choice:' + cid : 'btn:[data-a=correct][data-c="' + cid + '"]'); done1(o);
+}
+function togglePair(o, p) {
+  var i = o.pairs.indexOf(p); if (i >= 0) o.pairs.splice(i, 1); else o.pairs.push(p);
+  var srcId = p.split(' ')[0];
+  if (o.type === 'match') { // keep match-max in step: a left item with 2 correct partners needs match-max ≥ 2
+    var s = findChoice(o, srcId), cnt = o.pairs.filter(function (x) { return x.split(' ')[0] === srcId; }).length; if (s.matchMax && s.matchMax < cnt) s.matchMax = cnt;
+  }
+  rerender(o, 'btn:td[data-p="' + p + '"]');
+  say((i >= 0 ? 'Not a pair: ' : 'Correct pair: ') + pairName(o, p) + '. ' + o.pairs.length + ' correct pairs.');
+  if (o.type === 'match' && o.pairs.length >= 2) done('p3');
+}
+function pairName(o, p) { var a = p.split(' '); return (findChoice(o, a[0]) || {}).text + ' with ' + (findChoice(o, a[1]) || {}).text; }
+function toggleHot(o, id) { var i = o.correct.indexOf(id); if (i >= 0) o.correct.splice(i, 1); else o.correct.push(id); rerender(o, 'btn:.hot[data-hot="' + id + '"]'); }
+
+/* gap menu: choose the correct word for a gap (keyboard: Enter on the gap) */
+function gapMenu(o, g, anchor) {
+  closePop(false); popReturn = o.id;
+  var r = anchor.getBoundingClientRect(), wr = win.getBoundingClientRect();
+  pop = document.createElement('div'); pop.className = 'pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Correct word for this gap');
+  pop.style.left = Math.min(r.left - wr.left, wr.width - 360) + 'px'; pop.style.top = (r.bottom - wr.top + 6) + 'px';
+  pop.innerHTML = '<h3>Correct word for gap ' + (gapOrder(o).indexOf(g) + 1) + '</h3><div role="radiogroup" aria-label="Correct word">' + o.words.map(function (w) { return '<label class="opt" style="grid-template-columns:auto 1fr"><input type="radio" name="gw" value="' + w.id + '"' + (o.gaps[g].correct === w.id ? ' checked' : '') + '> ' + esc(w.text || '(empty word)') + '</label>'; }).join('') + '</div><div class="field"><span></span><label class="chkl"><input type="checkbox" id="gp-req"' + (o.gaps[g].required ? ' checked' : '') + '>Students must fill this gap</label></div><div class="row2"><button class="btn" type="button" id="gp-del">Remove gap (word stays in the text)</button><button class="btn primary" type="button" id="gp-ok">Done</button></div>';
+  win.appendChild(pop);
+  ($('input:checked', pop) || $('input', pop) || $('#gp-ok', pop)).focus();
+  pop.addEventListener('change', function (e) { if (e.target.name === 'gw') { o.gaps[g].correct = e.target.value; usedWords(o); refreshGapText(o); say('Correct word for this gap: ' + o.words.filter(function (w) { return w.id === e.target.value; })[0].text); } if (e.target.id === 'gp-req') o.gaps[g].required = e.target.checked; });
+  $('#gp-ok', pop).onclick = function () { closePop(false); var x = $('.gap[data-gap="' + g + '"]', objEl(o.id)); if (x) x.focus(); };
+  $('#gp-del', pop).onclick = function () { var w = o.words.filter(function (x) { return x.id === o.gaps[g].correct; })[0]; o.html = o.html.replace('<span data-gap="' + g + '"></span>', w ? esc(w.text) : ''); delete o.gaps[g]; closePop(false); rerender(o, 'obj'); say('Gap removed.'); };
+  pop.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); $('#gp-ok', pop).click(); } });
+}
+function usedWords(o) { var max = {}; Object.keys(o.gaps).forEach(function (g) { var w = o.gaps[g].correct; if (w) max[w] = (max[w] || 0) + 1; }); o.words.forEach(function (w) { w.matchMax = o.reuse ? 0 : Math.max(1, max[w.id] || 1); }); }
+function refreshGapText(o) { rerender(o); }
+
+/* ================= Try it ================= */
+function startTry(o) { S.tries[o.id] = { ans: [] }; rerender(o); var el = objEl(o.id); var f = $('input, select, textarea, button', el); if (f) f.focus(); say('Trying ' + TYPES[o.type].name + ' as a student. Esc returns to editing.'); done('try'); }
+function tryAction(o, t, el) {
+  var tr = S.tries[o.id];
+  if (t === 'back') { delete S.tries[o.id]; rerender(o, 'obj'); say('Back to editing.'); return; }
+  if (t === 'up' || t === 'down') { var i = +el.dataset.i, j = i + (t === 'up' ? -1 : 1); if (j < 0 || j >= tr.seq.length) return; var x = tr.seq[i]; tr.seq[i] = tr.seq[j]; tr.seq[j] = x; rerender(o); var b = $('[data-t="' + t + '"][data-i="' + j + '"]', objEl(o.id)); if (b) b.focus(); say('Moved to position ' + (j + 1) + '.'); return; }
+  if (t === 'fill') {
+    var cv = correctValues(o);
+    if (o.type === 'order') tr.seq = cv.slice(); if (o.type === 'gap') { tr.gaps = {}; cv.forEach(function (p) { var a = p.split(' '); tr.gaps[a[1]] = a[0]; }); }
+    tr.ans = cv.slice(); tr.res = ''; rerender(o); tryAction(o, 'check', null); return;
+  }
+  if (t === 'check') {
+    tryCollect(o); var r = score(o, tr.ans);
+    tr.res = r.s === null ? r.txt : 'Score ' + r.s + ' of ' + r.max + (r.s === r.max ? ' · correct' : ' · not correct');
+    var res = $('#tryres-' + o.id); if (res) res.textContent = tr.res; say(tr.res);
+  }
+}
+
+/* ================= keyboard (ADR 0019 block model + answer level) ================= */
+page.addEventListener('keydown', function (e) {
+  var k = e.key, t = e.target, o = objOf(t);
+  var inField = t.isContentEditable && t !== page;
+  if (e.ctrlKey && e.shiftKey && k === 'F2') { var oo = o || M.objs[S.sel]; if (oo) { e.preventDefault(); if (S.tries[oo.id]) tryAction(oo, 'back'); else startTry(oo); } return; }
+  if (o && S.tries[o.id]) { if (k === 'Escape') { e.preventDefault(); tryAction(o, 'back'); } return; }
+  // object focused
+  if (o && t.classList.contains('obj')) {
+    if (k === 'Enter') { e.preventDefault(); S.sel = o.id; markSel(); renderProps(); var f = $('.prompt, [contenteditable="true"]', t); if (f) focusAt(o, 'prompt'); return; }
+    if (e.altKey && e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); moveBlock(o.id, k === 'ArrowUp' ? -1 : 1); return; }
+    if ((e.shiftKey && k === 'F10') || k === 'ContextMenu') { e.preventDefault(); objMenu(o, t); return; }
+    return;
+  }
+  // answer row level
+  var c = t.dataset && t.dataset.c, f = t.dataset && t.dataset.f;
+  if (inField && o && (f === 'choice' || f === 'src' || f === 'tgt')) {
+    var list = f === 'src' ? o.src : f === 'tgt' ? o.tgt : o.choices, idx = list.indexOf(findChoice(o, c));
+    if (k === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); var nx = list[idx + 1]; if (nx && !nx.text.trim()) { focusAt(o, 'choice:' + nx.id); return; } if (!t.textContent.trim() && idx === list.length - 1 && list.length > 2) { list.pop(); rerender(o); leaveObj(o); say('Left the question.'); return; } var n = mkChoice(); list.splice(idx + 1, 0, n); rerender(o, 'choice:' + n.id); say('New answer ' + L(idx + 1) + '.'); done1(o); return; }
+    if (k === 'Backspace' && !t.textContent.length && list.length > 1) { e.preventDefault(); list.splice(idx, 1); if (o.correct) o.correct = o.correct.filter(function (x) { return x !== c; }); if (o.pairs) o.pairs = o.pairs.filter(function (p) { return p.split(' ').indexOf(c) < 0; }); rerender(o, 'choice:' + list[Math.max(0, idx - 1)].id); say('Answer removed.'); return; }
+    if (k === 'Enter' && (e.ctrlKey || e.metaKey || e.altKey) && o.type === 'choice') { e.preventDefault(); markCorrect(o, c, false, true); return; }
+    if (e.altKey && e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); var j = idx + (k === 'ArrowUp' ? -1 : 1); if (j < 0 || j >= list.length) { say(j < 0 ? 'Already first.' : 'Already last.'); return; } var x = list[idx]; list[idx] = list[j]; list[j] = x; rerender(o, 'choice:' + c); say('Moved to position ' + (j + 1) + ' of ' + list.length + (o.type === 'order' ? '. This is also its place in the correct order.' : '.')); if (o.type === 'order') done('p2'); return; }
+    if ((e.shiftKey && k === 'F10') || k === 'ContextMenu') { e.preventDefault(); rowMenu(o, c, t); return; }
+  }
+  if (inField && o && k === 'Escape') { e.preventDefault(); S.sel = o.id; S.row = null; markSel(); renderProps(); objEl(o.id).focus(); say(TYPES[o.type].name + ' selected. Enter to edit, Shift+F10 for actions, Ctrl+Shift+F2 to try it.'); return; }
+  if (inField && o && f === 'prompt' && k === 'Enter') { e.preventDefault(); var first = $('.rt[contenteditable="true"]', objEl(o.id)); if (first) first.focus(); return; }
+  // pairs grid: arrows + Space
+  var cell = t.closest && t.closest('td[data-p]');
+  if (cell) {
+    var row = cell.parentElement, ri = $$('tr', row.parentElement).indexOf(row), ci = $$('td', row).indexOf(cell), rows = $$('tbody tr', cell.closest('table'));
+    var go = function (r2, c2) { var tr2 = rows[r2]; if (!tr2) return; var td = $$('td', tr2)[c2]; if (!td) return; $$('td[data-p]', cell.closest('table')).forEach(function (x) { x.tabIndex = -1; }); td.tabIndex = 0; td.focus(); };
+    if (k === 'ArrowRight') { e.preventDefault(); go(ri, ci + 1); } else if (k === 'ArrowLeft') { e.preventDefault(); go(ri, ci - 1); } else if (k === 'ArrowDown') { e.preventDefault(); go(ri + 1, ci); } else if (k === 'ArrowUp') { e.preventDefault(); go(ri - 1, ci); }
+    else if (k === ' ' || k === 'Enter' || (k === 'Enter' && e.altKey)) { e.preventDefault(); togglePair(o, cell.dataset.p); }
+    return;
+  }
+  var gap = t.closest && t.closest('.gap');
+  if (gap && (k === 'Enter' || k === ' ')) { e.preventDefault(); S.sel = o.id; S.row = gap.dataset.gap; markSel(); renderProps(); gapMenu(o, gap.dataset.gap, gap); return; }
+  var hot = t.closest && t.closest('.hot');
+  if (hot && (k === 'Enter' || k === ' ')) { e.preventDefault(); toggleHot(o, hot.dataset.hot); return; }
+  var chip = t.closest && t.closest('.ichip, .tchip');
+  if (chip && (k === 'Enter' || k === ' ')) { e.preventDefault(); S.sel = chip.dataset.obj; markSel(); renderProps(); openInlineEditor(M.objs[chip.dataset.obj]); return; }
+});
+function done1(o) {
+  if (o.type === 'choice' && o.choices.length >= 4 && o.max === 2 && o.correct.length === 2 && o.choices[o.choices.length - 1].fixed && o.shuffle) done('p1');
+}
+function leaveObj(o) {
+  var i = M.blocks.findIndex(function (b) { return b.id === o.id; }), nb = M.blocks[i + 1];
+  if (!nb || nb.k === 'obj') { nb = { k: 'p', id: uid('b'), html: '' }; M.blocks.splice(i + 1, 0, nb); render(); }
+  var el = page.querySelector('[data-b="' + nb.id + '"]'); el.focus();
+}
+function moveBlock(id, dir) { var i = M.blocks.findIndex(function (b) { return b.id === id; }), j = i + dir; if (j < 0 || j >= M.blocks.length) { say(dir < 0 ? 'Already at the top.' : 'Already at the bottom.'); return; } var x = M.blocks[i]; M.blocks[i] = M.blocks[j]; M.blocks[j] = x; render(); objEl(id).focus(); say('Moved ' + (dir < 0 ? 'up' : 'down') + '.'); }
+
+/* answer menu (Shift+F10) and object menu */
+function menuAt(anchor, label, items, onAct, back) {
+  closePop(false);
+  var r = anchor.getBoundingClientRect(), wr = win.getBoundingClientRect();
+  pop = document.createElement('ul'); pop.className = 'rowmenu'; pop.setAttribute('role', 'menu'); pop.setAttribute('aria-label', label);
+  pop.style.left = Math.min(r.left - wr.left + 20, wr.width - 260) + 'px'; pop.style.top = (Math.min(r.bottom, wr.bottom - 240) - wr.top + 2) + 'px';
+  pop.innerHTML = items.map(function (x) { return '<li role="menuitem" tabindex="-1" data-m="' + x[2] + '"' + (x[3] ? ' aria-disabled="true"' : '') + '><span>' + x[0] + '</span><span class="sc">' + (x[1] || '') + '</span></li>'; }).join('');
+  win.appendChild(pop); var lis = $$('[role=menuitem]', pop); lis[0].focus();
+  pop.addEventListener('keydown', function (e) { var i = lis.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); lis[(i + (e.key === 'ArrowDown' ? 1 : -1) + lis.length) % lis.length].focus(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var m = lis[i].dataset.m; closePop(false); onAct(m); } else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); closePop(false); back(); } });
+  pop.addEventListener('click', function (e) { var li = e.target.closest('[role=menuitem]'); if (li) { closePop(false); onAct(li.dataset.m); } });
+}
+function rowMenu(o, c, field) {
+  var ch = findChoice(o, c), items = [];
+  if (o.type === 'choice') items.push([o.correct.indexOf(c) >= 0 ? 'Not correct' : 'Mark correct', 'Ctrl+Enter', 'correct']);
+  items.push(['Move up', 'Alt+Shift+↑', 'up'], ['Move down', 'Alt+Shift+↓', 'down']);
+  if (o.shuffle && ch.fixed !== undefined) items.push([ch.fixed ? 'Shuffle with the others' : 'Keep in place when shuffling', '', 'fixed']);
+  items.push(['Answer properties', '', 'props'], ['Delete answer', 'Backspace (empty)', 'del']);
+  menuAt(field, 'Answer actions', items, function (m) {
+    if (m === 'correct') { markCorrect(o, c); return; }
+    if (m === 'up' || m === 'down') { field.focus(); field.dispatchEvent(new KeyboardEvent('keydown', { key: m === 'up' ? 'ArrowUp' : 'ArrowDown', altKey: true, shiftKey: true, bubbles: true })); return; }
+    if (m === 'fixed') { ch.fixed = !ch.fixed; rerender(o, 'choice:' + c); return; }
+    if (m === 'props') { S.row = c; renderProps(); var d = $('#sec-ans'); if (d) { d.open = true; $('input, select', d).focus(); } return; }
+    if (m === 'del') { var list = o.choices || o.src; var i = list.indexOf(ch); list.splice(i, 1); if (o.correct) o.correct = o.correct.filter(function (x) { return x !== c; }); rerender(o, 'obj'); say('Answer deleted.'); }
+  }, function () { field.focus(); });
+}
+function objMenu(o, el) {
+  menuAt(el, TYPES[o.type].name + ' actions', [['Edit', 'Enter', 'edit'], ['Try it', 'Ctrl+Shift+F2', 'try'], ['Change question type…', '', 'change'], ['Move up', 'Alt+Shift+↑', 'up'], ['Move down', 'Alt+Shift+↓', 'down'], ['Properties', '', 'props'], ['Scoring… (step 4)', '', 'scoring'], ['Delete', 'Del', 'del']], function (m) {
+    if (m === 'edit') { focusAt(o, 'prompt'); return; }
+    if (m === 'try') { startTry(o); return; }
+    if (m === 'change') { changeTypeDialog(o); return; }
+    if (m === 'up' || m === 'down') { moveBlock(o.id, m === 'up' ? -1 : 1); return; }
+    if (m === 'props') { var f = $('#pb-p select, #pb-p input, #pb-p button'); if (f) f.focus(); return; }
+    if (m === 'scoring') { status('Opens Scoring for this question (step 4).'); el.focus(); return; }
+    if (m === 'del') { M.blocks = M.blocks.filter(function (b) { return b.id !== o.id; }); delete M.objs[o.id]; S.sel = null; render(); page.querySelector('[data-b]').focus(); say('Question deleted with its answer variable. Ctrl+Z restores both.'); }
+  }, function () { el.focus(); });
+}
+
+/* ================= change type (path 8) ================= */
+var CHANGE = {
+  choice: ['order', 'hot', 'inline', 'match'],
+  order: ['choice', 'match'],
+  inline: ['choice'],
+  match: ['choice', 'order']
+};
+function carryOver(o, to) {
+  var rows = [];
+  var nC = (o.choices || o.src || o.options || []).length;
+  if (o.type === 'choice' && to === 'order') {
+    rows.push(['Prompt', 'kept', '']);
+    rows.push(['Answers (' + nC + ')', 'kept, in this order', '']);
+    rows.push(['Correct answers (' + o.correct.length + ')', '<b>not kept</b>', 'Order has no "correct answers": the order you list them in becomes the correct order. Check it after the change.']);
+    rows.push(['Pick up to ' + o.max, '<b>dropped</b>', 'Students order all answers. Choose "Order only some" in Properties if you need a part.']);
+    rows.push(['Shuffle, fixed answers', 'kept; shuffle switched on', 'Without shuffle students would see the correct order.']);
+    rows.push(['Numbering, layout', 'kept where Order has it', '']);
+    rows.push(['Answer variable ' + o.rid, 'kept, now "ordered list"', 'cardinality ordered (BIND-02)']);
+  } else if (o.type === 'choice' && to === 'match') {
+    rows.push(['Answers (' + nC + ')', 'become the left items', 'Add right items and mark pairs.']);
+    rows.push(['Correct answers', '<b>not kept</b>', 'Pairs are a different kind of answer.']);
+  } else if (o.type === 'choice' && to === 'inline') {
+    rows.push(['Prompt', '<b>moves into the text</b> before the dropdown', 'A dropdown has no prompt.']);
+    rows.push(['Answers', 'become options', 'Only text survives; pictures and formatting in answers are dropped.']);
+    rows.push(['Correct answers', o.correct.length > 1 ? '<b>only the first is kept</b>' : 'kept', 'A dropdown has one correct option.']);
+  } else if (o.type === 'choice' && to === 'hot') {
+    rows.push(['Answers', 'become selectable words in one sentence', '']);
+    rows.push(['Correct answers', 'kept', '']);
+  } else {
+    rows.push(['Prompt and text', 'kept', '']);
+    rows.push(['Answers', 'kept where the new type has a place for them', '']);
+    rows.push(['Correct answer', 'converted where possible', '']);
+  }
+  return rows;
+}
+function changeTypeDialog(o) {
+  var opts = CHANGE[o.type] || [];
+  dialog('Change question type', '<div class="field"><label for="ct-to">Change ' + esc(TYPES[o.type].name) + ' into</label><select class="sel" id="ct-to">' + opts.map(function (t) { return '<option value="' + t + '">' + TYPES[t].name + '</option>'; }).join('') + '</select></div><div id="ct-carry"></div><p class="muted" style="margin:0">Nothing is lost for good: Ctrl+Z undoes the change.</p>', 'Change', function () {
+    var to = $('#ct-to').value; convert(o, to); return true;
+  }, objEl(o.id));
+  function show() { var to = $('#ct-to').value; $('#ct-carry').innerHTML = '<table class="carry"><thead><tr><th>What</th><th>After the change</th><th>Why</th></tr></thead><tbody>' + carryOver(o, to).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table>'; }
+  $('#ct-to').addEventListener('change', show); show();
+}
+function convert(o, to) {
+  S.undo = JSON.stringify(M);
+  var n = { id: o.id, type: to, rid: o.rid, prompt: o.prompt, cls: [], msgMin: '', msgMax: '' };
+  if (to === 'order') Object.assign(n, { choices: o.choices.map(function (c) { return Object.assign({}, c); }), shuffle: true, part: false, min: 1, max: o.choices.length, orient: o.orient || 'vertical' });
+  if (to === 'match') Object.assign(n, { src: o.choices.map(function (c) { return Object.assign({}, c, { matchMax: 1 }); }), tgt: [mkChoice(), mkChoice()], pairs: [], max: 0, min: 0, shuffle: false });
+  if (to === 'choice') Object.assign(n, { choices: (o.choices || o.src || o.options).map(function (c) { return { id: c.id, text: c.text, fixed: !!c.fixed }; }), correct: o.correct && typeof o.correct === 'string' ? [o.correct] : [], max: 1, min: 0, shuffle: !!o.shuffle, orient: 'vertical', labels: 'upper-alpha', suffix: 'none', stacking: 0 });
+  if (to === 'hot') Object.assign(n, { html: o.choices.map(function (c) { return '<span data-hot="' + c.id + '">' + esc(c.text) + '</span>'; }).join(', '), correct: o.correct.slice(), max: Math.max(1, o.max), min: 0 });
+  M.objs[o.id] = n;
+  if (to === 'inline') { status('Dropdown conversion: the prompt moves into the paragraph (not shown in this prototype).'); }
+  rerender(n, 'obj');
+  say(TYPES[o.type].name + ' changed into ' + TYPES[to].name + '. Check the correct answer. Ctrl+Z undoes.');
+  status('Changed into ' + TYPES[to].name + '. The order of the answers is now the correct order.');
+  if (o.type === 'choice' && to === 'order') done('p8');
+}
+
+/* ================= insert (gallery + context group) ================= */
+var galleryEl = null;
+function openGallery(anchor) {
+  closeGallery(false);
+  var r = anchor.getBoundingClientRect(), wr = win.getBoundingClientRect();
+  galleryEl = document.createElement('div'); galleryEl.className = 'gallery'; galleryEl.setAttribute('role', 'menu'); galleryEl.setAttribute('aria-label', 'Insert question');
+  galleryEl.style.left = (r.left - wr.left) + 'px'; galleryEl.style.top = (r.bottom - wr.top + 2) + 'px';
+  var groups = [['Choose', ['choice', 'inline', 'hot']], ['Order and match', ['order', 'match', 'assoc', 'gap']], ['Write', ['text', 'ext']]];
+  var sub = { choice: 'one or more answers', inline: 'in a sentence', hot: 'words in a text (sketch)', order: 'put answers in order', match: 'two lists, pairs', assoc: 'pairs in one list (sketch)', gap: 'words into a sentence', text: 'a word or number in a sentence', ext: 'an essay or explanation' };
+  galleryEl.innerHTML = groups.map(function (g) { return '<h4>' + g[0] + '</h4>' + g[1].map(function (t) { return '<div role="menuitem" tabindex="-1" data-type="' + t + '">' + svg(TYPES[t].icon) + '<span>' + TYPES[t].name + '</span><small>' + sub[t] + '</small></div>'; }).join(''); }).join('') + '<h4>On a picture, other (steps 3b, 3c)</h4><div role="menuitem" tabindex="-1" aria-disabled="true">' + svg('i-insert') + '<span>All question types…</span><small>22 types</small></div>';
+  win.appendChild(galleryEl);
+  var items = $$('[role=menuitem]:not([aria-disabled])', galleryEl); items[0].focus();
+  galleryEl.addEventListener('keydown', function (e) { var i = items.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); items[(i + 1) % items.length].focus(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); } else if (e.key === 'Enter') { e.preventDefault(); var t = document.activeElement.dataset.type; closeGallery(false); insert(t); } else if (e.key === 'Escape') { e.preventDefault(); closeGallery(true); } });
+  galleryEl.addEventListener('click', function (e) { var it = e.target.closest('[data-type]'); if (it) { closeGallery(false); insert(it.dataset.type); } });
+}
+var lastCaret = null;
+function closeGallery(back) { if (galleryEl) { galleryEl.remove(); galleryEl = null; if (back) $('#insq').focus(); } }
+document.addEventListener('selectionchange', function () { var s = getSelection(); if (s.rangeCount && page.contains(s.anchorNode)) { lastCaret = s.getRangeAt(0).cloneRange(); renderCtx(); } });
+function curBlockIndex() { var n = lastCaret && lastCaret.startContainer; n = n && (n.nodeType === 1 ? n : n.parentElement); var b = n && n.closest('[data-b]'); var i = b ? M.blocks.findIndex(function (x) { return x.id === b.dataset.b; }) : M.blocks.length - 1; return i; }
+function insert(type) {
+  if (type === 'inline' || type === 'text') { makeInlineFromSelection(type, true); return; }
+  var o = create(type), i = curBlockIndex(), b = M.blocks[i];
+  if (b && b.k === 'p' && !b.html.replace(/<[^>]+>/g, '').trim()) M.blocks.splice(i, 1, { k: 'obj', id: o.id }); else M.blocks.splice(i + 1, 0, { k: 'obj', id: o.id });
+  if (!M.blocks[M.blocks.findIndex(function (x) { return x.id === o.id; }) + 1]) M.blocks.push({ k: 'p', id: uid('b'), html: '' });
+  S.sel = o.id; S.row = null; render();
+  focusAt(o, 'prompt'); say(TYPES[type].name + ' inserted. Type the prompt; Enter goes to the first answer.');
+}
+/* the fastest path for in-text interactions: select the word that is the answer */
+function selectionInfo() {
+  var s = getSelection(); if (!s.rangeCount) return null; var r = s.getRangeAt(0); if (r.collapsed || !page.contains(r.startContainer)) return null;
+  var host = (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement).closest('[contenteditable="true"]');
+  if (!host || host !== (r.endContainer.nodeType === 1 ? r.endContainer : r.endContainer.parentElement).closest('[contenteditable="true"]')) return null;
+  return { r: r, host: host, text: r.toString().trim() };
+}
+function renderCtx() {
+  var c = $('#ctx'), si = selectionInfo(), h = '';
+  var host = si ? si.host : null;
+  if (si && si.text && host.dataset.f === 'gtext') h = '<span class="nm">“' + esc(si.text.slice(0, 18)) + '”</span><button class="tbtn" type="button" data-cmd="makegap">' + svg('i-gap') + ' Make gap</button>';
+  else if (si && si.text && host.dataset.b) h = '<span class="nm">“' + esc(si.text.slice(0, 18)) + '”</span><button class="tbtn" type="button" data-cmd="makeinline">' + svg('i-dropdown') + ' Make dropdown</button><button class="tbtn" type="button" data-cmd="maketext">' + svg('i-textentry') + ' Make answer box</button>';
+  else if (S.sel) { var o = M.objs[S.sel]; if (o) h = '<span class="nm">' + esc(TYPES[o.type].name) + '</span><button class="tbtn" type="button" data-cmd="try">' + svg('i-play') + ' Try it</button>' + (CHANGE[o.type] ? '<button class="tbtn" type="button" data-cmd="change">' + svg('i-swap') + ' Change type…</button>' : ''); }
+  else h = '<span class="nm">Select a word in the text to turn it into a gap, dropdown or answer box.</span>';
+  c.innerHTML = h;
+}
+$('#toolbar').addEventListener('mousedown', function (e) { if (e.target.closest('[data-cmd], #insq')) e.preventDefault(); });
+$('#toolbar').addEventListener('click', function (e) {
+  if (e.target.closest('#insq')) { openGallery($('#insq')); return; }
+  var b = e.target.closest('[data-cmd]'); if (!b) return;
+  var cmd = b.dataset.cmd;
+  if (cmd === 'makegap') makeGap();
+  if (cmd === 'makeinline') makeInlineFromSelection('inline');
+  if (cmd === 'maketext') makeInlineFromSelection('text');
+  if (cmd === 'try' && S.sel) startTry(M.objs[S.sel]);
+  if (cmd === 'change' && S.sel) changeTypeDialog(M.objs[S.sel]);
+  if (cmd === 'showqn') { win.classList.toggle('show-qn'); b.setAttribute('aria-pressed', String(win.classList.contains('show-qn'))); }
+});
+$('#menu-insert').addEventListener('click', function () { openGallery($('#menu-insert')); });
+$('#toolbar').addEventListener('keydown', function (e) { var bs = $$('.tbtn', $('#toolbar')), i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); var n = bs[(i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length]; bs.forEach(function (x) { x.tabIndex = -1; }); n.tabIndex = 0; n.focus(); } });
+function makeGap() {
+  var si = selectionInfo(); if (!si || si.host.dataset.f !== 'gtext') { status('Select a word in the text of a gap question first.'); return; }
+  var o = objOf(si.host), w = { id: uid('w'), text: si.text, matchMax: 1 }, g = uid('G');
+  o.words.push(w); o.gaps[g] = { correct: w.id, required: false };
+  var span = document.createElement('span'); span.setAttribute('data-gap', g); si.r.deleteContents(); si.r.insertNode(span);
+  o.html = stripGaps(si.host).replace(/<span data-gap="([^"]+)"[^>]*><\/span>/g, '<span data-gap="$1"></span>');
+  usedWords(o);
+  if (Object.keys(o.gaps).length > 1 && o.max === 1) o.max = Object.keys(o.gaps).length; // BIND-03: more gaps → multiple, max follows
+  if (o.max !== 0 && o.max < Object.keys(o.gaps).length) o.max = Object.keys(o.gaps).length;
+  rerender(o); var x = $('.gap[data-gap="' + g + '"]', objEl(o.id)); if (x) x.focus();
+  say('Gap ' + Object.keys(o.gaps).length + ' made. "' + w.text + '" is in the word bank and is the correct word for this gap.');
+  if (Object.keys(o.gaps).length >= 2) done('p4');
+}
+function makeInlineFromSelection(type, viaGallery) {
+  var si = selectionInfo(), b;
+  if (!si || !si.host.dataset.b) {
+    if (viaGallery) { // no selection: insert at the caret with empty content
+      var r = lastCaret; if (!r) { status('Put the cursor in a sentence first.'); return; }
+      si = { r: r, host: (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement).closest('[data-b]'), text: '' };
+      if (!si.host || si.host.tagName !== 'P') { status('Put the cursor in a sentence first: this question goes inside the text.'); return; }
+    } else { status('Select the word that is the answer, in an ordinary paragraph.'); return; }
+  }
+  var o = create(type); o.inlineHost = true;
+  if (type === 'inline') { var c1 = mkChoice(si.text); o.options = [c1, mkChoice(''), mkChoice('')]; o.correct = si.text ? c1.id : ''; }
+  if (type === 'text') { o.answers = [si.text]; o.expLen = si.text ? String(Math.max(5, si.text.length + 2)) : ''; }
+  var span = document.createElement('span'); span.setAttribute('data-obj', o.id); si.r.deleteContents(); si.r.insertNode(span);
+  b = M.blocks.filter(function (x) { return x.id === si.host.dataset.b; })[0]; b.html = stripChips(si.host);
+  S.sel = o.id; render();
+  openInlineEditor(o);
+  say((type === 'inline' ? 'Dropdown' : 'Answer box') + ' made' + (si.text ? ' from "' + si.text + '". It is the correct answer.' : '.') + (type === 'inline' ? ' Add the other options.' : ''));
+}
+/* popover editing */
+win.addEventListener('input', function (e) {
+  if (!pop || !pop.contains(e.target)) return; var o = M.objs[popReturn]; var pa = e.target.dataset.pa;
+  if (pa === 'opt') { o.options.filter(function (x) { return x.id === e.target.dataset.c; })[0].text = e.target.value; refreshChip(o); }
+  if (pa === 'ans') { o.answers[+e.target.dataset.i] = e.target.value; refreshChip(o); }
+});
+win.addEventListener('change', function (e) {
+  if (!pop || !pop.contains(e.target)) return; var o = M.objs[popReturn]; var pa = e.target.dataset.pa;
+  if (pa === 'correct') { o.correct = e.target.value; refreshChip(o); say('Correct option: ' + o.options.filter(function (x) { return x.id === o.correct; })[0].text); }
+  if (pa === 'case') { o.ignoreCase = e.target.checked; }
+  if (pa === 'bt') { o.baseType = e.target.value; refreshChip(o); }
+});
+win.addEventListener('click', function (e) {
+  if (!pop || !pop.contains(e.target)) return; var b = e.target.closest('[data-pa]'); if (!b || b.tagName !== 'BUTTON') return; var o = M.objs[popReturn], pa = b.dataset.pa;
+  if (pa === 'add') { o.options.push(mkChoice('')); renderPop(o); refreshChip(o); }
+  if (pa === 'del') { o.options = o.options.filter(function (x) { return x.id !== b.dataset.c; }); if (o.correct === b.dataset.c) o.correct = ''; renderPop(o); refreshChip(o); }
+  if (pa === 'addans') { o.answers.push(''); renderPop(o); }
+  if (pa === 'delans') { o.answers.splice(+b.dataset.i, 1); if (!o.answers.length) o.answers = ['']; renderPop(o); refreshChip(o); }
+  if (pa === 'more') { closePop(false); renderProps(); var f = $('#pb-p input, #pb-p select'); if (f) f.focus(); return; }
+  if (pa === 'done') { closePop(true); checkPaths(); }
+});
+win.addEventListener('keydown', function (e) {
+  if (!pop || !pop.contains(e.target) || pop.classList.contains('rowmenu')) return; var o = M.objs[popReturn];
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(true); checkPaths(); }
+  if (e.key === 'Enter' && e.target.dataset.pa === 'opt') { e.preventDefault(); var last = o.options[o.options.length - 1]; if (e.target.dataset.c === last.id) { o.options.push(mkChoice('')); renderPop(o); } else { var ins = $$('input[data-pa=opt]', pop); ins[ins.indexOf(e.target) + 1].focus(); } }
+  if (e.key === 'Enter' && e.target.dataset.pa === 'ans') { e.preventDefault(); o.answers.push(''); renderPop(o); }
+});
+function refreshChip(o) { var el = page.querySelector('[data-obj="' + o.id + '"]'); if (el) { var t = document.createElement('span'); t.innerHTML = chipHtml(o); el.replaceWith(t.firstChild); } renderProblems(); renderProps(true); checkPaths(); }
+
+/* ================= Properties: the same four sections for every interaction ================= */
+function renderProps(soft) {
+  var pb = $('#pb-p'), pa = $('#pb-a');
+  if (soft && (pb.contains(document.activeElement) || pa.contains(document.activeElement))) return;
+  var o = S.sel ? M.objs[S.sel] : null;
+  var open = $$('details[open]', pb).map(function (d) { return d.id; });
+  if (!o) { pb.innerHTML = '<div class="ptitle"><b>Item text</b></div><div class="fields"><p class="muted" style="margin:0">Select a question to see its settings. Every question has the same sections: How students answer · Correct answer · Look · Answer variable and more.</p></div>'; pa.innerHTML = ''; return; }
+  var t = TYPES[o.type], d = decl(o);
+  var h = '<div class="crumbs"><button type="button" data-pc="item">Item text</button> › <b>' + esc(t.name) + '</b></div><div class="ptitle"><b>' + esc(t.name) + '</b><span class="qn">' + t.qti + '</span>' + (CHANGE[o.type] ? '<div><button class="btn" type="button" data-pc="change">' + svg('i-swap') + ' Change question type…</button></div>' : '') + '</div>';
+  h += sec('sec-how', 'How students answer', howHint(o), howFields(o), true);
+  h += sec('sec-key', 'Correct answer', keyHint(o), keyFields(o), true);
+  h += sec('sec-look', 'Look', lookHint(o), lookFields(o), false);
+  if (S.row && (o.choices || o.src)) { var c = findChoice(o, S.row); if (c) h += sec('sec-ans', 'This answer', c.id, ansFields(o, c), false); }
+  h += sec('sec-adv', 'Answer variable and more', d.id, advFields(o, d), false);
+  pb.innerHTML = h; open.forEach(function (id) { var x = document.getElementById(id); if (x) x.open = true; });
+  pa.innerHTML = '<div class="ptitle"><b>' + esc(t.name) + '</b><span class="muted">Accessibility</span></div><div class="fields">' + fld('a-label', 'Screen reader label', '<input class="inp" id="a-label">', 'aria-label') + fld('a-tts', 'Do not read aloud', '<select class="sel" id="a-tts"><option>Read normally</option><option>Not by read-aloud</option><option>Not by screen readers</option></select>', 'data-qti-suppress-tts') + fld('a-ssml', 'Pronunciation', '<button class="btn" type="button">Spoken text… (step 7)</button>', 'data-ssml') + '<p class="muted" style="margin:0">Student keyboard and screen-reader use is the player\'s job; the editor checks what it can (labels on gaps and areas, step 3b).</p></div>';
+  wireProps(o);
+}
+function sec(id, title, hint, body, open) { return '<details class="sec" id="' + id + '"' + (open ? ' open' : '') + '><summary>' + svg('i-chev-r').replace('class="i"', 'class="i chev"') + title + '<span class="hint">' + hint + '</span></summary><div class="fields">' + body + '</div></details>'; }
+function fld(id, label, control, qn, help) { return '<div class="field"><label for="' + id + '">' + label + '</label>' + control + (qn ? '<span class="qn">' + qn + '</span>' : '') + (help ? '<span class="help">' + help + '</span>' : '') + '</div>'; }
+function segc(id, val, opts) { return '<span class="seg" role="radiogroup" id="' + id + '">' + opts.map(function (x) { return '<button type="button" role="radio" data-v="' + x[0] + '" aria-checked="' + (String(val) === String(x[0])) + '" tabindex="' + (String(val) === String(x[0]) ? 0 : -1) + '">' + x[1] + '</button>'; }).join('') + '</span>'; }
+function howHint(o) { if (o.type === 'choice' || o.type === 'hot') return o.max === 1 ? 'one answer' : o.max === 0 ? 'any number' : 'up to ' + o.max; if (o.type === 'order') return o.part ? 'some, in order' : 'all, in order'; if (o.type === 'match' || o.type === 'gap' || o.type === 'assoc') return (o.max === 0 ? 'any number' : 'up to ' + o.max) + ' pairs'; if (o.type === 'text') return { string: 'text', integer: 'whole number', float: 'number' }[o.baseType]; if (o.type === 'ext') return o.lines + ' lines'; if (o.type === 'inline') return o.options.length + ' options'; return ''; }
+function howFields(o) {
+  var h = '';
+  if (o.type === 'choice' || o.type === 'hot') {
+    var mode = o.max === 1 ? 'one' : o.max === 0 ? 'any' : 'upto';
+    h += '<div class="field top"><span id="lb-pick">Students pick</span><div>' + segc('f-pick', mode, [['one', 'One answer'], ['upto', 'Up to…'], ['any', 'Any number']]) + '</div><span class="qn">max-choices · cardinality ' + decl(o).card + '</span></div>';
+    if (mode !== 'one') h += '<div class="field"><span>Range</span><div class="range"><label>at least <input class="num" id="f-min" type="number" min="0" value="' + o.min + '" aria-describedby="f-range-msg"></label>' + (mode === 'upto' ? '<label>at most <input class="num" id="f-max" type="number" min="1" value="' + o.max + '" aria-describedby="f-range-msg"></label>' : '') + '</div><span class="help" id="f-range-msg">' + rangeMsg(o) + '</span><span class="qn">min-choices · max-choices (MINMAX-01)</span></div>';
+    if (o.type === 'choice') h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-shuffle"' + (o.shuffle ? ' checked' : '') + '>Shuffle answers for each student</label><span class="help">A pin on an answer keeps it in place (like "All of the above").</span><span class="qn">shuffle · fixed</span></div>';
+  }
+  if (o.type === 'order') {
+    h += '<div class="field top"><span>Students order</span><div>' + segc('f-part', o.part ? 'some' : 'all', [['all', 'All answers'], ['some', 'Only some…']]) + '</div><span class="qn">min-choices / max-choices (ORDER-01)</span></div>';
+    if (o.part) h += '<div class="field"><span>How many</span><div class="range"><label>from <input class="num" id="f-min" type="number" min="1" value="' + o.min + '"></label><label>to <input class="num" id="f-max" type="number" min="1" value="' + o.max + '"></label></div><span class="help" id="f-range-msg">' + rangeMsg(o) + '</span></div>';
+    h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-shuffle"' + (o.shuffle ? ' checked' : '') + '>Shuffle (recommended: otherwise students see the answer)</label><span class="qn">shuffle</span></div>';
+  }
+  if (o.type === 'match' || o.type === 'gap' || o.type === 'assoc') {
+    h += '<div class="field"><span>Pairs students may make</span><div class="range"><label>at least <input class="num" id="f-min" type="number" min="0" value="' + o.min + '"></label><label>at most <input class="num" id="f-max" type="number" min="0" value="' + o.max + '"></label></div><span class="help" id="f-range-msg">' + rangeMsg(o) + '</span><span class="qn">min-associations · max-associations (MINMAX-02, BIND-03)</span></div>';
+    if (o.type === 'gap') h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-reuse"' + (o.reuse ? ' checked' : '') + '>A word can be used in more than one gap</label><span class="qn">match-max on qti-gap-text</span></div>';
+    if (o.type === 'match') h += '<div class="field"><span>Each left item</span><select class="sel" id="f-mmax"><option value="1">matches one right item</option><option value="0">can match several</option></select><span class="qn">match-max (MINMAX-03)</span></div>';
+    h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-shuffle"' + (o.shuffle ? ' checked' : '') + '>Shuffle ' + (o.type === 'gap' ? 'the words' : 'the items') + '</label><span class="qn">shuffle</span></div>';
+  }
+  if (o.type === 'inline') h += fld('f-dprompt', 'Text before choosing', '<input class="inp" id="f-dprompt" value="' + esc(o.dataPrompt) + '">', 'data-prompt') + '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-req"' + (o.required ? ' checked' : '') + '>Students must choose</label><span class="qn">required</span></div><div class="field"><span>Options</span><button class="btn" type="button" data-pc="editinline">Edit options…</button></div>';
+  if (o.type === 'text') h += '<div class="field"><span>Answer is</span>' + segc('f-bt', o.baseType, [['string', 'Text'], ['integer', 'Whole number'], ['float', 'Number']]) + '<span class="qn">base-type of ' + o.rid + '</span></div>' + fld('f-len', 'Box length', '<input class="num" id="f-len" value="' + esc(o.expLen) + '">', 'expected-length', 'Characters; a hint for the size of the box.') + fld('f-ph', 'Placeholder', '<input class="inp" id="f-ph" value="' + esc(o.placeholder) + '">', 'placeholder-text') + fld('f-pat', 'Only allow', '<select class="sel" id="f-pat"><option value="">Anything</option><option value="[0-9]+"' + (o.pattern === '[0-9]+' ? ' selected' : '') + '>Digits</option><option value="[A-Za-z]+"' + (o.pattern === '[A-Za-z]+' ? ' selected' : '') + '>One word, letters only</option><option value="custom">Own pattern…</option></select>', 'pattern-mask (XML Schema regex)', 'Students get a message when the input does not fit.');
+  if (o.type === 'ext') h += fld('f-lines', 'Expected lines', '<input class="num" id="f-lines" type="number" min="1" value="' + o.lines + '">', 'expected-lines', 'About 72 characters per line. Sets the box height.') + fld('f-ph', 'Placeholder', '<input class="inp" id="f-ph" value="' + esc(o.placeholder) + '">', 'placeholder-text') + fld('f-fmt', 'Students write', '<select class="sel" id="f-fmt"><option value="plain"' + (o.format === 'plain' ? ' selected' : '') + '>Plain text</option><option value="xhtml"' + (o.format === 'xhtml' ? ' selected' : '') + '>Text with formatting</option><option value="preformatted"' + (o.format === 'preformatted' ? ' selected' : '') + '>Preformatted (code)</option></select>', 'format') + fld('f-counter', 'Word counter', '<select class="sel" id="f-counter"><option value="">None</option><option value="up"' + (o.counter === 'up' ? ' selected' : '') + '>Counts up</option><option value="down"' + (o.counter === 'down' ? ' selected' : '') + '>Counts down to expected length</option></select>', 'qti-counter-up / -down') + fld('f-maxstr', 'Separate answers', '<input class="num" id="f-maxstr" type="number" min="1" value="' + o.maxStr + '">', 'max-strings / min-strings (STR-01)', '1 = one text. More = several boxes (multiple).');
+  return h;
+}
+function rangeMsg(o) {
+  var n = (o.choices || o.words || o.src || []).length;
+  if (o.type === 'order' && o.part) return o.min <= o.max && o.max <= n ? 'Students order ' + o.min + ' to ' + o.max + ' of the ' + n + ' answers.' : '';
+  if (o.type === 'choice') return o.max === 0 ? 'No upper limit.' : 'Students pick ' + (o.min ? o.min + ' to ' : 'up to ') + o.max + ' of ' + n + '.';
+  return o.max === 0 ? 'No upper limit.' : '';
+}
+function keyHint(o) { var cv = correctValues(o); if (o.type === 'ext') return 'by a person'; if (o.type === 'order') return 'as listed'; return cv.length ? cv.length + ' set' : 'not set'; }
+function keyFields(o) {
+  var h = '';
+  if (o.type === 'choice') h += '<div class="field top"><span>Correct</span><div>' + o.choices.map(function (c, i) { return '<label class="chkl" style="display:flex"><input type="checkbox" data-key="' + c.id + '"' + (o.correct.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + L(i) + ' — ' + esc(c.text || '(empty)') + '</label>'; }).join('') + '</div><span class="help">Same as "Mark correct" on the page (Ctrl+Enter in an answer).</span><span class="qn">qti-correct-response</span></div>';
+  if (o.type === 'order') h += '<p class="help" style="margin:0">The order on the page is the correct order. Move answers with Alt+Shift+↑/↓ or the answer menu (Shift+F10).</p>';
+  if (o.type === 'match') h += '<p class="help" style="margin:0">Mark pairs in the grid on the page (arrows + Space). ' + o.pairs.length + ' correct pairs.</p>';
+  if (o.type === 'gap') h += '<p class="help" style="margin:0">Each gap shows its correct word. Enter on a gap changes it.</p>';
+  if (o.type === 'inline') h += '<p class="help" style="margin:0">The checked option in the dropdown editor is correct.</p>';
+  if (o.type === 'text') h += '<div class="field top"><span>Accepted</span><div>' + o.answers.filter(function (a) { return a.trim(); }).map(function (a) { return '<div>' + esc(a) + '</div>'; }).join('') + '</div><span class="help">' + (o.ignoreCase ? 'Capitals are ignored.' : 'Capitals must match.') + '</span><span class="qn">qti-correct-response + qti-mapping (case-sensitive=' + !o.ignoreCase + ')</span></div>';
+  if (o.type === 'ext') h += '<p class="help" style="margin:0">No automatic correct answer. Add instructions for the scorer (rubric) and the maximum points in Scoring.</p>';
+  h += '<div class="field"><span>Points</span><button class="btn" type="button" data-pc="scoring">' + svg('i-score') + ' Scoring… (step 4)</button><span class="help">Points per answer, partial credit, own rules.</span></div>';
+  return h;
+}
+function lookHint(o) { return o.type === 'choice' ? ({ 'upper-alpha': 'A B C', 'lower-alpha': 'a b c', decimal: '1 2 3', none: 'no labels' }[o.labels] || o.labels) + ' · ' + o.orient : o.cls.join(' ') || 'default'; }
+function lookFields(o) {
+  var h = '';
+  if (o.type === 'choice' || o.type === 'order') h += fld('f-orient', 'Layout', '<select class="sel" id="f-orient"><option value="vertical"' + (o.orient === 'vertical' ? ' selected' : '') + '>Below each other</option><option value="horizontal"' + (o.orient === 'horizontal' ? ' selected' : '') + '>Next to each other</option></select>', 'orientation + qti-orientation-* (kept equal, ADR 0011)');
+  if (o.type === 'choice') h += fld('f-labels', 'Number the answers', '<select class="sel" id="f-labels"><option value="upper-alpha">A, B, C</option><option value="lower-alpha">a, b, c</option><option value="decimal">1, 2, 3</option><option value="cjk-ideographic">一, 二, 三</option><option value="none">No labels</option></select>', 'qti-labels-*') + fld('f-suffix', 'After the label', '<select class="sel" id="f-suffix"><option value="none">nothing</option><option value="period">a period</option><option value="parenthesis">a bracket</option></select>', 'qti-labels-suffix-*') + fld('f-stack', 'Columns', '<select class="sel" id="f-stack"><option value="0">automatic</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>', 'qti-choices-stacking-*') + '<div class="field"><span></span><label class="chkl"><input type="checkbox">Hide radio buttons and checkboxes</label><span class="qn">qti-input-control-hidden</span></div>';
+  if (o.type === 'match') h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-tab"' + (o.tabular ? ' checked' : '') + '>Show as a table with checkboxes</label><span class="qn">qti-match-tabular</span></div>';
+  if (o.type === 'gap' || o.type === 'match') h += fld('f-where', 'Words/items appear', '<select class="sel" id="f-where"><option>above</option><option>below</option><option>left</option><option>right</option></select>', 'qti-choices-top|bottom|left|right');
+  if (o.type === 'text' || o.type === 'inline' || o.type === 'gap') h += fld('f-width', 'Box width', '<select class="sel" id="f-width"><option value="">automatic</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>40</option><option>50</option><option>72</option></select>', 'qti-input-width-*');
+  if (o.type === 'ext') h += fld('f-height', 'Box height', '<select class="sel"><option>from expected lines</option><option>3 lines</option><option>6 lines</option><option>15 lines</option></select>', 'qti-height-lines-3|6|15');
+  h += '<div class="field"><span>Other classes</span><button class="btn" type="button">All styles and classes…</button><span class="qn">class (shared vocabulary §1.2)</span></div>';
+  return h;
+}
+function ansFields(o, c) {
+  return fld('f-cid', 'Identifier', '<input class="inp" id="f-cid" value="' + esc(c.id) + '" spellcheck="false" style="font-family:var(--qe-font-mono)">', 'identifier (ID-01)', 'Renaming updates the correct answer and scoring.') +
+    (o.type === 'choice' || o.type === 'order' ? '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-fixed"' + (c.fixed ? ' checked' : '') + '>Keep in place when shuffling</label><span class="qn">fixed</span></div>' : '') +
+    (o.type === 'match' ? fld('f-cmm', 'Can be used', '<input class="num" id="f-cmm" type="number" min="0" value="' + (c.matchMax == null ? 1 : c.matchMax) + '">', 'match-max (0 = no limit) · match-min · match-group', 'times') : '') +
+    fld('f-tvar', 'Show only when', '<select class="sel" id="f-tvar"><option>always</option><option>template variable… (step 6)</option></select>', 'template-identifier · show-hide');
+}
+function advFields(o, d) {
+  var mm = (o.type === 'choice' || o.type === 'order' || o.type === 'match' || o.type === 'gap' || o.type === 'hot');
+  return fld('f-rid', 'Answer name', '<input class="inp" id="f-rid" value="' + esc(o.rid) + '" style="font-family:var(--qe-font-mono)" aria-describedby="f-rid-err">', 'response-identifier (BIND-01)', 'Used by scoring and feedback. Renaming updates both.') + '<div class="field"><span></span><span class="err" id="f-rid-err" hidden></span></div>' +
+    '<div class="field top"><span>Stored as</span><div class="declbox"><code>' + d.id + '</code>: ' + ({ identifier: 'answer choice', directedPair: 'pair (left → right)', pair: 'pair', string: 'text', integer: 'whole number', float: 'number' }[d.baseType]) + ', ' + ({ single: 'one value', multiple: 'several values', ordered: 'ordered list' }[d.card]) + '.<br>Follows from the settings above (BIND-02, BIND-03).<span class="qn" style="display:block">qti-response-declaration base-type="' + d.baseType + '" cardinality="' + d.card + '"</span></div></div>' +
+    (o.type === 'order' || o.type === 'hot' ? fld('f-default', 'Starting value', '<button class="btn" type="button">Set a starting ' + (o.type === 'order' ? 'order' : 'selection') + '…</button>', 'qti-default-value') : '') +
+    (o.type === 'text' || o.type === 'ext' ? fld('f-sid', 'Also keep raw text in', '<input class="inp" id="f-sid" placeholder="e.g. ' + o.rid + '_TEXT" style="font-family:var(--qe-font-mono)">', 'string-identifier (STRID-01, IDREF-01)') + fld('f-base', 'Number base', '<input class="num" id="f-base" value="10">', 'base') + fld('f-format', 'Format hint', '<input class="inp" id="f-format">', 'format') : '') +
+    (mm ? fld('f-msgmin', 'Message: too few', '<input class="inp" id="f-msgmin" placeholder="Default message of the player" value="' + esc(o.msgMin) + '">', 'data-min-selections-message') + fld('f-msgmax', 'Message: too many', '<input class="inp" id="f-msgmax" placeholder="Default message of the player" value="' + esc(o.msgMax) + '">', 'data-max-selections-message') : '') +
+    (o.type === 'text' || o.type === 'ext' ? fld('f-patmsg', 'Message: wrong input', '<input class="inp" id="f-patmsg">', 'data-patternmask-message') : '') +
+    (o.type === 'order' || o.type === 'gap' ? fld('f-cw', 'Width of the answer area', '<input class="num" id="f-cw" placeholder="px">', 'data-choices-container-width') : '') +
+    (o.type === 'match' ? fld('f-fch', 'Top-left table text', '<input class="inp" id="f-fch">', 'data-first-column-header') : '') +
+    (o.type === 'inline' ? fld('f-ilabel', 'Visible label', '<input class="inp" id="f-ilabel" value="' + esc(o.label) + '">', 'qti-label') : '') +
+    fld('f-id', 'ID', '<input class="inp" id="f-id">', 'id', 'Not the same as the answer name.') + '<div class="field"><span>Data attributes</span><button class="btn" type="button">Add data-… attribute</button><span class="qn">data-*</span></div>' +
+    '<div class="field"><span></span><button class="btn link" type="button" data-pc="structure">Open the answer variable in Structure</button></div>';
+}
+function wireProps(o) {
+  var pb = $('#pb-p');
+  var on = function (id, ev, fn) { var x = document.getElementById(id); if (x) x.addEventListener(ev, fn); };
+  $$('.seg', pb).forEach(function (sg) {
+    sg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) segSet(o, sg.id, b.dataset.v); });
+    sg.addEventListener('keydown', function (e) { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); var bs = $$('button', sg), i = bs.indexOf(document.activeElement), n = bs[(i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length]; segSet(o, sg.id, n.dataset.v); });
+  });
+  var range = function () {
+    var mn = $('#f-min'), mx = $('#f-max'), msg = $('#f-range-msg');
+    var vmin = mn ? Math.max(0, parseInt(mn.value, 10) || 0) : o.min, vmax = mx ? Math.max(0, parseInt(mx.value, 10) || 0) : o.max;
+    var n = (o.choices || o.words || o.src || []).length;
+    // MINMAX: coupled range — never let min pass max; tell the user what happened instead of erroring
+    var note = '';
+    if (o.type === 'order' && o.part) { if (vmin < 1) { vmin = 1; note = 'At least 1. '; } if (vmax > n) { vmax = n; note += 'At most the ' + n + ' answers. '; } }
+    if (vmax !== 0 && vmin > vmax) { if (document.activeElement === mn) { vmax = vmin; if (mx) mx.value = vmax; note += 'Maximum raised to ' + vmax + ' so it is not below the minimum. '; } else { vmin = vmax; if (mn) mn.value = vmin; note += 'Minimum lowered to ' + vmin + '. '; } }
+    if ((o.type === 'choice' || o.type === 'hot') && vmax !== 0 && o.correct.length > vmax) { note += 'There are ' + o.correct.length + ' correct answers, more than students can pick. '; }
+    o.min = vmin; o.max = vmax; if (msg) msg.textContent = note + rangeMsg(o);
+    refreshFoot(o); renderProblems(); done1(o);
+  };
+  on('f-min', 'input', range); on('f-max', 'input', range);
+  on('f-shuffle', 'change', function (e) { o.shuffle = e.target.checked; rerender(o); $('#f-shuffle').focus(); done1(o); });
+  on('f-reuse', 'change', function (e) { o.reuse = e.target.checked; usedWords(o); refreshFoot(o); });
+  on('f-mmax', 'change', function (e) { o.src.forEach(function (s) { s.matchMax = +e.target.value; }); });
+  on('f-dprompt', 'input', function (e) { o.dataPrompt = e.target.value; });
+  on('f-req', 'change', function (e) { o.required = e.target.checked; });
+  on('f-len', 'input', function (e) { o.expLen = e.target.value.replace(/\D/g, ''); });
+  on('f-ph', 'input', function (e) { o.placeholder = e.target.value; if (o.type === 'ext') refreshFoot(o); });
+  on('f-pat', 'change', function (e) { o.pattern = e.target.value === 'custom' ? '' : e.target.value; });
+  on('f-lines', 'input', function (e) { o.lines = Math.max(1, parseInt(e.target.value, 10) || 1); var el = objEl(o.id); var bx = $('.extbox', el); if (bx) { bx.style.minHeight = (o.lines * 1.5 + 0.8) + 'em'; bx.innerHTML = bodyHtml(o).replace(/^<div[^>]*>|<\/div>$/g, ''); } refreshFoot(o); if (o.lines >= 2) done('p7'); });
+  on('f-fmt', 'change', function (e) { o.format = e.target.value; rerender(o); $('#f-fmt').focus(); });
+  on('f-counter', 'change', function (e) { o.counter = e.target.value; });
+  on('f-maxstr', 'input', function (e) { o.maxStr = Math.max(1, parseInt(e.target.value, 10) || 1); refreshFoot(o); });
+  on('f-orient', 'change', function (e) { o.orient = e.target.value; });
+  on('f-labels', 'change', function (e) { o.labels = e.target.value; rerender(o); $('#f-labels').focus(); });
+  on('f-suffix', 'change', function (e) { o.suffix = e.target.value; rerender(o); $('#f-suffix').focus(); });
+  on('f-tab', 'change', function (e) { o.tabular = e.target.checked; });
+  var lab = $('#f-labels'); if (lab) lab.value = o.labels; var suf = $('#f-suffix'); if (suf) suf.value = o.suffix;
+  var mm = $('#f-mmax'); if (mm) mm.value = String(o.src[0] && o.src[0].matchMax === 0 ? 0 : 1);
+  $$('[data-key]', pb).forEach(function (cb) { cb.addEventListener('change', function () { markCorrect(o, cb.dataset.key); var x = $('[data-key="' + cb.dataset.key + '"]'); if (x) x.focus(); }); });
+  on('f-fixed', 'change', function (e) { findChoice(o, S.row).fixed = e.target.checked; rerender(o); $('#f-fixed').focus(); done1(o); });
+  on('f-cmm', 'input', function (e) { findChoice(o, S.row).matchMax = Math.max(0, parseInt(e.target.value, 10) || 0); });
+  on('f-cid', 'change', function (e) {
+    var v = e.target.value.trim(), c = findChoice(o, S.row);
+    if (!/^[A-Za-z_][\w.-]*$/.test(v) || (findChoice(o, v) && v !== c.id) || M.objs[v] || Object.keys(M.objs).some(function (k) { return M.objs[k].rid === v; })) { e.target.setAttribute('aria-invalid', 'true'); status('Identifier must be unique, start with a letter, and not be an answer name (ID-01).'); return; }
+    var old = c.id; c.id = v; if (o.correct && o.correct.indexOf) { var i = o.correct.indexOf(old); if (i >= 0) o.correct[i] = v; } if (o.pairs) o.pairs = o.pairs.map(function (p) { return p.split(' ').map(function (x) { return x === old ? v : x; }).join(' '); }); S.row = v; rerender(o); status('Identifier renamed; the correct answer follows.');
+  });
+  on('f-rid', 'input', function (e) { var v = e.target.value.trim(), err = $('#f-rid-err'); var bad = !/^[A-Za-z_][\w.-]*$/.test(v) || Object.keys(M.objs).some(function (k) { return k !== o.id && M.objs[k].rid === v; }); e.target.setAttribute('aria-invalid', String(bad)); err.hidden = !bad; err.textContent = bad ? 'Must be unique in the item and start with a letter.' : ''; if (!bad) { o.rid = v; refreshFoot(o); } });
+  on('f-msgmin', 'input', function (e) { o.msgMin = e.target.value; }); on('f-msgmax', 'input', function (e) { o.msgMax = e.target.value; });
+  $$('[data-pc]', pb).forEach(function (b) { b.addEventListener('click', function () {
+    var c = b.dataset.pc;
+    if (c === 'change') changeTypeDialog(o);
+    if (c === 'scoring') status('Opens Scoring for this question (step 4): points, partial credit, own rules.');
+    if (c === 'structure') status('Structure › Variables › ' + o.rid + ' (step 4 view).');
+    if (c === 'editinline') openInlineEditor(o);
+    if (c === 'item') { S.sel = null; S.row = null; markSel(); renderProps(); }
+  }); });
+}
+function segSet(o, id, v) {
+  if (id === 'f-pick') { o.max = v === 'one' ? 1 : v === 'any' ? 0 : Math.max(2, o.correct.length, o.max === 1 ? 2 : o.max); if (v === 'one' && o.correct.length > 1) { o.correct = o.correct.slice(0, 1); say('Only one answer can be correct now; the first stays.'); } if (o.min > o.max && o.max) o.min = o.max; }
+  if (id === 'f-part') { o.part = v === 'some'; o.min = o.part ? 1 : 1; o.max = o.choices.length; }
+  if (id === 'f-bt') { o.baseType = v; }
+  rerender(o); renderProps(); var b = $('#' + id + ' [aria-checked=true]'); if (b) b.focus(); done1(o);
+}
+$('#pt-p').addEventListener('click', function () { tabs('p'); }); $('#pt-a').addEventListener('click', function () { tabs('a'); });
+function tabs(t) { $('#pt-p').setAttribute('aria-selected', String(t === 'p')); $('#pt-a').setAttribute('aria-selected', String(t === 'a')); $('#pt-p').tabIndex = t === 'p' ? 0 : -1; $('#pt-a').tabIndex = t === 'a' ? 0 : -1; $('#pb-p').hidden = t !== 'p'; $('#pb-a').hidden = t !== 'a'; }
+$('.ptabs').addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); var t = $('#pt-p').getAttribute('aria-selected') === 'true' ? 'a' : 'p'; tabs(t); $('#pt-' + t).focus(); } });
+
+/* ================= problems (prevent first, show the rest) ================= */
+function problems() {
+  var p = [];
+  Object.keys(M.objs).forEach(function (k) {
+    var o = M.objs[k]; if (!M.blocks.some(function (b) { return b.id === k; }) && !document.querySelector('[data-obj="' + k + '"]') && !inParagraph(k)) return;
+    var cv = correctValues(o), n = TYPES[o.type].name;
+    if (o.type !== 'ext' && o.type !== 'order' && !cv.length) p.push({ s: 'w', obj: k, short: 'No correct answer', m: n + ' has no correct answer.', why: 'Students can never score this point.' });
+    if (o.type === 'choice' && o.max !== 0 && o.correct.length > o.max) p.push({ s: 'w', obj: k, short: 'Too many correct', m: n + ': ' + o.correct.length + ' correct answers, students pick up to ' + o.max + '.', why: 'Nobody can get it fully right.' });
+    if (o.choices && o.choices.some(function (c) { return !c.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty answer', m: n + ' has an empty answer.', why: 'Students would see an empty option.' });
+    if (o.type === 'order' && !o.shuffle) p.push({ s: 'w', obj: k, short: 'Not shuffled', m: n + ' is not shuffled.', why: 'Students see the correct order.' });
+    if (o.type === 'gap') Object.keys(o.gaps).forEach(function (g) { if (!o.gaps[g].correct) p.push({ s: 'w', obj: k, short: 'Gap without word', m: 'A gap has no correct word.', why: 'It can never be filled correctly.' }); });
+    if (o.type === 'inline' && o.options.some(function (x) { return !x.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty option', m: 'Dropdown has an empty option.', why: 'Students would see an empty line.' });
+  });
+  return p;
+}
+function inParagraph(k) { return M.blocks.some(function (b) { return b.html && b.html.indexOf('data-obj="' + k + '"') >= 0; }); }
+function renderProblems() {
+  var p = problems(), w = p.length;
+  $('#sb-probs').innerHTML = w ? '<span class="sev-w">' + svg('i-warn') + '</span> ' + w + ' warning' + (w > 1 ? 's' : '') : '<span class="sev-ok">' + svg('i-ok') + '</span> No problems';
+  $('#problems').innerHTML = p.length ? p.map(function (x) { return '<li tabindex="-1"><span class="sev sev-w">' + svg('i-warn') + 'Warning</span><span><b>' + esc(x.m) + '</b> ' + esc(x.why) + '</span><span class="muted">' + esc(TYPES[M.objs[x.obj].type].name) + '</span></li>'; }).join('') : '<li><span class="sev sev-ok">' + svg('i-ok') + 'OK</span><span>No problems.</span><span></span></li>';
+}
+
+/* ================= path checks ================= */
+function checkPaths() {
+  Object.keys(M.objs).forEach(function (k) {
+    var o = M.objs[k];
+    if (o.type === 'order' && o.choices.filter(function (c) { return c.text.trim(); }).length >= 3) done('p2');
+    if (o.type === 'match' && o.src.length === 2 && o.tgt.length === 3 && o.pairs.length >= 2) done('p3');
+    if (o.type === 'inline' && o.correct && o.options.filter(function (x) { return x.text.trim(); }).length >= 2) done('p5');
+    if (o.type === 'text' && o.answers.filter(function (a) { return a.trim(); }).length >= 2) done('p6');
+  });
+}
+
+/* ================= XML (one serializer for save, XML view and tests) ================= */
+function x(s) { return esc(s); }
+function xmlItem() {
+  var decls = [], body = [], rp = [];
+  var used = Object.keys(M.objs).filter(function (k) { return M.blocks.some(function (b) { return b.id === k; }) || inParagraph(k); }).map(function (k) { return M.objs[k]; });
+  used.forEach(function (o) {
+    var d = decl(o), cv = correctValues(o);
+    var dx = '  <qti-response-declaration identifier="' + d.id + '" cardinality="' + d.card + '" base-type="' + d.baseType + '">';
+    if (cv.length) dx += '\n    <qti-correct-response>' + cv.map(function (v) { return '<qti-value>' + x(v) + '</qti-value>'; }).join('') + '</qti-correct-response>';
+    var accepted = o.type === 'text' ? o.answers.filter(function (a) { return a.trim(); }) : [];
+    if (accepted.length > 1 || (o.type === 'text' && o.ignoreCase && accepted.length)) dx += '\n    <qti-mapping default-value="0">' + accepted.map(function (a) { return '<qti-map-entry map-key="' + x(a.trim()) + '" mapped-value="1" case-sensitive="' + !o.ignoreCase + '"/>'; }).join('') + '</qti-mapping>';
+    dx += '\n  </qti-response-declaration>';
+    decls.push(dx);
+    if (o.type === 'ext') return;
+    var useMap = o.type === 'text' && (accepted.length > 1 || o.ignoreCase);
+    rp.push('    <qti-response-condition><qti-response-if>' + (useMap ? '<qti-not><qti-is-null><qti-variable identifier="' + d.id + '"/></qti-is-null></qti-not><qti-set-outcome-value identifier="SCORE"><qti-sum><qti-variable identifier="SCORE"/><qti-map-response identifier="' + d.id + '"/></qti-sum></qti-set-outcome-value>' : '<qti-match><qti-variable identifier="' + d.id + '"/><qti-correct identifier="' + d.id + '"/></qti-match><qti-set-outcome-value identifier="SCORE"><qti-sum><qti-variable identifier="SCORE"/><qti-base-value base-type="float">1</qti-base-value></qti-sum></qti-set-outcome-value>') + '</qti-response-if></qti-response-condition>');
+  });
+  M.blocks.forEach(function (b) {
+    if (b.k === 'obj') { body.push(objXml(M.objs[b.id], '    ')); return; }
+    var inner = b.html.replace(/<span data-obj="([^"]+)"><\/span>/g, function (m, id) { return inlineXml(M.objs[id]); }).replace(/<br>/g, '').replace(/&nbsp;/g, ' ');
+    if (b.k === 'p' && !inner.replace(/<[^>]+>/g, '').trim() && inner.indexOf('qti-') < 0) return;
+    body.push('    <' + (b.k === 'h2' ? 'h2' : 'p') + '>' + inner + '</' + (b.k === 'h2' ? 'h2' : 'p') + '>');
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="light-growth" title="Light and growth" time-dependent="false" xml:lang="en">\n' + decls.join('\n') + '\n  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n  <qti-item-body>\n' + body.join('\n') + '\n  </qti-item-body>\n' + (rp.length ? '  <qti-response-processing>\n' + rp.join('\n') + '\n  </qti-response-processing>\n' : '') + '</qti-assessment-item>\n';
+}
+function cls(o, extra) { var c = (o.cls || []).concat(extra || []); return c.length ? ' class="' + c.join(' ') + '"' : ''; }
+function msgs(o) { return (o.msgMin ? ' data-min-selections-message="' + x(o.msgMin) + '"' : '') + (o.msgMax ? ' data-max-selections-message="' + x(o.msgMax) + '"' : ''); }
+function prompt(o, ind) { return o.prompt.trim() ? ind + '  <qti-prompt>' + x(o.prompt) + '</qti-prompt>\n' : ''; }
+function objXml(o, ind) {
+  var t = TYPES[o.type].qti;
+  if (o.type === 'choice') {
+    var lab = o.labels !== 'upper-alpha' || o.suffix !== 'none' ? ['qti-labels-' + o.labels].concat(o.suffix !== 'none' ? ['qti-labels-suffix-' + o.suffix] : []) : [];
+    return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-choices="' + o.max + '"' + (o.min ? ' min-choices="' + o.min + '"' : '') + ' orientation="' + o.orient + '"' + cls(o, lab.concat(o.orient === 'horizontal' ? ['qti-orientation-horizontal'] : [])) + msgs(o) + '>\n' + prompt(o, ind) + o.choices.map(function (c) { return ind + '  <qti-simple-choice identifier="' + c.id + '"' + (c.fixed ? ' fixed="true"' : '') + '>' + x(c.text) + '</qti-simple-choice>'; }).join('\n') + '\n' + ind + '</' + t + '>';
+  }
+  if (o.type === 'order') return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '"' + (o.part ? ' min-choices="' + o.min + '" max-choices="' + o.max + '"' : '') + ' orientation="' + o.orient + '"' + msgs(o) + '>\n' + prompt(o, ind) + o.choices.map(function (c) { return ind + '  <qti-simple-choice identifier="' + c.id + '"' + (c.fixed ? ' fixed="true"' : '') + '>' + x(c.text) + '</qti-simple-choice>'; }).join('\n') + '\n' + ind + '</' + t + '>';
+  if (o.type === 'match') {
+    var set = function (arr) { return ind + '  <qti-simple-match-set>\n' + arr.map(function (c) { return ind + '    <qti-simple-associable-choice identifier="' + c.id + '" match-max="' + (c.matchMax == null ? 1 : c.matchMax) + '">' + x(c.text) + '</qti-simple-associable-choice>'; }).join('\n') + '\n' + ind + '  </qti-simple-match-set>'; };
+    return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-associations="' + o.max + '"' + (o.min ? ' min-associations="' + o.min + '"' : '') + cls(o, o.tabular ? ['qti-match-tabular'] : []) + msgs(o) + '>\n' + prompt(o, ind) + set(o.src) + '\n' + set(o.tgt) + '\n' + ind + '</' + t + '>';
+  }
+  if (o.type === 'gap') {
+    var txt = o.html.replace(/<span data-gap="([^"]+)"><\/span>/g, function (m, g) { return '<qti-gap identifier="' + g + '"' + (o.gaps[g].required ? ' required="true"' : '') + '/>'; }).replace(/<b>|<\/b>/g, '').replace(/&nbsp;/g, ' ').replace(/<br>/g, '');
+    return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-associations="' + o.max + '"' + msgs(o) + '>\n' + prompt(o, ind) + o.words.map(function (w) { return ind + '  <qti-gap-text identifier="' + w.id + '" match-max="' + w.matchMax + '">' + x(w.text) + '</qti-gap-text>'; }).join('\n') + '\n' + ind + '  <p>' + txt + '</p>\n' + ind + '</' + t + '>';
+  }
+  if (o.type === 'assoc') return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-associations="' + o.max + '">\n' + prompt(o, ind) + o.choices.map(function (c) { return ind + '  <qti-simple-associable-choice identifier="' + c.id + '" match-max="1">' + x(c.text) + '</qti-simple-associable-choice>'; }).join('\n') + '\n' + ind + '</' + t + '>';
+  if (o.type === 'hot') return ind + '<' + t + ' response-identifier="' + o.rid + '" max-choices="' + o.max + '">\n' + prompt(o, ind) + ind + '  <p>' + o.html.replace(/<span data-hot="([^"]+)">([^<]*)<\/span>/g, '<qti-hottext identifier="$1">$2</qti-hottext>') + '</p>\n' + ind + '</' + t + '>';
+  if (o.type === 'ext') return ind + '<' + t + ' response-identifier="' + o.rid + '" expected-lines="' + o.lines + '"' + (o.placeholder ? ' placeholder-text="' + x(o.placeholder) + '"' : '') + (o.format !== 'plain' ? ' format="' + o.format + '"' : '') + (o.maxStr > 1 ? ' max-strings="' + o.maxStr + '"' : '') + cls(o, o.counter ? ['qti-counter-' + o.counter] : []) + '>\n' + prompt(o, ind) + ind + '</' + t + '>';
+  return '';
+}
+function inlineXml(o) {
+  if (!o) return '';
+  if (o.type === 'inline') return '<qti-inline-choice-interaction response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '"' + (o.required ? ' required="true"' : '') + (o.dataPrompt ? ' data-prompt="' + x(o.dataPrompt) + '"' : '') + '>' + o.options.map(function (c) { return '<qti-inline-choice identifier="' + c.id + '">' + x(c.text) + '</qti-inline-choice>'; }).join('') + '</qti-inline-choice-interaction>';
+  if (o.type === 'text') return '<qti-text-entry-interaction response-identifier="' + o.rid + '"' + (o.expLen ? ' expected-length="' + o.expLen + '"' : '') + (o.pattern ? ' pattern-mask="' + x(o.pattern) + '"' : '') + (o.placeholder ? ' placeholder-text="' + x(o.placeholder) + '"' : '') + '/>';
+  return '';
+}
+$$('.views button').forEach(function (b) { b.addEventListener('click', function () {
+  var v = b.dataset.view; $$('.views button').forEach(function (y) { y.setAttribute('aria-pressed', String(y === b)); });
+  page.hidden = v !== 'page'; $('#altview').hidden = v === 'page';
+  if (v === 'xml') { $('#altview').innerHTML = '<pre tabindex="0" aria-label="Item XML, read-only">' + esc(xmlItem()) + '</pre>'; $('#altview pre').focus(); } else page.querySelector('[data-b]').focus();
+}); });
+
+/* ================= dialog ================= */
+var scrim = $('#scrim');
+function dialog(title, body, okLabel, onOk, returnTo) {
+  var back = returnTo || document.activeElement;
+  scrim.innerHTML = '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dh" id="dlg-t">' + title + '</div><div class="db">' + body + '</div><div class="df"><button class="btn primary" type="button" id="dlg-ok">' + okLabel + '</button><button class="btn" type="button" id="dlg-cancel">Cancel</button></div></div>';
+  scrim.hidden = false;
+  function close(ok) { if (ok && onOk() === false) return; scrim.hidden = true; scrim.innerHTML = ''; if (!ok && back && document.contains(back)) back.focus(); }
+  $('#dlg-ok').onclick = function () { close(true); }; $('#dlg-cancel').onclick = function () { close(false); };
+  scrim.onkeydown = function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); } if (e.key === 'Tab') { var f = $$('select, input, button', scrim), a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } };
+  ($('select, input', scrim) || $('#dlg-ok')).focus();
+}
+document.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && S.undo) { e.preventDefault(); M = JSON.parse(S.undo); S.undo = null; render(); say('Undone.'); status('Undone.'); }
+});
+
+render();
+page.querySelector('[data-b="b3"]').focus();
+window.__qe = { M: function () { return M; }, xml: xmlItem };
+})();
+</script>
+</body>
+</html>

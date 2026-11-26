@@ -1010,7 +1010,9 @@
       "title": "attempted item with NULL response",
       "note": "info§2.11.2.2: attempted at least once and at least one response variable 'does not match' its correct response. I1 was attempted, no response was given (NULL); I2 attempted and wrong.",
       "ambiguity": {
-        "question": "Does an attempted item whose response is NULL count as incorrect? Candidates: yes, NULL is not equal to the correct response (I1 counts, N=2); no, qti-match(NULL, x) is NULL so there is no definite non-match (N=1). Spec 2.11.2.2 does not say."
+        "question": "Does an attempted item whose response is NULL count as incorrect? Candidates: yes, NULL is not equal to the correct response (I1 counts, N=2); no, qti-match(NULL, x) is NULL so there is no definite non-match (N=1). Spec 2.11.2.2 does not say.",
+        "decision": "Counts as incorrect (N=2).",
+        "decidedBy": "ADR 0021"
       },
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
@@ -1045,7 +1047,7 @@
         "N": {
           "cardinality": "single",
           "baseType": "integer",
-          "value": 1
+          "value": 2
         }
       }
     },
@@ -1222,6 +1224,11 @@
           "baseType": "integer",
           "value": 0
         }
+      },
+      "ambiguity": {
+        "question": "See ADR 0021.",
+        "decision": "An item without response declarations does not count (ADR 0021, extra decision 9).",
+        "decidedBy": "ADR 0021"
       }
     },
     {

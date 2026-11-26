@@ -260,6 +260,7 @@ export function checkSerializable(doc: XmlDocument): Problem[] {
     const location = i.attribute === undefined ? { steps } : { steps, attribute: i.attribute };
     return {
       ruleId: 'XSD',
+      category: 'spec' as const,
       severity: 'error' as const,
       kind: 'invalid-qti' as const,
       path: pathToString(location),

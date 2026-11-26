@@ -265,6 +265,18 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.INLINE-01.required-min-mismatch':
     'required="{required}" and a minimum of {min} contradict each other; the stricter one applies.',
 
+  'validation.AUTH-01.no-correct-response':
+    'This {interaction} has no correct response or mapping yet, so there is nothing to score against.',
+  'validation.AUTH-02.empty-choice': 'This choice is empty: add text or a picture.',
+  'validation.AUTH-03.too-few-choices': 'An ordering question needs at least two choices, found {count}.',
+  'validation.AUTH-04.single-choice': 'This {interaction} has only one choice.',
+  'validation.AUTH-05.score-never-set':
+    'The outcome SCORE is declared but there is no response processing, so it never changes.',
+  'validation.AUTH-06.never-set':
+    'The printed variable "{identifier}" never gets a value, so the candidate sees nothing useful.',
+  'validation.AUTH-07.empty-body': 'There is nothing to show yet: add text, a picture or an interaction.',
+  'validation.AUTH-08.empty-feedback': 'This feedback is empty.',
+
   // checkSerializable: the model would not be XSD-valid QTI
   'validation.XSD.unknown-root': 'The root element "{element}" is not a QTI document element.',
   'validation.XSD.missing-attribute': 'The element {element} needs the attribute "{attribute}".',

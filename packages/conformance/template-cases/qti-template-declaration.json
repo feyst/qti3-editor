@@ -266,7 +266,9 @@
       "specRef": "info§5.151",
       "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable. The spec does not say what a template variable without default has as value before it is set.",
       "ambiguity": {
-        "question": "info§5.151 / info§2.2: what is the value of a template variable without qti-default-value that processing never sets? NULL (like response variables and non-numeric outcomes), or 0 for numeric base-types (as info§2.2 states for outcome variables)? Candidate A: NULL. Candidate B: 0 for integer/float, NULL otherwise."
+        "question": "info§5.151 / info§2.2: what is the value of a template variable without qti-default-value that processing never sets? NULL (like response variables and non-numeric outcomes), or 0 for numeric base-types (as info§2.2 states for outcome variables)? Candidate A: NULL. Candidate B: 0 for integer/float, NULL otherwise.",
+        "decision": "NULL, also for integer/float: the 0 rule applies to outcomes only (info§2.2.2).",
+        "decidedBy": "ADR 0021"
       },
       "templateDeclarations": [
         "<qti-template-declaration identifier='U' cardinality='single' base-type='integer'/>",

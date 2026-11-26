@@ -292,6 +292,44 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.74.2#DataCharacteristic_InlineChoiceInteraction.Attr_required | info§5.74.3#DataCharacteristic_InlineChoiceInteraction.Attr_min-choices] INLINE-01 negative: required true with min-choices 0 is a warning', () => {
     runCase('INLINE-01 negative: required true with min-choices 0 is a warning');
   });
+  it('[info§5.35#Data_CorrectResponse | info§5.115#Data_ResponseDeclaration] INC-01 positive: choice with a correct response; extended text needs none', () => {
+    runCase('INC-01 positive: choice with a correct response; extended text needs none');
+  });
+  it('[info§5.35#Data_CorrectResponse | info§5.115#Data_ResponseDeclaration] INC-01 negative: choice without correct response or mapping', () => {
+    runCase('INC-01 negative: choice without correct response or mapping');
+  });
+  it('[info§5.35#Data_CorrectResponse | info§5.115#Data_ResponseDeclaration] INC-01 deviation: with a standard template the missing correct response is RPT-01, not a note', () => {
+    runCase(
+      'INC-01 deviation: with a standard template the missing correct response is RPT-01, not a note',
+    );
+  });
+  it('[info§5.132#Data_SimpleChoice | info§5.131#Data_SimpleAssociableChoice] INC-02 positive: choices with text or a picture', () => {
+    runCase('INC-02 positive: choices with text or a picture');
+  });
+  it('[info§5.132#Data_SimpleChoice | info§5.131#Data_SimpleAssociableChoice] INC-02 negative: empty choice', () => {
+    runCase('INC-02 negative: empty choice');
+  });
+  it('[info§5.97#Data_OrderInteraction] INC-03 positive: order with two choices', () => {
+    runCase('INC-03 positive: order with two choices');
+  });
+  it('[info§5.97#Data_OrderInteraction] INC-03 negative: order with one choice', () => {
+    runCase('INC-03 negative: order with one choice');
+  });
+  it('[info§4.6#Root_ResponseProcessing | info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored] INC-04 positive: SCORE with response processing, and SCORE scored externally', () => {
+    runCase('INC-04 positive: SCORE with response processing, and SCORE scored externally');
+  });
+  it('[info§4.6#Root_ResponseProcessing | info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored] INC-04 negative: SCORE without response processing', () => {
+    runCase('INC-04 negative: SCORE without response processing');
+  });
+  it('[info§4.6#Root_ResponseProcessing | info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored] INC-04 deviation: external-scored: the score is set outside the item', () => {
+    runCase('INC-04 deviation: external-scored: the score is set outside the item');
+  });
+  it('[info§5.79#Data_ItemBody] INC-05 positive: item body with text', () => {
+    runCase('INC-05 positive: item body with text');
+  });
+  it('[info§5.79#Data_ItemBody] INC-05 negative: item body with only empty paragraphs', () => {
+    runCase('INC-05 negative: item body with only empty paragraphs');
+  });
   it('[bind-3.0.1#SchematronRules | info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration] PCI-01 positive: context variable declared or QTI_CONTEXT', () => {
     runCase('PCI-01 positive: context variable declared or QTI_CONTEXT');
   });

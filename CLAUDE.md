@@ -1,7 +1,7 @@
 # QTI 3 Editor
 
 Word-achtige editor voor QTI 3.0-toetsmateriaal; web + Tauri (Windows, macOS, Linux).
-Status: specificatiefase, nog geen code.
+Status: in ontwikkeling — zie `docs/status.md` en de ADR's in `docs/besluiten/`.
 
 - Specs: `docs/specs/` (begin bij `README.md`). Besluiten: `docs/besluiten/`. Ontwerpen:
   `docs/ontwerpen/<stap>/`.

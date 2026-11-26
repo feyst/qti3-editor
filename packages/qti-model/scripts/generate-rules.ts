@@ -19,6 +19,7 @@ const outFile = join(here, '../src/validation/generated/rules.ts');
 interface CatalogRule {
   id: string;
   severity: string;
+  category?: string;
   specRef: string[];
   correction?: { kind: string };
   bindings?: Array<{ interaction: string; baseType: string[]; cardinality: string[] }>;
@@ -33,6 +34,7 @@ const meta: Record<string, unknown> = {};
 for (const r of catalog.rules) {
   meta[r.id] = {
     severity: r.severity,
+    category: r.category ?? 'spec',
     specRef: r.specRef,
     ...(r.correction ? { correction: r.correction.kind } : {}),
   };
@@ -46,6 +48,8 @@ export const CATALOG_VERSION = ${JSON.stringify(catalog.version)};
 
 export interface RuleMeta {
   readonly severity: 'error' | 'warning' | 'note';
+  /** spec: follows from the specification; authoring: editor policy (ADR 0013, 0022). */
+  readonly category: 'spec' | 'authoring';
   readonly specRef: readonly string[];
   /** Kind of correction on the literal Schematron (ADR 0007), when the rule has one. */
   readonly correction?: string;

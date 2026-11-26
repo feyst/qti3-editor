@@ -89,7 +89,7 @@ describe('English messages', () => {
     for (const c of allCases.filter((x) => x.polarity !== 'positive')) {
       for (const p of problemsOf(c)) {
         expect(p.specRef).toEqual(RULE_META[p.ruleId]?.specRef);
-        expect(['error', 'warning']).toContain(p.severity);
+        expect(['error', 'warning', 'note']).toContain(p.severity);
       }
     }
   });

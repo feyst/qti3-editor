@@ -1,0 +1,204 @@
+/**
+ * Authoring rules (category `authoring`, ADR 0013 and 0022): editor policy for unfinished or
+ * unusable work. The documents are valid QTI; these are hints for the problem list (F8, Check).
+ */
+import { XINCLUDE_NAMESPACE } from '../../namespaces';
+import type { XmlElement } from '../../xml/nodes';
+import { attr, isQ, kids, qDescendants, textOf } from '../context';
+import type { RuleContext } from '../types';
+import { defineRule } from './define';
+import { interactionsOf, responseOf } from './interactions';
+
+const ITEM = ['item'] as const;
+const MEDIA = ['img', 'picture', 'object', 'math', 'audio', 'video', 'svg'];
+
+function isMediaOrInclude(d: XmlElement): boolean {
+  return MEDIA.includes(d.name) || (d.ns === XINCLUDE_NAMESPACE && d.name === 'include');
+}
+
+/** Text after whitespace, or a picture, media, math or include below the element. */
+function hasContent(ctx: RuleContext, el: XmlElement): boolean {
+  if (textOf(el).trim() !== '') return true;
+  return ctx.elements.some((d) => isMediaOrInclude(d) && ctx.ancestors(d).includes(el));
+}
+
+const SCORABLE = [
+  'qti-choice-interaction',
+  'qti-order-interaction',
+  'qti-associate-interaction',
+  'qti-match-interaction',
+  'qti-gap-match-interaction',
+  'qti-inline-choice-interaction',
+  'qti-hottext-interaction',
+  'qti-text-entry-interaction',
+  'qti-hotspot-interaction',
+  'qti-select-point-interaction',
+  'qti-graphic-order-interaction',
+  'qti-graphic-associate-interaction',
+  'qti-graphic-gap-match-interaction',
+  'qti-position-object-interaction',
+  'qti-slider-interaction',
+];
+
+export const AUTH_01 = defineRule({
+  id: 'AUTH-01',
+  scopes: ITEM,
+  messages: ['no-correct-response'],
+  check(ctx, report) {
+    const rp = kids(ctx.root, 'qti-response-processing')[0];
+    const template = rp !== undefined && attr(rp, 'template') !== undefined;
+    const setCorrect = new Set(
+      qDescendants(ctx.root, 'qti-set-correct-response').map((e) => attr(e, 'identifier')),
+    );
+    for (const el of interactionsOf(ctx, ...SCORABLE)) {
+      const decl = responseOf(ctx, el);
+      if (!decl) continue;
+      // With a standard template a missing correct response is RPT-01 (an error), not this.
+      if (template && decl.identifier === 'RESPONSE') continue;
+      const has =
+        kids(decl.el, 'qti-correct-response', 'qti-mapping', 'qti-area-mapping').length > 0 ||
+        setCorrect.has(decl.identifier);
+      if (!has) {
+        report(el, 'no-correct-response', { interaction: el.name }, { attribute: 'response-identifier' });
+      }
+    }
+  },
+});
+
+export const AUTH_02 = defineRule({
+  id: 'AUTH-02',
+  scopes: ITEM,
+  messages: ['empty-choice'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (
+        isQ(
+          el,
+          'qti-simple-choice',
+          'qti-simple-associable-choice',
+          'qti-inline-choice',
+          'qti-gap-text',
+          'qti-hottext',
+        ) &&
+        !hasContent(ctx, el)
+      ) {
+        report(el, 'empty-choice', { choice: el.name });
+      }
+    }
+  },
+});
+
+const CHOICE_OF: Readonly<Record<string, string>> = {
+  'qti-order-interaction': 'qti-simple-choice',
+  'qti-graphic-order-interaction': 'qti-hotspot-choice',
+  'qti-choice-interaction': 'qti-simple-choice',
+  'qti-inline-choice-interaction': 'qti-inline-choice',
+  'qti-hottext-interaction': 'qti-hottext',
+  'qti-hotspot-interaction': 'qti-hotspot-choice',
+};
+
+export const AUTH_03 = defineRule({
+  id: 'AUTH-03',
+  scopes: ITEM,
+  messages: ['too-few-choices'],
+  check(ctx, report) {
+    for (const el of interactionsOf(ctx, 'qti-order-interaction', 'qti-graphic-order-interaction')) {
+      const count = qDescendants(el, CHOICE_OF[el.name] ?? '').length;
+      if (count < 2) report(el, 'too-few-choices', { count });
+    }
+  },
+});
+
+export const AUTH_04 = defineRule({
+  id: 'AUTH-04',
+  scopes: ITEM,
+  messages: ['single-choice'],
+  check(ctx, report) {
+    const names = [
+      'qti-choice-interaction',
+      'qti-inline-choice-interaction',
+      'qti-hottext-interaction',
+      'qti-hotspot-interaction',
+    ];
+    for (const el of interactionsOf(ctx, ...names)) {
+      if (qDescendants(el, CHOICE_OF[el.name] ?? '').length === 1) {
+        report(el, 'single-choice', { interaction: el.name });
+      }
+    }
+  },
+});
+
+export const AUTH_05 = defineRule({
+  id: 'AUTH-05',
+  scopes: ITEM,
+  messages: ['score-never-set'],
+  check(ctx, report) {
+    const score = ctx.variables.find('SCORE', 'outcome');
+    if (!score || kids(ctx.root, 'qti-response-processing').length > 0) return;
+    if (attr(score.el, 'external-scored') === undefined) report(score.el, 'score-never-set');
+  },
+});
+
+/** Outcomes that the standard response processing templates write (we do not read the template). */
+const TEMPLATE_OUTCOMES = /^(SCORE|MAXSCORE|FEEDBACK|FEEDBACKBASIC)$/;
+
+export const AUTH_06 = defineRule({
+  id: 'AUTH-06',
+  scopes: ITEM,
+  messages: ['never-set'],
+  check(ctx, report) {
+    const rp = kids(ctx.root, 'qti-response-processing')[0];
+    const template = rp !== undefined && attr(rp, 'template') !== undefined;
+    for (const el of ctx.elements) {
+      if (!isQ(el, 'qti-printed-variable')) continue;
+      const id = attr(el, 'identifier');
+      const decl = id === undefined ? undefined : ctx.variables.find(id, 'outcome');
+      if (!id || !decl) continue;
+      const set = ctx.elements.some(
+        (e) =>
+          isQ(e, 'qti-set-outcome-value', 'qti-lookup-outcome-value') && attr(e, 'identifier') === id,
+      );
+      const preset =
+        kids(decl.el, 'qti-default-value').length > 0 ||
+        attr(decl.el, 'external-scored') !== undefined ||
+        (template && TEMPLATE_OUTCOMES.test(id));
+      if (!set && !preset) report(el, 'never-set', { identifier: id }, { attribute: 'identifier' });
+    }
+  },
+});
+
+export const AUTH_07 = defineRule({
+  id: 'AUTH-07',
+  scopes: ['item', 'stimulus'],
+  messages: ['empty-body'],
+  check(ctx, report) {
+    for (const body of ctx.elements) {
+      if (!isQ(body, 'qti-item-body', 'qti-stimulus-body')) continue;
+      const visible =
+        hasContent(ctx, body) ||
+        ctx.elements.some(
+          (d) =>
+            ctx.ancestors(d).includes(body) &&
+            isQ(d) &&
+            (d.name.endsWith('-interaction') || d.name === 'qti-printed-variable'),
+        );
+      if (!visible) report(body, 'empty-body');
+    }
+  },
+});
+
+export const AUTH_08 = defineRule({
+  id: 'AUTH-08',
+  scopes: ['item', 'test'],
+  messages: ['empty-feedback'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (
+        isQ(el, 'qti-modal-feedback', 'qti-feedback-block', 'qti-feedback-inline', 'qti-test-feedback') &&
+        !hasContent(ctx, el)
+      ) {
+        report(el, 'empty-feedback');
+      }
+    }
+  },
+});

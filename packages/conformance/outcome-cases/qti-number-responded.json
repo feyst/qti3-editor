@@ -1076,10 +1076,12 @@
     },
     {
       "id": "cleared-default",
-      "title": "a NULL response against a non-NULL default",
-      "note": "info§2.11.2.4 literally: 'a value that differs from its declared default'. Item with default A where the candidate response is explicitly NULL (value cleared). Format limitation: an explicit NULL ('RESPONSE': null) versus a missing key (default applies) is not described by the case format.",
+      "title": "a response cleared to NULL against a non-NULL default is not responded",
+      "note": "info§2.11.2.4 literally: 'a value that differs from its declared default'. Item with default A where the candidate response is explicitly NULL (value cleared). Format limitation: an explicit NULL ('RESPONSE': null) versus a missing key (default applies) is not described by the case format. ADR 0021: 'default value or NULL' (info§7.19.6) means not answered.",
       "ambiguity": {
-        "question": "Is an attempted item whose response was cleared to NULL, against a non-NULL declared default, 'responded' (literal reading: NULL differs from the default -> counted, N=1) or not (intention: no answer was given -> N=0)?"
+        "question": "Is an attempted item whose response was cleared to NULL, against a non-NULL declared default, 'responded' (literal reading: NULL differs from the default -> counted, N=1) or not (intention: no answer was given -> N=0)?",
+        "decision": "Not responded, N=0 (info§7.19.6: \"default value or NULL\" = not answered).",
+        "decidedBy": "ADR 0021"
       },
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
@@ -1103,7 +1105,7 @@
         "N": {
           "cardinality": "single",
           "baseType": "integer",
-          "value": 1
+          "value": 0
         }
       }
     },

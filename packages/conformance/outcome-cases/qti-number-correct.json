@@ -1150,6 +1150,11 @@
           "baseType": "integer",
           "value": 1
         }
+      },
+      "ambiguity": {
+        "question": "See ADR 0021.",
+        "decision": "An item without response declarations does not count (ADR 0021, extra decision 9).",
+        "decidedBy": "ADR 0021"
       }
     },
     {
@@ -1400,7 +1405,9 @@
       "title": "an item that was not selected for presentation",
       "note": "info§2.11.2.1 counts items in the sub-set; the spec does not say whether an item not selected (selected=false) is part of the sub-set. Case: I1 selected+matching, I2 not selected but matching responses.",
       "ambiguity": {
-        "question": "Is an item that was not selected for presentation part of the sub-set for number-correct at all (candidates: it is never counted -> N=1; it is counted if its responses match -> N=2)? Spec 2.11.2.1 only speaks of 'items in a given sub-set'."
+        "question": "Is an item that was not selected for presentation part of the sub-set for number-correct at all (candidates: it is never counted -> N=1; it is counted if its responses match -> N=2)? Spec 2.11.2.1 only speaks of 'items in a given sub-set'.",
+        "decision": "Not counted (N=1).",
+        "decidedBy": "ADR 0021"
       },
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"

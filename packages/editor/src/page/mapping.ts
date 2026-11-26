@@ -1,0 +1,770 @@
+import {
+  type ItemDocument,
+  MATHML_NAMESPACE,
+  QTI_ASI_NAMESPACE,
+  XINCLUDE_NAMESPACE,
+  type XmlElement,
+  type XmlNode,
+} from '@qti3-editor/qti-model';
+import { type Fragment, type Mark, type Node as PMNode } from '@tiptap/pm/model';
+import { nodeType, markType } from './schemaAccess';
+import { type CommonAttrs, pickCommon, readAttributes, writeAttributes } from './attrs';
+import {
+  INLINE_INTERACTIONS,
+  KEYWORD_CLASS,
+  MARK_SPECIFIC_ATTRS,
+  MARK_TAGS,
+  schema,
+  SECTION_TAGS,
+  SPECIFIC_ATTRS,
+  UNDERLINE_CLASS,
+} from './schema';
+
+/**
+ * Mapping between the item body (the XML tree of `@qti3-editor/qti-model`) and the ProseMirror
+ * document (ADR 0002, vlak.md section 1). It is lossless in meaning: whatever the schema does not
+ * know, or cannot place, becomes an opaque node that keeps the XML subtree as it was. White space
+ * between block elements carries no meaning and is not kept; text in mixed content is kept as is.
+ */
+
+const NEEDS_DESCRIPTION = 'data-qte-needs-description';
+
+const qti = (
+  name: string,
+  attributes: Record<string, string>,
+  children: XmlNode[],
+): XmlElement => ({
+  kind: 'element',
+  name,
+  prefix: null,
+  ns: QTI_ASI_NAMESPACE,
+  namespaces: {},
+  attributes,
+  children,
+});
+
+const isQti = (n: XmlNode, name?: string): boolean =>
+  n.kind === 'element' && n.ns === QTI_ASI_NAMESPACE && (name === undefined || n.name === name);
+
+const isBlank = (n: XmlNode) => n.kind === 'text' && n.value.trim() === '';
+
+const clone = <T>(value: T): T => structuredClone(value);
+
+// ---------------------------------------------------------------------------------------------
+// XML -> ProseMirror
+// ---------------------------------------------------------------------------------------------
+
+type Context = 'doc' | 'flow' | 'html';
+
+const SECTION = new Set<string>(SECTION_TAGS);
+const HTML_BLOCKS = new Set([
+  'p',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'pre',
+  'address',
+  'blockquote',
+  'hr',
+  'ul',
+  'ol',
+  'dl',
+  'table',
+  'figure',
+  'details',
+  'audio',
+  'video',
+  ...SECTION_TAGS,
+]);
+const BLOCK_INTERACTIONS_EXCLUDED = new Set<string>(INLINE_INTERACTIONS);
+const MARK_BY_ELEMENT: Record<string, string> = {
+  strong: 'strong',
+  em: 'em',
+  b: 'b',
+  i: 'i',
+  sub: 'sub',
+  sup: 'sup',
+  code: 'code',
+  kbd: 'kbd',
+  samp: 'samp',
+  var: 'var',
+  cite: 'cite',
+  dfn: 'dfn',
+  abbr: 'abbr',
+  acronym: 'acronym',
+  q: 'q',
+  small: 'small',
+  big: 'big',
+  tt: 'tt',
+  label: 'html_label',
+  a: 'link',
+  bdi: 'bdi',
+  bdo: 'bdo',
+};
+
+function isInteractionName(name: string): boolean {
+  return name.endsWith('-interaction') || name === 'qti-position-object-stage';
+}
+
+/** The item body as a ProseMirror document. */
+export function itemBodyToDoc(body: XmlElement): PMNode {
+  const { common } = readAttributes(body);
+  const children = blocksFrom(body.children, 'doc');
+  const content = children.length ? children : [nodeType('paragraph').create({ implicit: true })];
+  return nodeType('doc').create(common, content);
+}
+
+/** The item body of an item document, or `undefined` for an item without one. */
+export function itemToDoc(item: ItemDocument): PMNode | undefined {
+  const body = item.root.children.find((c): c is XmlElement => isQti(c, 'qti-item-body'));
+  return body ? itemBodyToDoc(body) : undefined;
+}
+
+function blocksFrom(children: readonly XmlNode[], context: Context): PMNode[] {
+  const out: PMNode[] = [];
+  let run: PMNode[] = [];
+  const flush = () => {
+    if (run.some((n) => !(n.isText && (n.text ?? '').trim() === '' && n.marks.length === 0))) {
+      out.push(nodeType('paragraph').create({ implicit: true }, run));
+    }
+    run = [];
+  };
+  for (const child of children) {
+    if (child.kind === 'text') {
+      if (child.value !== '') run.push(schema.text(child.value));
+    } else if (child.kind === 'element') {
+      if (isInlineElement(child, run.length > 0)) {
+        run.push(...inlineFrom(child, []));
+      } else {
+        flush();
+        out.push(blockFrom(child, context));
+      }
+    } else {
+      // comment or processing instruction: inline next to text, a block between blocks
+      if (run.length) run.push(nodeType('opaque_inline').create({ xml: clone(child) }));
+      else out.push(nodeType('opaque_block').create({ xml: clone(child) }));
+    }
+  }
+  flush();
+  return out;
+}
+
+function isInlineElement(el: XmlElement, inRun: boolean): boolean {
+  if (el.ns === MATHML_NAMESPACE) return true;
+  if (el.ns === XINCLUDE_NAMESPACE) return inRun;
+  if (el.ns !== QTI_ASI_NAMESPACE) return inRun; // foreign content next to text is inline
+  if (HTML_BLOCKS.has(el.name)) return false;
+  if (el.name in MARK_BY_ELEMENT || el.name === 'span' || el.name === 'br') return true;
+  if (['img', 'picture', 'ruby'].includes(el.name)) return true;
+  if (['qti-feedback-inline', 'qti-template-inline', 'qti-printed-variable'].includes(el.name))
+    return true;
+  if (BLOCK_INTERACTIONS_EXCLUDED.has(el.name)) return true;
+  if (el.name === 'qti-custom-interaction' || el.name === 'object') return inRun;
+  return false;
+}
+
+function opaque(el: XmlNode, inline: boolean): PMNode {
+  return nodeType(inline ? 'opaque_inline' : 'opaque_block').create({ xml: clone(el) });
+}
+
+/** Makes a container node; when its content does not fit the schema the element stays opaque. */
+function container(
+  typeName: string,
+  attrs: Record<string, unknown>,
+  content: PMNode[],
+  source: XmlElement,
+  inline = false,
+): PMNode {
+  const type = nodeType(typeName);
+  try {
+    return type.createChecked(attrs, content);
+  } catch {
+    return opaque(source, inline);
+  }
+}
+
+function attrsOf(el: XmlElement, node: string): Record<string, unknown> {
+  const { common, specific } = readAttributes(el, SPECIFIC_ATTRS[node] ?? []);
+  return { ...common, ...specific };
+}
+
+function inlineChildren(el: XmlElement): PMNode[] {
+  return el.children.flatMap((c) => inlineFrom(c, []));
+}
+
+function blockFrom(el: XmlElement, context: Context): PMNode {
+  if (el.ns === XINCLUDE_NAMESPACE) return nodeType('xinclude_block').create({ xml: clone(el) });
+  if (el.ns === MATHML_NAMESPACE || el.ns !== QTI_ASI_NAMESPACE) return opaque(el, false);
+  const name = el.name;
+  const flow: Context = context === 'html' ? 'html' : 'flow';
+  switch (name) {
+    case 'p':
+      return container('paragraph', attrsOf(el, 'paragraph'), inlineChildren(el), el);
+    case 'h1':
+    case 'h2':
+    case 'h3':
+    case 'h4':
+    case 'h5':
+    case 'h6':
+      return container(
+        'heading',
+        { ...attrsOf(el, 'heading'), level: Number(name.slice(1)) },
+        inlineChildren(el),
+        el,
+      );
+    case 'address':
+      return container('address', attrsOf(el, 'address'), inlineChildren(el), el);
+    case 'pre':
+      return el.children.every((c) => c.kind === 'text')
+        ? container('code_block', attrsOf(el, 'code_block'), codeText(el), el)
+        : opaque(el, false);
+    case 'hr':
+      return el.children.length === 0
+        ? nodeType('horizontal_rule').create(attrsOf(el, 'horizontal_rule'))
+        : opaque(el, false);
+    case 'blockquote':
+      return container(
+        'blockquote',
+        attrsOf(el, 'blockquote'),
+        blocksFrom(el.children, 'html'),
+        el,
+      );
+    case 'ul':
+    case 'ol':
+      return listFrom(el, name === 'ul' ? 'bullet_list' : 'ordered_list');
+    case 'dl':
+      return definitionListFrom(el);
+    case 'table':
+      return tableFrom(el);
+    case 'figure':
+      return figureFrom(el);
+    case 'details':
+      return detailsFrom(el);
+    case 'audio':
+    case 'video':
+      return nodeType('media').create({ xml: clone(el) });
+    case 'qti-feedback-block':
+      return wrapperFrom(el, 'feedback_block');
+    case 'qti-template-block':
+      return wrapperFrom(el, 'template_block');
+    case 'qti-rubric-block':
+      return context === 'doc' ? wrapperFrom(el, 'rubric_block') : opaque(el, false);
+    default:
+      if (SECTION.has(name)) {
+        return container(
+          'section_block',
+          { ...attrsOf(el, 'section_block'), tag: name },
+          blocksFrom(el.children, flow),
+          el,
+        );
+      }
+      if (isInteractionName(name) && !BLOCK_INTERACTIONS_EXCLUDED.has(name) && context !== 'html') {
+        return nodeType('interaction').create({ xml: clone(el) });
+      }
+      return opaque(el, false);
+  }
+}
+
+function codeText(el: XmlElement): PMNode[] {
+  const text = el.children.map((c) => (c.kind === 'text' ? c.value : '')).join('');
+  return text ? [schema.text(text)] : [];
+}
+
+function listFrom(el: XmlElement, type: 'bullet_list' | 'ordered_list'): PMNode {
+  const items: PMNode[] = [];
+  for (const c of el.children) {
+    if (isBlank(c)) continue;
+    if (c.kind !== 'element') return opaque(el, false);
+    if (!isQti(c, 'li')) return opaque(el, false);
+    const content = blocksFrom(c.children, 'flow');
+    items.push(
+      container(
+        'list_item',
+        attrsOf(c, 'list_item'),
+        content.length ? content : [emptyImplicit()],
+        c,
+      ),
+    );
+  }
+  return container(type, attrsOf(el, type), items, el);
+}
+
+const emptyImplicit = () => nodeType('paragraph').create({ implicit: true });
+
+function definitionListFrom(el: XmlElement): PMNode {
+  const items: PMNode[] = [];
+  for (const c of el.children) {
+    if (isBlank(c)) continue;
+    if (c.kind !== 'element') return opaque(el, false);
+    if (isQti(c, 'dt'))
+      items.push(container('definition_term', attrsOf(c, 'definition_term'), inlineChildren(c), c));
+    else if (isQti(c, 'dd')) {
+      const content = blocksFrom(c.children, 'flow');
+      items.push(
+        container(
+          'definition_description',
+          attrsOf(c, 'definition_description'),
+          content.length ? content : [emptyImplicit()],
+          c,
+        ),
+      );
+    } else return opaque(el, false);
+  }
+  return container('definition_list', attrsOf(el, 'definition_list'), items, el);
+}
+
+function rowsFrom(el: XmlElement): PMNode[] | null {
+  const rows: PMNode[] = [];
+  for (const r of el.children) {
+    if (isBlank(r)) continue;
+    if (r.kind !== 'element' || !isQti(r, 'tr')) return null;
+    const cells: PMNode[] = [];
+    for (const c of r.children) {
+      if (isBlank(c)) continue;
+      if (c.kind !== 'element') return null;
+      if (!isQti(c, 'td') && !isQti(c, 'th')) return null;
+      const type = c.name === 'td' ? 'table_cell' : 'table_header';
+      const content = blocksFrom(c.children, 'flow');
+      cells.push(
+        container(type, attrsOf(c, type), content.length ? content : [emptyImplicit()], c),
+      );
+    }
+    rows.push(container('table_row', attrsOf(r, 'table_row'), cells, r));
+  }
+  return rows;
+}
+
+function tableFrom(el: XmlElement): PMNode {
+  const parts: PMNode[] = [];
+  const loose: PMNode[] = [];
+  const flushLoose = () => {
+    if (loose.length) parts.push(nodeType('table_body').create({}, loose.splice(0)));
+  };
+  for (const c of el.children) {
+    if (isBlank(c)) continue;
+    if (c.kind !== 'element') return opaque(el, false);
+    if (c.ns !== QTI_ASI_NAMESPACE) return opaque(el, false);
+    switch (c.name) {
+      case 'caption':
+        parts.push(container('table_caption', attrsOf(c, 'table_caption'), inlineChildren(c), c));
+        break;
+      case 'colgroup': {
+        const cols = c.children.filter((x) => !isBlank(x));
+        if (!cols.every((x) => isQti(x, 'col'))) return opaque(el, false);
+        parts.push(
+          container(
+            'table_colgroup',
+            attrsOf(c, 'colgroup'),
+            cols.map((x) => nodeType('table_col').create(attrsOf(x as XmlElement, 'col'))),
+            c,
+          ),
+        );
+        break;
+      }
+      case 'thead':
+      case 'tbody':
+      case 'tfoot': {
+        const rows = rowsFrom(c);
+        if (!rows) return opaque(el, false);
+        const type = { thead: 'table_head', tbody: 'table_body', tfoot: 'table_foot' }[c.name];
+        parts.push(container(type, attrsOf(c, type), rows, c));
+        break;
+      }
+      case 'tr': {
+        const rows = rowsFrom({ ...el, children: [c] });
+        if (!rows) return opaque(el, false);
+        loose.push(...rows);
+        break;
+      }
+      default:
+        return opaque(el, false);
+    }
+    if (c.name !== 'tr') flushLoose();
+  }
+  flushLoose();
+  return container('table', attrsOf(el, 'table'), parts, el);
+}
+
+function figureFrom(el: XmlElement): PMNode {
+  // The caption may come first or last; it keeps its place.
+  const out: PMNode[] = [];
+  let rest: XmlNode[] = [];
+  const flush = () => {
+    out.push(...blocksFrom(rest, 'html'));
+    rest = [];
+  };
+  for (const c of el.children) {
+    if (c.kind === 'element' && isQti(c, 'figcaption')) {
+      flush();
+      out.push(container('figcaption', attrsOf(c, 'figcaption'), inlineChildren(c), c));
+    } else rest.push(c);
+  }
+  flush();
+  return container('figure', attrsOf(el, 'figure'), out, el);
+}
+
+function detailsFrom(el: XmlElement): PMNode {
+  const first = el.children.find((c) => !isBlank(c));
+  if (!first || first.kind !== 'element' || !isQti(first, 'summary')) return opaque(el, false);
+  const rest = el.children.slice(el.children.indexOf(first) + 1);
+  const summary = container('summary', attrsOf(first, 'summary'), inlineChildren(first), first);
+  return container('details', attrsOf(el, 'details'), [summary, ...blocksFrom(rest, 'html')], el);
+}
+
+/** feedback, template and rubric blocks: their `qti-content-body` holds the blocks. */
+function wrapperFrom(
+  el: XmlElement,
+  type: 'feedback_block' | 'template_block' | 'rubric_block',
+): PMNode {
+  const bodyIndex = el.children.findIndex((c) => isQti(c, 'qti-content-body'));
+  const body = el.children[bodyIndex] as XmlElement | undefined;
+  if (!body) return opaque(el, false);
+  const pre = el.children.slice(0, bodyIndex).filter((c) => !isBlank(c));
+  const post = el.children.slice(bodyIndex + 1).filter((c) => !isBlank(c));
+  const content = blocksFrom(body.children, 'html');
+  return container(
+    type,
+    { ...attrsOf(el, type), pre: clone(pre), post: clone(post), bodyAttrs: { ...body.attributes } },
+    content,
+    el,
+  );
+}
+
+function inlineFrom(node: XmlNode, marks: readonly Mark[]): PMNode[] {
+  if (node.kind === 'text') return node.value === '' ? [] : [schema.text(node.value, marks)];
+  if (node.kind !== 'element')
+    return [nodeType('opaque_inline').create({ xml: clone(node) }, null, marks)];
+  const atom = (type: string, extra: Record<string, unknown> = {}) =>
+    nodeType(type).create({ xml: clone(node), ...extra }, null, marks);
+  if (node.ns === MATHML_NAMESPACE) return [atom('math')];
+  if (node.ns === XINCLUDE_NAMESPACE) return [atom('xinclude_inline')];
+  if (node.ns !== QTI_ASI_NAMESPACE) return [atom('opaque_inline')];
+  const name = node.name;
+  if (name === 'br')
+    return Object.keys(node.attributes).length
+      ? [atom('opaque_inline')]
+      : [nodeType('hard_break').create(null, null, marks)];
+  if (name === 'img') {
+    const { common, specific } = readAttributes(node, SPECIFIC_ATTRS['image']);
+    const needs = common.data[NEEDS_DESCRIPTION] === 'true';
+    Reflect.deleteProperty(common.data, NEEDS_DESCRIPTION);
+    return [
+      nodeType('image').create({ ...common, ...specific, needsDescription: needs }, null, marks),
+    ];
+  }
+  if (name === 'picture') return [atom('picture')];
+  if (name === 'ruby') return [atom('ruby')];
+  if (name === 'object') return [atom('opaque_inline')];
+  if (name === 'qti-printed-variable') return [atom('printed_variable')];
+  if (name === 'qti-custom-interaction' || BLOCK_INTERACTIONS_EXCLUDED.has(name))
+    return [atom('interaction_inline')];
+  if (name === 'qti-feedback-inline' || name === 'qti-template-inline') {
+    const type = name === 'qti-feedback-inline' ? 'feedback_inline' : 'template_inline';
+    return [container(type, attrsOf(node, type), inlineChildren(node), node, true)];
+  }
+  const markName = name === 'span' ? spanMark(node) : MARK_BY_ELEMENT[name];
+  if (markName && node.children.length > 0) {
+    if (markName === 'link' && node.attributes['href'] === undefined)
+      return [atom('opaque_inline')];
+    const specific = MARK_SPECIFIC_ATTRS[markName] ?? [];
+    const { common, specific: spec } = readAttributes(node, specific);
+    const mark = markType(markName).create({ ...common, ...spec });
+    const next = mark.addToSet([...marks]);
+    return node.children.flatMap((c) => inlineFrom(c, next));
+  }
+  return [atom('opaque_inline')];
+}
+
+function spanMark(el: XmlElement): string {
+  const classes = (el.attributes['class'] ?? '').split(/\s+/);
+  if (classes.includes(UNDERLINE_CLASS)) return 'underline';
+  if (classes.includes(KEYWORD_CLASS)) return 'keyword';
+  return 'span_attrs';
+}
+
+// ---------------------------------------------------------------------------------------------
+// ProseMirror -> XML
+// ---------------------------------------------------------------------------------------------
+
+export interface WriteOptions {
+  /** Called for every XML element written for a node (and for stored atoms), with the document position. */
+  onElement?: (el: XmlElement, pos: number, node: PMNode) => void;
+}
+
+function element(
+  name: string,
+  attributes: Record<string, string>,
+  children: XmlNode[],
+): XmlElement {
+  return qti(name, attributes, children);
+}
+
+/** The `qti-item-body` element for a document. */
+export function docToItemBody(doc: PMNode, options: WriteOptions = {}): XmlElement {
+  const body = element('qti-item-body', writeAttributes(pickCommon(doc.attrs)), []);
+  body.children = blocksToXml(doc, 0, options);
+  options.onElement?.(body, 0, doc);
+  return body;
+}
+
+function specificOf(node: PMNode, keys: readonly string[]): Record<string, string | null> {
+  return Object.fromEntries(
+    keys.map((k) => [k, (node.attrs[k] as string | null | undefined) ?? null]),
+  );
+}
+
+function attributesOf(node: PMNode, specificKey?: string): Record<string, string> {
+  const keys = specificKey ? (SPECIFIC_ATTRS[specificKey] ?? []) : [];
+  return writeAttributes(pickCommon(node.attrs), specificOf(node, keys));
+}
+
+function blocksToXml(parent: PMNode, parentPos: number, options: WriteOptions): XmlNode[] {
+  const out: XmlNode[] = [];
+  let lastUnwrapped = false;
+  parent.forEach((child, offset) => {
+    const pos = parentPos + offset + (parent.type.name === 'doc' ? 0 : 1);
+    const isImplicit =
+      child.type.name === 'paragraph' &&
+      child.attrs['implicit'] === true &&
+      !lastUnwrapped &&
+      attributeCountOf(child) === 0;
+    if (isImplicit) {
+      out.push(...inlineToXml(child.content, pos + 1, options));
+      lastUnwrapped = true;
+      return;
+    }
+    lastUnwrapped = false;
+    out.push(blockToXml(child, pos, options));
+  });
+  return out;
+}
+
+const attributeCountOf = (n: PMNode) => Object.keys(writeAttributes(pickCommon(n.attrs))).length;
+
+function stored(node: PMNode, pos: number, options: WriteOptions): XmlNode {
+  const copy = clone(node.attrs['xml'] as XmlNode);
+  if (copy.kind === 'element') options.onElement?.(copy, pos, node);
+  return copy;
+}
+
+function blockToXml(node: PMNode, pos: number, options: WriteOptions): XmlNode {
+  const kids = (n = node) => blocksToXml(n, pos, options);
+  const make = (
+    name: string,
+    attributes: Record<string, string>,
+    children: XmlNode[],
+  ): XmlElement => {
+    const el = element(name, attributes, children);
+    options.onElement?.(el, pos, node);
+    return el;
+  };
+  const type = node.type.name;
+  switch (type) {
+    case 'paragraph':
+      return make('p', attributesOf(node), inlineToXml(node.content, pos + 1, options));
+    case 'heading':
+      return make(
+        `h${String(node.attrs['level'])}`,
+        attributesOf(node),
+        inlineToXml(node.content, pos + 1, options),
+      );
+    case 'address':
+      return make('address', attributesOf(node), inlineToXml(node.content, pos + 1, options));
+    case 'code_block':
+      return make(
+        'pre',
+        attributesOf(node),
+        node.textContent ? [{ kind: 'text', value: node.textContent }] : [],
+      );
+    case 'horizontal_rule':
+      return make('hr', attributesOf(node, 'horizontal_rule'), []);
+    case 'blockquote':
+      return make('blockquote', attributesOf(node, 'blockquote'), kids());
+    case 'bullet_list':
+      return make('ul', attributesOf(node), kids());
+    case 'ordered_list':
+      return make('ol', attributesOf(node), kids());
+    case 'list_item':
+      return make('li', attributesOf(node), kids());
+    case 'definition_list':
+      return make('dl', attributesOf(node), kids());
+    case 'definition_term':
+      return make('dt', attributesOf(node), inlineToXml(node.content, pos + 1, options));
+    case 'definition_description':
+      return make('dd', attributesOf(node), kids());
+    case 'table':
+      return make('table', attributesOf(node, 'table'), kids());
+    case 'table_caption':
+      return make('caption', attributesOf(node), inlineToXml(node.content, pos + 1, options));
+    case 'table_colgroup':
+      return make('colgroup', attributesOf(node, 'colgroup'), kids());
+    case 'table_col':
+      return make('col', attributesOf(node, 'col'), []);
+    case 'table_head':
+      return make('thead', attributesOf(node), kids());
+    case 'table_body':
+      return make('tbody', attributesOf(node), kids());
+    case 'table_foot':
+      return make('tfoot', attributesOf(node), kids());
+    case 'table_row':
+      return make('tr', attributesOf(node), kids());
+    case 'table_cell':
+      return make('td', attributesOf(node, 'table_cell'), kids());
+    case 'table_header':
+      return make('th', attributesOf(node, 'table_header'), kids());
+    case 'figure':
+      return make('figure', attributesOf(node), kids());
+    case 'figcaption':
+      return make('figcaption', attributesOf(node), inlineToXml(node.content, pos + 1, options));
+    case 'section_block':
+      return make(node.attrs['tag'] as string, attributesOf(node), kids());
+    case 'details':
+      return make('details', attributesOf(node, 'details'), kids());
+    case 'summary':
+      return make('summary', attributesOf(node), inlineToXml(node.content, pos + 1, options));
+    case 'media':
+    case 'opaque_block':
+    case 'xinclude_block':
+    case 'interaction':
+      return stored(node, pos, options);
+    case 'feedback_block':
+    case 'template_block':
+    case 'rubric_block': {
+      const tag = {
+        feedback_block: 'qti-feedback-block',
+        template_block: 'qti-template-block',
+        rubric_block: 'qti-rubric-block',
+      }[type];
+      const body = element(
+        'qti-content-body',
+        { ...(node.attrs['bodyAttrs'] as Record<string, string>) },
+        kids(),
+      );
+      return make(tag, attributesOf(node, type), [
+        ...clone(node.attrs['pre'] as XmlNode[]),
+        body,
+        ...clone(node.attrs['post'] as XmlNode[]),
+      ]);
+    }
+    default:
+      throw new Error(`No XML mapping for block node "${type}"`);
+  }
+}
+
+function markElement(mark: Mark): XmlElement {
+  const specific = specificOfMark(mark);
+  const common = pickCommon(mark.attrs);
+  const name = mark.type.name;
+  const forced = name === 'underline' ? UNDERLINE_CLASS : name === 'keyword' ? KEYWORD_CLASS : null;
+  const withClass: CommonAttrs =
+    forced && !common.classes.includes(forced)
+      ? { ...common, classes: [forced, ...common.classes] }
+      : common;
+  return element(MARK_TAGS[name] ?? name, writeAttributes(withClass, specific), []);
+}
+
+function specificOfMark(mark: Mark): Record<string, string | null> {
+  return Object.fromEntries(
+    (MARK_SPECIFIC_ATTRS[mark.type.name] ?? []).map((k) => [
+      k,
+      (mark.attrs[k] as string | null | undefined) ?? null,
+    ]),
+  );
+}
+
+function inlineToXml(content: Fragment, basePos: number, options: WriteOptions): XmlNode[] {
+  const root: XmlNode[] = [];
+  const stack: { mark: Mark; el: XmlElement }[] = [];
+  const target = () => stack.at(-1)?.el.children ?? root;
+  content.forEach((node, offset) => {
+    const pos = basePos + offset;
+    // keep the marks the node shares with the open elements, close the rest, open the new ones
+    let keep = 0;
+    while (keep < stack.length && keep < node.marks.length) {
+      const open = stack[keep];
+      const next = node.marks[keep];
+      if (!open || !next || !open.mark.eq(next)) break;
+      keep += 1;
+    }
+    stack.length = keep;
+    for (const mark of node.marks.slice(keep)) {
+      const el = markElement(mark);
+      target().push(el);
+      stack.push({ mark, el });
+      options.onElement?.(el, pos, node);
+    }
+    target().push(...inlineNodeToXml(node, pos, options));
+  });
+  return root;
+}
+
+function inlineNodeToXml(node: PMNode, pos: number, options: WriteOptions): XmlNode[] {
+  const type = node.type.name;
+  const make = (
+    name: string,
+    attributes: Record<string, string>,
+    children: XmlNode[],
+  ): XmlElement => {
+    const el = element(name, attributes, children);
+    options.onElement?.(el, pos, node);
+    return el;
+  };
+  switch (type) {
+    case 'text':
+      return [{ kind: 'text', value: node.text ?? '' }];
+    case 'hard_break':
+      return [make('br', {}, [])];
+    case 'image': {
+      const attrs = attributesOf(node, 'image');
+      if (node.attrs['needsDescription'] === true) attrs[NEEDS_DESCRIPTION] = 'true';
+      return [make('img', attrs, [])];
+    }
+    case 'feedback_inline':
+      return [
+        make(
+          'qti-feedback-inline',
+          attributesOf(node, type),
+          inlineToXml(node.content, pos + 1, options),
+        ),
+      ];
+    case 'template_inline':
+      return [
+        make(
+          'qti-template-inline',
+          attributesOf(node, type),
+          inlineToXml(node.content, pos + 1, options),
+        ),
+      ];
+    case 'picture':
+    case 'math':
+    case 'interaction_inline':
+    case 'printed_variable':
+    case 'ruby':
+    case 'xinclude_inline':
+    case 'opaque_inline':
+      return [stored(node, pos, options)];
+    default:
+      throw new Error(`No XML mapping for inline node "${type}"`);
+  }
+}
+
+/**
+ * The item document with its body replaced by the one written from `doc`. Everything outside the
+ * body (declarations, response processing, stylesheets, ...) stays as it was. Returns a new
+ * document; the input is not changed.
+ */
+export function applyDocToItem(
+  item: ItemDocument,
+  doc: PMNode,
+  options: WriteOptions = {},
+): ItemDocument {
+  const body = docToItemBody(doc, options);
+  const root = { ...item.root, children: [...item.root.children] };
+  const index = root.children.findIndex((c) => isQti(c, 'qti-item-body'));
+  if (index >= 0) root.children[index] = body;
+  else root.children.push(body);
+  return { ...item, root };
+}

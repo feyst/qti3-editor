@@ -131,3 +131,14 @@ export * as validation from './validation';
 
 // Validation layer (src/validation/).
 export * from './validation';
+
+// Content packaging (src/cp/). The whole API lives under `cp`; the platform layer needs
+// `readPackage`/`writePackage` and the `QtiPackage`/`PackageFiles` types.
+export * as cp from './cp/index';
+export {
+  readPackage,
+  writePackage,
+  type PackageFiles,
+  type PackageMessage,
+  type QtiPackage,
+} from './cp/index';

@@ -2,9 +2,9 @@
   "$comment": "Validatieregels bovenop de XSD (ADR 0007). Bron: de Schematron-regels die in de ASI 3.0.1-XSD zijn ingebed (bind-3.0.1#SchematronRules), gecorrigeerd waar ze aantoonbaar iets anders testen dan bedoeld, plus bindingseisen uit het Information Model. Eisen staan in eigen woorden; spec-tekst staat via specRef. Handmatig onderhouden door de qti-spec-analist; docs/validatieregels.md wordt hieruit gegenereerd met node spec/tools/render-rules.mjs.",
   "version": "2026-11-26",
   "severities": {
-    "error": "Het document schendt een normatieve eis; de editor mag het niet zo opslaan zonder melding.",
-    "warning": "Toegestaan volgens de letter van de spec, maar vrijwel zeker niet bedoeld of slecht ondersteund.",
-    "note": "Geldige QTI, maar onvoltooid werk (ADR 0013, 0022): komt in de problemenlijst als hint, blokkeert niets, ook export niet."
+    "error": "Spec-regel: het document schendt een normatieve eis. Auteursregel: het item is voor de kandidaat echt kapot. Opslaan gaat door; export en Check package blokkeren (ADR 0013).",
+    "warning": "Toegestaan volgens de letter van de spec, maar vrijwel zeker niet bedoeld, slecht ondersteund of nog niet af. Blokkeert niets.",
+    "note": "Hint: geldig en mogelijk bedoeld, maar vaak onvoltooid. Blokkeert niets."
   },
   "rules": [
     {
@@ -26,7 +26,8 @@
       "correction": {
         "kind": "aangevuld",
         "note": "De Schematron controleert alleen het voorvoegsel \"data-\". De eisen \"minstens één teken na het koppelteken\" en \"geen hoofdletters\" komen uit de beschrijving van dataExtension in het Information Model en zijn toegevoegd."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "NEST-01",
@@ -45,7 +46,8 @@
       "correction": {
         "kind": "typfout",
         "note": "De twintig bronpatronen bevatten elf verschillende typfouten in elementnamen (o.a. qti-ordeer-interaction, qti-uploadd-interaction, qi-gap-match-interaction, qti-inloine-choice-interaction) en daardoor per interactie ontbrekende combinaties; de context van patroon 20A heet qti-custom-interation en vuurt nooit. De bedoeling (\"interacties nesten niet\") is eenduidig en voor alle interacties gelijk; wij toetsen die uniform."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "MINMAX-01",
@@ -67,7 +69,8 @@
         "08B",
         "09B"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "MINMAX-02",
@@ -86,7 +89,8 @@
         "12B",
         "18B"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "MINMAX-03",
@@ -105,7 +109,8 @@
         "_3",
         "_4"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "MINMAX-04",
@@ -124,7 +129,8 @@
       "correction": {
         "kind": "uitzondering-toegevoegd",
         "note": "De bronregel kent de uitzondering voor 0 niet en keurt daardoor max-plays=\"0\" min-plays=\"1\" af, terwijl het Information Model 0 als \"geen limiet\" definieert."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "MINMAX-05",
@@ -140,7 +146,8 @@
       "source": [
         "schematron:RULE_SET_INTERACTION_14B"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "STRID-01",
@@ -157,7 +164,8 @@
         "schematron:RULE_SET_INTERACTION_01B",
         "03B"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "BIND-01",
@@ -172,7 +180,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "IDREF-01",
@@ -190,7 +199,8 @@
       "correction": {
         "kind": "validatorgat",
         "note": "Dit is een gewone XSD-eis (ID/IDREF-integriteit). Xerces controleert hem, libxml2 (onze validate.mjs) niet: libxml2 meldt dubbele ID's wel, maar ontbrekende IDREF-doelen niet. Daarom staat hij hier, zodat de validatielaag hem afdekt."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "BIND-02",
@@ -436,7 +446,8 @@
           ],
           "specRef": "info§5.45#Data_EndAttemptInteraction"
         }
-      ]
+      ],
+      "category": "spec"
     },
     {
       "id": "BIND-03",
@@ -453,7 +464,8 @@
         "info-model",
         "schematron:RULE_SET_SPECIFIC_CLASS_RESPONSEDEC"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "ORDER-01",
@@ -469,7 +481,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "POS-01",
@@ -484,7 +497,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "STR-01",
@@ -500,7 +514,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "HOT-01",
@@ -516,7 +531,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "COORDS-01",
@@ -535,7 +551,8 @@
       "correction": {
         "kind": "tegenstrijdigheid",
         "note": "Voor shape default zegt het Information Model dat er geen coördinaten gegeven horen te worden, maar coords is in de XSD verplicht en het patroon eist minstens drie waarden. Om XSD-geldig te blijven schrijft de editor bij default coords die het hele beeld beslaan (0,0,100%,100%) en negeert ze bij het lezen."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "PCI-03",
@@ -550,7 +567,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "SCOPE-01",
@@ -566,7 +584,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "ID-01",
@@ -581,7 +600,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "SHOW-01",
@@ -598,7 +618,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "SHOW-02",
@@ -614,7 +635,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "PV-01",
@@ -629,7 +651,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "RP-01",
@@ -645,7 +668,8 @@
       "source": [
         "schematron:RULE_SET_GENERAL_1"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "RUBRIC-01",
@@ -661,7 +685,8 @@
       "source": [
         "schematron:RULE_SET_RUBRICBLOCK"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "OUTCOME-01",
@@ -680,7 +705,8 @@
       "correction": {
         "kind": "opmerking",
         "note": "Let op: normal-minimum heeft in 3.0.1 default 0.0. Een mastery-value onder 0 is dus ook zonder expliciete normal-minimum fout."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "ARIA-01",
@@ -695,7 +721,8 @@
       "source": [
         "schematron:RULE_SET_ARIA_ROLES_1"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "ARIA-02",
@@ -713,7 +740,8 @@
       "correction": {
         "kind": "opmerking",
         "note": "De spec beperkt alleen h1, niet h2-h6. Wij breiden de regel niet uit; de editor kan voor h2-h6 wel dezelfde keuzes aanbieden (ontwerpkeuze)."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "PCI-01",
@@ -729,7 +757,8 @@
       "source": [
         "schematron:RULE_SET_INTERACTION_20B"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "PCI-02",
@@ -748,7 +777,8 @@
       "correction": {
         "kind": "attribuutnaam",
         "note": "De bronregel test @templateIdentifier; dat attribuut bestaat niet (het heet template-identifier), waardoor elke PCI met een qti-template-variable faalt."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "LABEL-01",
@@ -763,7 +793,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "DECL-01",
@@ -779,7 +810,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "DECL-02",
@@ -794,7 +826,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "VAL-01",
@@ -811,7 +844,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "MAP-01",
@@ -827,7 +861,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "RP-02",
@@ -843,7 +878,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "RP-03",
@@ -859,7 +895,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "EXPR-01",
@@ -874,7 +911,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "EXPR-02",
@@ -893,7 +931,8 @@
       "correction": {
         "kind": "opmerking",
         "note": "Uitbreiding van RP-01: de Schematron controleert alleen drie van de acht, en alleen in item-RP."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "EXPR-03",
@@ -908,7 +947,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "RPT-01",
@@ -923,7 +963,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "RPT-02",
@@ -938,7 +979,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "TPL-01",
@@ -954,7 +996,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "TPL-02",
@@ -969,7 +1012,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "FB-01",
@@ -984,7 +1028,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "ADAPT-01",
@@ -1000,7 +1045,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "CAT-01",
@@ -1016,7 +1062,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "CAT-02",
@@ -1032,7 +1079,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "CAT-03",
@@ -1048,7 +1096,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "SSML-01",
@@ -1064,7 +1113,8 @@
         "info-model",
         "data-ssml 1.0"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "OUT-01",
@@ -1082,7 +1132,8 @@
       "correction": {
         "kind": "opmerking",
         "note": "Officiële voorbeelden declareren SCORE soms als integer. Blijft een fout (MUST in info §2.2.2.3); bij import biedt de editor aan het type naar float om te zetten en controleert dan de regels die SCORE zetten (integer-expressies vragen qti-integer-to-float)."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "BIND-04",
@@ -1098,7 +1149,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "TIME-01",
@@ -1114,7 +1166,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "TEST-01",
@@ -1129,7 +1182,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "TEST-02",
@@ -1144,7 +1198,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "TEST-03",
@@ -1160,7 +1215,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "TEST-04",
@@ -1176,7 +1232,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "TEST-05",
@@ -1192,7 +1249,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "TEST-06",
@@ -1208,7 +1266,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "TEST-07",
@@ -1225,7 +1284,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "STIM-01",
@@ -1240,7 +1300,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "PKG-01",
@@ -1255,7 +1316,8 @@
       "source": [
         "impl"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "PKG-02",
@@ -1273,7 +1335,8 @@
       "correction": {
         "kind": "tegenstrijdigheid",
         "note": "Het Implementation Guide noemt imsqti_responseprocessing_xmlv3p0 en voor usage data imsqti_usagedata_xmlv3p0; de CP 3.0.1-XSD kent alleen imsqti_resprocessing_xmlv3p0 en qtiusagedata/xml. De editor schrijft de XSD-waarden en herkent beide bij lezen."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "PKG-03",
@@ -1291,7 +1354,8 @@
       "correction": {
         "kind": "opmerking",
         "note": "Na toetsing aan het officiële corpus (veel pakketten zonder dependencies) teruggebracht van error naar warning; de editor schrijft bij export wel altijd volledige dependencies (ADR 0015)."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "PKG-04",
@@ -1308,7 +1372,8 @@
         "info-model",
         "md-bind"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "PKG-05",
@@ -1326,7 +1391,8 @@
       "correction": {
         "kind": "opmerking",
         "note": "XXE staat in impl §6.7; zip-slip is een algemene beveiligingseis die wij toevoegen."
-      }
+      },
+      "category": "spec"
     },
     {
       "id": "TEST-08",
@@ -1341,7 +1407,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "LANG-01",
@@ -1357,7 +1424,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "EXPR-04",
@@ -1374,7 +1442,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "INLINE-01",
@@ -1390,7 +1459,8 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": null,
+      "category": "spec"
     },
     {
       "id": "ALT-01",
@@ -1406,15 +1476,16 @@
       "source": [
         "editor (ADR 0013, 0019)"
       ],
-      "correction": null
+      "correction": null,
+      "category": "authoring"
     },
     {
-      "id": "INC-01",
+      "id": "AUTH-01",
       "title": "Interactie zonder juist antwoord",
-      "requirement": "Een interactie die automatisch te scoren is, heeft in haar response-declaratie geen qti-correct-response en geen qti-mapping of qti-area-mapping. Dat is geldige QTI (qti-correct-response is optioneel), maar er is dan niets om tegen te scoren. Uitgezonderd: interacties die naar hun aard handmatig of niet gescoord worden (extended text, upload, drawing, media, end attempt, custom, PCI). Een ontbrekende correct response bij een RP-template valt onder RPT-01 (error), niet hieronder.",
+      "requirement": "Een automatisch te scoren interactie heeft in haar response-declaratie geen qti-correct-response, qti-mapping of qti-area-mapping, dus er is niets om tegen te scoren. Geldige QTI: de correct response is optioneel. Niet voor interacties die naar hun aard handmatig of niet gescoord worden (extended text, upload, drawing, media, end attempt, custom, PCI). Bij een RP-template zonder correct response geldt RPT-01 (error) en niet deze regel.",
       "context": "qti-choice-interaction, qti-order-interaction, qti-associate-interaction, qti-match-interaction, qti-gap-match-interaction, qti-inline-choice-interaction, qti-hottext-interaction, qti-text-entry-interaction, qti-hotspot-interaction, qti-select-point-interaction, qti-graphic-order-interaction, qti-graphic-associate-interaction, qti-graphic-gap-match-interaction, qti-position-object-interaction, qti-slider-interaction",
-      "check": "declaratie van @response-identifier heeft geen qti-correct-response, qti-mapping of qti-area-mapping ⇒ note.",
-      "severity": "note",
+      "check": "declaratie van @response-identifier zonder qti-correct-response, qti-mapping en qti-area-mapping ⇒ warning.",
+      "severity": "warning",
       "specRef": [
         "info§5.35#Data_CorrectResponse",
         "info§5.115#Data_ResponseDeclaration"
@@ -1422,15 +1493,16 @@
       "source": [
         "editor (ADR 0013, 0022)"
       ],
-      "correction": null
+      "correction": null,
+      "category": "authoring"
     },
     {
-      "id": "INC-02",
+      "id": "AUTH-02",
       "title": "Lege keuze",
-      "requirement": "Een keuze heeft geen inhoud: geen tekst (na witruimte), geen img, picture, object, math of andere inhoud. Geldig volgens de XSD, maar de kandidaat ziet een leeg antwoord. Niet voor elementen die per definitie leeg zijn (qti-gap, qti-hotspot-choice, qti-associable-hotspot).",
+      "requirement": "Een keuze zonder inhoud: geen tekst na witruimte en geen img, picture, object, m:math, audio, video, svg, xi:include. De kandidaat ziet een leeg antwoord. Niet voor elementen die per definitie leeg zijn (qti-gap, qti-hotspot-choice, qti-associable-hotspot).",
       "context": "qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap-text, qti-hottext",
-      "check": "normalize-space(.) = '' and not(.//*[self::img or self::picture or self::object or self::m:math or self::audio or self::video or self::svg]) ⇒ note.",
-      "severity": "note",
+      "check": "normalize-space(.) = '' and geen img, picture, object, m:math, audio, video, svg, xi:include ⇒ warning.",
+      "severity": "warning",
       "specRef": [
         "info§5.132#Data_SimpleChoice",
         "info§5.131#Data_SimpleAssociableChoice"
@@ -1438,30 +1510,48 @@
       "source": [
         "editor (ADR 0013, 0022)"
       ],
-      "correction": null
+      "correction": null,
+      "category": "authoring"
     },
     {
-      "id": "INC-03",
+      "id": "AUTH-03",
       "title": "Volgorde met één keuze",
-      "requirement": "Een order- of graphic-order-interactie met minder dan twee keuzes heeft niets te ordenen. De XSD vraagt er minstens één.",
+      "requirement": "Een order- of graphic-order-interactie met minder dan twee keuzes: er valt niets te ordenen en elke respons is triviaal. De XSD vraagt er minstens één. Warning, geen error: de kandidaat kan het item wel afronden.",
       "context": "qti-order-interaction, qti-graphic-order-interaction",
-      "check": "count(qti-simple-choice | qti-hotspot-choice) < 2 ⇒ note.",
-      "severity": "note",
+      "check": "count(qti-simple-choice | qti-hotspot-choice) < 2 ⇒ warning.",
+      "severity": "warning",
       "specRef": [
         "info§5.97#Data_OrderInteraction"
       ],
       "source": [
         "editor (ADR 0013, 0022)"
       ],
-      "correction": null
+      "correction": null,
+      "category": "authoring"
     },
     {
-      "id": "INC-04",
-      "title": "SCORE zonder response processing",
-      "requirement": "Het item declareert een outcome SCORE maar heeft geen qti-response-processing, en SCORE heeft geen external-scored. SCORE houdt dan altijd zijn defaultwaarde. Met external-scored (human of externalMachine) wordt de score buiten het item gezet; dan geen melding.",
-      "context": "qti-assessment-item met qti-outcome-declaration[@identifier='SCORE']",
-      "check": "not(qti-response-processing) and not(qti-outcome-declaration[@identifier='SCORE']/@external-scored) ⇒ note.",
+      "id": "AUTH-04",
+      "title": "Keuze-interactie met één keuze",
+      "requirement": "Een choice-, inline-choice-, hottext- of hotspot-interactie met één keuze. Kan bedoeld zijn (bijvoorbeeld één vinkje 'Ik ga akkoord'), dus alleen een hint. Een max-choices boven het aantal keuzes valt onder BIND-03/MINMAX.",
+      "context": "qti-choice-interaction, qti-inline-choice-interaction, qti-hottext-interaction, qti-hotspot-interaction",
+      "check": "aantal keuzes = 1 ⇒ note.",
       "severity": "note",
+      "specRef": [
+        "policy"
+      ],
+      "source": [
+        "editor (ADR 0013, 0022)"
+      ],
+      "correction": null,
+      "category": "authoring"
+    },
+    {
+      "id": "AUTH-05",
+      "title": "SCORE zonder berekening",
+      "requirement": "Het item declareert een outcome SCORE, heeft geen qti-response-processing en SCORE heeft geen external-scored. SCORE houdt dan altijd zijn defaultwaarde. Met external-scored (human of externalMachine) wordt de score buiten het item gezet; dan geen melding.",
+      "context": "qti-assessment-item met qti-outcome-declaration[@identifier='SCORE']",
+      "check": "not(qti-response-processing) and not(SCORE/@external-scored) ⇒ warning.",
+      "severity": "warning",
       "specRef": [
         "info§4.6#Root_ResponseProcessing",
         "info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored"
@@ -1469,22 +1559,56 @@
       "source": [
         "editor (ADR 0013, 0022)"
       ],
-      "correction": null
+      "correction": null,
+      "category": "authoring"
     },
     {
-      "id": "INC-05",
-      "title": "Lege item body",
-      "requirement": "De item body heeft geen zichtbare inhoud: geen tekst (na witruimte), geen interactie, afbeelding, media, math of include. Geldig volgens de XSD, maar er is niets om te tonen.",
-      "context": "qti-item-body",
-      "check": "normalize-space(.) = '' and geen element behalve lege p/div/span/br ⇒ note.",
-      "severity": "note",
+      "id": "AUTH-06",
+      "title": "Getoonde outcome wordt nooit berekend",
+      "requirement": "Een qti-printed-variable toont aan de kandidaat een outcome die nergens een waarde krijgt: geen qti-set-outcome-value of qti-lookup-outcome-value in de response processing (of een RP-template dat hem zet, zoals SCORE bij de standaardtemplates), geen default-value en geen external-scored. De kandidaat ziet dan altijd 0 of niets. Error: blokkeert export.",
+      "context": "qti-printed-variable",
+      "check": "outcome @identifier wordt nergens gezet, heeft geen qti-default-value en geen @external-scored ⇒ error.",
+      "severity": "error",
+      "specRef": [
+        "policy"
+      ],
+      "source": [
+        "editor (ADR 0013, 0022)"
+      ],
+      "correction": null,
+      "category": "authoring"
+    },
+    {
+      "id": "AUTH-07",
+      "title": "Lege item body of stimulus body",
+      "requirement": "De item body of stimulus body heeft geen zichtbare inhoud: geen tekst na witruimte, geen interactie, geen img, picture, object, m:math, audio, video, svg, xi:include. De XSD vraagt minstens één blok, dus de editor bewaart een lege p. Voor de kandidaat is er niets: error, blokkeert export.",
+      "context": "qti-item-body, qti-stimulus-body",
+      "check": "normalize-space(.) = '' and geen interactie of img, picture, object, m:math, audio, video, svg, xi:include ⇒ error.",
+      "severity": "error",
       "specRef": [
         "info§5.79#Data_ItemBody"
       ],
       "source": [
         "editor (ADR 0013, 0022)"
       ],
-      "correction": null
+      "correction": null,
+      "category": "authoring"
+    },
+    {
+      "id": "AUTH-08",
+      "title": "Lege feedback",
+      "requirement": "Feedback zonder inhoud (geen tekst na witruimte en geen img, picture, object, m:math, audio, video, svg, xi:include). Verschijnt als leeg vak of lege melding. Of de feedback ooit verschijnt, is FB-01.",
+      "context": "qti-modal-feedback, qti-feedback-block, qti-feedback-inline, qti-test-feedback",
+      "check": "inhoud leeg ⇒ warning.",
+      "severity": "warning",
+      "specRef": [
+        "policy"
+      ],
+      "source": [
+        "editor (ADR 0013, 0022)"
+      ],
+      "correction": null,
+      "category": "authoring"
     }
   ],
   "removed": [
@@ -1496,5 +1620,9 @@
       "source": "schematron:RULE_SET_SPECIFIC_CLASS_RESPONSEDEC (regel 2, context qti-choice-interaction)",
       "reason": "Niet verwijderd maar opgegaan in BIND-02 (extra-eis bij qti-choice-interaction)."
     }
-  ]
+  ],
+  "categories": {
+    "spec": "Volgt uit de spec (XSD, Information Model, Implementation Guide of ingebedde Schematron); specRef wijst de eis aan.",
+    "authoring": "Editorbeleid, geen spec-eis (ADR 0013, 0022): onvoltooid of onbruikbaar werk voor F8 en Check. Id-prefix AUTH- (ALT-01 hoort er ook bij). specRef wijst een onderbouwende paragraaf aan, of is \"policy\"."
+  }
 }

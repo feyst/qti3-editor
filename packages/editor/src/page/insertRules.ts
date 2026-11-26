@@ -1,0 +1,161 @@
+import type { ResolvedPos } from '@tiptap/pm/model';
+
+/**
+ * What may be inserted where (vlak.md section 2). `canInsert` only looks at the context of the
+ * position; the command that inserts still checks the schema. A refusal carries the rule id of
+ * `spec/rules/catalog.json` and an i18n key with the reason, which the menu shows under the
+ * disabled item (and the status bar for a shortcut), plus an alternative when there is one.
+ */
+
+export type InsertKind =
+  'blockInteraction' | 'inlineInteraction' | 'feedbackBlock' | 'rubricBlock' | 'formula' | 'image';
+
+export type InsertRuleId = 'NEST-01' | 'SHOW-02' | 'RUBRIC-01';
+
+/** English source texts of the reasons and alternatives (i18n keys `editor.page.insert.*`). */
+export const INSERT_REASONS = {
+  'editor.page.insert.reason.inQuote':
+    'Questions and feedback cannot go inside a quote, figure or details block.',
+  'editor.page.insert.reason.inQuestionPart':
+    'Nothing can be inserted inside the text of a question or an answer except text, formulas and pictures.',
+  'editor.page.insert.reason.inFeedback':
+    'Questions and feedback cannot go inside feedback or template content.',
+  'editor.page.insert.reason.inRubric':
+    'Instructions for a role can only hold text, not questions or feedback.',
+  'editor.page.insert.reason.rubricNested':
+    'Instructions for a role can only be placed on the page itself, not inside a list, table or section.',
+  'editor.page.insert.reason.inCaption': 'A caption or summary can only hold text.',
+  'editor.page.insert.reason.formulaNotHere':
+    'A formula cannot go inside a summary or inside text with a direction.',
+  'editor.page.insert.alternative.afterQuote': 'Insert after the quote',
+  'editor.page.insert.alternative.afterFigure': 'Insert after the figure',
+  'editor.page.insert.alternative.afterDetails': 'Insert after the details block',
+  'editor.page.insert.alternative.afterList': 'Insert after the list',
+  'editor.page.insert.alternative.afterTable': 'Insert after the table',
+  'editor.page.insert.alternative.afterSection': 'Insert after the section',
+  'editor.page.insert.alternative.afterQuestion': 'Put the cursor after the question',
+} as const;
+
+export type InsertReasonKey = keyof typeof INSERT_REASONS;
+
+export interface InsertAlternative {
+  kind: 'afterBlock';
+  reasonKey: InsertReasonKey;
+  /** The node type (e.g. `blockquote`) after which the insertion can go. */
+  block: string;
+  /** Depth in the document of that block. */
+  depth: number;
+}
+
+export type InsertCheck =
+  | { ok: true }
+  | {
+      ok: false;
+      ruleId: InsertRuleId;
+      reasonKey: InsertReasonKey;
+      alternative?: InsertAlternative;
+    };
+
+export interface InsertContext {
+  /** The cursor is in a `qti-prompt` (design step 3: prompts are not nodes yet). */
+  inPrompt?: boolean;
+  /** The cursor is in a choice (`qti-simple-choice` and the like). */
+  inChoice?: boolean;
+}
+
+const FEEDBACK_LIKE = ['feedback_block', 'feedback_inline', 'template_block', 'template_inline'];
+const TEXT_ONLY = ['table_caption', 'figcaption', 'summary'];
+const HTML_ONLY = ['blockquote', 'figure', 'details'];
+const ROLE_CONTAINERS = [
+  'list_item',
+  'table_cell',
+  'table_header',
+  'definition_description',
+  'section_block',
+  'blockquote',
+  'figure',
+  'details',
+];
+const QUOTE_ALTERNATIVE: Record<string, InsertReasonKey> = {
+  blockquote: 'editor.page.insert.alternative.afterQuote',
+  figure: 'editor.page.insert.alternative.afterFigure',
+  details: 'editor.page.insert.alternative.afterDetails',
+  list_item: 'editor.page.insert.alternative.afterList',
+  definition_description: 'editor.page.insert.alternative.afterList',
+  table_cell: 'editor.page.insert.alternative.afterTable',
+  table_header: 'editor.page.insert.alternative.afterTable',
+  section_block: 'editor.page.insert.alternative.afterSection',
+};
+
+const refuse = (
+  ruleId: InsertRuleId,
+  reasonKey: InsertReasonKey,
+  alternative?: InsertAlternative,
+): InsertCheck => ({ ok: false, ruleId, reasonKey, ...(alternative ? { alternative } : {}) });
+
+/** The outermost-to-innermost ancestors of a position, as `{ name, depth }`. */
+function ancestors($pos: ResolvedPos): { name: string; depth: number }[] {
+  const out: { name: string; depth: number }[] = [];
+  for (let depth = $pos.depth; depth >= 0; depth -= 1)
+    out.push({ name: $pos.node(depth).type.name, depth });
+  return out;
+}
+
+export function canInsert(
+  kind: InsertKind,
+  $pos: ResolvedPos,
+  context: InsertContext = {},
+): InsertCheck {
+  const chain = ancestors($pos);
+  const names = chain.map((a) => a.name);
+  const has = (n: string) => names.includes(n);
+  const innermost = (set: readonly string[]) => chain.find((a) => set.includes(a.name));
+  const directionMark = $pos.marks().some((m) => m.type.name === 'bdi' || m.type.name === 'bdo');
+  const after = (
+    hit: { name: string; depth: number } | undefined,
+  ): InsertAlternative | undefined => {
+    const key = hit ? QUOTE_ALTERNATIVE[hit.name] : undefined;
+    return hit && key
+      ? { kind: 'afterBlock', reasonKey: key, block: hit.name, depth: hit.depth }
+      : undefined;
+  };
+
+  if (kind === 'image') return { ok: true };
+  if (kind === 'formula') {
+    if (has('summary') || directionMark || $pos.parent.type.name === 'ruby') {
+      return refuse('NEST-01', 'editor.page.insert.reason.formulaNotHere');
+    }
+    return { ok: true };
+  }
+
+  const isRubric = kind === 'rubricBlock';
+  if (context.inPrompt || context.inChoice) {
+    return refuse(isRubric ? 'RUBRIC-01' : 'NEST-01', 'editor.page.insert.reason.inQuestionPart', {
+      kind: 'afterBlock',
+      reasonKey: 'editor.page.insert.alternative.afterQuestion',
+      block: 'interaction',
+      depth: 0,
+    });
+  }
+  if (has('rubric_block')) {
+    return refuse('RUBRIC-01', 'editor.page.insert.reason.inRubric');
+  }
+  if (FEEDBACK_LIKE.some(has)) {
+    return isRubric
+      ? refuse('RUBRIC-01', 'editor.page.insert.reason.rubricNested')
+      : refuse('SHOW-02', 'editor.page.insert.reason.inFeedback');
+  }
+  if (TEXT_ONLY.some(has))
+    return refuse(isRubric ? 'RUBRIC-01' : 'NEST-01', 'editor.page.insert.reason.inCaption');
+  const html = innermost(HTML_ONLY);
+  if ((html || directionMark) && !isRubric) {
+    return refuse('NEST-01', 'editor.page.insert.reason.inQuote', after(html));
+  }
+  if (isRubric) {
+    const container = innermost(ROLE_CONTAINERS);
+    if (container)
+      return refuse('RUBRIC-01', 'editor.page.insert.reason.rubricNested', after(container));
+    if (directionMark) return refuse('RUBRIC-01', 'editor.page.insert.reason.rubricNested');
+  }
+  return { ok: true };
+}

@@ -1,13 +1,13 @@
 {
   "subject": "qti-weight",
-  "specRef": "info\u00a77.50#Derived_Weight",
+  "specRef": "info§7.50#Derived_Weight",
   "context": "outcome",
   "cases": [
     {
       "id": "weight-multiplies-variable",
       "title": "the weight multiplies the value of the variable",
-      "specRef": "info\u00a77.50#Derived_Weight",
-      "note": "info\u00a77.47.2: the resulting value is obtained by multiplying the variable's value by the associated weight; the weight is defined in the qti-assessment-item-ref (info\u00a77.50). 2.0 * 3.0 = 6.0.",
+      "specRef": "info§7.50#Derived_Weight",
+      "note": "info§7.47.2: the resulting value is obtained by multiplying the variable's value by the associated weight; the weight is defined in the qti-assessment-item-ref (info§7.50). 2.0 * 3.0 = 6.0.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='X' cardinality='single' base-type='float'/>"
       ],
@@ -40,8 +40,8 @@
     {
       "id": "default-weight-is-one",
       "title": "no matching weight definition: the weight is 1.0",
-      "specRef": "info\u00a77.50#Derived_Weight",
-      "note": "info\u00a77.47.2: If no matching definition is found the weight is assumed to be 1.0. I1 has no qti-weight at all, I2 only a weight with another identifier.",
+      "specRef": "info§7.50#Derived_Weight",
+      "note": "info§7.47.2: If no matching definition is found the weight is assumed to be 1.0. I1 has no qti-weight at all, I2 only a weight with another identifier.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='X' cardinality='single' base-type='float'/>",
         "<qti-outcome-declaration identifier='Y' cardinality='single' base-type='float'/>"
@@ -92,8 +92,8 @@
     {
       "id": "no-weight-identifier-no-weighting",
       "title": "without weight-identifier the value is not weighted",
-      "specRef": "info\u00a77.50#Derived_Weight",
-      "note": "info\u00a77.47.2: an optional weighting; the weight is only applied when weight-identifier is given, even if the item-ref defines weights.",
+      "specRef": "info§7.50#Derived_Weight",
+      "note": "info§7.47.2: an optional weighting; the weight is only applied when weight-identifier is given, even if the item-ref defines weights.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='X' cardinality='single' base-type='float'/>"
       ],
@@ -126,8 +126,8 @@
     {
       "id": "integer-value-weighted-becomes-float",
       "title": "a weighted integer variable is promoted to float",
-      "specRef": "info\u00a77.50#Derived_Weight",
-      "note": "info\u00a77.50.2: weights can be applied to variables of base-type integer or float; the result is always treated as float even if the variable is integer (info\u00a77.47.2). 3 * 1.5 = 4.5.",
+      "specRef": "info§7.50#Derived_Weight",
+      "note": "info§7.50.2: weights can be applied to variables of base-type integer or float; the result is always treated as float even if the variable is integer (info§7.47.2). 3 * 1.5 = 4.5.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='X' cardinality='single' base-type='float'/>"
       ],
@@ -160,8 +160,8 @@
     {
       "id": "several-weights-per-item",
       "title": "an item can carry several weights, selected by identifier",
-      "specRef": "info\u00a77.50#Derived_Weight",
-      "note": "info\u00a77.50.1: an item can have any number of weights, each with an identifier used to refer to the weight in outcomes processing. W1 = 2, W2 = 10.",
+      "specRef": "info§7.50#Derived_Weight",
+      "note": "info§7.50.1: an item can have any number of weights, each with an identifier used to refer to the weight in outcomes processing. W1 = 2, W2 = 10.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='X' cardinality='single' base-type='float'/>",
         "<qti-outcome-declaration identifier='Y' cardinality='single' base-type='float'/>"
@@ -200,8 +200,8 @@
     {
       "id": "weight-per-item-reference",
       "title": "each item-ref has its own weight value",
-      "specRef": "info\u00a77.50#Derived_Weight",
-      "note": "info\u00a77.50: weights are defined as part of each reference to an item within a test; the same identifier can have another value per reference. Weighted total: 1*2 + 2*0.5 + 4*1 (third item has no weight: 1.0).",
+      "specRef": "info§7.50#Derived_Weight",
+      "note": "info§7.50: weights are defined as part of each reference to an item within a test; the same identifier can have another value per reference. Weighted total: 1*2 + 2*0.5 + 4*1 (third item has no weight: 1.0).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='X' cardinality='single' base-type='float'/>"
       ],
@@ -258,8 +258,8 @@
     {
       "id": "weight-zero-and-negative",
       "title": "weight values are plain doubles: zero and negative multiply as given",
-      "specRef": "info\u00a77.50#Derived_Weight",
-      "note": "info\u00a77.50.2: weights are floating point values; the value is multiplied by the weight (info\u00a77.47.2). 5 * 0 = 0.0; 5 * -1 = -5.0.",
+      "specRef": "info§7.50#Derived_Weight",
+      "note": "info§7.50.2: weights are floating point values; the value is multiplied by the weight (info§7.47.2). 5 * 0 = 0.0; 5 * -1 = -5.0.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='X' cardinality='single' base-type='float'/>",
         "<qti-outcome-declaration identifier='Y' cardinality='single' base-type='float'/>"
@@ -310,8 +310,8 @@
     {
       "id": "weight-ignored-for-other-base-types",
       "title": "the weight is ignored for variables that are not numeric",
-      "specRef": "info\u00a77.50#Derived_Weight",
-      "note": "info\u00a77.47.2: Weights only apply to item variables with base-types integer and float. If the item variable is of any other type the weight is ignored: the string stays 'good'.",
+      "specRef": "info§7.50#Derived_Weight",
+      "note": "info§7.47.2: Weights only apply to item variables with base-types integer and float. If the item variable is of any other type the weight is ignored: the string stays 'good'.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='T' cardinality='single' base-type='string'/>"
       ],
@@ -344,8 +344,8 @@
     {
       "id": "weighted-total-in-test-variables",
       "title": "test-variables with weight-identifier uses the weights of the item references",
-      "specRef": "info\u00a77.50#Derived_Weight",
-      "note": "info\u00a77.39.5 and 7.50: qti-test-variables applies the weight of every item reference to its value. 2*3 + 1*0.5 = 6.5; the third item has no weight W (1.0): + 4 = 10.5.",
+      "specRef": "info§7.50#Derived_Weight",
+      "note": "info§7.39.5 and 7.50: qti-test-variables applies the weight of every item reference to its value. 2*3 + 1*0.5 = 6.5; the third item has no weight W (1.0): + 4 = 10.5.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='X' cardinality='single' base-type='float'/>"
       ],
@@ -402,10 +402,12 @@
     {
       "id": "weighted-score-percentage",
       "title": "recipe: weighted total as fraction of the weighted maximum",
-      "specRef": "info\u00a77.50#Derived_Weight",
+      "specRef": "info§7.50#Derived_Weight",
       "note": "Recipe: 7.39.5 (weighted test variables) and 7.28.5 (weight-identifier on qti-outcome-maximum). Whether the weight multiplies the declared maximum is not stated (see qti-outcome-maximum 'weighted-maximum').",
       "ambiguity": {
-        "question": "Does weight-identifier on qti-outcome-maximum multiply each declared normal-maximum by the item's weight (weighted max = 2*2 + 4*1 = 8, X = (1*2 + 4*1)/8 = 0.75) or is it ignored (max 6, X = 1.0)? Section 7.28.5 only says 'as per qti-test-variables'."
+        "question": "Does weight-identifier on qti-outcome-maximum multiply each declared normal-maximum by the item's weight (weighted max = 2*2 + 4*1 = 8, X = (1*2 + 4*1)/8 = 0.75) or is it ignored (max 6, X = 1.0)? Section 7.28.5 only says 'as per qti-test-variables'.",
+        "decision": "Weight applies per item, missing weight 1.0: X = 0.75.",
+        "decidedBy": "ADR 0021"
       },
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='X' cardinality='single' base-type='float'/>"

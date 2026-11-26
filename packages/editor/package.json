@@ -9,13 +9,17 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:classes": "node scripts/generate-classes.mjs",
+    "generate:classes:check": "node scripts/generate-classes.mjs --check"
   },
   "dependencies": {
     "@qti3-editor/qti-model": "workspace:*",
     "@tiptap/pm": "3.35.0"
   },
   "devDependencies": {
+    "@types/node": "24.19.2",
+    "jsdom": "31.0.1",
     "typescript": "6.0.3",
     "vitest": "5.1.1"
   }

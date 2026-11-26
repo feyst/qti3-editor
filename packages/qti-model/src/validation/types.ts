@@ -33,6 +33,8 @@ export type MessageParams = Readonly<Record<string, string | number>>;
 export interface Problem {
   /** Rule id from the catalog (`NEST-01`), or `XSD` for {@link checkSerializable}. */
   readonly ruleId: string;
+  /** `spec`: a requirement of the specification; `authoring`: editor policy (ADR 0022). */
+  readonly category: 'spec' | 'authoring';
   readonly severity: Severity;
   readonly kind: ProblemKind;
   /** Stable text form of {@link location}: `/qti-assessment-item[1]/qti-item-body[1]@id`. */

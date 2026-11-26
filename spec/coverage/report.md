@@ -9,14 +9,14 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (582/7705)**.
+Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (585/7705)**.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
 |---|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 0.0% (0/15) | 47.1% (8/17) | 0.0% (0/56) | 40.7% (24/59) |
-| Interacties en hun kind-elementen | 0.0% (0/41) | 29.3% (12/41) | 0.0% (0/2050) | 1.9% (38/2050) |
+| Item (declaraties, item body, stylesheets) | 0.0% (0/15) | 52.9% (9/17) | 0.0% (0/56) | 42.4% (25/59) |
+| Interacties en hun kind-elementen | 0.0% (0/41) | 31.7% (13/41) | 0.0% (0/2050) | 1.9% (38/2050) |
 | Response processing en expressietaal | 0.0% (0/73) | 83.6% (61/73) | 0.0% (0/72) | 22.2% (16/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/80) | 2.5% (2/80) | 0.0% (0/4363) | 4.5% (196/4363) |
 | Feedback (modal, block, inline, test) | 0.0% (0/8) | 25.0% (2/8) | 0.0% (0/194) | 8.2% (16/194) |
@@ -30,7 +30,7 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (582/7705)*
 
 | Category | UI | Tests |
 |---|---:|---:|
-| Item (declaraties, item body, stylesheets) | 0.0% (0/56) | 40.7% (24/59) |
+| Item (declaraties, item body, stylesheets) | 0.0% (0/56) | 42.4% (25/59) |
 | Interacties en hun kind-elementen | 0.0% (0/2050) | 1.9% (38/2050) |
 | Response processing en expressietaal | 0.0% (0/72) | 22.2% (16/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4363) | 4.5% (196/4363) |
@@ -58,7 +58,7 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (582/7705)*
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1275; linked to at least one matrix row: 1140.
+- Tests that name a spec reference: 1287; linked to at least one matrix row: 1152.
 - References to a section without a matrix row: 23.
 - References that match no matrix row (typo or stale anchor): 63.
   - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 deviation: zip-slip: entries that climb out of the extraction folder (added to the XXE rule))`

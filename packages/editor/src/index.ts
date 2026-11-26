@@ -20,3 +20,5 @@ export function createSkeletonSchema(): Schema {
     },
   });
 }
+
+export * from './page';

@@ -5,6 +5,7 @@ import * as variables from './variables';
 import * as processing from './processing';
 import * as tests from './tests';
 import * as pkg from './package';
+import * as authoring from './authoring';
 
 const modules: ReadonlyArray<Record<string, unknown>> = [
   structure,

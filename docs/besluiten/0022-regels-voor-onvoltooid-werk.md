@@ -1,32 +1,54 @@
-# 0022 — Regels voor onvoltooid werk
+# 0022 — Auteursregels: onvoltooid werk in de catalogus
 
-Datum: 2026-11-26 · Status: besloten (spec-analist, op vraag van model-validatie)
+Datum: 2026-11-26 · Status: besloten (lead; uitwerking spec-analist, op vraag van model-validatie)
 
 ## Context
 ADR 0013 zegt dat onvoltooid werk geldige QTI is en als gewoon probleem in de problemenlijst
-komt. In de catalogus stonden daar geen regels voor, dus de validatielaag meldde niets.
+komt. De editor heeft die meldingen nodig voor F8 en Check. In de catalogus stonden er geen
+regels voor, dus de validatielaag meldde niets.
 
 ## Besluit
-- Nieuwe ernst **note** in `spec/rules/catalog.json`: geldige QTI, maar onvoltooid. Een note staat
-  in de problemenlijst en blokkeert niets, ook export niet. Notes horen niet in de corpus-baseline
-  (de corpustest slaat ze al over).
-- Nieuwe regels, alle vijf `note` en met bron "editor":
+- **Twee categorieën** in `spec/rules/catalog.json` (veld `category`):
+  - `spec`: volgt uit de spec; de specRef wijst de eis aan.
+  - `authoring`: editorbeleid, geen spec-eis. Het id begint met `AUTH-`; ALT-01 hoort er ook bij
+    en houdt zijn id. De specRef wijst een onderbouwende paragraaf aan, of is `policy`.
+- **Ernst** zoals ADR 0013:
+  - **warning**: onvoltooid; blokkeert niets.
+  - **note**: hint die ook bedoeld kan zijn.
+  - **error** bij een auteursregel alleen als het item voor de kandidaat echt kapot is; die
+    blokkeert export en Check package, maar opslaan gaat door.
+- Bron voor de lijst: de 14 onvoltooide toestanden in
+  `packages/conformance/src/save-open-problems.test.ts` (ADR 0013-test). Wat al onder een
+  spec-regel valt, blijft daar: BIND-03, RPT-01, FB-01, TEST-08 en ALT-01.
 
-| Regel | Wat | Grond |
-|---|---|---|
-| INC-01 | Automatisch te scoren interactie zonder correct response, mapping of area mapping | Correct response is optioneel (`info§5.35`, `§5.115`). Bij een RP-template is het een error onder RPT-01 |
-| INC-02 | Lege keuze (geen tekst, geen beeld, media of math) | XSD staat het toe; de kandidaat ziet een leeg antwoord |
-| INC-03 | Order of graphic order met minder dan twee keuzes | `info§5.97`; de XSD eist er één |
-| INC-04 | SCORE zonder response processing en zonder `external-scored` | `info§4.6`, `§4.5.10`: met external-scored wordt de score buiten het item gezet |
-| INC-05 | Item body zonder zichtbare inhoud | `info§5.79` |
+| Regel | Wat | Ernst | Onderbouwing |
+|---|---|---|---|
+| AUTH-01 | Automatisch te scoren interactie zonder correct response, mapping of area mapping | warning | `info§5.35`, `§5.115` (correct response is optioneel) |
+| AUTH-02 | Lege keuze | warning | `info§5.132`, `§5.131` |
+| AUTH-03 | Order of graphic order met minder dan twee keuzes | warning | `info§5.97` |
+| AUTH-04 | Choice, inline choice, hottext of hotspot met één keuze | note | policy (kan bedoeld zijn) |
+| AUTH-05 | SCORE zonder response processing en zonder `external-scored` | warning | `info§4.6`, `§4.5.10` |
+| AUTH-06 | Printed variable toont een outcome die nooit een waarde krijgt | **error** | policy; de kandidaat ziet altijd 0 of niets |
+| AUTH-07 | Item body of stimulus body zonder zichtbare inhoud | **error** | `info§5.79`; voor de kandidaat is er niets |
+| AUTH-08 | Feedback zonder inhoud | warning | policy |
 
-- **Geen regel** voor een interactie zonder `qti-prompt`. De prompt is optioneel, en de spec raadt
-  af hem als vraagstam te gebruiken (`info§5.109#Data_Prompt`). Veel goede items zetten de stam
-  in de body. Een melding zou auteurs de verkeerde kant op duwen. De UI mag op het vel een
+Afwegingen bij de ernst:
+- Een order met één keuze (AUTH-03) is triviaal, maar de kandidaat kan het item afronden. Daarom
+  is dat een warning en geen error.
+- SCORE zonder berekening (AUTH-05) wordt pas kapot als de kandidaat die score ziet. Daarvoor
+  is AUTH-06 een error.
+
+## Niet opgenomen
+- **Interactie zonder `qti-prompt`.** De prompt is optioneel, en de spec zegt: "The prompt should
+  not be used to contain the actual root of the question" (`info§5.109#Data_Prompt`). Een melding
+  "geen prompt" duwt auteurs juist naar het gebruik dat de spec afraadt. De UI mag op het vel een
   plaatshouder tonen, maar dat is geen probleem in de lijst.
-- **Geen regel** voor `alt=""` zonder marker: dat is een bewuste keuze voor "decoratief" (ALT-01
-  dekt alleen de marker `data-qte-needs-description`).
+- **`alt=""` zonder marker.** Dat is een bewuste keuze voor "decoratief". ALT-01 dekt alleen de
+  marker `data-qte-needs-description`.
 
 ## Gevolgen
-- model-validatie bouwt INC-01 t/m INC-05 met tests.
-- `docs/validatieregels.md` is opnieuw gegenereerd (76 regels).
+- model-validatie bouwt AUTH-01 t/m AUTH-08 met tests. `spec/tools/render-rules.mjs` controleert
+  nu de categorie en het AUTH-voorvoegsel, en accepteert `policy` alleen bij authoring.
+- De corpustest slaat alleen notes over. Waarschuwingen en errors van AUTH-regels op de officiële
+  voorbeelden komen dus in `validation-baseline.json` (conformance-tester, ter beoordeling).
+- De ADR 0013-test kan per toestand de verwachte AUTH-regel opnemen.

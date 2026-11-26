@@ -40,6 +40,7 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
       const id = identifierOf(el);
       const problem: Problem = {
         ruleId: rule.id,
+        category: meta.category,
         severity: opts.severity ?? meta.severity,
         kind: 'incomplete' satisfies ProblemKind,
         path: pathToString(location),
