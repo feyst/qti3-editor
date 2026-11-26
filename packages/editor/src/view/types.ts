@@ -90,6 +90,7 @@ export interface PageEditorOptions {
 /** Commands the app can run; each returns the check that explains a refusal. */
 export type PageCommandId =
   | 'insert.choice'
+  | 'insert.interaction'
   | 'insert.formula'
   | 'insert.image'
   | 'insert.feedbackBlock'
@@ -110,6 +111,11 @@ export type PageCommandId =
   | 'block.delete'
   | 'block.select'
   | 'block.enter'
+  | 'make.gap'
+  | 'make.hottext'
+  | 'make.dropdown'
+  | 'make.answerBox'
+  | 'make.plainText'
   | 'paste.keepTextOnly'
   | 'paste.undo';
 
@@ -135,5 +141,7 @@ export interface PageEditor {
   dismissPasteReport(): void;
   undoPaste(): void;
   describePicture(pos: number): void;
+  /** Says something through the page's status region. */
+  announce(text: string): void;
   destroy(): void;
 }

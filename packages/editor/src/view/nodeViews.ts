@@ -1,9 +1,14 @@
 import { serializeXml, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
+import { closeHistory } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
+import { NodeSelection, Selection } from '@tiptap/pm/state';
 import type { EditorView, NodeView, NodeViewConstructor } from '@tiptap/pm/view';
 import { mathToAriaLabel } from '../page/formula';
 import { defaultConditionOf } from '../page/show';
 import { blockName } from './announce';
+import { inlineKindView } from './interactions/inlineView';
+import { kindNodeViews, kindOf } from './interactions/registry';
+import type { EditChange, RenderContext } from './interactions/kind';
 import type { Translate } from './types';
 
 /**
@@ -17,6 +22,10 @@ import type { Translate } from './types';
 
 export interface NodeViewEnv {
   t: Translate;
+  /** Says something through the page's status region. */
+  announce?: (text: string) => void;
+  /** Shift+F10 on a control inside an object. */
+  openMenu?: (pos: number, anchor: HTMLElement) => void;
 }
 
 const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
@@ -184,31 +193,95 @@ function setFrame(
   dom.tabIndex = 0;
 }
 
-/** Frame with a summary of the XML (generic interaction frame until the step 3 editors). */
+let objectCounter = 0;
+
+/**
+ * The frame of a block interaction. A registered kind draws its own rows, key and footer inside
+ * it; any other interaction gets a read-only summary (the XML is kept as it is).
+ */
 function interactionView(env: NodeViewEnv): NodeViewConstructor {
-  return (initial) => {
+  return (initial, view, getPos) => {
     const { t } = env;
+    const uid = `qe-ix-${String(objectCounter++)}`;
     const dom = make('div', 'qe-object qe-interaction');
     dom.contentEditable = 'false';
     const tab = make('span', 'qe-object-tab');
     tab.setAttribute('aria-hidden', 'true');
     const body = make('div', 'qe-object-body');
     dom.append(tab, body);
-    let shown: PMNode | null = null;
+    let shown: PMNode = initial;
+
+    const context = (node: PMNode): RenderContext => ({
+      t,
+      uid,
+      xml: xmlOf(node) as XmlElement,
+      key: (node.attrs['key'] as string[] | null) ?? [],
+      state: (node.attrs['editor'] as Record<string, unknown> | undefined) ?? {},
+      announce: (text) => env.announce?.(text),
+      edit: (change) => {
+        edit(change);
+      },
+      selectObject: () => {
+        const pos = getPos();
+        if (pos === undefined) return;
+        view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
+        dom.focus();
+      },
+      leaveAfter: () => {
+        const pos = getPos();
+        if (pos === undefined) return;
+        const after = pos + shown.nodeSize;
+        view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(after), 1)));
+        view.dom.focus();
+      },
+      openMenu: (anchor) => {
+        const pos = getPos();
+        if (pos !== undefined) env.openMenu?.(pos, anchor);
+      },
+    });
+
+    const edit = (change: EditChange) => {
+      const pos = getPos();
+      if (pos === undefined) return;
+      const node = view.state.doc.nodeAt(pos);
+      if (!node) return;
+      const touched =
+        change.xml !== undefined || change.key !== undefined || change.state !== undefined;
+      if (touched) {
+        const attrs = {
+          ...node.attrs,
+          ...(change.xml ? { xml: change.xml } : {}),
+          ...(change.key ? { key: change.key } : {}),
+          ...(change.state
+            ? { editor: { ...(node.attrs['editor'] as object), ...change.state } }
+            : {}),
+        };
+        let tr = view.state.tr.setNodeMarkup(pos, undefined, attrs);
+        if (change.step) tr = closeHistory(tr);
+        view.dispatch(tr);
+      } else render(node);
+      if (change.announce) env.announce?.(change.announce);
+      if (change.focus) body.querySelector<HTMLElement>(change.focus)?.focus();
+    };
 
     const render = (node: PMNode) => {
       const label = interactionLabel(t, node);
+      const el = xmlOf(node);
+      const kind = el ? kindOf(el.name) : undefined;
       setFrame(
         dom,
         'interaction',
         'group',
         t('editor.page.object.roledescription.interaction'),
-        label,
+        kind && el ? `${label}. ${kind.summary(t, el, context(node).key)}` : label,
       );
       tab.textContent = label;
-      const el = xmlOf(node);
-      body.replaceChildren();
       if (!el) return;
+      if (kind) {
+        kind.render(body, context(node));
+        return;
+      }
+      body.replaceChildren();
       for (const child of elementsOf(el)) {
         if (child.name === 'qti-prompt') {
           const p = make('p', 'qe-prompt');
@@ -228,14 +301,24 @@ function interactionView(env: NodeViewEnv): NodeViewConstructor {
       }
     };
     render(initial);
-    shown = initial;
 
-    const view: NodeView = {
+    // A control inside the object was used: the object is what Properties shows.
+    dom.addEventListener('focusin', (event) => {
+      const pos = getPos();
+      if (pos === undefined || event.target === dom) return;
+      const sel = view.state.selection;
+      if (sel instanceof NodeSelection && sel.from === pos) return;
+      view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
+    });
+
+    const nodeView: NodeView = {
       dom,
       update(node) {
-        if (node.type !== shown?.type) return false;
-        if (node !== shown) render(node);
-        shown = node;
+        if (node.type !== shown.type) return false;
+        if (node !== shown) {
+          shown = node;
+          render(node);
+        }
         return true;
       },
       stopEvent: stopControlEvents,
@@ -247,7 +330,7 @@ function interactionView(env: NodeViewEnv): NodeViewConstructor {
         dom.classList.remove('qe-selected');
       },
     };
-    return view;
+    return nodeView;
   };
 }
 
@@ -366,19 +449,22 @@ function inlineAtomView(
 /** The node views of the page schema, keyed by node type name. */
 export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstructor> {
   return {
+    ...kindNodeViews(env),
     interaction: interactionView(env),
     feedback_block: containerView(env, 'feedback', feedbackLabel),
     rubric_block: containerView(env, 'rubric', rubricLabel),
     template_block: containerView(env, 'template', (t) => t('editor.page.object.template')),
-    interaction_inline: inlineAtomView(
-      env,
-      'interaction_inline',
-      inlineInteractionLabel,
-      (n, dom) => {
+    interaction_inline: ((generic, chip) => (node, view, getPos, decorations, inner) => {
+      const el = xmlOf(node);
+      const make = el && kindOf(el.name)?.chip ? chip : generic;
+      return make(node, view, getPos, decorations, inner);
+    })(
+      inlineAtomView(env, 'interaction_inline', inlineInteractionLabel, (n, dom) => {
         const label = inlineInteractionLabel(env.t, n);
         dom.replaceChildren(Object.assign(document.createElement('span'), { textContent: label }));
         dom.firstElementChild?.setAttribute('aria-hidden', 'true');
-      },
+      }),
+      inlineKindView(env),
     ),
     printed_variable: inlineAtomView(
       env,

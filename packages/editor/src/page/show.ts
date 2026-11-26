@@ -88,7 +88,10 @@ const isFeedback = (n: PMNode) =>
   n.type.name === 'feedback_block' || n.type.name === 'feedback_inline';
 const isRubric = (n: PMNode) => n.type.name === 'rubric_block';
 const isInteraction = (n: PMNode) =>
-  n.type.name === 'interaction' || n.type.name === 'interaction_inline';
+  n.type.name === 'interaction' ||
+  n.type.name === 'interaction_inline' ||
+  n.type.name === 'gap_match_interaction' ||
+  n.type.name === 'hottext_interaction';
 
 const ROLE_BY_VIEW: Record<string, Role> = {
   scorer: 'scorer',

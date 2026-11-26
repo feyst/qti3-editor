@@ -17,7 +17,9 @@ import { type InsertCheck, type InsertKind, canInsert } from '../page/insertRule
 import { createMathNode } from '../page/formula';
 import { headingShift } from '../page/schema';
 import { markType, nodeType } from '../page/schemaAccess';
-import { createChoiceInteraction, freeResponseIdentifier } from './choice';
+import { freeResponseIdentifier } from './choice';
+import { commandOf, kindById } from './interactions/registry';
+import './interactions';
 import { pasteTextOnlyFromClipboard, undoPaste } from './pastePlugin';
 import type { CommandResult, PageCommandId, PageEditorCallbacks, Translate } from './types';
 
@@ -32,6 +34,7 @@ const OK: InsertCheck = { ok: true };
 
 const INSERT_KIND: Partial<Record<PageCommandId, InsertKind>> = {
   'insert.choice': 'blockInteraction',
+  'insert.interaction': 'blockInteraction',
   'insert.formula': 'formula',
   'insert.image': 'image',
   'insert.feedbackBlock': 'feedbackBlock',
@@ -148,18 +151,28 @@ function insertCommand(
   };
 
   switch (id) {
-    case 'insert.choice': {
+    case 'insert.choice':
+    case 'insert.interaction': {
+      const kindId = id === 'insert.choice' ? 'choice' : str(args['kind']) || 'choice';
+      const made = kindById(kindId);
+      if (!made) return OK;
       const taken = new Set<string>();
       state.doc.descendants((n) => {
         const rid = (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'];
         if (rid) taken.add(rid);
       });
-      const xml = createChoiceInteraction(freeResponseIdentifier(taken));
-      const at = placeBlock(tr, nodeType('interaction').create({ xml }), after);
+      if (made.insert) return made.insert(view, env, freeResponseIdentifier(taken), args);
+      if (made.inline) return OK;
+      const { xml, key } = made.create(freeResponseIdentifier(taken));
+      const at = placeBlock(tr, nodeType('interaction').create({ xml, key }), after);
       if (at === null) return OK;
       tr.setSelection(NodeSelection.create(tr.doc, at));
       said('editor.page.cmd.choiceInserted');
-      break;
+      view.dispatch(closeHistory(tr).scrollIntoView());
+      // The focus goes to the first control of the new object (the prompt, interacties.md 4.2).
+      const dom = view.nodeDOM(at);
+      if (dom instanceof HTMLElement) dom.querySelector<HTMLElement>(made.firstControl)?.focus();
+      return OK;
     }
     case 'insert.feedbackBlock': {
       const node = nodeType('feedback_block').create(
@@ -428,6 +441,8 @@ export function runCommand(
   env: CommandEnv,
   args: Record<string, unknown> = {},
 ): CommandResult {
+  const custom = commandOf(id);
+  if (custom) return custom(view, env, args);
   if (id.startsWith('insert.')) {
     return id === 'insert.afterBlock'
       ? insertAfterBlock(view, env, args)

@@ -134,7 +134,21 @@ const block = (
   };
 };
 
+/** All XML attributes of an element of a gap match or hottext, lexical (plain JSON data). */
+const xmlAttrs = { default: {} };
 const xmlAtom = { default: null }; // the stored XML subtree of an atom (plain JSON data)
+
+/**
+ * What an interaction object keeps besides its XML (never written as an attribute):
+ * - `key`: the correct response as the lexical `qti-value` list of its response declaration
+ *   (`null`: not managed by an editor, the declaration is left alone). It lives in the document so
+ *   one undo step takes back the interaction and its answer together (vlak/interacties E5).
+ * - `editor`: editor-only state (`maxSource`, `checkOrder`; interacties.md section 1.3).
+ */
+const interactionState = {
+  key: { default: null },
+  editor: { default: {} },
+};
 
 export const nodeSpecs: Record<string, NodeSpec> = {
   doc: { content: '(block | rubric_block)+', attrs: { ...common() } },
@@ -334,7 +348,7 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     atom: true,
     selectable: true,
     draggable: false,
-    attrs: { xml: xmlAtom },
+    attrs: { xml: xmlAtom, ...interactionState },
     toDOM: () => ['div', { class: 'qe-atom qe-interaction' }],
   },
   feedback_block: {
@@ -377,6 +391,61 @@ export const nodeSpecs: Record<string, NodeSpec> = {
       bodyAttrs: { default: {} },
     },
     toDOM: (n) => ['div', { ...displayAttrs(n.attrs), class: 'qe-rubric' }, 0],
+  },
+  // ---- gap match and hottext: text with gaps / selectable words is editable text in the page ----
+  // Every XML attribute of these elements is kept as it was in `xmlAttrs` (lossless); the editor
+  // changes the few it knows. A gap or a selectable word only exists inside its own paragraph node,
+  // so the schema cannot break SCOPE-01. Other shapes stay the generic `interaction` atom.
+  qti_prompt: {
+    content: 'inline*',
+    attrs: { xmlAttrs },
+    toDOM: () => ['p', { class: 'qe-ix-prompt-text' }, 0],
+  },
+  gap_text: {
+    content: 'text*',
+    marks: '',
+    attrs: { xmlAttrs },
+    toDOM: () => ['span', { class: 'qe-gap-text' }, 0],
+  },
+  gm_paragraph: {
+    content: '(inline | gap)*',
+    attrs: { xmlAttrs },
+    toDOM: () => ['p', { class: 'qe-gm-paragraph' }, 0],
+  },
+  ht_paragraph: {
+    content: '(inline | hottext)*',
+    attrs: { xmlAttrs },
+    toDOM: () => ['p', { class: 'qe-ht-paragraph' }, 0],
+  },
+  gap_match_interaction: {
+    group: 'block',
+    content: 'qti_prompt? gap_text+ gm_paragraph+',
+    isolating: true,
+    defining: true,
+    attrs: { xmlAttrs, ...interactionState },
+    toDOM: () => ['div', { class: 'qe-object qe-gapmatch' }, 0],
+  },
+  hottext_interaction: {
+    group: 'block',
+    content: 'qti_prompt? ht_paragraph+',
+    isolating: true,
+    defining: true,
+    attrs: { xmlAttrs, ...interactionState },
+    toDOM: () => ['div', { class: 'qe-object qe-hottext' }, 0],
+  },
+  gap: {
+    inline: true,
+    atom: true,
+    selectable: true,
+    attrs: { xmlAttrs },
+    toDOM: () => ['span', { class: 'qe-gap' }],
+  },
+  hottext: {
+    inline: true,
+    atom: true,
+    selectable: true,
+    attrs: { xmlAttrs, content: { default: [] } },
+    toDOM: () => ['span', { class: 'qe-hottext-word' }],
   },
   text: { group: 'inline' },
   hard_break: {
@@ -450,7 +519,7 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     inline: true,
     atom: true,
     selectable: true,
-    attrs: { xml: xmlAtom },
+    attrs: { xml: xmlAtom, ...interactionState },
     toDOM: () => ['span', { class: 'qe-atom qe-interaction-inline' }],
   },
   printed_variable: {

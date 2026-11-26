@@ -12,3 +12,4 @@ export * from './pastePlugin';
 export * from './selectionInfo';
 export * from './texts';
 export * from './types';
+export * from './interactions';

@@ -1,0 +1,198 @@
+import type { XmlElement } from '@qti3-editor/qti-model';
+import { closeHistory } from '@tiptap/pm/history';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import { NodeSelection, Selection } from '@tiptap/pm/state';
+import type { NodeView, NodeViewConstructor } from '@tiptap/pm/view';
+import type { NodeViewEnv } from '../nodeViews';
+import { h, setAttr, setText } from './dom';
+import type { EditChange, RenderContext } from './kind';
+import { openPopover, type Popover } from './popover';
+import { kindOf } from './registry';
+
+/**
+ * The chip of an inline interaction (dropdown, answer box) in the text. It is a button with
+ * the name from `kind.chip`; Enter or Space opens the popover with the kind's rows, key and Try
+ * it; Delete removes the object (one transaction: the declaration follows when the item is
+ * written). The event `qe:open-popover` lets a command open it right after it made the object.
+ */
+
+export const OPEN_POPOVER = 'qe:open-popover';
+const HANDLED = new Set(['Enter', ' ', 'Delete', 'Backspace']);
+let counter = 0;
+
+export function inlineKindView(env: NodeViewEnv): NodeViewConstructor {
+  return (initial, view, getPos) => {
+    const { t } = env;
+    const uid = `qe-ixi-${String(counter++)}`;
+    const dom = h('span', 'qe-atom qe-interaction-inline qe-chip', {
+      role: 'button',
+      tabindex: '0',
+      'aria-haspopup': 'dialog',
+    });
+    dom.contentEditable = 'false';
+    let shown: PMNode = initial;
+    let popover: Popover | null = null;
+
+    const state = (node: PMNode) =>
+      (node.attrs['editor'] as Record<string, unknown> | undefined) ?? {};
+    const keyOf = (node: PMNode) => (node.attrs['key'] as string[] | null) ?? [];
+
+    const context = (node: PMNode): RenderContext => ({
+      t,
+      uid,
+      xml: node.attrs['xml'] as XmlElement,
+      key: keyOf(node),
+      state: state(node),
+      announce: (text) => env.announce?.(text),
+      edit: (change) => {
+        edit(change);
+      },
+      selectObject: () => {
+        const pos = getPos();
+        if (pos === undefined) return;
+        view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
+        dom.focus();
+      },
+      leaveAfter: () => {
+        const pos = getPos();
+        if (pos === undefined) return;
+        view.dispatch(
+          view.state.tr.setSelection(
+            Selection.near(view.state.doc.resolve(pos + shown.nodeSize), 1),
+          ),
+        );
+        view.dom.focus();
+      },
+      openMenu: (anchor) => {
+        const pos = getPos();
+        if (pos !== undefined) env.openMenu?.(pos, anchor);
+      },
+    });
+
+    const edit = (change: EditChange) => {
+      const pos = getPos();
+      if (pos === undefined) return;
+      const node = view.state.doc.nodeAt(pos);
+      if (!node) return;
+      const touched =
+        change.xml !== undefined || change.key !== undefined || change.state !== undefined;
+      if (touched) {
+        const attrs = {
+          ...node.attrs,
+          ...(change.xml ? { xml: change.xml } : {}),
+          ...(change.key ? { key: change.key } : {}),
+          ...(change.state ? { editor: { ...state(node), ...change.state } } : {}),
+        };
+        let tr = view.state.tr.setNodeMarkup(pos, undefined, attrs);
+        if (change.step) tr = closeHistory(tr);
+        view.dispatch(tr);
+      } else render(node);
+      if (change.announce) env.announce?.(change.announce);
+      if (change.focus) popover?.el.querySelector<HTMLElement>(change.focus)?.focus();
+    };
+
+    const render = (node: PMNode) => {
+      const xml = node.attrs['xml'] as XmlElement | null;
+      const kind = xml ? kindOf(xml.name) : undefined;
+      if (!xml || !kind?.chip) return;
+      const chip = kind.chip(t, xml, keyOf(node), state(node));
+      dom.dataset['qeObject'] = 'interaction_inline';
+      setAttr(dom, 'aria-roledescription', t(`editor.interaction.${kind.id}.roledescription`));
+      setAttr(dom, 'aria-label', chip.label);
+      let text = dom.querySelector<HTMLElement>(':scope > .qe-chip-text');
+      if (!text) {
+        text = h('span', 'qe-chip-text');
+        dom.replaceChildren(text);
+      }
+      setText(text, chip.text);
+      if (popover) kind.render(popover.body, context(node));
+    };
+    render(initial);
+
+    const open = (focus?: string) => {
+      const xml = shown.attrs['xml'] as XmlElement | null;
+      const kind = xml ? kindOf(xml.name) : undefined;
+      if (!kind) return;
+      if (!popover) {
+        popover = openPopover(dom, kind.popoverLabel?.(t) ?? '', () => {
+          popover = null;
+        });
+        kind.render(popover.body, context(shown));
+      }
+      popover.el.querySelector<HTMLElement>(focus ?? kind.firstControl)?.focus();
+    };
+
+    const remove = () => {
+      const pos = getPos();
+      if (pos === undefined) return;
+      const xml = shown.attrs['xml'] as XmlElement | null;
+      popover?.close(false);
+      view.dispatch(closeHistory(view.state.tr.delete(pos, pos + shown.nodeSize)));
+      view.dom.focus();
+      env.announce?.(
+        t('editor.interaction.object.deleted', {
+          name: xml?.attributes['response-identifier'] ?? '',
+        }),
+      );
+    };
+
+    dom.addEventListener('keydown', (e) => {
+      if (e.target !== dom) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        remove();
+      } else if (e.key === 'F10' && e.shiftKey) {
+        e.preventDefault();
+        context(shown).openMenu(dom);
+      }
+    });
+    dom.addEventListener(OPEN_POPOVER, (e) => {
+      open((e as CustomEvent<{ focus?: string }>).detail.focus);
+    });
+    dom.addEventListener('focusin', () => {
+      const pos = getPos();
+      if (pos === undefined) return;
+      const sel = view.state.selection;
+      if (sel instanceof NodeSelection && sel.from === pos) return;
+      view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
+      if (dom.ownerDocument.activeElement !== dom) dom.focus();
+    });
+
+    const nodeView: NodeView = {
+      dom,
+      update(node) {
+        if (node.type !== shown.type) return false;
+        if (node !== shown) {
+          shown = node;
+          render(node);
+        }
+        return true;
+      },
+      stopEvent: (event) =>
+        event.type === 'keydown' &&
+        event.target === dom &&
+        (HANDLED.has((event as KeyboardEvent).key) ||
+          ((event as KeyboardEvent).key === 'F10' && (event as KeyboardEvent).shiftKey)),
+      ignoreMutation: () => true,
+      selectNode() {
+        dom.classList.add('qe-selected');
+      },
+      deselectNode() {
+        dom.classList.remove('qe-selected');
+      },
+      destroy() {
+        popover?.close(false);
+      },
+    };
+    return nodeView;
+  };
+}
+
+/** Opens the popover of the chip whose DOM is `dom` (after Make dropdown / Make answer box). */
+export function openChipAt(dom: Node | null | undefined, focus: string): void {
+  if (dom instanceof HTMLElement)
+    dom.dispatchEvent(new CustomEvent(OPEN_POPOVER, { detail: { focus } }));
+}

@@ -10,14 +10,14 @@ import {
   type CuratedClass,
   type PageEditor,
 } from '@qti3-editor/editor';
-import { PropertyRow, PropertySection, type FieldA11y } from '@qti3-editor/ui';
+import { PropertySection } from '@qti3-editor/ui';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { NodeSelection } from '@tiptap/pm/state';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { qtiName, type ControlId } from './controls';
 import { useShell, useShellState } from './context';
 import { editorT, type AppTextKey } from './editorTexts';
+import { Row, setAttrs, TextRow, type Selected } from './propsParts';
+import { InteractionProperties } from './interactionProps';
 import type { Doc } from './store';
 
 /** Page controls of vlak.md sections 9, 11, 12 and 13 (the selected node on the page). */
@@ -126,13 +126,17 @@ const GROUP_KEY: Record<CuratedClass['group'], AppTextKey> = {
   Reading: 'page.props.group.reading',
 };
 
-interface Selected {
-  editor: PageEditor;
-  node: PMNode;
-  pos: number;
-}
-
 /** The node the page selection is on: the node at `pos`, read fresh from the editor state. */
+const TEXT_KIND = new Set(['gap_match_interaction', 'hottext_interaction']);
+const INSIDE_TEXT_KIND = new Set([
+  'gap_text',
+  'gm_paragraph',
+  'ht_paragraph',
+  'qti_prompt',
+  'gap',
+  'hottext',
+]);
+
 function selectedNode(doc: Doc, editor: PageEditor | null): Selected | null {
   const info = doc.page.selection;
   if (!editor || !info) return null;
@@ -140,6 +144,14 @@ function selectedNode(doc: Doc, editor: PageEditor | null): Selected | null {
   if (info.pos > state.doc.content.size) return null;
   const node = state.doc.nodeAt(info.pos);
   if (!node || node.type.name === 'text') return null;
+  // The caret in the text of a gap match or hottext: Properties show that object.
+  if (INSIDE_TEXT_KIND.has(node.type.name)) {
+    const $pos = state.doc.resolve(info.pos);
+    for (let d = $pos.depth; d >= 1; d -= 1) {
+      const up = $pos.node(d);
+      if (TEXT_KIND.has(up.type.name)) return { editor, node: up, pos: $pos.before(d) };
+    }
+  }
   return { editor, node, pos: info.pos };
 }
 
@@ -167,84 +179,11 @@ export function accessibilityCount(doc: Doc, editor: PageEditor | null): number 
   return n;
 }
 
-/**
- * Sets attributes in one transaction. `setNodeMarkup` on a selected atom (a picture) turns the
- * selection into a text selection; the panel would then lose the node, so it is selected again.
- */
-function setAttrs(editor: PageEditor, pos: number, attrs: Record<string, unknown>): void {
-  const before = editor.view.state.selection;
-  if (!editor.setNodeAttrs(pos, attrs)) return;
-  const { state } = editor.view;
-  if (
-    before instanceof NodeSelection &&
-    before.from === pos &&
-    !(state.selection instanceof NodeSelection)
-  ) {
-    editor.view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, pos)));
-  }
-}
-
 function useSelected(doc: Doc): Selected | null {
   const { controller } = useShell();
   // Every change of the page goes through the store, so reading here stays current.
   useShellState((s) => s.docs);
   return selectedNode(doc, controller.page.editor(doc.id));
-}
-
-function Row({
-  id,
-  label,
-  extra,
-  children,
-}: {
-  id: ControlId;
-  label: string;
-  extra?: { hint?: string; error?: string };
-  children: (f: FieldA11y) => ReactNode;
-}) {
-  const show = useShellState((s) => s.showQtiNames);
-  return (
-    <PropertyRow
-      controlId={id}
-      label={label}
-      qtiName={qtiName(id)}
-      showQtiName={show}
-      {...(extra?.hint ? { hint: extra.hint } : {})}
-      {...(extra?.error ? { error: extra.error } : {})}
-    >
-      {children}
-    </PropertyRow>
-  );
-}
-
-function TextRow({
-  id,
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  id: ControlId;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  hint?: string;
-}) {
-  return (
-    <Row id={id} label={label} {...(hint ? { extra: { hint } } : {})}>
-      {(f) => (
-        <input
-          {...f}
-          type="text"
-          className="qe-input"
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value);
-          }}
-        />
-      )}
-    </Row>
-  );
 }
 
 /** Node types that have a language, direction and class of their own. */
@@ -504,7 +443,9 @@ function OwnFields({ sel }: { sel: Selected }) {
       return <HeadingFields sel={sel} />;
     case 'interaction':
     case 'interaction_inline':
-      return <p className="qe-empty">{editorT('page.props.interactionLater')}</p>;
+    case 'gap_match_interaction':
+    case 'hottext_interaction':
+      return <InteractionProperties sel={sel} />;
     case 'feedback_block':
     case 'feedback_inline':
       return (
@@ -622,44 +563,49 @@ export function PageProperties({ doc }: { doc: Doc }) {
       ) : null}
       <OwnFields sel={sel} />
       {HAS_LANGUAGE.has(type) ? <LanguageRow sel={sel} /> : null}
-      {type !== 'image' && type !== 'interaction' && type !== 'interaction_inline' ? (
+      {type !== 'image' &&
+      type !== 'interaction' &&
+      type !== 'interaction_inline' &&
+      !TEXT_KIND.has(type) ? (
         <ClassPicker key={`${String(pos)}-${type}`} sel={sel} />
       ) : null}
-      <PropertySection title={editorT('page.props.advanced')} count={3} defaultOpen={false}>
-        <TextRow
-          id="page.id"
-          label={editorT('page.props.id')}
-          value={attrString(node, 'id')}
-          onChange={(v) => {
-            setAttrs(editor, pos, { id: v === '' ? null : v });
-          }}
-        />
-        <TextRow
-          id="page.label"
-          label={editorT('page.props.label')}
-          value={attrString(node, 'label')}
-          onChange={(v) => {
-            setAttrs(editor, pos, { label: v === '' ? null : v });
-          }}
-        />
-        <Row id="page.dir" label={editorT('page.props.dir')}>
-          {(f) => (
-            <select
-              {...f}
-              className="qe-input"
-              value={attrString(node, 'dir')}
-              onChange={(e) => {
-                setAttrs(editor, pos, { dir: e.target.value === '' ? null : e.target.value });
-              }}
-            >
-              <option value="">{editorT('page.props.dirNone')}</option>
-              <option value="ltr">{editorT('page.props.dirLtr')}</option>
-              <option value="rtl">{editorT('page.props.dirRtl')}</option>
-              <option value="auto">{editorT('page.props.dirAuto')}</option>
-            </select>
-          )}
-        </Row>
-      </PropertySection>
+      {type === 'interaction' || type === 'interaction_inline' || TEXT_KIND.has(type) ? null : (
+        <PropertySection title={editorT('page.props.advanced')} count={3} defaultOpen={false}>
+          <TextRow
+            id="page.id"
+            label={editorT('page.props.id')}
+            value={attrString(node, 'id')}
+            onChange={(v) => {
+              setAttrs(editor, pos, { id: v === '' ? null : v });
+            }}
+          />
+          <TextRow
+            id="page.label"
+            label={editorT('page.props.label')}
+            value={attrString(node, 'label')}
+            onChange={(v) => {
+              setAttrs(editor, pos, { label: v === '' ? null : v });
+            }}
+          />
+          <Row id="page.dir" label={editorT('page.props.dir')}>
+            {(f) => (
+              <select
+                {...f}
+                className="qe-input"
+                value={attrString(node, 'dir')}
+                onChange={(e) => {
+                  setAttrs(editor, pos, { dir: e.target.value === '' ? null : e.target.value });
+                }}
+              >
+                <option value="">{editorT('page.props.dirNone')}</option>
+                <option value="ltr">{editorT('page.props.dirLtr')}</option>
+                <option value="rtl">{editorT('page.props.dirRtl')}</option>
+                <option value="auto">{editorT('page.props.dirAuto')}</option>
+              </select>
+            )}
+          </Row>
+        </PropertySection>
+      )}
     </>
   );
 }

@@ -183,7 +183,10 @@ export function createController(deps: ControllerDeps) {
       });
     }
     const result = page.run(current.id, id, args);
-    focusView('page', current.id);
+    // An inline object opens its popover with the focus in it; the page must not take it back.
+    // A block object puts the focus on its first control (the prompt); the page must not take it back.
+    const inObject = document.activeElement?.closest('[data-qe-object]') != null;
+    if (!document.querySelector('.qe-popover') && !inObject) focusView('page', current.id);
     return result;
   }
 

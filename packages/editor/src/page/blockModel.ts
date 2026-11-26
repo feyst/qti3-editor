@@ -127,6 +127,8 @@ export function blockLabel(node: PMNode): { key: string; params: Record<string, 
     case 'code_block':
       return { key: 'editor.page.block.code', params: {} };
     case 'interaction':
+    case 'gap_match_interaction':
+    case 'hottext_interaction':
       return { key: 'editor.page.block.interaction', params: {} };
     case 'feedback_block':
       return { key: 'editor.page.block.feedback', params: {} };

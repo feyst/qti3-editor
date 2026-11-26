@@ -10,6 +10,7 @@ import { createPageViewPlugin, pageViewKey } from './decorations';
 import { createFocusGuard, focusSelection } from './focusGuard';
 import { canRunCommand, runCommand, type CommandEnv } from './commands';
 import { initialDoc, pageProblemsFor, writeItem } from './itemBridge';
+import { kindPlugins } from './interactions/registry';
 import { createNodeViews, nodeLabel } from './nodeViews';
 import { createPastePlugin } from './pastePlugin';
 import { selectionInfo } from './selectionInfo';
@@ -35,6 +36,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
   const paste = createPastePlugin({ t, callbacks, itemLanguage: options.itemLanguage });
   const plugins: Plugin[] = [
     createBlockKeymap(env),
+    ...kindPlugins(env),
     keymap({ 'Mod-z': undo, 'Mod-y': redo, 'Mod-Shift-z': redo }),
     keymap(baseKeymap),
     history(),
@@ -58,7 +60,16 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
 
   const view = new EditorView(mount, {
     state: base,
-    nodeViews: createNodeViews({ t }),
+    nodeViews: createNodeViews({
+      t,
+      announce: (text) => {
+        callbacks.announce(text);
+      },
+      openMenu: (pos, anchor) => {
+        const node = view.state.doc.nodeAt(pos);
+        if (node) callbacks.requestBlockMenu(selectionInfo(view.state), anchor);
+      },
+    }),
     attributes: {
       role: 'document',
       'aria-label': options.label,
@@ -139,6 +150,9 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     },
     undoPaste: () => {
       paste.undo(view);
+    },
+    announce: (text) => {
+      callbacks.announce(text);
     },
     describePicture(pos) {
       const node = view.state.doc.nodeAt(pos);

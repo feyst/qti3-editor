@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import type { ShellServices, SearchHit, SearchSource } from '@qti3-editor/ui';
 import { menuSpecs, type Spec } from './menus';
 import { CONTROLS, controlLabel, qtiName, type ControlId } from './controls';
+import { editorT } from './editorTexts';
 import { controlEl } from './focus';
 import { focusSoon } from './focus';
 import { STRUCTURE_NODES } from './structure';
@@ -115,5 +116,25 @@ export function createSearchSources(
     },
   };
 
-  return [commandSource, propertySource, structureSource];
+  /** Insert commands that have no menu item yet: Connect pairs. */
+  const associateSource: SearchSource = {
+    id: 'insert-associate',
+    hits() {
+      return [
+        {
+          id: 'insert.associate',
+          kind: 'command',
+          label: editorT('page.insert.associate'),
+          detail: t('menu.insert.question.title'),
+          qtiNames: ['qti-associate-interaction'],
+          disabled: activeDoc(store.getState()) === null,
+          perform: () => {
+            controller.runPage('insert.interaction', { kind: 'associate' });
+          },
+        },
+      ];
+    },
+  };
+
+  return [commandSource, propertySource, structureSource, associateSource];
 }

@@ -8,14 +8,58 @@ import {
   type XmlNode,
 } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { applyDocToItem, itemToDoc } from '../page/mapping';
+import { Transform } from '@tiptap/pm/transform';
+import { applyDocToItem, interactionNodeXml, itemToDoc } from '../page/mapping';
 import { nodeType } from '../page/schemaAccess';
 import { type PageProblem, pageProblems } from '../page/problems';
 import { bodyOf, interactionIdentifiers } from './choice';
+import { kindOf } from './interactions/registry';
+import { elementsOf, sameList, textOf } from './interactions/model';
+import './interactions';
 
 /** The document of the item body, or one empty paragraph when the item has none. */
 export function initialDoc(item: ItemDocument): PMNode {
-  return itemToDoc(item) ?? nodeType('doc').create(null, nodeType('paragraph').create());
+  const doc = itemToDoc(item, { keyOf: (el) => declaredKey(item.root, el) });
+  return doc
+    ? withReadState(doc, item.root)
+    : nodeType('doc').create(null, nodeType('paragraph').create());
+}
+
+/** Gives interaction objects the editor state their kind reads from the declaration. */
+function withReadState(doc: PMNode, root: XmlElement): PMNode {
+  const tr = new Transform(doc);
+  doc.descendants((n, pos) => {
+    if (n.type.name !== 'interaction' && n.type.name !== 'interaction_inline') return true;
+    const xml = n.attrs['xml'] as XmlElement | null;
+    const state = xml ? kindOf(xml.name)?.readState?.(root, xml) : null;
+    if (state)
+      tr.setNodeMarkup(pos, undefined, {
+        ...n.attrs,
+        editor: { ...(n.attrs['editor'] as object), ...state },
+      });
+    return true;
+  });
+  return tr.doc;
+}
+
+const declarationOf = (root: XmlElement, id: string): XmlElement | undefined =>
+  elementsOf(root, 'qti-response-declaration').find((d) => d.attributes['identifier'] === id);
+
+/**
+ * The correct response of an interaction as the lexical values of its declaration; `[]` when it
+ * has none yet. `null` for an interaction no editor manages (its declaration is left alone).
+ */
+export function declaredKey(root: XmlElement, interaction: XmlElement): string[] | null {
+  if (!kindOf(interaction.name)) return null;
+  const id = interaction.attributes['response-identifier'];
+  const decl = id === undefined ? undefined : declarationOf(root, id);
+  if (!decl) return [];
+  if (decl.attributes['cardinality'] === 'record') return null;
+  const correct = elementsOf(decl, 'qti-correct-response')[0];
+  if (!correct) return [];
+  // An interpretation or other attributes mean there is more to it than a list of values.
+  if (Object.keys(correct.attributes).length > 0) return null;
+  return elementsOf(correct, 'qti-value').map((v) => textOf(v).trim());
 }
 
 /** Order of the children of `qti-assessment-item` (ASI 3.0.1). */
@@ -73,17 +117,100 @@ function bindingOf(el: XmlElement): Binding | null {
   }
 }
 
-function interactionsIn(doc: PMNode): Map<string, XmlElement> {
-  const out = new Map<string, XmlElement>();
+interface Placed {
+  xml: XmlElement;
+  /** The correct response the document holds; `null` when no editor manages it. */
+  key: string[] | null;
+  state: Record<string, unknown>;
+}
+
+function interactionsIn(doc: PMNode): Map<string, Placed> {
+  const out = new Map<string, Placed>();
   doc.descendants((n) => {
-    if (n.type.name === 'interaction' || n.type.name === 'interaction_inline') {
-      const xml = n.attrs['xml'] as XmlElement | null;
-      const id = xml?.attributes['response-identifier'];
-      if (xml && id !== undefined && !out.has(id)) out.set(id, xml);
+    const xml = interactionNodeXml(n);
+    if (xml) {
+      const id = xml.attributes['response-identifier'];
+      if (id !== undefined && !out.has(id))
+        out.set(id, {
+          xml,
+          key: (n.attrs['key'] as string[] | null) ?? null,
+          state: (n.attrs['editor'] as Record<string, unknown> | undefined) ?? {},
+        });
     }
     return true;
   });
   return out;
+}
+
+/** The interactions of the item body that was read, by response identifier. */
+function interactionsOfBody(body: XmlElement | undefined): Map<string, XmlElement> {
+  const out = new Map<string, XmlElement>();
+  const walk = (el: XmlElement) => {
+    const id = el.attributes['response-identifier'];
+    if (el.name.endsWith('-interaction') && id !== undefined && !out.has(id)) out.set(id, el);
+    for (const c of el.children) if (c.kind === 'element') walk(c);
+  };
+  if (body) walk(body);
+  return out;
+}
+
+/** The element without white-space-only text between its children (the page does not keep it). */
+function withoutBlanks(el: XmlElement): XmlElement {
+  const children = el.children
+    .filter((c) => !(c.kind === 'text' && c.value.trim() === ''))
+    .map((c) => (c.kind === 'element' ? withoutBlanks(c) : c));
+  return { ...el, children };
+}
+
+const valueElement = (v: string): XmlElement =>
+  createElement('qti-value', {}, [text(v)] as QtiChild<'qti-value'>[]);
+
+/**
+ * `decl` with the declaration brought in step with its interaction: base-type and cardinality
+ * when the interaction was changed in this session, and the correct response when the document's
+ * key differs from it (interacties.md E4/E5). Anything else in the declaration stays.
+ */
+function syncDeclaration(
+  decl: XmlElement,
+  placed: Placed,
+  original: XmlElement | undefined,
+  root: XmlElement,
+): XmlElement {
+  const kind = kindOf(placed.xml.name);
+  if (!kind) return decl;
+  let next = decl;
+  const key = placed.key;
+  const changed =
+    original === undefined ||
+    JSON.stringify(withoutBlanks(original)) !== JSON.stringify(withoutBlanks(placed.xml));
+  if (changed) {
+    const binding = kind.declare(placed.xml, key ?? [], placed.state);
+    const attributes = {
+      ...next.attributes,
+      cardinality: binding.cardinality,
+      'base-type': binding.baseType,
+    } as XmlElement['attributes'];
+    next = { ...next, attributes };
+  }
+  if (key !== null && !sameList(key, declaredKey(root, placed.xml) ?? [])) {
+    const rest = next.children.filter((c) => !isEl(c, 'qti-correct-response'));
+    const at = rest.findIndex((c) => !isEl(c, 'qti-default-value'));
+    const correct = createElement(
+      'qti-correct-response',
+      {},
+      key.map(valueElement) as QtiChild<'qti-correct-response'>[],
+    );
+    const withKey: XmlNode[] = [...rest];
+    withKey.splice(
+      at < 0 ? withKey.length : at,
+      0,
+      ...(key.length > 0 ? [correct as XmlNode] : []),
+    );
+    next = { ...next, children: withKey };
+  }
+  return kind.syncDeclaration
+    ? kind.syncDeclaration(next, placed.xml, key ?? [], placed.state)
+    : next;
 }
 
 /**
@@ -132,8 +259,8 @@ function syncDeclarations(
       .map((c) => c.attributes['identifier'] ?? ''),
   );
   let added = false;
-  for (const [id, xml] of inDoc) {
-    const binding = bindingOf(xml);
+  for (const [id, { xml, state }] of inDoc) {
+    const binding = kindOf(xml.name)?.declare(xml, [], state) ?? bindingOf(xml);
     if (declared.has(id) || !binding) continue;
     insertInOrder(
       children,
@@ -146,6 +273,24 @@ function syncDeclarations(
     added = true;
     changed = true;
   }
+  // Declarations follow their interactions: binding and correct response (E4, E5).
+  const originals = interactionsOfBody(originalBody);
+  const rootNow = { ...written.root, children };
+  children.forEach((c, i) => {
+    if (!isEl(c, 'qti-response-declaration')) return;
+    const placed = inDoc.get(c.attributes['identifier'] ?? '');
+    if (!placed) return;
+    const synced = syncDeclaration(
+      c,
+      placed,
+      originals.get(c.attributes['identifier'] ?? ''),
+      rootNow,
+    );
+    if (synced !== c) {
+      children[i] = synced;
+      changed = true;
+    }
+  });
   const hasRp = children.some((c) => isEl(c, 'qti-response-processing'));
   if (added && !hasRp && inDoc.size === 1 && inDoc.has('RESPONSE')) {
     if (

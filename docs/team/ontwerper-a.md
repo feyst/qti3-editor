@@ -3,30 +3,27 @@
 Stand: 2026-11-26. Dit bestand wordt telkens overschreven; het is geen logboek.
 
 ## Opdracht
-1. **3a definitief** (`docs/ontwerpen/03-interactie-editors/definitief/`): variant A met de
-   overnames uit ADR 0023, `kaart.md` en de bouwspec `interacties.md`; bijgewerkt volgens
-   **ADR 0026** (associate-standaard, `max-associations` altijd bij gap match, AUTH-11 als error).
-2. **3b variant A** (`docs/ontwerpen/03-interactie-editors/3b/variant-a/`): "Het plaatje met een
-   gebiedenlijst", met ADR 0026 voor graphic associate en graphic gap match.
-3. Werkafspraak: bron- en testbestanden in `bron/` naast elk `index.html`, relatieve paden, geen
-   screenshots. Niet committen (de lead doet dat). Niet in 3b variant B/C kijken.
+Ontwerpstap **3c** (slider, media, drawing, upload, end attempt, custom, PCI) als **variant A**,
+binnen ADR 0023 (3a) en ADR 0027 (3b). Brief: `docs/ontwerpen/03-interactie-editors/brief-3c.md`;
+volledigheid: `spec-brief.md` familie 4. Werk alleen in `3c/variant-a/` (met `bron/` voor bouw en
+tests). Niet in variant B/C kijken. Niet committen. Rapporteer de richting in drie zinnen.
+
+Lessen uit de 3b-jury (mijn variant werd derde op volledigheid): de serializer moet élk attribuut
+en kind-element uit familie 4 schrijven, ook de zeldzame; dat wordt getest.
 
 ## Klaar
-- 3a definitief: `index.html`, `kaart.md`, `interacties.md` (ADR 0026 verwerkt: associate altijd
-  multiple en stopt met volgen bij match-max ≠ 1; maximum gaat mee als een item vaker juist wordt;
-  order "Only some" = eerste N als sleutel; AUTH-11 error met rode vlag; AUTH-10 ook bij alles
-  vast; regel-id's in Problems).
-- `definitief/bron/`: `lib.mjs`, `run3a.mjs` (met AUTH-11-check), `run3a-kb.mjs`,
-  `run3a-conv.mjs`, `aria-snapshot.mjs`, `test.mjs`, `README.md`.
-- 3b variant A: `index.html`, `kaart.md`, `rationale.md`, `images/*.svg`, met ADR 0026 en AUTH-11.
-- `3b/variant-a/bron/`: `shell.html` + `app.js` + `build.mjs` (bouwt `index.html`, `--check`),
-  `run3b.mjs`, `run3b-extra.mjs` (met AUTH-11-check), `lib.mjs`, `test.mjs`, `README.md`.
+- 3a definitief en 3b variant A, met `bron/`-mappen (zie git). Niets meer open daar.
 
 ## Bezig
-Niets onaf. Eindrun groen: `definitief/bron/test.mjs` (6 runs, 24 XML geldig in beide validators)
-en `3b/variant-a/bron/test.mjs` (4 runs, 4 XML geldig; `build.mjs --check` klopt).
+3c variant A: richting "Elk object zegt wat de editor weet". Plan:
+- documenten als tabs: *Plants and light* (slider, audio), *School garden plan* (drawing, upload,
+  extern beoordeeld), *Who planted it?* (adaptief, end attempt "Show hint"), en via File › Open een
+  bestaande PCI (lossless, met ADR 0010-omzetting van `fallback-configuration`);
+- `3c/variant-a/media/` (plattegrond, kort geluid, ondertitel), `bron/shell.html`, `bron/app.js`,
+  `bron/build.mjs`, `bron/lib.mjs`, `bron/test.mjs`, `bron/run3c*.mjs`;
+- daarna `kaart.md` en `rationale.md`.
+Nog niets daarvan is af.
 
 ## Volgende stap
-Gerapporteerd aan de lead. Wachten
-op de jury van 3b. Wint A: afwerken in `3b/definitief/` met de overnames uit B en C, en een
-bouwspec zoals `definitief/interacties.md`.
+Prototype bouwen en testen (beide engines, axe, focus, XSD per document, lossless-diff voor de
+PCI), dan kaart en rationale, dan rapport in drie zinnen aan de lead.

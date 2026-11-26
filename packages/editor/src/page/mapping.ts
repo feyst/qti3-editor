@@ -110,17 +110,34 @@ function isInteractionName(name: string): boolean {
 }
 
 /** The item body as a ProseMirror document. */
-export function itemBodyToDoc(body: XmlElement): PMNode {
+export function itemBodyToDoc(body: XmlElement, options: ReadOptions = {}): PMNode {
   const { common } = readAttributes(body);
-  const children = blocksFrom(body.children, 'doc');
-  const content = children.length ? children : [nodeType('paragraph').create({ implicit: true })];
-  return nodeType('doc').create(common, content);
+  keyOf = options.keyOf ?? null;
+  try {
+    const children = blocksFrom(body.children, 'doc');
+    const content = children.length ? children : [nodeType('paragraph').create({ implicit: true })];
+    return nodeType('doc').create(common, content);
+  } finally {
+    keyOf = null;
+  }
 }
 
+export interface ReadOptions {
+  /**
+   * The correct response of an interaction, from its response declaration: the lexical values, or
+   * `null` when no editor manages this interaction. Interaction objects carry it as `key`.
+   */
+  keyOf?: (interaction: XmlElement) => string[] | null;
+}
+
+/** The resolver of the conversion in progress (the conversion is synchronous). */
+let keyOf: ReadOptions['keyOf'] | null = null;
+const keyFor = (el: XmlElement): string[] | null => (keyOf ? keyOf(el) : null);
+
 /** The item body of an item document, or `undefined` for an item without one. */
-export function itemToDoc(item: ItemDocument): PMNode | undefined {
+export function itemToDoc(item: ItemDocument, options: ReadOptions = {}): PMNode | undefined {
   const body = item.root.children.find((c): c is XmlElement => isQti(c, 'qti-item-body'));
-  return body ? itemBodyToDoc(body) : undefined;
+  return body ? itemBodyToDoc(body, options) : undefined;
 }
 
 function blocksFrom(children: readonly XmlNode[], context: Context): PMNode[] {
@@ -261,10 +278,142 @@ function blockFrom(el: XmlElement, context: Context): PMNode {
           el,
         );
       }
+      if (context === 'doc' && name === 'qti-gap-match-interaction') {
+        const structured = gapMatchFrom(el);
+        if (structured) return structured;
+      }
+      if (context === 'doc' && name === 'qti-hottext-interaction') {
+        const structured = hottextFrom(el);
+        if (structured) return structured;
+      }
       if (isInteractionName(name) && !BLOCK_INTERACTIONS_EXCLUDED.has(name) && context !== 'html') {
-        return nodeType('interaction').create({ xml: clone(el) });
+        return nodeType('interaction').create({ xml: clone(el), key: keyFor(el) });
       }
       return opaque(el, false);
+  }
+}
+
+// ---- gap match and hottext as text in the page ------------------------------------------------
+
+const plainAttrs = (el: XmlElement): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(el.attributes).filter((e): e is [string, string] => e[1] !== undefined),
+  );
+
+/** `inline*` content of an element, or `null` when it holds anything the page cannot keep as text. */
+function textContent(el: XmlElement, special: 'qti-gap' | 'qti-hottext'): PMNode[] | null {
+  const out: PMNode[] = [];
+  for (const c of el.children) {
+    if (c.kind === 'element' && isQti(c, special)) {
+      if (special === 'qti-gap') {
+        if (c.children.length > 0) return null;
+        out.push(nodeType('gap').create({ xmlAttrs: plainAttrs(c) }));
+      } else {
+        out.push(
+          nodeType('hottext').create({ xmlAttrs: plainAttrs(c), content: clone(c.children) }),
+        );
+      }
+    } else out.push(...inlineFrom(c, []));
+  }
+  // Anything that would need a nested interaction, or a gap or word the schema could not place
+  // (inside a mark, say), keeps the whole interaction a generic object.
+  const misplaced = (n: PMNode): boolean => {
+    if (n.type.name === 'interaction_inline') return true;
+    if (n.type.name === 'opaque_inline') {
+      const x = n.attrs['xml'] as XmlNode | null;
+      return x?.kind === 'element' && (x.name === 'qti-gap' || x.name === 'qti-hottext');
+    }
+    return false;
+  };
+  const all: PMNode[] = [];
+  for (const n of out) {
+    all.push(n);
+    n.descendants((d) => {
+      all.push(d);
+      return true;
+    });
+  }
+  return all.some(misplaced) ? null : out;
+}
+
+function promptFrom(el: XmlElement): PMNode | null {
+  const content = el.children.flatMap((c) => inlineFrom(c, []));
+  try {
+    return nodeType('qti_prompt').createChecked({ xmlAttrs: plainAttrs(el) }, content);
+  } catch {
+    return null;
+  }
+}
+
+/** The structured gap match, or `null` when the interaction does not fit (it stays a generic object). */
+function gapMatchFrom(el: XmlElement): PMNode | null {
+  const parts: PMNode[] = [];
+  let seenWord = false;
+  for (const c of el.children) {
+    if (isBlank(c)) continue;
+    if (c.kind !== 'element' || c.ns !== QTI_ASI_NAMESPACE) return null;
+    if (c.name === 'qti-prompt') {
+      if (parts.length > 0) return null;
+      const prompt = promptFrom(c);
+      if (!prompt) return null;
+      parts.push(prompt);
+    } else if (c.name === 'qti-gap-text') {
+      const texts = c.children.filter(
+        (x): x is Extract<XmlNode, { kind: 'text' }> => x.kind === 'text',
+      );
+      if (texts.length !== c.children.length) return null;
+      const value = texts.map((x) => x.value).join('');
+      parts.push(
+        nodeType('gap_text').create({ xmlAttrs: plainAttrs(c) }, value ? [schema.text(value)] : []),
+      );
+      seenWord = true;
+    } else if (c.name === 'p' && seenWord) {
+      const content = textContent(c, 'qti-gap');
+      if (!content) return null;
+      try {
+        parts.push(nodeType('gm_paragraph').createChecked({ xmlAttrs: plainAttrs(c) }, content));
+      } catch {
+        return null;
+      }
+    } else return null;
+  }
+  try {
+    return nodeType('gap_match_interaction').createChecked(
+      { xmlAttrs: plainAttrs(el), key: keyFor(el) },
+      parts,
+    );
+  } catch {
+    return null;
+  }
+}
+
+function hottextFrom(el: XmlElement): PMNode | null {
+  const parts: PMNode[] = [];
+  for (const c of el.children) {
+    if (isBlank(c)) continue;
+    if (c.kind !== 'element' || c.ns !== QTI_ASI_NAMESPACE) return null;
+    if (c.name === 'qti-prompt') {
+      if (parts.length > 0) return null;
+      const prompt = promptFrom(c);
+      if (!prompt) return null;
+      parts.push(prompt);
+    } else if (c.name === 'p') {
+      const content = textContent(c, 'qti-hottext');
+      if (!content) return null;
+      try {
+        parts.push(nodeType('ht_paragraph').createChecked({ xmlAttrs: plainAttrs(c) }, content));
+      } catch {
+        return null;
+      }
+    } else return null;
+  }
+  try {
+    return nodeType('hottext_interaction').createChecked(
+      { xmlAttrs: plainAttrs(el), key: keyFor(el) },
+      parts,
+    );
+  } catch {
+    return null;
   }
 }
 
@@ -439,6 +588,7 @@ function inlineFrom(node: XmlNode, marks: readonly Mark[]): PMNode[] {
     return [nodeType('opaque_inline').create({ xml: clone(node) }, null, marks)];
   const atom = (type: string, extra: Record<string, unknown> = {}) =>
     nodeType(type).create({ xml: clone(node), ...extra }, null, marks);
+  const interactionAtom = () => atom('interaction_inline', { key: keyFor(node) });
   if (node.ns === MATHML_NAMESPACE) return [atom('math')];
   if (node.ns === XINCLUDE_NAMESPACE) return [atom('xinclude_inline')];
   if (node.ns !== QTI_ASI_NAMESPACE) return [atom('opaque_inline')];
@@ -460,7 +610,7 @@ function inlineFrom(node: XmlNode, marks: readonly Mark[]): PMNode[] {
   if (name === 'object') return [atom('opaque_inline')];
   if (name === 'qti-printed-variable') return [atom('printed_variable')];
   if (name === 'qti-custom-interaction' || BLOCK_INTERACTIONS_EXCLUDED.has(name))
-    return [atom('interaction_inline')];
+    return [interactionAtom()];
   if (name === 'qti-feedback-inline' || name === 'qti-template-inline') {
     const type = name === 'qti-feedback-inline' ? 'feedback_inline' : 'template_inline';
     return [container(type, attrsOf(node, type), inlineChildren(node), node, true)];
@@ -540,6 +690,49 @@ function blocksToXml(parent: PMNode, parentPos: number, options: WriteOptions): 
     out.push(blockToXml(child, pos, options));
   });
   return out;
+}
+
+/** The attributes of a gap match / hottext element as they were read (and as the editor changed them). */
+const attrsRecord = (node: PMNode): Record<string, string> => ({
+  ...(node.attrs['xmlAttrs'] as Record<string, string>),
+});
+
+/** The children of a gap match or hottext interaction: prompt, words and paragraphs. */
+function textKids(parent: PMNode, parentPos: number, options: WriteOptions): XmlNode[] {
+  const out: XmlNode[] = [];
+  parent.forEach((child, offset) => {
+    const pos = parentPos + offset + 1;
+    const name = {
+      qti_prompt: 'qti-prompt',
+      gap_text: 'qti-gap-text',
+      gm_paragraph: 'p',
+      ht_paragraph: 'p',
+    }[child.type.name];
+    if (!name) throw new Error(`No XML mapping for node "${child.type.name}"`);
+    const kids =
+      child.type.name === 'gap_text'
+        ? child.textContent
+          ? [{ kind: 'text' as const, value: child.textContent }]
+          : []
+        : inlineToXml(child.content, pos + 1, options);
+    const el = element(name, attrsRecord(child), kids);
+    options.onElement?.(el, pos, child);
+    out.push(el);
+  });
+  return out;
+}
+
+/** The XML of an interaction object as it would be written (for the declaration sync). */
+export function interactionNodeXml(node: PMNode): XmlElement | null {
+  const type = node.type.name;
+  if (type === 'interaction' || type === 'interaction_inline')
+    return (node.attrs['xml'] as XmlElement | null) ?? null;
+  if (type === 'gap_match_interaction' || type === 'hottext_interaction') {
+    const tag =
+      type === 'gap_match_interaction' ? 'qti-gap-match-interaction' : 'qti-hottext-interaction';
+    return element(tag, attrsRecord(node), textKids(node, 0, {}));
+  }
+  return null;
 }
 
 const attributeCountOf = (n: PMNode) => Object.keys(writeAttributes(pickCommon(n.attrs))).length;
@@ -630,6 +823,10 @@ function blockToXml(node: PMNode, pos: number, options: WriteOptions): XmlNode {
     case 'xinclude_block':
     case 'interaction':
       return stored(node, pos, options);
+    case 'gap_match_interaction':
+      return make('qti-gap-match-interaction', attrsRecord(node), textKids(node, pos, options));
+    case 'hottext_interaction':
+      return make('qti-hottext-interaction', attrsRecord(node), textKids(node, pos, options));
     case 'feedback_block':
     case 'template_block':
     case 'rubric_block': {
@@ -738,6 +935,10 @@ function inlineNodeToXml(node: PMNode, pos: number, options: WriteOptions): XmlN
           inlineToXml(node.content, pos + 1, options),
         ),
       ];
+    case 'gap':
+      return [make('qti-gap', attrsRecord(node), [])];
+    case 'hottext':
+      return [make('qti-hottext', attrsRecord(node), clone(node.attrs['content'] as XmlNode[]))];
     case 'picture':
     case 'math':
     case 'interaction_inline':

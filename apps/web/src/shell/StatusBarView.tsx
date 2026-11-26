@@ -2,6 +2,7 @@ import { ProblemCounter, StatusBar, StatusSegment, ToolMenuButton } from '@qti3-
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES } from './PropertiesPanel';
 import { useShell, useShellState } from './context';
+import { editorT } from './editorTexts';
 import { formatTime } from './controller';
 import { computeProblems, countBySeverity } from './problems';
 import { activeDoc, type View } from './store';
@@ -110,7 +111,16 @@ export function StatusBarView() {
               }}
             />
           ) : null}
-          {errors + warnings === 0 ? (
+          {doc.page.checkFailed ? (
+            <ProblemCounter
+              kind="error"
+              label={editorT('page.checkFailed')}
+              onPress={() => {
+                controller.setPanel('problems', true);
+              }}
+            />
+          ) : null}
+          {errors + warnings === 0 && !doc.page.checkFailed ? (
             <ProblemCounter
               kind="none"
               label={t('status.noProblems')}

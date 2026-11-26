@@ -1,39 +1,34 @@
 # Overdracht ontwerper-c
 
-Stand: 2026-11-26. Dit bestand wordt telkens overschreven; het is geen logboek.
+Stand: 2026-11-26, na de jury van 3b. Dit bestand wordt telkens overschreven; het is geen logboek.
 
 ## Opdracht
-Ontwerpstap 3b (grafische interacties: hotspot, select point, graphic order, graphic associate,
-graphic gap match, position object) als **variant C**, binnen het patroon van ADR 0023, met een
-bewust andere aanpak voor het tekenen en beheren van gebieden. Brief:
-`docs/ontwerpen/03-interactie-editors/brief-3b.md`; volledigheid: `spec-brief.md`, familie 3.
-Werk alleen in `docs/ontwerpen/03-interactie-editors/3b/variant-c/`. Niet in variant A of B kijken.
-Niet committen (dat doet de lead).
+Twee opdrachten van de lead, na elkaar; na elke opdracht apart rapporteren, niet committen.
+1. **3b afwerken** (variant C heeft gewonnen, ADR 0027, `3b/jury.md`). Opleveren in
+   `docs/ontwerpen/03-interactie-editors/3b/definitief/`: `index.html`, `kaart.md`, `grafisch.md`
+   (bouwspec voor frontend-dev) en `bron/` (bouw- en testscripts). Alle overnames, herstelpunten en
+   beslispunten uit ADR 0027; serializerfouten herstellen; XML geldig in beide validators; testen in
+   Chromium en WebKit, ook alleen toetsenbord.
+2. **3c variant C** (overige interacties), brief `brief-3c.md`, in `3c/variant-c/` met `bron/`.
 
 ## Klaar
-- `3b/variant-c/index.html`: prototype "Eén pen, geen gereedschap" (1 punt = cirkel, 2 =
-  rechthoek, 3+ = vrije vorm; elk gebied een rij met naam; F2 wisselt naam ↔ vorm). Alle zes
-  paden uit de brief, Try it met score, graphic associate ook uitgewerkt.
-- `3b/variant-c/kaart.md` en `rationale.md` (met afwijkingen van 3a, opofferingen en testverslag).
-- `3b/variant-c/bron/`: de drie brondelen, `build.sh`, zes testscripts en een README. `build.sh`
-  levert een byte-identieke `index.html`; de tests draaien vanuit de repo met relatieve paden.
-- Getest in headless Chromium en WebKit: zes paden alleen met toetsenbord (0× focus op `body`),
-  gemengd met muis, muisgebaren, zeldzame opties, axe op 25 toestanden (schoon). XML geldig in
-  `spec/tools/validate.mjs` en `validate-xerces.mjs`.
-- Gerapporteerd aan de lead; de lead heeft gecommit.
+- 3b/variant-c (prototype, kaart, rationale, bron) — gecommit door de lead.
 
 ## Bezig
-Niets onaf. Alle bestanden in `3b/variant-c/` zijn compleet.
+- `3b/definitief/bron/` = kopie van `3b/variant-c/bron/` waarin de punten van ADR 0027 worden
+  verwerkt. `./build.sh` bouwt `../index.html`. Nog onaf: zie de lijst hieronder; wat af is, staat in
+  `3b/definitief/bron/STAND.md` zodra dat bestand bestaat.
+- Te verwerken (uit ADR 0027 en jury.md, "Overnemen" en "Herstellen"):
+  AUTH-10 live + vaste sortering + *Mix the order* / *Keep it*; leesvolgorde naar tab Accessibility;
+  één `role=status`; galerij ↓/↑/Home/End; radio-focus in dialogen; eerste sleep tekent (plaatshouder
+  niet aanklikbaar); geen "Decorative only"; juist punt door de auteur (`T`) bij select point, met
+  point-in-polygon-waarschuwing; `upper-bound`; toetsen 1–9; Snap/Zoom; teller "n of n described";
+  schalen met vinkje en proporties; gap match `max-associations` = som `match-max`; graphic associate
+  altijd multiple; serializer: `match-group`, `template-identifier`/`show-hide`, `label` alleen met
+  `tool-name`; Try it naam-mismatch; tabel met `caption` voor het raster.
+- Nog niet begonnen: `3b/definitief/kaart.md`, `grafisch.md`.
 
 ## Volgende stap
-Wachten op de jury van 3b. Daarna, afhankelijk van de uitslag:
-- wint C: afwerken in `3b/definitief/` met de overnames uit A en B;
-- wint een ander: onderdelen van C aanleveren die de jury wil overnemen.
-
-Open beslispunten die de jury of spec-analist moet beslechten (staan in `rationale.md`):
-1. standaard `match-max` 1 voor drop areas bij graphic gap match (wijkt af van ADR 0020, kolommen 0);
-2. graphic order schrijft de gebieden in leesvolgorde van de afbeelding, niet in sleutelvolgorde;
-3. scoringsgebieden van select point altijd in pixels.
-
-Niet getest en dus nog te doen in de bouw: echte schermlezer, Firefox, aanraakbediening, donker
-thema en contrastthema's, zoomen/pannen van de afbeelding.
+1. Punten hierboven in `3b/definitief/bron/part*.js|html` verwerken, bouwen, tests aanpassen en draaien.
+2. `kaart.md` en `grafisch.md` schrijven (voorbeeld voor de vorm: `definitief/interacties.md` van 3a).
+3. Rapporteren aan de lead; daarna 3c.

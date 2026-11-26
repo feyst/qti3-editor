@@ -149,14 +149,15 @@ describe('node views', () => {
     expect(frame?.getAttribute('aria-label')).toContain('Multiple choice question');
     expect(frame?.getAttribute('aria-label')).toContain('"count":3');
     expect(frame?.tabIndex).toBe(0);
-    expect(frame?.querySelectorAll('.qe-answer')).toHaveLength(3);
+    expect(frame?.querySelectorAll('.qe-ix-row')).toHaveLength(3);
   });
 
-  it('name inline atoms with role=img and feedback with its condition', () => {
+  it('name inline interactions as chips, atoms with role=img and feedback with its condition', () => {
     const r = rig();
     const atom = r.mount.querySelector('[data-qe-object=interaction_inline]');
-    expect(atom?.getAttribute('role')).toBe('img');
-    expect(atom?.getAttribute('aria-label')).toBe('Text entry box');
+    // An inline interaction an editor handles is an operable chip (button with a popover).
+    expect(atom?.getAttribute('role')).toBe('button');
+    expect(atom?.getAttribute('aria-label')).toContain('editor.interaction.text-entry.chip');
     const fb = r.mount.querySelector('[data-qe-object=feedback_block]');
     expect(fb?.getAttribute('aria-label')).toBe('Feedback, shown when the answer is wrong');
     expect(fb?.querySelector('.qe-object-content')?.textContent).toContain('No.');

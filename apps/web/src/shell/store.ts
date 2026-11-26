@@ -55,6 +55,8 @@ export interface PageUi {
   selection: PageSelectionInfo | null;
   /** Validation problems of the item as it would be saved, mapped to places in the page. */
   problems: PageProblem[];
+  /** Validation threw: the problem list is unknown, not empty. */
+  checkFailed: boolean;
   pasteReport: PasteReportState | null;
   /** A formula or picture dialog the page asked for. */
   dialog: DialogRequest | null;
@@ -67,6 +69,7 @@ export function emptyPageUi(): PageUi {
     margin: false,
     selection: null,
     problems: [],
+    checkFailed: false,
     pasteReport: null,
     dialog: null,
   };

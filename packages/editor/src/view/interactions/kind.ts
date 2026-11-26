@@ -1,0 +1,114 @@
+import type { XmlElement } from '@qti3-editor/qti-model';
+import type { EditorView } from '@tiptap/pm/view';
+import type { CommandEnv } from '../commands';
+import type { CommandResult, Translate } from '../types';
+
+/**
+ * An interaction kind: everything the page knows about one `qti-*-interaction`. A kind is a
+ * plain object in the registry; the node view of `interaction` / `interaction_inline` finds it by
+ * element name and lets it render its own rows, key and footer (interacties.md section 1.1).
+ *
+ * The XML of the interaction stays the one source of truth (lossless, ADR 0002); the correct
+ * response lives next to it as `key` (lexical `qti-value` list) so one undo step takes back both.
+ */
+
+export type Cardinality = 'single' | 'multiple' | 'ordered';
+
+/** What the response declaration of an interaction has to look like (BIND-02/03, interacties §1.4). */
+export interface Binding {
+  baseType: string;
+  cardinality: Cardinality;
+}
+
+/** A change a kind asks for. The node view makes it one transaction. */
+export interface EditChange {
+  xml?: XmlElement;
+  key?: string[];
+  /** Editor-only state (`maxSource`, `checkOrder`); merged. */
+  state?: Record<string, unknown>;
+  /** Said through the page's status region. */
+  announce?: string;
+  /** Start a new undo step (structural changes); typing merges. */
+  step?: boolean;
+  /** CSS selector inside the object to focus after the change was drawn. */
+  focus?: string;
+}
+
+/** What `render` gets; it is the whole interface between a kind and the page. */
+export interface RenderContext {
+  t: Translate;
+  xml: XmlElement;
+  /** Correct response (lexical values); `[]` when none is set yet. */
+  key: readonly string[];
+  /** Editor-only state of the object (`maxSource`, `checkOrder`). */
+  state: Readonly<Record<string, unknown>>;
+  /** Applies a change as one transaction and draws it. */
+  edit(change: EditChange): void;
+  announce(text: string): void;
+  /** Esc on a control: select the object and put the focus on it (R4). */
+  selectObject(): void;
+  /** Enter on the last empty row: put the cursor in the block after the object. */
+  leaveAfter(): void;
+  /** Shift+F10 on a control. */
+  openMenu(anchor: HTMLElement): void;
+  /** Unique per object, for ids of its controls. */
+  uid: string;
+}
+
+export interface InteractionKind {
+  /** Element name, e.g. `qti-choice-interaction`. */
+  element: string;
+  /** i18n key part: `editor.interaction.<id>.*`. */
+  id: string;
+  inline: boolean;
+  /** A fresh interaction for insertion, with its (empty) key. */
+  create(responseIdentifier: string): { xml: XmlElement; key: string[] };
+  declare(
+    xml: XmlElement,
+    key: readonly string[],
+    state?: Readonly<Record<string, unknown>>,
+  ): Binding;
+  /**
+   * Editor state read from the item when it opens (for what lives in the declaration but not in
+   * the key, e.g. the accepted answers of a text entry). `root` is `qti-assessment-item`.
+   */
+  readState?(root: XmlElement, xml: XmlElement): Record<string, unknown> | null;
+  /**
+   * Brings the response declaration in step with the object after the key was written: only
+   * called for objects of this kind. Return `decl` itself when nothing has to change.
+   */
+  syncDeclaration?(
+    decl: XmlElement,
+    xml: XmlElement,
+    key: readonly string[],
+    state: Readonly<Record<string, unknown>>,
+  ): XmlElement;
+  /** One sentence for the frame label and the footer ("Multiple choice, 1 correct · pick one"). */
+  summary(t: Translate, xml: XmlElement, key: readonly string[]): string;
+  /** Draws the object inside `host`; called again after every change, so it must reuse elements. */
+  render(host: HTMLElement, ctx: RenderContext): void;
+  /**
+   * Inline kinds only: what the chip in the text shows. `text` is the visible text (the accessible
+   * name contains it, WCAG 2.5.3); `label` is the accessible name.
+   */
+  chip?(
+    t: Translate,
+    xml: XmlElement,
+    key: readonly string[],
+    state: Readonly<Record<string, unknown>>,
+  ): { text: string; label: string };
+  /** Inline kinds only: accessible name of the popover that `render` fills. */
+  popoverLabel?(t: Translate): string;
+  /** CSS selector of the control that gets the focus after insertion and after Enter on the selected object. */
+  firstControl: string;
+  /**
+   * Custom insertion (inline kinds, kinds made from selected text). Without it the page inserts
+   * a block object made by `create`. `responseIdentifier` is free in the item.
+   */
+  insert?(
+    view: EditorView,
+    env: CommandEnv,
+    responseIdentifier: string,
+    args: Record<string, unknown>,
+  ): CommandResult;
+}

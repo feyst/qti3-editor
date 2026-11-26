@@ -3,24 +3,36 @@
 Bijgewerkt: 2026-11-26.
 
 ## Opdracht
-Het item-documentvlak bouwen in `packages/editor` en koppelen aan de Page-weergave in `apps/web`.
-Bron: `docs/ontwerpen/02-item-documentvlak/definitief/vlak.md` (met §5 en de bouwregels R1-R8), ADR 0002, 0013, 0016, 0019 en 0022.
-Interacties blijven voorlopig een generiek objectkader. Niet committen; dat doet de lead.
+1. Klaar en gecommit: het item-documentvlak (`docs/ontwerpen/02-item-documentvlak/definitief/vlak.md`).
+2. Klaar, nog niet gecommit: de interactie-editors voor familie 1 en 2 (choice, order, associate, match, gap match, inline choice, hottext, text entry, extended text).
+   Bron: `docs/ontwerpen/03-interactie-editors/definitief/interacties.md`, ADR 0020, 0023 en 0026.
+Commits doet alleen de lead.
 
 ## Klaar
-- `packages/editor/src/view/`: `createPageEditor`, node-views, blokmodel-keymap, aankondigingen, focus-guard, Show-standen en kantlijn, commando's met weigerreden, plak-plugin, item-brug (`writeItem`, `initialDoc`, `pageProblemsFor`).
-- `apps/web/src/shell/`: `pageHost.ts`, `PageView`, `ShowBar`, `PasteBar`, `PageDialogs` (formule en afbeelding), `PageProperties` en Accessibility-tab, `itemModel.ts`, `editorTexts.ts`.
-- Opslaan en openen gaan via `serializeItem` en `parseItem`. Problemenlijst en F8 komen uit `validation.validate`.
-- Tests groen: editor (158, incl. round-trip van de officiële items via `writeItem` en het plakcorpus), web vitest (27), ui, lint, typecheck. e2e 86 tests groen in Chromium en WebKit (`apps/web/e2e/page.spec.ts` is nieuw).
+- Fixes van de lead: validatiefout geeft nu "Couldn't check this item" (store `page.checkFailed`, problemenlijst en statusbalk, test `pageHost.test.ts`).
+  `generate:classes:check` is groen: het commit-bestand was met prettier geformatteerd, de generator nu ook.
+- Interactie-architectuur (`packages/editor/src/view/interactions/`):
+  - Registry van kinds (`kind.ts`, `registry.ts`): per soort `create`, `declare`, `summary`, `render`, optioneel `insert`, `readState`, `syncDeclaration`, `chip`.
+  - De correcte respons staat als `key` in het document, naast de interactie-XML. `writeItem` (`itemBridge.ts`) zet binding en correct-response in de declaratie, alleen als het object is gewijzigd (zo blijven officiële items lossless).
+  - Kind-commando's via `registerCommand` (`make.gap`, `make.dropdown`, ...). Node-views van kinds via `registerNodeView`.
+  - Atoom-soorten met invoervelden: choice, order, match, associate (grid.ts), inline choice, text entry en extended text (popover/chip). Gap match en hottext zijn echte schema-nodes (`schema.ts`, `mapping.ts`), met terugval op het generieke `interaction`-atoom als de interactie niet past.
+- Properties per soort: `apps/web/src/shell/interactionProps/` (`PANELS` in `index.tsx`), controls in `controls.ts`, teksten in `editorTexts.ts`.
+- Tests: editor 213 (incl. round-trip van alle officiële items via `writeItem`, XSD per gebaar), web vitest 47 (UI-tot-XML per control), e2e 140 tests groen in Chromium en WebKit (`interaction-{choice,match,inline,text}.spec.ts`; de preview-score staat terug in `interaction-choice.spec.ts`).
 
 ## Bezig
 Niets onaf.
 
 ## Volgende stap
-- Interactie-editors (ontwerpstap 3): het generieke `interaction`-kader is niet bewerkbaar. Een nieuwe vraag heeft daardoor 1 fout en 3 waarschuwingen die de auteur niet kan oplossen. Mark correct en een correct antwoord zetten ontbreken, dus de preview kan niet scoren.
-- `pageHost.refresh` vangt een validatiefout stil af. Dat levert een lege problemenlijst zonder melding op.
-- Taal op een tekstselectie (`span_attrs`-mark) is niet gebouwd; de taal komt op het blok.
-- Het blokmenu (Shift+F10) opent voorlopig alleen Properties.
-- "Show as" zit in het documentgebied, niet als eigen F6-regio.
-- `pnpm --filter @qti3-editor/editor generate:classes:check` faalt al sinds vóór dit werk (formattering van `classes.generated.ts`).
-- Echte schermlezertest (NVDA, JAWS, VoiceOver) staat nog open bij de opdrachtgever.
+Niet gebouwd uit `interacties.md`:
+- Try it per object (Ctrl+Shift+F2, "Fill in the correct answer"); de preview van het hele item scoort wel.
+- Soort wisselen (conversietabel §3, dialoog What/After/Why).
+- Objectmenu (Shift+F10: antwoordmenu, woordmenu, objectmenu); de aanroep bestaat, er opent niets.
+- Alt+Q-vindbaarheid en contextgroep (Shift+F6) voor Make gap, Make dropdown, Make answer box, Make selectable; Ctrl+G heeft geen KEYMAP-invoer (vraagt sleutels in `packages/ui`).
+- Associate heeft geen hoofdmenu-item en geen `insert.associate`-commando (alleen werkbalkmenu en Alt+Q-bron), idem Gap match en Hottext in het hoofdmenu: vraagt i18n-sleutels in `packages/ui`.
+- Galerij zonder selectie als uitgeschakeld menu-item met reden eronder (vraagt een hook in `canRunCommand`); nu weigert hij met de reden in de live region.
+- Waarschuwing voor de plaatshoudende zin (gap match/hottext), de vlag rechtsboven in het kader, `string-identifier` bij text entry.
+- Text entry: een officiële mapping met andere `mapped-value`s of grenzen wordt overschreven (mapped-value 1) zodra de auteur de antwoorden wijzigt.
+- Extended text: voetregel (Add scorer instructions, Scoring...) hoort bij latere stappen.
+- Ordering: een officieel order-item met een andere sleutelvolgorde dan de documentvolgorde toont de rijen in documentvolgorde; de sleutel verandert pas bij de eerste verplaatsing.
+
+Eerdere open punten: taal op een tekstselectie (`span_attrs`), blokmenu (Shift+F10), "Show as" als eigen F6-regio, echte schermlezertest.

@@ -83,6 +83,22 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     });
   }
 
+  bind('insert.order', () => {
+    c.runPage('insert.interaction', { kind: 'order' });
+  });
+  bind('insert.match', () => {
+    c.runPage('insert.interaction', { kind: 'match' });
+  });
+  // Inline kinds: from the selected word, else empty at the cursor (the popover takes the focus).
+  bind('insert.shortAnswer', () => {
+    c.runPage('insert.interaction', { kind: 'text-entry' });
+  });
+  bind('insert.dropdown', () => {
+    c.runPage('insert.interaction', { kind: 'inline-choice' });
+  });
+  bind('insert.longAnswer', () => {
+    c.runPage('insert.interaction', { kind: 'extended-text' });
+  });
   bind('insert.multipleChoice', () => {
     c.insertChoice();
   });

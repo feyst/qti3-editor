@@ -1,0 +1,241 @@
+import { pairs, withAttr } from '@qti3-editor/editor';
+import { PropertySection } from '@qti3-editor/ui';
+import { useTranslation } from 'react-i18next';
+import { editorT } from '../editorTexts';
+import type { ControlId } from '../controls';
+import { Row, TextRow } from '../propsParts';
+import type { InteractionPropsContext } from '.';
+
+const num = (v: string | undefined, fallback: number) => {
+  const n = Number.parseInt(v ?? '', 10);
+  return Number.isNaN(n) ? fallback : n;
+};
+
+/**
+ * Properties of Match and Associate (interacties.md 2.3, 2.4): Pairs students may make, Each
+ * left/right item, Shuffle, Look, This item. The operations are the ones the page uses.
+ */
+export function PairsProperties({
+  ctx,
+  kind,
+}: {
+  ctx: InteractionPropsContext;
+  kind: 'match' | 'associate';
+}) {
+  useTranslation();
+  const { xml, key, state, apply } = ctx;
+  const match = kind === 'match';
+  const id = (name: string) => `${kind}.${name}` as ControlId;
+  const max = pairs.maxAssociations(xml);
+  const min = num(xml.attributes['min-associations'], 0);
+  const author = pairs.maxSource(xml, state) === 'author';
+  const left = pairs.itemsOf(xml, 0);
+  const right = match ? pairs.itemsOf(xml, 1) : [];
+  const setIs = (set: number, value: string) =>
+    pairs.itemsOf(xml, set).every((c) => (c.attributes['match-max'] ?? '1') === value);
+  return (
+    <>
+      <PropertySection title={editorT('page.props.pairs.howMany')} count={2}>
+        <Row id={id('maxAssociations')} label={editorT('page.props.pairs.atMost')}>
+          {(f) => (
+            <input
+              {...f}
+              type="number"
+              min={0}
+              className="qe-input"
+              value={max}
+              onChange={(e) => {
+                apply(pairs.setMaxAssociations(xml, key, Math.max(0, num(e.target.value, 0))));
+              }}
+            />
+          )}
+        </Row>
+        <Row
+          id={id('minAssociations')}
+          label={editorT('page.props.pairs.atLeast')}
+          {...(!author
+            ? { extra: { hint: editorT('page.props.pairs.follows', { count: max }) } }
+            : {})}
+        >
+          {(f) => (
+            <input
+              {...f}
+              type="number"
+              min={0}
+              className="qe-input"
+              value={min}
+              onChange={(e) => {
+                apply({
+                  xml: pairs.setMinAssociations(xml, Math.max(0, num(e.target.value, 0))),
+                  step: true,
+                });
+              }}
+            />
+          )}
+        </Row>
+        {author ? (
+          <button
+            type="button"
+            className="qe-btn"
+            data-follow-items
+            onClick={() => {
+              apply(pairs.followItems(xml, key));
+            }}
+          >
+            {editorT('page.props.pairs.followAgain')}
+          </button>
+        ) : null}
+        {match ? (
+          <>
+            <Row id="match.leftMax" label={editorT('page.props.pairs.leftMax')}>
+              {(f) => (
+                <select
+                  {...f}
+                  className="qe-input"
+                  value={setIs(0, '1') ? '1' : '0'}
+                  onChange={(e) => {
+                    apply({
+                      xml: pairs.setSetMatchMax(xml, 0, Number(e.target.value)),
+                      step: true,
+                    });
+                  }}
+                >
+                  <option value="1">{editorT('page.props.pairs.leftOne')}</option>
+                  <option value="0">{editorT('page.props.pairs.leftMany')}</option>
+                </select>
+              )}
+            </Row>
+            <Row id="match.rightMax" label={editorT('page.props.pairs.rightMax')}>
+              {(f) => (
+                <select
+                  {...f}
+                  className="qe-input"
+                  value={setIs(1, '1') ? '1' : '0'}
+                  onChange={(e) => {
+                    apply({
+                      xml: pairs.setSetMatchMax(xml, 1, Number(e.target.value)),
+                      step: true,
+                    });
+                  }}
+                >
+                  <option value="0">{editorT('page.props.pairs.rightMany')}</option>
+                  <option value="1">{editorT('page.props.pairs.rightOne')}</option>
+                </select>
+              )}
+            </Row>
+          </>
+        ) : (
+          <Row id="associate.eachMax" label={editorT('page.props.pairs.eachItem')}>
+            {(f) => (
+              <select
+                {...f}
+                className="qe-input"
+                value={setIs(0, '1') ? '1' : '0'}
+                onChange={(e) => {
+                  apply({ xml: pairs.setSetMatchMax(xml, 0, Number(e.target.value)), step: true });
+                }}
+              >
+                <option value="1">{editorT('page.props.pairs.itemOne')}</option>
+                <option value="0">{editorT('page.props.pairs.itemMany')}</option>
+              </select>
+            )}
+          </Row>
+        )}
+        <Row id={id('shuffle')} label={editorT('page.props.pairs.shuffle')}>
+          {(f) => (
+            <input
+              {...f}
+              type="checkbox"
+              className="qe-checkbox"
+              checked={xml.attributes['shuffle'] === 'true'}
+              onChange={(e) => {
+                apply({ xml: pairs.setShuffle(xml, e.target.checked), step: true });
+              }}
+            />
+          )}
+        </Row>
+      </PropertySection>
+      {match ? (
+        <PropertySection title={editorT('page.props.pairs.look')} count={2} defaultOpen={false}>
+          <Row id="match.tabular" label={editorT('page.props.pairs.tabular')}>
+            {(f) => (
+              <input
+                {...f}
+                type="checkbox"
+                className="qe-checkbox"
+                checked={pairs.isTabular(xml)}
+                onChange={(e) => {
+                  apply({ xml: pairs.setTabular(xml, e.target.checked), step: true });
+                }}
+              />
+            )}
+          </Row>
+          <TextRow
+            id="match.firstHeader"
+            label={editorT('page.props.pairs.firstHeader')}
+            value={xml.attributes['data-first-column-header'] ?? ''}
+            onChange={(v) => {
+              apply({ xml: withAttr(xml, 'data-first-column-header', v === '' ? null : v) });
+            }}
+          />
+        </PropertySection>
+      ) : null}
+      <PropertySection
+        title={editorT('page.props.pairs.items')}
+        count={left.length + right.length}
+        defaultOpen={false}
+      >
+        <table className="qe-props-items">
+          <tbody>
+            {[...left, ...right].map((c) => {
+              const itemId = c.attributes['identifier'] ?? '';
+              const name = pairs.plainName(editorT, xml, itemId);
+              const field = (
+                attr: 'match-max' | 'match-min' | 'match-group',
+                control: 'itemMax' | 'itemMin' | 'itemGroup',
+                label: string,
+                fallback: string,
+              ) => (
+                <td>
+                  <input
+                    type={attr === 'match-group' ? 'text' : 'number'}
+                    min={0}
+                    className="qe-input"
+                    data-control-id={id(control)}
+                    aria-label={`${label}, ${name}`}
+                    value={c.attributes[attr] ?? fallback}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      const empty = v === '' || (attr === 'match-min' && v === '0');
+                      apply({
+                        xml: pairs.setItemAttr(xml, itemId, attr, empty ? null : v),
+                        step: true,
+                      });
+                    }}
+                  />
+                </td>
+              );
+              return (
+                <tr key={itemId}>
+                  <th scope="row">{name}</th>
+                  {field('match-max', 'itemMax', editorT('page.props.pairs.itemMax'), '1')}
+                  {field('match-min', 'itemMin', editorT('page.props.pairs.itemMin'), '0')}
+                  {field('match-group', 'itemGroup', editorT('page.props.pairs.itemGroup'), '')}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </PropertySection>
+      <PropertySection title={editorT('page.props.pairs.variable')} count={1} defaultOpen={false}>
+        <p className="qe-hint">
+          {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
+        </p>
+      </PropertySection>
+    </>
+  );
+}
+
+export const MatchProperties = ({ ctx }: { ctx: InteractionPropsContext }) => (
+  <PairsProperties ctx={ctx} kind="match" />
+);

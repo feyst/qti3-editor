@@ -1,0 +1,59 @@
+/** English source texts of dropdown, answer box and long answer (i18n keys `editor.interaction.*`). */
+export const INLINE_TEXTS = {
+  'editor.interaction.done': 'Done',
+  'editor.interaction.try.title': 'Try it',
+  'editor.interaction.try.choose': 'Choose an answer',
+  'editor.interaction.try.typeAnswer': 'Type an answer',
+  'editor.interaction.try.check': 'Check answer',
+  'editor.interaction.try.fill': 'Fill in the correct answer',
+  'editor.interaction.try.correct': 'Score {{s}} of {{max}} · correct',
+  'editor.interaction.try.wrong': 'Score 0 of {{max}} · not correct',
+  'editor.interaction.object.deleted':
+    'Question deleted with its answer variable {{name}}. Ctrl+Z restores both.',
+  'editor.interaction.insert.notFromText': 'Select a word in your text first.',
+  'editor.interaction.inline.made':
+    'Dropdown made from “{{w}}”. It is the correct answer. Add the other options; Enter adds one.',
+  'editor.interaction.text.made':
+    'Answer box made from “{{w}}”. It is the correct answer. Add other accepted answers if needed.',
+
+  'editor.interaction.inline-choice.roledescription': 'dropdown',
+  'editor.interaction.inline-choice.chipText': 'Dropdown',
+  'editor.interaction.inline-choice.chipCorrect':
+    'Dropdown, {{count}} options, correct: {{name}}. Enter to edit.',
+  'editor.interaction.inline-choice.chipNone':
+    'Dropdown, {{count}} options, no correct answer yet. Enter to edit.',
+  'editor.interaction.inline-choice.popoverLabel': 'Dropdown options',
+  'editor.interaction.inline-choice.optionName': 'Option {{n}}',
+  'editor.interaction.inline-choice.optionCorrect': 'Option {{n}} is correct',
+  'editor.interaction.inline-choice.optionPlaceholder': 'Option',
+  'editor.interaction.inline-choice.add': 'Add option',
+  'editor.interaction.inline-choice.summary':
+    'Dropdown, {{count}} options · the correct one is “{{name}}”',
+  'editor.interaction.inline-choice.summaryNone': 'Dropdown, {{count}} options · no correct answer',
+
+  'editor.interaction.text-entry.roledescription': 'answer box',
+  'editor.interaction.text-entry.chipText': 'Answer box',
+  'editor.interaction.text-entry.chipNone': 'Answer box, empty. Enter to edit.',
+  'editor.interaction.text-entry.chipLabel':
+    'Answer box, {{text}}: accepts {{answers}}. Enter to edit.',
+  'editor.interaction.text-entry.summary': 'Answer box · {{count}} accepted answers',
+  'editor.interaction.text-entry.popoverLabel': 'Accepted answers',
+  'editor.interaction.text-entry.correctAnswer': 'The correct answer',
+  'editor.interaction.text-entry.acceptedAnswer': 'Accepted answer {{n}}',
+  'editor.interaction.text-entry.another': 'Another accepted answer',
+  'editor.interaction.text-entry.ignoreCapitals': 'Ignore capitals',
+  'editor.interaction.text-entry.answerIs': 'Answer is',
+  'editor.interaction.text-entry.type.string': 'Text',
+  'editor.interaction.text-entry.type.integer': 'A whole number',
+  'editor.interaction.text-entry.type.float': 'A number',
+  'editor.interaction.text-entry.moreHint':
+    'Each one gives full points. Fine-tune this in Scoring.',
+  'editor.interaction.text-entry.moreSettings': 'More settings in Properties',
+
+  'editor.interaction.extended-text.summary':
+    'Long answer, about {{lines}} lines · {{format}} · scored by a person',
+  'editor.interaction.extended-text.format.plain': 'plain text',
+  'editor.interaction.extended-text.format.preformatted': 'preformatted text',
+  'editor.interaction.extended-text.format.xhtml': 'formatted text',
+  'editor.interaction.extended-text.placeholder': 'Students write their answer here.',
+} as const;

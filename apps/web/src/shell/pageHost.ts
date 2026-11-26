@@ -87,15 +87,19 @@ export function createPageHost(deps: PageHostDeps) {
     if (editor) {
       // Validation runs on the item as it would be saved: current body, current Item tab attributes.
       let problems: PageProblem[] = [];
+      let checkFailed = false;
       try {
         problems = pageProblemsFor(applyAttrs(session.item, attrs), editor.view.state.doc);
       } catch (error) {
-        // Validation must never take editing down with it; the list stays empty and the cause is logged.
+        // Validation must never take editing down with it. The list shows that the check failed
+        // (an empty list would say "no problems"); the cause is logged.
+        checkFailed = true;
         console.error('Validation failed', error);
       }
       const situations = deriveSituations(editor.view.state.doc);
       store.getState().update(docId, (d) => {
         d.page.problems = problems;
+        d.page.checkFailed = checkFailed;
         d.page.situations = situations;
         if (!situations.some((s) => s.key === d.page.situation.key)) {
           d.page.situation = situations[0] ?? d.page.situation;

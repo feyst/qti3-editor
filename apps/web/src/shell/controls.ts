@@ -117,6 +117,306 @@ export const CONTROLS = {
     labelKey: 'page.props.listNumbering',
     where: 'properties',
   },
+  'choice.pick': {
+    xsdPath: 'qti-choice-interaction/@max-choices',
+    labelKey: 'page.props.choice.pick',
+    where: 'properties',
+  },
+  'choice.maxChoices': {
+    xsdPath: 'qti-choice-interaction/@max-choices',
+    labelKey: 'page.props.choice.atMost',
+    where: 'properties',
+  },
+  'choice.minChoices': {
+    xsdPath: 'qti-choice-interaction/@min-choices',
+    labelKey: 'page.props.choice.atLeast',
+    where: 'properties',
+  },
+  'choice.shuffle': {
+    xsdPath: 'qti-choice-interaction/@shuffle',
+    labelKey: 'page.props.choice.shuffle',
+    where: 'properties',
+  },
+  'choice.correct': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'page.props.choice.correct',
+    where: 'properties',
+  },
+  'order.pick': {
+    xsdPath: 'qti-order-interaction/@max-choices',
+    labelKey: 'page.props.order.students',
+    where: 'properties',
+  },
+  'order.maxChoices': {
+    xsdPath: 'qti-order-interaction/@max-choices',
+    labelKey: 'page.props.choice.atMost',
+    where: 'properties',
+  },
+  'order.minChoices': {
+    xsdPath: 'qti-order-interaction/@min-choices',
+    labelKey: 'page.props.choice.atLeast',
+    where: 'properties',
+  },
+  'order.shuffle': {
+    xsdPath: 'qti-order-interaction/@shuffle',
+    labelKey: 'page.props.choice.shuffle',
+    where: 'properties',
+  },
+  'match.maxAssociations': {
+    xsdPath: 'qti-match-interaction/@max-associations',
+    labelKey: 'page.props.pairs.atMost',
+    where: 'properties',
+  },
+  'match.minAssociations': {
+    xsdPath: 'qti-match-interaction/@min-associations',
+    labelKey: 'page.props.pairs.atLeast',
+    where: 'properties',
+  },
+  'match.shuffle': {
+    xsdPath: 'qti-match-interaction/@shuffle',
+    labelKey: 'page.props.pairs.shuffle',
+    where: 'properties',
+  },
+  'match.itemMax': {
+    xsdPath: 'qti-simple-associable-choice/@match-max',
+    labelKey: 'page.props.pairs.itemMax',
+    where: 'properties',
+  },
+  'match.itemMin': {
+    xsdPath: 'qti-simple-associable-choice/@match-min',
+    labelKey: 'page.props.pairs.itemMin',
+    where: 'properties',
+  },
+  'match.itemGroup': {
+    xsdPath: 'qti-simple-associable-choice/@match-group',
+    labelKey: 'page.props.pairs.itemGroup',
+    where: 'properties',
+  },
+  'associate.maxAssociations': {
+    xsdPath: 'qti-associate-interaction/@max-associations',
+    labelKey: 'page.props.pairs.atMost',
+    where: 'properties',
+  },
+  'associate.minAssociations': {
+    xsdPath: 'qti-associate-interaction/@min-associations',
+    labelKey: 'page.props.pairs.atLeast',
+    where: 'properties',
+  },
+  'associate.shuffle': {
+    xsdPath: 'qti-associate-interaction/@shuffle',
+    labelKey: 'page.props.pairs.shuffle',
+    where: 'properties',
+  },
+  'associate.itemMax': {
+    xsdPath: 'qti-simple-associable-choice/@match-max',
+    labelKey: 'page.props.pairs.itemMax',
+    where: 'properties',
+  },
+  'associate.itemMin': {
+    xsdPath: 'qti-simple-associable-choice/@match-min',
+    labelKey: 'page.props.pairs.itemMin',
+    where: 'properties',
+  },
+  'associate.itemGroup': {
+    xsdPath: 'qti-simple-associable-choice/@match-group',
+    labelKey: 'page.props.pairs.itemGroup',
+    where: 'properties',
+  },
+  'match.leftMax': {
+    xsdPath: 'qti-simple-associable-choice/@match-max',
+    labelKey: 'page.props.pairs.leftMax',
+    where: 'properties',
+  },
+  'match.rightMax': {
+    xsdPath: 'qti-simple-associable-choice/@match-max',
+    labelKey: 'page.props.pairs.rightMax',
+    where: 'properties',
+  },
+  'match.tabular': {
+    xsdPath: 'qti-match-interaction/@class',
+    labelKey: 'page.props.pairs.tabular',
+    where: 'properties',
+  },
+  'match.firstHeader': {
+    xsdPath: 'qti-match-interaction/@data-first-column-header',
+    labelKey: 'page.props.pairs.firstHeader',
+    where: 'properties',
+  },
+  'associate.eachMax': {
+    xsdPath: 'qti-simple-associable-choice/@match-max',
+    labelKey: 'page.props.pairs.eachItem',
+    where: 'properties',
+  },
+  'inlineChoice.required': {
+    xsdPath: 'qti-inline-choice-interaction/@required',
+    labelKey: 'page.props.inline.required',
+    where: 'properties',
+  },
+  'inlineChoice.prompt': {
+    xsdPath: 'qti-inline-choice-interaction/@data-prompt',
+    labelKey: 'page.props.inline.textBefore',
+    where: 'properties',
+  },
+  'inlineChoice.message': {
+    xsdPath: 'qti-inline-choice-interaction/@data-min-selections-message',
+    labelKey: 'page.props.inline.messageNothing',
+    where: 'properties',
+  },
+  'inlineChoice.correct': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'page.props.choice.correct',
+    where: 'properties',
+  },
+  'inlineChoice.width': {
+    xsdPath: 'qti-inline-choice-interaction/@class',
+    labelKey: 'page.props.inline.width',
+    where: 'properties',
+  },
+  'textEntry.answerIs': {
+    xsdPath: 'qti-response-declaration/@base-type',
+    labelKey: 'page.props.inline.answerIs',
+    where: 'properties',
+  },
+  'textEntry.ignoreCase': {
+    xsdPath: 'qti-map-entry/@case-sensitive',
+    labelKey: 'page.props.inline.ignoreCapitals',
+    where: 'properties',
+  },
+  'textEntry.length': {
+    xsdPath: 'qti-text-entry-interaction/@expected-length',
+    labelKey: 'page.props.inline.boxLength',
+    where: 'properties',
+  },
+  'textEntry.placeholder': {
+    xsdPath: 'qti-text-entry-interaction/@placeholder-text',
+    labelKey: 'page.props.inline.placeholder',
+    where: 'properties',
+  },
+  'textEntry.pattern': {
+    xsdPath: 'qti-text-entry-interaction/@pattern-mask',
+    labelKey: 'page.props.inline.onlyAllow',
+    where: 'properties',
+  },
+  'textEntry.patternMessage': {
+    xsdPath: 'qti-text-entry-interaction/@data-patternmask-message',
+    labelKey: 'page.props.inline.messageWrong',
+    where: 'properties',
+  },
+  'textEntry.format': {
+    xsdPath: 'qti-text-entry-interaction/@format',
+    labelKey: 'page.props.inline.formatHint',
+    where: 'properties',
+  },
+  'textEntry.base': {
+    xsdPath: 'qti-text-entry-interaction/@base',
+    labelKey: 'page.props.inline.numberBase',
+    where: 'properties',
+  },
+  'textEntry.width': {
+    xsdPath: 'qti-text-entry-interaction/@class',
+    labelKey: 'page.props.inline.width',
+    where: 'properties',
+  },
+  'extendedText.lines': {
+    xsdPath: 'qti-extended-text-interaction/@expected-lines',
+    labelKey: 'page.props.inline.expectedLines',
+    where: 'properties',
+  },
+  'extendedText.length': {
+    xsdPath: 'qti-extended-text-interaction/@expected-length',
+    labelKey: 'page.props.inline.expectedLength',
+    where: 'properties',
+  },
+  'extendedText.placeholder': {
+    xsdPath: 'qti-extended-text-interaction/@placeholder-text',
+    labelKey: 'page.props.inline.placeholder',
+    where: 'properties',
+  },
+  'extendedText.format': {
+    xsdPath: 'qti-extended-text-interaction/@format',
+    labelKey: 'page.props.inline.studentsWrite',
+    where: 'properties',
+  },
+  'extendedText.separate': {
+    xsdPath: 'qti-extended-text-interaction/@max-strings',
+    labelKey: 'page.props.inline.separate',
+    where: 'properties',
+  },
+  'extendedText.counter': {
+    xsdPath: 'qti-extended-text-interaction/@class',
+    labelKey: 'page.props.inline.counter',
+    where: 'properties',
+  },
+  'extendedText.height': {
+    xsdPath: 'qti-extended-text-interaction/@class',
+    labelKey: 'page.props.inline.boxHeight',
+    where: 'properties',
+  },
+  'extendedText.pattern': {
+    xsdPath: 'qti-extended-text-interaction/@pattern-mask',
+    labelKey: 'page.props.inline.onlyAllow',
+    where: 'properties',
+  },
+  'gapMatch.maxAssociations': {
+    xsdPath: 'qti-gap-match-interaction/@max-associations',
+    labelKey: 'page.props.gap.maxAssociations',
+    where: 'properties',
+  },
+  'gapMatch.minAssociations': {
+    xsdPath: 'qti-gap-match-interaction/@min-associations',
+    labelKey: 'page.props.gap.minAssociations',
+    where: 'properties',
+  },
+  'gapMatch.reuse': {
+    xsdPath: 'qti-gap-text/@match-max',
+    labelKey: 'page.props.gap.reuse',
+    where: 'properties',
+  },
+  'gapMatch.shuffle': {
+    xsdPath: 'qti-gap-match-interaction/@shuffle',
+    labelKey: 'page.props.choice.shuffle',
+    where: 'properties',
+  },
+  'gapMatch.correct': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'page.props.gap.correctHelp',
+    where: 'properties',
+  },
+  'gapMatch.required': {
+    xsdPath: 'qti-gap/@required',
+    labelKey: 'page.props.gap.requiredGaps',
+    where: 'properties',
+  },
+  'hottext.pick': {
+    xsdPath: 'qti-hottext-interaction/@max-choices',
+    labelKey: 'page.props.choice.pick',
+    where: 'properties',
+  },
+  'hottext.maxChoices': {
+    xsdPath: 'qti-hottext-interaction/@max-choices',
+    labelKey: 'page.props.choice.atMost',
+    where: 'properties',
+  },
+  'hottext.minChoices': {
+    xsdPath: 'qti-hottext-interaction/@min-choices',
+    labelKey: 'page.props.choice.atLeast',
+    where: 'properties',
+  },
+  'hottext.hideControls': {
+    xsdPath: 'qti-hottext-interaction/@class',
+    labelKey: 'page.props.hottext.hideControls',
+    where: 'properties',
+  },
+  'hottext.unselectedHidden': {
+    xsdPath: 'qti-hottext-interaction/@class',
+    labelKey: 'page.props.hottext.unselectedHidden',
+    where: 'properties',
+  },
+  'hottext.correct': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'page.props.choice.correctHelp',
+    where: 'properties',
+  },
 } as const satisfies Record<string, ControlInfo>;
 
 export type ControlId = keyof typeof CONTROLS;

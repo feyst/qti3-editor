@@ -1,0 +1,48 @@
+/** English source texts of the gap match and hottext editors (`editor.interaction.*`). */
+export const TEXT_TEXTS = {
+  'editor.interaction.insert.selectWord': 'Select a word in your text first.',
+  'editor.interaction.insert.plainWord': 'Select plain text only: no pictures or formulas.',
+  'editor.interaction.insert.notHere':
+    'Make gap and Make selectable work on a plain paragraph of the page, or in the text of the question itself.',
+  'editor.interaction.insert.sentenceHasInline':
+    'This sentence already has a dropdown or answer box.',
+  'editor.interaction.gap.summary':
+    'Drag words into gaps, {{gaps}} gaps · {{words}} words in the word bank · {{correct}} correct',
+  'editor.interaction.gap.keptAsIs': 'kept as it is; the editor for this layout comes later',
+  'editor.interaction.gap.panelLabel': 'Correct word for gap {{n}}',
+  'editor.interaction.gap.emptyWord': 'word {{n}} (empty)',
+  'editor.interaction.gap.required': 'Students must fill this gap',
+  'editor.interaction.gap.removeGap': 'Remove gap',
+  'editor.interaction.gap.done': 'Done',
+  'editor.interaction.gap.name':
+    'Gap {{n}} · {{word}}, the correct word. Enter to choose, Delete removes the gap.',
+  'editor.interaction.gap.nameEmpty':
+    'Gap {{n}} · no correct word yet. Enter to choose, Delete removes the gap.',
+  'editor.interaction.gap.removeWord': 'Remove word, {{w}}',
+  'editor.interaction.gap.lastWordTitle': 'A gap match needs at least one word',
+  'editor.interaction.gap.addWord': '+ Extra word',
+  'editor.interaction.gap.lastWord':
+    'A gap match needs at least one word. Remove the gaps first, or add another word.',
+  'editor.interaction.gap.firstMade':
+    'Gap match made from this sentence. “{{w}}” is gap 1, the only word in the word bank, and the correct word. Select another word and press Ctrl+G for the next gap.',
+  'editor.interaction.gap.made':
+    'Gap {{k}} made. “{{w}}” is in the word bank and is the correct word for this gap. {{n}} gaps; students fill up to {{max}}.',
+  'editor.interaction.gap.removed':
+    'Gap removed; “{{w}}” is back in the sentence. {{n}} gap(s) left.',
+  'editor.interaction.gap.lastRemoved':
+    'Last gap removed; “{{w}}” is back in the sentence. Drag words into gaps is plain text again. Ctrl+Z brings it back.',
+  'editor.interaction.gap.wordRemoved':
+    'Word “{{w}}” removed. {{count}} gap(s) need a new correct word.',
+  'editor.interaction.gap.newWord': 'New word in the word bank. Type it.',
+  'editor.interaction.gap.correctWord': 'Correct word for gap {{k}}: “{{w}}”.',
+  'editor.interaction.hottext.summary':
+    'Select words in a text, {{words}} selectable words · {{correct}} correct · students pick {{pick}}',
+  'editor.interaction.hottext.name': 'Mark correct, selectable word “{{w}}”',
+  'editor.interaction.hot.made':
+    '“{{w}}” is selectable. {{n}} selectable words. Enter marks it correct.',
+  'editor.interaction.hot.plain': '“{{w}}” is plain text again. {{n}} selectable words left.',
+  'editor.interaction.hot.lastPlain':
+    '“{{w}}” is plain text again. Select words in a text is plain text again. Ctrl+Z brings it back.',
+  'editor.interaction.hot.correctOn': '“{{w}}” is correct. {{count}} correct.',
+  'editor.interaction.hot.correctOff': '“{{w}}” is no longer correct. {{count}} correct.',
+} as const;

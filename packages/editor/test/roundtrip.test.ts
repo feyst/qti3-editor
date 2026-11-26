@@ -17,11 +17,10 @@ describe('item body <-> ProseMirror document (corpus)', () => {
   it('parse, PM, serialize gives the same meaning, a stable document and XSD-valid XML for every item', async () => {
     for (const example of items) {
       const original = parseItem(example.xml);
-      const pm = itemToDoc(original);
-      if (!pm) continue; // an item without a body has nothing to map
+      if (!itemToDoc(original)) continue; // an item without a body has nothing to map
+      const pm = initialDoc(original); // as the page opens it, with the keys of the interactions
       pm.check();
       // The Save path of the page: the document written back, declarations kept in step (BIND-01).
-      expect(initialDoc(original).eq(pm), `${example.name}: initial document`).toBe(true);
       const written = writeItem(original, pm);
       const xml = serializeItem(written, { asiVersion: 'preserve' });
 
@@ -36,8 +35,8 @@ describe('item body <-> ProseMirror document (corpus)', () => {
         );
       }
 
-      const again = itemToDoc(parseItem(xml));
-      if (!again?.eq(pm)) failures.push(`${example.name}: not stable`);
+      const again = initialDoc(parseItem(xml));
+      if (!again.eq(pm)) failures.push(`${example.name}: not stable`);
       outputs[example.name] = xml;
     }
     expect(failures).toEqual([]);

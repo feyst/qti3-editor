@@ -49,6 +49,7 @@ import { PropertiesPanel } from './PropertiesPanel';
 import { createSearchSources } from './searchSources';
 import { StartView } from './StartView';
 import { StatusBarView } from './StatusBarView';
+import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
 import { activeDoc, START_ID, type Doc } from './store';
 
@@ -351,9 +352,70 @@ export function Shell() {
         commands.execute('insert.multipleChoice');
       },
     },
-    planned('insert.shortAnswer', t('menu.insert.question.shortAnswer')),
-    planned('insert.order', t('menu.insert.question.order')),
-    planned('insert.match', t('menu.insert.question.match')),
+    {
+      id: 'insert.shortAnswer',
+      label: t('menu.insert.question.shortAnswer'),
+      disabled: toolbarDisabled,
+      onAction: () => {
+        commands.execute('insert.shortAnswer');
+      },
+    },
+    {
+      id: 'insert.longAnswer',
+      label: t('menu.insert.question.longAnswer'),
+      disabled: toolbarDisabled,
+      onAction: () => {
+        commands.execute('insert.longAnswer');
+      },
+    },
+    {
+      id: 'insert.dropdown',
+      label: t('menu.insert.question.dropdown'),
+      disabled: toolbarDisabled,
+      onAction: () => {
+        commands.execute('insert.dropdown');
+      },
+    },
+    {
+      id: 'insert.order',
+      label: t('menu.insert.question.order'),
+      disabled: toolbarDisabled,
+      onAction: () => {
+        commands.execute('insert.order');
+      },
+    },
+    {
+      id: 'insert.match',
+      label: t('menu.insert.question.match'),
+      disabled: toolbarDisabled,
+      onAction: () => {
+        commands.execute('insert.match');
+      },
+    },
+    {
+      id: 'insert.associate',
+      label: editorT('page.insert.associate'),
+      disabled: toolbarDisabled,
+      onAction: () => {
+        controller.runPage('insert.interaction', { kind: 'associate' });
+      },
+    },
+    {
+      id: 'insert.gapMatch',
+      label: editorT('page.insert.gapMatch'),
+      disabled: toolbarDisabled,
+      onAction: () => {
+        controller.runPage('insert.interaction', { kind: 'gap-match' });
+      },
+    },
+    {
+      id: 'insert.hottext',
+      label: editorT('page.insert.hottext'),
+      disabled: toolbarDisabled,
+      onAction: () => {
+        controller.runPage('insert.interaction', { kind: 'hottext' });
+      },
+    },
     planned('insert.allQuestions', t('menu.insert.question.all')),
   ];
   const drawerOpen = state.drawer;
@@ -644,7 +706,7 @@ export function Shell() {
                 }
               />
               <ProblemsList
-                emptyText={t('problems.none')}
+                emptyText={doc?.page.checkFailed ? editorT('page.checkFailed') : t('problems.none')}
                 severityLabel={(sev) => t(`problems.severity.${sev}`)}
                 problems={problems.map((p) => ({
                   id: p.id,
