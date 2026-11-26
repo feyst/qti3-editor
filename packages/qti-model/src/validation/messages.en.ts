@@ -230,6 +230,10 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.STIM-01.wrong-root': 'The file "{href}" is a {found}, not a stimulus.',
   'validation.STIM-01.not-a-resource':
     'The stimulus "{href}" is not a resource of its own in the package.',
+  'validation.STIM-01.wrong-resource-type':
+    'The stimulus "{href}" is a resource of type "{type}", not a stimulus resource.',
+  'validation.PKG-01.referenced-file-missing':
+    'The document "{document}" refers to "{href}", which is not in the package.',
   'validation.PKG-01.no-manifest': 'The package has no imsmanifest.xml in its root.',
   'validation.PKG-01.nested-manifest': 'The package contains a nested manifest: {path}.',
   'validation.PKG-01.organizations-not-empty':

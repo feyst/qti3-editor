@@ -366,7 +366,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'TEST-05': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.2.1#Lifecycle', 'info§2.8.2#Main2p8p2'],
+    specRef: [
+      'info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode',
+      'info§2.2.1#Lifecycle',
+      'info§2.8.2#Main2p8p2',
+    ],
   },
   'TEST-06': {
     severity: 'warning',
@@ -393,7 +397,10 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'PKG-01': {
     severity: 'error',
     category: 'spec',
-    specRef: ['impl§6#h.5esb962k7g83'],
+    specRef: [
+      'impl§6#h.5esb962k7g83',
+      'info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path',
+    ],
   },
   'PKG-02': {
     severity: 'error',

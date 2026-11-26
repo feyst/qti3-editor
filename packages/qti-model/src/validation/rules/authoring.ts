@@ -22,6 +22,19 @@ function hasContent(ctx: RuleContext, el: XmlElement): boolean {
   return ctx.elements.some((d) => isMediaOrInclude(d) && ctx.ancestors(d).includes(el));
 }
 
+/** Content, or an interaction or printed variable the candidate sees (AUTH-07, AUTH-08). */
+function hasVisibleContent(ctx: RuleContext, el: XmlElement): boolean {
+  return (
+    hasContent(ctx, el) ||
+    ctx.elements.some(
+      (d) =>
+        ctx.ancestors(d).includes(el) &&
+        isQ(d) &&
+        (d.name.endsWith('-interaction') || d.name === 'qti-printed-variable'),
+    )
+  );
+}
+
 const SCORABLE = [
   'qti-choice-interaction',
   'qti-order-interaction',
@@ -184,14 +197,7 @@ export const AUTH_07 = defineRule({
   check(ctx, report) {
     for (const body of ctx.elements) {
       if (!isQ(body, 'qti-item-body', 'qti-stimulus-body')) continue;
-      const visible =
-        hasContent(ctx, body) ||
-        ctx.elements.some(
-          (d) =>
-            ctx.ancestors(d).includes(body) &&
-            isQ(d) &&
-            (d.name.endsWith('-interaction') || d.name === 'qti-printed-variable'),
-        );
+      const visible = hasVisibleContent(ctx, body);
       if (!visible) report(body, 'empty-body');
     }
   },
@@ -211,7 +217,7 @@ export const AUTH_08 = defineRule({
           'qti-feedback-inline',
           'qti-test-feedback',
         ) &&
-        !hasContent(ctx, el)
+        !hasVisibleContent(ctx, el)
       ) {
         report(el, 'empty-feedback');
       }

@@ -54,6 +54,13 @@ function pkgOf(ctx: RuleContext): PackageInfo | undefined {
   return ctx.options.package;
 }
 
+/** Reference attributes that TEST-07 and STIM-01 check themselves (file-href and icon: CAT-03). */
+const SEPARATELY_CHECKED = new Set([
+  'qti-assessment-item-ref/href',
+  'qti-assessment-section-ref/href',
+  'qti-assessment-stimulus-ref/href',
+]);
+
 // ---- PKG-01 -------------------------------------------------------------------------------------
 
 export const PKG_01 = defineRule({
@@ -67,6 +74,7 @@ export const PKG_01 = defineRule({
     'file-missing',
     'href-not-in-files',
     'href-not-xml',
+    'referenced-file-missing',
   ],
   check(ctx, report) {
     const pkg = pkgOf(ctx);
@@ -91,6 +99,30 @@ export const PKG_01 = defineRule({
       }
     }
     if (!pkg) return;
+    if (pkg.documents) {
+      const seen = new Set<string>();
+      for (const [docPath, doc] of pkg.documents) {
+        for (const { el, attribute, ref } of fileReferences(doc)) {
+          // Covered by TEST-07, STIM-01 and CAT-03.
+          if (attribute === undefined || SEPARATELY_CHECKED.has(`${el.name}/${attribute}`))
+            continue;
+          // info §7.17.3: a primary-path may be unreachable when there is a fallback-path.
+          if (
+            el.name === 'qti-interaction-module' &&
+            attribute === 'primary-path' &&
+            attr(el, 'fallback-path') !== undefined
+          )
+            continue;
+          if (isExternalReference(ref)) continue;
+          const path = resolvePackagePath(docPath, ref);
+          if (path === undefined || pkg.entries.includes(path)) continue;
+          const key = `${docPath}\0${path}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          report(ctx.root, 'referenced-file-missing', { href: ref, path, document: docPath });
+        }
+      }
+    }
     if (!pkg.entries.includes('imsmanifest.xml')) report(ctx.root, 'no-manifest');
     for (const e of pkg.entries) {
       if (e !== 'imsmanifest.xml' && e.split('/').pop() === 'imsmanifest.xml')
@@ -212,7 +244,8 @@ export const PKG_03 = defineRule({
       for (const { ref } of fileReferences(doc)) {
         if (isExternalReference(ref)) continue;
         const path = resolvePackagePath(docPath, ref);
-        if (path !== undefined && !files.has(path)) {
+        // A file that is not in the package at all is PKG-01 (ADR 0025).
+        if (path !== undefined && !files.has(path) && pkg.entries.includes(path)) {
           // The Implementation Guide says a dependency "can be used": a file that another
           // resource lists is only a warning; one the manifest lists nowhere is an error.
           const listedElsewhere = resources.some((x) =>

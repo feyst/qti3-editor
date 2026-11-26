@@ -61,6 +61,33 @@ export const packageCases: RuleCase[] = [
     pkg: { files: { 'imsmanifest.xml': manifest(res('a', ITEM, 'a.txt')), 'a.txt': 'x' } },
     expect: ['href-not-xml'],
   },
+  {
+    rule: 'PKG-01',
+    polarity: 'negative',
+    name: 'document refers to a file that is not in the package (ADR 0025)',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml')),
+        'a.xml': itemDoc('<qti-item-body><img src="gone.png" alt="x"/></qti-item-body>'),
+      },
+    },
+    expect: ['referenced-file-missing'],
+    severities: ['error'],
+  },
+  {
+    rule: 'PKG-01',
+    polarity: 'deviation',
+    name: 'primary-path may be unreachable when there is a fallback-path (info 7.17.3)',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml', ['a.xml', 'm/fb.js'])),
+        'a.xml': itemDoc(
+          '<qti-item-body><p>x</p></qti-item-body><qti-interaction-modules><qti-interaction-module id="m" primary-path="m/gone.js" fallback-path="m/fb.js"/></qti-interaction-modules>',
+        ),
+        'm/fb.js': 'x',
+      },
+    },
+  },
   // PKG-02
   {
     rule: 'PKG-02',
@@ -137,6 +164,18 @@ export const packageCases: RuleCase[] = [
     },
     expect: ['undeclared-dependency'],
     severities: ['warning'],
+  },
+  {
+    rule: 'PKG-03',
+    polarity: 'deviation',
+    name: 'file that is not in the package is PKG-01, not PKG-03 (ADR 0025)',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml')),
+        'a.xml': itemDoc('<qti-item-body><img src="gone.png" alt="x"/></qti-item-body>'),
+      },
+    },
+    expect: [],
   },
   // PKG-04
   {

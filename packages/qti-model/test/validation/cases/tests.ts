@@ -248,6 +248,22 @@ export const testCases: RuleCase[] = [
     expect: ['wrong-root', 'not-a-resource'],
   },
   {
+    rule: 'STIM-01',
+    polarity: 'negative',
+    name: 'stimulus ref to a resource of the wrong type',
+    pkg: {
+      files: {
+        'imsmanifest.xml':
+          '<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1"><resources><resource identifier="r" type="imsqti_test_xmlv3p0" href="s.xml"><file href="s.xml"/></resource></resources></manifest>',
+        's.xml':
+          '<qti-assessment-stimulus xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="s" title="S"><qti-stimulus-body><p>x</p></qti-stimulus-body></qti-assessment-stimulus>',
+        'i.xml': item('<qti-assessment-stimulus-ref identifier="r1" href="s.xml"/>'),
+      },
+    },
+    target: 'i.xml',
+    expect: ['wrong-resource-type'],
+  },
+  {
     rule: 'TIME-01',
     polarity: 'positive',
     name: 'test: ITEM.duration on a time-dependent item',

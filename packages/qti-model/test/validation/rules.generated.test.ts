@@ -518,10 +518,10 @@ describe('validation rules (catalog cases)', () => {
   it('[info§4.4.1#RootCharacteristic_AssessmentTest.Attr_identifier | info§5.6#Data_AssessmentItemRef] TEST-04 negative: duplicate identifier and a dot', () => {
     runCase('TEST-04 negative: duplicate identifier and a dot');
   });
-  it('[info§2.2.1#Lifecycle | info§2.8.2#Main2p8p2] TEST-05 positive: non-adaptive item in a simultaneous test part', () => {
+  it('[info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§2.2.1#Lifecycle | info§2.8.2#Main2p8p2] TEST-05 positive: non-adaptive item in a simultaneous test part', () => {
     runCase('TEST-05 positive: non-adaptive item in a simultaneous test part');
   });
-  it('[info§2.2.1#Lifecycle | info§2.8.2#Main2p8p2] TEST-05 negative: adaptive item in a simultaneous test part', () => {
+  it('[info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§2.2.1#Lifecycle | info§2.8.2#Main2p8p2] TEST-05 negative: adaptive item in a simultaneous test part', () => {
     runCase('TEST-05 negative: adaptive item in a simultaneous test part');
   });
   it('[info§7.19.6#DerivedCharacteristic_ItemSessionControl.Attr_allow-skipping | info§7.40.1#DerivedCharacteristic_TimeLimits.Attr_min-time] TEST-06 positive: allow-skipping in an individual test part', () => {
@@ -553,6 +553,9 @@ describe('validation rules (catalog cases)', () => {
   it('[info§7.6#Derived_AssessmentStimulusRef] STIM-01 negative: stimulus ref to an item, not a resource of its own', () => {
     runCase('STIM-01 negative: stimulus ref to an item, not a resource of its own');
   });
+  it('[info§7.6#Derived_AssessmentStimulusRef] STIM-01 negative: stimulus ref to a resource of the wrong type', () => {
+    runCase('STIM-01 negative: stimulus ref to a resource of the wrong type');
+  });
   it('[info§2.2.2#Variables | info§4.1.8#RootCharacteristic_AssessmentItem.Attr_time-dependent] TIME-01 positive: test: ITEM.duration on a time-dependent item', () => {
     runCase('TIME-01 positive: test: ITEM.duration on a time-dependent item');
   });
@@ -568,19 +571,27 @@ describe('validation rules (catalog cases)', () => {
   it('[info§6.50#Abstract_TemplateRuleGroup | info§5.152#Data_TemplateDefault] TPL-01 negative: test: template-default for a variable the item does not have', () => {
     runCase('TPL-01 negative: test: template-default for a variable the item does not have');
   });
-  it('[impl§6#h.5esb962k7g83] PKG-01 positive: a minimal valid package', () => {
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 positive: a minimal valid package', () => {
     runCase('PKG-01 positive: a minimal valid package');
   });
-  it('[impl§6#h.5esb962k7g83] PKG-01 negative: no manifest in the root, a nested manifest, a file in no resource', () => {
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: no manifest in the root, a nested manifest, a file in no resource', () => {
     runCase('PKG-01 negative: no manifest in the root, a nested manifest, a file in no resource');
   });
-  it('[impl§6#h.5esb962k7g83] PKG-01 negative: organizations not empty, href not among the files, listed file missing', () => {
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: organizations not empty, href not among the files, listed file missing', () => {
     runCase(
       'PKG-01 negative: organizations not empty, href not among the files, listed file missing',
     );
   });
-  it('[impl§6#h.5esb962k7g83] PKG-01 negative: resource href that is not an XML file', () => {
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: resource href that is not an XML file', () => {
     runCase('PKG-01 negative: resource href that is not an XML file');
+  });
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: document refers to a file that is not in the package (ADR 0025)', () => {
+    runCase('PKG-01 negative: document refers to a file that is not in the package (ADR 0025)');
+  });
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 deviation: primary-path may be unreachable when there is a fallback-path (info 7.17.3)', () => {
+    runCase(
+      'PKG-01 deviation: primary-path may be unreachable when there is a fallback-path (info 7.17.3)',
+    );
   });
   it('[impl§6#h.5esb962k7g83] PKG-02 positive: item resource with an item', () => {
     runCase('PKG-02 positive: item resource with an item');
@@ -603,6 +614,9 @@ describe('validation rules (catalog cases)', () => {
     runCase(
       'PKG-03 deviation: file listed by another resource without dependency is only a warning (corpus: many packages)',
     );
+  });
+  it('[impl§6#h.5esb962k7g83] PKG-03 deviation: file that is not in the package is PKG-01, not PKG-03 (ADR 0025)', () => {
+    runCase('PKG-03 deviation: file that is not in the package is PKG-01, not PKG-03 (ADR 0025)');
   });
   it('[md§2.7#LOM | info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier] PKG-04 positive: metadata identifier and title equal those of the item', () => {
     runCase('PKG-04 positive: metadata identifier and title equal those of the item');
@@ -709,5 +723,10 @@ describe('validation rules (catalog cases)', () => {
   });
   it('[policy] AUTH-08 negative: empty modal feedback and empty feedback block', () => {
     runCase('AUTH-08 negative: empty modal feedback and empty feedback block');
+  });
+  it('[policy] AUTH-08 positive: feedback with only an end-attempt interaction (a button) is not empty (ADR 0025)', () => {
+    runCase(
+      'AUTH-08 positive: feedback with only an end-attempt interaction (a button) is not empty (ADR 0025)',
+    );
   });
 });

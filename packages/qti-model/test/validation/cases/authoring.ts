@@ -283,4 +283,15 @@ export const authoringCases: RuleCase[] = [
     expect: ['empty-feedback', 'empty-feedback'],
     severities: ['warning', 'warning'],
   },
+  {
+    rule: 'AUTH-08',
+    polarity: 'positive',
+    name: 'feedback with only an end-attempt interaction (a button) is not empty (ADR 0025)',
+    xml: item(
+      outc('FEEDBACK', 'identifier') +
+        body(
+          '<p>Q</p><qti-feedback-block outcome-identifier="FEEDBACK" identifier="f" show-hide="show"><qti-content-body><qti-end-attempt-interaction response-identifier="HINT" title="Show solution"/></qti-content-body></qti-feedback-block>',
+        ),
+    ),
+  },
 ];

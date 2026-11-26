@@ -256,7 +256,7 @@ export const TEST_07 = defineRule({
 export const STIM_01 = defineRule({
   id: 'STIM-01',
   scopes: ['item'],
-  messages: ['duplicate', 'wrong-root', 'not-a-resource'],
+  messages: ['duplicate', 'wrong-root', 'not-a-resource', 'wrong-resource-type'],
   check(ctx, report) {
     const seen = new Set<string>();
     const pkg = ctx.options.package;
@@ -275,13 +275,19 @@ export const STIM_01 = defineRule({
         report(el, 'wrong-root', { href, found: target.root.name }, { attribute: 'href' });
       }
       const resources = pkg.manifest ? qResources(pkg.manifest.root) : undefined;
-      if (
-        resources &&
-        !resources.some(
-          (r) => attr(r, 'href') === path && (attr(r, 'type') ?? '').includes('stimulus'),
-        )
-      ) {
-        report(el, 'not-a-resource', { href }, { attribute: 'href' });
+      const own = resources?.filter((r) => attr(r, 'href') === path);
+      if (own && !own.some((r) => (attr(r, 'type') ?? '').includes('stimulus'))) {
+        // A resource exists but with another type (e.g. an item type), or there is none at all.
+        if (own.length > 0) {
+          report(
+            el,
+            'wrong-resource-type',
+            { href, type: attr(own[0] as XmlElement, 'type') ?? '' },
+            { attribute: 'href' },
+          );
+        } else {
+          report(el, 'not-a-resource', { href }, { attribute: 'href' });
+        }
       }
     }
   },
