@@ -1,0 +1,445 @@
+/**
+ * Contract tests: every storage mode must satisfy the behaviour of schil.md §6/§7 and ADR 0013.
+ * They run on the in-memory platform, which uses the same shared logic as web and Tauri.
+ */
+import { describe, expect, it } from 'vitest';
+import { createPackageData, textFile, unzipPackage, zipPackage } from './core/package-data';
+import { createMemoryPlatform } from './testing';
+import type { PackageData, StorageMode } from './types';
+
+const pkg = (item = '<qti-assessment-item/>'): PackageData =>
+  createPackageData([textFile('imsmanifest.xml', '<manifest/>'), textFile('items/q1.xml', item)]);
+const text = (bytes: Uint8Array | undefined) => new TextDecoder().decode(bytes);
+const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+describe.each<StorageMode>(['native', 'fs-access'])('write-back mode (%s)', (mode) => {
+  it('has no target before the first save and needs "Save as"', async () => {
+    const { platform } = createMemoryPlatform({ mode });
+    const doc = platform.storage.create('Exam');
+    expect(doc.status).toEqual({ kind: 'never' });
+    doc.recordChange();
+    expect(doc.status).toEqual({ kind: 'never' });
+    expect(doc.hasUnsavedChanges).toBe(true);
+    expect(await doc.save(pkg())).toEqual({ kind: 'needs-save-as' });
+  });
+
+  it('saves a new package as a zip, then writes back with save', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    const doc = platform.storage.create('Exam');
+    doc.recordChange();
+    controller.nextPick('/home/me/Exam.zip');
+    const outcome = await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg());
+    expect(outcome).toMatchObject({ kind: 'saved', partial: false });
+    expect(doc.status).toMatchObject({ kind: 'saved' });
+    expect(doc.location).toBe('/home/me/Exam.zip');
+    expect(unzipPackage(controller.disk.get('/home/me/Exam.zip')!).files).toHaveLength(2);
+
+    doc.recordChange();
+    expect(doc.status).toMatchObject({ kind: 'dirty' });
+    expect(await doc.save(pkg('<changed/>'))).toMatchObject({ kind: 'saved' });
+    const back = unzipPackage(controller.disk.get('/home/me/Exam.zip')!);
+    expect(text(back.files.find((f) => f.path === 'items/q1.xml')?.bytes)).toBe('<changed/>');
+    expect(doc.status).toMatchObject({ kind: 'saved' });
+  });
+
+  it('returns cancelled when the picker is cancelled and keeps state', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    const doc = platform.storage.create('Exam');
+    doc.recordChange();
+    controller.nextPick(null);
+    expect(await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg())).toEqual({ kind: 'cancelled' });
+    expect(doc.status).toEqual({ kind: 'never' });
+    expect(doc.hasUnsavedChanges).toBe(true);
+  });
+
+  it('writes a folder and removes only files it knew about', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    controller.disk.set('/pkgs/p/imsmanifest.xml', new TextEncoder().encode('<m/>'));
+    controller.disk.set('/pkgs/p/items/old.xml', new TextEncoder().encode('<old/>'));
+    controller.disk.set('/pkgs/p/notes.txt', new TextEncoder().encode('mine'));
+    controller.nextPick('/pkgs/p');
+    const opened = await platform.storage.openFolder();
+    expect(opened?.data.files.map((f) => f.path).toSorted()).toEqual([
+      'imsmanifest.xml',
+      'items/old.xml',
+      'notes.txt',
+    ]);
+    // The author deleted old.xml and added new.xml.
+    const next = createPackageData([
+      textFile('imsmanifest.xml', '<m2/>'),
+      textFile('items/new.xml', '<new/>'),
+      textFile('notes.txt', 'mine'),
+    ]);
+    opened!.document.recordChange();
+    await opened!.document.save(next);
+    expect([...controller.disk.keys()].filter((p) => p.startsWith('/pkgs/p/')).toSorted()).toEqual([
+      '/pkgs/p/imsmanifest.xml',
+      '/pkgs/p/items/new.xml',
+      '/pkgs/p/notes.txt',
+    ]);
+  });
+
+  it('never deletes a file it did not read or write', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    controller.disk.set('/pkgs/p/imsmanifest.xml', new TextEncoder().encode('<m/>'));
+    controller.nextPick('/pkgs/p');
+    const opened = await platform.storage.openFolder();
+    // Someone else drops a file in the folder after we opened it.
+    controller.disk.set('/pkgs/p/dropped-later.txt', new TextEncoder().encode('x'));
+    await opened!.document.save(createPackageData([textFile('imsmanifest.xml', '<m/>')]));
+    expect(controller.disk.has('/pkgs/p/dropped-later.txt')).toBe(true);
+  });
+
+  it('saves a single xml only when the package is one xml', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    const doc = platform.storage.create('Item');
+    controller.nextPick('/x/item.xml');
+    await expect(doc.saveAs({ name: 'Item', format: 'xml' }, pkg())).rejects.toMatchObject({
+      code: 'invalid-package',
+    });
+    expect(controller.disk.has('/x/item.xml')).toBe(false);
+    controller.nextPick('/x/item.xml');
+    const single = createPackageData([textFile('item.xml', '<qti-assessment-item/>')]);
+    await expect(doc.saveAs({ name: 'Item', format: 'xml' }, single)).resolves.toMatchObject({
+      kind: 'saved',
+    });
+    expect(text(controller.disk.get('/x/item.xml'))).toBe('<qti-assessment-item/>');
+  });
+
+  it('opens a zip, an xml and a folder, and lists them as recent', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    controller.disk.set('/a/Exam.zip', zipPackage(pkg()));
+    controller.disk.set('/a/item.xml', new TextEncoder().encode('<qti-assessment-item/>'));
+    controller.nextPick('/a/Exam.zip');
+    const zip = await platform.storage.openPackage();
+    expect(zip?.document).toMatchObject({ name: 'Exam', format: 'zip' });
+    expect(zip?.document.status).toMatchObject({ kind: 'saved', savedAt: null });
+    controller.nextPick('/a/item.xml');
+    const xml = await platform.storage.openPackage();
+    expect(xml?.data.files.map((f) => f.path)).toEqual(['item.xml']);
+    controller.nextPick(null);
+    expect(await platform.storage.openPackage()).toBeNull();
+
+    const recent = await platform.storage.recent();
+    expect(recent.map((r) => r.location).toSorted()).toEqual(['/a/Exam.zip', '/a/item.xml']);
+    const again = await platform.storage.openRecent('/a/Exam.zip');
+    expect(again.data.files).toHaveLength(2);
+    await platform.storage.forgetRecent('/a/Exam.zip');
+    expect(await platform.storage.recent()).toHaveLength(1);
+  });
+
+  it('rejects a corrupt zip with invalid-package', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    controller.disk.set('/a/bad.zip', new Uint8Array([1, 2, 3]));
+    controller.nextPick('/a/bad.zip');
+    await expect(platform.storage.openPackage()).rejects.toMatchObject({ code: 'invalid-package' });
+  });
+
+  it('ADR 0013: save with intermediate states writes the last valid version and says so', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    const doc = platform.storage.create('Exam');
+    doc.recordChange();
+    doc.setSnapshotSource(() => ({
+      data: pkg('<valid/>'),
+      intermediates: [{ path: 'items/q1.xml', kind: 'xml-edit', text: '<half' }],
+    }));
+    controller.nextPick('/x/Exam.zip');
+    const outcome = await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg('<valid/>'), {
+      incomplete: { changes: 1, reason: 'scoring rule is incomplete' },
+    });
+    expect(outcome).toMatchObject({ kind: 'saved', partial: true });
+    expect(doc.status).toMatchObject({
+      kind: 'partial',
+      pendingChanges: 1,
+      reason: 'scoring rule is incomplete',
+    });
+    expect(doc.hasUnsavedChanges).toBe(true);
+    // The disk only has valid data; the half-typed state is kept for recovery.
+    expect(
+      text(
+        unzipPackage(controller.disk.get('/x/Exam.zip')!).files.find(
+          (f) => f.path === 'items/q1.xml',
+        )?.bytes,
+      ),
+    ).toBe('<valid/>');
+    controller.crash();
+    const restarted = controller.restart();
+    const [summary] = await restarted.platform.recovery.list();
+    expect(summary).toMatchObject({ id: doc.id, intermediateCount: 1 });
+    const restored = await restarted.platform.storage.restore(doc.id);
+    expect(restored?.intermediates).toEqual([
+      { path: 'items/q1.xml', kind: 'xml-edit', text: '<half' },
+    ]);
+    // The next change clears the partial marker.
+    doc.recordChange();
+    expect(doc.status).toMatchObject({ kind: 'dirty' });
+  });
+
+  it('a failed write is reported and the status does not claim "saved"', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    const doc = platform.storage.create('Exam');
+    controller.nextPick('/x/Exam.zip');
+    // A single xml with two files fails while encoding, before touching the disk.
+    doc.recordChange();
+    await expect(doc.saveAs({ name: 'Exam', format: 'xml' }, pkg())).rejects.toBeDefined();
+    expect(doc.status).toEqual({ kind: 'never' });
+  });
+});
+
+describe('download mode (Firefox/Safari)', () => {
+  it('offers only a zip download and no folder or save-as', () => {
+    const { platform } = createMemoryPlatform({ mode: 'download' });
+    expect(platform.storage.capabilities).toMatchObject({
+      mode: 'download',
+      writeBack: false,
+      openFolder: false,
+      saveAs: false,
+      saveFormats: ['zip'],
+    });
+  });
+
+  it('counts changes since the last download and names the file with date and time', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode: 'download' });
+    const doc = platform.storage.create('Exam');
+    expect(doc.status).toEqual({ kind: 'kept-never', changes: 0 });
+    doc.recordChange();
+    doc.recordChange();
+    expect(doc.status).toEqual({ kind: 'kept-never', changes: 2 });
+
+    const outcome = await doc.save(pkg());
+    expect(outcome).toMatchObject({ kind: 'downloaded', fileName: 'Exam 2026-11-26 1400.zip' });
+    expect(controller.downloads).toHaveLength(1);
+    expect(unzipPackage(controller.downloads[0]!.bytes).files).toHaveLength(2);
+    expect(doc.status).toEqual({ kind: 'kept-clean', downloadedAt: controller.clock.now() });
+    expect(doc.hasUnsavedChanges).toBe(false);
+
+    controller.clock.advance(60_000);
+    doc.recordChange();
+    doc.recordChange();
+    doc.recordChange();
+    expect(doc.status).toEqual({
+      kind: 'kept-dirty',
+      changes: 3,
+      lastDownloadAt: new Date('2026-11-26T14:00:00'),
+    });
+    expect(doc.changesSinceSave).toBe(3);
+    expect(controller.wouldWarnOnUnload()).toBe(false);
+  });
+
+  it('saveAs accepts only zip and uses the name from the dialog', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode: 'download' });
+    const doc = platform.storage.create('Exam');
+    await expect(doc.saveAs({ name: 'x', format: 'folder' }, pkg())).rejects.toMatchObject({
+      code: 'unsupported',
+    });
+    await doc.saveAs({ name: 'Midterm', format: 'zip' }, pkg());
+    expect(controller.downloads[0]?.fileName).toBe('Midterm 2026-11-26 1400.zip');
+    expect(doc.name).toBe('Midterm');
+  });
+
+  it('keeps the work in the browser after the tab is closed ("Kept in this browser")', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode: 'download' });
+    const doc = platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({ data: pkg('<v1/>') }));
+    await doc.save(pkg('<v1/>'));
+    controller.clock.advance(120_000);
+    doc.recordChange();
+    await doc.close({ keepRecovery: true });
+    const [kept] = await platform.recovery.list();
+    expect(kept).toMatchObject({
+      title: 'Exam',
+      changesSinceDownload: 1,
+      newerThanDownload: true,
+    });
+    expect(kept?.lastDownloadAt).toEqual(new Date('2026-11-26T14:00:00'));
+    const restored = await platform.storage.restore(kept!.id);
+    expect(restored?.document.status).toMatchObject({ kind: 'kept-dirty', changes: 1 });
+  });
+
+  it('opens a dropped or picked file without write-back', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode: 'download' });
+    controller.disk.set('/in/Exam.zip', zipPackage(pkg()));
+    controller.nextPick('/in/Exam.zip');
+    const opened = await platform.storage.openPackage();
+    expect(opened?.data.files).toHaveLength(2);
+    expect(opened?.document.canWriteBack).toBe(false);
+    await expect(platform.storage.openFolder()).rejects.toMatchObject({ code: 'unsupported' });
+  });
+});
+
+describe('recovery (all modes)', () => {
+  it.each<StorageMode>(['native', 'fs-access', 'download'])(
+    'writes a copy 5 s after a change, not before (%s)',
+    async (mode) => {
+      const { platform, controller } = createMemoryPlatform({ mode });
+      const doc = platform.storage.create('Exam');
+      doc.setSnapshotSource(() => ({ data: pkg() }));
+      doc.recordChange();
+      controller.clock.advance(4999);
+      expect(controller.world.recoveryRecords.size).toBe(0);
+      controller.clock.advance(1);
+      await settle();
+      expect(controller.world.recoveryRecords.has(doc.id)).toBe(true);
+    },
+  );
+
+  it('restarts the 5 s timer on every change (debounce)', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    const doc = platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({ data: pkg() }));
+    doc.recordChange();
+    controller.clock.advance(3000);
+    doc.recordChange();
+    controller.clock.advance(3000);
+    expect(controller.world.recoveryRecords.size).toBe(0);
+    controller.clock.advance(2000);
+    await settle();
+    expect(controller.world.recoveryRecords.size).toBe(1);
+  });
+
+  it('writes on blur / tab hidden', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    const doc = platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({ data: pkg() }));
+    doc.recordChange();
+    controller.goToBackground();
+    await doc.flushRecovery();
+    expect(controller.world.recoveryRecords.has(doc.id)).toBe(true);
+  });
+
+  it('offers a recovered document after a crash and restores data, status and file link', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    controller.disk.set('/a/Exam.zip', zipPackage(pkg('<saved/>')));
+    controller.nextPick('/a/Exam.zip');
+    const opened = (await platform.storage.openPackage())!;
+    opened.document.setSnapshotSource(() => ({ data: pkg('<unsaved/>') }));
+    opened.document.recordChange();
+    await opened.document.flushRecovery();
+
+    controller.crash();
+    const next = controller.restart();
+    const list = await next.platform.recovery.list();
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ title: 'Exam', location: '/a/Exam.zip' });
+
+    const restored = (await next.platform.storage.restore(list[0]!.id))!;
+    expect(text(restored.data.files.find((f) => f.path === 'items/q1.xml')?.bytes)).toBe(
+      '<unsaved/>',
+    );
+    expect(restored.document.status).toMatchObject({ kind: 'dirty' });
+    // It writes back to the original file again.
+    await restored.document.save(restored.data);
+    expect(
+      text(
+        unzipPackage(next.controller.disk.get('/a/Exam.zip')!).files.find(
+          (f) => f.path === 'items/q1.xml',
+        )?.bytes,
+      ),
+    ).toBe('<unsaved/>');
+    // Saved work needs no recovery copy any more.
+    expect(await next.platform.recovery.list()).toHaveLength(0);
+  });
+
+  it('does not offer the entries of another window that is still open', async () => {
+    const first = createMemoryPlatform();
+    const doc = first.platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({ data: pkg() }));
+    doc.recordChange();
+    await doc.flushRecovery();
+    const second = first.controller.restart();
+    expect(await second.platform.recovery.list()).toHaveLength(0);
+    // The first window goes away without closing: now the entry is recoverable.
+    first.controller.crash();
+    expect(await second.platform.recovery.list()).toHaveLength(1);
+  });
+
+  it('does not list a document that is open in this window, and discards on a normal close', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    const doc = platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({ data: pkg() }));
+    doc.recordChange();
+    await doc.flushRecovery();
+    expect(await platform.recovery.list()).toHaveLength(0);
+    await doc.close();
+    expect(controller.world.recoveryRecords.size).toBe(0);
+  });
+
+  it('discard and discardAll remove entries', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    for (const name of ['A', 'B']) {
+      const doc = platform.storage.create(name);
+      doc.setSnapshotSource(() => ({ data: pkg() }));
+      doc.recordChange();
+      await doc.flushRecovery();
+    }
+    controller.crash();
+    const next = controller.restart();
+    const [first] = await next.platform.recovery.list();
+    await next.platform.recovery.discard(first!.id);
+    expect(await next.platform.recovery.list()).toHaveLength(1);
+    await next.platform.recovery.discardAll();
+    expect(await next.platform.recovery.list()).toHaveLength(0);
+  });
+
+  it('keeps one window alive while other documents in it are open', async () => {
+    const first = createMemoryPlatform();
+    const a = first.platform.storage.create('A');
+    const b = first.platform.storage.create('B');
+    b.setSnapshotSource(() => ({ data: pkg() }));
+    b.recordChange();
+    await b.flushRecovery();
+    await a.close();
+    const second = first.controller.restart();
+    expect(await second.platform.recovery.list()).toHaveLength(0);
+  });
+});
+
+describe('lifecycle and info', () => {
+  it('close guard: a request to close asks when work is unsaved', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    const doc = platform.storage.create('Exam');
+    doc.recordChange();
+    let asked = 0;
+    let answer = false;
+    platform.lifecycle.setCloseGuard({
+      hasUnsavedWork: () => doc.hasUnsavedChanges,
+      confirmClose: () => {
+        asked += 1;
+        return Promise.resolve(answer);
+      },
+    });
+    expect(controller.wouldWarnOnUnload()).toBe(true);
+    expect(await controller.attemptWindowClose()).toBe('prevented');
+    answer = true;
+    expect(await controller.attemptWindowClose()).toBe('closed');
+    expect(asked).toBe(2);
+  });
+
+  it('does not ask when there is nothing to lose', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    platform.lifecycle.setCloseGuard({
+      hasUnsavedWork: () => false,
+      confirmClose: () => Promise.reject(new Error('must not be asked')),
+    });
+    expect(await controller.attemptWindowClose()).toBe('closed');
+  });
+
+  it('title and modified marker', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    await platform.lifecycle.setTitle('Exam', { modified: true });
+    expect(controller.state).toMatchObject({ title: 'Exam', modified: true });
+  });
+
+  it.each([
+    ['windows', 'ctrl', 'default-first'],
+    ['macos', 'meta', 'default-last'],
+    ['linux', 'ctrl', 'default-last'],
+  ] as const)('info for %s', (os, modifier, order) => {
+    const { platform } = createMemoryPlatform({ os });
+    expect(platform.info).toMatchObject({
+      os,
+      primaryModifier: modifier,
+      dialogButtonOrder: order,
+    });
+  });
+});

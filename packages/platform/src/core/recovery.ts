@@ -1,0 +1,171 @@
+import type {
+  Intermediate,
+  PackageData,
+  PackageFormat,
+  RecoveryEntry,
+  RecoveryStore,
+  RecoverySummary,
+} from '../types';
+
+/** What is persisted per document. Dates are epoch milliseconds. */
+export interface RecoveryRecord {
+  readonly id: string;
+  /** The session (window/tab) that wrote it; see `Liveness`. */
+  readonly ownerId: string;
+  readonly title: string;
+  readonly format: PackageFormat | null;
+  readonly location: string | null;
+  /** `SaveTarget.ref` so a recovered document can write back to its file again. */
+  readonly targetRef: string | null;
+  readonly lastChangeAt: number;
+  readonly lastDownloadAt: number | null;
+  readonly changesSinceDownload: number;
+  readonly data: PackageData;
+  readonly intermediates: readonly Intermediate[];
+}
+
+export type RecoveryMeta = Omit<RecoveryRecord, 'data' | 'intermediates'> & {
+  readonly intermediateCount: number;
+};
+
+/** Low-level persistence: IndexedDB (web), app-data folder (Tauri), memory (tests). */
+export interface RecoveryPersistence {
+  put(record: RecoveryRecord): Promise<void>;
+  listMeta(): Promise<readonly RecoveryMeta[]>;
+  get(id: string): Promise<RecoveryRecord | null>;
+  delete(id: string): Promise<void>;
+}
+
+/**
+ * Tells which sessions are still running, so the entries of another open window are not
+ * offered as "recovered" while that window is still alive.
+ */
+export interface Liveness {
+  /** Marks `ownerId` as alive until the returned function is called (or the page is gone). */
+  claim(ownerId: string): () => void;
+  liveOwners(): Promise<ReadonlySet<string>>;
+}
+
+export interface RecoveryService {
+  readonly ownerId: string;
+  readonly store: RecoveryStore;
+  write(record: Omit<RecoveryRecord, 'ownerId'>): Promise<void>;
+  delete(id: string): Promise<void>;
+  load(id: string): Promise<RecoveryRecord | null>;
+  /** Marks this session alive; returns the release function. */
+  claimOwner(): () => void;
+  /** Documents that are open in this window are never listed as recoverable. */
+  attach(id: string): void;
+  detach(id: string): void;
+}
+
+/** The record without its bytes: what the list needs. */
+export function toMeta(record: RecoveryRecord): RecoveryMeta {
+  return {
+    id: record.id,
+    ownerId: record.ownerId,
+    title: record.title,
+    format: record.format,
+    location: record.location,
+    targetRef: record.targetRef,
+    lastChangeAt: record.lastChangeAt,
+    lastDownloadAt: record.lastDownloadAt,
+    changesSinceDownload: record.changesSinceDownload,
+    intermediateCount: record.intermediates.length,
+  };
+}
+
+export function fromMeta(
+  meta: RecoveryMeta,
+  data: PackageData,
+  intermediates: readonly Intermediate[],
+): RecoveryRecord {
+  return {
+    id: meta.id,
+    ownerId: meta.ownerId,
+    title: meta.title,
+    format: meta.format,
+    location: meta.location,
+    targetRef: meta.targetRef,
+    lastChangeAt: meta.lastChangeAt,
+    lastDownloadAt: meta.lastDownloadAt,
+    changesSinceDownload: meta.changesSinceDownload,
+    data,
+    intermediates,
+  };
+}
+
+function toSummary(meta: RecoveryMeta): RecoverySummary {
+  const lastDownloadAt = meta.lastDownloadAt === null ? null : new Date(meta.lastDownloadAt);
+  return {
+    id: meta.id,
+    title: meta.title,
+    format: meta.format,
+    location: meta.location,
+    lastChangeAt: new Date(meta.lastChangeAt),
+    lastDownloadAt,
+    changesSinceDownload: meta.changesSinceDownload,
+    newerThanDownload: meta.lastDownloadAt === null || meta.lastChangeAt > meta.lastDownloadAt,
+    intermediateCount: meta.intermediateCount,
+  };
+}
+
+export function createRecoveryService(
+  persistence: RecoveryPersistence,
+  liveness: Liveness,
+  ownerId: string,
+): RecoveryService {
+  const active = new Set<string>();
+  // One claim per window, however many documents are open.
+  let claims = 0;
+  let releaseClaim: (() => void) | null = null;
+  const store: RecoveryStore = {
+    async list() {
+      const [metas, live] = await Promise.all([persistence.listMeta(), liveness.liveOwners()]);
+      return metas
+        .filter((meta) => {
+          if (active.has(meta.id)) return false;
+          return meta.ownerId === ownerId || !live.has(meta.ownerId);
+        })
+        .toSorted((a, b) => b.lastChangeAt - a.lastChangeAt)
+        .map(toSummary);
+    },
+    async load(id) {
+      const record = await persistence.get(id);
+      if (!record) return null;
+      const entry: RecoveryEntry = {
+        ...toSummary(toMeta(record)),
+        data: record.data,
+        intermediates: record.intermediates,
+      };
+      return entry;
+    },
+    discard: (id) => persistence.delete(id),
+    async discardAll() {
+      for (const summary of await store.list()) await persistence.delete(summary.id);
+    },
+  };
+  return {
+    ownerId,
+    store,
+    write: (record) => persistence.put({ ...record, ownerId }),
+    delete: (id) => persistence.delete(id),
+    load: (id) => persistence.get(id),
+    claimOwner() {
+      claims += 1;
+      releaseClaim ??= liveness.claim(ownerId);
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        claims -= 1;
+        if (claims === 0) {
+          releaseClaim?.();
+          releaseClaim = null;
+        }
+      };
+    },
+    attach: (id) => void active.add(id),
+    detach: (id) => void active.delete(id),
+  };
+}

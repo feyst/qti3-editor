@@ -1,0 +1,73 @@
+/**
+ * The Tauri plugin calls that the platform uses, as an interface. `real-deps.ts` binds them to
+ * the official plugins; tests pass an in-memory implementation.
+ */
+
+export interface TauriFsEntry {
+  readonly name: string;
+  readonly isDirectory: boolean;
+  readonly isFile: boolean;
+}
+
+export interface TauriFs {
+  /** `base` set: path is relative to the app-data folder; otherwise absolute. */
+  readFile(path: string, base?: 'appData'): Promise<Uint8Array>;
+  writeFile(path: string, data: Uint8Array, base?: 'appData'): Promise<void>;
+  readDir(path: string, base?: 'appData'): Promise<readonly TauriFsEntry[]>;
+  mkdir(path: string, base?: 'appData'): Promise<void>;
+  remove(path: string, base?: 'appData'): Promise<void>;
+  exists(path: string, base?: 'appData'): Promise<boolean>;
+}
+
+export interface TauriDialogFilter {
+  readonly name: string;
+  readonly extensions: readonly string[];
+}
+
+export interface TauriDialog {
+  /** The dialog plugin adds the chosen path to the fs scope. `recursive` for folders. */
+  open(options: {
+    readonly title?: string;
+    readonly directory?: boolean;
+    readonly recursive?: boolean;
+    readonly filters?: readonly TauriDialogFilter[];
+  }): Promise<string | null>;
+  save(options: {
+    readonly title?: string;
+    readonly defaultPath?: string;
+    readonly filters?: readonly TauriDialogFilter[];
+  }): Promise<string | null>;
+  message(
+    message: string,
+    options: { readonly title: string; readonly kind?: 'info' | 'warning' | 'error' },
+  ): Promise<void>;
+  ask(
+    message: string,
+    options: { readonly title: string; readonly okLabel: string; readonly cancelLabel: string },
+  ): Promise<boolean>;
+}
+
+export interface TauriWindowApi {
+  setTitle(title: string): Promise<void>;
+  /** Handler runs on a close request; `preventDefault` stops it. Returns the unlisten function. */
+  onCloseRequested(
+    handler: (event: { preventDefault(): void }) => void | Promise<void>,
+  ): Promise<() => void>;
+  /** Closes without another close request. */
+  destroy(): Promise<void>;
+  /** Creates another window of the same app. */
+  openWindow(label: string, url: string): Promise<void>;
+}
+
+export interface TauriDeps {
+  readonly fs: TauriFs;
+  readonly dialog: TauriDialog;
+  readonly window: TauriWindowApi;
+  /**
+   * Takes a path out of the saved access list (Rust command `release_granted_path`). It only
+   * removes, and takes effect from the next start: Tauri cannot shrink the scope in a session.
+   */
+  releaseGrantedPath(path: string): Promise<void>;
+  /** Joins path parts with the native separator (so fs scope matching works on Windows). */
+  join(...parts: string[]): Promise<string>;
+}

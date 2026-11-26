@@ -1,0 +1,19 @@
+{
+  "name": "@qti3-editor/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Tauri 2 shell around the web app. Installers are GPL-3.0-only as a whole (see LICENSING.md).",
+  "type": "module",
+  "scripts": {
+    "tauri": "tauri",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.6",
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}

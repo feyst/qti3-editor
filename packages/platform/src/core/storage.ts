@@ -1,0 +1,96 @@
+import {
+  PlatformError,
+  type OpenedPackage,
+  type PlatformStorage,
+  type RecentEntry,
+  type StorageDocument,
+} from '../types';
+import type { PickedPackage } from './backend';
+import { DocumentSession, type SessionDeps, type SessionInit } from './session';
+
+/** The shared `PlatformStorage`: documents and sessions on top of an environment backend. */
+export function createStorage(deps: SessionDeps): PlatformStorage & {
+  /** For `Platform.lifecycle` to know which documents are open. */
+  readonly openDocuments: () => readonly StorageDocument[];
+} {
+  const { backend } = deps;
+  const open = new Set<DocumentSession>();
+
+  const track = (init: SessionInit): DocumentSession => {
+    const session: DocumentSession = new DocumentSession(deps, {
+      ...init,
+      onClosed: () => open.delete(session),
+    });
+    open.add(session);
+    return session;
+  };
+
+  const wrap = async (picked: PickedPackage | null): Promise<OpenedPackage | null> => {
+    if (!picked) return null;
+    const { loaded, target } = picked;
+    // A failing recent list must never stop a package from opening.
+    if (target) await backend.rememberRecent(target).catch(() => undefined);
+    const session = track({
+      name: loaded.name,
+      format: loaded.format,
+      target,
+      opened: true,
+    });
+    return { document: session, data: loaded.data };
+  };
+
+  const recentEntry = (record: {
+    id: string;
+    name: string;
+    format: RecentEntry['format'];
+    location: string;
+    lastOpenedAt: number;
+  }): RecentEntry => ({ ...record, lastOpenedAt: new Date(record.lastOpenedAt) });
+
+  return {
+    capabilities: backend.capabilities,
+    openDocuments: () => [...open],
+
+    create(name) {
+      return track({ name });
+    },
+    async openPackage() {
+      return await wrap(await backend.pickPackage());
+    },
+    async openFolder() {
+      if (!backend.capabilities.openFolder) {
+        throw new PlatformError('unsupported', 'Opening a folder is not available in this browser');
+      }
+      return await wrap(await backend.pickFolder());
+    },
+    async openFiles(files) {
+      return await wrap(await backend.openFiles(files));
+    },
+    async recent() {
+      return (await backend.listRecent()).map(recentEntry);
+    },
+    async openRecent(id) {
+      const opened = await wrap(await backend.openRecent(id));
+      if (!opened) throw new PlatformError('not-found', 'Recent entry is gone');
+      return opened;
+    },
+    forgetRecent: (id) => backend.forgetRecent(id),
+
+    async restore(id) {
+      const entry = await deps.recovery.load(id);
+      if (!entry) return null;
+      const target = entry.targetRef ? await backend.restoreTarget(entry.targetRef) : null;
+      const session = track({
+        id: entry.id,
+        name: entry.title,
+        format: entry.format,
+        target,
+        opened: true,
+        // Something changed since the last save or download; at least one change is pending.
+        initialChanges: Math.max(1, entry.changesSinceDownload),
+        lastDownloadAt: entry.lastDownloadAt === null ? null : new Date(entry.lastDownloadAt),
+      });
+      return { document: session, data: entry.data, intermediates: entry.intermediates };
+    },
+  };
+}

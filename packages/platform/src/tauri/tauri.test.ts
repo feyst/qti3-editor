@@ -1,0 +1,463 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPackageData, textFile, unzipPackage, zipPackage } from '../core/package-data';
+import type { TauriDeps, TauriFsEntry } from './deps';
+import { createTauriPlatformWith } from './platform';
+import { STALE_AFTER_MS } from './recovery-fs';
+
+const enc = (s: string) => new TextEncoder().encode(s);
+const text = (b: Uint8Array | undefined) => new TextDecoder().decode(b);
+const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+const pkg = (item = '<a/>') =>
+  createPackageData([textFile('imsmanifest.xml', '<m/>'), textFile('items/q1.xml', item)]);
+
+/** In-memory disk shared by "app launches"; app data lives under /appdata. */
+class Disk {
+  readonly files = new Map<string, Uint8Array>();
+  readonly dirs = new Set<string>(['/appdata']);
+  readonly dialogCalls: { kind: string; options: Record<string, unknown> }[] = [];
+  readonly picks: (string | null)[] = [];
+  closeHandlers: ((event: { preventDefault(): void }) => void | Promise<void>)[] = [];
+  destroyed = 0;
+  titles: string[] = [];
+  asks: boolean[] = [];
+  released: string[] = [];
+  /** Paths the dialog plugin has not put in the fs scope yet (after a restart). */
+  outOfScope = new Set<string>();
+
+  private abs(path: string, base?: 'appData') {
+    return base ? `/appdata/${path}` : path;
+  }
+  private check(path: string) {
+    for (const blocked of this.outOfScope) {
+      if (path === blocked || path.startsWith(`${blocked}/`)) {
+        throw new Error('forbidden path: not allowed on the configured scope');
+      }
+    }
+  }
+
+  deps(): TauriDeps {
+    return {
+      fs: {
+        readFile: (path, base) => {
+          const p = this.abs(path, base);
+          try {
+            this.check(p);
+          } catch (e) {
+            return Promise.reject(e instanceof Error ? e : new Error(String(e)));
+          }
+          const bytes = this.files.get(p);
+          return bytes
+            ? Promise.resolve(bytes)
+            : Promise.reject(new Error(`No such file (os error 2): ${p}`));
+        },
+        writeFile: (path, data, base) => {
+          const p = this.abs(path, base);
+          this.check(p);
+          this.files.set(p, data);
+          return Promise.resolve();
+        },
+        readDir: (path, base) => {
+          const p = this.abs(path, base);
+          const entries = new Map<string, TauriFsEntry>();
+          for (const f of this.files.keys()) {
+            if (f.startsWith(`${p}/`)) {
+              const rest = f.slice(p.length + 1);
+              const [first, ...more] = rest.split('/');
+              entries.set(first!, {
+                name: first!,
+                isDirectory: more.length > 0,
+                isFile: more.length === 0,
+              });
+            }
+          }
+          for (const d of this.dirs) {
+            if (d.startsWith(`${p}/`)) {
+              const first = d.slice(p.length + 1).split('/')[0]!;
+              entries.set(first, { name: first, isDirectory: true, isFile: false });
+            }
+          }
+          return Promise.resolve([...entries.values()]);
+        },
+        mkdir: (path, base) => {
+          const p = this.abs(path, base);
+          const parts = p.split('/');
+          for (let i = 2; i <= parts.length; i++) this.dirs.add(parts.slice(0, i).join('/'));
+          return Promise.resolve();
+        },
+        remove: (path, base) => {
+          const p = this.abs(path, base);
+          for (const f of [...this.files.keys()])
+            if (f === p || f.startsWith(`${p}/`)) this.files.delete(f);
+          for (const d of [...this.dirs]) if (d === p || d.startsWith(`${p}/`)) this.dirs.delete(d);
+          return Promise.resolve();
+        },
+        exists: (path, base) => {
+          const p = this.abs(path, base);
+          return Promise.resolve(
+            this.files.has(p) ||
+              this.dirs.has(p) ||
+              [...this.files.keys()].some((f) => f.startsWith(`${p}/`)),
+          );
+        },
+      },
+      dialog: {
+        open: (options) => {
+          this.dialogCalls.push({ kind: 'open', options });
+          return Promise.resolve(this.picks.shift() ?? null);
+        },
+        save: (options) => {
+          this.dialogCalls.push({ kind: 'save', options });
+          return Promise.resolve(this.picks.shift() ?? null);
+        },
+        message: () => Promise.resolve(),
+        ask: () => Promise.resolve(this.asks.shift() ?? true),
+      },
+      window: {
+        setTitle: (title) => {
+          this.titles.push(title);
+          return Promise.resolve();
+        },
+        onCloseRequested: (handler) => {
+          this.closeHandlers.push(handler);
+          return Promise.resolve(() => undefined);
+        },
+        destroy: () => {
+          this.destroyed += 1;
+          return Promise.resolve();
+        },
+        openWindow: () => Promise.resolve(),
+      },
+      releaseGrantedPath: (path) => {
+        this.released.push(path);
+        return Promise.resolve();
+      },
+      join: (...parts) => Promise.resolve(parts.join('/')),
+    };
+  }
+}
+
+const windowStub = (ua = 'Mozilla/5.0 (X11; Linux x86_64)') =>
+  ({
+    location: { href: 'tauri://localhost/' },
+    navigator: { userAgent: ua },
+    document: { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} },
+    addEventListener() {},
+    removeEventListener() {},
+    setInterval: (cb: () => void, ms: number) => setInterval(cb, ms),
+    clearInterval: (h: number) => {
+      clearInterval(h);
+    },
+  }) as unknown as Window;
+
+const launch = (disk: Disk, ua = 'Mozilla/5.0 (X11; Linux x86_64)') => {
+  let n = 0;
+  const id = Math.random().toString(36).slice(2, 6);
+  return createTauriPlatformWith(disk.deps(), {
+    navigator: { userAgent: ua, platform: '' },
+    win: windowStub(ua),
+    newId: () => `${id}-${String(++n)}`,
+  });
+};
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+  vi.setSystemTime(new Date('2026-11-26T14:00:00'));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('Tauri storage (plugin-dialog + plugin-fs)', () => {
+  it('saves a new package as zip: appends the missing extension and writes back afterwards', async () => {
+    const disk = new Disk();
+    const platform = launch(disk);
+    const doc = platform.storage.create('Exam');
+    doc.recordChange();
+    disk.picks.push('/home/me/Exam');
+    expect(await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg())).toMatchObject({
+      kind: 'saved',
+    });
+    expect(disk.dialogCalls[0]).toMatchObject({
+      kind: 'save',
+      options: { defaultPath: 'Exam.zip', filters: [{ extensions: ['zip'] }] },
+    });
+    expect(unzipPackage(disk.files.get('/home/me/Exam.zip')!).files).toHaveLength(2);
+    doc.recordChange();
+    await doc.save(pkg('<v2/>'));
+    expect(
+      text(
+        unzipPackage(disk.files.get('/home/me/Exam.zip')!).files.find(
+          (f) => f.path === 'items/q1.xml',
+        )?.bytes,
+      ),
+    ).toBe('<v2/>');
+    expect(doc.location).toBe('/home/me/Exam.zip');
+  });
+
+  it('opens a folder with a recursive scope and removes deleted package files on save', async () => {
+    const disk = new Disk();
+    disk.files.set('/pkgs/p/imsmanifest.xml', enc('<m/>'));
+    disk.files.set('/pkgs/p/items/a.xml', enc('<a/>'));
+    disk.files.set('/pkgs/p/items/b.xml', enc('<b/>'));
+    disk.files.set('/pkgs/p/mine.txt', enc('x'));
+    disk.picks.push('/pkgs/p');
+    const platform = launch(disk);
+    const opened = (await platform.storage.openFolder())!;
+    expect(disk.dialogCalls[0]).toMatchObject({ options: { directory: true, recursive: true } });
+    expect(opened.data.files).toHaveLength(4);
+    await opened.document.save(
+      createPackageData([textFile('imsmanifest.xml', '<m/>'), textFile('items/new/c.xml', '<c/>')]),
+    );
+    expect([...disk.files.keys()].filter((p) => p.startsWith('/pkgs/p/')).toSorted()).toEqual([
+      '/pkgs/p/imsmanifest.xml',
+      '/pkgs/p/items/new/c.xml',
+    ]);
+    // mine.txt was read, so it is part of the package we knew: it is gone too. Files that were
+    // never read stay (see the contract test "never deletes a file it did not read or write").
+  });
+
+  it('reads zip and xml; a cancelled dialog gives null', async () => {
+    const disk = new Disk();
+    disk.files.set('/a/Exam.zip', zipPackage(pkg()));
+    disk.files.set('/a/item.xml', enc('<qti-assessment-item/>'));
+    const platform = launch(disk);
+    disk.picks.push('/a/Exam.zip', '/a/item.xml', null);
+    expect((await platform.storage.openPackage())?.data.files).toHaveLength(2);
+    expect((await platform.storage.openPackage())?.data.files[0]?.path).toBe('item.xml');
+    expect(await platform.storage.openPackage()).toBeNull();
+  });
+
+  it('keeps recent paths in app data across launches', async () => {
+    const disk = new Disk();
+    disk.files.set('/a/Exam.zip', zipPackage(pkg()));
+    disk.picks.push('/a/Exam.zip');
+    await launch(disk).storage.openPackage();
+    const second = launch(disk);
+    const recent = await second.storage.recent();
+    expect(recent).toHaveLength(1);
+    expect(recent[0]).toMatchObject({ name: 'Exam', location: '/a/Exam.zip', format: 'zip' });
+    expect((await second.storage.openRecent(recent[0]!.id)).data.files).toHaveLength(2);
+  });
+
+  it('reports permission-denied for a recent file outside the fs scope', async () => {
+    const disk = new Disk();
+    disk.files.set('/a/Exam.zip', zipPackage(pkg()));
+    disk.picks.push('/a/Exam.zip');
+    await launch(disk).storage.openPackage();
+    disk.outOfScope.add('/a');
+    const second = launch(disk);
+    const [recent] = await second.storage.recent();
+    await expect(second.storage.openRecent(recent!.id)).rejects.toMatchObject({
+      code: 'permission-denied',
+    });
+    // Still in the list: the file is fine, it only needs the dialog again.
+    expect(await second.storage.recent()).toHaveLength(1);
+  });
+
+  it('drops a recent entry whose file was deleted', async () => {
+    const disk = new Disk();
+    disk.files.set('/a/Exam.zip', zipPackage(pkg()));
+    disk.picks.push('/a/Exam.zip');
+    const platform = launch(disk);
+    await platform.storage.openPackage();
+    disk.files.delete('/a/Exam.zip');
+    const [recent] = await platform.storage.recent();
+    await expect(platform.storage.openRecent(recent!.id)).rejects.toMatchObject({
+      code: 'not-found',
+    });
+    expect(await platform.storage.recent()).toHaveLength(0);
+  });
+});
+
+describe('Tauri recovery in the app-data folder', () => {
+  const unsaved = async (platform: ReturnType<typeof launch>) => {
+    const doc = platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({
+      data: pkg('<unsaved/>'),
+      intermediates: [{ path: 'items/q1.xml', kind: 'xml-edit', text: '<half' }],
+    }));
+    doc.recordChange();
+    await doc.flushRecovery();
+    return doc;
+  };
+
+  it('offers a crashed window’s copy after it went stale, with data and intermediates', async () => {
+    const disk = new Disk();
+    const first = launch(disk);
+    const doc = await unsaved(first);
+    await settle();
+
+    const second = launch(disk);
+    expect(await second.recovery.list()).toHaveLength(0); // first window still beating
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    const [entry] = await second.recovery.list();
+    expect(entry).toMatchObject({ id: doc.id, title: 'Exam', intermediateCount: 1 });
+    const restored = (await second.storage.restore(entry!.id))!;
+    expect(text(restored.data.files.find((f) => f.path === 'items/q1.xml')?.bytes)).toBe(
+      '<unsaved/>',
+    );
+    expect(restored.intermediates?.[0]?.text).toBe('<half');
+    expect(restored.document.hasUnsavedChanges).toBe(true);
+    await second.recovery.discard(entry!.id);
+    expect(disk.files.has(`/appdata/recovery/${doc.id}/meta.json`)).toBe(false);
+  });
+
+  it('does not list an entry whose meta.json was not written (crash mid-write)', async () => {
+    const disk = new Disk();
+    const first = launch(disk);
+    const doc = await unsaved(first);
+    await settle();
+    disk.files.delete(`/appdata/recovery/${doc.id}/meta.json`);
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    expect(await launch(disk).recovery.list()).toHaveLength(0);
+  });
+
+  it('removes the recovery copy after a normal save', async () => {
+    const disk = new Disk();
+    const platform = launch(disk);
+    const doc = await unsaved(platform);
+    disk.picks.push('/home/me/Exam.zip');
+    await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg());
+    expect(disk.files.has(`/appdata/recovery/${doc.id}/meta.json`)).toBe(false);
+  });
+});
+
+describe('released paths (ADR 0004, granted_paths)', () => {
+  it('forgetRecent releases the saved access to that path', async () => {
+    const disk = new Disk();
+    disk.files.set('/a/Exam.zip', zipPackage(pkg()));
+    disk.picks.push('/a/Exam.zip');
+    const platform = launch(disk);
+    await platform.storage.openPackage();
+    const [recent] = await platform.storage.recent();
+    await platform.storage.forgetRecent(recent!.id);
+    expect(disk.released).toEqual(['/a/Exam.zip']);
+    expect(await platform.storage.recent()).toHaveLength(0);
+  });
+
+  it('does not release anything for an unknown recent id', async () => {
+    const disk = new Disk();
+    await launch(disk).storage.forgetRecent('zip:/nope');
+    expect(disk.released).toEqual([]);
+  });
+
+  it('a failing release command never breaks forgetRecent', async () => {
+    const disk = new Disk();
+    disk.files.set('/a/Exam.zip', zipPackage(pkg()));
+    disk.picks.push('/a/Exam.zip');
+    const deps = disk.deps();
+    const platform = createTauriPlatformWith(
+      { ...deps, releaseGrantedPath: () => Promise.reject(new Error('no command')) },
+      { navigator: { userAgent: 'Linux' }, win: windowStub() },
+    );
+    await platform.storage.openPackage();
+    const [recent] = await platform.storage.recent();
+    await expect(platform.storage.forgetRecent(recent!.id)).resolves.toBeUndefined();
+    expect(await platform.storage.recent()).toHaveLength(0);
+  });
+
+  const recovered = async (disk: Disk, path: string, inRecent: boolean) => {
+    disk.files.set(path, zipPackage(pkg()));
+    disk.picks.push(path);
+    const first = launch(disk);
+    const opened = (await first.storage.openPackage())!;
+    opened.document.setSnapshotSource(() => ({ data: pkg('<u/>') }));
+    opened.document.recordChange();
+    await opened.document.flushRecovery();
+    if (!inRecent) {
+      const [entry] = await first.storage.recent();
+      await first.storage.forgetRecent(entry!.id);
+      disk.released.length = 0;
+    }
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    return launch(disk);
+  };
+
+  it('discarding a recovered tab releases its file when it is not in Recent', async () => {
+    const disk = new Disk();
+    const next = await recovered(disk, '/a/Exam.zip', false);
+    const [entry] = await next.recovery.list();
+    await next.recovery.discard(entry!.id);
+    expect(disk.released).toEqual(['/a/Exam.zip']);
+  });
+
+  it('discarding a recovered tab keeps the access when the file is still in Recent', async () => {
+    const disk = new Disk();
+    const next = await recovered(disk, '/a/Exam.zip', true);
+    const [entry] = await next.recovery.list();
+    await next.recovery.discard(entry!.id);
+    expect(disk.released).toEqual([]);
+  });
+
+  it('discardAll releases each file that left Recent', async () => {
+    const disk = new Disk();
+    const next = await recovered(disk, '/a/Exam.zip', false);
+    await next.recovery.discardAll();
+    expect(disk.released).toEqual(['/a/Exam.zip']);
+    expect(await next.recovery.list()).toHaveLength(0);
+  });
+});
+
+describe('Tauri lifecycle', () => {
+  it('holds the window open on a close request with unsaved work, asks, then destroys', async () => {
+    const disk = new Disk();
+    const platform = launch(disk);
+    let unsaved = true;
+    let answer = false;
+    platform.lifecycle.setCloseGuard({
+      hasUnsavedWork: () => unsaved,
+      confirmClose: () => Promise.resolve(answer),
+    });
+    expect(disk.closeHandlers).toHaveLength(1);
+    const handler = disk.closeHandlers[0]!;
+    const event = {
+      prevented: 0,
+      preventDefault() {
+        this.prevented += 1;
+      },
+    };
+
+    await handler(event);
+    expect(event.prevented).toBe(1);
+    expect(disk.destroyed).toBe(0);
+
+    answer = true;
+    await handler(event);
+    expect(disk.destroyed).toBe(1);
+
+    unsaved = false;
+    const clean = {
+      prevented: 0,
+      preventDefault() {
+        this.prevented += 1;
+      },
+    };
+    await handler(clean);
+    expect(clean.prevented).toBe(0);
+  });
+
+  it('registers the native close listener only once', () => {
+    const disk = new Disk();
+    const platform = launch(disk);
+    const guard = { hasUnsavedWork: () => false, confirmClose: () => Promise.resolve(true) };
+    platform.lifecycle.setCloseGuard(guard);
+    platform.lifecycle.setCloseGuard(guard);
+    expect(disk.closeHandlers).toHaveLength(1);
+  });
+
+  it('sets the window title with a modified marker', async () => {
+    const disk = new Disk();
+    await launch(disk).lifecycle.setTitle('Exam', { modified: true });
+    expect(disk.titles).toEqual(['• Exam']);
+  });
+
+  it('macOS: native menu hook is flagged and install is honestly not built yet', async () => {
+    const mac = launch(new Disk(), 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)');
+    expect(mac.info).toMatchObject({ os: 'macos', primaryModifier: 'meta', storageMode: 'native' });
+    expect(mac.menu.native).toBe(true);
+    await expect(mac.menu.install([])).rejects.toMatchObject({
+      name: 'PlatformNotImplementedError',
+    });
+    expect(launch(new Disk()).menu.native).toBe(false);
+  });
+});

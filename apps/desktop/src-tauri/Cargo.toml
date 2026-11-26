@@ -1,0 +1,22 @@
+[package]
+name = "qti3-editor-desktop"
+version = "0.1.0"
+description = "QTI 3 Editor desktop shell (Tauri 2)"
+license = "MIT"
+edition = "2024"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "2.12.7", features = [] }
+tauri-plugin-dialog = "2.8.4"
+tauri-plugin-fs = "2.7.1"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true

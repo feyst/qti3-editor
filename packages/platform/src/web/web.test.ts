@@ -1,0 +1,395 @@
+import 'fake-indexeddb/auto';
+import { IDBFactory } from 'fake-indexeddb';
+import { describe, expect, it } from 'vitest';
+import { createPackageData, textFile, unzipPackage, zipPackage } from '../core/package-data';
+import { createFakePickers, FakeDirectory, FakeFile } from '../testing/fake-fs-access';
+import type { Platform } from '../types';
+import { createWebPlatform } from './index';
+import type { HandleRow, HandleStore } from './handle-store';
+
+const enc = (s: string) => new TextEncoder().encode(s);
+const text = (b: Uint8Array | undefined) => new TextDecoder().decode(b);
+const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+const pkg = (item = '<a/>') =>
+  createPackageData([textFile('imsmanifest.xml', '<m/>'), textFile('items/q1.xml', item)]);
+
+class Listeners {
+  private readonly map = new Map<string, Set<(event: never) => void>>();
+  addEventListener(type: string, fn: (event: never) => void) {
+    (this.map.get(type) ?? this.map.set(type, new Set()).get(type)!).add(fn);
+  }
+  removeEventListener(type: string, fn: (event: never) => void) {
+    this.map.get(type)?.delete(fn);
+  }
+  dispatch(type: string, event: object = {}) {
+    for (const fn of this.map.get(type) ?? []) fn(event as never);
+  }
+}
+
+class FakeElement extends Listeners {
+  style = { display: '' };
+  href = '';
+  download = '';
+  type = '';
+  accept = '';
+  files: File[] = [];
+  clicked = 0;
+  constructor(
+    readonly tag: string,
+    private readonly host: FakeDocument,
+  ) {
+    super();
+  }
+  click() {
+    this.clicked += 1;
+    if (this.tag === 'a') this.host.anchors.push(this);
+    if (this.tag === 'input') this.host.inputs.push(this);
+  }
+  remove() {}
+}
+
+class FakeDocument extends Listeners {
+  title = '';
+  visibilityState = 'visible';
+  anchors: FakeElement[] = [];
+  inputs: FakeElement[] = [];
+  body = {
+    append: () => undefined,
+  };
+  createElement(tag: string) {
+    return new FakeElement(tag, this);
+  }
+}
+
+class FakeWindow extends Listeners {
+  document = new FakeDocument();
+  closed = false;
+  navigator = { platform: 'Linux x86_64', userAgent: 'test', storage: undefined };
+  location = { href: 'http://localhost/' };
+  opened: string[] = [];
+  alert() {}
+  confirm() {
+    return true;
+  }
+  close() {
+    this.closed = true;
+  }
+  open(url: string) {
+    this.opened.push(url);
+  }
+  setTimeout(callback: () => void, ms: number) {
+    return globalThis.setTimeout(callback, ms);
+  }
+}
+
+class FakeLocks {
+  readonly held = new Map<string, () => void>();
+  async request(name: string, callback: () => Promise<void>) {
+    this.held.set(name, () => undefined);
+    try {
+      await callback();
+    } finally {
+      this.held.delete(name);
+    }
+  }
+  query() {
+    return Promise.resolve({ held: [...this.held.keys()].map((name) => ({ name })) });
+  }
+}
+
+class MemoryHandleStore implements HandleStore {
+  readonly rows = new Map<string, HandleRow>();
+  put(row: HandleRow) {
+    this.rows.set(row.id, row);
+    return Promise.resolve();
+  }
+  get(id: string) {
+    return Promise.resolve(this.rows.get(id));
+  }
+  list() {
+    return Promise.resolve([...this.rows.values()]);
+  }
+  delete(id: string) {
+    this.rows.delete(id);
+    return Promise.resolve();
+  }
+}
+
+function setup(options: {
+  withFsAccess: boolean;
+  shared?: { idb: IDBFactory; handles: MemoryHandleStore; locks: FakeLocks };
+}) {
+  const win = new FakeWindow();
+  const pickers = createFakePickers();
+  const shared = options.shared ?? {
+    idb: new IDBFactory(),
+    handles: new MemoryHandleStore(),
+    locks: new FakeLocks(),
+  };
+  let n = 0;
+  const platform: Platform = createWebPlatform({
+    env: {
+      window: win as unknown as Window,
+      indexedDB: shared.idb,
+      pickers: options.withFsAccess ? pickers : {},
+      handles: shared.handles,
+      locks: shared.locks,
+      newId: () => `w${String(Math.random()).slice(2, 6)}-${String(++n)}`,
+    },
+  });
+  return { win, pickers, platform, shared };
+}
+
+describe('mode detection', () => {
+  it('uses the File System Access API when the browser has it', () => {
+    expect(setup({ withFsAccess: true }).platform.info.storageMode).toBe('fs-access');
+  });
+  it('falls back to download without it (Firefox, Safari)', () => {
+    const { platform } = setup({ withFsAccess: false });
+    expect(platform.info.storageMode).toBe('download');
+    expect(platform.storage.capabilities.writeBack).toBe(false);
+  });
+});
+
+describe('Chromium: File System Access', () => {
+  it('opens a zip through a handle and writes back to it on save', async () => {
+    const { platform, pickers } = setup({ withFsAccess: true });
+    const file = new FakeFile('Exam.zip');
+    file.bytes = zipPackage(pkg('<v1/>'));
+    pickers.next(file);
+    const opened = (await platform.storage.openPackage())!;
+    expect(opened.document).toMatchObject({ name: 'Exam', format: 'zip', location: 'Exam.zip' });
+    opened.document.recordChange();
+    await opened.document.save(pkg('<v2/>'));
+    expect(text(unzipPackage(file.bytes).files.find((f) => f.path === 'items/q1.xml')?.bytes)).toBe(
+      '<v2/>',
+    );
+  });
+
+  it('keeps the original file when a write fails', async () => {
+    const { platform, pickers } = setup({ withFsAccess: true });
+    const file = new FakeFile('Exam.zip');
+    const original = zipPackage(pkg('<v1/>'));
+    file.bytes = original;
+    pickers.next(file);
+    const opened = (await platform.storage.openPackage())!;
+    opened.document.recordChange();
+    file.failNextWrite = true;
+    await expect(opened.document.save(pkg('<v2/>'))).rejects.toMatchObject({ code: 'io' });
+    expect(file.bytes).toBe(original);
+    expect(opened.document.status).toMatchObject({ kind: 'dirty' });
+  });
+
+  it('save as: new zip file, folder and xml via the pickers; cancel gives cancelled', async () => {
+    const { platform, pickers } = setup({ withFsAccess: true });
+    const doc = platform.storage.create('Exam');
+    pickers.next('cancel');
+    expect(await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg())).toEqual({ kind: 'cancelled' });
+
+    const zip = new FakeFile('Exam.zip');
+    pickers.next(zip);
+    await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg());
+    expect(unzipPackage(zip.bytes).files).toHaveLength(2);
+
+    const folderDoc = platform.storage.create('Folder');
+    const dir = new FakeDirectory('chosen');
+    dir.put('keep-me.txt', enc('mine'));
+    pickers.next(dir);
+    await folderDoc.saveAs({ name: 'Folder', format: 'folder' }, pkg());
+    expect(dir.paths().toSorted()).toEqual(['imsmanifest.xml', 'items/q1.xml', 'keep-me.txt']);
+  });
+
+  it('opens a folder recursively and removes only deleted package files on save', async () => {
+    const { platform, pickers } = setup({ withFsAccess: true });
+    const dir = new FakeDirectory('pkg');
+    dir.put('imsmanifest.xml', enc('<m/>'));
+    dir.put('items/a.xml', enc('<a/>'));
+    dir.put('items/b.xml', enc('<b/>'));
+    pickers.next(dir);
+    const opened = (await platform.storage.openFolder())!;
+    expect(opened.data.files).toHaveLength(3);
+    await opened.document.save(
+      createPackageData([textFile('imsmanifest.xml', '<m/>'), textFile('items/a.xml', '<a2/>')]),
+    );
+    expect(dir.paths().toSorted()).toEqual(['imsmanifest.xml', 'items/a.xml']);
+  });
+
+  it('after a reload: recent entries come back and the permission is asked again', async () => {
+    const first = setup({ withFsAccess: true });
+    const file = new FakeFile('Exam.zip');
+    file.bytes = zipPackage(pkg());
+    first.pickers.next(file);
+    const opened = (await first.platform.storage.openPackage())!;
+    await opened.document.save(pkg());
+
+    // Reload: new platform, same IndexedDB and handle store; the browser lost the grant.
+    const second = setup({ withFsAccess: true, shared: first.shared });
+    const recent = await second.platform.storage.recent();
+    expect(recent).toHaveLength(1);
+    expect(recent[0]).toMatchObject({ name: 'Exam', format: 'zip' });
+    file.permission = 'prompt';
+    const again = await second.platform.storage.openRecent(recent[0]!.id);
+    expect(file.requests).toBe(1);
+    expect(again.data.files).toHaveLength(2);
+  });
+
+  it('a denied permission prompt is a permission-denied error, not a silent failure', async () => {
+    const { platform, pickers, shared } = setup({ withFsAccess: true });
+    const file = new FakeFile('Exam.zip');
+    file.bytes = zipPackage(pkg());
+    pickers.next(file);
+    const opened = (await platform.storage.openPackage())!;
+    opened.document.recordChange();
+    file.permission = 'prompt';
+    file.promptAnswer = 'denied';
+    await expect(opened.document.save(pkg())).rejects.toMatchObject({ code: 'permission-denied' });
+    expect(opened.document.status).toMatchObject({ kind: 'dirty' });
+    expect(shared.handles.rows.size).toBe(1);
+  });
+
+  it('does not list a file twice in Recent', async () => {
+    const { platform, pickers } = setup({ withFsAccess: true });
+    const file = new FakeFile('Exam.zip');
+    file.bytes = zipPackage(pkg());
+    for (let i = 0; i < 3; i++) {
+      pickers.next(file);
+      await platform.storage.openPackage();
+    }
+    expect(await platform.storage.recent()).toHaveLength(1);
+  });
+
+  it('forgets a recent entry whose file is gone', async () => {
+    const { platform, pickers, shared } = setup({ withFsAccess: true });
+    const dir = new FakeDirectory('pkg');
+    dir.put('imsmanifest.xml', enc('<m/>'));
+    pickers.next(dir);
+    const opened = (await platform.storage.openFolder())!;
+    await opened.document.save(pkg());
+    const [recent] = await platform.storage.recent();
+    dir.children.clear();
+    dir.children.set('x', new FakeFile('x'));
+    // Unreadable now: listing works but a file read fails with NotFoundError.
+    const row = shared.handles.rows.get(recent!.id)!;
+    (row.handle as FakeDirectory).getFileHandle = () =>
+      Promise.reject(Object.assign(new Error('gone'), { name: 'NotFoundError' }));
+    await expect(platform.storage.openRecent(recent!.id)).rejects.toMatchObject({
+      code: 'not-found',
+    });
+    expect(await platform.storage.recent()).toHaveLength(0);
+  });
+});
+
+describe('Firefox/Safari: download fallback', () => {
+  it('downloads a zip named with date and time and counts changes since', async () => {
+    const { win, platform } = setup({ withFsAccess: false });
+    const doc = platform.storage.create('Exam');
+    doc.recordChange();
+    const outcome = await doc.save(pkg('<v1/>'));
+    expect(outcome.kind).toBe('downloaded');
+    const anchor = win.document.anchors[0]!;
+    expect(anchor.download).toMatch(/^Exam \d{4}-\d{2}-\d{2} \d{4}\.zip$/);
+    const downloaded = new Uint8Array(await (await fetch(anchor.href)).arrayBuffer());
+    expect(unzipPackage(downloaded).files).toHaveLength(2);
+    expect(doc.status.kind).toBe('kept-clean');
+    doc.recordChange();
+    expect(doc.status).toMatchObject({ kind: 'kept-dirty', changes: 1 });
+  });
+
+  it('opens a file through the file input and handles a cancel', async () => {
+    const { win, platform } = setup({ withFsAccess: false });
+    const pending = platform.storage.openPackage();
+    const input = win.document.inputs[0]!;
+    input.files = [new File([zipPackage(pkg()) as BlobPart], 'Exam.zip')];
+    input.dispatch('change');
+    const opened = await pending;
+    expect(opened?.document.name).toBe('Exam');
+
+    const cancelled = platform.storage.openPackage();
+    win.document.inputs[1]!.dispatch('cancel');
+    expect(await cancelled).toBeNull();
+  });
+
+  it('rejects a file that is neither zip nor xml', async () => {
+    const { platform } = setup({ withFsAccess: false });
+    await expect(platform.storage.openFiles([new File(['x'], 'notes.txt')])).rejects.toMatchObject({
+      code: 'invalid-package',
+    });
+    await expect(
+      platform.storage.openFiles([new File(['x'], 'a.zip'), new File(['x'], 'b.zip')]),
+    ).rejects.toMatchObject({ code: 'invalid-package' });
+  });
+});
+
+describe('beforeunload and title (web lifecycle)', () => {
+  it('asks the browser to warn only while the guard reports unsaved work', () => {
+    const { win, platform } = setup({ withFsAccess: false });
+    let unsaved = false;
+    platform.lifecycle.setCloseGuard({
+      hasUnsavedWork: () => unsaved,
+      confirmClose: () => Promise.resolve(true),
+    });
+    const event = {
+      prevented: false,
+      returnValue: 'x',
+      preventDefault() {
+        this.prevented = true;
+      },
+    };
+    win.dispatch('beforeunload', event);
+    expect(event.prevented).toBe(false);
+    unsaved = true;
+    win.dispatch('beforeunload', event);
+    expect(event.prevented).toBe(true);
+  });
+
+  it('marks a modified title', async () => {
+    const { win, platform } = setup({ withFsAccess: false });
+    await platform.lifecycle.setTitle('Exam', { modified: true });
+    expect(win.document.title).toBe('• Exam');
+    await platform.lifecycle.setTitle('Exam');
+    expect(win.document.title).toBe('Exam');
+  });
+
+  it('flushes on pagehide, blur and when the tab is hidden', () => {
+    const { win, platform } = setup({ withFsAccess: false });
+    let flushes = 0;
+    platform.lifecycle.onBackground(() => (flushes += 1));
+    win.dispatch('pagehide');
+    win.dispatch('blur');
+    win.document.visibilityState = 'hidden';
+    win.document.dispatch('visibilitychange');
+    expect(flushes).toBe(3);
+  });
+});
+
+describe('recovery in IndexedDB', () => {
+  it('survives a closed tab and is found by the next tab, bytes intact', async () => {
+    const first = setup({ withFsAccess: false });
+    const doc = first.platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({
+      data: pkg('<unsaved/>'),
+      intermediates: [{ path: 'items/q1.xml', kind: 'xml-edit', text: '<half' }],
+    }));
+    doc.recordChange();
+    await doc.flushRecovery();
+    await settle();
+
+    // Tab 2 opens while tab 1 is still alive: its entry is not offered.
+    const second = setup({ withFsAccess: false, shared: first.shared });
+    expect(await second.platform.recovery.list()).toHaveLength(0);
+
+    // Tab 1 is closed or crashed: its Web Lock disappears.
+    first.shared.locks.held.clear();
+    const [entry] = await second.platform.recovery.list();
+    expect(entry).toMatchObject({ id: doc.id, title: 'Exam', intermediateCount: 1 });
+    const loaded = await second.platform.recovery.load(entry!.id);
+    expect(text(loaded?.data.files.find((f) => f.path === 'items/q1.xml')?.bytes)).toBe(
+      '<unsaved/>',
+    );
+    const restored = (await second.platform.storage.restore(entry!.id))!;
+    expect(restored.intermediates).toHaveLength(1);
+    expect(restored.document.hasUnsavedChanges).toBe(true);
+    await second.platform.recovery.discard(entry!.id);
+    expect(await second.platform.recovery.list()).toHaveLength(0);
+  });
+});

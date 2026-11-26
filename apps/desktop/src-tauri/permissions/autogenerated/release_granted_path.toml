@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-release-granted-path"
+description = "Enables the release_granted_path command without any pre-configured scope."
+commands.allow = ["release_granted_path"]
+
+[[permission]]
+identifier = "deny-release-granted-path"
+description = "Denies the release_granted_path command without any pre-configured scope."
+commands.deny = ["release_granted_path"]

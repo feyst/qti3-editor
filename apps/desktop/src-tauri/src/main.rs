@@ -1,0 +1,26 @@
+// Prevents an extra console window on Windows in release builds.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod granted_paths;
+
+fn main() {
+    tauri::Builder::default()
+        // The dialog plugin adds each path the user picks to the fs scope. `granted_paths`
+        // keeps the ones the app still needs across restarts (ADR 0004).
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| granted_paths::init(app.handle()))
+        .invoke_handler(tauri::generate_handler![granted_paths::release_granted_path])
+        .run(tauri::generate_context!())
+        .expect("error while running QTI 3 Editor");
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn tauri_config_is_valid_json() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).expect("valid JSON");
+        assert_eq!(config["productName"], "QTI 3 Editor");
+    }
+}
