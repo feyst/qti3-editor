@@ -36,3 +36,8 @@ Niet gebouwd uit `interacties.md`:
 - Ordering: een officieel order-item met een andere sleutelvolgorde dan de documentvolgorde toont de rijen in documentvolgorde; de sleutel verandert pas bij de eerste verplaatsing.
 
 Eerdere open punten: taal op een tekstselectie (`span_attrs`), blokmenu (Shift+F10), "Show as" als eigen F6-regio, echte schermlezertest.
+
+## Opgedragen, nog te bouwen (na de lopende forks)
+- ADR 0029 (standaard-RP bij meer dan één interactie) in `writeItem` (`packages/editor/src/view/itemBridge.ts`): template bij precies één interactie (RESPONSE, niet adaptief, zonder feedback); anders de herkenbare standaardvorm; adaptieve items niet aanraken; herkennen bij openen, herschrijven als een vraag erbij komt of verdwijnt of een sleutel verandert, feedbackdeel laten staan; niet-herkend: niets aanraken en melden "Scoring is custom; new questions are not added to the score"; MAXSCORE-afleiding en "maximum unknown"; menselijk gescoorde interacties in een eigen outcome met `external-scored="human"`. Voorbeeld: `docs/besluiten/voorbeelden/0029-standaard-rp-meerdere-interacties.xml` (4, 0 en 2 punten).
+- ADR 0030 raakt de grafische interacties (stap 3b, nog niet gebouwd): select point scoort 1 per interactie (k ≥ 2: mapped-value (⌊10⁶/k⌋+1)/10⁶ met 6 decimalen, `upper-bound="1"`), area mapping alleen in pixels, `data-qte-not-drawn` als lijst op de interactie (bij select point en position object), `data-qte-keep-order` blijft bij export; regels AUTH-13 en AUTH-14.
+- Try it en preview gebruiken `scoreItem` op basis van de RP-engine (lead: geen eigen scorefunctie); met meerdere vragen een expliciet label.

@@ -101,6 +101,8 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-10](#auth-10) | Documentvolgorde verraadt de juiste volgorde | qti-graphic-order-interaction; qti-order-interaction[not(@shuffle='true') or … | authoring | warning | – |
 | [AUTH-11](#auth-11) | Sleutel past niet binnen de grenzen | qti-correct-response van de responsvariabele van een interactie | authoring | error | – |
 | [AUTH-12](#auth-12) | Menselijk gescoord zonder aanwijzing voor de beoordelaar | qti-assessment-item met qti-outcome-declaration[@external-scored='human'] | authoring | note | – |
+| [AUTH-13](#auth-13) | Juist punt valt buiten de scoringsgebieden | qti-response-declaration[@base-type='point'] met qti-correct-response en qti-… | authoring | warning | – |
+| [AUTH-14](#auth-14) | Gebied nog niet getekend | qti-hotspot-choice, qti-associable-hotspot, qti-select-point-interaction, qti… | authoring | error | – |
 
 ## EXT-01
 
@@ -308,10 +310,10 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## COORDS-01
 
-**coords passen bij shape.** Het aantal waarden in coords hoort bij de shape: rect 4 (links, boven, rechts, onder), circle 3 (middelpunt x, y, straal), ellipse 4 (middelpunt x, y, horizontale en verticale straal; verouderd), poly een even aantal van minstens 6 waarbij het eerste en laatste punt gelijk horen te zijn. Elke waarde is een geheel getal of een percentage.
+**coords passen bij shape.** Het aantal waarden in coords hoort bij de shape: rect 4 (links, boven, rechts, onder), circle 3 (middelpunt x, y, straal), ellipse 4 (middelpunt x, y, horizontale en verticale straal; verouderd), poly een even aantal van minstens 6 waarbij het eerste en laatste punt gelijk horen te zijn. Elke waarde is een geheel getal of een percentage. Procenten in qti-area-map-entry zijn XSD-geldig, maar de spec definieert niet waartegen ze gelden (de puntrespons is in pixels van de afbeelding): waarschuwing; de editor schrijft daar alleen pixels (ADR 0030).
 
 - Context: qti-hotspot-choice, qti-associable-hotspot, qti-area-map-entry, qti-media-interaction/@coords
-- Controle: `aantal en vorm van de komma-gescheiden waarden per @shape; poly met ongelijk eerste/laatste punt ⇒ waarschuwing; shape ellipse ⇒ waarschuwing (verouderd, gebruik circle of poly).`
+- Controle: `aantal en vorm van de komma-gescheiden waarden per @shape; poly met ongelijk eerste/laatste punt ⇒ waarschuwing; shape ellipse ⇒ waarschuwing (verouderd, gebruik circle of poly). qti-area-map-entry met een %-waarde ⇒ waarschuwing.`
 - Categorie: spec
 - Ernst: error
 - specRef: `info§7.9#Derived_Coords`, `info§8.29#Enumerated_ShapeEnum`
@@ -1021,10 +1023,10 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## AUTH-10
 
-**Documentvolgorde verraadt de juiste volgorde.** Bij een volgorde-interactie waarvan de aangeboden volgorde vastligt, is de juiste volgorde gelijk aan de documentvolgorde van de keuzes. Die documentvolgorde is de lees- en tabvolgorde voor toetsenbord en schermlezer, en bij order zonder shuffle ook de beginstand op het scherm; de kandidaat krijgt het antwoord dan voorgezegd. Geldt voor qti-graphic-order-interaction (heeft geen shuffle) en qti-order-interaction met shuffle afwezig of false (default false), of met shuffle true terwijl elke keuze fixed='true' heeft (dan schudt er niets, info §5.97.1). Alleen bij een juiste volgorde van minstens twee keuzes. De visuele positie van gebieden op de afbeelding valt erbuiten: die hoort vaak bij de vraag zelf.
+**Documentvolgorde verraadt de juiste volgorde.** Bij een volgorde-interactie waarvan de aangeboden volgorde vastligt, is de juiste volgorde gelijk aan de documentvolgorde van de keuzes. Die documentvolgorde is de lees- en tabvolgorde voor toetsenbord en schermlezer, en bij order zonder shuffle ook de beginstand op het scherm; de kandidaat krijgt het antwoord dan voorgezegd. Geldt voor qti-graphic-order-interaction (heeft geen shuffle) en qti-order-interaction met shuffle afwezig of false (default false), of met shuffle true terwijl elke keuze fixed='true' heeft (dan schudt er niets, info §5.97.1). Alleen bij een juiste volgorde van minstens twee keuzes. De visuele positie van gebieden op de afbeelding valt erbuiten: die hoort vaak bij de vraag zelf. Geen melding als de interactie data-qte-keep-order='true' heeft: de auteur heeft de volgorde bewust gehouden (ADR 0030).
 
 - Context: qti-graphic-order-interaction; qti-order-interaction[not(@shuffle='true') or not(qti-simple-choice[not(@fixed='true')])]
-- Controle: `correct-response van de gekoppelde responsvariabele = v1..vk met k ≥ 2 en v1..vk = de eerste k keuze-identifiers in documentvolgorde ⇒ warning.`
+- Controle: `correct-response van de gekoppelde responsvariabele = v1..vk met k ≥ 2 en v1..vk = de eerste k keuze-identifiers in documentvolgorde ⇒ warning. Niet als @data-qte-keep-order='true'.`
 - Categorie: authoring
 - Ernst: warning
 - specRef: `info§5.61#Data_GraphicOrderInteraction`, `info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle`, `info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed`
@@ -1051,6 +1053,28 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Ernst: note
 - specRef: `info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored`, `info§5.120.2#DataCharacteristic_RubricBlock.Attr_view`, `info§5.120.1#DataCharacteristic_RubricBlock.Attr_use`
 - Bron: editor (ADR 0022), ontwerp 3c
+
+## AUTH-13
+
+**Juist punt valt buiten de scoringsgebieden.** Bij een responsvariabele met base-type point en zowel qti-correct-response als qti-area-mapping ligt een punt uit de correct response niet in een gebied met mapped-value > 0. Telt bij overlap het eerste gebied dat het punt bevat (info §7.4, ADR 0018), dan moet dát gebied een positieve waarde hebben. De getoonde oplossing levert dan geen punten op. Niet te controleren (en dus geen melding) als de coords van het gebied procenten bevatten (COORDS-01, ADR 0030). Warning: de kandidaat kan het item gewoon maken; alleen de oplossing klopt niet.
+
+- Context: qti-response-declaration[@base-type='point'] met qti-correct-response en qti-area-mapping (select point, position object)
+- Controle: `∀ punt p in correct-response: eerste qti-area-map-entry die p bevat heeft mapped-value > 0; anders warning.`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response`, `info§7.4#Derived_AreaMapEntry`, `info§5.5#Data_AreaMapping`
+- Bron: editor (ADR 0022, 0030), ontwerp 3b
+
+## AUTH-14
+
+**Gebied nog niet getekend.** Een gebied is als plaatshouder bewaard omdat de auteur het nog niet getekend heeft (ADR 0013): op qti-hotspot-choice of qti-associable-hotspot staat data-qte-not-drawn='true'; bij select point en position object, waar qti-area-map-entry geen data-* toelaat, staat op de interactie data-qte-not-drawn met de 1-gebaseerde posities van de plaatshouder-entries in de qti-area-mapping (spatiegescheiden). De plaatshoudercoördinaten zijn geldig maar betekenisloos. Error zoals ALT-01: blokkeert export, opslaan gaat door. Bij export mag geen data-qte-not-drawn in de uitvoer staan.
+
+- Context: qti-hotspot-choice, qti-associable-hotspot, qti-select-point-interaction, qti-position-object-interaction met @data-qte-not-drawn
+- Controle: `@data-qte-not-drawn aanwezig (≠ 'false', ≠ '') ⇒ error.`
+- Categorie: authoring
+- Ernst: error
+- specRef: `info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension`, `info§7.9#Derived_Coords`
+- Bron: editor (ADR 0013, 0022, 0030), ontwerp 3b
 
 ## Weggelaten bronregels
 
