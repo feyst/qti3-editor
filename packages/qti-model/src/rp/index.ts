@@ -63,7 +63,12 @@ export {
   decodeValue,
   encodeValue,
   rpEngine,
+  templateEngine,
+  outcomeEngine,
+  seededRandom,
+  type OutcomeEngineItemLike,
   type JsonScalar,
   type JsonValue,
   type RpEngineInputLike,
 } from './engine-adapter';
+export { createTestEnvironment, type ItemSession } from './test-environment';

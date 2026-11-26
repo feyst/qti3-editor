@@ -81,7 +81,19 @@ function executeRule(rule: XmlElement, ctx: RpContext): Signal {
           cond.baseType === 'boolean' &&
           cond.value === true
         )) {
-          throw new TemplateRestart();
+          // info§5.150: restart until the maximum; then the declared defaults are used and
+          // processing continues with the rule after the constraint.
+          if (ctx.state.restarts + 1 < ctx.policy.maxTemplateAttempts) {
+            ctx.state.restarts++;
+            throw new TemplateRestart();
+          }
+          ctx.state.exhausted = true;
+          report(ctx, 'rp.template-constraint-exhausted', {
+            attempts: ctx.policy.maxTemplateAttempts,
+          });
+          for (const d of ctx.declarations.values()) {
+            if (d.kind === 'template') ctx.values.set(d.identifier, d.defaultValue);
+          }
         }
         return 'continue';
       }

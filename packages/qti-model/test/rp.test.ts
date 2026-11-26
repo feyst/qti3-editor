@@ -523,3 +523,67 @@ describe('JSON adapter for the conformance harness (ADR 0017)', () => {
     expect(out.outcomes['O']).toEqual({ cardinality: 'single', baseType: 'float', value: 'INF' });
   });
 });
+
+describe('test environment (info§2.11.2, info§7.48)', () => {
+  const itemXml = `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false">
+    <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>
+    <qti-outcome-declaration identifier="POINTS" cardinality="single" base-type="float" normal-maximum="4"/></qti-assessment-item>`;
+  const testXml = `<qti-assessment-test xmlns="${NS}" identifier="t" title="t">
+    <qti-outcome-declaration identifier="N" cardinality="single" base-type="integer"/>
+    <qti-outcome-declaration identifier="SUM" cardinality="single" base-type="float"/>
+    <qti-test-part identifier="P" navigation-mode="nonlinear" submission-mode="individual"><qti-assessment-section identifier="S" title="S" visible="true">
+      <qti-assessment-item-ref identifier="I1" href="1.xml"><qti-variable-mapping source-identifier="POINTS" target-identifier="SCORE"/></qti-assessment-item-ref>
+      <qti-assessment-item-ref identifier="I2" href="2.xml"/>
+    </qti-assessment-section></qti-test-part>
+    <qti-outcome-processing>
+      <qti-set-outcome-value identifier="N"><qti-number-correct/></qti-set-outcome-value>
+      <qti-set-outcome-value identifier="SUM"><qti-sum><qti-test-variables variable-identifier="SCORE"/></qti-sum></qti-set-outcome-value>
+    </qti-outcome-processing></qti-assessment-test>`;
+
+  it('maps variables, counts correct items and ignores items that were not attempted', () => {
+    const session = (resp: string | null, pts: number): rp.JsonValue[] => [
+      resp === null ? null : { cardinality: 'single', baseType: 'identifier', value: resp },
+      { cardinality: 'single', baseType: 'float', value: pts },
+    ];
+    const [r1, o1] = session('A', 1.5);
+    const [, o2] = session('A', 2);
+    const out = rp.outcomeEngine.runOutcomeProcessing({
+      testXml,
+      seed: 1,
+      items: {
+        I1: {
+          itemXml,
+          responses: { RESPONSE: r1 as rp.JsonValue },
+          outcomes: { POINTS: o1 as rp.JsonValue },
+          attempted: true,
+          selected: true,
+        },
+        I2: {
+          itemXml,
+          responses: {},
+          outcomes: { POINTS: o2 as rp.JsonValue },
+          attempted: false,
+          selected: true,
+        },
+      },
+    });
+    // I2 was never attempted: its response is NULL, so it does not match the correct response.
+    expect(out.outcomes['N']).toEqual({ cardinality: 'single', baseType: 'integer', value: 1 });
+    // Only I1 declares POINTS (mapped to SCORE); I2 has no SCORE and is ignored.
+    expect(out.outcomes['SUM']).toEqual({ cardinality: 'single', baseType: 'float', value: 1.5 });
+  });
+
+  it('[info§5.150] after the maximum the declared defaults are used and processing continues', () => {
+    const xml = item(`
+      <qti-template-declaration identifier="A" cardinality="single" base-type="integer"><qti-default-value><qti-value>7</qti-value></qti-default-value></qti-template-declaration>
+      <qti-template-declaration identifier="B" cardinality="single" base-type="integer"/>
+      <qti-template-processing>
+        <qti-set-template-value identifier="A"><qti-random-integer min="1" max="10"/></qti-set-template-value>
+        <qti-template-constraint><qti-null/></qti-template-constraint>
+        <qti-set-template-value identifier="B"><qti-sum><qti-variable identifier="A"/><qti-base-value base-type="integer">1</qti-base-value></qti-sum></qti-set-template-value>
+      </qti-template-processing>`);
+    const r = runTemplateProcessing(parseItem(xml).root);
+    expect(r.templateValues).toEqual({ A: num(7), B: num(8) });
+    expect(r.constraintsFailed).toBe(true);
+  });
+});

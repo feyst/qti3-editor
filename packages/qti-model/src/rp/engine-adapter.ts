@@ -6,7 +6,9 @@
  * Encoding: `null` is NULL; floats and durations may be `"INF"`, `"-INF"`, `"NaN"` strings.
  */
 import { parseItem } from '../item';
-import { runResponseProcessing } from './processing';
+import { parseXml } from '../xml/parse';
+import { runOutcomeProcessing, runResponseProcessing, runTemplateProcessing } from './processing';
+import { createTestEnvironment, type ItemSession } from './test-environment';
 import type { BaseType, Value } from './value';
 
 export type JsonScalar =
@@ -100,5 +102,73 @@ export const rpEngine = {
         Object.entries(result.outcomes).map(([k, v]) => [k, encodeValue(v)]),
       ),
     };
+  },
+};
+
+/** A seeded generator (mulberry32) with values in [0, 1): repeatable random choices for tests. */
+export function seededRandom(seed: number): () => number {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const encodeAll = (r: Readonly<Record<string, Value>>): Record<string, JsonValue> =>
+  Object.fromEntries(Object.entries(r).map(([k, v]) => [k, encodeValue(v)]));
+
+/** Structurally a `TemplateEngine` of the conformance harness. */
+export const templateEngine = {
+  name: '@qti3-editor/qti-model',
+  runTemplateProcessing(input: { readonly itemXml: string; readonly seed: number }): {
+    templateValues: Record<string, JsonValue>;
+    correctResponses: Record<string, JsonValue>;
+    defaultValues: Record<string, JsonValue>;
+  } {
+    const r = runTemplateProcessing(parseItem(input.itemXml).root, {
+      random: seededRandom(input.seed),
+    });
+    return {
+      templateValues: encodeAll(r.templateValues),
+      correctResponses: encodeAll(r.correctResponses),
+      defaultValues: encodeAll(r.defaults),
+    };
+  },
+};
+
+export interface OutcomeEngineItemLike {
+  readonly itemXml: string;
+  readonly responses: Readonly<Record<string, JsonValue>>;
+  readonly outcomes: Readonly<Record<string, JsonValue>>;
+  readonly attempted: boolean;
+  readonly selected: boolean;
+}
+
+/** Structurally an `OutcomeEngine` of the conformance harness. */
+export const outcomeEngine = {
+  name: '@qti3-editor/qti-model',
+  runOutcomeProcessing(input: {
+    readonly testXml: string;
+    readonly items: Readonly<Record<string, OutcomeEngineItemLike>>;
+    readonly seed: number;
+  }): { outcomes: Record<string, JsonValue> } {
+    const test = parseXml(input.testXml).root;
+    const sessions: Record<string, ItemSession> = {};
+    for (const [ref, it] of Object.entries(input.items)) {
+      sessions[ref] = {
+        item: parseXml(it.itemXml).root,
+        responses: decodeAll(it.responses),
+        outcomes: decodeAll(it.outcomes),
+        attempted: it.attempted,
+        selected: it.selected,
+      };
+    }
+    const r = runOutcomeProcessing(test, {
+      environment: createTestEnvironment(test, sessions),
+      random: seededRandom(input.seed),
+    });
+    return { outcomes: encodeAll(r.outcomes) };
   },
 };

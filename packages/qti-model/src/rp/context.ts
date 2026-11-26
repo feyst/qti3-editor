@@ -97,6 +97,8 @@ export interface RpContext {
   readonly policy: RpPolicy;
   readonly messages: ModelMessage[];
   readonly environment: TestEnvironment | undefined;
+  /** Template processing: how often `qti-template-constraint` has restarted the run. */
+  readonly state: { restarts: number; exhausted: boolean };
 }
 
 export function report(

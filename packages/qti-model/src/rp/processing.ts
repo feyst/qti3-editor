@@ -94,6 +94,7 @@ export function createContext(root: XmlElement, options: ProcessingOptions = {})
     policy: { ...DEFAULT_POLICY, ...options.policy },
     messages,
     environment: options.environment,
+    state: { restarts: 0, exhausted: false },
   };
   initialiseValues(ctx, options);
   return ctx;
@@ -230,21 +231,13 @@ export function runTemplateProcessing(
 ): TemplateProcessingResult {
   const ctx = createContext(item, options);
   const tp = child(item, 'qti-template-processing');
-  let attempts = 0;
-  let failed = false;
   if (tp) {
     for (;;) {
-      attempts++;
       try {
         executeRules(tp, ctx);
         break;
       } catch (e) {
         if (!(e instanceof TemplateRestart)) throw e;
-        if (attempts >= ctx.policy.maxTemplateAttempts) {
-          failed = true;
-          report(ctx, 'rp.template-constraint-exhausted', { attempts });
-          break;
-        }
         ctx.correctResponses.clear();
         ctx.defaults.clear();
         initialiseValues(ctx, options);
@@ -258,8 +251,8 @@ export function runTemplateProcessing(
     templateValues,
     correctResponses: Object.fromEntries(ctx.correctResponses),
     defaults: Object.fromEntries(ctx.defaults),
-    attempts,
-    constraintsFailed: failed,
+    attempts: ctx.state.restarts + 1,
+    constraintsFailed: ctx.state.exhausted,
     messages: ctx.messages,
   };
 }
