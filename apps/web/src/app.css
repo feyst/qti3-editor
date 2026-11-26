@@ -909,8 +909,9 @@ input[data-invalid='true'] {
   pointer-events: none;
 }
 .qe-flagged.qe-flag-error::after {
-  color: var(--qe-error);
-  border-color: var(--qe-error);
+  color: var(--qe-page-error);
+  border-color: var(--qe-page-error);
+  background: var(--qe-page-error-weak);
 }
 span.qe-flagged::after {
   display: none;
@@ -919,7 +920,7 @@ span.qe-flagged {
   outline: var(--qe-focus-width) dashed var(--qe-page-warn);
 }
 span.qe-flagged.qe-flag-error {
-  outline-color: var(--qe-error);
+  outline-color: var(--qe-page-error);
 }
 
 /* change type */
@@ -938,9 +939,6 @@ span.qe-flagged.qe-flag-error {
 .qe-convert-reason {
   margin-top: var(--qe-space-3);
   color: var(--qe-text);
-}
-.qe-convert-actions {
-  margin-top: var(--qe-space-3);
 }
 
 /* try it */
@@ -1006,4 +1004,42 @@ span.qe-flagged.qe-flag-error {
 .qe-try select:focus-visible {
   outline: 2px solid var(--qe-page-focus);
   outline-offset: 2px;
+}
+
+/* Forced colours: the object tab on the page stays readable (system colours only). */
+@media (forced-colors: active) {
+  .qe-object-tab,
+  .qe-object[data-selected='true'] .qe-object-tab,
+  .qe-sheet .qe-object.qe-selected > .qe-object-tab {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+}
+
+/* The sheet always follows the page tokens (ADR 0005: it stays light in the dark theme). */
+.qe-page .qe-input,
+.qe-sheet .qe-input,
+.qe-sheet .qe-ix-row input,
+.qe-sheet input[type='text'],
+.qe-sheet select {
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-rule);
+  border-bottom-color: var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-sheet .qe-btn,
+.qe-page .qe-btn {
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+}
+.qe-sheet .qe-btn:hover,
+.qe-page .qe-btn:hover {
+  background: var(--qe-page-ok-weak);
+}
+.qe-sheet input[type='checkbox'],
+.qe-sheet input[type='radio'] {
+  accent-color: var(--qe-page-accent);
 }

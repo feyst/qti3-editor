@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createItem, parseItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
+import { parseItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
 import { undo } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { describe, expect, it } from 'vitest';
@@ -68,10 +68,9 @@ const HOTTEXT = `<qti-hottext-interaction response-identifier="RESPONSE" max-cho
 const GAP = `<qti-gap-match-interaction response-identifier="RESPONSE" shuffle="false" max-associations="1"><qti-gap-text identifier="W1" match-max="1">leaves</qti-gap-text><p>Green <qti-gap identifier="G1"/>.</p></qti-gap-match-interaction>`;
 
 const objectAt = (page: PageEditor): { node: PMNode; pos: number } => {
-  let found: { node: PMNode; pos: number } | null = null;
+  const all: { node: PMNode; pos: number }[] = [];
   page.view.state.doc.descendants((node, pos) => {
     if (
-      !found &&
       [
         'interaction',
         'interaction_inline',
@@ -79,11 +78,12 @@ const objectAt = (page: PageEditor): { node: PMNode; pos: number } => {
         'gap_match_interaction',
       ].includes(node.type.name)
     )
-      found = { node, pos };
+      all.push({ node, pos });
     return true;
   });
-  if (!found) throw new Error('no object');
-  return found;
+  const first = all[0];
+  if (!first) throw new Error('no object');
+  return first;
 };
 
 const change = (page: PageEditor, to: string) => {
@@ -310,10 +310,11 @@ describe('what is not possible says why, and nothing changes', () => {
   it('the command without a target asks for the dialog', () => {
     const requests: unknown[] = [];
     const page = open(CHOICE, decl('single', 'identifier'));
-    const original = callbacks.requestDialog;
-    callbacks.requestDialog = (r) => requests.push(r);
+    const mutable = callbacks as { requestDialog: PageEditorCallbacks['requestDialog'] };
+    const original = mutable.requestDialog;
+    mutable.requestDialog = (r) => requests.push(r);
     page.run('interaction.changeType', { pos: objectAt(page).pos });
-    callbacks.requestDialog = original;
+    mutable.requestDialog = original;
     expect(requests).toEqual([{ kind: 'changeType', pos: objectAt(page).pos }]);
   });
 });
@@ -357,4 +358,3 @@ describe('the table of the dialog', () => {
       expect(kindById(id), id).toBeDefined();
   });
 });
-void createItem;

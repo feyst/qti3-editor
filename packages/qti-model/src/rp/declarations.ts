@@ -35,10 +35,16 @@ export interface Mapping {
   readonly entries: readonly MapEntry[];
 }
 
+/** One value of a `coords` list: a number of pixels, or a percentage (`50%`, ADR 0030 §2). */
+export interface Coord {
+  readonly value: number;
+  readonly percent: boolean;
+}
+
 export type Shape = 'circle' | 'default' | 'ellipse' | 'poly' | 'rect';
 export interface AreaMapEntry {
   readonly shape: Shape;
-  readonly coords: readonly number[];
+  readonly coords: readonly Coord[];
   readonly mappedValue: number;
 }
 /** `qti-area-mapping` (info§5.5). */
@@ -137,12 +143,15 @@ function readMapping(el: XmlElement | undefined): Mapping | undefined {
   };
 }
 
-/** Reads a coordinate list (`coords`): numbers separated by commas and/or spaces; `%` is dropped. */
-export function parseCoords(s: string): number[] {
+/**
+ * Reads a coordinate list (`coords`): values separated by commas and/or spaces; a value with a
+ * `%` sign is a percentage and is kept as one (see `resolveCoords` in geometry.ts).
+ */
+export function parseCoords(s: string): Coord[] {
   return s
     .split(/[\s,]+/)
     .filter(Boolean)
-    .map((t) => Number(t.replace('%', '')));
+    .map((t) => ({ value: Number(t.replace('%', '')), percent: t.includes('%') }));
 }
 
 function readAreaMapping(el: XmlElement | undefined): AreaMapping | undefined {

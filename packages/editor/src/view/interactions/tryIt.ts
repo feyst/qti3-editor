@@ -6,8 +6,9 @@ import type { CommandEnv } from '../commands';
 import type { Translate } from '../types';
 import { h, setText } from './dom';
 import type { TryCtx, TryHandle, TryItSpec } from './kind';
+import { openChipAt } from './inlineView';
 import { kindOf, registerCommand, registerPlugin } from './registry';
-import { scoreLine } from './tryScore';
+import { tryLine } from './tryScore';
 import { SPECS } from './tryItViews';
 
 /**
@@ -97,17 +98,16 @@ export function startTry(
     setText(result, text);
     env.callbacks.announce(text);
   };
+  const responseId = xml.attributes['response-identifier'] ?? '';
   check.addEventListener('click', () => {
-    if (spec.evaluate(ctx, handle.given()) === null) {
+    if (spec.manual) {
       say(t('editor.interaction.try.byPerson'));
       return;
     }
-    if (key.length === 0) {
-      say(t('editor.interaction.try.noKey'));
-      return;
-    }
-    const score = spec.evaluate(ctx, handle.given());
-    if (score) say(scoreLine(t, score));
+    const item = env.item?.();
+    if (!item) return;
+    // The score is the engine's: the item's own response processing, templates and mappings.
+    say(tryLine(t, item, responseId, handle.given()));
   });
   fill.addEventListener('click', () => {
     handle.fill();
@@ -167,8 +167,29 @@ export function objectAtFocus(view: EditorView): number | null {
   return null;
 }
 
+/** The chip (dropdown or answer box) with the selection or the focus, if there is one. */
+function chipAtFocus(view: EditorView): HTMLElement | null {
+  const sel = view.state.selection;
+  if (sel instanceof NodeSelection && sel.node.type.name === 'interaction_inline') {
+    const dom = view.nodeDOM(sel.from);
+    return dom instanceof HTMLElement ? dom : null;
+  }
+  const active = document.activeElement;
+  const chip =
+    active instanceof HTMLElement
+      ? active.closest<HTMLElement>('[data-qe-object="interaction_inline"]')
+      : null;
+  return chip && view.dom.contains(chip) ? chip : null;
+}
+
 /** Ctrl+Shift+F2 and `interaction.tryIt`: Try it on or off for the object with the selection or focus. */
 export function toggleTry(view: EditorView, env: CommandEnv): boolean {
+  const chip = chipAtFocus(view);
+  if (chip) {
+    // A dropdown or answer box: Try it is in its popover; open it on the student control.
+    openChipAt(chip, '.qe-ix-try-input, .qe-ix-try-select');
+    return true;
+  }
   const pos = objectAtFocus(view);
   if (pos === null) return false;
   const dom = view.nodeDOM(pos);
@@ -217,5 +238,3 @@ registerPlugin(
       },
     }),
 );
-
-export { scoreResponse, scoreText } from './tryScore';

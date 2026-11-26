@@ -163,6 +163,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     onPage,
   );
   bind('interaction.tryIt', page('interaction.tryIt'), onPage);
+  bind('item.changeType', page('interaction.changeType'), onPage);
   bind('insert.feedback.block', page('insert.feedbackBlock'), onPage);
   bind('insert.rubric', page('insert.rubricBlock'), onPage);
   bind('format.bold', page('mark.strong'), onPage);

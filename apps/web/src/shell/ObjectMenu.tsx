@@ -28,7 +28,9 @@ export function ObjectMenu({ doc }: { doc: Doc }) {
   return <Menu key={`${String(open.info.pos)}-${open.info.nodeType}`} open={open} />;
 }
 
-type Open = NonNullable<ReturnType<ReturnType<typeof useShell>['controller']['page']['menu']['get']>>;
+type Open = NonNullable<
+  ReturnType<ReturnType<typeof useShell>['controller']['page']['menu']['get']>
+>;
 
 function Menu({ open }: { open: Open }) {
   const { controller } = useShell();
@@ -87,7 +89,9 @@ function Menu({ open }: { open: Open }) {
         const node = view.state.doc.nodeAt(open.info.pos);
         const type = node?.type.name ?? '';
         if (type === 'interaction' || type === 'interaction_inline')
-          view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, open.info.pos)));
+          view.dispatch(
+            view.state.tr.setSelection(NodeSelection.create(view.state.doc, open.info.pos)),
+          );
       }
       close(false);
       controller.openProperties(entry.id);

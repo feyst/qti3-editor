@@ -33,6 +33,17 @@ import {
   type Value,
 } from './value';
 
+/** Identifier of the first `qti-variable` below `el`: the response a `qti-inside` looks at. */
+function firstVariable(el: XmlElement): string | undefined {
+  for (const c of el.children) {
+    if (c.kind !== 'element') continue;
+    if (c.name === 'qti-variable') return c.attributes['identifier'];
+    const deeper = firstVariable(c);
+    if (deeper !== undefined) return deeper;
+  }
+  return undefined;
+}
+
 export interface Call {
   readonly el: XmlElement;
   readonly ctx: RpContext;
@@ -1164,9 +1175,22 @@ const entries: Array<[string, Operator]> = [
         if (p.cardinality === 'record' || p.baseType !== 'point') return mismatch(call, 'point');
         const shape = call.el.attributes['shape'] ?? 'default';
         const coords = call.el.attributes['coords'] ?? '';
-        return bool(
-          scalars(p).some((pt) => insideArea(shape, coords, pt as readonly [number, number])),
+        // Percentages are relative to the image of the interaction the point response belongs to.
+        const responseId = firstVariable(call.el);
+        const size = responseId === undefined ? undefined : call.ctx.imageSizes.get(responseId);
+        const results = scalars(p).map((pt) =>
+          insideArea(shape, coords, pt as readonly [number, number], size),
         );
+        const found = results.includes(true);
+        if (!found && results.includes(undefined)) {
+          report(call.ctx, 'rp.coords-percent-no-size', {
+            element: 'qti-inside',
+            response: responseId ?? '',
+            entry: 1,
+          });
+          return null;
+        }
+        return bool(found);
       },
     },
   ],

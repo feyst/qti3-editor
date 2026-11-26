@@ -99,11 +99,17 @@ footer:focus-visible {
 
 /* ---------- Shell layout ---------- */
 .qe-shell {
-  display: grid;
-  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  /* A column: the bars take their height, the body takes the rest. A grid with fixed rows broke
+     whenever an optional bar (the info bar) was absent. */
+  display: flex;
+  flex-direction: column;
   height: 100%;
   min-width: 0;
   background: var(--qe-chrome);
+}
+.qe-shell > .qe-body {
+  flex: 1 1 0;
+  min-height: 0;
 }
 .qe-topbar {
   display: flex;
@@ -425,6 +431,15 @@ footer:focus-visible {
   margin-left: 0.3077rem;
   border-left: 1px solid var(--qe-rule-strong);
 }
+.qe-contextgroup:not([data-empty='true']) {
+  width: auto;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--qe-h-tbtn);
+}
+.qe-contextgroup .qe-tbtn {
+  flex: none;
+}
 .qe-contextgroup[data-empty='true'] {
   border-left-color: transparent;
 }
@@ -472,6 +487,10 @@ footer:focus-visible {
   background: var(--qe-panel);
   border-top-color: var(--qe-accent);
   font-weight: 600;
+}
+.qe-doctab-wrap {
+  display: flex;
+  align-items: center;
 }
 .qe-doctab-close {
   padding: 0 0.3077rem;
@@ -665,14 +684,22 @@ footer:focus-visible {
 .qe-btn[aria-pressed='true'] {
   background: var(--qe-pressed);
 }
+.qe-btn:disabled {
+  border-style: dashed;
+  color: var(--qe-text-muted);
+}
 .qe-btn-default {
   background: var(--qe-accent);
   color: var(--qe-on-accent);
   border-color: var(--qe-accent);
 }
-.qe-btn-default:hover {
+.qe-btn-default:hover:not(:disabled) {
   background: var(--qe-accent);
   filter: brightness(1.1);
+}
+.qe-btn-default:disabled {
+  background: var(--qe-surface);
+  border-color: var(--qe-ctrl-border);
 }
 
 /* ---------- Package tree ---------- */

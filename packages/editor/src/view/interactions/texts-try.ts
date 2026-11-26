@@ -5,8 +5,10 @@ export const TRY_TEXTS = {
   'editor.interaction.try.start': 'Trying {{name}} as a student. Esc returns to editing.',
   'editor.interaction.try.end': 'Back to editing {{name}}.',
   'editor.interaction.try.byPerson': 'Scored by a person: no automatic score.',
-  'editor.interaction.try.noKey':
-    'No correct answer is set yet, so there is nothing to score against.',
+  'editor.interaction.try.itemScore':
+    'Item score with only this question answered: {{s}} of {{max}}',
+  'editor.interaction.try.noProcessing':
+    'This item has no response processing, so there is no score. Add a scoring rule first.',
   'editor.interaction.try.matches': '{{left}} matches {{right}}',
   'editor.interaction.try.pair': '{{a}} and {{b}} are a pair',
   'editor.interaction.try.moveUp': 'Move up, {{name}}',

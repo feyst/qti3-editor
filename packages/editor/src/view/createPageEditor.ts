@@ -1,3 +1,4 @@
+import type { ItemDocument } from '@qti3-editor/qti-model';
 import { baseKeymap } from '@tiptap/pm/commands';
 import { history, redo, undo } from '@tiptap/pm/history';
 import { keymap } from '@tiptap/pm/keymap';
@@ -30,7 +31,7 @@ export interface PageEditorExtraCallbacks extends PageEditorCallbacks {
  */
 export function createPageEditor(mount: HTMLElement, options: PageEditorOptions): PageEditor {
   const { t, callbacks, item } = options;
-  const env: CommandEnv = { t, callbacks };
+  const env: CommandEnv = { t, callbacks, item: (): ItemDocument => writeItem(item, view.state.doc) };
   const extra = callbacks;
   let editor: PageEditor | null = null;
 
@@ -63,6 +64,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     state: base,
     nodeViews: createNodeViews({
       t,
+      item: (): ItemDocument => writeItem(item, view.state.doc),
       announce: (text) => {
         callbacks.announce(text);
       },

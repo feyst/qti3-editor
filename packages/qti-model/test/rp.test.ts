@@ -627,3 +627,155 @@ describe('test environment (info§2.11.2, info§7.48)', () => {
     ).toEqual({ cardinality: 'single', baseType: 'float', value: 3 });
   });
 });
+
+describe('percentages in coords (ADR 0030 §2)', () => {
+  const OUT = `<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>`;
+  const point = (x: number, y: number): rp.Value => rp.single('point', [x, y]);
+  /** Select-point item on a 200x100 px image; the areas come from the caller. */
+  const selectPoint = (
+    entries: string,
+    image = '<object type="image/png" data="a.png" width="200" height="100"/>',
+  ): string =>
+    item(`
+      <qti-response-declaration identifier="R" cardinality="single" base-type="point">
+        <qti-area-mapping default-value="0">${entries}</qti-area-mapping>
+      </qti-response-declaration>${OUT}
+      <qti-item-body><qti-select-point-interaction response-identifier="R" max-choices="1">${image}</qti-select-point-interaction></qti-item-body>
+      <qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-map-response-point identifier="R"/></qti-set-outcome-value></qti-response-processing>`);
+  const score = (xml: string, pt: rp.Value, options = {}): { score: rp.Value; codes: string[] } => {
+    const r = runResponseProcessing(parseItem(xml).root, { responses: { R: pt }, ...options });
+    return { score: r.outcomes['SCORE'] ?? null, codes: r.messages.map((m) => m.code) };
+  };
+  const entry = (shape: string, coords: string): string =>
+    `<qti-area-map-entry shape="${shape}" coords="${coords}" mapped-value="1"/>`;
+
+  // The same area in pixels and in percent of 200x100 (x of the width, y of the height; a circle
+  // radius of the smaller side).
+  const SAME: Array<[string, string, string]> = [
+    ['rect', '20,10,100,60', '10%,10%,50%,60%'],
+    ['circle', '100,50,30', '50%,50%,30%'],
+    ['ellipse', '100,50,40,20', '50%,50%,20%,20%'],
+    ['poly', '0,0,100,0,50,100,0,0', '0%,0%,50%,0%,25%,100%,0%,0%'],
+  ];
+  const probes: Array<[number, number]> = [
+    [50, 30],
+    [100, 50],
+    [10, 10],
+    [190, 95],
+    [100, 90],
+    [25, 99],
+    [0, 0],
+    [130, 50],
+    [131, 50],
+  ];
+
+  it.each(SAME)(
+    '[info§7.4.2, ADR 0030 §2] area mapping %s in percent scores as in pixels',
+    (shape, px, pct) => {
+      for (const [x, y] of probes) {
+        const inPx = score(selectPoint(entry(shape, px)), point(x, y));
+        const inPct = score(selectPoint(entry(shape, pct)), point(x, y));
+        expect(inPct.score, `${shape} (${String(x)},${String(y)})`).toEqual(inPx.score);
+        expect(inPct.codes).toEqual([]);
+      }
+      // Sanity: the probes are not all on one side.
+      const scores = probes.map(
+        ([x, y]) =>
+          (score(selectPoint(entry(shape, px)), point(x, y)).score as rp.SingleValue).value,
+      );
+      expect(new Set(scores).size).toBe(2);
+    },
+  );
+
+  it.each(SAME)(
+    '[info§2.11.3.7, ADR 0030 §2] qti-inside %s in percent gives the pixel answer',
+    (shape, px, pct) => {
+      const inside = (
+        coords: string,
+        pt: [number, number],
+        extra = '',
+      ): { v: boolean | null; codes: string[] } => {
+        const doc = parseItem(
+          item(`<qti-response-declaration identifier="R" cardinality="single" base-type="point"/>
+          <qti-item-body><qti-select-point-interaction response-identifier="R" max-choices="1"><img src="a.png" alt="" width="200" height="100"/>${extra}</qti-select-point-interaction></qti-item-body>`),
+        );
+        const ctx = createContext(doc.root);
+        ctx.values.set('R', point(...pt));
+        const expr = parseDocument(
+          `<qti-inside xmlns="${NS}" shape="${shape}" coords="${coords}"><qti-variable identifier="R"/></qti-inside>`,
+        ).root;
+        const v = evaluateExpression(expr, ctx);
+        return {
+          v: v === null ? null : ((v as rp.SingleValue).value as boolean),
+          codes: ctx.messages.map((m) => m.code),
+        };
+      };
+      for (const [x, y] of probes) {
+        const a = inside(px, [x, y]);
+        const b = inside(pct, [x, y]);
+        expect(b.v, `${shape} (${String(x)},${String(y)})`).toBe(a.v);
+        expect(b.codes).toEqual([]);
+      }
+    },
+  );
+
+  it('[ADR 0030 §2] takes the size from an img, a picture, or the options', () => {
+    const e = entry('rect', '0%,0%,50%,50%');
+    const img = '<img src="a.png" alt="" width="200" height="100"/>';
+    const pic =
+      '<picture><source srcset="a.webp"/><img src="a.png" alt="" width="200px" height="100"/></picture>';
+    for (const image of [img, pic])
+      expect(score(selectPoint(e, image), point(99, 49)).score).toEqual(rp.float(1));
+    for (const image of [img, pic])
+      expect(score(selectPoint(e, image), point(101, 49)).score).toEqual(rp.float(0));
+    const bare = selectPoint(e, '<img src="a.png" alt=""/>');
+    expect(
+      score(bare, point(99, 49), { imageSizes: { R: { width: 200, height: 100 } } }).score,
+    ).toEqual(rp.float(1));
+    expect(
+      score(bare, point(101, 49), { imageSizes: { R: { width: 200, height: 100 } } }).score,
+    ).toEqual(rp.float(0));
+  });
+
+  it('[info§8.13, ADR 0030 §2] a position object uses the image of its stage', () => {
+    const xml = item(`
+      <qti-response-declaration identifier="R" cardinality="single" base-type="point">
+        <qti-area-mapping default-value="0">${entry('rect', '0%,0%,50%,50%')}</qti-area-mapping>
+      </qti-response-declaration>${OUT}
+      <qti-item-body><qti-position-object-stage><object type="image/png" data="a.png" width="200" height="100"/>
+        <qti-position-object-interaction response-identifier="R" max-choices="1"><img src="o.png" alt="" width="10" height="10"/></qti-position-object-interaction>
+      </qti-position-object-stage></qti-item-body>
+      <qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-map-response-point identifier="R"/></qti-set-outcome-value></qti-response-processing>`);
+    expect(score(xml, point(99, 49)).score).toEqual(rp.float(1));
+    expect(score(xml, point(101, 49)).score).toEqual(rp.float(0));
+  });
+
+  it('[ADR 0030 §2] without a known size a percentage is reported, not scored as pixels', () => {
+    const e = entry('rect', '0%,0%,50%,50%');
+    for (const image of [
+      '',
+      '<img src="a.png" alt=""/>',
+      '<img src="a.png" alt="" width="50%" height="100"/>',
+      '<img src="a.png" alt="" width="200"/>',
+    ]) {
+      // 25,25 would be inside if the percentages were read as pixels (0..50).
+      const r = score(selectPoint(e, image), point(25, 25));
+      expect(r.score, image).toEqual(rp.float(0));
+      expect(r.codes, image).toContain('rp.coords-percent-no-size');
+    }
+    // Pixel entries beside it still work, and only the percentage entry is reported.
+    const mixed = score(selectPoint(`${entry('rect', '0,0,50,50')}${e}`, ''), point(25, 25));
+    expect(mixed.score).toEqual(rp.float(1));
+    expect(mixed.codes).toEqual(['rp.coords-percent-no-size']);
+  });
+
+  it('[ADR 0030 §2] qti-inside with a percentage and no size is NULL with a message', () => {
+    const ctx = createContext(parseDocument(`<root xmlns="${NS}"/>`).root);
+    ctx.values.set('P', point(1, 1));
+    const expr = parseDocument(
+      `<qti-inside xmlns="${NS}" shape="rect" coords="0%,0%,50%,50%"><qti-variable identifier="P"/></qti-inside>`,
+    ).root;
+    expect(evaluateExpression(expr, ctx)).toBeNull();
+    expect(ctx.messages.map((m) => m.code)).toEqual(['rp.coords-percent-no-size']);
+  });
+});

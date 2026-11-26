@@ -9,6 +9,7 @@ export * from './focusGuard';
 export * from './itemBridge';
 export * from './nodeViews';
 export * from './pastePlugin';
+export * from './scoreItem';
 export * from './selectionInfo';
 export * from './texts';
 export * from './types';

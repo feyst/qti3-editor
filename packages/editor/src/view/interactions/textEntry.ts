@@ -5,7 +5,7 @@ import {
   type XmlNode,
 } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
-import { scoreLine, scoreText } from './tryScore';
+import { tryLine } from './tryScore';
 import { h, setAttr, setText, setValue, syncList } from './dom';
 import type { Binding, InteractionKind, RenderContext } from './kind';
 import { elementsOf, sameList, textOf, withAttr } from './model';
@@ -211,13 +211,6 @@ function summary(
 // ---- popover ------------------------------------------------------------------------------------
 
 const live = new WeakMap<HTMLElement, RenderContext>();
-const normal = (s: string, ignoreCase: boolean, base: BaseType) =>
-  base === 'string'
-    ? ignoreCase
-      ? s.trim().toLowerCase()
-      : s.trim()
-    : String(Number.parseFloat(s));
-
 function build(host: HTMLElement): HTMLElement {
   const root = h('div', 'qe-ix qe-ix-pop');
   const title = h('p', 'qe-ix-title');
@@ -309,11 +302,11 @@ function build(host: HTMLElement): HTMLElement {
     c.edit({ state: { baseType: typeSelect.value }, step: true });
   });
   const result = (c: RenderContext) => {
-    const s = entryState(c.state);
-    const base = s.baseType ?? 'string';
-    const text = scoreLine(
+    const text = tryLine(
       c.t,
-      scoreText(answersOf(c.key, c.state), s.ignoreCase === true, base, tryInput.value),
+      c.item?.(),
+      c.xml.attributes['response-identifier'] ?? '',
+      tryInput.value === '' ? [] : [tryInput.value],
     );
     setText(status, text);
     c.announce(text);

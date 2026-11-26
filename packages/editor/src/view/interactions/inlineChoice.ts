@@ -1,6 +1,6 @@
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
-import { scoreLine, scoreResponse } from './tryScore';
+import { tryLine } from './tryScore';
 import { h, setAttr, setText, setValue, syncList } from './dom';
 import type { Binding, EditChange, InteractionKind, RenderContext } from './kind';
 import {
@@ -208,13 +208,13 @@ function build(host: HTMLElement): HTMLElement {
   check.addEventListener('click', () => {
     const c = ctx();
     if (!c) return;
-    // The same scoring as the student view of the block kinds (one identifier, single).
-    const score = scoreResponse(
-      { baseType: 'identifier', cardinality: 'single' },
-      c.key,
+    // The same scoring as the student view of the block kinds: the item's response processing.
+    const text = tryLine(
+      c.t,
+      c.item?.(),
+      c.xml.attributes['response-identifier'] ?? '',
       select.value === '' ? [] : [select.value],
     );
-    const text = scoreLine(c.t, score);
     setText(status, text);
     c.announce(text);
   });

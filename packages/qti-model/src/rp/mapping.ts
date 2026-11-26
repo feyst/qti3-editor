@@ -5,7 +5,7 @@
 import type { XmlElement } from '../xml/nodes';
 import { report, type RpContext } from './context';
 import type { AreaMapping, Mapping, MapEntry } from './declarations';
-import { insideShape } from './geometry';
+import { insideShape, resolveCoords } from './geometry';
 import {
   float,
   parseScalar,
@@ -101,9 +101,24 @@ export function mapResponsePoint(el: XmlElement, ctx: RpContext): Value {
   }
   const used = new Set<number>();
   let sum = 0;
+  // Percentages are converted against the image of the interaction bound to this response (ADR 0030 §2).
+  const size = ctx.imageSizes.get(r.id);
+  const areas = mapping.entries.map((e, n) => {
+    const coords = resolveCoords(e.shape, e.coords, size);
+    if (coords === undefined)
+      report(ctx, 'rp.coords-percent-no-size', {
+        element: 'qti-area-map-entry',
+        response: r.id,
+        entry: n + 1,
+      });
+    return coords;
+  });
   for (const pt of scalars(v)) {
     const p = pt as readonly [number, number];
-    const i = mapping.entries.findIndex((e) => insideShape(e.shape, e.coords, p));
+    const i = mapping.entries.findIndex((e, n) => {
+      const c = areas[n];
+      return c !== undefined && insideShape(e.shape, c, p);
+    });
     if (i >= 0) {
       if (!used.has(i)) {
         used.add(i);

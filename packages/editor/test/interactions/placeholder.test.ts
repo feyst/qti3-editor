@@ -2,7 +2,7 @@
 import { parseItem } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { editorProblems } from '../../src/view/interactions';
-import { initialDoc, pageProblemsFor, writeItem } from '../../src/view/itemBridge';
+import { initialDoc, pageProblemsFor } from '../../src/view/itemBridge';
 import { editor, itemXml, selectWord } from './textKinds.helpers';
 
 const rules = (page: ReturnType<typeof editor>['page']) =>
@@ -79,6 +79,5 @@ describe('the placeholder sentence is a problem derived from the text', () => {
     expect(rules(order.page)).toEqual([]);
     order.page.setNodeAttrs(pos, { editor: { checkOrder: true } });
     expect(rules(order.page)).toEqual(['EDITOR-CHECK-ORDER']);
-    void writeItem;
   });
 });

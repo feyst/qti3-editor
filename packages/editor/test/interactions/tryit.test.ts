@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
-import { createItem, serializeItem } from '@qti3-editor/qti-model';
+import { createItem, parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { undoDepth } from '@tiptap/pm/history';
-import type { EditorState } from '@tiptap/pm/state';
+import { NodeSelection, type EditorState } from '@tiptap/pm/state';
 import { describe, expect, it } from 'vitest';
 import { createPageEditor } from '../../src/view/createPageEditor';
-import { scoreResponse, scoreText } from '../../src/view/interactions';
 import type { PageEditorCallbacks } from '../../src/view/types';
 
 const t = (key: string, params?: Record<string, string | number>) =>
@@ -37,29 +36,6 @@ function open() {
 
 const btn = (root: Element, name: string) =>
   root.querySelector<HTMLButtonElement>(`button[data-try="${name}"]`);
-
-describe('scoring', () => {
-  const single = { baseType: 'identifier', cardinality: 'single' as const };
-  it('match_correct: single, multiple (a set), ordered, pairs without direction', () => {
-    expect(scoreResponse(single, ['B'], ['B']).score).toBe(1);
-    expect(scoreResponse(single, ['B'], ['A']).score).toBe(0);
-    expect(scoreResponse(single, ['B'], []).score).toBe(0);
-    const multiple = { baseType: 'identifier', cardinality: 'multiple' as const };
-    expect(scoreResponse(multiple, ['A', 'B'], ['B', 'A']).score).toBe(1);
-    expect(scoreResponse(multiple, ['A', 'B'], ['A']).score).toBe(0);
-    const ordered = { baseType: 'identifier', cardinality: 'ordered' as const };
-    expect(scoreResponse(ordered, ['A', 'B'], ['B', 'A']).score).toBe(0);
-    expect(scoreResponse(ordered, ['A', 'B'], ['A', 'B']).score).toBe(1);
-    const pair = { baseType: 'pair', cardinality: 'multiple' as const };
-    expect(scoreResponse(pair, ['A B'], ['B A']).score).toBe(1);
-  });
-  it('text entry: accepted answers, Ignore capitals, numbers', () => {
-    expect(scoreText(['Paris', 'Lutetia'], false, 'string', 'Lutetia').score).toBe(1);
-    expect(scoreText(['Paris'], false, 'string', 'paris').score).toBe(0);
-    expect(scoreText(['Paris'], true, 'string', 'paris').score).toBe(1);
-    expect(scoreText(['3'], false, 'integer', '3.0').score).toBe(1);
-  });
-});
 
 describe('Try it on a multiple choice object', () => {
   it('turns the object into the student view, scores, and leaves XML and undo untouched', () => {
@@ -127,5 +103,56 @@ describe('Try it on a multiple choice object', () => {
       if (kind === 'gap-match' || kind === 'hottext') continue;
       expect(trying, kind).not.toBeNull();
     }
+  });
+});
+
+describe('Try it on an item with two questions', () => {
+  const choice = (n: number) =>
+    `<qti-choice-interaction response-identifier="R${String(n)}" max-choices="1" shuffle="false"><qti-simple-choice identifier="A">a</qti-simple-choice><qti-simple-choice identifier="B">b</qti-simple-choice></qti-choice-interaction>`;
+  const decl = (n: number) =>
+    `<qti-response-declaration identifier="R${String(n)}" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>B</qti-value></qti-correct-response></qti-response-declaration>`;
+
+  it('says what the number is: the item score with only this question answered', () => {
+    const item = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="t" time-dependent="false" xml:lang="en">
+${decl(1)}${decl(2)}
+<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+<qti-item-body>${choice(1)}${choice(2)}</qti-item-body>
+<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`);
+    const mount = document.createElement('div');
+    document.body.appendChild(mount);
+    const announced: string[] = [];
+    const page = createPageEditor(mount, {
+      item,
+      t,
+      itemLanguage: 'en',
+      callbacks: {
+        announce: (x) => announced.push(x),
+        status: () => undefined,
+        onChange: () => undefined,
+        onSelection: () => undefined,
+        onPasteReport: () => undefined,
+        requestDialog: () => undefined,
+        requestBlockMenu: () => undefined,
+        requestLeave: () => undefined,
+      },
+      label: 'Item text',
+      describedBy: 'help',
+    });
+    expect(mount.querySelectorAll('[data-qe-object="interaction"]')).toHaveLength(2);
+    page.view.dispatch(
+      page.view.state.tr.setSelection(NodeSelection.create(page.view.state.doc, 0)),
+    );
+    page.run('interaction.tryIt');
+    const trying = mount.querySelector<HTMLElement>('.qe-trying');
+    expect(trying).not.toBeNull();
+    btn(trying as HTMLElement, 'fill')?.click();
+    btn(trying as HTMLElement, 'check')?.click();
+    const text = trying?.querySelector('[role=status]')?.textContent ?? '';
+    expect(text).toContain('editor.interaction.try.itemScore');
+    // The second question is unanswered, so match_correct gives the item no point: said as such.
+    expect(text).toContain('"s":0');
+    expect(text).not.toContain('try.correct');
   });
 });

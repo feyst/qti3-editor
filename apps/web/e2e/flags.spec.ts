@@ -29,6 +29,8 @@ test.describe('flags on objects', () => {
     await expect(frame(page)).toHaveAttribute('role', 'group');
     await expect(frame(page).locator('.qe-flag')).toHaveCount(0);
 
+    await expectNoAxeViolations(page, 'flag visible');
+
     // Fill the answers and mark one correct: nothing is left to flag.
     const rows = page.locator('.qe-ix-row input');
     for (const [i, text] of ['One', 'Two', 'Three'].entries()) await rows.nth(i).fill(text);
@@ -36,7 +38,6 @@ test.describe('flags on objects', () => {
     await press(page, 'Control+Enter');
     await expect(frame(page)).not.toHaveClass(/qe-flagged/);
     await expectFocusNotBody(page, 'flag solved');
-    await expectNoAxeViolations(page, 'flagged choice');
   });
 
   test('the placeholder sentence of a new gap match is a warning until the text is changed', async ({
@@ -50,7 +51,7 @@ test.describe('flags on objects', () => {
       .getByRole('button', { name: /Problems|warning|error/i })
       .first()
       .click();
-    const list = page.locator('.qe-problems');
+    const list = page.locator('[data-region="problems"]');
     await expect(list).toContainText('still the example sentence');
     await expect(page.locator('.qe-sheet [data-qe-object]').first()).toHaveClass(/qe-flagged/);
 
@@ -60,7 +61,6 @@ test.describe('flags on objects', () => {
     await page.keyboard.press('Home');
     for (let i = 0; i < 'Type your sentence; '.length; i += 1) await page.keyboard.press('Delete');
     await page.keyboard.type('Plants make ');
-    console.log('PARA', await page.locator('.qe-sheet .qe-gm-paragraph').first().innerText());
     await expect(list).not.toContainText('still the example sentence');
     await expectFocusNotBody(page, 'placeholder replaced');
   });

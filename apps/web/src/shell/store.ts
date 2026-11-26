@@ -40,6 +40,8 @@ export interface ItemAttributes {
 
 /** What the preview and the Result panel need from a multiple choice question in the item. */
 export interface ChoiceQuestion {
+  /** `response-identifier` of the interaction (the preview scores this response). */
+  responseId: string;
   prompt: string;
   answers: { id: string; text: string }[];
   /** Identifier of the correct `qti-simple-choice`, or `null` when none is set. */

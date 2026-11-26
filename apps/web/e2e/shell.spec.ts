@@ -279,6 +279,29 @@ test.describe('shell, keyboard only', () => {
   });
 });
 
+test.describe('shell layout', () => {
+  test('the shell fills the viewport height and the tab close button is on the tab line', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    const viewport = page.viewportSize();
+    const shell = await page.locator('.qe-shell').boundingBox();
+    const status = await page.locator('footer').boundingBox();
+    if (!viewport || !shell || !status) throw new Error('no boxes');
+    expect(Math.round(shell.height)).toBe(viewport.height);
+    // The status bar sits at the bottom edge of the window.
+    expect(Math.round(status.y + status.height)).toBe(viewport.height);
+    const tab = await page.locator('.qe-doctab-wrap').nth(1).locator('[role="tab"]').boundingBox();
+    const close = await page.locator('.qe-doctab-wrap').nth(1).locator('.qe-doctab-close').boundingBox();
+    if (!tab || !close) throw new Error('no tab boxes');
+    // The close button shares the line of the tab: their vertical ranges overlap.
+    expect(close.y).toBeLessThan(tab.y + tab.height);
+    expect(close.y + close.height).toBeGreaterThan(tab.y);
+    expect(close.x).toBeGreaterThanOrEqual(tab.x + tab.width - 1);
+  });
+});
+
 test.describe('platform differences', () => {
   test('web: New item has no shortcut; Save has one', async ({ page }) => {
     await openApp(page);

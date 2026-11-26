@@ -106,3 +106,22 @@ test.describe('Try it on other kinds', () => {
     ).toBeVisible();
   });
 });
+
+test.describe('Try it on a dropdown', () => {
+  test("Ctrl+Shift+F2 on the chip opens its popover on the student control; the score is the engine's", async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await runCommand(page, 'Dropdown');
+    // The popover opens on the first empty option; mark option 1 correct and name the options.
+    await page.getByRole('radio', { name: 'Option 1 is correct' }).check();
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expectFocusNotBody(page, 'popover closed');
+    await press(page, 'Control+Shift+F2');
+    const select = page.locator('.qe-ix-try-select');
+    await expect(select).toBeFocused();
+    await page.getByRole('button', { name: 'Check answer' }).click();
+    await expect(page.locator('.qe-ix-try-status')).toContainText('Score');
+  });
+});

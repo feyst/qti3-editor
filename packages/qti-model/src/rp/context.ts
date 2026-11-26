@@ -1,6 +1,7 @@
 import type { ModelMessage } from '../messages';
 import type { XmlElement } from '../xml/nodes';
 import type { Declaration } from './declarations';
+import type { ImageSize } from './geometry';
 import type { Value } from './value';
 
 /**
@@ -97,6 +98,12 @@ export interface RpContext {
   readonly policy: RpPolicy;
   readonly messages: ModelMessage[];
   readonly environment: TestEnvironment | undefined;
+  /**
+   * Pixel size of the image of the interaction bound to a response, by response identifier: read
+   * from the item body (`readImageSizes`) or given in the options. Percentages in an area mapping
+   * or `qti-inside` are converted against it (ADR 0030 §2).
+   */
+  readonly imageSizes: ReadonlyMap<string, ImageSize>;
   /** Template processing: how often `qti-template-constraint` has restarted the run. */
   readonly state: { restarts: number; exhausted: boolean };
 }

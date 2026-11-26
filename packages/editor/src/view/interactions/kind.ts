@@ -1,4 +1,4 @@
-import type { XmlElement } from '@qti3-editor/qti-model';
+import type { ItemDocument, XmlElement } from '@qti3-editor/qti-model';
 import type { EditorView } from '@tiptap/pm/view';
 import type { CommandEnv } from '../commands';
 import type { CommandResult, Translate } from '../types';
@@ -53,6 +53,8 @@ export interface RenderContext {
   openMenu(anchor: HTMLElement): void;
   /** Unique per object, for ids of its controls. */
   uid: string;
+  /** The item as Save would write it now (the score of Try it comes from it). */
+  item?: () => ItemDocument;
 }
 
 /**
@@ -80,11 +82,8 @@ export interface TryCtx {
   state: Readonly<Record<string, unknown>>;
   /** Unique per object, for names of its controls. */
   uid: string;
-}
-
-export interface TryScore {
-  score: number;
-  max: number;
+  /** The item as Save would write it now. */
+  item?: () => ItemDocument;
 }
 
 export interface TryHandle {
@@ -97,8 +96,8 @@ export interface TryHandle {
 /** The student view of a kind. Pure DOM and a pure `evaluate`; nothing here touches the document. */
 export interface TryItSpec {
   build(host: HTMLElement, ctx: TryCtx): TryHandle;
-  /** `null`: scored by a person (no automatic score). */
-  evaluate(ctx: TryCtx, given: readonly string[]): TryScore | null;
+  /** Scored by a person: no automatic score. Everything else is scored with `scoreItem`. */
+  manual?: boolean;
 }
 
 export interface InteractionKind {

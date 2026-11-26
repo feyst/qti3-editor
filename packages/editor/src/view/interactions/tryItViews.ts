@@ -2,27 +2,15 @@ import type { XmlElement, XmlNode } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
 import { h } from './dom';
 import { allItems, isMatch, itemsOf, plainName } from './grid';
-import type { TryCtx, TryHandle, TryItSpec, TryScore } from './kind';
+import type { TryCtx, TryHandle, TryItSpec } from './kind';
 import { elementsOf, letter, textOf } from './model';
-import { kindOf } from './registry';
-import { scoreResponse } from './tryScore';
 
 /**
  * The student views of Try it, one per kind (interacties.md 1.5): native controls with the names
- * the preview uses. Each `build` only draws and reads; `evaluate` is a pure function of the key.
+ * the preview uses. Each `build` only draws and reads; the score comes from `scoreItem` (the RP engine).
  */
 
 const idOf = (el: XmlElement): string => el.attributes['identifier'] ?? '';
-
-/** Scores `given` against the key with the binding the kind derives for this object. */
-function byKey(ctx: TryCtx, given: readonly string[]): TryScore {
-  const kind = kindOf(ctx.xml.name);
-  const binding = kind?.declare(ctx.xml, ctx.key, ctx.state) ?? {
-    baseType: 'identifier',
-    cardinality: 'single' as const,
-  };
-  return scoreResponse(binding, ctx.key, given);
-}
 
 const textOrName = (t: Translate, el: XmlElement, fallbackIndex: number): string =>
   textOf(el).trim() || t('editor.interaction.choice.answerName', { letter: letter(fallbackIndex) });
@@ -77,7 +65,6 @@ const choiceSpec: TryItSpec = {
       },
     };
   },
-  evaluate: (ctx, given) => byKey(ctx, given),
 };
 
 // ---- order -------------------------------------------------------------------------------------
@@ -137,18 +124,17 @@ const orderSpec: TryItSpec = {
     };
     draw();
     return {
-      given: () => [...ids],
+      // "Only some": the key is the first b answers; the student's first b count.
+      given: () => {
+        const b = Number.parseInt(xml.attributes['max-choices'] ?? '0', 10) || 0;
+        return b > 0 ? ids.slice(0, b) : [...ids];
+      },
       fill: () => {
         const wanted = ctx.key.filter((k) => rows.some((r) => idOf(r) === k));
         ids = [...wanted, ...ids.filter((i) => !wanted.includes(i))];
         draw();
       },
     };
-  },
-  evaluate(ctx, given) {
-    // "Only some": the key is the first b answers; the student's first b count.
-    const b = Number.parseInt(ctx.xml.attributes['max-choices'] ?? '0', 10) || 0;
-    return byKey(ctx, b > 0 ? given.slice(0, b) : given);
   },
 };
 
@@ -241,7 +227,6 @@ const matchSpec: TryItSpec = {
       (a, b) => `${a} ${b}`,
     );
   },
-  evaluate: (ctx, given) => byKey(ctx, given),
 };
 
 // ---- extended text -----------------------------------------------------------------------------
@@ -257,7 +242,7 @@ const extendedSpec: TryItSpec = {
     host.append(label);
     return { given: () => [area.value], fill: () => undefined };
   },
-  evaluate: () => null,
+  manual: true,
 };
 
 // ---- gap match and hottext (the text of the object) ---------------------------------------------
@@ -329,7 +314,6 @@ const gapMatchSpec: TryItSpec = {
       },
     };
   },
-  evaluate: (ctx, given) => byKey(ctx, given),
 };
 
 const hottextSpec: TryItSpec = {
@@ -368,7 +352,6 @@ const hottextSpec: TryItSpec = {
       },
     };
   },
-  evaluate: (ctx, given) => byKey(ctx, given),
 };
 
 export const SPECS: Record<string, TryItSpec> = {

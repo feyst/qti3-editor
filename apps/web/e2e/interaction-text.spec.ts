@@ -135,10 +135,12 @@ test.describe('Gap match', () => {
 
   test('without a selected word the gallery says why', async ({ page }) => {
     await sentence(page, 'The leaves are green');
-    await insertFromMenu(page, 'Drag words into gaps');
-    await expect(page.locator('[data-announcer]')).toContainText(
-      'Select a word in your text first',
-    );
+    // The gallery item is disabled, with the reason under it (the main menu says it on Enter).
+    await page.getByRole('button', { name: 'Insert question' }).click();
+    const item = page.getByRole('menuitem', { name: /Drag words into gaps/ });
+    await expect(item).toBeDisabled();
+    await expect(item).toContainText('Select a word in your text first');
+    await page.keyboard.press('Escape');
     await expect(frame(page, 'gap_match_interaction')).toHaveCount(0);
     await expectFocusNotBody(page, 'refused');
   });

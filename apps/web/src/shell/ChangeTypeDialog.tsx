@@ -45,6 +45,14 @@ export function ChangeTypeDialog({ doc, request }: { doc: Doc; request: Request 
   };
 
   const buttons: DialogButton[] = [
+    {
+      id: 'change',
+      label: editorT('editor.convert.change'),
+      role: 'default',
+      disabled: !chosen?.possible,
+      onPress: apply,
+      keepOpen: true,
+    },
     { id: 'cancel', label: editorT('editor.convert.cancel'), role: 'cancel' },
   ];
   const rows = chosen?.possible && chosen.rule ? conversionRows(chosen.rule) : [];
@@ -122,17 +130,6 @@ export function ChangeTypeDialog({ doc, request }: { doc: Doc; request: Request 
           </table>
         ) : null}
       </div>
-      <p className="qe-convert-actions">
-        <button
-          type="button"
-          className="qe-btn"
-          data-change-type-apply
-          disabled={!chosen?.possible}
-          onClick={apply}
-        >
-          {editorT('editor.convert.change')}
-        </button>
-      </p>
     </ShellDialog>
   );
 }

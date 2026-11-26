@@ -52,7 +52,7 @@ describe('Change question type dialog', () => {
     fireEvent.change(select(), { target: { value: 'hottext' } });
     expect(screen.getByText(/Selectable words live in a text/)).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
-    expect((document.querySelector('[data-change-type-apply]') as HTMLButtonElement).disabled).toBe(
+    expect((screen.getByRole('button', { name: 'Change' }) as HTMLButtonElement).disabled).toBe(
       true,
     );
   });
@@ -65,7 +65,7 @@ describe('Change question type dialog', () => {
     expect(table.textContent).toContain(
       'the current order of the answers becomes the correct order',
     );
-    fireEvent.click(document.querySelector('[data-change-type-apply]') as HTMLButtonElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }) as HTMLButtonElement);
     await waitFor(() => {
       expect(xml()).toContain('<qti-order-interaction');
     });

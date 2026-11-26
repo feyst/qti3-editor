@@ -40,6 +40,7 @@ export function inlineKindView(env: NodeViewEnv): NodeViewConstructor {
     const context = (node: PMNode): RenderContext => ({
       t,
       uid,
+      ...(env.item ? { item: env.item } : {}),
       xml: node.attrs['xml'] as XmlElement,
       key: keyOf(node),
       state: state(node),

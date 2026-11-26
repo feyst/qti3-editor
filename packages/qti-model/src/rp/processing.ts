@@ -16,6 +16,8 @@ import {
 import { readDeclarations, type Declaration } from './declarations';
 import { executeRules, TemplateRestart } from './rules';
 import { evaluate } from './operators';
+import { readImageSizes } from './image-size';
+import type { ImageSize } from './geometry';
 import { standardTemplate } from './templates';
 import { int, float, isNumericType, single, type Value } from './value';
 
@@ -43,6 +45,12 @@ export interface ProcessingOptions {
    */
   resolveTemplate?: (uri: string) => string;
   environment?: TestEnvironment;
+  /**
+   * Pixel size of the image of the interaction bound to a response (by response identifier),
+   * for percentages in `qti-area-map-entry` and `qti-inside` (ADR 0030 §2). Sizes read from the
+   * item body (`width`/`height` of its object, img or picture) are used for the rest.
+   */
+  imageSizes?: Readonly<Record<string, ImageSize>>;
 }
 
 export interface ProcessingResult {
@@ -94,6 +102,7 @@ export function createContext(root: XmlElement, options: ProcessingOptions = {})
     policy: { ...DEFAULT_POLICY, ...options.policy },
     messages,
     environment: options.environment,
+    imageSizes: new Map([...readImageSizes(root), ...Object.entries(options.imageSizes ?? {})]),
     state: { restarts: 0, exhausted: false },
   };
   initialiseValues(ctx, options);

@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { useShell } from './context';
+import { scoreItem } from '@qti3-editor/editor';
 import { useMemo } from 'react';
+import { editorT } from './editorTexts';
 import { deriveChoice } from './itemModel';
 import type { Doc } from './store';
 
@@ -91,20 +93,28 @@ export function PreviewView({ doc }: { doc: Doc }) {
 /** Right panel in the preview: Result (RESPONSE, SCORE, MAXSCORE, completionStatus). */
 export function ResultPanel({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
+  const { controller } = useShell();
   const q = useQuestion(doc);
   const given = q?.answers.find((a) => a.id === doc.preview.answerId);
   const submitted = doc.preview.submitted;
-  const correct = Boolean(
-    q && submitted && q.correctId !== null && q.correctId === doc.preview.answerId,
-  );
-  const max = 1;
-  const score = correct ? 1 : 0;
+  // The score is the item's own response processing (the same function Try it uses).
+  const result = useMemo(() => {
+    const item = controller.page.currentItem(doc.id);
+    if (!item || !q || !submitted) return null;
+    return scoreItem(item, { [q.responseId]: doc.preview.answerId ? [doc.preview.answerId] : [] });
+  }, [controller, doc.id, q, submitted, doc.preview.answerId]);
+  const noProcessing = result?.messages.includes('no-response-processing') ?? false;
+  const max = result?.max ?? 1;
+  const score = result?.score ?? 0;
+  const correct = result !== null && !noProcessing && score >= max;
   return (
     <div className="qe-result">
       <p role="status" className="qe-result-summary">
-        {submitted
-          ? t(correct ? 'result.correct' : 'result.incorrect', { score, max })
-          : t('result.none')}
+        {noProcessing
+          ? editorT('editor.interaction.try.noProcessing')
+          : submitted
+            ? t(correct ? 'result.correct' : 'result.incorrect', { score, max })
+            : t('result.none')}
       </p>
       <dl className="qe-result-list">
         <dt>{t('result.answerGiven')}</dt>

@@ -226,7 +226,7 @@ function hottextToChoice(from: Source): Converted {
   if (min !== undefined) attrs['min-choices'] = min;
   const xml = el('qti-choice-interaction', attrs, [
     el('qti-prompt', {}, text ? [{ kind: 'text', value: text }] : []),
-    ...words.map((w) => el('qti-simple-choice', { identifier: idOf(w) }, w.children as XmlNode[])),
+    ...words.map((w) => el('qti-simple-choice', { identifier: idOf(w) }, w.children)),
   ]);
   return base('hottext-choice', xml, [...from.key], {
     focus: 'button[data-ix="mark"]',
@@ -238,7 +238,7 @@ function choiceToMatch(from: Source): Converted {
   const taken = allIds(from.xml);
   const item = (id: string, max: number, children: XmlNode[] = []) =>
     el('qti-simple-associable-choice', { identifier: id, 'match-max': String(max) }, children);
-  const left = rows.map((r) => item(idOf(r), 1, r.children as XmlNode[]));
+  const left = rows.map((r) => item(idOf(r), 1, r.children));
   const right = ['A', 'B'].map((l) => {
     const id = freeIdentifier(`Right${l === 'A' ? '' : ''}`, taken);
     taken.add(id);

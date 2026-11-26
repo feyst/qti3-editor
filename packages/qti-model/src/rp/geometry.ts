@@ -2,9 +2,53 @@
  * Areas of `qti-inside` (info§2.11.3.7) and `qti-area-map-entry` (info§7.4): shape `rect`,
  * `circle`, `ellipse`, `poly` and `default`. Points on the boundary are inside (the specification
  * does not say; cases `qti-inside/*-boundary`). Coordinates are in the response's coordinate
- * space; `%` signs are ignored.
+ * space (pixels of the image, info§8.13).
+ *
+ * Percentages (allowed by the Coords pattern of the XSD, info§7.4.2) are converted to pixels
+ * against the size of the image of the bound interaction (ADR 0030 §2; the specification leaves
+ * open what a percentage in an area mapping or `qti-inside` is relative to): x values, circle
+ * centre and horizontal radius are a percentage of the width, y values and the vertical radius of
+ * the height, the radius of a circle of the smaller of the two. Without a known size the area
+ * cannot be evaluated (`resolveCoords` returns `undefined`).
  */
-import { parseCoords } from './declarations';
+import { parseCoords, type Coord } from './declarations';
+
+/** Pixel size of the image an interaction works on. */
+export interface ImageSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Which axis a coordinate belongs to: x, y or (circle radius) the smaller of both. */
+function axisOf(shape: string, index: number): 'x' | 'y' | 'min' {
+  if (shape === 'circle' && index === 2) return 'min';
+  if (shape === 'ellipse' && index >= 2) return index === 2 ? 'x' : 'y';
+  return index % 2 === 0 ? 'x' : 'y';
+}
+
+/**
+ * Pixel values for `coords`, or `undefined` when a percentage cannot be converted because the
+ * image size is unknown (the caller reports it).
+ */
+export function resolveCoords(
+  shape: string,
+  coords: readonly Coord[],
+  size: ImageSize | undefined,
+): number[] | undefined {
+  const out: number[] = [];
+  for (const [i, c] of coords.entries()) {
+    if (!c.percent) {
+      out.push(c.value);
+      continue;
+    }
+    if (!size) return undefined;
+    const axis = axisOf(shape, i);
+    const base =
+      axis === 'x' ? size.width : axis === 'y' ? size.height : Math.min(size.width, size.height);
+    out.push((c.value * base) / 100);
+  }
+  return out;
+}
 
 type Point = readonly [number, number];
 
@@ -68,6 +112,16 @@ export function insideShape(shape: string, c: readonly number[], p: Point): bool
   }
 }
 
-export function insideArea(shape: string, coords: string, p: Point): boolean {
-  return insideShape(shape, parseCoords(coords), p);
+/**
+ * Whether `p` is inside the area given by the raw `coords` attribute; `undefined` when the
+ * area has percentages and `size` is unknown.
+ */
+export function insideArea(
+  shape: string,
+  coords: string,
+  p: Point,
+  size?: ImageSize,
+): boolean | undefined {
+  const c = resolveCoords(shape, parseCoords(coords), size);
+  return c === undefined ? undefined : insideShape(shape, c, p);
 }

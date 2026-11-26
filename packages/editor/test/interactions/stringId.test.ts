@@ -12,14 +12,15 @@ const declarations = (item: ReturnType<typeof parseItem>) =>
     .map((d) => d.attributes['identifier']);
 
 function interaction(page: ReturnType<typeof editor>['page']): { pos: number; xml: XmlElement } {
-  let found: { pos: number; xml: XmlElement } | null = null;
+  const found: { pos: number; xml: XmlElement }[] = [];
   page.view.state.doc.descendants((n, pos) => {
-    if (!found && n.type.name === 'interaction_inline')
-      found = { pos, xml: n.attrs['xml'] as XmlElement };
+    if (n.type.name === 'interaction_inline')
+      found.push({ pos, xml: n.attrs['xml'] as XmlElement });
     return true;
   });
-  if (!found) throw new Error('no interaction');
-  return found;
+  const first = found[0];
+  if (!first) throw new Error('no interaction');
+  return first;
 }
 
 describe('text entry: Also keep raw text in (string-identifier)', () => {

@@ -364,3 +364,41 @@ test.describe('from the UI to XML', () => {
     await expect(sheet(page).locator('[aria-label="Formula: x squared"]')).toHaveCount(1);
   });
 });
+
+test.describe('forced colours', () => {
+  test('the object tab on the page is readable, also when the object is selected', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await itemWithBlocks(page);
+    const tab = page.locator('.qe-sheet .qe-object-tab').first();
+    await expect(tab).toBeVisible();
+    for (const selected of [false, true]) {
+      if (selected) await press(page, 'Escape');
+      const colors = await tab.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { color: style.color, background: style.backgroundColor };
+      });
+      // Text and background differ: the tab is not text on its own colour.
+      expect(colors.color).not.toBe(colors.background);
+    }
+  });
+});
+
+test.describe('dark theme', () => {
+  test('fields and buttons on the sheet follow the page tokens, not the shell tokens', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await itemWithBlocks(page);
+    const sheetBg = await sheet(page).evaluate((el) => getComputedStyle(el.closest('.qe-page') ?? el).backgroundColor);
+    const input = page.locator('.qe-sheet .qe-ix-row input').first();
+    await expect(input).toBeVisible();
+    const inputBg = await input.evaluate((el) => getComputedStyle(el).backgroundColor);
+    // The sheet stays light in the dark theme and so do its fields.
+    expect(inputBg).toBe(sheetBg);
+    const button = page.locator('.qe-sheet .qe-ix-add').first();
+    const buttonBg = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(buttonBg).toBe(sheetBg);
+  });
+});

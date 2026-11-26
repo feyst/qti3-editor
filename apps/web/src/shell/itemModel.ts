@@ -109,6 +109,7 @@ export function deriveChoice(item: ItemDocument): ChoiceQuestion | null {
         .map((v) => textOf(v).trim())[0]
     : undefined;
   return {
+    responseId: responseId ?? '',
     prompt: prompt ? textOf(prompt).trim() : '',
     answers: children(interaction, 'qti-simple-choice').map((c) => ({
       id: c.attributes['identifier'] ?? '',

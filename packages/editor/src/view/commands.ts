@@ -1,4 +1,4 @@
-import { serializeXml, type XmlElement } from '@qti3-editor/qti-model';
+import { serializeXml, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
 import { toggleMark } from '@tiptap/pm/commands';
 import { closeHistory } from '@tiptap/pm/history';
 import { type Node as PMNode, type NodeType } from '@tiptap/pm/model';
@@ -27,6 +27,8 @@ import type { CommandResult, PageCommandId, PageEditorCallbacks, Translate } fro
 export interface CommandEnv {
   t: Translate;
   callbacks: PageEditorCallbacks;
+  /** The item as Save would write it now (for Try it and the preview score). */
+  item?: () => ItemDocument;
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');

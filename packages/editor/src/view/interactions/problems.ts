@@ -67,16 +67,16 @@ export function editorProblems(doc: PMNode): PageProblem[] {
     const type = node.type.name;
     if (type === 'gap_match_interaction' || type === 'hottext_interaction') {
       const paragraph = type === 'gap_match_interaction' ? 'gm_paragraph' : 'ht_paragraph';
-      let placeholder = false;
+      const seen = { placeholder: false };
       const gaps: string[] = [];
       node.descendants((child) => {
         if (child.type.name === paragraph && isPlaceholder(child, PLACEHOLDER_SENTENCES[type]))
-          placeholder = true;
+          seen.placeholder = true;
         if (child.type.name === 'gap')
           gaps.push((child.attrs['xmlAttrs'] as Record<string, string>)['identifier'] ?? '');
         return true;
       });
-      if (placeholder)
+      if (seen.placeholder)
         out.push({
           problem: problem('EDITOR-PLACEHOLDER', type, 'editor.interaction.problem.placeholder'),
           pos,

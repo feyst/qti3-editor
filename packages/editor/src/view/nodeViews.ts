@@ -1,4 +1,4 @@
-import { serializeXml, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
+import { serializeXml, type ItemDocument, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
 import { closeHistory } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, Selection } from '@tiptap/pm/state';
@@ -22,6 +22,8 @@ import type { Translate } from './types';
 
 export interface NodeViewEnv {
   t: Translate;
+  /** The item as Save would write it now. */
+  item?: () => ItemDocument;
   /** Says something through the page's status region. */
   announce?: (text: string) => void;
   /** Shift+F10 on a control inside an object. */
@@ -214,6 +216,7 @@ function interactionView(env: NodeViewEnv): NodeViewConstructor {
     const context = (node: PMNode): RenderContext => ({
       t,
       uid,
+      ...(env.item ? { item: env.item } : {}),
       xml: xmlOf(node) as XmlElement,
       key: (node.attrs['key'] as string[] | null) ?? [],
       state: (node.attrs['editor'] as Record<string, unknown> | undefined) ?? {},
