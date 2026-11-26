@@ -535,6 +535,15 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.60#Data_GraphicGapMatchInteraction',
     ],
   },
+  'AUTH-12': {
+    severity: 'note',
+    category: 'authoring',
+    specRef: [
+      'info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored',
+      'info§5.120.2#DataCharacteristic_RubricBlock.Attr_view',
+      'info§5.120.1#DataCharacteristic_RubricBlock.Attr_use',
+    ],
+  },
 };
 
 /** BIND-02: base types and cardinalities allowed for the response declaration of an interaction. */

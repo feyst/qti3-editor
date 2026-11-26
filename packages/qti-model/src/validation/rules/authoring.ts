@@ -422,3 +422,22 @@ export const AUTH_11 = defineRule({
     }
   },
 });
+
+export const AUTH_12 = defineRule({
+  id: 'AUTH-12',
+  scopes: ITEM,
+  messages: ['no-scorer-rubric'],
+  check(ctx, report) {
+    const human = qDescendants(ctx.root, 'qti-outcome-declaration').find(
+      (d) => attr(d, 'external-scored') === 'human',
+    );
+    if (!human) return;
+    const hasScorerRubric = ctx.elements.some(
+      (e) =>
+        isQ(e, 'qti-rubric-block') &&
+        (attr(e, 'view') ?? '').split(/\s+/).includes('scorer') &&
+        ctx.ancestors(e).some((a) => isQ(a, 'qti-item-body')),
+    );
+    if (!hasScorerRubric) report(human, 'no-scorer-rubric', {}, { attribute: 'external-scored' });
+  },
+});

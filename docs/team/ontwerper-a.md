@@ -3,7 +3,7 @@
 Stand: 2026-11-26. Dit bestand wordt telkens overschreven; het is geen logboek.
 
 ## Opdracht
-1. **Nu, met voorrang: ontwerpstap 0b (visuele herziening) als variant A.** Brief:
+1. **Klaar: ontwerpstap 0b (visuele herziening) als variant A.** Brief:
    `docs/ontwerpen/00b-visuele-herziening/brief.md`, ADR 0028. Werk op de echte app, lever in
    `docs/ontwerpen/00b-visuele-herziening/variant-a/`. Niet in B/C kijken. Richting in drie zinnen
    rapporteren. Niet committen.
@@ -12,6 +12,14 @@ Stand: 2026-11-26. Dit bestand wordt telkens overschreven; het is geen logboek.
    `spec-brief.md` familie 4, patroon ADR 0023 en 0027). Richting in drie zinnen rapporteren.
 
 ## Klaar
+- **0b variant A "De Office-familie"** in `docs/ontwerpen/00b-visuele-herziening/variant-a/`:
+  `tokens.json` (bron), `overrides.css`, `index.html` (stijlpagina, gegenereerd), `rationale.md`
+  (met contrasttabel), `screenshots/` (13: zes schermen × licht/donker + geforceerde kleuren), en
+  `bron/` (ongewijzigde `build-tokens.mjs`, `contrast.mjs`, `capture.mjs`, `build-stylepage.mjs`,
+  README). Contrast 47/47, axe schoon op alle 13 app-schermen en de stijlpagina. Gerapporteerd.
+  Gevonden app-gebreken (in overrides opgelost, gemeld): `.qe-shell`-grid vult de hoogte niet,
+  `.qe-doctab-wrap` zonder stijl, velden en foutvlag op het vel volgen in donker de schil-tokens,
+  objectlabel onzichtbaar in geforceerde kleuren.
 - 3a definitief en 3b variant A, met `bron/`-mappen (gecommit door de lead).
 - 3c, deels (zie Bezig):
   - `3c/variant-a/media/`: `garden-plan.svg`, `birds.wav` (2 s), `birds-nl.vtt`, `birds-en.vtt`.
@@ -55,5 +63,5 @@ Stand: 2026-11-26. Dit bestand wordt telkens overschreven; het is geen logboek.
   `kaart.md`, `rationale.md`, rapport (drie zinnen) aan de lead.
 
 ## Volgende stap
-Eerst 0b afmaken (zie Opdracht 1). Daarna 3c: bevinding 2 oplossen, de XML-declaratiebug en de
+Nu 3c: bevinding 2 oplossen, de XML-declaratiebug en de
 lossless-vergelijking (C14N), beide engines, kaart en rationale, rapport.

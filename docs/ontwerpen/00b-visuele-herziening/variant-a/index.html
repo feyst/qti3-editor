@@ -1,0 +1,2782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office family tokens</title>
+<style>
+/* QTI 3 Editor design tokens (visual guideline, ADR 0005).
+   GENERATED from tokens.json by scripts/build-tokens.mjs. Do not edit by hand.
+   Prefix --qe- = QTI editor. The page tokens (--qe-page-*) keep the page light in the dark theme. */
+
+
+
+
+:root {
+  color-scheme: light;
+  --qe-canvas: #E8E8E8;
+  --qe-chrome: #F5F5F5;
+  --qe-panel: #FAFAFA;
+  --qe-surface: #FFFFFF;
+  --qe-text: #242424;
+  --qe-text-muted: #5C5C5C;
+  --qe-rule: #E6E6E6;
+  --qe-rule-strong: #D1D1D1;
+  --qe-ctrl-border: #858585;
+  --qe-hover: #EBEBEB;
+  --qe-pressed: #E0E0E0;
+  --qe-accent: #0F6CBD;
+  --qe-accent-hover: #115EA3;
+  --qe-accent-pressed: #0C3B5E;
+  --qe-accent-weak: #EBF3FC;
+  --qe-sel-text: #0C3B5E;
+  --qe-on-accent: #FFFFFF;
+  --qe-focus: #000000;
+  --qe-error: #B10E1C;
+  --qe-error-weak: #FDF3F4;
+  --qe-warn: #8A3707;
+  --qe-warn-weak: #FFF4EB;
+  --qe-ok: #0E700E;
+  --qe-note: #5C5C5C;
+  --qe-scrim: rgba(0, 0, 0, 0.4);
+  --qe-page-bg: #FFFFFF;
+  --qe-page-text: #242424;
+  --qe-page-muted: #5C5C5C;
+  --qe-page-rule: #E0E0E0;
+  --qe-page-object-rule: #8F8F8F;
+  --qe-page-control: #707070;
+  --qe-page-accent: #0F6CBD;
+  --qe-page-on-accent: #FFFFFF;
+  --qe-page-focus: #000000;
+  --qe-page-error: #B10E1C;
+  --qe-page-error-weak: #FDF3F4;
+  --qe-page-warn: #8A3707;
+  --qe-page-warn-weak: #FFF4EB;
+  --qe-page-ok: #0E700E;
+  --qe-page-ok-weak: #F1FAF1;
+  --qe-menu-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14);
+  --qe-page-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14);
+  --qe-dialog-shadow: 0 0 8px rgba(0, 0, 0, 0.12), 0 32px 64px rgba(0, 0, 0, 0.14);
+  --qe-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", Cantarell, Ubuntu, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --qe-font-page: "Source Serif 4", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --qe-font-mono: "Cascadia Mono", "SF Mono", ui-monospace, Menlo, "DejaVu Sans Mono", Consolas, monospace;
+  --qe-fs-xs: 0.8462rem;
+  --qe-fs-s: 0.9231rem;
+  --qe-fs-m: 0.9231rem;
+  --qe-fs-ui: 1rem;
+  --qe-fs-l: 1.1538rem;
+  --qe-fs-xl: 1.5385rem;
+  --qe-fs-page: 1rem;
+  --qe-lh-page: 1.5;
+  --qe-space-1: 0.3077rem;
+  --qe-space-2: 0.6154rem;
+  --qe-space-3: 0.9231rem;
+  --qe-space-4: 1.2308rem;
+  --qe-space-6: 1.8462rem;
+  --qe-h-titlebar: 2.4615rem;
+  --qe-h-bar: 2.4615rem;
+  --qe-h-toolbar: 3.0769rem;
+  --qe-h-tbtn: 2.4615rem;
+  --qe-h-ctrl: 2.1538rem;
+  --qe-h-status: 2rem;
+  --qe-radius: 4px;
+  --qe-radius-l: 0.6154rem;
+  --qe-focus-width: 2px;
+  --qe-focus-offset: 2px;
+  --qe-icon: 1.2308rem;
+  --qe-motion: 0ms;
+  --qe-motion-menu: 100ms;
+}
+
+/* Dark: follows the OS unless the user picked a theme (data-theme on <html>). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --qe-canvas: #141414;
+    --qe-chrome: #1F1F1F;
+    --qe-panel: #242424;
+    --qe-surface: #2E2E2E;
+    --qe-text: #F2F2F2;
+    --qe-text-muted: #ADADAD;
+    --qe-rule: #383838;
+    --qe-rule-strong: #474747;
+    --qe-ctrl-border: #8F8F8F;
+    --qe-hover: #383838;
+    --qe-pressed: #424242;
+    --qe-accent: #479EF5;
+    --qe-accent-hover: #62ABF5;
+    --qe-accent-pressed: #2886DE;
+    --qe-accent-weak: #0E2E4D;
+    --qe-sel-text: #D6E9FC;
+    --qe-on-accent: #0A1929;
+    --qe-focus: #FFFFFF;
+    --qe-error: #F1707B;
+    --qe-error-weak: #3F1D20;
+    --qe-warn: #F7A35C;
+    --qe-warn-weak: #3D2614;
+    --qe-ok: #6CCB5F;
+    --qe-note: #ADADAD;
+    --qe-scrim: rgba(0, 0, 0, 0.6);
+    --qe-page-bg: #F5F5F5;
+    --qe-page-text: #242424;
+    --qe-page-muted: #575757;
+    --qe-page-rule: #D6D6D6;
+    --qe-page-object-rule: #858585;
+    --qe-page-control: #6B6B6B;
+    --qe-page-accent: #0F6CBD;
+    --qe-page-on-accent: #FFFFFF;
+    --qe-page-focus: #000000;
+    --qe-page-error: #A50D1A;
+    --qe-page-error-weak: #F9E9EA;
+    --qe-page-warn: #803306;
+    --qe-page-warn-weak: #FBEBDD;
+    --qe-page-ok: #0D690D;
+    --qe-page-ok-weak: #E6F2E6;
+    --qe-menu-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.6);
+    --qe-page-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.6);
+    --qe-dialog-shadow: 0 0 8px rgba(0, 0, 0, 0.5), 0 32px 64px rgba(0, 0, 0, 0.6);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --qe-canvas: #141414;
+  --qe-chrome: #1F1F1F;
+  --qe-panel: #242424;
+  --qe-surface: #2E2E2E;
+  --qe-text: #F2F2F2;
+  --qe-text-muted: #ADADAD;
+  --qe-rule: #383838;
+  --qe-rule-strong: #474747;
+  --qe-ctrl-border: #8F8F8F;
+  --qe-hover: #383838;
+  --qe-pressed: #424242;
+  --qe-accent: #479EF5;
+  --qe-accent-hover: #62ABF5;
+  --qe-accent-pressed: #2886DE;
+  --qe-accent-weak: #0E2E4D;
+  --qe-sel-text: #D6E9FC;
+  --qe-on-accent: #0A1929;
+  --qe-focus: #FFFFFF;
+  --qe-error: #F1707B;
+  --qe-error-weak: #3F1D20;
+  --qe-warn: #F7A35C;
+  --qe-warn-weak: #3D2614;
+  --qe-ok: #6CCB5F;
+  --qe-note: #ADADAD;
+  --qe-scrim: rgba(0, 0, 0, 0.6);
+  --qe-page-bg: #F5F5F5;
+  --qe-page-text: #242424;
+  --qe-page-muted: #575757;
+  --qe-page-rule: #D6D6D6;
+  --qe-page-object-rule: #858585;
+  --qe-page-control: #6B6B6B;
+  --qe-page-accent: #0F6CBD;
+  --qe-page-on-accent: #FFFFFF;
+  --qe-page-focus: #000000;
+  --qe-page-error: #A50D1A;
+  --qe-page-error-weak: #F9E9EA;
+  --qe-page-warn: #803306;
+  --qe-page-warn-weak: #FBEBDD;
+  --qe-page-ok: #0D690D;
+  --qe-page-ok-weak: #E6F2E6;
+  --qe-menu-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.6);
+  --qe-page-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.6);
+  --qe-dialog-shadow: 0 0 8px rgba(0, 0, 0, 0.5), 0 32px 64px rgba(0, 0, 0, 0.6);
+}
+
+/* Windows contrast themes and other forced-colour modes: system colours only.
+   Selection and "on" states keep an outline or border, never a fill alone (richtlijn.md section 10). */
+@media (forced-colors: active) {
+  :root {
+    --qe-canvas: Canvas;
+    --qe-chrome: Canvas;
+    --qe-panel: Canvas;
+    --qe-surface: Field;
+    --qe-text: CanvasText;
+    --qe-text-muted: CanvasText;
+    --qe-rule: GrayText;
+    --qe-rule-strong: CanvasText;
+    --qe-ctrl-border: ButtonBorder;
+    --qe-hover: Canvas;
+    --qe-pressed: ButtonFace;
+    --qe-accent: Highlight;
+    --qe-accent-weak: Canvas;
+    --qe-sel-text: CanvasText;
+    --qe-on-accent: HighlightText;
+    --qe-focus: CanvasText;
+    --qe-error: CanvasText;
+    --qe-error-weak: Canvas;
+    --qe-warn: CanvasText;
+    --qe-warn-weak: Canvas;
+    --qe-ok: CanvasText;
+    --qe-note: CanvasText;
+    --qe-page-bg: Canvas;
+    --qe-page-text: CanvasText;
+    --qe-page-muted: CanvasText;
+    --qe-page-rule: GrayText;
+    --qe-page-object-rule: CanvasText;
+    --qe-page-control: CanvasText;
+    --qe-page-accent: Highlight;
+    --qe-page-on-accent: HighlightText;
+    --qe-page-focus: CanvasText;
+    --qe-page-error: CanvasText;
+    --qe-page-error-weak: Canvas;
+    --qe-page-warn: CanvasText;
+    --qe-page-warn-weak: Canvas;
+    --qe-page-ok: CanvasText;
+    --qe-page-ok-weak: Canvas;
+    --qe-menu-shadow: none;
+    --qe-page-shadow: 0 0 0 1px CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --qe-motion: 0ms; --qe-motion-menu: 0ms; }
+}
+
+/* QTI 3 Editor shell components. All colours come from tokens.css (--qe-*); nothing here
+   defines a colour of its own (visual guideline, ADR 0005). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+/* 1rem = 13px at Interface size 100% (schil.md section 14). */
+html {
+  -webkit-text-size-adjust: 100%;
+  height: 100%;
+  font-size: calc(13px * var(--qe-interface-scale, 1));
+}
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--qe-panel);
+  color: var(--qe-text);
+  font: var(--qe-fs-ui)/1.45 var(--qe-font-ui);
+}
+#root {
+  height: 100%;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+code {
+  font-family: var(--qe-font-mono);
+  font-size: var(--qe-fs-xs);
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+p {
+  margin: 0;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Focus: a ring with a gap, never a fill (richtlijn section 6). */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: var(--qe-focus-offset);
+}
+[role='tab']:focus-visible,
+.qe-input:focus-visible,
+.qe-problem:focus-visible,
+.qe-treeitem:focus-visible,
+.qe-search-input:focus-visible,
+.qe-section-toggle:focus-visible {
+  outline-offset: calc(var(--qe-focus-width) * -1);
+}
+.qe-menuitem:focus-visible,
+.qe-menutitle:focus-visible {
+  outline: none;
+}
+main:focus-visible,
+nav:focus-visible,
+aside:focus-visible,
+section:focus-visible,
+footer:focus-visible {
+  outline-offset: -2px;
+}
+
+.qe-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.qe-muted {
+  color: var(--qe-text-muted);
+}
+.qe-icon {
+  flex: none;
+  width: var(--qe-icon);
+  height: var(--qe-icon);
+}
+.qe-qtiname {
+  color: var(--qe-text-muted);
+}
+
+/* ---------- Shell layout ---------- */
+.qe-shell {
+  /* A column: the bars take their height, the body takes the rest. A grid with fixed rows broke
+     whenever an optional bar (the info bar) was absent. */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--qe-chrome);
+}
+.qe-shell > .qe-body {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.qe-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  background: var(--qe-chrome);
+  border-bottom: 1px solid var(--qe-rule-strong);
+  min-height: var(--qe-h-bar);
+}
+.qe-body {
+  display: grid;
+  grid-template-columns: var(--qe-w-package, 20.3077rem) minmax(0, 1fr) var(--qe-w-props, 24rem);
+  min-height: 0;
+  background: var(--qe-canvas);
+}
+.qe-body[data-package='closed'] {
+  grid-template-columns: minmax(0, 1fr) var(--qe-w-props, 24rem);
+}
+.qe-body[data-props='closed'] {
+  grid-template-columns: var(--qe-w-package, 20.3077rem) minmax(0, 1fr);
+}
+.qe-body[data-package='closed'][data-props='closed'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.qe-center {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+.qe-center[data-problems='closed'] {
+  grid-template-rows: minmax(0, 1fr);
+}
+.qe-side {
+  background: var(--qe-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.qe-side-left {
+  border-right: 1px solid var(--qe-rule-strong);
+}
+.qe-side-right {
+  border-left: 1px solid var(--qe-rule-strong);
+}
+.qe-side-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.qe-doc {
+  background: var(--qe-canvas);
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+}
+.qe-doc-panel {
+  min-height: 100%;
+}
+
+/* ---------- Menu bar ---------- */
+.qe-menubar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.qe-menubar-slot {
+  position: relative;
+  display: flex;
+}
+.qe-menutitle {
+  display: flex;
+  align-items: center;
+  height: var(--qe-h-bar);
+  padding: 0 0.7692rem;
+  cursor: default;
+  user-select: none;
+  background: transparent;
+}
+.qe-menutitle:hover {
+  background: var(--qe-hover);
+}
+.qe-menutitle[aria-expanded='true'] {
+  background: var(--qe-pressed);
+}
+.qe-menutitle:focus-visible {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: -2px;
+}
+.qe-mnemonic {
+  text-decoration: none;
+}
+.qe-menubar[data-mnemonics='true'] .qe-mnemonic {
+  text-decoration: underline;
+}
+.qe-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 30;
+  min-width: 17.8462rem;
+  padding: 2px 0;
+  background: var(--qe-surface);
+  border: 1px solid var(--qe-ctrl-border);
+  box-shadow: var(--qe-menu-shadow);
+}
+.qe-menu .qe-menu {
+  top: -3px;
+  left: 100%;
+}
+.qe-menu-li {
+  position: relative;
+}
+.qe-menuitem {
+  display: flex;
+  align-items: center;
+  gap: 0.6154rem;
+  min-height: var(--qe-h-ctrl);
+  padding: 0 0.9231rem 0 0.3077rem;
+  white-space: nowrap;
+  cursor: default;
+  border-left: 2px solid transparent;
+}
+.qe-menuitem-check {
+  width: 1.0769rem;
+  text-align: center;
+  flex: none;
+}
+.qe-menuitem-label {
+  flex: 1;
+}
+.qe-menuitem-reason {
+  display: block;
+  white-space: normal;
+  max-width: calc(var(--qe-space-4) * 16);
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+}
+.qe-menuitem:has(.qe-menuitem-reason) {
+  padding-top: var(--qe-space-1);
+  padding-bottom: var(--qe-space-1);
+}
+.qe-menuitem-shortcut {
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-m);
+  margin-left: 1.8462rem;
+  font-variant-numeric: tabular-nums;
+}
+.qe-menuitem-tag {
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+  border: 1px dashed var(--qe-ctrl-border);
+  padding: 0 0.3077rem;
+  border-radius: var(--qe-radius);
+}
+.qe-menuitem-arrow {
+  margin-left: 1.2308rem;
+}
+.qe-menuitem:hover,
+.qe-menuitem:focus-visible,
+.qe-menuitem[aria-expanded='true'] {
+  background: var(--qe-accent-weak);
+  color: var(--qe-sel-text);
+  border-left-color: var(--qe-accent);
+  outline: none;
+}
+.qe-menuitem:hover .qe-menuitem-shortcut,
+.qe-menuitem:focus-visible .qe-menuitem-shortcut {
+  color: var(--qe-sel-text);
+}
+.qe-menuitem[aria-disabled='true'] {
+  color: var(--qe-text-muted);
+}
+.qe-menu-sep {
+  height: 1px;
+  margin: 0.2308rem 0;
+  background: var(--qe-rule-strong);
+}
+
+/* ---------- Search ---------- */
+.qe-search {
+  position: relative;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--qe-space-2);
+}
+.qe-search-icon {
+  position: absolute;
+  left: 1.0769rem;
+  pointer-events: none;
+  color: var(--qe-text-muted);
+}
+.qe-search-input {
+  width: min(18.4615rem, calc(100vw - 5rem));
+  height: var(--qe-h-ctrl);
+  padding: 0 0.6154rem 0 2.1538rem;
+  background: var(--qe-surface);
+  border: 1px solid var(--qe-ctrl-border);
+  border-radius: var(--qe-radius);
+}
+.qe-search-input::placeholder {
+  color: var(--qe-text-muted);
+  opacity: 1;
+}
+.qe-search-list {
+  position: absolute;
+  right: var(--qe-space-2);
+  top: 100%;
+  z-index: 40;
+  width: 35.3846rem;
+  max-width: calc(100vw - 1.2308rem);
+  max-height: 60vh;
+  overflow: auto;
+  background: var(--qe-surface);
+  border: 1px solid var(--qe-ctrl-border);
+  box-shadow: var(--qe-menu-shadow);
+}
+.qe-search-opt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 0.6154rem;
+  padding: 0.2308rem 0.6154rem 0.2308rem 0.4615rem;
+  border-left: 2px solid transparent;
+  cursor: default;
+}
+.qe-search-opt[aria-selected='true'] {
+  background: var(--qe-accent-weak);
+  color: var(--qe-sel-text);
+  border-left-color: var(--qe-accent);
+}
+.qe-search-opt-label {
+  font-weight: 600;
+}
+.qe-search-opt-detail {
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+  flex: 1;
+}
+.qe-search-opt[aria-selected='true'] .qe-search-opt-detail,
+.qe-search-opt[aria-selected='true'] .qe-qtiname {
+  color: var(--qe-sel-text);
+}
+.qe-search-empty {
+  padding: 0.4615rem 0.6154rem;
+  color: var(--qe-text-muted);
+}
+
+/* ---------- Toolbar ---------- */
+.qe-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--qe-h-toolbar);
+  padding: 0 var(--qe-space-2);
+  background: var(--qe-chrome);
+  border-bottom: 1px solid var(--qe-rule-strong);
+}
+.qe-toolbar-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 0.4615rem 0.3077rem;
+  background: var(--qe-rule-strong);
+}
+.qe-tbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3077rem;
+  min-width: var(--qe-h-tbtn);
+  height: var(--qe-h-tbtn);
+  padding: 0 0.3077rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--qe-radius);
+  cursor: default;
+  white-space: nowrap;
+}
+.qe-tbtn-text {
+  padding: 0 0.6154rem;
+  background: var(--qe-surface);
+  border-color: var(--qe-ctrl-border);
+}
+.qe-tbtn:hover:not([data-disabled]) {
+  background: var(--qe-hover);
+}
+.qe-tbtn[data-pressed],
+.qe-tbtn[aria-pressed='true'] {
+  background: var(--qe-pressed);
+  border-color: var(--qe-ctrl-border);
+}
+.qe-tbtn[data-disabled] {
+  color: var(--qe-text-muted);
+  border-style: dashed;
+  border-color: var(--qe-rule-strong);
+  background: transparent;
+}
+.qe-tbtn[data-focus-visible] {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: var(--qe-focus-offset);
+}
+.qe-tbtn-caret {
+  font-size: 0.7692rem;
+}
+.qe-toolbar-spacer {
+  flex: 1;
+}
+.qe-contextgroup {
+  display: flex;
+  align-items: center;
+  gap: 0.3077rem;
+  flex: none;
+  width: 19.2308rem;
+  height: var(--qe-h-tbtn);
+  padding-left: 0.6154rem;
+  margin-left: 0.3077rem;
+  border-left: 1px solid var(--qe-rule-strong);
+}
+.qe-contextgroup:not([data-empty='true']) {
+  width: auto;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--qe-h-tbtn);
+}
+.qe-contextgroup .qe-tbtn {
+  flex: none;
+}
+.qe-contextgroup[data-empty='true'] {
+  border-left-color: transparent;
+}
+.qe-contextgroup-name {
+  font-size: var(--qe-fs-m);
+  color: var(--qe-text-muted);
+  margin-right: 0.3077rem;
+  white-space: nowrap;
+}
+.qe-tooltip {
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  border: 1px solid var(--qe-ctrl-border);
+  box-shadow: var(--qe-menu-shadow);
+  padding: 2px 0.4615rem;
+  font-size: var(--qe-fs-m);
+  z-index: 60;
+}
+
+/* ---------- Document tabs ---------- */
+.qe-doctabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  min-height: var(--qe-h-bar);
+  padding: 0 var(--qe-space-2);
+  background: var(--qe-chrome);
+  border-bottom: 1px solid var(--qe-rule-strong);
+  overflow-x: auto;
+}
+.qe-doctab {
+  display: flex;
+  align-items: center;
+  gap: 0.4615rem;
+  height: var(--qe-h-bar);
+  padding: 0 0.7692rem;
+  border-top: 2px solid transparent;
+  cursor: default;
+  white-space: nowrap;
+}
+.qe-doctab:hover {
+  background: var(--qe-hover);
+}
+.qe-doctab[aria-selected='true'] {
+  background: var(--qe-panel);
+  border-top-color: var(--qe-accent);
+  font-weight: 600;
+}
+.qe-doctab-wrap {
+  display: flex;
+  align-items: center;
+}
+.qe-doctab-close {
+  padding: 0 0.3077rem;
+  color: var(--qe-text-muted);
+}
+.qe-doctab-close:hover {
+  background: var(--qe-pressed);
+}
+.qe-doctab-dirty {
+  color: var(--qe-text);
+}
+
+/* ---------- Panels ---------- */
+.qe-panelhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6154rem;
+  min-height: var(--qe-h-bar);
+  padding: 0 var(--qe-space-3);
+  background: var(--qe-chrome);
+  border-bottom: 1px solid var(--qe-rule);
+}
+.qe-panelhead-title {
+  font-size: var(--qe-fs-l);
+  font-weight: 600;
+}
+.qe-panelhead-actions {
+  display: flex;
+  gap: 0.3077rem;
+}
+.qe-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--qe-h-ctrl);
+  height: var(--qe-h-ctrl);
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--qe-radius);
+  cursor: default;
+}
+.qe-iconbtn:hover {
+  background: var(--qe-hover);
+}
+.qe-empty {
+  padding: var(--qe-space-3);
+  color: var(--qe-text-muted);
+}
+.qe-tabs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.qe-tablist {
+  display: flex;
+  background: var(--qe-chrome);
+  border-bottom: 1px solid var(--qe-rule-strong);
+}
+.qe-tab {
+  height: var(--qe-h-bar);
+  padding: 0 var(--qe-space-3);
+  border-top: 2px solid transparent;
+  cursor: default;
+}
+.qe-tab[data-selected] {
+  background: var(--qe-panel);
+  border-top-color: var(--qe-accent);
+  font-weight: 600;
+}
+.qe-tab[data-hovered]:not([data-selected]) {
+  background: var(--qe-hover);
+}
+.qe-tab[data-focus-visible] {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: -2px;
+}
+.qe-tabpanel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.qe-breadcrumb {
+  padding: var(--qe-space-1) var(--qe-space-3);
+  font-size: var(--qe-fs-s);
+  color: var(--qe-text-muted);
+  border-bottom: 1px solid var(--qe-rule);
+}
+
+/* ---------- Property form ---------- */
+.qe-section {
+  border-bottom: 1px solid var(--qe-rule);
+}
+.qe-section-head {
+  font-size: var(--qe-fs-m);
+  font-weight: 600;
+}
+.qe-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.3077rem;
+  width: 100%;
+  min-height: var(--qe-h-bar);
+  padding: 0 var(--qe-space-3);
+  background: transparent;
+  border: 0;
+  text-align: left;
+  font-weight: 600;
+  font-size: var(--qe-fs-m);
+  cursor: default;
+}
+.qe-section-title {
+  flex: 1;
+}
+.qe-section-count {
+  color: var(--qe-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.qe-section-body {
+  padding: 0 var(--qe-space-3) var(--qe-space-3);
+  display: grid;
+  gap: var(--qe-space-2);
+}
+.qe-prop {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  gap: var(--qe-space-2);
+  align-items: start;
+}
+.qe-prop-label {
+  font-size: var(--qe-fs-m);
+  padding-top: 0.2308rem;
+  display: grid;
+}
+.qe-prop-hint,
+.qe-prop-error {
+  grid-column: 2;
+  font-size: var(--qe-fs-s);
+  margin-top: 2px;
+}
+.qe-prop-hint {
+  color: var(--qe-text-muted);
+}
+.qe-prop-error {
+  color: var(--qe-error);
+}
+.qe-input {
+  width: 100%;
+  min-height: var(--qe-h-ctrl);
+  padding: 0 0.4615rem;
+  background: var(--qe-surface);
+  border: 1px solid var(--qe-ctrl-border);
+  border-radius: var(--qe-radius);
+  accent-color: var(--qe-accent);
+}
+.qe-input:focus-visible {
+  outline-offset: -2px;
+}
+.qe-input[aria-invalid='true'] {
+  border: 2px solid var(--qe-error);
+}
+.qe-input:disabled {
+  border-style: dashed;
+  color: var(--qe-text-muted);
+}
+.qe-checkbox {
+  width: 1.2308rem;
+  height: 1.2308rem;
+  margin: 0.3077rem 0;
+  accent-color: var(--qe-accent);
+}
+.qe-readonly {
+  padding-top: 0.2308rem;
+}
+
+/* ---------- Buttons ---------- */
+.qe-btn {
+  min-height: var(--qe-h-ctrl);
+  padding: 0 0.9231rem;
+  background: var(--qe-surface);
+  border: 1px solid var(--qe-ctrl-border);
+  border-radius: var(--qe-radius);
+  cursor: default;
+}
+.qe-btn:hover {
+  background: var(--qe-hover);
+}
+.qe-btn[aria-pressed='true'] {
+  background: var(--qe-pressed);
+}
+.qe-btn:disabled {
+  border-style: dashed;
+  color: var(--qe-text-muted);
+}
+.qe-btn-default {
+  background: var(--qe-accent);
+  color: var(--qe-on-accent);
+  border-color: var(--qe-accent);
+}
+.qe-btn-default:hover:not(:disabled) {
+  background: var(--qe-accent);
+  filter: brightness(1.1);
+}
+.qe-btn-default:disabled {
+  background: var(--qe-surface);
+  border-color: var(--qe-ctrl-border);
+}
+
+/* ---------- Package tree ---------- */
+.qe-pkg-title {
+  font-size: var(--qe-fs-l);
+  font-weight: 600;
+}
+.qe-pkg-where {
+  padding: 0 var(--qe-space-3) var(--qe-space-1);
+  font-size: var(--qe-fs-s);
+  color: var(--qe-text-muted);
+}
+.qe-filter {
+  display: grid;
+  gap: 2px;
+  padding: var(--qe-space-2) var(--qe-space-3);
+}
+.qe-filter-count {
+  font-size: var(--qe-fs-s);
+  color: var(--qe-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.qe-tree {
+  padding-bottom: var(--qe-space-2);
+}
+.qe-treeitem {
+  display: flex;
+  align-items: center;
+  gap: 0.4615rem;
+  min-height: var(--qe-h-ctrl);
+  padding-right: 0.6154rem;
+  border-left: 2px solid transparent;
+  cursor: default;
+}
+.qe-treeitem[data-hovered] {
+  background: var(--qe-hover);
+}
+.qe-treeitem[data-selected] {
+  background: var(--qe-accent-weak);
+  color: var(--qe-sel-text);
+  border-left-color: var(--qe-accent);
+}
+.qe-treeitem[data-focus-visible] {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: -2px;
+}
+.qe-treeitem mark {
+  background: var(--qe-pressed);
+  color: inherit;
+  text-decoration: underline;
+}
+.qe-treeitem-count {
+  margin-left: auto;
+  color: var(--qe-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--qe-fs-s);
+}
+.qe-treeitem-tag {
+  font-size: var(--qe-fs-s);
+  color: var(--qe-text-muted);
+}
+.qe-treeitem-chevron {
+  width: 1.2308rem;
+  display: inline-flex;
+}
+.qe-treeitem-chevron button {
+  all: unset;
+  display: inline-flex;
+}
+
+/* ---------- Status bar ---------- */
+.qe-statusbar {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-4);
+  min-height: var(--qe-h-status);
+  padding: 2px var(--qe-space-3);
+  background: var(--qe-chrome);
+  border-top: 1px solid var(--qe-rule-strong);
+  font-size: var(--qe-fs-s);
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+.qe-status-seg {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+  white-space: nowrap;
+}
+.qe-status-grow {
+  flex: 1;
+  min-width: 12rem;
+  white-space: normal;
+}
+.qe-problem-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3077rem;
+  height: 1.5385rem;
+  padding: 0 0.3077rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--qe-radius);
+  cursor: default;
+}
+.qe-problem-counter:hover {
+  background: var(--qe-hover);
+}
+.qe-sev-error {
+  color: var(--qe-error);
+}
+.qe-sev-warning {
+  color: var(--qe-warn);
+}
+.qe-sev-note {
+  color: var(--qe-note);
+}
+.qe-sev-none {
+  color: var(--qe-ok);
+}
+.qe-segment {
+  display: inline-flex;
+  gap: 0;
+  border: 1px solid var(--qe-ctrl-border);
+  border-radius: var(--qe-radius);
+  background: var(--qe-surface);
+}
+.qe-segment button {
+  min-height: var(--qe-h-ctrl);
+  padding: 0 0.6154rem;
+  background: transparent;
+  border: 0;
+  font-size: var(--qe-fs-s);
+  cursor: default;
+}
+.qe-segment button + button {
+  border-left: 1px solid var(--qe-ctrl-border);
+}
+.qe-segment button[aria-pressed='true'] {
+  background: var(--qe-pressed);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--qe-ctrl-border);
+}
+.qe-segment button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- Problems ---------- */
+.qe-problems-panel {
+  background: var(--qe-panel);
+  border-top: 1px solid var(--qe-rule-strong);
+  max-height: 16.9231rem;
+  overflow: auto;
+}
+.qe-problems {
+  display: grid;
+}
+.qe-problem {
+  display: grid;
+  grid-template-columns: 8.4615rem minmax(0, 1fr) auto;
+  gap: var(--qe-space-3);
+  align-items: baseline;
+  width: 100%;
+  padding: 0.2308rem var(--qe-space-3);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--qe-rule);
+  text-align: left;
+  cursor: default;
+}
+.qe-problem:hover {
+  background: var(--qe-hover);
+}
+.qe-problem-sev {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3077rem;
+  font-weight: 600;
+}
+.qe-problem-msg {
+  color: var(--qe-text);
+}
+.qe-problem-place {
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+}
+
+/* ---------- Dialog ---------- */
+.qe-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+.qe-dialog {
+  width: min(36.9231rem, calc(100vw - 2.4615rem));
+  background: var(--qe-surface);
+  border: 1px solid var(--qe-ctrl-border);
+  box-shadow: var(--qe-menu-shadow);
+  max-height: calc(100vh - 2.4615rem);
+  overflow: auto;
+}
+.qe-dialog-inner {
+  outline: none;
+}
+.qe-dialog-title {
+  font-size: var(--qe-fs-l);
+  font-weight: 600;
+  padding: var(--qe-space-3) var(--qe-space-4);
+  background: var(--qe-chrome);
+  border-bottom: 1px solid var(--qe-rule);
+}
+.qe-dialog-body {
+  padding: var(--qe-space-4);
+  display: grid;
+  gap: var(--qe-space-3);
+}
+.qe-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--qe-space-2);
+  padding: var(--qe-space-3) var(--qe-space-4);
+  border-top: 1px solid var(--qe-rule);
+  background: var(--qe-panel);
+}
+.qe-dialog-note {
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-m);
+}
+.qe-field {
+  display: grid;
+  gap: 2px;
+}
+.qe-field-label {
+  font-size: var(--qe-fs-m);
+  font-weight: 600;
+}
+.qe-choice {
+  display: grid;
+  grid-template-columns: 1.2308rem 1fr;
+  gap: 0 0.6154rem;
+  align-items: start;
+}
+.qe-choice small {
+  grid-column: 2;
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+}
+.qe-shortcuts {
+  border-collapse: collapse;
+  width: 100%;
+}
+.qe-shortcuts th,
+.qe-shortcuts td {
+  text-align: left;
+  padding: 2px 0.6154rem 2px 0;
+  border-bottom: 1px solid var(--qe-rule);
+  font-weight: 400;
+}
+.qe-shortcuts td:last-child {
+  color: var(--qe-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Info bar ---------- */
+.qe-infobar {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-3);
+  padding: var(--qe-space-1) var(--qe-space-3);
+  background: var(--qe-panel);
+  border-bottom: 1px solid var(--qe-rule-strong);
+}
+.qe-infobar p {
+  flex: 1;
+}
+
+/* ---------- Forced colours (richtlijn section 10) ---------- */
+@media (forced-colors: active) {
+  .qe-menuitem:hover,
+  .qe-menuitem:focus-visible,
+  .qe-menuitem[aria-expanded='true'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .qe-doctab[aria-selected='true'],
+  .qe-tab[data-selected] {
+    border-top: 0.2308rem solid Highlight;
+    text-decoration: underline;
+  }
+  .qe-treeitem[data-selected],
+  .qe-search-opt[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .qe-tbtn[aria-pressed='true'],
+  .qe-tbtn[data-pressed],
+  .qe-segment button[aria-pressed='true'] {
+    border: 2px solid Highlight;
+  }
+  .qe-menutitle[aria-expanded='true'] {
+    border: 2px solid Highlight;
+  }
+  .qe-btn-default {
+    border: 2px solid Highlight;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qe-menu,
+  .qe-tooltip,
+  .qe-search-list {
+    animation: qe-fade var(--qe-motion-menu) linear;
+  }
+}
+@keyframes qe-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.qe-commands {
+  display: block;
+}
+.qe-skip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  padding: var(--qe-space-2) var(--qe-space-3);
+  background: var(--qe-surface);
+  border: 2px solid var(--qe-focus);
+  transform: translateY(-120%);
+}
+.qe-skip:focus {
+  transform: none;
+}
+.qe-skiplinks {
+  position: relative;
+}
+.qe-side {
+  position: relative;
+}
+.qe-splitter-left {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -3px;
+  z-index: 5;
+}
+.qe-splitter-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  z-index: 5;
+}
+.qe-splitter {
+  width: 6px;
+  cursor: col-resize;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  flex: none;
+}
+.qe-splitter:hover {
+  background: var(--qe-ctrl-border);
+}
+.qe-splitter:focus-visible {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: -2px;
+  background: var(--qe-focus);
+}
+.qe-narrow-only,
+.qe-more {
+  display: none !important;
+}
+.qe-pagezoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Reflow (schil.md section 12): three columns from 1100 px, drawers below, one column and a
+   More menu below 700 px. The widths are of the *effective* viewport (window width divided by
+   the Interface size), so 200% on a 1280 px window behaves like a 640 px window. The shell sets
+   data-narrow and data-compact. Nothing has a fixed height or a minimum width. */
+.qe-shell[data-narrow='true'] .qe-body {
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+}
+.qe-shell[data-narrow='true'] .qe-side {
+  display: none;
+}
+.qe-shell[data-narrow='true'] .qe-side[data-drawer-open='true'] {
+  display: flex;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 25;
+  width: min(24rem, 92%);
+  box-shadow: var(--qe-menu-shadow);
+}
+.qe-shell[data-narrow='true'] .qe-side-left {
+  left: 0;
+}
+.qe-shell[data-narrow='true'] .qe-side-right {
+  right: 0;
+}
+.qe-shell[data-narrow='true'] .qe-narrow-only {
+  display: inline-flex !important;
+}
+.qe-shell[data-narrow='true'] .qe-splitter {
+  display: none;
+}
+.qe-shell[data-compact='true'] .qe-tb-secondary {
+  display: none !important;
+}
+.qe-shell[data-compact='true'] .qe-more {
+  display: inline-flex !important;
+}
+
+/* Target size (WCAG 2.5.8): a checkbox's label is its target and is at least 24 px high. */
+.qe-prop-label label {
+  display: block;
+  min-height: var(--qe-h-ctrl);
+  padding-top: 0.2308rem;
+}
+.qe-choice {
+  min-height: var(--qe-h-ctrl);
+  align-items: center;
+}
+
+/* App-level styles: start tab, placeholder page, preview. Colours from tokens only. */
+.qe-start {
+  padding: var(--qe-space-6);
+  background: var(--qe-panel);
+  min-height: 100%;
+}
+.qe-start-title {
+  font-size: var(--qe-fs-l);
+  font-weight: 600;
+  margin-bottom: var(--qe-space-4);
+}
+.qe-start-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--qe-space-6);
+}
+.qe-start-h {
+  font-size: var(--qe-fs-m);
+  font-weight: 600;
+  margin: 0 0 var(--qe-space-2);
+}
+.qe-start-left > section,
+.qe-start-block {
+  margin-bottom: var(--qe-space-6);
+}
+.qe-start-block {
+  border-top: 1px solid var(--qe-rule-strong);
+  padding-top: var(--qe-space-3);
+  display: grid;
+  gap: var(--qe-space-2);
+}
+.qe-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--qe-space-2);
+}
+.qe-tile {
+  display: grid;
+  justify-items: start;
+  gap: var(--qe-space-2);
+  width: 100%;
+  min-height: 5.5385rem;
+  padding: var(--qe-space-3);
+  background: var(--qe-surface);
+  border: 1px solid var(--qe-ctrl-border);
+  border-radius: var(--qe-radius);
+  text-align: left;
+  cursor: default;
+}
+.qe-tile:hover:not(:disabled) {
+  background: var(--qe-hover);
+}
+.qe-tile:disabled {
+  color: var(--qe-text-muted);
+  border-style: dashed;
+}
+.qe-row {
+  display: flex;
+  gap: var(--qe-space-2);
+  flex-wrap: wrap;
+}
+.qe-linkbtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--qe-text);
+  text-decoration: underline;
+  cursor: default;
+}
+.qe-kept-list {
+  display: grid;
+  gap: var(--qe-space-1);
+}
+.qe-bullets {
+  padding-left: var(--qe-space-4);
+  list-style: disc;
+  display: grid;
+  gap: var(--qe-space-1);
+}
+.qe-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--qe-space-2);
+}
+
+/* The page: a white sheet on the desk. The real document plane is design step 2. */
+.qe-page {
+  max-width: 55.3846rem;
+  margin: var(--qe-space-6) auto;
+  padding: var(--qe-space-6) 3.6923rem;
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  box-shadow: var(--qe-page-shadow);
+  font: 1em/var(--qe-lh-page) var(--qe-font-page);
+  font-size: calc(16px * var(--qe-page-zoom, 1));
+  min-height: 24.6154rem;
+}
+@media (forced-colors: active) {
+  .qe-page {
+    outline: 1px solid CanvasText;
+  }
+}
+.qe-editable {
+  min-height: 1.5em;
+  border-radius: var(--qe-radius);
+}
+.qe-editable:empty::before {
+  content: attr(data-placeholder);
+  color: var(--qe-page-muted);
+  pointer-events: none;
+}
+.qe-editable:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 2px;
+}
+.qe-page-p {
+  margin-bottom: var(--qe-space-4);
+}
+.qe-object {
+  position: relative;
+  margin-top: var(--qe-space-6);
+  padding: var(--qe-space-4) var(--qe-space-3) var(--qe-space-3);
+  border: 1px dashed var(--qe-page-object-rule);
+}
+.qe-object:hover {
+  border-style: solid;
+}
+.qe-object[data-selected='true'] {
+  border: 2px solid var(--qe-page-accent);
+}
+.qe-object-tab {
+  position: absolute;
+  top: -11px;
+  left: 0.6154rem;
+  padding: 0 0.4615rem;
+  background: var(--qe-page-bg);
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-s)/1.4 var(--qe-font-ui);
+}
+.qe-object[data-selected='true'] .qe-object-tab {
+  background: var(--qe-page-accent);
+  color: var(--qe-page-on-accent);
+}
+.qe-prompt {
+  font-weight: 600;
+  margin-bottom: var(--qe-space-2);
+}
+.qe-answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--qe-space-1);
+}
+.qe-answer {
+  display: grid;
+  grid-template-columns: 1.8462rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--qe-space-2);
+  min-height: 2.4615rem;
+  padding: 0 var(--qe-space-2);
+}
+.qe-answer[data-correct='true'] {
+  background: var(--qe-page-ok-weak);
+}
+.qe-answer-letter {
+  color: var(--qe-page-muted);
+}
+.qe-markcorrect {
+  font: var(--qe-fs-m)/1 var(--qe-font-ui);
+  height: 1.8462rem;
+  padding: 0 0.6154rem;
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+  cursor: default;
+}
+.qe-markcorrect[aria-pressed='true'] {
+  color: var(--qe-page-ok);
+  border-color: var(--qe-page-ok);
+  background: transparent;
+  font-weight: 600;
+}
+.qe-answers[data-has-correct='true'] .qe-markcorrect[aria-pressed='false'] {
+  opacity: 0;
+}
+.qe-answers[data-has-correct='true'] .qe-answer:hover .qe-markcorrect,
+.qe-answers[data-has-correct='true'] .qe-answer:focus-within .qe-markcorrect {
+  opacity: 1;
+}
+.qe-markcorrect:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 2px;
+}
+.qe-addanswer {
+  margin-top: var(--qe-space-2);
+}
+.qe-page .qe-btn {
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border-color: var(--qe-page-control);
+}
+.qe-howanswer {
+  margin-top: var(--qe-space-6);
+  padding-top: var(--qe-space-3);
+  border-top: 1px solid var(--qe-page-rule);
+  font-family: var(--qe-font-ui);
+  font-size: var(--qe-fs-ui);
+}
+.qe-howanswer-title {
+  color: var(--qe-page-muted);
+  margin-bottom: var(--qe-space-2);
+}
+.qe-howanswer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+}
+.qe-howanswer .qe-btn:disabled {
+  color: var(--qe-page-muted);
+  border-style: dashed;
+}
+
+.qe-xml {
+  margin: var(--qe-space-4);
+  padding: var(--qe-space-4);
+  background: var(--qe-surface);
+  border: 1px solid var(--qe-ctrl-border);
+  font: var(--qe-fs-m)/1.5 var(--qe-font-mono);
+  white-space: pre-wrap;
+}
+.qe-structure {
+  padding: var(--qe-space-3);
+}
+.qe-structure-title {
+  font-size: var(--qe-fs-l);
+  font-weight: 600;
+  margin-bottom: var(--qe-space-2);
+}
+.qe-structure .qe-tree {
+  background: var(--qe-surface);
+  border: 1px solid var(--qe-ctrl-border);
+  max-width: 36.9231rem;
+}
+
+.qe-previewbar {
+  display: flex;
+  gap: var(--qe-space-2);
+  padding: var(--qe-space-2) var(--qe-space-4);
+  background: var(--qe-chrome);
+  border-bottom: 1px solid var(--qe-rule-strong);
+}
+.qe-page-preview {
+  margin-top: var(--qe-space-4);
+}
+.qe-choice-row {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+  min-height: 2.4615rem;
+  accent-color: var(--qe-page-accent);
+}
+.qe-submit {
+  margin-top: var(--qe-space-3);
+}
+.qe-result {
+  padding: var(--qe-space-3);
+  display: grid;
+  gap: var(--qe-space-3);
+}
+.qe-result-summary {
+  font-weight: 600;
+}
+.qe-result-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--qe-space-1) var(--qe-space-3);
+  margin: 0;
+}
+.qe-result-list dt {
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-m);
+}
+.qe-result-list dd {
+  margin: 0;
+}
+.qe-details summary {
+  cursor: default;
+  font-weight: 600;
+  font-size: var(--qe-fs-m);
+}
+.qe-details summary:focus-visible {
+  outline-offset: 2px;
+}
+@media (max-width: 699px) {
+  .qe-start-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qe-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qe-page {
+    padding: var(--qe-space-4);
+    margin: var(--qe-space-2);
+  }
+}
+.qe-page .qe-muted {
+  color: var(--qe-page-muted);
+}
+
+/* page dialogs */
+.qe-formula-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0;
+}
+.qe-formula-preview {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  min-height: 2em;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 0.8em;
+}
+.qe-formula-source {
+  width: 100%;
+  font-family: monospace;
+}
+input[data-invalid='true'] {
+  border-color: var(--qe-error, #b00020);
+  outline: 2px solid var(--qe-error, #b00020);
+}
+.qe-error {
+  color: var(--qe-error, #b00020);
+}
+
+/* page properties */
+.qe-page-title {
+  margin: 0 0 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.qe-page-note {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--qe-warning, #b26a00);
+  overflow-wrap: anywhere;
+}
+.qe-page-classes {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.qe-page-classes legend {
+  padding: 0;
+  font-weight: 600;
+}
+.qe-page-class {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 24px;
+  overflow-wrap: anywhere;
+}
+.qe-page-classlist {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* page editor (vlak.md) */
+.qe-pageview {
+  display: block;
+}
+.qe-pagebars {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--qe-chrome);
+}
+.qe-showbar {
+  background: var(--qe-chrome);
+  border-bottom: 1px solid var(--qe-rule-strong);
+  padding: var(--qe-space-2) var(--qe-space-4);
+}
+.qe-showbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-4);
+}
+.qe-showbar-label,
+.qe-showbar-margin {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+}
+.qe-showas {
+  width: auto;
+  min-width: 14rem;
+  background: var(--qe-surface);
+  color: var(--qe-text);
+}
+.qe-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-3);
+  margin-top: var(--qe-space-2);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border: 1px solid var(--qe-rule-strong);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+}
+.qe-pastebar {
+  margin: var(--qe-space-2) var(--qe-space-4);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border: 1px solid var(--qe-rule-strong);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+}
+.qe-pastebar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+  margin-top: var(--qe-space-2);
+}
+.qe-sheet-host {
+  min-height: 20rem;
+}
+.qe-sheet {
+  outline: none;
+  min-height: 20rem;
+  white-space: pre-wrap;
+}
+.qe-sheet:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 6px;
+}
+.qe-sheet p,
+.qe-sheet h2,
+.qe-sheet h3,
+.qe-sheet h4,
+.qe-sheet ul,
+.qe-sheet ol,
+.qe-sheet table,
+.qe-sheet blockquote {
+  margin: 0 0 var(--qe-space-4);
+}
+.qe-sheet h2 {
+  font-size: 1.5em;
+}
+.qe-sheet h3 {
+  font-size: 1.25em;
+}
+.qe-sheet table {
+  border-collapse: collapse;
+}
+.qe-sheet td,
+.qe-sheet th {
+  border: 1px solid var(--qe-page-rule);
+  padding: 0.25em 0.5em;
+  min-width: 3em;
+}
+.qe-sheet .qe-object {
+  white-space: normal;
+}
+.qe-sheet .qe-object:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 4px;
+}
+.qe-sheet .qe-object.qe-selected,
+.qe-sheet .ProseMirror-selectednode {
+  border: 2px solid var(--qe-page-accent);
+}
+.qe-sheet .qe-object.qe-selected > .qe-object-tab {
+  background: var(--qe-page-accent);
+  color: var(--qe-page-on-accent);
+}
+.qe-sheet .qe-answer {
+  display: list-item;
+  list-style: upper-alpha inside;
+  min-height: 0;
+  padding: 0 var(--qe-space-2);
+}
+.qe-atom {
+  display: inline-block;
+  vertical-align: baseline;
+  padding: 0 0.15em;
+  border-radius: var(--qe-radius);
+}
+.qe-atom:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 2px;
+}
+.qe-atom.qe-selected,
+.qe-atom.ProseMirror-selectednode {
+  outline: 2px solid var(--qe-page-accent);
+}
+.qe-image[data-needs-description='true'] {
+  outline: 2px dashed var(--qe-error);
+}
+.qe-image img {
+  max-width: 100%;
+}
+.qe-cond-hidden {
+  display: none;
+}
+.qe-notshown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+  align-items: center;
+  margin: 0 0 var(--qe-space-4);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border: 1px dashed var(--qe-page-object-rule);
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+  white-space: normal;
+}
+.qe-notshown button {
+  font: inherit;
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+  padding: 0 var(--qe-space-2);
+}
+.qe-margin .qe-margin-mark {
+  position: absolute;
+  left: -2.2rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  font: var(--qe-fs-s) var(--qe-font-ui);
+  background: transparent;
+  color: var(--qe-page-muted);
+  border: 0;
+}
+.qe-situation-author .qe-pastenote {
+  border-left: 3px solid var(--qe-page-warn);
+  padding-left: var(--qe-space-2);
+}
+.qe-pastebar summary {
+  display: inline-block;
+  min-height: 1.8462rem;
+  padding: 0.25rem 0;
+  cursor: default;
+}
+.qe-pastebar details {
+  margin: var(--qe-space-1) 0;
+}
+.qe-pastebar-actions .qe-btn {
+  min-height: 1.8462rem;
+}
+.qe-pastebar p {
+  margin: 0 0 var(--qe-space-1);
+}
+
+/* interaction pairs (match, associate) */
+.qe-ix-pairs {
+  display: grid;
+  gap: var(--qe-space-3);
+}
+.qe-ix-pairs .qe-ix-prompt,
+.qe-ix-pairs .qe-ix-text {
+  width: 100%;
+  min-height: 2rem;
+  padding: 0 var(--qe-space-2);
+  font: inherit;
+  color: var(--qe-page-text);
+  background: var(--qe-page-bg);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-ix-pairs .qe-ix-prompt {
+  font-weight: 600;
+}
+.qe-ix-pairs input:focus-visible,
+.qe-ix-pairs button:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 2px;
+}
+.qe-ix-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-4);
+}
+.qe-ix-set {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.qe-ix-set-heading {
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-s) var(--qe-font-ui);
+  margin-bottom: var(--qe-space-1);
+}
+.qe-ix-pairs .qe-ix-rows {
+  list-style: none;
+  margin: 0 0 var(--qe-space-2);
+  padding: 0;
+  display: grid;
+  gap: var(--qe-space-1);
+}
+.qe-ix-pairs .qe-ix-row {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--qe-space-2);
+}
+.qe-ix-gutter {
+  color: var(--qe-page-muted);
+  text-align: center;
+}
+.qe-ix-pairs .qe-ix-add {
+  font: var(--qe-fs-m) var(--qe-font-ui);
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+  padding: 0 var(--qe-space-2);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-ix-table {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+.qe-ix-table caption {
+  text-align: left;
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-s) var(--qe-font-ui);
+  padding-bottom: var(--qe-space-1);
+}
+.qe-ix-table th,
+.qe-ix-table td {
+  border: 1px solid var(--qe-page-rule);
+  padding: var(--qe-space-1) var(--qe-space-2);
+  text-align: center;
+  font-weight: 400;
+}
+.qe-ix-table th[scope='row'] {
+  text-align: left;
+}
+.qe-ix-pair {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--qe-page-accent);
+}
+.qe-ix-summary {
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-s) var(--qe-font-ui);
+  margin-right: var(--qe-space-3);
+}
+.qe-ix-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.qe-props-items {
+  width: 100%;
+  border-collapse: collapse;
+}
+.qe-props-items th {
+  text-align: left;
+  font-weight: 400;
+  padding-right: var(--qe-space-2);
+}
+.qe-props-items .qe-input {
+  min-width: 3rem;
+}
+
+/* inline interactions: chip, popover, long answer box */
+.qe-chip {
+  display: inline-block;
+  padding: 0 0.4em;
+  border: 1px dashed var(--qe-page-object-rule);
+  border-radius: var(--qe-radius);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  cursor: default;
+}
+.qe-chip:hover {
+  border-style: solid;
+}
+.qe-chip.qe-selected,
+.qe-chip.ProseMirror-selectednode {
+  border: 2px solid var(--qe-page-accent);
+}
+.qe-popover {
+  position: fixed;
+  z-index: 30;
+  min-width: 18rem;
+  max-width: min(28rem, calc(100vw - 16px));
+  padding: var(--qe-space-3);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  border: 1px solid var(--qe-rule-strong);
+  border-radius: var(--qe-radius);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+}
+.qe-ix-pop {
+  display: grid;
+  gap: var(--qe-space-2);
+}
+.qe-ix-pop .qe-ix-title {
+  font-weight: 600;
+}
+.qe-ix-pop .qe-ix-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--qe-space-1);
+}
+.qe-ix-pop .qe-ix-row {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+}
+.qe-ix-pop input[type='text'],
+.qe-ix-pop select {
+  flex: 1;
+  min-height: var(--qe-h-ctrl);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  border: 1px solid var(--qe-ctrl-border);
+  border-radius: var(--qe-radius);
+  padding: 0 0.4615rem;
+}
+.qe-ix-pop button {
+  min-height: var(--qe-h-ctrl);
+  min-width: 24px;
+  padding: 0 var(--qe-space-2);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  border: 1px solid var(--qe-ctrl-border);
+  border-radius: var(--qe-radius);
+  justify-self: start;
+}
+.qe-ix-pop input[type='radio'],
+.qe-ix-pop input[type='checkbox'] {
+  min-width: 24px;
+  min-height: 24px;
+}
+.qe-ix-pop .qe-ix-check,
+.qe-ix-pop .qe-ix-field {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+}
+.qe-ix-pop .qe-ix-try {
+  display: grid;
+  gap: var(--qe-space-2);
+  padding-top: var(--qe-space-2);
+  border-top: 1px solid var(--qe-rule-strong);
+}
+.qe-ix-pop .qe-ix-hint {
+  color: var(--qe-text-muted, var(--qe-text));
+}
+.qe-ix-box {
+  margin: var(--qe-space-2) 0;
+  padding: var(--qe-space-2);
+  border: 1px solid var(--qe-page-object-rule);
+  color: var(--qe-page-muted);
+  white-space: normal;
+}
+.qe-ix .qe-ix-prompt {
+  width: 100%;
+  font: inherit;
+  font-weight: 600;
+  background: transparent;
+  color: var(--qe-page-text);
+  border: 0;
+  border-bottom: 1px solid var(--qe-page-rule);
+}
+.qe-ix-foot {
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+}
+.qe-ix .qe-ix-add,
+.qe-ix .qe-ix-mark {
+  font: var(--qe-fs-m) var(--qe-font-ui);
+  min-height: 24px;
+  padding: 0 var(--qe-space-2);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+
+/* gap match and hottext (interacties.md 2.5, 2.7) */
+.qe-gapmatch .qe-object-content,
+.qe-hottext .qe-object-content {
+  white-space: normal;
+}
+.qe-gapmatch .qe-gap-text-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qe-space-1);
+  margin: 0 var(--qe-space-2) var(--qe-space-2) 0;
+  padding: 0 var(--qe-space-2);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+}
+.qe-gap-text {
+  min-width: 2ch;
+  outline: none;
+}
+.qe-gap-text-remove {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--qe-page-text);
+  font: inherit;
+}
+.qe-gap-text-remove[aria-disabled='true'] {
+  color: var(--qe-page-muted);
+}
+.qe-gap,
+.qe-hottext-word {
+  display: inline-block;
+  margin: 0 0.15em;
+  padding: 0 var(--qe-space-2);
+  border: 1px dashed var(--qe-page-control);
+  border-radius: var(--qe-radius);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  cursor: default;
+}
+.qe-gap {
+  min-width: 4ch;
+  border-style: solid;
+}
+.qe-hottext-word[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--qe-page-ok);
+  color: var(--qe-page-ok);
+  font-weight: 600;
+}
+.qe-gap:focus-visible,
+.qe-hottext-word:focus-visible,
+.qe-gap-text-remove:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 2px;
+}
+.qe-gap.ProseMirror-selectednode,
+.qe-hottext-word.ProseMirror-selectednode {
+  outline: 2px solid var(--qe-page-accent);
+}
+.qe-gapmatch .qe-ix-add,
+.qe-gapmatch .qe-gap-panel button,
+.qe-hottext .qe-ix-offer button {
+  min-height: 1.8462rem;
+  padding: 0 0.6154rem;
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+  font: var(--qe-fs-m)/1 var(--qe-font-ui);
+}
+.qe-gap-panel,
+.qe-hottext .qe-ix-offer {
+  margin-top: var(--qe-space-2);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border: 1px solid var(--qe-page-rule);
+  background: var(--qe-page-bg);
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+}
+.qe-gap-words,
+.qe-gap-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-3);
+  align-items: center;
+}
+.qe-gap-panel-foot {
+  margin-top: var(--qe-space-2);
+}
+
+/* flags */
+.qe-flagged {
+  position: relative;
+}
+.qe-flagged::after {
+  content: attr(data-flag);
+  position: absolute;
+  top: calc(var(--qe-space-2) * -1);
+  right: var(--qe-space-2);
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 var(--qe-space-1);
+  font: var(--qe-fs-s) / 1.4 var(--qe-font-ui);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-warn);
+  border: var(--qe-focus-width) solid var(--qe-page-warn);
+  border-radius: var(--qe-radius);
+  pointer-events: none;
+}
+.qe-flagged.qe-flag-error::after {
+  color: var(--qe-error);
+  border-color: var(--qe-error);
+}
+span.qe-flagged::after {
+  display: none;
+}
+span.qe-flagged {
+  outline: var(--qe-focus-width) dashed var(--qe-page-warn);
+}
+span.qe-flagged.qe-flag-error {
+  outline-color: var(--qe-error);
+}
+
+/* change type */
+.qe-convert-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: var(--qe-space-3);
+}
+.qe-convert-table th,
+.qe-convert-table td {
+  border: 1px solid var(--qe-rule-strong);
+  padding: var(--qe-space-1) var(--qe-space-2);
+  text-align: left;
+  vertical-align: top;
+}
+.qe-convert-reason {
+  margin-top: var(--qe-space-3);
+  color: var(--qe-text);
+}
+
+/* try it */
+.qe-trying > .qe-object-body,
+.qe-trying > .qe-object-content {
+  display: none;
+}
+.qe-try {
+  display: grid;
+  gap: var(--qe-space-2);
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+}
+.qe-try-set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.qe-try-legend,
+.qe-try-prompt {
+  font-weight: 600;
+  margin-bottom: var(--qe-space-2);
+}
+.qe-try-row {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+  min-height: var(--qe-h-ctrl);
+}
+.qe-try-order,
+.qe-try-gaps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qe-try-move {
+  min-width: var(--qe-h-ctrl);
+  min-height: var(--qe-h-ctrl);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-try-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+}
+.qe-try-actions button {
+  min-height: var(--qe-h-ctrl);
+  padding: 0 var(--qe-space-3);
+  font: inherit;
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-try-result {
+  margin: 0;
+  color: var(--qe-page-muted);
+}
+.qe-try button:focus-visible,
+.qe-try input:focus-visible,
+.qe-try select:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 2px;
+}
+
+/* Forced colours: the object tab on the page stays readable (system colours only). */
+@media (forced-colors: active) {
+  .qe-object-tab,
+  .qe-object[data-selected='true'] .qe-object-tab,
+  .qe-sheet .qe-object.qe-selected > .qe-object-tab {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Step 0b, variant A "The Office family": component overrides on top of packages/ui shell.css and
+   apps/web app.css. Loaded after both. Colours only from tokens (tokens.json → tokens.css).
+   Principles kept from ADR 0005: one accent, focus ≠ selection, severity = shape + word,
+   forced colours, reduced motion, no fills as the only signal.
+   Fluent 2 cues: neutral greys, 4 px controls / 8 px for what floats, two-layer shadows only on
+   menus, popovers and dialogs, underline tabs, a black/white focus ring. */
+
+/* ---------- base ---------- */
+body { font-feature-settings: 'tnum' 0; letter-spacing: 0; }
+:focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: var(--qe-focus-offset); border-radius: var(--qe-radius); }
+
+/* ---------- layout fixes found while restyling (also wrong in the current style; report to frontend) ----------
+   .qe-shell has six grid rows for four in-flow children, so the body got its content height and the
+   status bar floated mid-window. A column flex keeps the order and lets the body take the rest. */
+.qe-shell { display: flex; flex-direction: column; }
+.qe-shell > .qe-body { flex: 1 1 auto; min-height: 0; }
+.qe-shell > * { flex: none; }
+.qe-shell > .qe-body { flex: 1 1 auto; }
+
+/* ---------- top bar, menu bar ---------- */
+.qe-topbar { border-bottom-color: var(--qe-rule); }
+.qe-menutitle { margin: 3px 1px; height: calc(var(--qe-h-bar) - 6px); padding: 0 0.6154rem; border-radius: var(--qe-radius); }
+.qe-menutitle[aria-expanded='true'] { background: var(--qe-pressed); }
+.qe-menu {
+  padding: 4px; border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l);
+  box-shadow: var(--qe-menu-shadow); background: var(--qe-surface);
+}
+.qe-menu .qe-menu { top: -5px; }
+.qe-menuitem { border-left: 0; border-radius: var(--qe-radius); padding: 0 0.6154rem 0 0.3077rem; }
+.qe-menuitem:hover, .qe-menuitem:focus-visible, .qe-menuitem[aria-expanded='true'] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 3px 0 0 var(--qe-accent); }
+.qe-menu-sep { margin: 4px -4px; background: var(--qe-rule); }
+.qe-menuitem-tag { border-style: solid; border-color: var(--qe-rule-strong); }
+
+/* ---------- search ---------- */
+.qe-search-input { border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); background: var(--qe-surface); }
+.qe-search-input:hover { border-color: var(--qe-ctrl-border); }
+.qe-search-list { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); padding: 4px; }
+.qe-search-opt { border-left: 0; border-radius: var(--qe-radius); }
+.qe-search-opt[aria-selected='true'] { box-shadow: inset 3px 0 0 var(--qe-accent); }
+
+/* ---------- toolbar ---------- */
+.qe-toolbar { gap: 4px; padding: 0 var(--qe-space-2); border-bottom-color: var(--qe-rule); background: var(--qe-chrome); }
+.qe-toolbar-sep { margin: 0.6154rem 0.3077rem; background: var(--qe-rule-strong); }
+.qe-tbtn { border-radius: var(--qe-radius); padding: 0 0.4615rem; }
+.qe-tbtn-text { padding: 0 0.7692rem; background: var(--qe-surface); border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); font-weight: 600; }
+.qe-tbtn-text:hover:not([data-disabled]) { background: var(--qe-hover); border-color: var(--qe-ctrl-border); }
+.qe-tbtn[data-pressed], .qe-tbtn[aria-pressed='true'] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-color: var(--qe-accent); }
+.qe-tbtn[data-disabled] { border-style: dashed; border-color: var(--qe-rule-strong); }
+.qe-contextgroup { border-left-color: var(--qe-rule-strong); }
+
+/* ---------- document tabs and panel tabs: underline tabs (Fluent TabList) ---------- */
+.qe-doctabs { gap: 2px; align-items: stretch; border-bottom-color: var(--qe-rule); }
+/* .qe-doctab-wrap holds the tab and its close button; it had no style, so they stacked */
+.qe-doctab-wrap { display: flex; align-items: center; border-bottom: 3px solid transparent; border-radius: var(--qe-radius) var(--qe-radius) 0 0; }
+.qe-doctab-wrap[data-selected='true'] { background: var(--qe-panel); border-bottom-color: var(--qe-accent); }
+.qe-doctab-wrap:hover:not([data-selected='true']) { background: var(--qe-hover); }
+.qe-doctab { border-top: 0; background: transparent; }
+.qe-doctab:hover { background: transparent; }
+.qe-doctab[aria-selected='true'] { background: transparent; font-weight: 600; }
+.qe-doctab:not([aria-selected='true']) { color: var(--qe-text-muted); }
+.qe-doctab-wrap:hover .qe-doctab { color: var(--qe-text); }
+.qe-doctab-close { display: inline-flex; align-items: center; justify-content: center; min-width: 1.8462rem; min-height: 1.8462rem; margin-right: 2px; border: 0; background: transparent; border-radius: var(--qe-radius); }
+.qe-tablist { gap: 2px; padding: 0 var(--qe-space-1); background: var(--qe-panel); border-bottom-color: var(--qe-rule); }
+.qe-tab { border-top: 0; border-bottom: 3px solid transparent; border-radius: var(--qe-radius) var(--qe-radius) 0 0; color: var(--qe-text-muted); padding: 0 var(--qe-space-2); }
+.qe-tab[data-selected] { background: transparent; color: var(--qe-text); border-bottom-color: var(--qe-accent); }
+.qe-tab[data-hovered]:not([data-selected]) { color: var(--qe-text); background: var(--qe-hover); }
+
+/* ---------- panels and property forms ---------- */
+.qe-side-left { border-right-color: var(--qe-rule); }
+.qe-side-right { border-left-color: var(--qe-rule); }
+.qe-panelhead { background: var(--qe-panel); border-bottom-color: var(--qe-rule); }
+.qe-panelhead-title, .qe-pkg-title { font-size: var(--qe-fs-l); font-weight: 600; }
+.qe-iconbtn { border-radius: var(--qe-radius); }
+.qe-breadcrumb { border-bottom: 0; padding-top: var(--qe-space-2); }
+.qe-section { border-bottom-color: var(--qe-rule); }
+.qe-section-toggle { min-height: 2.4615rem; font-size: var(--qe-fs-ui); border-radius: var(--qe-radius); }
+.qe-section-toggle:hover { background: var(--qe-hover); }
+.qe-section-count { min-width: 1.5385rem; text-align: center; border-radius: 999px; background: var(--qe-pressed); font-size: var(--qe-fs-s); line-height: 1.3846rem; }
+.qe-section-body { gap: var(--qe-space-3); }
+.qe-prop { align-items: center; }
+.qe-prop-label { padding-top: 0; color: var(--qe-text); }
+
+/* fields: Fluent input — neutral sides, accessible bottom stroke, accent bar under focus */
+.qe-input, .qe-ix-pop select, .qe-ix-pop input[type='text'] {
+  min-height: var(--qe-h-ctrl); padding: 0 0.6154rem; border-radius: var(--qe-radius);
+  background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border);
+}
+.qe-input:hover { border-color: var(--qe-ctrl-border); }
+.qe-input:focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: -1px; box-shadow: inset 0 -2px 0 var(--qe-accent); }
+.qe-input[aria-invalid='true'] { border: 1px solid var(--qe-error); box-shadow: inset 0 -2px 0 var(--qe-error); }
+.qe-checkbox { width: 1.2308rem; height: 1.2308rem; border-radius: var(--qe-radius); }
+
+/* ---------- buttons ---------- */
+.qe-btn { min-height: var(--qe-h-ctrl); padding: 0 0.9231rem; border-radius: var(--qe-radius); border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); font-weight: 600; }
+.qe-btn:hover { background: var(--qe-hover); border-color: var(--qe-ctrl-border); }
+.qe-btn[aria-pressed='true'] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-color: var(--qe-accent); }
+.qe-btn-default { background: var(--qe-accent); color: var(--qe-on-accent); border-color: var(--qe-accent); }
+.qe-btn-default:hover { background: var(--qe-accent-hover); border-color: var(--qe-accent-hover); filter: none; }
+.qe-btn-default:active { background: var(--qe-accent-pressed); border-color: var(--qe-accent-pressed); }
+
+/* ---------- tree ---------- */
+.qe-treeitem { border-left: 0; border-radius: var(--qe-radius); margin: 0 var(--qe-space-1); }
+.qe-treeitem[data-selected] { box-shadow: inset 3px 0 0 var(--qe-accent); }
+
+/* ---------- status bar ---------- */
+.qe-statusbar { min-height: var(--qe-h-status); border-top-color: var(--qe-rule); background: var(--qe-chrome); }
+.qe-problem-counter { border-radius: var(--qe-radius); padding: 0 var(--qe-space-2); }
+.qe-segment { border-color: var(--qe-rule-strong); border-radius: var(--qe-radius); overflow: hidden; }
+.qe-segment button + button { border-left-color: var(--qe-rule-strong); }
+.qe-segment button { min-height: calc(var(--qe-h-status) - 4px); }
+.qe-segment button[aria-pressed='true'] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 0 -2px 0 var(--qe-accent); }
+
+/* ---------- problems: severity = icon + word + a bar; colour is the third signal ---------- */
+.qe-problems-panel { background: var(--qe-panel); border-top-color: var(--qe-rule-strong); }
+.qe-problem { border-bottom-color: var(--qe-rule); border-left: 3px solid transparent; padding: 0.3077rem var(--qe-space-3); align-items: center; }
+.qe-problem.qe-sev-error { border-left-color: var(--qe-error); }
+.qe-problem.qe-sev-warning { border-left-color: var(--qe-warn); }
+.qe-problem-sev { font-size: var(--qe-fs-s); text-transform: none; }
+
+/* ---------- dialogs ---------- */
+.qe-overlay { background: var(--qe-scrim); }
+.qe-dialog { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); box-shadow: var(--qe-dialog-shadow); }
+.qe-dialog-title { background: transparent; border-bottom: 0; padding: var(--qe-space-4) var(--qe-space-4) var(--qe-space-1); font-size: var(--qe-fs-l); }
+.qe-dialog-body { padding: var(--qe-space-2) var(--qe-space-4) var(--qe-space-4); }
+.qe-dialog-buttons { background: transparent; border-top: 0; padding: 0 var(--qe-space-4) var(--qe-space-4); }
+.qe-tooltip { border-radius: var(--qe-radius); border-color: var(--qe-rule-strong); }
+.qe-infobar { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-bottom-color: var(--qe-rule); }
+
+/* ---------- Start ---------- */
+.qe-start { background: var(--qe-panel); }
+.qe-doc:has(.qe-start) { background: var(--qe-panel); }
+.qe-start-title { font-size: var(--qe-fs-xl); font-weight: 600; letter-spacing: -0.01em; }
+.qe-start-block { border-top-color: var(--qe-rule); }
+.qe-tile { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); background: var(--qe-surface); }
+.qe-tile:hover:not(:disabled) { background: var(--qe-surface); border-color: var(--qe-accent); box-shadow: var(--qe-page-shadow); }
+.qe-tile:disabled { border-style: dashed; }
+
+/* ---------- the page: sheet on the desk, objects ---------- */
+.qe-page { box-shadow: var(--qe-page-shadow); }
+.qe-showbar, .qe-pagebars { background: var(--qe-panel); }
+.qe-object { border-radius: var(--qe-radius); border-color: var(--qe-page-object-rule); }
+.qe-object-tab { border-radius: var(--qe-radius); padding: 0 0.4615rem; }
+.qe-sheet .qe-object.qe-selected, .qe-sheet .ProseMirror-selectednode { border-radius: var(--qe-radius); }
+/* editor controls on the page use page tokens, so they stay light on the light page in the dark theme */
+.qe-page .qe-input, .qe-sheet .qe-input, .qe-sheet .qe-ix-row input, .qe-sheet input[type='text'], .qe-sheet select {
+  background: var(--qe-page-bg); color: var(--qe-page-text); border: 1px solid var(--qe-page-rule); border-bottom-color: var(--qe-page-control); border-radius: var(--qe-radius);
+}
+.qe-sheet .qe-btn, .qe-page .qe-btn { background: var(--qe-page-bg); color: var(--qe-page-text); border: 1px solid var(--qe-page-control); }
+.qe-sheet .qe-btn:hover, .qe-page .qe-btn:hover { background: var(--qe-page-ok-weak); }
+.qe-sheet input[type='checkbox'], .qe-sheet input[type='radio'] { accent-color: var(--qe-page-accent); }
+.qe-flagged.qe-flag-error::after { color: var(--qe-page-error); border-color: var(--qe-page-error); background: var(--qe-page-error-weak); }
+.qe-flagged::after { background: var(--qe-page-warn-weak); border-width: 1px; }
+span.qe-flagged.qe-flag-error { outline-color: var(--qe-page-error); }
+.qe-popover, .qe-ix-pop { border-radius: var(--qe-radius-l); box-shadow: var(--qe-menu-shadow); }
+
+/* ---------- forced colours: bars survive as borders, shadows go ---------- */
+@media (forced-colors: active) {
+  .qe-doctab-wrap[data-selected='true'], .qe-tab[data-selected] { border-bottom: 3px solid Highlight; }
+  .qe-doctab[aria-selected='true'], .qe-tab[data-selected] { text-decoration: underline; }
+  .qe-menuitem:hover, .qe-menuitem:focus-visible, .qe-menuitem[aria-expanded='true'], .qe-search-opt[aria-selected='true'], .qe-treeitem[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .qe-problem.qe-sev-error, .qe-problem.qe-sev-warning { border-left-color: CanvasText; }
+  .qe-dialog, .qe-menu, .qe-search-list { border: 1px solid CanvasText; }
+  .qe-section-count { border: 1px solid CanvasText; }
+  .qe-doctab-wrap:not([data-selected='true']), .qe-tab:not([data-selected]) { border-bottom-color: Canvas; }
+  /* the selected object's tab: a forced Canvas background would hide its HighlightText label */
+  .qe-sheet .qe-object.qe-selected > .qe-object-tab, .qe-object[data-selected='true'] .qe-object-tab { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+@media (prefers-reduced-motion: reduce) { .qe-menu, .qe-tooltip, .qe-search-list { animation: none; } }
+
+/* ---- style page only ---- */
+html, body { height: auto; }
+body { background: var(--qe-panel); color: var(--qe-text); }
+.sp { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 32px; }
+.sp h1 { font-size: var(--qe-fs-xl); font-weight: 600; margin: 0; }
+.sp h2 { font-size: var(--qe-fs-l); font-weight: 600; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--qe-rule); }
+.sp p.lead { color: var(--qe-text-muted); max-width: 75ch; margin: 6px 0 0; }
+.sp table.t { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); }
+.sp table.t th, .sp table.t td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--qe-rule); vertical-align: middle; font-weight: 400; }
+.sp table.t thead th { font-weight: 600; color: var(--qe-text-muted); }
+.sw { display: inline-block; width: 18px; height: 18px; vertical-align: middle; border: 1px solid var(--qe-rule-strong); border-radius: 4px; margin-right: 4px; }
+.pill { display: inline-block; min-width: 34px; text-align: center; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--qe-rule-strong); font-weight: 600; }
+.demo { background: var(--qe-chrome); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); overflow: hidden; }
+.demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.cap { font-size: var(--qe-fs-s); color: var(--qe-text-muted); margin: 6px 0 0; }
+.themes { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.shapes { display: flex; flex-wrap: wrap; gap: 16px; }
+.shape { width: 150px; height: 84px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); display: grid; place-items: center; font-size: var(--qe-fs-s); color: var(--qe-text-muted); text-align: center; }
+.staticmenu { position: static; display: block; width: 260px; }
+.desk { background: var(--qe-canvas); padding: 16px; }
+.desk .qe-page { margin: 0; min-height: 0; max-width: none; padding: 24px 32px; }
+@media (max-width: 600px) { .sp table.t td:nth-child(4), .sp table.t th:nth-child(4) { display: none; } }
+</style>
+</head>
+<body>
+<main class="sp">
+<header>
+  <h1>Variant A · The Office family</h1>
+  <p class="lead">Neutral greys and one Word-like blue, after Fluent 2 (Microsoft 365): the language of the tools teachers use every day. Focus is a black/white ring, never the blue of the selection. Controls 4 px, what floats 8 px with a soft two-layer shadow. The page itself stays as the student sees it.</p>
+  <div class="themes" role="group" aria-label="Theme"><span>Theme:</span><button class="qe-btn" type="button" data-theme-set="light" aria-pressed="false">Light</button><button class="qe-btn" type="button" data-theme-set="dark" aria-pressed="false">Dark</button><button class="qe-btn" type="button" data-theme-set="" aria-pressed="true">Follow the system</button></div>
+</header>
+
+<section aria-labelledby="h-comp"><h2 id="h-comp">Components</h2>
+<div class="demo-grid">
+  <div>
+    <div class="demo">
+      <div class="qe-topbar"><div class="qe-menubar"><span class="qe-menutitle">File</span><span class="qe-menutitle">Edit</span><span class="qe-menutitle" style="background:var(--qe-pressed)">Insert</span><span class="qe-menutitle">Format</span></div></div>
+      <div style="padding:6px 8px 12px">
+        <ul class="qe-menu staticmenu" aria-label="Insert menu (example)">
+          <li class="qe-menuitem" style="background:var(--qe-accent-weak);color:var(--qe-sel-text);box-shadow:inset 3px 0 0 var(--qe-accent)"><span class="qe-menuitem-label">Picture…</span></li>
+          <li class="qe-menuitem"><span class="qe-menuitem-label">Equation</span><span class="qe-menuitem-shortcut">Alt+=</span></li>
+          <li class="qe-menuitem" style="color:var(--qe-text-muted)"><span class="qe-menuitem-label">Table…</span><span class="qe-menuitem-tag">later</span></li>
+          <li class="qe-menu-sep" aria-hidden="true"></li>
+          <li class="qe-menuitem"><span class="qe-menuitem-label">Question</span><span class="qe-menuitem-arrow">›</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="cap">Menu bar and menu: 8 px, shadow16; the highlighted item is a tint with a bar, never only colour.</p>
+  </div>
+  <div>
+    <div class="demo">
+      <div class="qe-toolbar"><button class="qe-tbtn" type="button" aria-label="Bold"><b>B</b></button><button class="qe-tbtn" type="button" aria-pressed="true" aria-label="Italic"><i>I</i></button><span class="qe-toolbar-sep"></span><button class="qe-tbtn qe-tbtn-text" type="button">Insert question</button><button class="qe-tbtn" type="button" data-disabled="true" aria-disabled="true">Paragraph style</button></div>
+      <div class="qe-doctabs" style="padding-top:4px"><div class="qe-doctab-wrap"><span class="qe-doctab">Start</span></div><div class="qe-doctab-wrap" data-selected="true"><span class="qe-doctab" style="font-weight:600;color:var(--qe-text)">Light and growth •</span><span class="qe-doctab-close" aria-hidden="true">×</span></div></div>
+      <div class="qe-tablist"><span class="qe-tab" data-selected="true">Properties</span><span class="qe-tab">Item</span><span class="qe-tab">Accessibility</span></div>
+      <div style="background:var(--qe-panel);padding:8px 12px;display:grid;gap:12px">
+        <div class="qe-prop"><label class="qe-prop-label" for="d-pick">Students pick</label><select class="qe-input" id="d-pick"><option>Up to…</option></select></div>
+        <div class="qe-prop"><label class="qe-prop-label" for="d-min">At least</label><input class="qe-input" id="d-min" value="2" aria-invalid="true" aria-describedby="d-min-e"><span class="qe-prop-error" id="d-min-e">More than the correct answers allow.</span></div>
+        <div class="qe-prop"><span class="qe-prop-label">Shuffle</span><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="qe-checkbox" checked> each student</label></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="qe-btn" type="button">Cancel</button><button class="qe-btn qe-btn-default" type="button">Save</button></div>
+      </div>
+    </div>
+    <p class="cap">Toolbar (pressed = tint + border), underline tabs, fields with an accessible bottom stroke, the one filled button.</p>
+  </div>
+  <div>
+    <div class="demo" style="background:var(--qe-panel)">
+      <div class="qe-panelhead"><span class="qe-panelhead-title">Problems</span></div>
+      <ul class="qe-problems">
+        <li><span class="qe-problem qe-sev-error"><span class="qe-problem-sev">⬣ Error</span><span class="qe-problem-msg">The correct response has 1 value, but a candidate must give at least 2.</span><span class="qe-problem-place">AUTH-11</span></span></li>
+        <li><span class="qe-problem qe-sev-warning"><span class="qe-problem-sev">▲ Warning</span><span class="qe-problem-msg">Area 2 has no name.</span><span class="qe-problem-place">AUTH-09</span></span></li>
+        <li><span class="qe-problem qe-sev-note"><span class="qe-problem-sev">● Note</span><span class="qe-problem-msg">A choice interaction with one choice.</span><span class="qe-problem-place">AUTH-04</span></span></li>
+      </ul>
+      <div class="qe-statusbar"><span class="qe-status-seg">Item 1 of 1</span><span class="qe-status-seg qe-sev-error">⬣ 1 error</span><span class="qe-status-grow"></span><span class="qe-segment"><button type="button" aria-pressed="true">Page</button><button type="button" aria-pressed="false">XML</button></span></div>
+    </div>
+    <p class="cap">Severity = shape + word + bar; colour is the third signal.</p>
+  </div>
+  <div>
+    <div class="qe-dialog" role="group" aria-label="Dialog (example)" style="width:100%">
+      <div class="qe-dialog-title">Save package</div>
+      <div class="qe-dialog-body"><div class="qe-field"><label class="qe-field-label" for="d-name">Name</label><input class="qe-input" id="d-name" value="Light and growth"></div><p class="qe-dialog-note">One file with everything in it. Best for sharing.</p></div>
+      <div class="qe-dialog-buttons"><button class="qe-btn qe-btn-default" type="button">Save</button><button class="qe-btn" type="button">Cancel</button></div>
+    </div>
+    <p class="cap">Dialog: 8 px, shadow64, no grey title or button bands.</p>
+  </div>
+</div>
+<div style="margin-top:16px" class="desk">
+  <div class="qe-page" style="font-size:16px">
+    <p class="qe-page-p">A bean plant grew in sunlight for ten days.</p>
+    <div class="qe-object" data-selected="true" style="margin-top:18px"><span class="qe-object-tab" style="background:var(--qe-page-accent);color:var(--qe-page-on-accent)">Multiple choice question, 3 answers</span>
+      <p style="font-weight:600;margin:0 0 8px">Which pigment makes leaves green?</p>
+      <p style="margin:0 0 4px">A&nbsp; Xanthophyll</p><p style="margin:0 0 4px;background:var(--qe-page-ok-weak)">B&nbsp; Chlorophyll <span style="color:var(--qe-page-ok);font:600 var(--qe-fs-m) var(--qe-font-ui)">✓ correct</span></p><p style="margin:0">C&nbsp; Carotene</p>
+    </div>
+  </div>
+  <p class="cap">The page stays light in both themes (it is what students see); the object frame and its tab use the same blue as every selection.</p>
+</div>
+</section>
+
+<section aria-labelledby="h-col"><h2 id="h-col">Colours</h2>
+<table class="t"><thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Use</th></tr></thead><tbody>
+<tr><th scope="row"><code>--qe-canvas</code></th><td><span class="sw" style="background:#E8E8E8"></span> #E8E8E8</td><td><span class="sw" style="background:#141414"></span> #141414</td><td>Desk behind the page</td></tr>
+<tr><th scope="row"><code>--qe-chrome</code></th><td><span class="sw" style="background:#F5F5F5"></span> #F5F5F5</td><td><span class="sw" style="background:#1F1F1F"></span> #1F1F1F</td><td>Menu bar, toolbar, tab strips, status bar</td></tr>
+<tr><th scope="row"><code>--qe-panel</code></th><td><span class="sw" style="background:#FAFAFA"></span> #FAFAFA</td><td><span class="sw" style="background:#242424"></span> #242424</td><td>Side panels, property forms, problems list, Start</td></tr>
+<tr><th scope="row"><code>--qe-surface</code></th><td><span class="sw" style="background:#FFFFFF"></span> #FFFFFF</td><td><span class="sw" style="background:#2E2E2E"></span> #2E2E2E</td><td>Input fields, menus, dialogs, tiles, tooltips</td></tr>
+<tr><th scope="row"><code>--qe-text</code></th><td><span class="sw" style="background:#242424"></span> #242424</td><td><span class="sw" style="background:#F2F2F2"></span> #F2F2F2</td><td>Primary text in the tool</td></tr>
+<tr><th scope="row"><code>--qe-text-muted</code></th><td><span class="sw" style="background:#5C5C5C"></span> #5C5C5C</td><td><span class="sw" style="background:#ADADAD"></span> #ADADAD</td><td>Labels, hints, shortcuts, QTI names (&gt;= 4.5:1 on every background)</td></tr>
+<tr><th scope="row"><code>--qe-rule</code></th><td><span class="sw" style="background:#E6E6E6"></span> #E6E6E6</td><td><span class="sw" style="background:#383838"></span> #383838</td><td>Hairline between rows (decorative)</td></tr>
+<tr><th scope="row"><code>--qe-rule-strong</code></th><td><span class="sw" style="background:#D1D1D1"></span> #D1D1D1</td><td><span class="sw" style="background:#474747"></span> #474747</td><td>Divider between regions (decorative)</td></tr>
+<tr><th scope="row"><code>--qe-ctrl-border</code></th><td><span class="sw" style="background:#858585"></span> #858585</td><td><span class="sw" style="background:#8F8F8F"></span> #8F8F8F</td><td>Boundary of inputs and bordered buttons (&gt;= 3:1 on surface, panel and chrome)</td></tr>
+<tr><th scope="row"><code>--qe-hover</code></th><td><span class="sw" style="background:#EBEBEB"></span> #EBEBEB</td><td><span class="sw" style="background:#383838"></span> #383838</td><td>Hover background</td></tr>
+<tr><th scope="row"><code>--qe-pressed</code></th><td><span class="sw" style="background:#E0E0E0"></span> #E0E0E0</td><td><span class="sw" style="background:#424242"></span> #424242</td><td>Pressed / toggled-on background (always with a border or bar)</td></tr>
+<tr><th scope="row"><code>--qe-accent</code></th><td><span class="sw" style="background:#0F6CBD"></span> #0F6CBD</td><td><span class="sw" style="background:#479EF5"></span> #479EF5</td><td>Selection, current item, primary action (one accent)</td></tr>
+<tr><th scope="row"><code>--qe-accent-hover</code></th><td><span class="sw" style="background:#115EA3"></span> #115EA3</td><td><span class="sw" style="background:#62ABF5"></span> #62ABF5</td><td>Primary button hover</td></tr>
+<tr><th scope="row"><code>--qe-accent-pressed</code></th><td><span class="sw" style="background:#0C3B5E"></span> #0C3B5E</td><td><span class="sw" style="background:#2886DE"></span> #2886DE</td><td>Primary button pressed</td></tr>
+<tr><th scope="row"><code>--qe-accent-weak</code></th><td><span class="sw" style="background:#EBF3FC"></span> #EBF3FC</td><td><span class="sw" style="background:#0E2E4D"></span> #0E2E4D</td><td>Selected row tint (always with a bar or outline)</td></tr>
+<tr><th scope="row"><code>--qe-sel-text</code></th><td><span class="sw" style="background:#0C3B5E"></span> #0C3B5E</td><td><span class="sw" style="background:#D6E9FC"></span> #D6E9FC</td><td>Text on accent-weak</td></tr>
+<tr><th scope="row"><code>--qe-on-accent</code></th><td><span class="sw" style="background:#FFFFFF"></span> #FFFFFF</td><td><span class="sw" style="background:#0A1929"></span> #0A1929</td><td>Text on a filled accent</td></tr>
+<tr><th scope="row"><code>--qe-focus</code></th><td><span class="sw" style="background:#000000"></span> #000000</td><td><span class="sw" style="background:#FFFFFF"></span> #FFFFFF</td><td>Keyboard focus ring: black/white, never the selection blue (focus differs from selection)</td></tr>
+<tr><th scope="row"><code>--qe-error</code></th><td><span class="sw" style="background:#B10E1C"></span> #B10E1C</td><td><span class="sw" style="background:#F1707B"></span> #F1707B</td><td>Error text, icon, invalid-field border</td></tr>
+<tr><th scope="row"><code>--qe-error-weak</code></th><td><span class="sw" style="background:#FDF3F4"></span> #FDF3F4</td><td><span class="sw" style="background:#3F1D20"></span> #3F1D20</td><td>Error flag background</td></tr>
+<tr><th scope="row"><code>--qe-warn</code></th><td><span class="sw" style="background:#8A3707"></span> #8A3707</td><td><span class="sw" style="background:#F7A35C"></span> #F7A35C</td><td>Warning text and icon</td></tr>
+<tr><th scope="row"><code>--qe-warn-weak</code></th><td><span class="sw" style="background:#FFF4EB"></span> #FFF4EB</td><td><span class="sw" style="background:#3D2614"></span> #3D2614</td><td>Warning flag background</td></tr>
+<tr><th scope="row"><code>--qe-ok</code></th><td><span class="sw" style="background:#0E700E"></span> #0E700E</td><td><span class="sw" style="background:#6CCB5F"></span> #6CCB5F</td><td>Correct-answer marking, 'no problems'</td></tr>
+<tr><th scope="row"><code>--qe-note</code></th><td><span class="sw" style="background:#5C5C5C"></span> #5C5C5C</td><td><span class="sw" style="background:#ADADAD"></span> #ADADAD</td><td>Note-level problems (same as text-muted)</td></tr>
+<tr><th scope="row"><code>--qe-scrim</code></th><td><span class="sw" style="background:rgba(0, 0, 0, 0.4)"></span> rgba(0, 0, 0, 0.4)</td><td><span class="sw" style="background:rgba(0, 0, 0, 0.6)"></span> rgba(0, 0, 0, 0.6)</td><td>Behind a modal dialog</td></tr>
+<tr><th scope="row"><code>--qe-page-bg</code></th><td><span class="sw" style="background:#FFFFFF"></span> #FFFFFF</td><td><span class="sw" style="background:#F5F5F5"></span> #F5F5F5</td><td>The page (document plane and preview); stays light, a little dimmed in dark</td></tr>
+<tr><th scope="row"><code>--qe-page-text</code></th><td><span class="sw" style="background:#242424"></span> #242424</td><td><span class="sw" style="background:#242424"></span> #242424</td><td>Item text</td></tr>
+<tr><th scope="row"><code>--qe-page-muted</code></th><td><span class="sw" style="background:#5C5C5C"></span> #5C5C5C</td><td><span class="sw" style="background:#575757"></span> #575757</td><td>Editor-only labels on the page (object tab)</td></tr>
+<tr><th scope="row"><code>--qe-page-rule</code></th><td><span class="sw" style="background:#E0E0E0"></span> #E0E0E0</td><td><span class="sw" style="background:#D6D6D6"></span> #D6D6D6</td><td>Decorative lines on the page</td></tr>
+<tr><th scope="row"><code>--qe-page-object-rule</code></th><td><span class="sw" style="background:#8F8F8F"></span> #8F8F8F</td><td><span class="sw" style="background:#858585"></span> #858585</td><td>Frame of an unselected inserted object (dashed)</td></tr>
+<tr><th scope="row"><code>--qe-page-control</code></th><td><span class="sw" style="background:#707070"></span> #707070</td><td><span class="sw" style="background:#6B6B6B"></span> #6B6B6B</td><td>Candidate radio/checkbox and page button outline (&gt;= 3:1)</td></tr>
+<tr><th scope="row"><code>--qe-page-accent</code></th><td><span class="sw" style="background:#0F6CBD"></span> #0F6CBD</td><td><span class="sw" style="background:#0F6CBD"></span> #0F6CBD</td><td>Selection frame and filled tab on the page</td></tr>
+<tr><th scope="row"><code>--qe-page-on-accent</code></th><td><span class="sw" style="background:#FFFFFF"></span> #FFFFFF</td><td><span class="sw" style="background:#FFFFFF"></span> #FFFFFF</td><td>Text on the filled tab</td></tr>
+<tr><th scope="row"><code>--qe-page-focus</code></th><td><span class="sw" style="background:#000000"></span> #000000</td><td><span class="sw" style="background:#000000"></span> #000000</td><td>Focus ring on the page (differs from the blue selection)</td></tr>
+<tr><th scope="row"><code>--qe-page-error</code></th><td><span class="sw" style="background:#B10E1C"></span> #B10E1C</td><td><span class="sw" style="background:#A50D1A"></span> #A50D1A</td><td>Error flag and invalid object on the page</td></tr>
+<tr><th scope="row"><code>--qe-page-error-weak</code></th><td><span class="sw" style="background:#FDF3F4"></span> #FDF3F4</td><td><span class="sw" style="background:#F9E9EA"></span> #F9E9EA</td><td>Error flag background on the page</td></tr>
+<tr><th scope="row"><code>--qe-page-warn</code></th><td><span class="sw" style="background:#8A3707"></span> #8A3707</td><td><span class="sw" style="background:#803306"></span> #803306</td><td>Warning flag on the page</td></tr>
+<tr><th scope="row"><code>--qe-page-warn-weak</code></th><td><span class="sw" style="background:#FFF4EB"></span> #FFF4EB</td><td><span class="sw" style="background:#FBEBDD"></span> #FBEBDD</td><td>Warning flag background on the page</td></tr>
+<tr><th scope="row"><code>--qe-page-ok</code></th><td><span class="sw" style="background:#0E700E"></span> #0E700E</td><td><span class="sw" style="background:#0D690D"></span> #0D690D</td><td>'Correct' marking on the page (editor-only)</td></tr>
+<tr><th scope="row"><code>--qe-page-ok-weak</code></th><td><span class="sw" style="background:#F1FAF1"></span> #F1FAF1</td><td><span class="sw" style="background:#E6F2E6"></span> #E6F2E6</td><td>Tint behind the correct choice (editor-only)</td></tr>
+</tbody></table></section>
+
+<section aria-labelledby="h-con"><h2 id="h-con">Contrast (WCAG 2.2)</h2>
+<table class="t"><thead><tr><th scope="col">Pair</th><th scope="col">Where</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Needed</th></tr></thead><tbody>
+<tr><td><code>text</code> on <code>chrome</code></td><td>tool text on menu bar / toolbar</td><td><span class="pill" style="color:#242424;background:#F5F5F5">Aa</span> 14.24</td><td><span class="pill" style="color:#F2F2F2;background:#1F1F1F">Aa</span> 14.72</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>text</code> on <code>panel</code></td><td>tool text on panels</td><td><span class="pill" style="color:#242424;background:#FAFAFA">Aa</span> 14.87</td><td><span class="pill" style="color:#F2F2F2;background:#242424">Aa</span> 13.87</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>text</code> on <code>surface</code></td><td>text in fields, menus, dialogs</td><td><span class="pill" style="color:#242424;background:#FFFFFF">Aa</span> 15.52</td><td><span class="pill" style="color:#F2F2F2;background:#2E2E2E">Aa</span> 12.13</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>text</code> on <code>canvas</code></td><td>text on the desk</td><td><span class="pill" style="color:#242424;background:#E8E8E8">Aa</span> 12.67</td><td><span class="pill" style="color:#F2F2F2;background:#141414">Aa</span> 16.46</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>text-muted</code> on <code>chrome</code></td><td>hints on chrome</td><td><span class="pill" style="color:#5C5C5C;background:#F5F5F5">Aa</span> 6.13</td><td><span class="pill" style="color:#ADADAD;background:#1F1F1F">Aa</span> 7.34</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>text-muted</code> on <code>panel</code></td><td>hints on panels</td><td><span class="pill" style="color:#5C5C5C;background:#FAFAFA">Aa</span> 6.41</td><td><span class="pill" style="color:#ADADAD;background:#242424">Aa</span> 6.92</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>text-muted</code> on <code>surface</code></td><td>hints in menus/dialogs</td><td><span class="pill" style="color:#5C5C5C;background:#FFFFFF">Aa</span> 6.69</td><td><span class="pill" style="color:#ADADAD;background:#2E2E2E">Aa</span> 6.05</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>text-muted</code> on <code>hover</code></td><td>hint on a hovered row</td><td><span class="pill" style="color:#5C5C5C;background:#EBEBEB">Aa</span> 5.61</td><td><span class="pill" style="color:#ADADAD;background:#383838">Aa</span> 5.23</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>text</code> on <code>hover</code></td><td>text on hover</td><td><span class="pill" style="color:#242424;background:#EBEBEB">Aa</span> 13.02</td><td><span class="pill" style="color:#F2F2F2;background:#383838">Aa</span> 10.47</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>text</code> on <code>pressed</code></td><td>text on pressed</td><td><span class="pill" style="color:#242424;background:#E0E0E0">Aa</span> 11.76</td><td><span class="pill" style="color:#F2F2F2;background:#424242">Aa</span> 8.98</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>sel-text</code> on <code>accent-weak</code></td><td>selected row text</td><td><span class="pill" style="color:#0C3B5E;background:#EBF3FC">Aa</span> 10.40</td><td><span class="pill" style="color:#D6E9FC;background:#0E2E4D">Aa</span> 11.16</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>on-accent</code> on <code>accent</code></td><td>primary button text</td><td><span class="pill" style="color:#FFFFFF;background:#0F6CBD">Aa</span> 5.38</td><td><span class="pill" style="color:#0A1929;background:#479EF5">Aa</span> 6.32</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>on-accent</code> on <code>accent-hover</code></td><td>primary button hover</td><td><span class="pill" style="color:#FFFFFF;background:#115EA3">Aa</span> 6.66</td><td><span class="pill" style="color:#0A1929;background:#62ABF5">Aa</span> 7.32</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>on-accent</code> on <code>accent-pressed</code></td><td>primary button pressed</td><td><span class="pill" style="color:#FFFFFF;background:#0C3B5E">Aa</span> 11.65</td><td><span class="pill" style="color:#0A1929;background:#2886DE">Aa</span> 4.69</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>accent</code> on <code>surface</code></td><td>link / accent text on surface</td><td><span class="pill" style="color:#0F6CBD;background:#FFFFFF">Aa</span> 5.38</td><td><span class="pill" style="color:#479EF5;background:#2E2E2E">Aa</span> 4.84</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>accent</code> on <code>panel</code></td><td>selection bar on panel</td><td><span class="pill" aria-hidden="true" style="background:#FAFAFA;box-shadow:inset 0 -3px 0 #0F6CBD">&nbsp;</span> 5.16</td><td><span class="pill" aria-hidden="true" style="background:#242424;box-shadow:inset 0 -3px 0 #479EF5">&nbsp;</span> 5.53</td><td>3:1 ✓</td></tr>
+<tr><td><code>accent</code> on <code>chrome</code></td><td>tab underline on chrome</td><td><span class="pill" aria-hidden="true" style="background:#F5F5F5;box-shadow:inset 0 -3px 0 #0F6CBD">&nbsp;</span> 4.94</td><td><span class="pill" aria-hidden="true" style="background:#1F1F1F;box-shadow:inset 0 -3px 0 #479EF5">&nbsp;</span> 5.87</td><td>3:1 ✓</td></tr>
+<tr><td><code>focus</code> on <code>chrome</code></td><td>focus ring on chrome</td><td><span class="pill" aria-hidden="true" style="background:#F5F5F5;box-shadow:inset 0 -3px 0 #000000">&nbsp;</span> 19.26</td><td><span class="pill" aria-hidden="true" style="background:#1F1F1F;box-shadow:inset 0 -3px 0 #FFFFFF">&nbsp;</span> 16.48</td><td>3:1 ✓</td></tr>
+<tr><td><code>focus</code> on <code>panel</code></td><td>focus ring on panel</td><td><span class="pill" aria-hidden="true" style="background:#FAFAFA;box-shadow:inset 0 -3px 0 #000000">&nbsp;</span> 20.12</td><td><span class="pill" aria-hidden="true" style="background:#242424;box-shadow:inset 0 -3px 0 #FFFFFF">&nbsp;</span> 15.52</td><td>3:1 ✓</td></tr>
+<tr><td><code>focus</code> on <code>surface</code></td><td>focus ring on surface</td><td><span class="pill" aria-hidden="true" style="background:#FFFFFF;box-shadow:inset 0 -3px 0 #000000">&nbsp;</span> 21.00</td><td><span class="pill" aria-hidden="true" style="background:#2E2E2E;box-shadow:inset 0 -3px 0 #FFFFFF">&nbsp;</span> 13.58</td><td>3:1 ✓</td></tr>
+<tr><td><code>focus</code> on <code>accent-weak</code></td><td>focus ring on a selected row</td><td><span class="pill" aria-hidden="true" style="background:#EBF3FC;box-shadow:inset 0 -3px 0 #000000">&nbsp;</span> 18.76</td><td><span class="pill" aria-hidden="true" style="background:#0E2E4D;box-shadow:inset 0 -3px 0 #FFFFFF">&nbsp;</span> 13.85</td><td>3:1 ✓</td></tr>
+<tr><td><code>ctrl-border</code> on <code>surface</code></td><td>field boundary</td><td><span class="pill" aria-hidden="true" style="background:#FFFFFF;box-shadow:inset 0 -3px 0 #858585">&nbsp;</span> 3.69</td><td><span class="pill" aria-hidden="true" style="background:#2E2E2E;box-shadow:inset 0 -3px 0 #8F8F8F">&nbsp;</span> 4.20</td><td>3:1 ✓</td></tr>
+<tr><td><code>ctrl-border</code> on <code>panel</code></td><td>field boundary on panel</td><td><span class="pill" aria-hidden="true" style="background:#FAFAFA;box-shadow:inset 0 -3px 0 #858585">&nbsp;</span> 3.54</td><td><span class="pill" aria-hidden="true" style="background:#242424;box-shadow:inset 0 -3px 0 #8F8F8F">&nbsp;</span> 4.80</td><td>3:1 ✓</td></tr>
+<tr><td><code>ctrl-border</code> on <code>chrome</code></td><td>button boundary on chrome</td><td><span class="pill" aria-hidden="true" style="background:#F5F5F5;box-shadow:inset 0 -3px 0 #858585">&nbsp;</span> 3.38</td><td><span class="pill" aria-hidden="true" style="background:#1F1F1F;box-shadow:inset 0 -3px 0 #8F8F8F">&nbsp;</span> 5.10</td><td>3:1 ✓</td></tr>
+<tr><td><code>error</code> on <code>panel</code></td><td>error text</td><td><span class="pill" style="color:#B10E1C;background:#FAFAFA">Aa</span> 6.82</td><td><span class="pill" style="color:#F1707B;background:#242424">Aa</span> 5.43</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>error</code> on <code>surface</code></td><td>error text in a dialog</td><td><span class="pill" style="color:#B10E1C;background:#FFFFFF">Aa</span> 7.12</td><td><span class="pill" style="color:#F1707B;background:#2E2E2E">Aa</span> 4.75</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>error</code> on <code>error-weak</code></td><td>error flag</td><td><span class="pill" style="color:#B10E1C;background:#FDF3F4">Aa</span> 6.55</td><td><span class="pill" style="color:#F1707B;background:#3F1D20">Aa</span> 5.22</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>error</code> on <code>chrome</code></td><td>error count in status bar</td><td><span class="pill" style="color:#B10E1C;background:#F5F5F5">Aa</span> 6.53</td><td><span class="pill" style="color:#F1707B;background:#1F1F1F">Aa</span> 5.76</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>warn</code> on <code>panel</code></td><td>warning text</td><td><span class="pill" style="color:#8A3707;background:#FAFAFA">Aa</span> 7.65</td><td><span class="pill" style="color:#F7A35C;background:#242424">Aa</span> 7.65</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>warn</code> on <code>warn-weak</code></td><td>warning flag</td><td><span class="pill" style="color:#8A3707;background:#FFF4EB">Aa</span> 7.37</td><td><span class="pill" style="color:#F7A35C;background:#3D2614">Aa</span> 6.96</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>warn</code> on <code>chrome</code></td><td>warning count in status bar</td><td><span class="pill" style="color:#8A3707;background:#F5F5F5">Aa</span> 7.32</td><td><span class="pill" style="color:#F7A35C;background:#1F1F1F">Aa</span> 8.12</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>ok</code> on <code>panel</code></td><td>ok text</td><td><span class="pill" style="color:#0E700E;background:#FAFAFA">Aa</span> 6.02</td><td><span class="pill" style="color:#6CCB5F;background:#242424">Aa</span> 7.65</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>ok</code> on <code>chrome</code></td><td>no problems in status bar</td><td><span class="pill" style="color:#0E700E;background:#F5F5F5">Aa</span> 5.76</td><td><span class="pill" style="color:#6CCB5F;background:#1F1F1F">Aa</span> 8.12</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>page-text</code> on <code>page-bg</code></td><td>item text</td><td><span class="pill" style="color:#242424;background:#FFFFFF">Aa</span> 15.52</td><td><span class="pill" style="color:#242424;background:#F5F5F5">Aa</span> 14.24</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>page-muted</code> on <code>page-bg</code></td><td>object tab label</td><td><span class="pill" style="color:#5C5C5C;background:#FFFFFF">Aa</span> 6.69</td><td><span class="pill" style="color:#575757;background:#F5F5F5">Aa</span> 6.63</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>page-on-accent</code> on <code>page-accent</code></td><td>selected object tab</td><td><span class="pill" style="color:#FFFFFF;background:#0F6CBD">Aa</span> 5.38</td><td><span class="pill" style="color:#FFFFFF;background:#0F6CBD">Aa</span> 5.38</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>page-accent</code> on <code>page-bg</code></td><td>selection frame on the page</td><td><span class="pill" aria-hidden="true" style="background:#FFFFFF;box-shadow:inset 0 -3px 0 #0F6CBD">&nbsp;</span> 5.38</td><td><span class="pill" aria-hidden="true" style="background:#F5F5F5;box-shadow:inset 0 -3px 0 #0F6CBD">&nbsp;</span> 4.94</td><td>3:1 ✓</td></tr>
+<tr><td><code>page-focus</code> on <code>page-bg</code></td><td>focus ring on the page</td><td><span class="pill" aria-hidden="true" style="background:#FFFFFF;box-shadow:inset 0 -3px 0 #000000">&nbsp;</span> 21.00</td><td><span class="pill" aria-hidden="true" style="background:#F5F5F5;box-shadow:inset 0 -3px 0 #000000">&nbsp;</span> 19.26</td><td>3:1 ✓</td></tr>
+<tr><td><code>page-control</code> on <code>page-bg</code></td><td>candidate controls</td><td><span class="pill" aria-hidden="true" style="background:#FFFFFF;box-shadow:inset 0 -3px 0 #707070">&nbsp;</span> 4.95</td><td><span class="pill" aria-hidden="true" style="background:#F5F5F5;box-shadow:inset 0 -3px 0 #6B6B6B">&nbsp;</span> 4.89</td><td>3:1 ✓</td></tr>
+<tr><td><code>page-object-rule</code> on <code>page-bg</code></td><td>object frame</td><td><span class="pill" aria-hidden="true" style="background:#FFFFFF;box-shadow:inset 0 -3px 0 #8F8F8F">&nbsp;</span> 3.23</td><td><span class="pill" aria-hidden="true" style="background:#F5F5F5;box-shadow:inset 0 -3px 0 #858585">&nbsp;</span> 3.38</td><td>3:1 ✓</td></tr>
+<tr><td><code>page-error</code> on <code>page-bg</code></td><td>error flag on page</td><td><span class="pill" style="color:#B10E1C;background:#FFFFFF">Aa</span> 7.12</td><td><span class="pill" style="color:#A50D1A;background:#F5F5F5">Aa</span> 7.21</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>page-error</code> on <code>page-error-weak</code></td><td>error flag on its tint</td><td><span class="pill" style="color:#B10E1C;background:#FDF3F4">Aa</span> 6.55</td><td><span class="pill" style="color:#A50D1A;background:#F9E9EA">Aa</span> 6.69</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>page-warn</code> on <code>page-bg</code></td><td>warning flag on page</td><td><span class="pill" style="color:#8A3707;background:#FFFFFF">Aa</span> 7.98</td><td><span class="pill" style="color:#803306;background:#F5F5F5">Aa</span> 8.05</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>page-warn</code> on <code>page-warn-weak</code></td><td>warning flag on its tint</td><td><span class="pill" style="color:#8A3707;background:#FFF4EB">Aa</span> 7.37</td><td><span class="pill" style="color:#803306;background:#FBEBDD">Aa</span> 7.53</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>page-ok</code> on <code>page-bg</code></td><td>correct marking</td><td><span class="pill" style="color:#0E700E;background:#FFFFFF">Aa</span> 6.28</td><td><span class="pill" style="color:#0D690D;background:#F5F5F5">Aa</span> 6.33</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>page-ok</code> on <code>page-ok-weak</code></td><td>correct marking on its tint</td><td><span class="pill" style="color:#0E700E;background:#F1FAF1">Aa</span> 5.89</td><td><span class="pill" style="color:#0D690D;background:#E6F2E6">Aa</span> 5.98</td><td>4.5:1 ✓</td></tr>
+<tr><td><code>page-text</code> on <code>page-ok-weak</code></td><td>text of the correct answer</td><td><span class="pill" style="color:#242424;background:#F1FAF1">Aa</span> 14.55</td><td><span class="pill" style="color:#242424;background:#E6F2E6">Aa</span> 13.46</td><td>4.5:1 ✓</td></tr>
+</tbody></table></section>
+
+<section aria-labelledby="h-type"><h2 id="h-type">Type</h2>
+<p class="lead">Tool: &quot;Segoe UI Variable Text&quot;,  &quot;Segoe UI&quot;,  system-ui … (system font: Segoe UI Variable on Windows, SF Pro on macOS). Page: Source Serif 4, unchanged, because the renderer inherits it and students read it.</p>
+<p style="font-size:var(--qe-fs-xs);margin:0 0 6px"><code>--qe-fs-xs</code> 11px · QTI names (mono); never for primary information — Which pigment makes leaves green?</p><p style="font-size:var(--qe-fs-s);margin:0 0 6px"><code>--qe-fs-s</code> 12px · Status bar, hints, flags (Fluent Caption 1) — Which pigment makes leaves green?</p><p style="font-size:var(--qe-fs-m);margin:0 0 6px"><code>--qe-fs-m</code> 12px · Form labels, menu shortcuts — Which pigment makes leaves green?</p><p style="font-size:var(--qe-fs-ui);margin:0 0 6px"><code>--qe-fs-ui</code> 13px · Default tool text, menus (dense desktop body) — Which pigment makes leaves green?</p><p style="font-size:var(--qe-fs-l);margin:0 0 6px"><code>--qe-fs-l</code> 15px · Panel and dialog titles (semibold) — Which pigment makes leaves green?</p><p style="font-size:var(--qe-fs-xl);margin:0 0 6px"><code>--qe-fs-xl</code> 20px · Start screen title only (Fluent Title 3) — Which pigment makes leaves green?</p>
+<p style="font:1rem/1.5 var(--qe-font-page);font-size:16px;margin:8px 0 0">Page text, Source Serif 4 at 16 px / 1.5 — Which pigment makes leaves green?</p>
+<p style="font-family:var(--qe-font-mono);font-size:var(--qe-fs-xs);margin:4px 0 0">qti-choice-interaction max-choices="1" — mono for QTI names</p>
+</section>
+
+<section aria-labelledby="h-shape"><h2 id="h-shape">Shape, depth, space</h2>
+<div class="shapes">
+  <div class="shape" style="border-radius:var(--qe-radius)">radius 4 px<br>controls, rows, tabs</div>
+  <div class="shape" style="border-radius:var(--qe-radius-l)">radius 8 px<br>menus, tiles, dialogs</div>
+  <div class="shape" style="box-shadow:var(--qe-page-shadow)">page-shadow<br>the sheet, a hovered tile</div>
+  <div class="shape" style="box-shadow:var(--qe-menu-shadow);border-radius:var(--qe-radius-l)">menu-shadow<br>menus, popovers</div>
+  <div class="shape" style="box-shadow:var(--qe-dialog-shadow);border-radius:var(--qe-radius-l)">dialog-shadow<br>modal dialogs</div>
+</div>
+<p class="cap">Heights: controls 28 px, toolbar buttons 32 px, bars 32 px, toolbar 40 px, status bar 26 px. Spacing 4 · 8 · 12 · 16 · 24. Icons 16 px, 1.5 px stroke.</p>
+</section>
+</main>
+<script>
+(function () {
+  var bs = document.querySelectorAll('[data-theme-set]');
+  bs.forEach(function (b) { b.addEventListener('click', function () { var v = b.getAttribute('data-theme-set'); if (v) document.documentElement.setAttribute('data-theme', v); else document.documentElement.removeAttribute('data-theme'); bs.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }); });
+})();
+</script>
+</body>
+</html>

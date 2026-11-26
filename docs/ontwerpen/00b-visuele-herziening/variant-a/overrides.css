@@ -1,0 +1,168 @@
+/* Step 0b, variant A "The Office family": component overrides on top of packages/ui shell.css and
+   apps/web app.css. Loaded after both. Colours only from tokens (tokens.json → tokens.css).
+   Principles kept from ADR 0005: one accent, focus ≠ selection, severity = shape + word,
+   forced colours, reduced motion, no fills as the only signal.
+   Fluent 2 cues: neutral greys, 4 px controls / 8 px for what floats, two-layer shadows only on
+   menus, popovers and dialogs, underline tabs, a black/white focus ring. */
+
+/* ---------- base ---------- */
+body { font-feature-settings: 'tnum' 0; letter-spacing: 0; }
+:focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: var(--qe-focus-offset); border-radius: var(--qe-radius); }
+
+/* ---------- layout fixes found while restyling (also wrong in the current style; report to frontend) ----------
+   .qe-shell has six grid rows for four in-flow children, so the body got its content height and the
+   status bar floated mid-window. A column flex keeps the order and lets the body take the rest. */
+.qe-shell { display: flex; flex-direction: column; }
+.qe-shell > .qe-body { flex: 1 1 auto; min-height: 0; }
+.qe-shell > * { flex: none; }
+.qe-shell > .qe-body { flex: 1 1 auto; }
+
+/* ---------- top bar, menu bar ---------- */
+.qe-topbar { border-bottom-color: var(--qe-rule); }
+.qe-menutitle { margin: 3px 1px; height: calc(var(--qe-h-bar) - 6px); padding: 0 0.6154rem; border-radius: var(--qe-radius); }
+.qe-menutitle[aria-expanded='true'] { background: var(--qe-pressed); }
+.qe-menu {
+  padding: 4px; border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l);
+  box-shadow: var(--qe-menu-shadow); background: var(--qe-surface);
+}
+.qe-menu .qe-menu { top: -5px; }
+.qe-menuitem { border-left: 0; border-radius: var(--qe-radius); padding: 0 0.6154rem 0 0.3077rem; }
+.qe-menuitem:hover, .qe-menuitem:focus-visible, .qe-menuitem[aria-expanded='true'] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 3px 0 0 var(--qe-accent); }
+.qe-menu-sep { margin: 4px -4px; background: var(--qe-rule); }
+.qe-menuitem-tag { border-style: solid; border-color: var(--qe-rule-strong); }
+
+/* ---------- search ---------- */
+.qe-search-input { border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); background: var(--qe-surface); }
+.qe-search-input:hover { border-color: var(--qe-ctrl-border); }
+.qe-search-list { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); padding: 4px; }
+.qe-search-opt { border-left: 0; border-radius: var(--qe-radius); }
+.qe-search-opt[aria-selected='true'] { box-shadow: inset 3px 0 0 var(--qe-accent); }
+
+/* ---------- toolbar ---------- */
+.qe-toolbar { gap: 4px; padding: 0 var(--qe-space-2); border-bottom-color: var(--qe-rule); background: var(--qe-chrome); }
+.qe-toolbar-sep { margin: 0.6154rem 0.3077rem; background: var(--qe-rule-strong); }
+.qe-tbtn { border-radius: var(--qe-radius); padding: 0 0.4615rem; }
+.qe-tbtn-text { padding: 0 0.7692rem; background: var(--qe-surface); border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); font-weight: 600; }
+.qe-tbtn-text:hover:not([data-disabled]) { background: var(--qe-hover); border-color: var(--qe-ctrl-border); }
+.qe-tbtn[data-pressed], .qe-tbtn[aria-pressed='true'] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-color: var(--qe-accent); }
+.qe-tbtn[data-disabled] { border-style: dashed; border-color: var(--qe-rule-strong); }
+.qe-contextgroup { border-left-color: var(--qe-rule-strong); }
+
+/* ---------- document tabs and panel tabs: underline tabs (Fluent TabList) ---------- */
+.qe-doctabs { gap: 2px; align-items: stretch; border-bottom-color: var(--qe-rule); }
+/* .qe-doctab-wrap holds the tab and its close button; it had no style, so they stacked */
+.qe-doctab-wrap { display: flex; align-items: center; border-bottom: 3px solid transparent; border-radius: var(--qe-radius) var(--qe-radius) 0 0; }
+.qe-doctab-wrap[data-selected='true'] { background: var(--qe-panel); border-bottom-color: var(--qe-accent); }
+.qe-doctab-wrap:hover:not([data-selected='true']) { background: var(--qe-hover); }
+.qe-doctab { border-top: 0; background: transparent; }
+.qe-doctab:hover { background: transparent; }
+.qe-doctab[aria-selected='true'] { background: transparent; font-weight: 600; }
+.qe-doctab:not([aria-selected='true']) { color: var(--qe-text-muted); }
+.qe-doctab-wrap:hover .qe-doctab { color: var(--qe-text); }
+.qe-doctab-close { display: inline-flex; align-items: center; justify-content: center; min-width: 1.8462rem; min-height: 1.8462rem; margin-right: 2px; border: 0; background: transparent; border-radius: var(--qe-radius); }
+.qe-tablist { gap: 2px; padding: 0 var(--qe-space-1); background: var(--qe-panel); border-bottom-color: var(--qe-rule); }
+.qe-tab { border-top: 0; border-bottom: 3px solid transparent; border-radius: var(--qe-radius) var(--qe-radius) 0 0; color: var(--qe-text-muted); padding: 0 var(--qe-space-2); }
+.qe-tab[data-selected] { background: transparent; color: var(--qe-text); border-bottom-color: var(--qe-accent); }
+.qe-tab[data-hovered]:not([data-selected]) { color: var(--qe-text); background: var(--qe-hover); }
+
+/* ---------- panels and property forms ---------- */
+.qe-side-left { border-right-color: var(--qe-rule); }
+.qe-side-right { border-left-color: var(--qe-rule); }
+.qe-panelhead { background: var(--qe-panel); border-bottom-color: var(--qe-rule); }
+.qe-panelhead-title, .qe-pkg-title { font-size: var(--qe-fs-l); font-weight: 600; }
+.qe-iconbtn { border-radius: var(--qe-radius); }
+.qe-breadcrumb { border-bottom: 0; padding-top: var(--qe-space-2); }
+.qe-section { border-bottom-color: var(--qe-rule); }
+.qe-section-toggle { min-height: 2.4615rem; font-size: var(--qe-fs-ui); border-radius: var(--qe-radius); }
+.qe-section-toggle:hover { background: var(--qe-hover); }
+.qe-section-count { min-width: 1.5385rem; text-align: center; border-radius: 999px; background: var(--qe-pressed); font-size: var(--qe-fs-s); line-height: 1.3846rem; }
+.qe-section-body { gap: var(--qe-space-3); }
+.qe-prop { align-items: center; }
+.qe-prop-label { padding-top: 0; color: var(--qe-text); }
+
+/* fields: Fluent input — neutral sides, accessible bottom stroke, accent bar under focus */
+.qe-input, .qe-ix-pop select, .qe-ix-pop input[type='text'] {
+  min-height: var(--qe-h-ctrl); padding: 0 0.6154rem; border-radius: var(--qe-radius);
+  background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border);
+}
+.qe-input:hover { border-color: var(--qe-ctrl-border); }
+.qe-input:focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: -1px; box-shadow: inset 0 -2px 0 var(--qe-accent); }
+.qe-input[aria-invalid='true'] { border: 1px solid var(--qe-error); box-shadow: inset 0 -2px 0 var(--qe-error); }
+.qe-checkbox { width: 1.2308rem; height: 1.2308rem; border-radius: var(--qe-radius); }
+
+/* ---------- buttons ---------- */
+.qe-btn { min-height: var(--qe-h-ctrl); padding: 0 0.9231rem; border-radius: var(--qe-radius); border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); font-weight: 600; }
+.qe-btn:hover { background: var(--qe-hover); border-color: var(--qe-ctrl-border); }
+.qe-btn[aria-pressed='true'] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-color: var(--qe-accent); }
+.qe-btn-default { background: var(--qe-accent); color: var(--qe-on-accent); border-color: var(--qe-accent); }
+.qe-btn-default:hover { background: var(--qe-accent-hover); border-color: var(--qe-accent-hover); filter: none; }
+.qe-btn-default:active { background: var(--qe-accent-pressed); border-color: var(--qe-accent-pressed); }
+
+/* ---------- tree ---------- */
+.qe-treeitem { border-left: 0; border-radius: var(--qe-radius); margin: 0 var(--qe-space-1); }
+.qe-treeitem[data-selected] { box-shadow: inset 3px 0 0 var(--qe-accent); }
+
+/* ---------- status bar ---------- */
+.qe-statusbar { min-height: var(--qe-h-status); border-top-color: var(--qe-rule); background: var(--qe-chrome); }
+.qe-problem-counter { border-radius: var(--qe-radius); padding: 0 var(--qe-space-2); }
+.qe-segment { border-color: var(--qe-rule-strong); border-radius: var(--qe-radius); overflow: hidden; }
+.qe-segment button + button { border-left-color: var(--qe-rule-strong); }
+.qe-segment button { min-height: calc(var(--qe-h-status) - 4px); }
+.qe-segment button[aria-pressed='true'] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 0 -2px 0 var(--qe-accent); }
+
+/* ---------- problems: severity = icon + word + a bar; colour is the third signal ---------- */
+.qe-problems-panel { background: var(--qe-panel); border-top-color: var(--qe-rule-strong); }
+.qe-problem { border-bottom-color: var(--qe-rule); border-left: 3px solid transparent; padding: 0.3077rem var(--qe-space-3); align-items: center; }
+.qe-problem.qe-sev-error { border-left-color: var(--qe-error); }
+.qe-problem.qe-sev-warning { border-left-color: var(--qe-warn); }
+.qe-problem-sev { font-size: var(--qe-fs-s); text-transform: none; }
+
+/* ---------- dialogs ---------- */
+.qe-overlay { background: var(--qe-scrim); }
+.qe-dialog { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); box-shadow: var(--qe-dialog-shadow); }
+.qe-dialog-title { background: transparent; border-bottom: 0; padding: var(--qe-space-4) var(--qe-space-4) var(--qe-space-1); font-size: var(--qe-fs-l); }
+.qe-dialog-body { padding: var(--qe-space-2) var(--qe-space-4) var(--qe-space-4); }
+.qe-dialog-buttons { background: transparent; border-top: 0; padding: 0 var(--qe-space-4) var(--qe-space-4); }
+.qe-tooltip { border-radius: var(--qe-radius); border-color: var(--qe-rule-strong); }
+.qe-infobar { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-bottom-color: var(--qe-rule); }
+
+/* ---------- Start ---------- */
+.qe-start { background: var(--qe-panel); }
+.qe-doc:has(.qe-start) { background: var(--qe-panel); }
+.qe-start-title { font-size: var(--qe-fs-xl); font-weight: 600; letter-spacing: -0.01em; }
+.qe-start-block { border-top-color: var(--qe-rule); }
+.qe-tile { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); background: var(--qe-surface); }
+.qe-tile:hover:not(:disabled) { background: var(--qe-surface); border-color: var(--qe-accent); box-shadow: var(--qe-page-shadow); }
+.qe-tile:disabled { border-style: dashed; }
+
+/* ---------- the page: sheet on the desk, objects ---------- */
+.qe-page { box-shadow: var(--qe-page-shadow); }
+.qe-showbar, .qe-pagebars { background: var(--qe-panel); }
+.qe-object { border-radius: var(--qe-radius); border-color: var(--qe-page-object-rule); }
+.qe-object-tab { border-radius: var(--qe-radius); padding: 0 0.4615rem; }
+.qe-sheet .qe-object.qe-selected, .qe-sheet .ProseMirror-selectednode { border-radius: var(--qe-radius); }
+/* editor controls on the page use page tokens, so they stay light on the light page in the dark theme */
+.qe-page .qe-input, .qe-sheet .qe-input, .qe-sheet .qe-ix-row input, .qe-sheet input[type='text'], .qe-sheet select {
+  background: var(--qe-page-bg); color: var(--qe-page-text); border: 1px solid var(--qe-page-rule); border-bottom-color: var(--qe-page-control); border-radius: var(--qe-radius);
+}
+.qe-sheet .qe-btn, .qe-page .qe-btn { background: var(--qe-page-bg); color: var(--qe-page-text); border: 1px solid var(--qe-page-control); }
+.qe-sheet .qe-btn:hover, .qe-page .qe-btn:hover { background: var(--qe-page-ok-weak); }
+.qe-sheet input[type='checkbox'], .qe-sheet input[type='radio'] { accent-color: var(--qe-page-accent); }
+.qe-flagged.qe-flag-error::after { color: var(--qe-page-error); border-color: var(--qe-page-error); background: var(--qe-page-error-weak); }
+.qe-flagged::after { background: var(--qe-page-warn-weak); border-width: 1px; }
+span.qe-flagged.qe-flag-error { outline-color: var(--qe-page-error); }
+.qe-popover, .qe-ix-pop { border-radius: var(--qe-radius-l); box-shadow: var(--qe-menu-shadow); }
+
+/* ---------- forced colours: bars survive as borders, shadows go ---------- */
+@media (forced-colors: active) {
+  .qe-doctab-wrap[data-selected='true'], .qe-tab[data-selected] { border-bottom: 3px solid Highlight; }
+  .qe-doctab[aria-selected='true'], .qe-tab[data-selected] { text-decoration: underline; }
+  .qe-menuitem:hover, .qe-menuitem:focus-visible, .qe-menuitem[aria-expanded='true'], .qe-search-opt[aria-selected='true'], .qe-treeitem[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .qe-problem.qe-sev-error, .qe-problem.qe-sev-warning { border-left-color: CanvasText; }
+  .qe-dialog, .qe-menu, .qe-search-list { border: 1px solid CanvasText; }
+  .qe-section-count { border: 1px solid CanvasText; }
+  .qe-doctab-wrap:not([data-selected='true']), .qe-tab:not([data-selected]) { border-bottom-color: Canvas; }
+  /* the selected object's tab: a forced Canvas background would hide its HighlightText label */
+  .qe-sheet .qe-object.qe-selected > .qe-object-tab, .qe-object[data-selected='true'] .qe-object-tab { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+@media (prefers-reduced-motion: reduce) { .qe-menu, .qe-tooltip, .qe-search-list { animation: none; } }

@@ -486,4 +486,44 @@ export const authoringCases: RuleCase[] = [
     expect: ['unknown-or-reversed', 'unknown-or-reversed'],
     severities: ['error', 'error'],
   },
+  // AUTH-12
+  {
+    rule: 'AUTH-12',
+    polarity: 'positive',
+    name: 'human scored with a scorer rubric, with candidate and scorer, or machine scored',
+    xml: item(
+      outc('SCORE', 'float', 'single', '', 'external-scored="human"') +
+        body('<p>Q</p><qti-rubric-block view="scorer"><p>Award 1 point</p></qti-rubric-block>'),
+    ),
+  },
+  {
+    rule: 'AUTH-12',
+    polarity: 'positive',
+    name: 'rubric visible to candidate and scorer counts',
+    xml: item(
+      outc('SCORE', 'float', 'single', '', 'external-scored="human"') +
+        body(
+          '<p>Q</p><qti-rubric-block view="candidate scorer"><p>Award 1 point</p></qti-rubric-block>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-12',
+    polarity: 'positive',
+    name: 'externalMachine needs no scorer rubric',
+    xml: item(
+      outc('SCORE', 'float', 'single', '', 'external-scored="externalMachine"') + body('<p>Q</p>'),
+    ),
+  },
+  {
+    rule: 'AUTH-12',
+    polarity: 'negative',
+    name: 'human scored without a scorer rubric',
+    xml: item(
+      outc('SCORE', 'float', 'single', '', 'external-scored="human"') +
+        body('<p>Q</p><qti-rubric-block view="candidate"><p>Hint</p></qti-rubric-block>'),
+    ),
+    expect: ['no-scorer-rubric'],
+    severities: ['note'],
+  },
 ];

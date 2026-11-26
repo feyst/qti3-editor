@@ -785,4 +785,18 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 negative: reversed pair and unknown identifier', () => {
     runCase('AUTH-11 negative: reversed pair and unknown identifier');
   });
+  it('[info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored | info§5.120.2#DataCharacteristic_RubricBlock.Attr_view | info§5.120.1#DataCharacteristic_RubricBlock.Attr_use] AUTH-12 positive: human scored with a scorer rubric, with candidate and scorer, or machine scored', () => {
+    runCase(
+      'AUTH-12 positive: human scored with a scorer rubric, with candidate and scorer, or machine scored',
+    );
+  });
+  it('[info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored | info§5.120.2#DataCharacteristic_RubricBlock.Attr_view | info§5.120.1#DataCharacteristic_RubricBlock.Attr_use] AUTH-12 positive: rubric visible to candidate and scorer counts', () => {
+    runCase('AUTH-12 positive: rubric visible to candidate and scorer counts');
+  });
+  it('[info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored | info§5.120.2#DataCharacteristic_RubricBlock.Attr_view | info§5.120.1#DataCharacteristic_RubricBlock.Attr_use] AUTH-12 positive: externalMachine needs no scorer rubric', () => {
+    runCase('AUTH-12 positive: externalMachine needs no scorer rubric');
+  });
+  it('[info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored | info§5.120.2#DataCharacteristic_RubricBlock.Attr_view | info§5.120.1#DataCharacteristic_RubricBlock.Attr_use] AUTH-12 negative: human scored without a scorer rubric', () => {
+    runCase('AUTH-12 negative: human scored without a scorer rubric');
+  });
 });
