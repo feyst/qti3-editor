@@ -179,7 +179,7 @@ Playwright, headless **Chromium en WebKit**, 1320 × 1100.
 5. **XSD**: de XML van het hele item na elk van deze runs (zeven bestanden, met declaraties,
    area mapping en RP) is geldig volgens `spec/tools/validate.mjs` (libxml2) **en**
    `validate-xerces.mjs`.
-6. **axe-core 4.14** op 26 toestanden per engine (elk object geselecteerd, pen op een punt, menu,
+6. **axe-core 4.14** op 25 toestanden per engine (elk object geselecteerd, pen op een punt, menu,
    galerij, dialogen, alle Properties-secties met QTI-namen, tab Accessibility, elke *Try it* en de
    lijstweergave): geen overtredingen.
 
