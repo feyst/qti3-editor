@@ -1,7 +1,7 @@
 # Brief ontwerpstap 3b — grafische interacties
 
 ## Uitgangspunten
-- **Het patroon uit 3a is gekozen: ADR 0022** (zie ook `jury.md` en `variant-a/`; de afgewerkte
+- **Het patroon uit 3a is gekozen: ADR 0023** (zie ook `jury.md` en `variant-a/`; de afgewerkte
   versie komt in `definitief/`). Volg het: dezelfde
   anatomie, dezelfde manier om het juiste antwoord aan te wijzen, dezelfde Properties-indeling,
   dezelfde Try it. Wijk alleen af waar een grafische interactie dat echt vraagt, en zeg waarom.

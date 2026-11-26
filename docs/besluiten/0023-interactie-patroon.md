@@ -1,4 +1,4 @@
-# 0022 — Interactie-editors: patroon (ontwerpstap 3a)
+# 0023 — Interactie-editors: patroon (ontwerpstap 3a)
 
 Datum: 2026-11-26 · Status: besloten (team, op advies van de jury)
 
