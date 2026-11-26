@@ -104,22 +104,6 @@
       "qti-examples/qtiv3-examples/packaging/pci/src/measuring_ph.xml"
     ]
   },
-  "AUTH-08": {
-    "status": "rule-too-strict",
-    "note": "The feedback blocks only hold a qti-end-attempt-interaction ('Show Solution'), which is content. The rule must count interactions and printed variables as content, like AUTH-07 (spec-analist, ADR 0025); the entry drops out when model-validatie updates the rule.",
-    "documents": [
-      "qti-examples/QTI3_BPIG_Examples/items/Example03-feedbackBlock-solution.xml",
-      "qti-examples/QTI3_BPIG_Examples/items/Example04-feedbackBlock-templateBlock.xml",
-      "qti-examples/QTI3_BPIG_Examples/items/feedbackBlock-solution-random.xml",
-      "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/id-a360e0fa63e6/Example03-feedbackBlock-solution.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-5e216df10030/Example03-feedbackBlock-solution.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-aaa0bbf5da1d/Example03-feedbackBlock-solution-random.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-d599169403d2/Example04-feedbackBlock-templateBlock.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example03-feedbackBlock-solution-random.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example03-feedbackBlock-solution.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example04-feedbackBlock-templateBlock.xml"
-    ]
-  },
   "BIND-04": {
     "status": "warning-confirmed",
     "note": "Correct warning, confirmed by the spec-analist; the XSD allows the example.",
@@ -154,11 +138,11 @@
   },
   "LABEL-01": {
     "status": "example-violates-spec",
+    "note": "label on content elements without tool-name/tool-version (info§5.15.5/§5.16.5/§5.20.5). BPIG feedbackBlock-solution-random: label on qti-text-entry-interaction (the packaging copy of the same item does have tool-name). media_coords: label on qti-media-interaction and object. label on track is excluded by ADR 0024: audio-video.xml no longer reports it (ADR 0024). Confirmed by the spec-analist.",
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/feedbackBlock-solution-random.xml",
       "qti-examples/qtiv3-examples/packaging/items/media_coords.xml"
-    ],
-    "note": "label on content elements without tool-name/tool-version (info§5.15.5/§5.16.5/§5.20.5). BPIG feedbackBlock-solution-random: label on qti-text-entry-interaction (the packaging copy of the same item does have tool-name). media_coords: label on qti-media-interaction and object. label on track is excluded by ADR 0024: audio-video.xml no longer reports it (ADR 0024). Confirmed by the spec-analist."
+    ]
   },
   "MAP-01": {
     "status": "example-violates-spec",
@@ -178,42 +162,40 @@
   },
   "PKG-01": {
     "status": "example-violates-spec",
+    "note": "Files missing from the package or not listed in any resource (impl §6.1 MUST). README files are excluded by the corpus test (ADR 0025). Confirmed by the spec-analist.",
     "documents": [
       "qti-examples/PCI_ImplementationGuide_Examples/imsmanifest.xml",
       "qti-examples/qtiv3-examples/items/shared-vocabulary/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/pci/src/imsmanifest.xml"
-    ],
-    "note": "Files missing from the package or not listed in any resource (impl §6.1 MUST). README files are excluded by the corpus test (ADR 0025). Confirmed by the spec-analist."
+      "qti-examples/qtiv3-examples/packaging/BBQsTest/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/pci/src/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/sharedStimulus/imsmanifest.xml"
+    ]
   },
   "PKG-02": {
     "status": "example-violates-spec",
-    "documents": ["qti-examples/QTI3_BPIG_Examples/imsmanifest.xml"],
-    "note": "BPIG types passages/unbelievableNight.xml (root qti-assessment-stimulus) as imsqti_test_xmlv3p0. Confirmed by the spec-analist."
+    "note": "BPIG types passages/unbelievableNight.xml (root qti-assessment-stimulus) as imsqti_test_xmlv3p0. Confirmed by the spec-analist.",
+    "documents": ["qti-examples/QTI3_BPIG_Examples/imsmanifest.xml"]
   },
   "PKG-03": {
     "status": "warning-confirmed",
+    "note": "Referenced file is in the package but not reachable via file or dependency; impl §6 says a dependency 'can be used', so warning. Confirmed by the spec-analist.",
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/imsmanifest.xml",
       "qti-examples/QTI3_BeginnersGuide_Examples/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/pci/src/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/sharedStimulus/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/testWithLti/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/test_package_minfiles/imsmanifest.xml"
-    ],
-    "note": "Referenced file is in the package but not reachable via file or dependency; impl §6 says a dependency 'can be used', so warning. Confirmed by the spec-analist."
+    ]
   },
   "PKG-04": {
     "status": "example-violates-spec",
+    "note": "LOM identifier/title must match the item/test (md-bind §2.7.1.1, §2.7.1.2; info §4.1.1 'MUST be the same'). Confirmed by the spec-analist.",
     "documents": [
       "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/metaData/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/test_package_minfiles/imsmanifest.xml"
-    ],
-    "note": "LOM identifier/title must match the item/test (md-bind §2.7.1.1, §2.7.1.2; info §4.1.1 'MUST be the same'). Confirmed by the spec-analist."
+    ]
   },
   "RP-02": {
     "status": "example-violates-spec",
@@ -234,21 +216,21 @@
   },
   "STIM-01": {
     "status": "example-violates-spec",
+    "note": "Same defect as PKG-02: the stimulus resource has a test type. Confirmed by the spec-analist.",
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item1.xml",
       "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item2.xml",
       "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item3.xml"
-    ],
-    "note": "Same defect as PKG-02: the stimulus resource has a test type. Confirmed by the spec-analist."
+    ]
   },
   "TEST-05": {
     "status": "example-violates-spec",
+    "note": "info §5.159.5: 'adaptive items are not compatible with the simultaneous mode'. Confirmed by the spec-analist.",
     "documents": [
       "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/assessment.xml",
       "qti-examples/qtiv3-examples/packaging/feedbackTest/assessment.xml",
       "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/rtest.xml"
-    ],
-    "note": "info §5.159.5: 'adaptive items are not compatible with the simultaneous mode'. Confirmed by the spec-analist."
+    ]
   },
   "TEST-07": {
     "status": "example-violates-spec",
