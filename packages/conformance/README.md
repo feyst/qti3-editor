@@ -178,7 +178,15 @@ For now the test reports and does not fail. Environment variables:
 must equal the source after libxml2 C14N (independent of the model's own canonicalisation), and be
 valid against the declared schema and against ASI 3.0.1. Known-invalid examples must stay equally
 invalid. `src/save-open-problems.test.ts` holds the contract and state list for ADR 0013 (saving
-unfinished work gives XSD-valid output); it is skipped until the validation layer exists.
+unfinished work gives XSD-valid output): per unfinished state it pins the exact rules (AUTH-01..08
+of ADR 0022 and the spec rules that already cover it) with severity and `blocksExport`, and checks
+`checkSerializable` and XSD validity of the saved output. A state that names a rule the validation
+layer does not have yet stays a todo.
+
+`src/validation/corpus.test.ts` validates the examples with package context (the nearest
+`imsmanifest.xml` directory), so rules that look at other files (CAT-03, TEST-07) run as in the
+editor. `validation-baseline.json` statuses: `unreviewed`, `example-violates-spec`,
+`rule-too-strict`, `authoring-expected` (AUTH rule, ADR 0022) and `warning-confirmed`.
 
 ## Clipboard corpus
 

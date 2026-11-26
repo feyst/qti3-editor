@@ -1,27 +1,40 @@
-import { checkSerializable, parseDocument, serializeXml, validate } from '@qti3-editor/qti-model';
+import {
+  blocksExport,
+  checkSerializable,
+  parseDocument,
+  RULE_IDS,
+  serializeItem,
+  serializeStimulus,
+  serializeXml,
+  validate,
+  type ItemDocument,
+  type Severity,
+} from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { expectValidQti, skipWithoutSpec, specTest } from './index';
 
 /**
  * ADR 0013: "unfinished is not invalid". The model is always XSD-valid, saving is never blocked,
  * and open problems (no correct answer, empty choice, ...) are ordinary entries of the problem
- * list. Test: saving with open problems gives XSD-valid output, and the validation layer reports
- * the open problem with the rule listed in `problems` (rule ids: docs/validatieregels.md), also
- * after reopening the saved file.
+ * list. The rules are the authoring rules of ADR 0022 (AUTH-01..08, editor policy) and the spec
+ * rules that already cover a state (BIND-03, RPT-01, FB-01, TEST-08; ids in
+ * docs/validatieregels.md).
  *
- * Each state is a document as the editor can hold it mid-work. It is XSD-valid by itself; the
- * test pushes it through the model (parse, structural XSD check, serialize), validates the output
- * against the XSD (libxml2) and runs the validation layer on the output. `problems` is `[]` for
- * states that the layer does not flag today. Those are open gaps against ADR 0013 ("geen juist
- * antwoord" and "lege keuze" should be ordinary problems in the list) and are reported to the
- * validation owner; when a rule appears, add it here.
+ * Each state is a document as the editor can hold it mid-work, built as a model (parseDocument
+ * of the fixture, no editor). The test pushes it through the model: `checkSerializable` (the model
+ * may be handed to the serializer), `serializeItem` / `serializeStimulus` / `serializeXml`, an XSD
+ * check of the output (libxml2) and `validate` on the saved and the reopened document. For every
+ * state the exact set of rule ids is pinned, each with its severity, plus whether the problems
+ * block export (`blocksExport`: errors only; saving is never blocked).
  */
 export interface IncompleteState {
   readonly id: string;
   readonly description: string;
   readonly xml: string;
-  /** Rule ids that must be reported for the saved document; `[]` = none flagged (yet). */
-  readonly problems: readonly string[];
+  /** Exactly these rules are reported for the saved document, with their (highest) severity. */
+  readonly problems: Readonly<Record<string, Severity>>;
+  /** Do the problems block "Export for delivery" and "Check package" (an error is present)? */
+  readonly blocksExport: boolean;
 }
 
 const NS = 'xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"';
@@ -52,7 +65,11 @@ export const INCOMPLETE_STATES: readonly IncompleteState[] = [
         score +
         body(choiceInt(choice('A', 'x') + choice('B', 'y'))),
     ),
-    problems: [],
+    problems: {
+      'AUTH-01': 'warning',
+      'AUTH-05': 'warning',
+    },
+    blocksExport: false,
   },
   {
     id: 'choice-empty-choice',
@@ -62,7 +79,11 @@ export const INCOMPLETE_STATES: readonly IncompleteState[] = [
         score +
         body(choiceInt(choice('A') + choice('B', 'y'))),
     ),
-    problems: [],
+    problems: {
+      'AUTH-02': 'warning',
+      'AUTH-05': 'warning',
+    },
+    blocksExport: false,
   },
   {
     id: 'choice-single-choice',
@@ -72,7 +93,13 @@ export const INCOMPLETE_STATES: readonly IncompleteState[] = [
         score +
         body(choiceInt(choice('A', 'x'), 'max-choices="3"')),
     ),
-    problems: ['BIND-03'],
+    problems: {
+      'AUTH-01': 'warning',
+      'AUTH-04': 'note',
+      'AUTH-05': 'warning',
+      'BIND-03': 'error',
+    },
+    blocksExport: true,
   },
   {
     id: 'interaction-no-prompt',
@@ -82,7 +109,10 @@ export const INCOMPLETE_STATES: readonly IncompleteState[] = [
         score +
         body(choiceInt(choice('A', 'x') + choice('B', 'y'))),
     ),
-    problems: [],
+    problems: {
+      'AUTH-05': 'warning',
+    },
+    blocksExport: false,
   },
   {
     id: 'text-entry-no-correct-response',
@@ -93,7 +123,11 @@ export const INCOMPLETE_STATES: readonly IncompleteState[] = [
         score +
         body('<p>Answer <qti-text-entry-interaction response-identifier="RESPONSE"/></p>'),
     ),
-    problems: [],
+    problems: {
+      'AUTH-01': 'warning',
+      'AUTH-05': 'warning',
+    },
+    blocksExport: false,
   },
   {
     id: 'order-single-choice',
@@ -105,13 +139,19 @@ export const INCOMPLETE_STATES: readonly IncompleteState[] = [
           `<qti-order-interaction response-identifier="RESPONSE">${choice('A', 'x')}</qti-order-interaction>`,
         ),
     ),
-    problems: [],
+    problems: {
+      'AUTH-01': 'warning',
+      'AUTH-03': 'warning',
+      'AUTH-05': 'warning',
+    },
+    blocksExport: false,
   },
   {
     id: 'image-no-alt-text',
     description: 'img with an empty alt (not yet described; ADR 0019 saves alt="" with a warning)',
     xml: item(body('<p><img src="a.png" alt=""/></p>')),
-    problems: [],
+    problems: {},
+    blocksExport: false,
   },
   {
     id: 'modal-feedback-empty',
@@ -120,7 +160,11 @@ export const INCOMPLETE_STATES: readonly IncompleteState[] = [
     xml: item(
       `<qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>${body('<p>x</p>')}<qti-modal-feedback outcome-identifier="FEEDBACK" identifier="F1" show-hide="show"><qti-content-body/></qti-modal-feedback>`,
     ),
-    problems: ['FB-01'],
+    problems: {
+      'AUTH-08': 'warning',
+      'FB-01': 'warning',
+    },
+    blocksExport: false,
   },
   {
     id: 'feedback-block-empty',
@@ -128,21 +172,32 @@ export const INCOMPLETE_STATES: readonly IncompleteState[] = [
     xml: item(
       `<qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>${body('<qti-feedback-block outcome-identifier="FEEDBACK" identifier="F1" show-hide="show"><qti-content-body/></qti-feedback-block>')}`,
     ),
-    problems: ['FB-01'],
+    problems: {
+      'AUTH-07': 'error',
+      'AUTH-08': 'warning',
+      'FB-01': 'warning',
+    },
+    blocksExport: true,
   },
   {
     id: 'item-body-empty',
     description:
       'qti-item-body with only an empty paragraph (an item body with no content at all is XSD-invalid: the model must keep a block)',
     xml: item(body('<p/>')),
-    problems: [],
+    problems: {
+      'AUTH-07': 'error',
+    },
+    blocksExport: true,
   },
   {
     id: 'stimulus-body-empty',
     description:
       'qti-stimulus-body with only an empty paragraph (no content at all is XSD-invalid)',
     xml: stim('<p/>'),
-    problems: [],
+    problems: {
+      'AUTH-07': 'error',
+    },
+    blocksExport: true,
   },
   {
     id: 'outcome-without-processing',
@@ -152,7 +207,10 @@ export const INCOMPLETE_STATES: readonly IncompleteState[] = [
         score +
         body(choiceInt(choice('A', 'x') + choice('B', 'y'))),
     ),
-    problems: [],
+    problems: {
+      'AUTH-05': 'warning',
+    },
+    blocksExport: false,
   },
   {
     id: 'rp-template-without-correct',
@@ -164,15 +222,45 @@ export const INCOMPLETE_STATES: readonly IncompleteState[] = [
         body(choiceInt(choice('A', 'x') + choice('B', 'y'))) +
         rpTemplate('match_correct'),
     ),
-    problems: ['RPT-01'],
+    problems: {
+      'RPT-01': 'error',
+    },
+    blocksExport: true,
   },
   {
     id: 'test-section-empty',
     description: 'test with an assessment section without items',
     xml: `<qti-assessment-test ${NS} identifier="t1" title="T"><qti-test-part identifier="p1" navigation-mode="linear" submission-mode="individual"><qti-assessment-section identifier="s1" title="S" visible="true"/></qti-test-part></qti-assessment-test>`,
-    problems: ['TEST-08'],
+    problems: {
+      'TEST-08': 'error',
+    },
+    blocksExport: true,
   },
 ];
+
+const savedXml = (doc: ReturnType<typeof parseDocument>): string => {
+  switch (doc.root.name) {
+    case 'qti-assessment-item':
+      return serializeItem(doc as ItemDocument);
+    case 'qti-assessment-stimulus':
+      return serializeStimulus(doc as Parameters<typeof serializeStimulus>[0]);
+    default:
+      return serializeXml(doc);
+  }
+};
+
+/** Rule id -> highest severity of the problems the layer reports for the document. */
+const report = (doc: ReturnType<typeof parseDocument>): Record<string, Severity> => {
+  const rank: Record<Severity, number> = { note: 0, warning: 1, error: 2 };
+  const out: Record<string, Severity> = {};
+  for (const p of validate(doc)) {
+    const seen = out[p.ruleId];
+    if (seen === undefined || rank[p.severity] > rank[seen]) out[p.ruleId] = p.severity;
+  }
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+};
+
+const KNOWN_RULES = new Set(RULE_IDS);
 
 describe.skipIf(skipWithoutSpec('xsd'))('save with open problems (ADR 0013)', () => {
   it('lists unique unfinished states', () => {
@@ -181,22 +269,30 @@ describe.skipIf(skipWithoutSpec('xsd'))('save with open problems (ADR 0013)', ()
   });
 
   for (const state of INCOMPLETE_STATES) {
-    specTest(
-      'info§4.1#Root_AssessmentItem',
-      `ADR 0013 ${state.id}: ${state.description} saves as XSD-valid QTI`,
-      async () => {
-        await expectValidQti(state.xml); // the state itself is valid
-        const doc = parseDocument(state.xml);
-        expect(checkSerializable(doc)).toEqual([]); // the model may be handed to the serializer
-        const saved = serializeXml(doc);
-        await expectValidQti(saved);
-        const reopened = parseDocument(saved);
-        const rules = (d: typeof doc): string[] =>
-          [...new Set(validate(d).map((p) => p.ruleId))].sort();
-        // The problems survive saving and reopening unchanged.
-        expect(rules(reopened)).toEqual(rules(doc));
-        for (const rule of state.problems) expect(rules(reopened)).toContain(rule);
-      },
-    );
+    const name = `ADR 0013 ${state.id}: ${state.description} saves as XSD-valid QTI`;
+    const root = state.xml.startsWith('<qti-assessment-test')
+      ? 'info§4.4#Root_AssessmentTest'
+      : state.xml.startsWith('<qti-assessment-stimulus')
+        ? 'info§4.3#Root_AssessmentStimulus'
+        : 'info§4.1#Root_AssessmentItem';
+    // A rule that the validation layer does not have (yet) leaves the state as a todo.
+    const missing = Object.keys(state.problems).filter((r) => !KNOWN_RULES.has(r));
+    if (missing.length > 0) {
+      specTest.todo(root, `${name} (waiting for rule ${missing.join(', ')})`);
+      continue;
+    }
+    specTest.concurrent(root, name, async () => {
+      await expectValidQti(state.xml); // the state itself is valid
+      const doc = parseDocument(state.xml);
+      expect(checkSerializable(doc)).toEqual([]); // the model may be handed to the serializer
+      const saved = savedXml(doc);
+      await expectValidQti(saved);
+      const reopened = parseDocument(saved);
+      // The problems are exactly the expected ones, and survive saving and reopening unchanged.
+      expect(report(doc)).toEqual(state.problems);
+      expect(report(reopened)).toEqual(state.problems);
+      // Only errors block export; saving itself is never blocked (the output above is valid).
+      expect(blocksExport(validate(reopened))).toBe(state.blocksExport);
+    });
   }
 });
