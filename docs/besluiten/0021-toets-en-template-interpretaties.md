@@ -13,8 +13,18 @@ ADR 0018. Waar de spec zwijgt, staat dat erbij.
 | 4 | `qti-number-responded.json#cleared-default` | **Niet responded**. Een respons die NULL is of gelijk aan zijn default telt als niet gegeven. N=0 | `info§7.19.6` (allow-skipping) definieert "geen antwoord" als "default value or NULL" en zegt dat die definitie gelijk is aan die van number-responded; dat gaat boven de letterlijke lezing van 2.11.2.4 |
 | 5 | `qti-outcome-maximum.json#item-without-the-outcome-gives-null` | **Item genegeerd**; het resultaat komt van I1 alleen. NULL alleen als een item de outcome wél declareert maar zonder `normal-maximum` | `info§7.28.4` → `§7.39.4` "Items with no matching variable are ignored"; de NULL-regel in 2.11.2.7 gaat over "no declared maximum" bij een gevonden variabele |
 | 6, 7, 8 | `weighted-maximum`, `weighted-minimum`, `qti-weight.json#weighted-score-percentage` | **Gewicht toepassen**: per item normal-maximum resp. normal-minimum × het gewicht van dat item; ontbrekend gewicht = 1.0; resultaat float. Dus 9, 8 en X = 0.75 | `info§7.28.5` "as per … qti-test-variables" en `§7.39.5`: "the defined weight is applied to each variable"; ontbrekend gewicht 1.0 (`info§7.47` weight-identifier) |
+| 9 | `qti-number-correct.json` en `qti-number-incorrect.json#no-correct-response-at-all` (item zonder responsdeclaraties) | **Niet geteld**, in geen van beide. N=1 resp. N=0 | Letterlijk is "all declared response variables have correct responses" voor nul variabelen waar, en zou het item als goed tellen. Dat lezen we niet zo: een item zonder responsvariabele heeft niets om goed of fout te hebben. Spec zwijgt over dit lege geval |
+
+## Steekproef
+Ruim 25% van de 313 gevallen (183 outcome, 130 template) nagelopen tegen `info§2.11.2.1`–`2.11.2.8`,
+`§2.11.3.42` (repeat), `§5.150` (template-constraint: maximaal 100 pogingen, daarna defaults) en de
+XSD (`VariableStringDType`: een kale identifier, zonder accolades). Geen fouten in de verwachtingen.
+Alleen de gevallen 4 en 5 hierboven wijken af van dit besluit en moeten worden aangepast.
 
 ## Gevolgen
 - De conformance-tester zet per geval `decidedBy: "ADR 0021"`.
+- Aanpassen: `qti-number-responded.json#cleared-default` (N=1 → 0) en
+  `qti-outcome-maximum.json#item-without-the-outcome-gives-null` (GONE=true → false; id en titel
+  hernoemen, bijvoorbeeld `item-without-the-outcome-ignored`).
 - Vraag 6–8 en 2 staan voor de duidelijkheid ook op de 1EdTech-lijst (vraag 16): de spec definieert
   het gewicht alleen voor variabelewaarden en de deelverzameling niet expliciet.

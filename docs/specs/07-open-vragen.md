@@ -57,4 +57,8 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     resultaat integer is, het omgekeerde interval bij relatieve tolerantie met negatieve waarden,
     de vage operandvolgorde in de beschrijving van `qti-substring` (§5.139.2), en het ontbrekende
     scheidingsteken voor twee `tolerance`-waarden.
-    Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018.
+    Uit de toetsinterpretaties (ADR 0021): of de deelverzameling van `qti-number-correct` e.d. alleen
+    geselecteerde items bevat, of `weight-identifier` op `qti-outcome-maximum`/`-minimum` de
+    normal-maximum/-minimum weegt (de tekst noemt alleen variabelewaarden), en of een item zonder
+    responsvariabelen meetelt in `qti-number-correct` (letterlijk wel, voor nul variabelen).
+    Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018/0021.
