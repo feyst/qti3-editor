@@ -212,7 +212,7 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
 .carry td.np { color: var(--qe-error); font-weight: 600; }
 .btn[disabled] { opacity: .5; }
 .gallery { position: absolute; z-index: 60; width: 520px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
-.gallery h4 { grid-column: 1 / -1; margin: 6px 4px 2px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.gallery .gh { grid-column: 1 / -1; margin: 6px 4px 2px; font-size: var(--qe-fs-s); font-weight: 600; color: var(--qe-text-muted); }
 .gallery [role="menuitem"] { display: grid; grid-template-columns: 22px 1fr; align-items: center; padding: 3px 6px; cursor: default; }
 .gallery [role="menuitem"]:focus { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 2px 0 0 var(--qe-accent); outline: none; }
 .gallery [role="menuitem"] small { grid-column: 2; color: var(--qe-text-muted); }
@@ -428,7 +428,7 @@ function chipHtml(o) {
   }
   if (o.type === 'text') {
     var a = o.answers.filter(function (x) { return x.trim(); });
-    return '<span class="tchip' + (a.length ? ' ok' : ' empty') + sel + '" contenteditable="false" tabindex="0" role="button" data-obj="' + o.id + '" aria-label="Answer box, accepts: ' + esc(a.join(', ') || 'nothing yet') + '. Enter to edit.">' + svg('i-textentry') + esc(a[0] || 'answer box') + (a.length > 1 ? ' <span class="muted">+' + (a.length - 1) + '</span>' : '') + (a.length ? ' ' + svg('i-check') : '') + '<span class="qn">' + o.rid + '</span></span>';
+    return '<span class="tchip' + (a.length ? ' ok' : ' empty') + sel + '" contenteditable="false" tabindex="0" role="button" data-obj="' + o.id + '" aria-label="Answer box, ' + esc(a.length ? a[0] + (a.length > 1 ? ' +' + (a.length - 1) : '') + ': accepts ' + a.join(', ') : 'answer box: accepts nothing yet') + '. Enter to edit.">' + svg('i-textentry') + esc(a[0] || 'answer box') + (a.length > 1 ? ' <span class="muted">+' + (a.length - 1) + '</span>' : '') + (a.length ? ' ' + svg('i-check') : '') + '<span class="qn">' + o.rid + '</span></span>';
   }
   return '';
 }
@@ -512,7 +512,7 @@ function usedBy(o, wid) { return Object.keys(o.gaps).filter(function (g) { retur
 function gapTextHtml(o) {
   return o.html.replace(/<span data-gap="([^"]+)"><\/span>/g, function (m, g) {
     var w = o.words.filter(function (x) { return x.id === o.gaps[g].correct; })[0], k = gapOrder(o).indexOf(g) + 1;
-    return '<span class="gap' + (w ? ' ok' : ' empty') + (S.row === g ? ' is-sel' : '') + '" contenteditable="false" tabindex="0" role="button" data-gap="' + g + '" aria-label="Gap ' + k + ', correct word: ' + esc(w ? w.text : 'not set') + '. Enter to choose.">' + svg('i-gap') + k + ' · ' + esc(w ? w.text : 'choose word') + (w ? ' ' + svg('i-check') : '') + '<span class="qn">' + g + '</span></span>';
+    return '<span class="gap' + (w ? ' ok' : ' empty') + (S.row === g ? ' is-sel' : '') + '" contenteditable="false" tabindex="0" role="button" data-gap="' + g + '" aria-label="Gap ' + k + ' · ' + esc(w ? w.text + ', the correct word' : 'choose word: no correct word yet') + '. Enter to choose, Delete removes the gap.">' + svg('i-gap') + k + ' · ' + esc(w ? w.text : 'choose word') + (w ? ' ' + svg('i-check') : '') + '<span class="qn">' + g + '</span></span>';
   });
 }
 
@@ -544,7 +544,7 @@ function tryHtml(o) {
   var order = function (arr) { if (!o.shuffle) return arr; var free = arr.filter(function (c) { return !c.fixed; }).slice().reverse(); return arr.map(function (c) { return c.fixed ? c : free.shift(); }); };
   if (o.type === 'choice') h += '<div role="' + (o.max === 1 ? 'radiogroup' : 'group') + '" aria-label="Answers">' + order(o.choices).map(function (c) { return '<label class="cand"><input type="' + (o.max === 1 ? 'radio' : 'checkbox') + '" name="t' + o.id + '" value="' + c.id + '"' + (t.ans.indexOf(c.id) >= 0 ? ' checked' : '') + '> ' + esc(c.text) + '</label>'; }).join('') + '</div>';
   if (o.type === 'order') { if (!t.seq) t.seq = order(o.choices).map(function (c) { return c.id; }); h += '<ol style="padding-left:1.4em;margin:0">' + t.seq.map(function (id, i) { var c = o.choices.filter(function (x) { return x.id === id; })[0]; return '<li class="cand" style="justify-content:space-between">' + esc(c.text) + '<span><button class="kbtn" type="button" data-t="up" data-i="' + i + '" aria-label="Move ' + esc(c.text) + ' up">↑</button> <button class="kbtn" type="button" data-t="down" data-i="' + i + '" aria-label="Move ' + esc(c.text) + ' down">↓</button></span></li>'; }).join('') + '</ol>'; }
-  if (o.type === 'match') h += '<table class="grid"><tr><th></th>' + o.tgt.map(function (x) { return '<th>' + esc(x.text) + '</th>'; }).join('') + '</tr>' + o.src.map(function (s) { return '<tr><th scope="row">' + esc(s.text) + '</th>' + o.tgt.map(function (x) { var k = s.id + ' ' + x.id; return '<td><input type="checkbox" data-t="pair" value="' + k + '" aria-label="' + esc(s.text + ' with ' + x.text) + '"' + (t.ans.indexOf(k) >= 0 ? ' checked' : '') + '></td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  if (o.type === 'match') h += '<table class="grid"><tr><td></td>' + o.tgt.map(function (x) { return '<th>' + esc(x.text) + '</th>'; }).join('') + '</tr>' + o.src.map(function (s) { return '<tr><th scope="row">' + esc(s.text) + '</th>' + o.tgt.map(function (x) { var k = s.id + ' ' + x.id; return '<td><input type="checkbox" data-t="pair" value="' + k + '" aria-label="' + esc(s.text + ' with ' + x.text) + '"' + (t.ans.indexOf(k) >= 0 ? ' checked' : '') + '></td>'; }).join('') + '</tr>'; }).join('') + '</table>';
   if (o.type === 'gap') h += '<p class="gtext">' + o.html.replace(/<span data-gap="([^"]+)"><\/span>/g, function (m, g) { return '<select class="sel" style="width:auto;display:inline-block" data-t="gap" data-g="' + g + '" aria-label="Gap"><option value="">…</option>' + o.words.map(function (w) { return '<option value="' + w.id + '"' + (t.gaps && t.gaps[g] === w.id ? ' selected' : '') + '>' + esc(w.text) + '</option>'; }).join('') + '</select>'; }) + '</p><p style="font:12px var(--qe-font-ui);color:var(--qe-page-muted)">Players let students drag the words; the prototype uses dropdowns.</p>';
   if (o.type === 'assoc') h += '<table class="grid"><caption class="sr">Make pairs</caption><thead><tr><td></td>' + o.choices.slice(1).map(function (x) { return '<th scope="col">' + esc(itemName(o, x)) + '</th>'; }).join('') + '</tr></thead><tbody>' + o.choices.slice(0, -1).map(function (r, ri) { return '<tr><th scope="row">' + esc(itemName(o, r)) + '</th>' + o.choices.slice(1).map(function (c, ci) { if (ci + 1 <= ri) return '<td class="none"></td>'; var k = pairKey(o, r.id, c.id); return '<td><input type="checkbox" data-t="pair" value="' + k + '" aria-label="' + esc(pairLabel(o, k)) + '"' + (t.ans.indexOf(k) >= 0 ? ' checked' : '') + '></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   if (o.type === 'hot') h += '<p class="gtext">' + o.html.replace(/<span data-hot="([^"]+)">([^<]*)<\/span>/g, function (m, id, w) { return '<label class="hot"><input type="' + (o.max === 1 ? 'radio' : 'checkbox') + '" name="h' + o.id + '" data-t="hot" value="' + id + '"' + (t.ans.indexOf(id) >= 0 ? ' checked' : '') + '> ' + w + '</label>'; }) + '</p>';
@@ -808,6 +808,14 @@ function tryAction(o, t, el) {
 }
 
 /* ================= keyboard (ADR 0019 block model + answer level) ================= */
+function splitPara(host) {
+  var sel = getSelection(); if (!sel.rangeCount) return; var r = sel.getRangeAt(0); r.deleteContents();
+  var tail = document.createRange(); tail.setStart(r.endContainer, r.endOffset); tail.setEnd(host, host.childNodes.length);
+  var tmp = document.createElement('div'); tmp.appendChild(tail.extractContents());
+  var bi = M.blocks.findIndex(function (b) { return b.id === host.dataset.b; }); M.blocks[bi].html = stripChips(host).replace(/<br>$/, '');
+  var nb = { k: 'p', id: uid('b'), html: stripChips(tmp).replace(/<br>$/, '') }; M.blocks.splice(bi + 1, 0, nb); render();
+  var el = page.querySelector('[data-b="' + nb.id + '"]'); el.focus(); var c = document.createRange(); c.setStart(el, 0); c.collapse(true); sel.removeAllRanges(); sel.addRange(c);
+}
 function selectObj(o) { S.sel = o.id; S.row = null; markSel(); renderProps(); renderCtx(); var el = objEl(o.id); if (el) el.focus(); else { var ch = page.querySelector('[data-obj="' + o.id + '"]'); if (ch) ch.focus(); } say(TYPES[o.type].name + ' selected. ' + plainSummary(o) + '. Enter to edit, Shift+F10 for actions, Ctrl+Shift+F2 to try it.'); }
 function gridMove(cb, k) {
   var tbl = cb.closest('table'), rows = $$('tbody tr', tbl), td = cb.closest('td'), tr = td.parentElement;
@@ -834,6 +842,8 @@ page.addEventListener('keydown', function (e) {
   if (e.ctrlKey && e.shiftKey && k === 'F2') { var oo = o || M.objs[S.sel]; if (oo) { e.preventDefault(); if (S.tries[oo.id]) tryAction(oo, 'back'); else startTry(oo); } return; }
   if (o && S.tries[o.id]) { if (k === 'Escape') { e.preventDefault(); tryAction(o, 'back'); } return; }
   if (mod && !e.shiftKey && !e.altKey && (k === 'g' || k === 'G')) { e.preventDefault(); makeGap(); return; }
+  if (inField && !o && k === 'Enter' && t.dataset.b) { e.preventDefault(); splitPara(t); return; }
+  if (inField && o && k === 'Enter' && (t.dataset.f === 'gtext' || t.dataset.f === 'hottext')) { e.preventDefault(); return; }
   // object focused (block model, ADR 0019)
   if (o && t.classList.contains('obj')) {
     if (k === 'Enter') { e.preventDefault(); S.sel = o.id; markSel(); renderProps(); var f = $('.prompt, [contenteditable="true"]', t); if (f) focusAt(o, 'prompt'); return; }
@@ -1120,10 +1130,10 @@ function openGallery(anchor) {
   var groups = [['Choose', ['choice', 'inline', 'hot']], ['Order and match', ['order', 'match', 'assoc', 'gap']], ['Write', ['text', 'ext']]];
   var sub = { choice: 'one or more answers', inline: 'in a sentence', hot: 'words in a text', order: 'put answers in order', match: 'two lists, pairs', assoc: 'pairs in one list', gap: 'words into a sentence', text: 'a word or number in a sentence', ext: 'an essay or explanation' };
   var st = fromTextState(gallerySel);
-  galleryEl.innerHTML = groups.map(function (g) { return '<h4>' + g[0] + '</h4>' + g[1].map(function (t) {
+  galleryEl.innerHTML = groups.map(function (g) { return '<div role="group" aria-label="' + g[0] + '" style="display:contents"><div class="gh" aria-hidden="true">' + g[0] + '</div>' + g[1].map(function (t) {
     var dis = (t === 'gap' || t === 'hot') && !st.ok, sb = (t === 'gap' || t === 'hot') ? (st.ok ? st.sub : st.why) : sub[t];
-    return '<div role="menuitem" tabindex="-1" data-type="' + t + '"' + (dis ? ' aria-disabled="true" data-why="' + esc(st.why) + '"' : '') + '>' + svg(TYPES[t].icon) + '<span>' + TYPES[t].name + '</span><small>' + esc(sb) + '</small></div>'; }).join(''); }).join('') +
-    '<h4>On a picture, other (steps 3b, 3c)</h4><div role="menuitem" tabindex="-1" aria-disabled="true" data-why="Designed in steps 3b and 3c">' + svg('i-insert') + '<span>All question types…</span><small>22 types</small></div>';
+    return '<div role="menuitem" tabindex="-1" data-type="' + t + '"' + (dis ? ' aria-disabled="true" data-why="' + esc(st.why) + '"' : '') + '>' + svg(TYPES[t].icon) + '<span>' + TYPES[t].name + '</span><small>' + esc(sb) + '</small></div>'; }).join('') + '</div>'; }).join('') +
+    '<div role="group" aria-label="On a picture, other" style="display:contents"><div class="gh" aria-hidden="true">On a picture, other (steps 3b, 3c)</div><div role="menuitem" tabindex="-1" aria-disabled="true" data-why="Designed in steps 3b and 3c">' + svg('i-insert') + '<span>All question types…</span><small>22 types</small></div></div>';
   win.appendChild(galleryEl);
   var items = $$('[role=menuitem]', galleryEl); items[0].focus();
   var pick = function (it) { if (it.getAttribute('aria-disabled') === 'true') { say(it.dataset.why + '.'); status(it.dataset.why + '.'); return; } var t = it.dataset.type; closeGallery(false); insert(t); };
@@ -1132,7 +1142,7 @@ function openGallery(anchor) {
 }
 var lastCaret = null;
 function closeGallery(back) { if (galleryEl) { galleryEl.remove(); galleryEl = null; if (back) $('#insq').focus(); } }
-document.addEventListener('selectionchange', function () { var s = getSelection(); if (s.rangeCount && page.contains(s.anchorNode)) { lastCaret = s.getRangeAt(0).cloneRange(); renderCtx(); } });
+document.addEventListener('selectionchange', function () { var s = getSelection(); if (s.rangeCount && page.contains(s.anchorNode)) { lastCaret = s.getRangeAt(0).cloneRange(); if (page.contains(document.activeElement)) keepSel = null; renderCtx(); } });
 function curBlockIndex() { var n = lastCaret && lastCaret.startContainer; n = n && (n.nodeType === 1 ? n : n.parentElement); var b = n && n.closest('[data-b]'); var i = b ? M.blocks.findIndex(function (x) { return x.id === b.dataset.b; }) : M.blocks.length - 1; return i; }
 function insert(type) {
   if (type === 'inline' || type === 'text') { makeInlineFromSelection(type, true, gallerySel); return; }
@@ -1145,7 +1155,9 @@ function insert(type) {
 }
 /* the fastest path for in-text interactions: select the word that is the answer */
 function selectionInfo() {
-  var s = getSelection(); if (!s.rangeCount) return null; var r = s.getRangeAt(0); if (r.collapsed || !page.contains(r.startContainer)) return null;
+  var s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null;
+  if ((!r || r.collapsed || !page.contains(r.startContainer)) && keepSel && $('#toolbar').contains(document.activeElement)) r = keepSel;
+  if (!r || r.collapsed || !page.contains(r.startContainer)) return null;
   var host = (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement).closest('[contenteditable="true"]');
   if (!host || host !== (r.endContainer.nodeType === 1 ? r.endContainer : r.endContainer.parentElement).closest('[contenteditable="true"]')) return null;
   return { r: r, host: host, text: r.toString().trim() };
@@ -1212,7 +1224,7 @@ function makeGap() {
   if (si.host.dataset.f !== 'gtext') { var st = fromTextState(si); if (!st.ok) { say(st.why + '.'); status(st.why + '.'); return; } makeFromParagraph('gap', si); return; }
   var o = objOf(si.host), w = { id: uid('w'), text: si.text, matchMax: 1 }, g = uid('G');
   o.words.push(w); o.gaps[g] = { correct: w.id, required: false };
-  replaceSel(si.r, marker('gap', g)); o.html = cleanHtml(si.host); o.placeholder = false;
+  replaceSel(si.r, marker('gap', g)); o.html = stripGaps(si.host).replace(/<br>$/, ''); o.placeholder = false;
   usedWords(o); followMax(o);
   rerender(o, 'btn:.gap[data-gap="' + g + '"]');
   var n = Object.keys(o.gaps).length;
@@ -1225,7 +1237,7 @@ function makeHot() {
   if (!si || !si.text) { say('Select a word first.'); return; }
   if (si.host.dataset.f !== 'hottext') { var st = fromTextState(si); if (!st.ok) { say(st.why + '.'); status(st.why + '.'); return; } makeFromParagraph('hot', si); return; }
   var o = objOf(si.host), h = uid('h');
-  replaceSel(si.r, marker('hot', h, si.text)); o.html = cleanHtml(si.host); o.placeholder = false;
+  replaceSel(si.r, marker('hot', h, si.text)); o.html = stripHots(si.host); o.placeholder = false;
   rerender(o, 'btn:.hot[data-hot="' + h + '"]');
   say(q(si.text) + ' is selectable. ' + (o.html.match(/data-hot=/g) || []).length + ' selectable words. Enter marks it correct.');
 }
@@ -1596,6 +1608,24 @@ function dialog(title, body, okLabel, onOk, returnTo) {
   scrim.onkeydown = function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); } if (e.key === 'Tab') { var f = $$('select, input, button', scrim), a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } };
   ($('select, input', scrim) || $('#dlg-ok')).focus();
 }
+/* F6 regions (vlak.md §3): toolbar (context group first) → page → Properties → status bar */
+var keepSel = null;
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'F6' || !scrim.hidden) return;
+  e.preventDefault();
+  var regs = [$('#toolbar'), page, $('aside.props'), $('.statusbar')], ae = document.activeElement;
+  var cur = regs.findIndex(function (r) { return r.contains(ae); }); if (cur < 0) cur = 1;
+  var next = regs[(cur + (e.shiftKey ? regs.length - 1 : 1)) % regs.length];
+  if (next === page) {
+    var o = S.sel && M.objs[S.sel], el = o && (objEl(o.id) || page.querySelector('[data-obj="' + o.id + '"]'));
+    if (keepSel && page.contains(keepSel.startContainer)) { var host = (keepSel.startContainer.nodeType === 1 ? keepSel.startContainer : keepSel.startContainer.parentElement).closest('[contenteditable="true"]'); if (host) { host.focus(); var s = getSelection(); s.removeAllRanges(); s.addRange(keepSel); return; } }
+    (el || page.querySelector('[data-b]')).focus(); return;
+  }
+  if (cur === 1) { var s2 = getSelection(); keepSel = s2.rangeCount ? s2.getRangeAt(0).cloneRange() : null; }
+  var t = next === regs[0] ? ($('#ctx button') || $('.tbtn[tabindex="0"]', next)) : next === regs[2] ? ($('#pb-p button, #pb-p input, #pb-p select, #pb-p summary') || $('#pt-p')) : $('#sb-probs');
+  if (t) t.focus();
+  say(next === regs[0] ? 'Toolbar' + ($('#ctx button') ? ', ' + $('#ctx').textContent.trim() : '') : next === regs[2] ? 'Properties' : 'Status bar');
+}, true);
 document.addEventListener('keydown', function (e) {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && S.undo && !e.target.closest('#pb-p, #pb-a, .pop')) {
     e.preventDefault(); M = JSON.parse(S.undo); S.undo = null; S.tries = {}; var fid = S.undoFocus; S.sel = fid && M.objs[fid] ? fid : null; S.row = null; closePop(false); render();

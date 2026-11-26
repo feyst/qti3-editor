@@ -79,7 +79,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [TEST-06](#test-06) | Instellingen die alleen bij individual gelden | qti-item-session-control, qti-time-limits | spec | warning | – |
 | [TEST-07](#test-07) | Verwijzingen in een toets komen uit | qti-assessment-item-ref, qti-assessment-section-ref, qti-assessment-stimulus-… | spec | error | – |
 | [STIM-01](#stim-01) | Stimulusreferentie | qti-assessment-stimulus-ref | spec | error | – |
-| [PKG-01](#pkg-01) | Manifest-basisregels | imscp:manifest, imscp:resource, imscp:file | spec | error | – |
+| [PKG-01](#pkg-01) | Manifest-basisregels | imscp:manifest, imscp:resource, imscp:file; relatieve verwijzingen in de QTI-… | spec | error | – |
 | [PKG-02](#pkg-02) | Resource-type past bij de inhoud | imscp:resource | spec | error | tegenstrijdigheid |
 | [PKG-03](#pkg-03) | Afhankelijkheden zijn compleet | imscp:dependency, imscp:resource | spec | warning | opmerking |
 | [PKG-04](#pkg-04) | Identifier in metadata en item stemmen overeen | lom:general/lom:identifier, lom:general/lom:title in de resource-metadata | spec | error | – |
@@ -767,7 +767,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `geraadpleegd item ⇒ @adaptive != 'true'.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.2.1#Lifecycle`, `info§2.8.2#Main2p8p2`
+- specRef: `info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode`, `info§2.2.1#Lifecycle`, `info§2.8.2#Main2p8p2`
 - Bron: info-model
 
 ## TEST-06
@@ -805,14 +805,14 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## PKG-01
 
-**Manifest-basisregels.** Precies één imsmanifest.xml in de root van het zip-bestand, zonder geneste manifests; organizations is leeg; elk bestand in het pakket (behalve het manifest) staat in een resource; elke QTI-resource verwijst met href naar één XML-bestand dat ook als file in de resource staat.
+**Manifest-basisregels.** Precies één imsmanifest.xml in de root van het zip-bestand, zonder geneste manifests; organizations is leeg; elk bestand in het pakket (behalve het manifest) staat in een resource; elke QTI-resource verwijst met href naar één XML-bestand dat ook als file in de resource staat; elk bestand waar een QTI-document in het pakket naar verwijst (relatief pad), bestaat in het pakket. Uitgezonderd bij dat laatste: item-, section- en stimulus-refs (TEST-07, STIM-01), qti-file-href en qti-resource-icon (CAT-03), en primary-path van een qti-interaction-module met fallback-path: dat pad mag onbereikbaar zijn (info §7.17.3); dan moet fallback-path bestaan (ADR 0025).
 
-- Context: imscp:manifest, imscp:resource, imscp:file
-- Controle: `zip-root bevat imsmanifest.xml; alle zip-entries ∈ file/@href; resource/@href ∈ resource/file/@href.`
+- Context: imscp:manifest, imscp:resource, imscp:file; relatieve verwijzingen in de QTI-documenten van het pakket
+- Controle: `zip-root bevat imsmanifest.xml; alle zip-entries ∈ file/@href; resource/@href ∈ resource/file/@href; relatieve verwijzing uit een document ⇒ bestand ∈ zip-entries (behalve de genoemde uitzonderingen).`
 - Categorie: spec
 - Ernst: error
-- specRef: `impl§6#h.5esb962k7g83`
-- Bron: impl
+- specRef: `impl§6#h.5esb962k7g83`, `info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path`
+- Bron: impl, info-model
 
 ## PKG-02
 
@@ -828,10 +828,10 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## PKG-03
 
-**Afhankelijkheden zijn compleet.** Elk bestand waar een resource naar verwijst, staat in die resource als file of is bereikbaar via een dependency op een resource die het bevat. dependency/@identifierref wijst naar een bestaande resource. Een verwijzing naar een bestand dat wel elders in het manifest staat maar zonder dependency, is een waarschuwing: het Implementation Guide noemt een dependency een mogelijkheid ('can be used'), geen eis. Een bestand dat nergens in het manifest staat, valt onder PKG-01 (fout).
+**Afhankelijkheden zijn compleet.** Elk bestand waar een resource naar verwijst, staat in die resource als file of is bereikbaar via een dependency op een resource die het bevat. dependency/@identifierref wijst naar een bestaande resource. Een verwijzing naar een bestand dat wel elders in het manifest staat maar zonder dependency, is een waarschuwing: het Implementation Guide noemt een dependency een mogelijkheid ('can be used'), geen eis. Een verwezen bestand dat niet in het pakket staat, valt niet onder deze regel maar onder PKG-01 (fout), TEST-07, STIM-01 of CAT-03 (ADR 0025).
 
 - Context: imscp:dependency, imscp:resource
-- Controle: `externe verwijzing ⇒ eigen file of via dependency bereikbaar (anders: in manifest elders ⇒ warning; nergens ⇒ PKG-01); identifierref bestaat (IDREF).`
+- Controle: `externe verwijzing naar een bestand in het pakket ⇒ eigen file of via dependency bereikbaar (anders warning); identifierref bestaat (IDREF).`
 - Categorie: spec
 - Ernst: warning
 - specRef: `impl§6#h.5esb962k7g83`
@@ -995,7 +995,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## AUTH-08
 
-**Lege feedback.** Feedback zonder inhoud (geen tekst na witruimte en geen img, picture, object, m:math, audio, video, svg, xi:include). Verschijnt als leeg vak of lege melding. Of de feedback ooit verschijnt, is FB-01.
+**Lege feedback.** Feedback zonder inhoud (geen tekst na witruimte en geen img, picture, object, m:math, audio, video, svg, xi:include, interactie of qti-printed-variable). Verschijnt als leeg vak of lege melding. Een feedbackblok met alleen een interactie (zoals een end-attempt-knop 'Show Solution') is niet leeg; dezelfde maatstaf als AUTH-07. Of de feedback ooit verschijnt, is FB-01.
 
 - Context: qti-modal-feedback, qti-feedback-block, qti-feedback-inline, qti-test-feedback
 - Controle: `inhoud leeg ⇒ warning.`
