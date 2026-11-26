@@ -49,7 +49,28 @@ Daardoor wordt MAXSCORE (ADR 0029) afhankelijk van het aantal gebieden.
 - Interpretatie voor onze RP-engine: een percentage geldt ten opzichte van `width`/`height` van de
   afbeelding van de gebonden interactie. Bij position object is dat de afbeelding van de stage.
   Zonder bekende maat is het gebied niet te evalueren, en dat wordt gemeld.
-- De huidige engine (`parseCoords`) laat `%` weg en rekent het getal als pixels. Dat moet anders.
+- **Uitwerking in de engine** (model-dev, `src/rp/geometry.ts` en `src/rp/image-size.ts`; specRef
+  info§7.4.2 voor het Coords-patroon, info§8.13 voor de puntrespons in pixels; de spec zelf laat
+  het open):
+  - Afmetingen: `width` en `height` (pixels; een `px`-achtervoegsel mag) van de eerste
+    `object`, `img` of `picture` (bij `picture`: de `img` erin) van de interactie met
+    `response-identifier` gelijk aan de respons; eerst directe kinderen, dan dieper. Bij
+    `qti-position-object-interaction` de afbeelding van de omliggende `qti-position-object-stage`.
+    Ze staan in `RpContext.imageSizes` (per respons-identifier) en kunnen via
+    `ProcessingOptions.imageSizes` worden meegegeven, bijvoorbeeld door een speler die de
+    gerenderde maat kent.
+  - Per as: x-waarden (rect x1 en x2, middelpunt-x, horizontale straal van een ellips, x van een
+    poly-punt) zijn een percentage van de breedte; y-waarden en de verticale straal van een ellips
+    van de hoogte; de straal van een circle van de **kleinste** van beide zijden (de spec zwijgt;
+    zo blijft de cirkel in beeld). Pixelwaarden en procenten mogen gemengd worden.
+  - `qti-inside` kijkt naar de afbeelding van de respons in zijn eerste `qti-variable`.
+  - Ontbreekt een maat, of is `width` of `height` zelf een percentage: het gebied is niet te
+    evalueren. Melding `rp.coords-percent-no-size` (`element`, `response`, `entry`); een
+    area-map-entry telt dan als "niet geraakt" en `qti-inside` geeft NULL (tenzij een ander punt
+    wel binnen een pixelgebied valt). Nooit stil als pixels rekenen.
+  - Status: interpretatie van model-dev, **ter bevestiging door de spec-analist** (vooral de
+    straal van een circle).
+- `parseCoords` bewaart `%` per waarde (`{ value, percent }`) in plaats van het weg te laten.
 - Op de 1EdTech-lijst.
 
 ## 3. "Juist punt buiten zijn gebied" en "nog niet getekend"

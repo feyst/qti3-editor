@@ -1,21 +1,20 @@
 # Overdracht — jury
 
-**Opdracht**: jurybeoordeling ontwerpstap 3b (grafische interacties): drie geanonimiseerde
-ontwerpen, gescoord op de rubric uit `docs/specs/03-ontwerpproces.md`. Brief:
-`docs/ontwerpen/03-interactie-editors/brief-3b.md`.
+**Opdracht**: jurybeoordeling ontwerpstap 0b, de visuele herziening (ADR 0028). Brief:
+`docs/ontwerpen/00b-visuele-herziening/brief.md`, rubric uit `docs/specs/03-ontwerpproces.md`.
 
 **Klaar**:
-- Rapport `docs/ontwerpen/03-interactie-editors/3b/jury.md`, met het spec-oordeel van spec-analist
-  verwerkt. Scores: ontwerp 1 55, ontwerp 2 58, ontwerp 3 52. Winnaar 2, nummer twee 1. Het
-  rapport bevat ook de overnames, de herstelpunten en het advies over vijf beslispunten.
-- Zes paden met het toetsenbord in Chromium en WebKit, en een veelhoek met tellingen (38/38/41).
-- XSD-validatie: het hele pad is in alle drie geldig. De tussenstand van ontwerp 1 is ongeldig.
-- axe en ariaSnapshot gedraaid, en gecontroleerd of de focus op `body` valt.
-- Screenshots in `3b/jury-screenshots/`.
+- Rapport `docs/ontwerpen/00b-visuele-herziening/jury.md`, met 25 screenshots in `jury-screenshots/`.
+- Scores: ontwerp 1 62, ontwerp 2 64, ontwerp 3 59. Winnaar 2, nummer twee 1.
+- Het rapport bevat ook de overnames en het advies over drie beslispunten: het font van het vel, randen
+  onder 3:1 en de donkere band.
+- Getest op de echte app (e2e-build buiten de repo, tokens gebouwd met een ongewijzigde kopie van
+  `build-tokens.mjs`), in licht, donker en forced colors, in Chromium en WebKit. axe gedraaid en
+  contrast zelf nagerekend.
+- Eerder: jury 3b (`docs/ontwerpen/03-interactie-editors/3b/jury.md`), klaar.
 - Lead geïnformeerd.
 
 **Bezig**: niets.
 
-**Volgende stap**: geen. Bij vervolgvragen: de testscripts staan in de scratchpad (`jt/`); de map
-kan verdwenen zijn. Ze zijn snel opnieuw te maken met Playwright 1.65.1 uit
-`node_modules/.pnpm`.
+**Volgende stap**: geen. Scripts staan in de scratchpad (`j0b/cap.mjs`, `j0b/cr.mjs`); de map kan
+verdwenen zijn.
