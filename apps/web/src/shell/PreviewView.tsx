@@ -1,0 +1,93 @@
+import { useTranslation } from 'react-i18next';
+import { useShell } from './context';
+import type { Doc } from './store';
+
+/** Placeholder preview (the Citolab renderer comes in design step 11): a plain choice list. */
+export function PreviewView({ doc }: { doc: Doc }) {
+  const { t } = useTranslation();
+  const { store, controller } = useShell();
+  const q = doc.question;
+  const set = (fn: (d: Doc) => void) => { store.getState().update(doc.id, fn); };
+  return (
+    <div className="qe-preview">
+      <div className="qe-previewbar" role="group" aria-label={t('preview.bar')}>
+        <button type="button" className="qe-btn" onClick={() => { set((d) => { d.preview = { answerId: null, submitted: false }; }); }}>
+          {t('preview.startAgain')}
+        </button>
+        <button type="button" className="qe-btn" data-back-to-editing onClick={() => { controller.backToEditing(); }}>
+          {t('preview.backToEditing')}
+        </button>
+      </div>
+      <article className="qe-page qe-page-preview">
+        {doc.paragraph ? <p>{doc.paragraph}</p> : null}
+        {q ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              set((d) => { d.preview.submitted = d.preview.answerId !== null; });
+            }}
+          >
+            <fieldset className="qe-fieldset">
+              <legend>{q.prompt || t('doc.prompt')}</legend>
+              {q.answers.map((answer, i) => (
+                <label key={answer.id} className="qe-choice-row">
+                  <input
+                    type="radio"
+                    name={`preview-${doc.id}`}
+                    value={answer.id}
+                    checked={doc.preview.answerId === answer.id}
+                    {...(i === 0 ? { 'data-preview-choice': '' } : {})}
+                    onChange={() => { set((d) => { d.preview = { answerId: answer.id, submitted: false }; }); }}
+                  />
+                  <span>{answer.text || t('doc.answerLabel', { letter: answer.id })}</span>
+                </label>
+              ))}
+            </fieldset>
+            <button type="submit" className="qe-btn qe-submit">
+              {t('preview.submit')}
+            </button>
+          </form>
+        ) : (
+          <p className="qe-muted">{t('preview.noQuestion')}</p>
+        )}
+      </article>
+    </div>
+  );
+}
+
+/** Right panel in the preview: Result (RESPONSE, SCORE, MAXSCORE, completionStatus). */
+export function ResultPanel({ doc }: { doc: Doc }) {
+  const { t } = useTranslation();
+  const q = doc.question;
+  const given = q?.answers.find((a) => a.id === doc.preview.answerId);
+  const submitted = doc.preview.submitted;
+  const correct = Boolean(q && submitted && q.correctId !== null && q.correctId === doc.preview.answerId);
+  const max = 1;
+  const score = correct ? 1 : 0;
+  return (
+    <div className="qe-result">
+      <p role="status" className="qe-result-summary">
+        {submitted
+          ? t(correct ? 'result.correct' : 'result.incorrect', { score, max })
+          : t('result.none')}
+      </p>
+      <dl className="qe-result-list">
+        <dt>{t('result.answerGiven')}</dt>
+        <dd>{submitted && given ? given.id : '–'} <code className="qe-qtiname">RESPONSE</code></dd>
+        <dt>{t('result.score')}</dt>
+        <dd>{submitted ? score : '–'} <code className="qe-qtiname">SCORE</code></dd>
+        <dt>{t('result.maximum')}</dt>
+        <dd>{max} <code className="qe-qtiname">MAXSCORE</code></dd>
+        <dt>{t('result.completion')}</dt>
+        <dd>
+          {t(submitted ? 'result.completionStatus.completed' : 'result.completionStatus.not_attempted')}{' '}
+          <code className="qe-qtiname">completionStatus</code>
+        </dd>
+      </dl>
+      <details className="qe-details">
+        <summary>{t('result.howWorkedOut')}</summary>
+        <p>{t('result.workedOutText')}</p>
+      </details>
+    </div>
+  );
+}

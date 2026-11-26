@@ -509,7 +509,7 @@ var $$ = function (s, r) { return Array.prototype.slice.call((r || document).que
 var win = $('#win'), page = $('#page'), props = $('#props');
 try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
 
-var S = { view: 'page', showAs: 'author', marks: false, showQn: false, sel: null, range: null, dock: false, cur: -1, rid: 0, fbN: 0, done: {}, lastPaste: null, pasteSnapshot: null };
+var S = { view: 'page', showAs: 'author', top: 2, blk: null, marks: (function () { try { return localStorage.getItem('qe-marks') === '1'; } catch (e) { return false; } })(), showQn: false, sel: null, range: null, dock: false, cur: -1, rid: 0, fbN: 0, done: {}, lastPaste: null, pasteSnapshot: null };
 var LEAF = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><rect width="120" height="90" fill="#f4f2ed"/><path d="M20 70 C30 20 80 10 100 20 C95 60 60 80 20 70Z" fill="#7aa36b" stroke="#3f6a35" stroke-width="2"/><path d="M20 70 L90 25" stroke="#3f6a35" stroke-width="2"/></svg>');
 var CHART = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><rect width="120" height="90" fill="#fff"/><path d="M15 75H110M15 75V10" stroke="#333"/><path d="M15 70 L40 55 L65 35 L90 28 L108 26" fill="none" stroke="#1c5a61" stroke-width="2"/></svg>');
 var SUN = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><rect width="120" height="90" fill="#fff"/><circle cx="60" cy="45" r="18" fill="#e8c34a"/><g stroke="#c9a12e" stroke-width="3"><path d="M60 10v12M60 68v12M25 45h12M83 45h12"/></g></svg>');
@@ -534,7 +534,7 @@ function canInsert(kind) {
     if (o && o.matches('.obj[data-qti$="interaction"], .inl')) return { ok: false, why: 'A question cannot contain another question. Put the cursor after it first.' };
     if (o && o.matches('.fb')) return { ok: false, why: 'Feedback cannot contain a question in this item (it is not adaptive).' };
     if (o && o.matches('.rub')) return { ok: false, why: 'Instructions for a role (rubric) cannot contain questions.' };
-    if (n.closest('blockquote, figure, details')) return { ok: false, why: 'Quotes, figures and expandable sections cannot hold questions. Put it after the ' + (n.closest('blockquote') ? 'quote' : n.closest('figure') ? 'figure' : 'section') + '.' };
+    if (n.closest('blockquote, figure, details')) { var cn = n.closest('blockquote') ? 'quote' : n.closest('figure') ? 'figure' : 'section'; return { ok: false, why: 'Quotes, figures and expandable sections cannot hold questions.', after: topBlock(n.closest('blockquote, figure, details')), afterName: cn }; }
     if (kind === 'inline-question' && !inlineHost(n)) return { ok: false, why: 'Put the cursor in a sentence, list item or table cell.' };
   }
   if (kind === 'rubric' && o) return { ok: false, why: 'Instructions for a role go at the top level of the item, not inside another object.' };
@@ -552,14 +552,14 @@ function menus() {
   var q = canInsert('block-question'), qi = canInsert('inline-question'), rb = canInsert('rubric');
   return [
     { id: 'file', label: 'File', mn: 'F', items: [{ l: 'Save', k: 'Ctrl+S', c: 'save' }, { l: 'Save as…', k: 'Ctrl+Shift+S', c: STUB('Save as (step 1)') }, '-', { l: 'Item properties…', c: 'selectItem' }] },
-    { id: 'edit', label: 'Edit', mn: 'E', items: [{ l: 'Undo', k: 'Ctrl+Z', c: 'undo' }, '-', { l: 'Cut', k: 'Ctrl+X', c: STUB('Cut') }, { l: 'Copy', k: 'Ctrl+C', c: STUB('Copy') }, { l: 'Paste', k: 'Ctrl+V', c: 'pasteDemo' }, { l: 'Paste as plain text', k: 'Ctrl+Shift+V', c: 'pastePlain' }, '-', { l: 'Select whole object', k: 'Esc', c: 'selectObj' }, { l: 'Edit XML of selection…', c: STUB('Edit XML of selection (validated before applying)') }] },
+    { id: 'edit', label: 'Edit', mn: 'E', items: [{ l: 'Undo', k: 'Ctrl+Z', c: 'undo' }, '-', { l: 'Cut', k: 'Ctrl+X', c: STUB('Cut') }, { l: 'Copy', k: 'Ctrl+C', c: STUB('Copy') }, { l: 'Paste', k: 'Ctrl+V', c: 'pasteDemo' }, { l: 'Paste as plain text', k: 'Ctrl+Shift+V', c: 'pastePlain' }, '-', { l: 'Select block', k: 'Esc', c: 'selectBlock' }, { l: 'Move block up', k: 'Alt+Shift+↑', c: 'moveUp' }, { l: 'Move block down', k: 'Alt+Shift+↓', c: 'moveDown' }, { l: 'Block actions…', k: 'Shift+F10', c: 'blockMenu' }, { l: 'Edit XML of selection…', c: STUB('Edit XML of selection (validated before applying)') }] },
     { id: 'view', label: 'View', mn: 'V', items: [{ l: 'Page', c: 'view:page' }, { l: 'Structure', c: 'view:structure' }, { l: 'XML', c: 'view:xml' }, { l: 'Preview as student', k: 'Ctrl+F2', c: 'view:preview' }, '-',
-      { l: 'Show marks (block names in the margin)', k: 'Ctrl+Shift+8', c: 'marks', chk: S.marks }, { g: 'Show the page as' },
-      { l: 'Author (everything)', c: 'as:author', chk: S.showAs === 'author' }, { l: 'Student, not answered', c: 'as:before', chk: S.showAs === 'before' }, { l: 'Student, wrong answer', c: 'as:wrong', chk: S.showAs === 'wrong' }, { l: 'Student, right answer', c: 'as:right', chk: S.showAs === 'right' }, { l: 'Scorer', c: 'as:scorer', chk: S.showAs === 'scorer' }, '-',
-      { l: 'Show QTI names', c: 'qn', chk: S.showQn }] },
+      { l: 'Show marks (block names in the margin)', k: 'Ctrl+Shift+8', c: 'marks', chk: S.marks }, { g: 'Show the page as' }].concat(situations().map(function (x) { return { l: x.l, c: 'as:' + x.id, chk: S.showAs === x.id }; })).concat(['-',
+      { l: 'Show QTI names', c: 'qn', chk: S.showQn }]) },
     { id: 'insert', label: 'Insert', mn: 'I', items: [
       { g: 'Question' },
       { l: 'Multiple choice', k: 'Ctrl+Shift+M', c: 'mc', dis: !q.ok && q.why },
+      q.after ? { l: 'Insert multiple choice after the ' + q.afterName, c: 'mcAfter' } : null,
       { l: 'Short answer in the text', c: 'te', dis: !qi.ok && qi.why },
       { l: 'Dropdown in the text', c: STUB('Dropdown in the text (qti-inline-choice-interaction), step 3'), dis: !qi.ok && qi.why },
       { l: 'All question types…', c: STUB('All question types dialog (shell, step 1)'), dis: !q.ok && q.why },
@@ -581,8 +581,8 @@ function menus() {
       { l: 'Bold', k: 'Ctrl+B', c: 'fmt:b' }, { l: 'Italic', k: 'Ctrl+I', c: 'fmt:i' }, { l: 'Underline (qti-underline)', k: 'Ctrl+U', c: 'fmt:u' }, { l: 'Subscript', k: 'Ctrl+=', c: 'fmt:sub' }, { l: 'Superscript', k: 'Ctrl+Shift+=', c: 'fmt:sup' },
       { l: 'More text styles ▸ code, keyboard, sample, variable, citation, definition, abbreviation, quotation, small, big…', c: STUB('Inline elements: code kbd samp var cite dfn abbr acronym q small big tt label') },
       '-', { l: 'Language…', c: 'focusField:f-lang' }, { l: 'Text direction ▸ auto, left-to-right, right-to-left, isolate (bdi), override (bdo)', c: 'focusField:f-dir' },
-      '-', { l: 'Styles and classes…', c: 'classes' }, { l: 'List numbering ▸ a, b, c / i, ii, iii / …', c: STUB('qti-list-style-type-* classes') }, { l: 'Item stylesheets…', c: 'stylesheets' }] },
-    { id: 'item', label: 'Item', mn: 't', items: [{ l: 'Item properties', c: 'selectItem' }, { l: 'Check item', k: 'F7', c: 'check' }, { l: 'Next problem', k: 'F8', c: 'next' }, '-', { l: 'Stylesheets…', c: 'stylesheets' }, { l: 'Accessibility of selection', c: 'focusField:sec-a11y' }] },
+      '-', { l: 'Styles and classes…', c: 'classes' }, { l: 'List numbering…', c: 'focusField:f-listnum' }, { l: 'Put side by side…', c: 'sideBySide' }, { l: 'Keyword emphasis (only with keyword support)', c: 'fmt:kw' }, { l: 'Bold without emphasis (b)', c: 'fmt:bb' }, { l: 'Italic without emphasis (i)', c: 'fmt:ii' }, { l: 'Item stylesheets…', c: 'stylesheets' }] },
+    { id: 'item', label: 'Item', mn: 't', items: [{ l: 'Item properties', c: 'selectItem' }, { l: 'Top heading level…', c: 'focusField:f-top' }, { l: 'Check item', k: 'F7', c: 'check' }, { l: 'Next problem', k: 'F8', c: 'next' }, '-', { l: 'Stylesheets…', c: 'stylesheets' }, { l: 'Accessibility of selection', c: 'a11yTab' }] },
     { id: 'help', label: 'Help', mn: 'H', items: [{ l: 'Search commands…', k: 'Alt+Q', c: 'search' }, { l: 'What can go where?', c: STUB('Help topic: placement rules') }] }
   ];
 }
@@ -595,6 +595,7 @@ function buildMenus() {
     li.innerHTML = '<button class="top" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" tabindex="' + (idx ? -1 : 0) + '" data-m="' + m.id + '">' + m.label.slice(0, p) + '<span class="mn">' + m.mn + '</span>' + m.label.slice(p + 1) + '</button>';
     var ul = document.createElement('ul'); ul.className = 'menu'; ul.setAttribute('role', 'menu'); ul.setAttribute('aria-label', m.label); ul.hidden = true;
     m.items.forEach(function (it) {
+      if (!it) return;
       var e = document.createElement('li');
       if (it === '-') { e.setAttribute('role', 'separator'); }
       else if (it.g) { e.className = 'grp'; e.setAttribute('role', 'presentation'); e.textContent = it.g; }
@@ -695,6 +696,8 @@ function selectObject(o, focus) {
 function clearObjSel() { if (S.sel) { $$('.is-sel', page).forEach(function (x) { x.classList.remove('is-sel'); }); S.sel = null; } }
 
 page.addEventListener('mousedown', function (e) {
+  clearBlk();
+  if (e.target.closest('button.hidden-marker')) { e.preventDefault(); return; }
   var o = e.target.closest('.obj, .inl, .mathobj, img.pic');
   var inner = e.target.closest('[contenteditable="true"]:not(#page)');
   if (e.target.closest('.mark, .add, .pastebar, .margin')) return;
@@ -705,35 +708,150 @@ page.addEventListener('mousedown', function (e) {
 page.addEventListener('click', function (e) {
   var b = e.target.closest('.mark'); if (b) { e.preventDefault(); markCorrect(b); return; }
   var a = e.target.closest('.add'); if (a) { e.preventDefault(); addChoice(a.closest('.obj')); return; }
-  var pb = e.target.closest('.pastebar [data-p]'); if (pb) { e.preventDefault(); pasteAction(pb.dataset.p); }
+  var hm = e.target.closest('button.hidden-marker'); if (hm) { e.preventDefault(); setShowAs('author'); return; }
 });
+/* ---------------------------------------------------------------
+   Keyboard block model (ADR 0019, from C): Esc selects the block, arrows walk blocks,
+   Enter edits, Alt+Shift+arrows move, Shift+F10 opens the block menu, Delete removes.
+   Focus never leaves the page for ordinary blocks; objects take focus themselves.
+   --------------------------------------------------------------- */
+function say(t) { var l = $('#sr-live'); l.textContent = ''; setTimeout(function () { l.textContent = t; }, 30); }
+function blocks() { return Array.prototype.filter.call(page.children, function (b) { return !b.matches('.hidden-marker') && b.offsetParent !== null; }); }
+function blockSpoken(b) {
+  if (b.matches('.obj')) return b.getAttribute('aria-label') || elLabel(b);
+  var nm = blockName(b); var t = (b.textContent || '').trim().slice(0, 40);
+  return (nm ? nm[0] : elLabel(b)) + (t ? ': ' + t : ', empty');
+}
+function clearBlk() { if (S.blk) { S.blk.classList.remove('blk-sel'); S.blk = null; renderMargin(); } }
+function selectBlock(b, quiet) {
+  if (!b) return;
+  if (S.blk) S.blk.classList.remove('blk-sel');
+  S.blk = b;
+  if (b.matches('.obj')) { selectObject(b); }
+  else {
+    clearObjSel(); b.classList.add('blk-sel'); S.ctx = b;
+    page.focus({ preventScroll: true });
+    var r = document.createRange(); r.setStart(b, 0); r.collapse(true); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); S.range = r.cloneRange();
+    b.scrollIntoView({ block: 'nearest' }); renderProps(); renderMargin(); renderCtx();
+  }
+  if (!quiet) { var list = blocks(); say(blockSpoken(b) + '. Block ' + (list.indexOf(b) + 1) + ' of ' + list.length + '. Enter to edit, arrows for the next block, Alt+Shift+arrows to move, Shift+F10 for actions.'); }
+}
+function enterBlock(b) {
+  clearBlk();
+  if (b.matches('.obj')) { var inner = $('[contenteditable="true"]', b); if (inner) { S.sel = null; placeCaretIn(inner, true); } return; }
+  var t = b.matches('table') ? $('caption:not(:empty), th, td', b) : b.matches('ul, ol') ? $('li', b) : b.matches('figure') ? $('figcaption', b) || b : b;
+  placeCaretIn(t, true); say('Editing ' + blockSpoken(b));
+}
+function moveBlock(b, dir) {
+  var list = blocks(), i = list.indexOf(b), t = list[i + dir];
+  if (!t) { say(dir < 0 ? 'Already at the top.' : 'Already at the bottom.'); status(dir < 0 ? 'Already at the top.' : 'Already at the bottom.'); return; }
+  snapshot();
+  var mk = b.nextElementSibling && b.nextElementSibling.matches('.hidden-marker') ? b.nextElementSibling : null;
+  if (dir < 0) t.before(b); else { var tm = t.nextElementSibling && t.nextElementSibling.matches('.hidden-marker') ? t.nextElementSibling : t; tm.after(b); }
+  if (mk) b.after(mk);
+  afterChange();
+  var l2 = blocks(); var msg = 'Moved ' + (dir < 0 ? 'up' : 'down') + '. Block ' + (l2.indexOf(b) + 1) + ' of ' + l2.length + '.';
+  say(msg); status(msg);
+  if (b.matches('.obj')) b.focus(); else if (S.blk === b) selectBlock(b, true);
+}
+function deleteBlock(b) {
+  if (b.matches('.obj')) { deleteObject(b); return; }
+  snapshot(); var list = blocks(), i = list.indexOf(b); b.remove(); S.blk = null; afterChange();
+  var n = blocks()[Math.min(i, blocks().length - 1)];
+  if (n) selectBlock(n, true);
+  say('Block deleted. Ctrl+Z restores it.'); status('Block deleted. Ctrl+Z restores it.');
+}
+function blockMenu(b) {
+  if (!b) return;
+  closePop(false);
+  var r = b.getBoundingClientRect(), wr = win.getBoundingClientRect();
+  pop = document.createElement('div'); pop.className = 'popover'; pop.style.padding = '0';
+  pop.style.left = Math.max(8, r.left - wr.left + 20) + 'px'; pop.style.top = (Math.min(r.top, wr.bottom - 220) - wr.top + 4) + 'px';
+  var items = [['Move up', 'Alt+Shift+↑', 'up'], ['Move down', 'Alt+Shift+↓', 'down'], ['Edit text', 'Enter', 'edit'], ['Properties', '', 'props'], ['Accessibility', '', 'a11y'], ['Delete', 'Del', 'del']];
+  pop.innerHTML = '<ul class="blockmenu" role="menu" aria-label="Actions for ' + esc(blockSpoken(b)) + '">' + items.map(function (x) { return '<li role="menuitem" tabindex="-1" data-a="' + x[2] + '"><span>' + x[0] + '</span><span class="sc">' + x[1] + '</span></li>'; }).join('') + '</ul>';
+  win.appendChild(pop);
+  var lis = $$('[role=menuitem]', pop); lis[0].focus();
+  function act(a) {
+    closePop(false);
+    if (a === 'up' || a === 'down') { selectBlock(b, true); moveBlock(b, a === 'up' ? -1 : 1); return; }
+    if (a === 'edit') { enterBlock(b); return; }
+    if (a === 'props') { selectBlock(b, true); var f = $('input, select, textarea, button', props); if (f) f.focus(); return; }
+    if (a === 'a11y') { selectBlock(b, true); run('a11yTab'); return; }
+    if (a === 'del') { deleteBlock(b); }
+  }
+  pop.addEventListener('keydown', function (e) {
+    var i = lis.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); lis[(i + (e.key === 'ArrowDown' ? 1 : -1) + lis.length) % lis.length].focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(lis[i].dataset.a); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); closePop(false); selectBlock(b, true); if (b.matches('.obj')) b.focus(); }
+  });
+  pop.addEventListener('click', function (e) { var li = e.target.closest('[role=menuitem]'); if (li) act(li.dataset.a); });
+}
 page.addEventListener('keydown', function (e) {
+  var k = e.key;
   var o = e.target.closest && e.target.closest('.obj, .inl, .mathobj, img.pic');
-  // focus on an object (Tab stop): Enter/Space selects, then Enter goes into its text
+  var moveKey = e.altKey && e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown');
+  var menuKey = (e.shiftKey && k === 'F10') || k === 'ContextMenu';
+  // an object has focus (Tab stop or selected block)
   if (o && e.target === o) {
-    if (e.key === 'Enter' || e.key === ' ') {
+    var top = topBlock(o);
+    if (k === 'Enter' || k === ' ') {
       e.preventDefault();
       if (!o.classList.contains('is-sel')) { selectObject(o); return; }
       if (o.matches('.mathobj')) { editEquation(o); return; }
-      var inner = $('[contenteditable="true"]', o); if (inner) { S.sel = null; placeCaretIn(inner, true); }
-      return;
+      if (o.matches('img.pic')) { pictureDialog(o); return; }
+      enterBlock(o); return;
     }
-    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteObject(o); return; }
-    if (e.key === 'Escape') { e.preventDefault(); clearObjSel(); var nb = o.nextElementSibling || o.parentElement; placeCaretIn(nb, false); return; }
+    if (moveKey) { e.preventDefault(); moveBlock(top, k === 'ArrowUp' ? -1 : 1); if (top === o) o.focus(); return; }
+    if (menuKey) { e.preventDefault(); blockMenu(top); return; }
+    if ((k === 'ArrowDown' || k === 'ArrowUp') && o.matches('.obj')) { e.preventDefault(); var l = blocks(), n = l[l.indexOf(o) + (k === 'ArrowDown' ? 1 : -1)]; if (n) selectBlock(n); else say(k === 'ArrowDown' ? 'Last block.' : 'First block.'); return; }
+    if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); deleteObject(o); return; }
+    if (k === 'Escape') { e.preventDefault(); clearObjSel(); var nb = o.nextElementSibling || o.parentElement; placeCaretIn(nb, false); return; }
     return;
   }
-  if (e.key === 'Escape') { // from inside an object's text: select the whole object
-    var host = e.target.closest('[contenteditable="true"]:not(#page)') || (S.range && insideObj(ctxEl()));
-    var ob = host && (host.closest ? host.closest('.obj') : host);
-    if (ob) { e.preventDefault(); selectObject(ob); }
+  // a plain block is selected (focus on the page, ring on the block)
+  if (S.blk && !S.blk.matches('.obj')) {
+    var b = S.blk;
+    if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); var l2 = blocks(), n2 = l2[l2.indexOf(b) + (k === 'ArrowDown' ? 1 : -1)]; if (n2) selectBlock(n2); else say(k === 'ArrowDown' ? 'Last block.' : 'First block.'); return; }
+    if (k === 'Enter' || k === 'Escape') { e.preventDefault(); enterBlock(b); return; }
+    if (moveKey) { e.preventDefault(); moveBlock(b, k === 'ArrowUp' ? -1 : 1); return; }
+    if (menuKey) { e.preventDefault(); blockMenu(b); return; }
+    if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); deleteBlock(b); return; }
+    if (k === 'Tab' || k.length === 1 || k === 'ArrowLeft' || k === 'ArrowRight') { clearBlk(); if (k.length === 1) placeCaretIn(b, true); return; }
     return;
   }
-  if (e.key === 'Tab' && !e.ctrlKey) { // in tables: next cell, like Word
+  // in text
+  if (moveKey) { e.preventDefault(); var tb = topBlock(ctxEl()); if (tb && tb !== page) { var keep = S.range; moveBlock(tb, k === 'ArrowUp' ? -1 : 1); if (keep) { var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(keep); } } return; }
+  if (menuKey) { e.preventDefault(); var tb2 = topBlock(ctxEl()); if (tb2 && tb2 !== page) blockMenu(tb2); return; }
+  var ct = e.target.closest && null; // (inner editables have their own handler below)
+  if (k === 'Escape') {
+    var n0 = ctxEl(), ob = n0 && insideObj(n0);
+    e.preventDefault();
+    if (ob) { selectObject(ob); S.blk = ob.matches('.obj') ? ob : null; say((ob.getAttribute('aria-label') || elLabel(ob)) + ' selected. Enter to edit, Shift+F10 for actions.'); return; }
+    var tb3 = n0 && topBlock(n0); if (tb3 && tb3 !== page) selectBlock(tb3);
+    return;
+  }
+  if (k === 'Enter' && !e.shiftKey) { // Enter in a prompt or an answer behaves like Word (from B)
+    var n1 = ctxEl(); var choice = n1 && n1.closest('.ct'), prompt = n1 && n1.closest('.prompt');
+    if (prompt) { e.preventDefault(); var first = $('.ct', prompt.closest('.obj')); if (first) placeCaretIn(first, true); return; }
+    if (choice) {
+      e.preventDefault();
+      var obj = choice.closest('.obj'), li = choice.closest('.choice'), all = $$('.choice', obj);
+      if (!choice.textContent.trim() && all.length > 2 && li === all[all.length - 1]) {
+        li.remove(); var after = topBlock(obj).nextElementSibling; if (!after || after.matches('.hidden-marker')) { var p = document.createElement('p'); (after || obj).after(p); after = p; }
+        afterChange(); placeCaretIn(after, false); say('Left the question.'); return;
+      }
+      li.insertAdjacentHTML('afterend', choiceHtml(all.indexOf(li) + 1)); renumberChoices(obj);
+      afterChange(); placeCaretIn($('.ct', li.nextElementSibling), true); say('New answer ' + String.fromCharCode(66 + all.indexOf(li)) + '.'); return;
+    }
+  }
+  if (k === 'Tab' && !e.ctrlKey) { // in tables: next cell, like Word
     var cell = ctxEl() && ctxEl().closest('td, th');
-    if (cell) { e.preventDefault(); var cells = $$('td, th', cell.closest('table')), k = cells.indexOf(cell) + (e.shiftKey ? -1 : 1); if (cells[k]) placeCaretIn(cells[k], true); else if (!e.shiftKey) { addRow(cell.closest('table')); } return; }
+    if (cell) { e.preventDefault(); var cells = $$('td, th', cell.closest('table')), ci = cells.indexOf(cell) + (e.shiftKey ? -1 : 1); if (cells[ci]) placeCaretIn(cells[ci], true); else if (!e.shiftKey) { addRow(cell.closest('table')); } return; }
   }
 });
-page.addEventListener('input', function () { mark('text'); closePasteBarOnType(); refreshSoon(); });
+function renumberChoices(obj) { $$('.ct', obj).forEach(function (c, i) { var L = String.fromCharCode(65 + i); c.dataset.ident = 'choice-' + L; c.dataset.ph = 'Choice ' + L; c.setAttribute('aria-label', 'Choice ' + L); }); }
+page.addEventListener('input', function () { mark('text'); clearBlk(); refreshSoon(); });
 page.addEventListener('paste', function (e) {
   var html = e.clipboardData.getData('text/html'), txt = e.clipboardData.getData('text/plain');
   e.preventDefault();
@@ -781,7 +899,7 @@ function insertMC() {
     [0, 1, 2].map(function (i) { return choiceHtml(i); }).join('') + '</ul><div class="ofoot ed"><span class="st warn-t">' + svg('i-warn') + ' No correct answer yet</span><button type="button" class="add" tabindex="-1">+ Add choice</button></div>';
   insertBlockAfterCaret(o); labelObj(o);
   mark('mc'); afterChange();
-  placeCaretIn($('.ct', o), true);
+  placeCaretIn($('.prompt', o), true); say('Multiple choice inserted. Type the question, Enter goes to the first answer.');
 }
 function choiceHtml(i) { return '<li class="choice"><span class="radio" aria-hidden="true"></span><span class="ct ph-empty" contenteditable="true" data-qti="qti-simple-choice" data-ident="choice-' + String.fromCharCode(65 + i) + '" data-ph="Choice ' + String.fromCharCode(65 + i) + '" role="textbox" aria-label="Choice ' + String.fromCharCode(65 + i) + '"></span><button type="button" class="mark ed" tabindex="-1" aria-pressed="false">Mark correct</button></li>'; }
 function addChoice(o) { var ul = $('.choices', o), n = $$('.choice', ul).length; ul.insertAdjacentHTML('beforeend', choiceHtml(n)); placeCaretIn($$('.ct', ul)[n], true); afterChange(); }
@@ -820,7 +938,7 @@ function insertFeedback() {
   insertBlockAfterCaret(o);
   var above = qs.filter(function (q) { return q.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING; }).pop() || qs[0];
   o.dataset.q = above ? above.dataset.rid : '';
-  var m = document.createElement('div'); m.className = 'hidden-marker ed'; m.contentEditable = 'false'; o.after(m);
+  var m = document.createElement('button'); m.type = 'button'; m.className = 'hidden-marker ed'; m.contentEditable = 'false'; o.after(m);
   fbSync(o); labelObj(o);
   afterChange(); selectObject(o);
   var f = $('#f-fb-when'); if (f) f.focus();
@@ -834,9 +952,9 @@ function fbSync(o) {
   $('.otab .tl', o).textContent = 'Feedback · ' + verb.toLowerCase() + when;
   o.setAttribute('aria-label', 'Feedback block. ' + verb + when + '.');
   var mk = o.nextElementSibling && o.nextElementSibling.matches('.hidden-marker') ? o.nextElementSibling : null;
-  if (mk) mk.textContent = 'Feedback hidden here: ' + verb.toLowerCase() + when + '.';
+  if (mk) mk.textContent = 'Not shown in this situation: feedback, ' + verb.toLowerCase() + when + '. Show everything';
+  o.setAttribute('aria-describedby', 'obj-help');
   if (o.dataset.when === 'wrong' && o.dataset.showhide === 'show') mark('fb');
-  applyShowAs();
 }
 function insertRubric() {
   var c = canInsert('rubric'); if (!c.ok) { status('Not here: ' + c.why); return; }
@@ -845,16 +963,17 @@ function insertRubric() {
   o.innerHTML = '<span class="otab ed">' + svg('i-rubric') + '<span class="tl">Instructions · scorer only</span><span class="qn">qti-rubric-block</span></span><div class="body ph-empty" contenteditable="true" data-qti="qti-content-body" data-ph="Instructions for the scorer." role="textbox" aria-label="Instructions"></div>';
   // rubric blocks only at the top level of the item body
   var n = ctxEl(), b = n ? topBlock(n) : null; if (b && b !== page) b.after(o); else page.appendChild(o);
-  var m = document.createElement('div'); m.className = 'hidden-marker ed'; m.contentEditable = 'false'; m.textContent = 'Instructions hidden here: only the scorer sees them.'; o.after(m);
+  var m = document.createElement('button'); m.type = 'button'; m.className = 'hidden-marker ed'; m.contentEditable = 'false'; m.textContent = 'Not shown in this situation: instructions for the scorer. Show everything'; o.after(m);
+  o.setAttribute('aria-label', 'Instructions for a role, scorer only'); o.setAttribute('aria-describedby', 'obj-help');
   labelObj(o); afterChange(); selectObject(o);
 }
-function labelObj(o) { if (o.matches('.mc')) o.setAttribute('aria-label', 'Multiple choice, question ' + qNumber(o)); if (o.matches('.te')) o.setAttribute('aria-label', 'Short answer, question ' + qNumber(o)); }
+function labelObj(o) { if (o.matches('.mc')) o.setAttribute('aria-label', 'Multiple choice, question ' + qNumber(o) + (o.classList.contains('nocorrect') ? ', no correct answer yet' : '')); if (o.matches('.te')) o.setAttribute('aria-label', 'Short answer, question ' + qNumber(o)); if (o.matches('.obj, .inl')) o.setAttribute('aria-describedby', 'obj-help'); }
 function deleteObject(o) {
   snapshot();
   var rid = o.dataset.rid, next = o.nextElementSibling;
   if (next && next.matches('.hidden-marker')) next.remove();
   var after = o.nextSibling || o.parentElement; o.remove(); clearObjSel();
-  if (rid) status('Question deleted. Its answer variable ' + rid + ' and scoring were removed too. Ctrl+Z restores both.');
+  if (rid) { status('Question deleted. Its answer variable ' + rid + ' and scoring were removed too. Ctrl+Z restores both.'); say('Question deleted. Ctrl+Z restores it.'); }
   afterChange(); placeCaretIn(after.nodeType === 1 ? after : after.parentElement, false);
 }
 
@@ -933,32 +1052,62 @@ function linearToMathML(src) {
   function seq(end) { var out = []; while (i < toks.length && toks[i] !== end) { if (toks[i] === '/' && out.length) { i++; var num = out.pop(), den = post(); out.push('<mfrac>' + wrap(strip(num)) + wrap(strip(den)) + '</mfrac>'); } else out.push(post()); } return out.join(''); }
   return '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow>' + seq(undefined) + '</mrow></math>';
 }
+function latexToLinear(t) {
+  var s = t.trim().replace(/^\$+|\$+$/g, '').replace(/^\\\(|\\\)$/g, '');
+  for (var k = 0; k < 6; k++) s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\^\{([^{}]*)\}/g, '^($1)').replace(/_\{([^{}]*)\}/g, '_($1)');
+  return s.replace(/\\(rightarrow|to)\b/g, '->').replace(/\\(times|cdot)\b/g, '*').replace(/\\left|\\right/g, '').replace(/\\,/g, ' ').replace(/\\([A-Za-z]+)/g, '$1');
+}
 function equationPopover(target) {
   var c = canInsert('math'); if (!target && !c.ok) { status('Not here: ' + c.why); return; }
-  lastFocus = page; closePop(false);
-  var anchor = target || null, wr = win.getBoundingClientRect(), r;
-  if (target) r = target.getBoundingClientRect(); else { var sr = S.range ? S.range.getBoundingClientRect() : page.getBoundingClientRect(); r = sr.width || sr.height ? sr : page.getBoundingClientRect(); }
-  pop = document.createElement('div'); pop.className = 'popover eqpop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Equation');
-  pop.style.left = Math.max(8, r.left - wr.left) + 'px'; pop.style.top = (r.bottom - wr.top + 6) + 'px';
-  pop.innerHTML = '<label for="eq-in">Type the equation <span class="muted">(like Word: x^2, a/b, sqrt(x), *, ->)</span></label><input class="inp" id="eq-in" value="' + esc(target ? target.dataset.src : '') + '" spellcheck="false" style="font-family:var(--qe-font-mono)"><div class="prev" id="eq-prev" aria-live="polite"></div><div class="row"><button class="btn link" type="button" id="eq-ml">Edit MathML…</button><span style="flex:1"></span><button class="btn" type="button" id="eq-cancel">Cancel</button><button class="btn primary" type="button" id="eq-ok">' + (target ? 'Update' : 'Insert') + '</button></div>';
-  win.appendChild(pop);
-  var inp = $('#eq-in', pop);
-  function prev() { $('#eq-prev', pop).innerHTML = inp.value.trim() ? linearToMathML(inp.value) : '<span class="muted" style="font:12px var(--qe-font-ui)">Preview</span>'; }
+  var editing = !!target;
+  lastFocus = editing ? target : page;
+  var rng = S.range ? S.range.cloneRange() : null;
+  dialog(editing ? 'Edit equation' : 'Insert equation',
+    '<div class="field top"><label for="eq-in">Equation</label><div><input class="inp" id="eq-in" value="' + esc(editing ? target.dataset.src || '' : '') + '" spellcheck="false" style="font-family:var(--qe-font-mono)" aria-describedby="eq-hint"><span class="help" id="eq-hint">Type it like in Word: x^2, H_2O, a/b, sqrt(x), *, -&gt;. Enter inserts.</span></div></div>' +
+    '<div class="eqbtns" role="group" aria-label="Insert a structure">' +
+      '<button class="btn" type="button" data-ins="^" aria-label="Power">x<sup>n</sup></button><button class="btn" type="button" data-ins="_" aria-label="Subscript">x<sub>n</sub></button>' +
+      '<button class="btn" type="button" data-ins="frac" aria-label="Fraction">a⁄b</button><button class="btn" type="button" data-ins="sqrt" aria-label="Square root">√</button>' +
+      '<button class="btn" type="button" data-ins="->" aria-label="Arrow">→</button><button class="btn" type="button" data-ins="*" aria-label="Times">×</button></div>' +
+    '<div class="field top"><span>Preview</span><div class="eqprev" id="eq-prev" aria-live="polite"></div></div>' +
+    '<div class="field"><label for="eq-say">Read aloud as</label><input class="inp" id="eq-say" value="' + esc(editing ? target.dataset.spoken || '' : '') + '" placeholder="optional, e.g. v equals h divided by t"><span class="qn">aria-label on a wrapper (spike decides; data-ssml in step 7)</span></div>' +
+    '<details class="sec" id="eq-adv"><summary>' + svg('i-chev-r').replace('class="i"', 'class="i chev"') + 'Paste MathML or LaTeX, or edit the MathML source</summary><div class="fields"><textarea class="ta" id="eq-src" style="height:90px;font-family:var(--qe-font-mono)" aria-label="MathML or LaTeX" placeholder="&lt;math&gt;…&lt;/math&gt; or \\frac{a}{b}">' + esc(editing && target.dataset.mathml ? target.dataset.mathml : '') + '</textarea><span class="eqerr" id="eq-err" role="alert"></span></div></details>',
+    editing ? 'Update' : 'Insert', function () {
+      var src = $('#eq-src').value.trim(), lin = $('#eq-in').value.trim(), ml = null, err = $('#eq-err');
+      if (src) {
+        if (/^<(m:)?math[\s>]/.test(src)) {
+          var x = new DOMParser().parseFromString(src.replace(/^<m:math/, '<math').replace(/<\/m:math>$/, '</math>'), 'application/xml');
+          if (x.getElementsByTagName('parsererror').length || x.documentElement.localName !== 'math') { err.textContent = 'This is not valid MathML. Check that every tag is closed.'; $('#eq-src').focus(); return false; }
+          if (!x.documentElement.getAttribute('xmlns')) x.documentElement.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+          ml = new XMLSerializer().serializeToString(x.documentElement); lin = lin || '(MathML)';
+        } else { lin = latexToLinear(src); }
+      }
+      if (!ml && !lin) return true;
+      ml = ml || linearToMathML(lin);
+      var say0 = $('#eq-say').value.trim();
+      var t = target;
+      if (!t) {
+        t = document.createElement('span'); t.className = 'mathobj'; t.contentEditable = 'false'; t.tabIndex = 0; t.dataset.qti = 'm:math'; t.setAttribute('role', 'img');
+        if (rng) { S.range = rng; }
+        restoreCaret(); insertInlineAtCaret(t); mark('math');
+      }
+      t.dataset.src = lin; t.dataset.mathml = src && /^<(m:)?math/.test(src) ? ml : ''; t.dataset.spoken = say0;
+      t.innerHTML = ml; t.setAttribute('aria-label', 'Equation: ' + (say0 || lin) + '. Enter to edit.');
+      afterChange();
+      S.afterDialog = editing ? function () { selectObject(t); } : function () { restoreCaret(); say('Equation inserted: ' + (say0 || lin)); };
+      return true;
+    });
+  var inp = $('#eq-in');
+  function prev() { var v = inp.value.trim(); $('#eq-prev').innerHTML = v ? linearToMathML(v) : '<span class="muted" style="font:12px var(--qe-font-ui)">Type an equation</span>'; }
   inp.addEventListener('input', prev); prev();
-  function ok() {
-    var v = inp.value.trim(); if (!v) { closePop(true); return; }
-    closePop(false); restoreCaret();
-    if (target) { target.dataset.src = v; target.innerHTML = linearToMathML(v); afterChange(); selectObject(target); return; }
-    var s = document.createElement('span'); s.className = 'mathobj'; s.contentEditable = 'false'; s.tabIndex = 0; s.dataset.qti = 'm:math'; s.dataset.src = v;
-    s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Equation: ' + v + '. Enter to edit.');
-    s.innerHTML = linearToMathML(v); insertInlineAtCaret(s); mark('math'); afterChange(); restoreCaret();
-  }
-  $('#eq-ok', pop).onclick = ok; $('#eq-cancel', pop).onclick = function () { closePop(true); };
-  $('#eq-ml', pop).onclick = function () { status('MathML source editor: step 2 detail, not in prototype.'); };
-  pop.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); ok(); }
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(true); }
-    if (e.key === 'Tab') { var f = $$('input, button', pop); if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } }
+  $$('.eqbtns button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = inp.value, a = inp.selectionStart, z = inp.selectionEnd, sel = v.slice(a, z), ins = b.dataset.ins, txt, caret;
+      if (ins === 'frac') { txt = '(' + (sel || '') + ')/()'; caret = sel ? a + txt.length - 1 : a + 1; }
+      else if (ins === 'sqrt') { txt = 'sqrt(' + sel + ')'; caret = a + txt.length - (sel ? 0 : 1); }
+      else if (ins === '^' || ins === '_') { txt = ins + '(' + sel + ')'; caret = a + txt.length - (sel ? 0 : 1); }
+      else { txt = ' ' + ins + ' '; caret = a + txt.length; }
+      inp.value = v.slice(0, a) + txt + v.slice(z); inp.focus(); inp.setSelectionRange(caret, caret); prev();
+    });
   });
   inp.focus(); inp.select();
 }
@@ -967,158 +1116,148 @@ function editEquation(o) { equationPopover(o); }
 /* ---------------------------------------------------------------
    Paste: closed HTML subset (spec-brief valkuil 5)
    --------------------------------------------------------------- */
-var WORD = '<html xmlns:o="urn:schemas-microsoft-com:office:office"><head><style>p.MsoNormal{font-family:Calibri}</style></head><body><!--StartFragment-->' +
-  '<p class=MsoNormal><b><span style="font-family:Calibri;color:#C00000">Remember:</span></b><span style="font-family:Calibri"> plants need <u>light</u>, <span style="background:yellow;mso-highlight:yellow">water</span> and carbon dioxide.<o:p></o:p></span></p>' +
-  '<ul style="margin-top:0cm"><li class=MsoListParagraph style="color:#333">Light comes from the <span lang=NL>zon</span> (sun)</li><li class=MsoListParagraph>Water comes from the roots</li></ul>' +
-  '<p class=MsoNormal><s>Old text that was crossed out.</s> Look at the picture: <img src="file:///C:/Users/teacher/AppData/Local/Temp/msohtmlclip1/01/clip_image001.png" width=120 height=90 v:shapes="Picture_x0020_1"></p>' +
-  '<!--EndFragment--></body></html>';
-var KEEP = { p: 1, h1: 1, h2: 1, h3: 1, h4: 1, h5: 1, h6: 1, ul: 1, ol: 1, li: 1, dl: 1, dt: 1, dd: 1, table: 1, caption: 1, thead: 1, tbody: 1, tfoot: 1, tr: 1, td: 1, th: 1, colgroup: 1, col: 1, blockquote: 1, pre: 1, code: 1, b: 1, strong: 1, i: 1, em: 1, sub: 1, sup: 1, br: 1, a: 1, img: 1, small: 1, big: 1, cite: 1, q: 1, abbr: 1, acronym: 1, kbd: 1, samp: 1, var: 1, dfn: 1, hr: 1, address: 1, figure: 1, figcaption: 1, tt: 1 };
-var DROP = { style: 'style sheet', script: 'script', meta: 0, link: 0, title: 0, xml: 0, head: 0, svg: 'drawing (SVG)', iframe: 'embedded page', canvas: 'drawing', input: 'form field', button: 'button', select: 'form field', textarea: 'form field', object: 0, video: 0, audio: 0 };
-function sanitize(html) {
-  var rep = { kept: {}, changed: {}, removed: {}, needAlt: 0, langs: {} };
-  var doc = new DOMParser().parseFromString(html, 'text/html');
-  var out = document.createDocumentFragment();
-  function add(o, k) { o[k] = (o[k] || 0) + 1; }
-  function walk(src, dst, inBlock) {
-    Array.prototype.forEach.call(src.childNodes, function (n) {
-      if (n.nodeType === 3) { var t = n.nodeValue.replace(/\s+/g, ' '); if (t.trim() || (inBlock && t)) dst.appendChild(document.createTextNode(t)); return; }
-      if (n.nodeType !== 1) return;
-      var tag = n.tagName.toLowerCase().replace(/^o:|^v:|^w:/, function (m) { return 'office-'; });
-      var st = (n.getAttribute('style') || '').toLowerCase();
-      if (st && /font|color|background|margin|mso/.test(st)) add(rep.removed, 'fonts, colours and spacing');
-      if (n.getAttribute('class') && /mso/i.test(n.getAttribute('class'))) add(rep.removed, 'Word styles');
-      if (tag in DROP) { if (DROP[tag]) add(rep.removed, DROP[tag]); return; }
-      if (tag.indexOf('office-') === 0) return;
-      var lang = n.getAttribute('lang');
-      if (tag === 'u' || tag === 'ins' || /text-decoration:\s*underline/.test(st)) {
-        var sp = document.createElement('span'); sp.className = 'qti-underline'; add(rep.changed, 'underline → Underline style (qti-underline)'); dst.appendChild(sp); walk(n, sp, true); return;
-      }
-      if (tag === 's' || tag === 'strike' || tag === 'del') { add(rep.removed, 'strikethrough (QTI has none; text kept)'); walk(n, dst, true); return; }
-      if (tag === 'mark' || /background:\s*yellow|mso-highlight/.test(st)) { add(rep.removed, 'highlight (text kept)'); if (tag === 'mark') { walk(n, dst, true); return; } }
-      if (tag === 'font' || tag === 'span' || tag === 'div' && inBlock) {
-        if (lang) { var ls = document.createElement('span'); ls.setAttribute('lang', lang.toLowerCase()); add(rep.langs, lang.toLowerCase()); dst.appendChild(ls); walk(n, ls, true); return; }
-        walk(n, dst, inBlock); return;
-      }
-      if (tag === 'div' || tag === 'body' || tag === 'html' || tag === 'section' || tag === 'article') { walk(n, dst, inBlock); return; }
-      if (tag === 'u') return;
-      if (!KEEP[tag]) { add(rep.changed, '<' + tag + '> → plain text'); walk(n, dst, inBlock); return; }
-      var map = { h1: 'h2', h2: 'h3', h3: 'h4', strong: 'b', em: 'i' };
-      var el = document.createElement(map[tag] && tag.charAt(0) === 'h' ? map[tag] : tag);
-      if (/^h[1-6]$/.test(tag) || tag === 'p' || tag === 'li' || tag === 'b' || tag === 'i' || tag === 'strong' || tag === 'em' || tag === 'ul' || tag === 'ol' || tag === 'table') add(rep.kept, { p: 'paragraphs', li: 'list items', ul: 'lists', ol: 'lists', b: 'bold', strong: 'bold', i: 'italic', em: 'italic', table: 'tables' }[tag] || 'headings');
-      if (lang) { el.setAttribute('lang', lang.toLowerCase()); add(rep.langs, lang.toLowerCase()); }
-      if (tag === 'a' && n.getAttribute('href')) el.setAttribute('href', n.getAttribute('href'));
-      if ((tag === 'td' || tag === 'th') && n.getAttribute('colspan')) el.setAttribute('colspan', n.getAttribute('colspan'));
-      if ((tag === 'td' || tag === 'th') && n.getAttribute('rowspan')) el.setAttribute('rowspan', n.getAttribute('rowspan'));
-      if (tag === 'img') {
-        el.className = 'pic needs-alt'; el.contentEditable = 'false'; el.tabIndex = 0; el.src = LEAF; el.dataset.src = 'media/pasted-1.png';
-        var w = parseInt(n.getAttribute('width'), 10); if (w) el.setAttribute('width', String(w));
-        var alt = n.getAttribute('alt'); if (alt && !/^Picture|^Afbeelding|clip_image/i.test(alt)) { el.alt = alt; el.classList.remove('needs-alt'); } else { rep.needAlt++; }
-        add(rep.kept, 'pictures (copied into Media)');
-      }
-      dst.appendChild(el);
-      if (tag !== 'img' && tag !== 'br' && tag !== 'hr') walk(n, el, true);
-    });
-  }
-  walk(doc.body, out, false);
-  // item body holds only blocks: wrap loose inline runs in <p> (spec-brief valkuil 1)
-  var frag = document.createDocumentFragment(), run = null;
-  Array.prototype.slice.call(out.childNodes).forEach(function (n) {
-    var block = n.nodeType === 1 && /^(P|H\d|UL|OL|DL|TABLE|BLOCKQUOTE|PRE|HR|ADDRESS|FIGURE)$/.test(n.tagName);
-    if (block) { run = null; frag.appendChild(n); } else { if (n.nodeType === 3 && !n.nodeValue.trim() && !run) return; if (!run) { run = document.createElement('p'); frag.appendChild(run); } run.appendChild(n); }
-  });
-  return { frag: frag, rep: rep };
-}
+/* Paste goes through the model schema (PasteKit = pastekit/schema.mjs bundled, ProseMirror parseDOM).
+   Never asks first; reports afterwards in a bar above the page (ADR 0019 point 4). */
+var pasteN = 0;
 function doPaste(html, txt) {
-  snapshot(); S.pasteSnapshot = page.innerHTML; S.pasteText = txt;
-  var res;
-  if (html) res = sanitize(html);
-  else { res = { frag: document.createDocumentFragment(), rep: { kept: { 'text only': 1 }, changed: {}, removed: {}, needAlt: 0, langs: {} } }; (txt || '').split(/\n{2,}|\r\n\r\n/).forEach(function (para) { if (!para.trim()) return; var p = document.createElement('p'); p.textContent = para.replace(/\s*\n\s*/g, ' '); res.frag.appendChild(p); }); }
-  var blocks = Array.prototype.slice.call(res.frag.childNodes);
-  if (!blocks.length) return;
-  // insert: one paragraph merges into the current sentence; several become blocks after it
+  if (!window.PasteKit) { status('Paste kit missing (pastekit.js).'); return; }
   restoreCaret();
-  var n = ctxEl(), host = n && inlineHost(n);
-  var inObjText = n && insideObj(n);
-  var last;
-  if (blocks.length === 1 && blocks[0].tagName === 'P' && host) {
-    var r = S.range; r.deleteContents(); var f = document.createDocumentFragment(); while (blocks[0].firstChild) f.appendChild(blocks[0].firstChild); last = f.lastChild; r.insertNode(f);
-  } else if (inObjText && !inObjText.matches('.fb, .rub')) {
-    var r2 = S.range; r2.deleteContents(); last = document.createTextNode(blocks.map(function (b) { return b.textContent; }).join(' ')); r2.insertNode(last);
-    res.rep.changed['several paragraphs → one line (a choice holds one line)'] = 1;
+  var n = ctxEl(), inObj = n && insideObj(n), oneLine = n && n.closest && n.closest('.ct, .prompt');
+  snapshot(); S.pasteSnapshot = page.innerHTML; S.pasteHtml = html; S.pasteText = txt;
+  var res = PasteKit.parseClipboard(html, txt, { itemLang: 'en' });
+  var R = res.report;
+  var frag = PasteKit.sliceToDOM(res.slice, document);
+  // editor decoration of pictures: alt never invented; "needs description" ≠ decorative
+  Array.prototype.forEach.call(frag.querySelectorAll('img'), function (img) {
+    pasteN++;
+    var needs = img.getAttribute('data-qte-needs-description') === 'true';
+    img.className = 'pic' + (needs ? ' needs-alt' : ''); img.contentEditable = 'false'; img.tabIndex = 0;
+    img.dataset.src = 'media/pasted-' + pasteN + '.png';
+    img.removeAttribute('data-qte-needs-description');
+    img.src = LEAF; // the prototype shows a stand-in; the product copies the clipboard image into Media
+  });
+  var nodes = Array.prototype.slice.call(frag.childNodes);
+  var allInline = nodes.every(function (x) { return x.nodeType === 3 || !/^(P|H\d|UL|OL|TABLE|BLOCKQUOTE|PRE|HR|ADDRESS|FIGURE)$/.test(x.tagName); });
+  var single = nodes.length === 1 && nodes[0].tagName === 'P';
+  var last = null, firstBlock = null;
+  if (oneLine) { // a prompt or an answer holds one line of text
+    var t = document.createTextNode(Array.prototype.map.call(frag.childNodes, function (x) { return x.textContent; }).join(' ').replace(/\s+/g, ' ').trim());
+    S.range.deleteContents(); S.range.insertNode(t); last = t; R.changed['several paragraphs → one line (an answer holds one line)'] = 1;
+  } else if ((allInline || single) && inlineHost(n)) {
+    var f2 = document.createDocumentFragment(); (single ? Array.prototype.slice.call(nodes[0].childNodes) : nodes).forEach(function (x) { f2.appendChild(x); });
+    last = f2.lastChild; S.range.deleteContents(); S.range.insertNode(f2);
   } else {
-    var anchor = n ? topBlock(n) : page.lastElementChild;
-    if (inObjText && inObjText.matches('.fb, .rub')) { anchor = null; var body = $('.body', inObjText); blocks.forEach(function (b) { body.appendChild(b); }); last = blocks[blocks.length - 1]; }
-    else {
-      if (anchor && anchor.matches('p') && !anchor.textContent.trim() && !anchor.querySelector('img, .inl, .mathobj')) { var a0 = anchor.previousElementSibling; anchor.replaceWith(blocks[0]); anchor = blocks[0]; blocks.slice(1).forEach(function (b) { anchor.after(b); anchor = b; }); }
-      else blocks.forEach(function (b) { if (anchor) { anchor.after(b); anchor = b; } else page.appendChild(b); });
-      last = blocks[blocks.length - 1];
-    }
+    var host = inObj && inObj.matches('.fb, .rub') ? $('.body', inObj) : null;
+    var anchor = host ? null : (n && page.contains(n) ? topBlock(n) : page.lastElementChild);
+    if (anchor && anchor.matches('.hidden-marker')) anchor = anchor.previousElementSibling;
+    nodes.forEach(function (x) {
+      if (x.nodeType === 3) { var p = document.createElement('p'); p.appendChild(x); x = p; }
+      if (host) host.appendChild(x);
+      else if (anchor && anchor !== page) { var mk = anchor.nextElementSibling && anchor.nextElementSibling.matches('.hidden-marker') ? anchor.nextElementSibling : anchor; mk.after(x); anchor = x; }
+      else page.appendChild(x);
+      firstBlock = firstBlock || x; last = x;
+    });
+    var prev = firstBlock && firstBlock.previousElementSibling; // replace the empty paragraph we pasted into (no empty extras)
+    if (prev && prev.matches('p') && !prev.textContent.trim() && !prev.querySelector('img, .inl, .mathobj')) prev.remove();
   }
-  // report bar right under what was pasted
-  $$('.pastebar', page).forEach(function (x) { x.remove(); });
-  var bar = document.createElement('div'); bar.className = 'pastebar ed'; bar.contentEditable = 'false'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Paste report');
-  var R = res.rep, list = function (o) { return Object.keys(o); };
-  var from = html && /urn:schemas-microsoft-com|MsoNormal|mso-/.test(html) ? 'Word' : html && /docs-internal-guid|google-docs/.test(html) ? 'Google Docs' : html ? 'a web page' : 'plain text';
-  var summary = '<b>Pasted from ' + from + '.</b> ' +
-    (list(R.kept).length ? 'Kept: ' + list(R.kept).join(', ') + '. ' : '') +
-    (list(R.changed).length ? 'Changed: ' + list(R.changed).join('; ') + '. ' : '') +
-    (list(R.removed).length ? 'Removed: ' + list(R.removed).join(', ') + '. ' : '') +
-    (list(R.langs).length ? 'Language marked: ' + list(R.langs).join(', ') + '. ' : '') +
-    (R.needAlt ? '<span class="warn-t">' + R.needAlt + ' picture needs a description.</span>' : '');
-  bar.innerHTML = '<div>' + svg('i-paste') + ' ' + summary + '</div><div class="row">' +
-    (R.needAlt ? '<button class="btn primary" type="button" data-p="alt" tabindex="-1">Describe the picture…</button>' : '') +
-    '<button class="btn" type="button" data-p="plain" tabindex="-1">Keep text only</button><button class="btn" type="button" data-p="undo" tabindex="-1">Undo paste</button><button class="btn" type="button" data-p="close" tabindex="-1">OK</button></div>';
-  var lastBlock = topBlock(last && last.nodeType === 1 ? last : (last ? last.parentElement : page.lastElementChild));
-  if (lastBlock && lastBlock !== page) lastBlock.after(bar); else page.appendChild(bar);
-  S.lastPaste = bar;
-  if (from === 'Word') mark('paste');
+  renderPasteBar(R);
+  if (R.source === 'Word' || R.source === 'Google Docs') mark('paste');
   afterChange();
-  if (last) { var nr = document.createRange(); if (last.nodeType === 3) nr.setStart(last, last.length); else { nr.selectNodeContents(last); nr.collapse(false); } var s = window.getSelection(); s.removeAllRanges(); s.addRange(nr); S.range = nr.cloneRange(); }
-  status('Pasted from ' + from + '. ' + (R.needAlt ? R.needAlt + ' picture needs a description. ' : '') + 'See the report under the pasted text; Ctrl+Shift+V pastes text only.');
+  if (last) { var nr = document.createRange(); if (last.nodeType === 3) nr.setStart(last, last.length); else { nr.selectNodeContents(last); nr.collapse(false); } var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(nr); S.range = nr.cloneRange(); }
+  var msg = 'Pasted from ' + R.source + '. ' + (R.needDescription ? R.needDescription + ' picture' + (R.needDescription > 1 ? 's need' : ' needs') + ' a description. ' : '') + 'Report above the page (F6).';
+  status(msg); say(msg);
 }
-function closePasteBarOnType() { /* the report stays until OK, like Word's paste options */ }
+function renderPasteBar(R) {
+  var bar = $('#pastebar'), sum = function (o) { return Object.keys(o).reduce(function (a, k) { return a + o[k]; }, 0); };
+  var c = R.counts || {}, parts = [];
+  if (c.paragraphs) parts.push(c.paragraphs + ' paragraph' + (c.paragraphs > 1 ? 's' : ''));
+  if (c.lists) parts.push(c.lists + ' list' + (c.lists > 1 ? 's' : '') + ' (' + c.listItems + ' items)');
+  if (c.tables) parts.push(c.tables + ' table' + (c.tables > 1 ? 's' : ''));
+  var li = function (o) { return Object.keys(o).map(function (k) { return '<li>' + esc(k) + (o[k] > 1 ? ' ×' + o[k] : '') + '</li>'; }).join(''); };
+  bar.innerHTML = '<div>' + svg('i-paste') + ' <b>Pasted from ' + esc(R.source) + ':</b> <span class="counts">' + (parts.join(', ') || 'text') + '.</span> Changed ' + sum(R.changed) + ' · Removed ' + sum(R.removed) +
+    (R.needDescription ? ' · <span class="sev-e">' + R.needDescription + ' picture' + (R.needDescription > 1 ? 's need' : ' needs') + ' a description</span>' : '') + (R.notes ? ' · ' + R.notes + ' note' + (R.notes > 1 ? 's' : '') + ' on paragraphs' : '') + '</div>' +
+    '<details><summary>Details</summary><ul>' + (Object.keys(R.kept).length ? '<li><b>Kept:</b><ul>' + li(R.kept) + '</ul></li>' : '') + (Object.keys(R.changed).length ? '<li><b>Changed:</b><ul>' + li(R.changed) + '</ul></li>' : '') + (Object.keys(R.removed).length ? '<li><b>Removed, text kept:</b><ul>' + li(R.removed) + '</ul></li>' : '') + '</ul></details>' +
+    '<div class="row">' + (R.needDescription ? '<button class="btn primary" type="button" data-p="alt">Describe the picture…</button>' : '') +
+    '<button class="btn" type="button" data-p="plain">Keep text only</button><button class="btn" type="button" data-p="undo">Undo paste</button><button class="btn" type="button" data-p="close">OK</button></div>';
+  bar.hidden = false;
+}
+$('#pastebar').addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (b) pasteAction(b.dataset.p); });
+$('#pastebar').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); pasteAction('close'); } });
 function pasteAction(a) {
-  var bar = S.lastPaste;
-  if (a === 'undo' || a === 'plain') { page.innerHTML = S.pasteSnapshot; S.lastPaste = null; afterChange(); restoreCaretEnd(); if (a === 'plain') { S.range = null; restoreCaretEnd(); doPaste(null, S.pasteText || ''); } else status('Paste undone.'); return; }
-  if (a === 'close') { if (bar) bar.remove(); S.lastPaste = null; restoreCaret(); return; }
-  if (a === 'alt') { var img = $('img.needs-alt', page); if (bar) bar.remove(); S.lastPaste = null; if (img) { selectObject(img); pictureDialog(img); } }
+  var bar = $('#pastebar');
+  if (a === 'undo' || a === 'plain') { page.innerHTML = S.pasteSnapshot; bar.hidden = true; afterChange(); restoreCaretEnd(); if (a === 'plain') { doPaste(null, S.pasteText || ''); } else { status('Paste undone.'); say('Paste undone.'); } return; }
+  if (a === 'close') { bar.hidden = true; restoreCaret(); return; }
+  if (a === 'alt') { var img = $('img.needs-alt', page); if (img) { lastFocus = img; selectObject(img); pictureDialog(img); } }
 }
 function restoreCaretEnd() { var b = $$('p', page).pop(); placeCaretIn(b || page, true); }
 
 /* ---------------------------------------------------------------
    Show as (author / student states / scorer)
    --------------------------------------------------------------- */
-var AS_TXT = { author: 'Everything, with editor labels.', before: 'What a student sees before answering: feedback and scorer instructions are hidden.', wrong: 'A student who answered question 1 wrong: "when wrong" feedback is visible.', right: 'A student who answered question 1 right.', scorer: 'What a scorer sees: instructions for scorers are visible.' };
-function applyShowAs() {
-  page.dataset.showas = S.showAs;
-  $$('#showas-seg button').forEach(function (b) { var on = b.dataset.as === S.showAs; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-  $('#showas-explain').textContent = AS_TXT[S.showAs];
+/* Show situations derived from the item (ADR 0019 point 1, from C). Editing continues in every
+   situation; editor helpers disappear; hidden blocks become one button row; a fixed banner and a
+   role=status message make the situation unmistakable. */
+var VIEWNAME = { scorer: 'Scorer', proctor: 'Invigilator', tutor: 'Tutor', testConstructor: 'Test constructor', author: 'Author' };
+function situations() {
+  var s = [{ id: 'author', l: 'Author (everything)' }];
+  var qs = $$('[data-qti$="interaction"]', page), seen = {};
+  if (qs.length) s.push({ id: 'before', l: 'Student · before answering' });
   $$('.obj.fb', page).forEach(function (o) {
-    var stu = S.showAs === 'wrong' ? 'wrong' : S.showAs === 'right' ? 'right' : 'none';
-    var match = o.dataset.when === stu || (o.dataset.when === 'none' && S.showAs === 'before');
-    var visible = o.dataset.showhide === 'show' ? match : !match;
-    o.classList.toggle('cond-hidden', S.showAs === 'scorer' ? true : !visible);
+    if (o.dataset.when === 'none' || o.dataset.when === 'custom') return;
+    var key = o.dataset.q + ':' + o.dataset.when; if (seen[key]) return; seen[key] = 1;
+    var q = qs.filter(function (x) { return x.dataset.rid === o.dataset.q; })[0]; if (!q) return;
+    s.push({ id: 'st:' + key, l: 'Student · question ' + qNumber(q) + ' answered ' + o.dataset.when, q: o.dataset.q, when: o.dataset.when });
   });
-  $$('.obj.rub', page).forEach(function (o) { var v = (o.dataset.view || '').split(' '); o.classList.toggle('cond-hidden', S.showAs === 'scorer' ? v.indexOf('scorer') < 0 : (S.showAs === 'author' ? false : v.indexOf('candidate') < 0)); });
-  renderMargin();
+  var views = {};
+  $$('.obj.rub', page).forEach(function (o) { (o.dataset.view || '').split(' ').forEach(function (v) { if (v && v !== 'candidate' && v !== 'author') views[v] = 1; }); });
+  Object.keys(views).forEach(function (v) { s.push({ id: 'view:' + v, l: VIEWNAME[v] || v }); });
+  return s;
 }
-$('#showas-seg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.showAs = b.dataset.as; applyShowAs(); b.focus(); } });
-$('#showas-seg').addEventListener('keydown', function (e) {
-  if (['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].indexOf(e.key) < 0) return; e.preventDefault();
-  var bs = $$('#showas-seg button'), i = bs.indexOf(document.activeElement), n = bs[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length];
-  S.showAs = n.dataset.as; applyShowAs(); n.focus();
-});
+function fbVisible(o, sit) {
+  var state; // the state of the feedback's question in this situation
+  if (sit.id === 'before') state = 'none';
+  else if (sit.q) state = sit.q === o.dataset.q ? sit.when : 'none';
+  else return false; // not a student situation: no student feedback
+  var match = o.dataset.when === state;
+  return o.dataset.showhide === 'show' ? match : !match;
+}
+function setShowAs(id, quiet) { S.showAs = id; applyShowAs(quiet); }
+function applyShowAs(quiet) {
+  var sits = situations(), sel = $('#showas-sel');
+  var cur = sits.filter(function (x) { return x.id === S.showAs; })[0];
+  if (!cur) { cur = sits[0]; S.showAs = 'author'; }
+  var keepFocus = document.activeElement === sel;
+  sel.innerHTML = sits.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === S.showAs ? ' selected' : '') + '>' + esc(x.l) + '</option>'; }).join('');
+  if (keepFocus) sel.focus();
+  var author = S.showAs === 'author';
+  page.dataset.showas = author ? 'author' : S.showAs.indexOf('view:') === 0 ? 'view' : 'student';
+  var hidden = 0;
+  $$('.obj.fb', page).forEach(function (o) { var h = !author && !fbVisible(o, cur); o.classList.toggle('cond-hidden', h); if (h) hidden++; });
+  $$('.obj.rub', page).forEach(function (o) {
+    var v = (o.dataset.view || '').split(' '), h;
+    if (author) h = false; else if (cur.id.indexOf('view:') === 0) h = v.indexOf(cur.id.slice(5)) < 0; else h = v.indexOf('candidate') < 0;
+    o.classList.toggle('cond-hidden', h); if (h) hidden++;
+  });
+  $('#showas-explain').textContent = author ? 'Everything, with editor labels.' : hidden + ' block' + (hidden === 1 ? '' : 's') + ' hidden in this situation.';
+  var ban = $('#showbanner'); ban.hidden = author;
+  $('#showbanner-text').textContent = author ? '' : 'Showing as: ' + cur.l + '. Editor labels are hidden; you can keep typing.';
+  renderMargin();
+  if (!quiet) { var m = author ? 'Page shows everything again, with editor labels.' : 'Page now shows: ' + cur.l + '. ' + hidden + ' block' + (hidden === 1 ? '' : 's') + ' hidden.'; say(m); }
+}
+$('#showas-sel').addEventListener('change', function (e) { setShowAs(e.target.value); });
+$('#showas-sel').addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.showAs !== 'author') { e.preventDefault(); e.stopPropagation(); setShowAs('author'); } });
+$('#showbanner-reset').addEventListener('click', function () { setShowAs('author'); $('#showas-sel').focus(); });
 
 /* ---------------------------------------------------------------
    Marks margin: one label per top-level block (Word "style area")
    --------------------------------------------------------------- */
 function blockName(el) {
   if (el.matches('.obj.mc')) return ['Question ' + qNumber(el), 'choice-interaction'];
-  if (el.matches('.obj.fb')) return ['Feedback', 'feedback-block'];
+  if (el.matches('.obj.fb')) return ['Feedback · ' + ({ wrong: 'if wrong', right: 'if right', none: 'if not answered', custom: 'if ' + el.dataset.ident }[el.dataset.when]), 'feedback-block'];
   if (el.matches('.obj.rub')) return ['Scorer only', 'rubric-block'];
-  if (el.matches('.pastebar, .hidden-marker')) return null;
+  if (el.matches('.hidden-marker')) return null;
   var t = el.tagName.toLowerCase(), cls = qtiClasses(el), lang = el.getAttribute('lang');
-  var nm = { p: 'Paragraph', h2: 'Heading 1', h3: 'Heading 2', h4: 'Heading 3', ul: 'Bullet list', ol: 'Numbered list', table: 'Table', figure: 'Figure', blockquote: 'Quote', pre: 'Code', address: 'Address', hr: 'Line', div: 'Section' }[t] || t;
+  var nm = { p: 'Paragraph', h1: 'Heading ' + (1 - S.top + 1), h2: 'Heading ' + (2 - S.top + 1), h3: 'Heading ' + (3 - S.top + 1), h4: 'Heading ' + (4 - S.top + 1), ul: 'Bullet list', ol: 'Numbered list', table: 'Table', figure: 'Figure', blockquote: 'Quote', pre: 'Code', address: 'Address', hr: 'Line', div: 'Section' }[t] || t;
   if (t === 'p' && el.querySelector('img') && !el.textContent.trim()) nm = 'Picture';
   if (cls.indexOf('qti-well') >= 0) nm += ' · boxed';
   if (lang) nm += ' · ' + lang;
@@ -1138,9 +1277,10 @@ function renderMargin() {
     var b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1;
     b.style.top = (r.top - pr.top) + 'px'; b.style.minHeight = Math.max(16, Math.min(r.height, 60)) + 'px';
     b.innerHTML = esc(nm[0]) + '<span class="q">' + esc(nm[1]) + '</span>';
+    b.setAttribute('aria-label', blockSpoken(el) + '. Block. Enter to select.');
     if (el.classList.contains('cond-hidden')) b.classList.add('hiddenlbl');
     if (S.ctx && (el === S.ctx || el.contains(S.ctx))) b.classList.add('cur');
-    b._el = el; b.setAttribute('aria-label', 'Select ' + nm[0]);
+    b._el = el;
     m.appendChild(b);
   });
   // hidden blocks still get a margin label so the author knows they are there
@@ -1567,7 +1707,7 @@ function run(cmd) {
       else document.execCommand({ b: 'bold', i: 'italic', sub: 'subscript', sup: 'superscript' }[arg]);
       break;
     case 'list': restoreCaret(); document.execCommand(arg === 'ol' ? 'insertOrderedList' : 'insertUnorderedList'); afterChange(); break;
-    case 'marks': S.marks = !S.marks; $('#tb-marks').setAttribute('aria-pressed', String(S.marks)); renderMargin(); status(S.marks ? 'Marks on: block names in the left margin. Click a name to select that block.' : 'Marks off.'); break;
+    case 'marks': S.marks = !S.marks; try { localStorage.setItem('qe-marks', S.marks ? '1' : '0'); } catch (e) {} $('#tb-marks').setAttribute('aria-pressed', String(S.marks)); renderMargin(); status(S.marks ? 'Marks on: block names in the left margin. Click a name to select that block.' : 'Marks off.'); break;
     case 'as': S.showAs = arg; applyShowAs(); break;
     case 'qn': S.showQn = !S.showQn; win.classList.toggle('show-qn', S.showQn); break;
     case 'view': setView(arg); break;
@@ -1602,7 +1742,7 @@ $('#sb-probs').addEventListener('click', function () { run('toggleDock'); });
    --------------------------------------------------------------- */
 var sIn = $('#search'), sRes = $('#results'), sItems = [], sIdx = 0;
 var PROPS_IDX = [['Language of paragraph', 'Properties › Language', 'lang xml:lang language taal', 'focusField:f-lang'], ['Class / style of paragraph', 'Properties › Look and classes', 'class qti- shared vocabulary style', 'focusField:sec-style'], ['Picture description (alt text)', 'Properties › Picture', 'alt description', 'focusField:f-alt'], ['ID of element', 'Properties › Advanced', 'id identifier', 'focusField:f-id'], ['Authoring label', 'Properties › Advanced', 'label', 'focusField:f-label'], ['Screen reader label', 'Properties › Accessibility', 'aria-label aria', 'focusField:f-arialabel'], ['Do not read aloud', 'Properties › Accessibility', 'data-qti-suppress-tts tts', 'focusField:f-tts'], ['Feedback condition', 'Properties › Feedback block', 'show-hide outcome-identifier feedback', 'focusField:f-fb-when'], ['Table caption', 'Properties › Table', 'caption', 'focusField:f-cap'], ['Header cell scope', 'Properties › Cell', 'scope th header', 'focusField:f-scope']];
-function sIndex() { var out = []; menus().forEach(function (m) { m.items.forEach(function (it) { if (it.l) out.push({ l: it.l, w: m.label + ' menu', k: it.k, c: it.c, q: it.c }); }); }); PROPS_IDX.forEach(function (p) { out.push({ l: p[0], w: p[1], q: p[2], c: p[3] }); }); return out; }
+function sIndex() { var out = []; menus().forEach(function (m) { m.items.forEach(function (it) { if (it && it.l) out.push({ l: it.l, w: m.label + ' menu', k: it.k, c: it.c, q: it.c }); }); }); PROPS_IDX.forEach(function (p) { out.push({ l: p[0], w: p[1], q: p[2], c: p[3] }); }); return out; }
 sIn.addEventListener('input', function () {
   var q = sIn.value.trim().toLowerCase(); if (!q) { sRes.hidden = true; sIn.setAttribute('aria-expanded', 'false'); return; }
   sItems = sIndex().filter(function (x) { return (x.l + ' ' + x.q).toLowerCase().indexOf(q) >= 0; }).slice(0, 8); sIdx = 0;

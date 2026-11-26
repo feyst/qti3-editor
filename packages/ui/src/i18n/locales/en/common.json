@@ -1,0 +1,537 @@
+{
+  "app": {
+    "name": "QTI 3 Editor"
+  },
+  "welcome": {
+    "noDocument": "No document is open. Create a new item or open an existing one to start."
+  },
+  "regions": {
+    "menubar": "Main menu",
+    "toolbar": "Edit and insert",
+    "tabs": "Open documents",
+    "package": "Package",
+    "document": "Document",
+    "properties": "Properties",
+    "result": "Result",
+    "problems": "Problems",
+    "statusBar": "Status bar"
+  },
+  "common": {
+    "notBuilt": "Not built yet",
+    "later": "later",
+    "close": "Close",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "none": "— none",
+    "unsavedChanges": "Unsaved changes",
+    "closeDocument": "Close {{title}}",
+    "gotIt": "Got it"
+  },
+  "menu": {
+    "focusMenubar": "Menu bar",
+    "file": {
+      "title": "File",
+      "new": "New item",
+      "newMenu": {
+        "title": "New",
+        "item": "Item",
+        "multipleChoice": "Multiple choice question",
+        "stimulus": "Stimulus",
+        "test": "Test",
+        "emptyPackage": "Empty package"
+      },
+      "open": "Open…",
+      "openAny": "Open file or package…",
+      "openFolder": "Open package folder…",
+      "openRecent": "Open recent",
+      "noRecent": "No recent items",
+      "save": "Save",
+      "download": "Download package (.zip)",
+      "saveAs": "Save as…",
+      "exportDelivery": "Export for delivery…",
+      "exportMenu": {
+        "title": "Export",
+        "package": "Package as .zip…",
+        "item": "This item as .xml…"
+      },
+      "importMenu": {
+        "title": "Import into package",
+        "items": "Items, stimuli or media…",
+        "qti2": "QTI 2.x package (later)"
+      },
+      "packageProperties": "Package properties…",
+      "checkPackage": "Check package",
+      "close": "Close document",
+      "newWindow": "New window",
+      "exit": "Exit"
+    },
+    "edit": {
+      "title": "Edit",
+      "undo": "Undo",
+      "redo": "Redo",
+      "cut": "Cut",
+      "copy": "Copy",
+      "paste": "Paste",
+      "pastePlain": "Paste as plain text",
+      "find": "Find and replace…",
+      "editXml": "Edit XML of selection…",
+      "settings": "Settings…",
+      "moveUp": "Move up",
+      "moveDown": "Move down"
+    },
+    "view": {
+      "title": "View",
+      "page": "Page",
+      "structure": "Structure",
+      "xml": "XML",
+      "preview": "Preview as student",
+      "panelsMenu": {
+        "title": "Panels",
+        "package": "Package",
+        "properties": "Properties",
+        "problems": "Problems",
+        "outline": "Outline"
+      },
+      "nextRegion": "Next region",
+      "previousRegion": "Previous region",
+      "showQtiNames": "Show QTI names",
+      "themeMenu": {
+        "title": "Theme",
+        "system": "Same as system",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "interfaceLarger": "Interface size: larger",
+      "interfaceSmaller": "Interface size: smaller",
+      "interfaceReset": "Interface size: reset"
+    },
+    "insert": {
+      "title": "Insert",
+      "picture": "Picture…",
+      "table": "Table…",
+      "equation": "Equation",
+      "media": "Audio or video…",
+      "link": "Link…",
+      "glossary": "Glossary term…",
+      "question": {
+        "title": "Question",
+        "multipleChoice": "Multiple choice",
+        "shortAnswer": "Short answer",
+        "longAnswer": "Long answer",
+        "dropdown": "Dropdown in text",
+        "order": "Put in order",
+        "match": "Match pairs",
+        "all": "All question types…"
+      },
+      "feedbackMenu": {
+        "title": "Feedback",
+        "inline": "Inline feedback",
+        "block": "Feedback block",
+        "modal": "Feedback after answering"
+      },
+      "rubric": "Instructions for a role…",
+      "templateMenu": {
+        "title": "Template content",
+        "block": "Template block",
+        "inline": "Template inline",
+        "printed": "Printed variable"
+      },
+      "stimulus": "Shared stimulus…",
+      "toolsMenu": {
+        "title": "Tool for students",
+        "calculator": "Calculator",
+        "ruler": "Ruler",
+        "protractor": "Protractor",
+        "other": "Other material…"
+      }
+    },
+    "format": {
+      "title": "Format",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "subscript": "Subscript",
+      "superscript": "Superscript",
+      "styleMenu": {
+        "title": "Paragraph style",
+        "normal": "Normal text",
+        "heading": "Heading",
+        "bulleted": "Bulleted list",
+        "numbered": "Numbered list"
+      },
+      "language": "Language of selection…",
+      "classes": "Style classes…",
+      "speechMenu": {
+        "title": "Speech",
+        "pronounce": "Pronounce as…",
+        "pause": "Pause",
+        "emphasis": "Emphasis"
+      },
+      "screenReaderLabel": "Screen-reader label…"
+    },
+    "item": {
+      "title": "Item",
+      "check": "Check item",
+      "nextProblem": "Next problem",
+      "previousProblem": "Previous problem",
+      "scoring": "Scoring…",
+      "feedback": "Feedback…",
+      "accessibility": "Accessibility…",
+      "settings": "Item settings…",
+      "metadata": "Metadata…",
+      "markDraft": "Mark as not finished (draft)",
+      "advancedMenu": {
+        "title": "Advanced",
+        "variables": "Variables",
+        "responseProcessing": "Response processing",
+        "templateProcessing": "Template processing",
+        "stylesheets": "Stylesheets",
+        "catalog": "Catalog",
+        "companion": "Companion materials"
+      }
+    },
+    "help": {
+      "title": "Help",
+      "help": "QTI Editor help",
+      "search": "Search commands and settings…",
+      "shortcuts": "Keyboard shortcuts",
+      "spec": "QTI 3 specification",
+      "about": "About QTI Editor"
+    },
+    "contextMenu": "Context menu"
+  },
+  "toolbar": {
+    "save": "Save",
+    "download": "Download package (.zip)",
+    "undo": "Undo",
+    "redo": "Redo",
+    "paragraphStyle": "Paragraph style",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "bulletedList": "Bulleted list",
+    "picture": "Picture",
+    "table": "Table",
+    "equation": "Equation",
+    "insertQuestion": "Insert question",
+    "check": "Check",
+    "preview": "Preview as student"
+  },
+  "context": {
+    "multipleChoice": "Multiple choice",
+    "markCorrect": "Mark correct",
+    "addAnswer": "Add answer",
+    "moveUp": "Move up",
+    "moveDown": "Move down"
+  },
+  "search": {
+    "title": "Search commands and settings",
+    "placeholder": "Search commands…",
+    "noResults": "Nothing found.",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "kind": {
+      "command": "Command",
+      "property": "Setting",
+      "structure": "Structure"
+    }
+  },
+  "start": {
+    "title": "Start",
+    "new": "New",
+    "open": "Open",
+    "openButton": "Open a file or package…",
+    "recent": "Recent",
+    "noRecent": "No recent items.",
+    "kept": "Kept in this browser",
+    "keptHelp": "These copies are kept by this browser, not in your Downloads folder.",
+    "keptLastChange": "Last change {{time}} · newer than your last download",
+    "recoveredTitle": "Recovered: {{title}}",
+    "recoveredText": "The editor closed unexpectedly. A recovered version of this work is available.",
+    "openRecovered": "Open recovered version",
+    "discard": "Discard",
+    "goodToKnow": "Good to know",
+    "goodToKnowText": "Your work is saved as standard QTI 3 files. Unfinished work can always be saved; problems are shown in the list and only block export.",
+    "tiles": {
+      "item": "Item",
+      "multipleChoice": "Multiple choice",
+      "shortAnswer": "Short answer",
+      "test": "Test",
+      "stimulus": "Stimulus",
+      "emptyPackage": "Empty package"
+    }
+  },
+  "doc": {
+    "newItemTitle": "Untitled item",
+    "untitledItem": "Untitled item",
+    "placeholder": "Type your question text here.",
+    "paragraphLabel": "Item text",
+    "howAnswer": "How should students answer?",
+    "answerRow": "Answer types",
+    "multipleChoice": "Multiple choice",
+    "shortAnswer": "Short answer",
+    "putInOrder": "Put in order",
+    "matchPairs": "Match pairs",
+    "allTypes": "All question types…",
+    "prompt": "Question",
+    "promptPlaceholder": "Type the question",
+    "answerLabel": "Answer {{letter}}",
+    "answerPlaceholder": "Type an answer",
+    "correct": "✓ Correct",
+    "markCorrect": "Mark correct",
+    "addAnswer": "+ Add answer",
+    "placeholderView": "The {{view}} view comes with design step 2. This is a placeholder.",
+    "structureTitle": "Item structure",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Mark correct, answer {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Back to editing",
+    "startAgain": "Start again",
+    "bar": "Preview as student",
+    "noQuestion": "There is no question to try yet.",
+    "submit": "Check answer"
+  },
+  "result": {
+    "title": "Result",
+    "answerGiven": "Answer given",
+    "score": "Score",
+    "maximum": "Maximum",
+    "completion": "Completion",
+    "none": "No answer yet",
+    "completionStatus": {
+      "not_attempted": "not attempted",
+      "completed": "completed"
+    },
+    "howWorkedOut": "How this score was worked out",
+    "workedOutText": "The answer is compared with the correct answer. A match scores the full points; anything else scores 0.",
+    "correct": "Correct — score {{score}} of {{max}}",
+    "incorrect": "Not correct — score {{score}} of {{max}}"
+  },
+  "props": {
+    "tabs": {
+      "properties": "Properties",
+      "item": "Item",
+      "accessibility": "Accessibility"
+    },
+    "nothing": "Nothing selected.",
+    "breadcrumb": "Selection",
+    "section": {
+      "general": "General",
+      "scoring": "Scoring",
+      "moreOptions": "More options",
+      "itemAttributes": "Item",
+      "language": "Language"
+    },
+    "item": {
+      "title": "Title",
+      "label": "Label",
+      "language": "Language",
+      "adaptive": "Adaptive",
+      "timeDependent": "Time dependent",
+      "toolName": "Tool name",
+      "toolVersion": "Tool version",
+      "titleRequired": "Give the item a title so it can be found in the package.",
+      "titleHint": "Shown in the package panel and in test outlines."
+    },
+    "choice": {
+      "maxChoices": "Maximum answers",
+      "maxChoicesHint": "0 lets students select as many as they like.",
+      "minChoices": "Minimum answers",
+      "shuffle": "Shuffle answers",
+      "correctAnswer": "Correct answer",
+      "noCorrect": "— none chosen",
+      "points": "Points",
+      "answerName": "Answer name"
+    },
+    "accessibility": {
+      "empty": "Accessibility settings arrive with design step 7."
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "notBuilt": "This part of the editor is not built yet."
+  },
+  "problems": {
+    "title": "Problems",
+    "close": "Close Problems panel",
+    "none": "No problems in this item.",
+    "severity": {
+      "error": "Error",
+      "warning": "Warning",
+      "note": "Note"
+    },
+    "noCorrect": "Students can never score this point.",
+    "noCorrectPlace": "Multiple choice, no correct answer",
+    "emptyPrompt": "Students will not know what to answer.",
+    "emptyPromptPlace": "Multiple choice, question",
+    "emptyAnswer": "An empty answer cannot be told apart from the others.",
+    "emptyAnswerPlace": "Multiple choice, answer {{letter}}",
+    "titleMissing": "Without a title this item is hard to find in the package.",
+    "titleMissingPlace": "Item, title"
+  },
+  "status": {
+    "region": "Status bar",
+    "position": "Item {{n}} of {{total}}",
+    "noDocument": "No document",
+    "errors_one": "{{count}} error",
+    "errors_other": "{{count}} errors",
+    "warnings_one": "{{count}} warning",
+    "warnings_other": "{{count}} warnings",
+    "noProblems": "No problems",
+    "views": "View",
+    "zoom": "Zoom {{percent}}%",
+    "language": "Language",
+    "save": {
+      "never": "Not saved yet",
+      "saved": "Saved {{time}}",
+      "dirty": "Unsaved changes · kept for recovery",
+      "partial": "Saved {{time}} · {{count}} change not saved: {{reason}}",
+      "savedNoTime": "Saved"
+    },
+    "kept": {
+      "never": "Kept in this browser · not downloaded yet",
+      "clean": "Kept in this browser · downloaded {{time}}, no changes since",
+      "dirty_one": "Kept in this browser · {{count}} change since last download ({{time}})",
+      "dirty_other": "Kept in this browser · {{count}} changes since last download ({{time}})",
+      "dirtyNever_one": "Kept in this browser · {{count}} change, not downloaded yet",
+      "dirtyNever_other": "Kept in this browser · {{count}} changes, not downloaded yet"
+    },
+    "download": "Download .zip",
+    "view": {
+      "page": "Page",
+      "structure": "Structure",
+      "xml": "XML",
+      "preview": "Preview"
+    },
+    "pageZoom": "Page zoom {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Save package",
+      "name": "Name",
+      "where": "Where",
+      "saveAs": "Save as",
+      "package": "Package (.zip)",
+      "packageHelp": "One file with everything in it. Best for sharing.",
+      "folder": "Package folder",
+      "folderHelp": "A folder of separate files. Best for version control.",
+      "single": "Single item (.xml)",
+      "singleHelp": "Just this item, without a package. Only available with one item.",
+      "save": "Save"
+    },
+    "download": {
+      "title": "Download your package",
+      "intro": "This browser cannot save back to your files.",
+      "point1": "Your work is kept in this browser while you edit.",
+      "point2": "Download package saves a .zip copy that you can keep, share or open again.",
+      "fileName": "File name",
+      "example": "Downloaded as: {{name}}",
+      "dontExplain": "Don't explain this again on this computer",
+      "download": "Download"
+    },
+    "closeConfirm": {
+      "title": "Save changes?",
+      "text": "{{title}} has changes that are not saved.",
+      "save": "Save",
+      "dontSave": "Don't save",
+      "cancel": "Cancel",
+      "windowText": "Some documents have changes that are not saved. Close the window anyway?"
+    },
+    "closeBrowser": {
+      "title": "Download before closing?",
+      "text_one": "{{count}} change since your last download. If you close, your work stays kept in this browser.",
+      "text_other": "{{count}} changes since your last download. If you close, your work stays kept in this browser.",
+      "download": "Download…",
+      "close": "Close, keep in browser",
+      "cancel": "Cancel"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "command": "Command",
+      "shortcut": "Shortcut",
+      "none": "Menu only"
+    },
+    "about": {
+      "title": "About QTI Editor",
+      "text": "A word-processor-like editor for QTI 3.0 assessment content."
+    }
+  },
+  "infobar": {
+    "label": "Notice",
+    "browserCannotSave": "This browser cannot save back to your files. Your work is kept in this browser; Download package saves a .zip copy."
+  },
+  "package": {
+    "title": "Package",
+    "newInPackage": "New in this package",
+    "filter": "Filter items",
+    "filterPlaceholder": "Filter items",
+    "count": "{{shown}} of {{total}}",
+    "items": "Items",
+    "stimuli": "Stimuli",
+    "tests": "Tests",
+    "media": "Media",
+    "properties": "Package properties",
+    "draft": "Draft",
+    "empty": "Nothing open.",
+    "noMatches": "No items match.",
+    "where": {
+      "browser": "Kept in this browser",
+      "unsaved": "Not saved yet"
+    },
+    "sampleName": "Biology exam"
+  },
+  "structure": {
+    "node": {
+      "item": "Item",
+      "variables": "Variables",
+      "itemText": "Item text",
+      "responseProcessing": "Response processing",
+      "templateProcessing": "Template processing",
+      "feedback": "Feedback after answering",
+      "stylesheets": "Stylesheets",
+      "catalog": "Catalog",
+      "companion": "Companion materials",
+      "metadata": "Metadata"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI package or item",
+      "zip": "QTI package (.zip)",
+      "xml": "QTI item (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Open package",
+      "openFolder": "Open package folder",
+      "savePackage": "Save package",
+      "saveFolder": "Save package folder"
+    }
+  },
+  "announce": {
+    "checkNone": "Check finished: no problems.",
+    "checkDone": "Check finished: {{summary}}.",
+    "problem": "{{severity}} {{n}} of {{total}}: {{message}}",
+    "moved": "Answer {{letter}} moved to position {{n}} of {{total}}."
+  },
+  "shell": {
+    "commands": "Commands",
+    "skipDocument": "Skip to document",
+    "skipPackage": "Skip to package",
+    "more": "More",
+    "package": "Package",
+    "properties": "Properties",
+    "splitter": "Resize panel"
+  },
+  "settings": {
+    "title": "Settings",
+    "interfaceSize": "Interface size",
+    "interfaceSizeHelp": "Scales all text and controls of the editor. The page has its own zoom in the status bar.",
+    "theme": "Theme",
+    "close": "Close"
+  }
+}

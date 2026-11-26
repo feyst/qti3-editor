@@ -1,0 +1,120 @@
+import { ProblemCounter, StatusBar, StatusSegment, ToolMenuButton } from '@qti3-editor/ui';
+import { useTranslation } from 'react-i18next';
+import { LANGUAGES } from './PropertiesPanel';
+import { useShell, useShellState } from './context';
+import { formatTime } from './controller';
+import { computeProblems, countBySeverity } from './problems';
+import { activeDoc, type View } from './store';
+
+const VIEWS: readonly View[] = ['page', 'structure', 'xml', 'preview'];
+const LANG_KEY = {
+  'en-GB': 'props.languageOption.enGB',
+  'en-US': 'props.languageOption.enUS',
+  nl: 'props.languageOption.nl',
+  de: 'props.languageOption.de',
+  fr: 'props.languageOption.fr',
+} as const;
+
+export function StatusBarView() {
+  const { t } = useTranslation();
+  const { controller, store } = useShell();
+  const pageZoom = useShellState((s) => s.pageZoom);
+  const doc = useShellState((s) => activeDoc(s));
+  const pkg = useShellState((s) => s.pkg);
+  const docs = useShellState((s) => s.docs);
+
+  const problems = doc ? computeProblems(doc) : [];
+  const { errors, warnings } = countBySeverity(problems);
+
+  let position = t('status.noDocument');
+  if (doc) {
+    const inPackage = pkg?.items.findIndex((i) => i.id === doc.id) ?? -1;
+    position =
+      inPackage >= 0 && pkg
+        ? t('status.position', { n: inPackage + 1, total: pkg.items.length })
+        : t('status.position', { n: docs.findIndex((d) => d.id === doc.id) + 1, total: docs.length });
+  }
+
+  let saveText = '';
+  let downloadButton = false;
+  if (doc) {
+    const st = doc.status;
+    switch (st.kind) {
+      case 'never':
+        saveText = t('status.save.never');
+        break;
+      case 'saved':
+        saveText = st.savedAt ? t('status.save.saved', { time: formatTime(st.savedAt) }) : t('status.save.savedNoTime');
+        break;
+      case 'dirty':
+        saveText = t('status.save.dirty');
+        break;
+      case 'partial':
+        saveText = t('status.save.partial', { time: formatTime(st.savedAt), count: st.pendingChanges, reason: st.reason ?? '' });
+        break;
+      case 'kept-never':
+        saveText = st.changes > 0 ? t('status.kept.dirtyNever', { count: st.changes }) : t('status.kept.never');
+        downloadButton = true;
+        break;
+      case 'kept-dirty':
+        saveText = t('status.kept.dirty', { count: st.changes, time: formatTime(st.lastDownloadAt) });
+        downloadButton = true;
+        break;
+      case 'kept-clean':
+        saveText = t('status.kept.clean', { time: formatTime(st.downloadedAt) });
+        break;
+    }
+  }
+
+  const lang = doc ? doc.attrs['xml:lang'] : null;
+  const langKey = lang && (LANGUAGES as readonly string[]).includes(lang) ? LANG_KEY[lang as keyof typeof LANG_KEY] : null;
+
+  return (
+    <StatusBar label={t('status.region')}>
+      <StatusSegment>{position}</StatusSegment>
+      {doc ? (
+        <StatusSegment>
+          {errors > 0 ? <ProblemCounter kind="error" label={t('status.errors', { count: errors })} onPress={() => { controller.goToFirstOfSeverity('error'); }} /> : null}
+          {warnings > 0 ? <ProblemCounter kind="warning" label={t('status.warnings', { count: warnings })} onPress={() => { controller.goToFirstOfSeverity('warning'); }} /> : null}
+          {errors + warnings === 0 ? <ProblemCounter kind="none" label={t('status.noProblems')} onPress={() => { controller.setPanel('problems', true); }} /> : null}
+        </StatusSegment>
+      ) : null}
+      <StatusSegment grow>
+        <span role="status" aria-live="polite" data-save-status>{saveText}</span>
+        {downloadButton ? (
+          <button type="button" className="qe-linkbtn" onClick={() => void controller.save()}>
+            {t('status.download')}
+          </button>
+        ) : null}
+      </StatusSegment>
+      {doc && lang ? <StatusSegment>{langKey ? t(langKey) : lang}</StatusSegment> : null}
+      <StatusSegment>
+        <div role="group" aria-label={t('status.views')} className="qe-segment">
+          {VIEWS.map((view) => (
+            <button
+              key={view}
+              type="button"
+              disabled={!doc}
+              aria-pressed={doc?.view === view}
+              onClick={() => { controller.setView(view); }}
+            >
+              {t(`status.view.${view}`)}
+            </button>
+          ))}
+        </div>
+      </StatusSegment>
+      <StatusSegment>
+        <ToolMenuButton
+          label={t('status.pageZoom', { percent: Math.round(pageZoom * 100) })}
+          text={t('status.pageZoom', { percent: Math.round(pageZoom * 100) })}
+          controlId="status.pageZoom"
+          items={[0.75, 1, 1.25, 1.5, 2].map((z) => ({
+            id: String(z),
+            label: `${String(z * 100)}%`,
+            onAction: () => { store.getState().set({ pageZoom: z }); },
+          }))}
+        />
+      </StatusSegment>
+    </StatusBar>
+  );
+}

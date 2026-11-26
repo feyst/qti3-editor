@@ -1,0 +1,222 @@
+/* QTI 3 Editor design tokens (visual guideline, ADR 0005).
+   GENERATED from tokens.json by scripts/build-tokens.mjs. Do not edit by hand.
+   Prefix --qe- = QTI editor. The page tokens (--qe-page-*) keep the page light in the dark theme. */
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("fonts/SourceSerif4Variable-Roman.ttf.woff2") format("woff2-variations"), url("fonts/SourceSerif4Variable-Roman.ttf.woff2") format("woff2");
+  font-weight: 200 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("fonts/SourceSerif4Variable-Italic.ttf.woff2") format("woff2-variations"), url("fonts/SourceSerif4Variable-Italic.ttf.woff2") format("woff2");
+  font-weight: 200 900; font-style: italic; font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --qe-canvas: #CDC8BE;
+  --qe-chrome: #E8E5DE;
+  --qe-panel: #F4F2ED;
+  --qe-surface: #FFFFFF;
+  --qe-text: #1F1E1B;
+  --qe-text-muted: #58544C;
+  --qe-rule: #CFC9BE;
+  --qe-rule-strong: #B5AEA2;
+  --qe-ctrl-border: #827C70;
+  --qe-hover: #DCD8CF;
+  --qe-pressed: #CFCAC0;
+  --qe-accent: #1C5A61;
+  --qe-accent-weak: #D2E5E4;
+  --qe-sel-text: #12403F;
+  --qe-on-accent: #FFFFFF;
+  --qe-focus: #1C5A61;
+  --qe-error: #A1281D;
+  --qe-error-weak: #F6E1DD;
+  --qe-warn: #7A5000;
+  --qe-warn-weak: #F5EAD2;
+  --qe-ok: #2B6631;
+  --qe-note: #58544C;
+  --qe-page-bg: #FFFFFF;
+  --qe-page-text: #1F1E1B;
+  --qe-page-muted: #58544C;
+  --qe-page-rule: #CFC9BE;
+  --qe-page-object-rule: #8F897D;
+  --qe-page-control: #6F6A60;
+  --qe-page-accent: #1C5A61;
+  --qe-page-on-accent: #FFFFFF;
+  --qe-page-focus: #1C5A61;
+  --qe-page-error: #A1281D;
+  --qe-page-error-weak: #F6E1DD;
+  --qe-page-warn: #7A5000;
+  --qe-page-warn-weak: #F5EAD2;
+  --qe-page-ok: #2B6631;
+  --qe-page-ok-weak: #E4EFE3;
+  --qe-menu-shadow: 0 2px 0 rgba(40, 30, 10, .16);
+  --qe-page-shadow: 0 1px 0 #B5AEA2, 0 2px 6px rgba(60, 50, 30, .18);
+  --qe-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", Cantarell, Ubuntu, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --qe-font-page: "Source Serif 4", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --qe-font-mono: "Cascadia Mono", "SF Mono", ui-monospace, Menlo, "DejaVu Sans Mono", Consolas, monospace;
+  --qe-fs-xs: 0.8462rem;
+  --qe-fs-s: 0.8846rem;
+  --qe-fs-m: 0.9231rem;
+  --qe-fs-ui: 1rem;
+  --qe-fs-l: 1.0769rem;
+  --qe-fs-page: 1rem;
+  --qe-lh-page: 1.5;
+  --qe-space-1: 0.3077rem;
+  --qe-space-2: 0.6154rem;
+  --qe-space-3: 0.9231rem;
+  --qe-space-4: 1.2308rem;
+  --qe-space-6: 1.8462rem;
+  --qe-h-titlebar: 2.4615rem;
+  --qe-h-bar: 2rem;
+  --qe-h-toolbar: 2.6154rem;
+  --qe-h-tbtn: 2rem;
+  --qe-h-ctrl: 1.8462rem;
+  --qe-h-status: 1.6923rem;
+  --qe-radius: 2px;
+  --qe-focus-width: 2px;
+  --qe-focus-offset: 2px;
+  --qe-icon: 1.2308rem;
+  --qe-motion: 0ms;
+  --qe-motion-menu: 80ms;
+}
+
+/* Dark: follows the OS unless the user picked a theme (data-theme on <html>). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --qe-canvas: #181715;
+    --qe-chrome: #24231F;
+    --qe-panel: #2C2A26;
+    --qe-surface: #23221E;
+    --qe-text: #ECE8DF;
+    --qe-text-muted: #B3ADA1;
+    --qe-rule: #3E3B35;
+    --qe-rule-strong: #55514A;
+    --qe-ctrl-border: #8C8678;
+    --qe-hover: #3A3732;
+    --qe-pressed: #45423C;
+    --qe-accent: #7CC3C2;
+    --qe-accent-weak: #1F4446;
+    --qe-sel-text: #D9F0EF;
+    --qe-on-accent: #10201F;
+    --qe-focus: #7CC3C2;
+    --qe-error: #F08A7E;
+    --qe-error-weak: #4A2622;
+    --qe-warn: #E2B45A;
+    --qe-warn-weak: #433519;
+    --qe-ok: #8CCB8F;
+    --qe-note: #B3ADA1;
+    --qe-page-bg: #E9E6DF;
+    --qe-page-text: #1F1E1B;
+    --qe-page-muted: #55524C;
+    --qe-page-rule: #C9C3B7;
+    --qe-page-object-rule: #857F74;
+    --qe-page-control: #6A655B;
+    --qe-page-accent: #1C5A61;
+    --qe-page-on-accent: #FFFFFF;
+    --qe-page-focus: #1C5A61;
+    --qe-page-error: #9A2419;
+    --qe-page-error-weak: #F0D8D3;
+    --qe-page-warn: #704900;
+    --qe-page-warn-weak: #EEE1C4;
+    --qe-page-ok: #285F2E;
+    --qe-page-ok-weak: #DAE5D8;
+    --qe-menu-shadow: 0 2px 0 rgba(0, 0, 0, .5);
+    --qe-page-shadow: 0 0 0 1px #3E3B35, 0 2px 8px rgba(0, 0, 0, .5);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --qe-canvas: #181715;
+  --qe-chrome: #24231F;
+  --qe-panel: #2C2A26;
+  --qe-surface: #23221E;
+  --qe-text: #ECE8DF;
+  --qe-text-muted: #B3ADA1;
+  --qe-rule: #3E3B35;
+  --qe-rule-strong: #55514A;
+  --qe-ctrl-border: #8C8678;
+  --qe-hover: #3A3732;
+  --qe-pressed: #45423C;
+  --qe-accent: #7CC3C2;
+  --qe-accent-weak: #1F4446;
+  --qe-sel-text: #D9F0EF;
+  --qe-on-accent: #10201F;
+  --qe-focus: #7CC3C2;
+  --qe-error: #F08A7E;
+  --qe-error-weak: #4A2622;
+  --qe-warn: #E2B45A;
+  --qe-warn-weak: #433519;
+  --qe-ok: #8CCB8F;
+  --qe-note: #B3ADA1;
+  --qe-page-bg: #E9E6DF;
+  --qe-page-text: #1F1E1B;
+  --qe-page-muted: #55524C;
+  --qe-page-rule: #C9C3B7;
+  --qe-page-object-rule: #857F74;
+  --qe-page-control: #6A655B;
+  --qe-page-accent: #1C5A61;
+  --qe-page-on-accent: #FFFFFF;
+  --qe-page-focus: #1C5A61;
+  --qe-page-error: #9A2419;
+  --qe-page-error-weak: #F0D8D3;
+  --qe-page-warn: #704900;
+  --qe-page-warn-weak: #EEE1C4;
+  --qe-page-ok: #285F2E;
+  --qe-page-ok-weak: #DAE5D8;
+  --qe-menu-shadow: 0 2px 0 rgba(0, 0, 0, .5);
+  --qe-page-shadow: 0 0 0 1px #3E3B35, 0 2px 8px rgba(0, 0, 0, .5);
+}
+
+/* Windows contrast themes and other forced-colour modes: system colours only.
+   Selection and "on" states keep an outline or border, never a fill alone (richtlijn.md section 10). */
+@media (forced-colors: active) {
+  :root {
+    --qe-canvas: Canvas;
+    --qe-chrome: Canvas;
+    --qe-panel: Canvas;
+    --qe-surface: Field;
+    --qe-text: CanvasText;
+    --qe-text-muted: CanvasText;
+    --qe-rule: GrayText;
+    --qe-rule-strong: CanvasText;
+    --qe-ctrl-border: ButtonBorder;
+    --qe-hover: Canvas;
+    --qe-pressed: ButtonFace;
+    --qe-accent: Highlight;
+    --qe-accent-weak: Canvas;
+    --qe-sel-text: CanvasText;
+    --qe-on-accent: HighlightText;
+    --qe-focus: CanvasText;
+    --qe-error: CanvasText;
+    --qe-error-weak: Canvas;
+    --qe-warn: CanvasText;
+    --qe-warn-weak: Canvas;
+    --qe-ok: CanvasText;
+    --qe-note: CanvasText;
+    --qe-page-bg: Canvas;
+    --qe-page-text: CanvasText;
+    --qe-page-muted: CanvasText;
+    --qe-page-rule: GrayText;
+    --qe-page-object-rule: CanvasText;
+    --qe-page-control: CanvasText;
+    --qe-page-accent: Highlight;
+    --qe-page-on-accent: HighlightText;
+    --qe-page-focus: CanvasText;
+    --qe-page-error: CanvasText;
+    --qe-page-error-weak: Canvas;
+    --qe-page-warn: CanvasText;
+    --qe-page-warn-weak: Canvas;
+    --qe-page-ok: CanvasText;
+    --qe-page-ok-weak: Canvas;
+    --qe-menu-shadow: none;
+    --qe-page-shadow: 0 0 0 1px CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --qe-motion: 0ms; --qe-motion-menu: 0ms; }
+}

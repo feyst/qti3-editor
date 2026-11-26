@@ -1,0 +1,483 @@
+import {
+  type Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
+import type { CommandState } from '../commands/registry';
+import { focusFallback } from '../focus/restore';
+import { IconChevronRight } from './Icons';
+
+export interface MenuItemNode {
+  readonly kind: 'item';
+  readonly id: string;
+  readonly label: string;
+  /** Label of the shortcut, e.g. `Ctrl+S`. Right-aligned in the item. */
+  readonly shortcut?: string;
+  readonly ariaKeyShortcuts?: string;
+  /** `checkbox` and `radio` items show a check mark when `checked`. */
+  readonly role?: 'checkbox' | 'radio';
+  readonly checked?: boolean;
+  readonly state: CommandState;
+  onSelect(): void;
+}
+export interface MenuSubmenuNode {
+  readonly kind: 'submenu';
+  readonly id: string;
+  readonly label: string;
+  readonly items: readonly MenuNode[];
+}
+export interface MenuSeparatorNode {
+  readonly kind: 'separator';
+  readonly id: string;
+}
+export type MenuNode = MenuItemNode | MenuSubmenuNode | MenuSeparatorNode;
+
+export interface MenuDef {
+  readonly id: string;
+  readonly label: string;
+  /** Mnemonic letter (underlined while Alt is active), e.g. `O` for Format. */
+  readonly mnemonic?: string;
+  readonly items: readonly MenuNode[];
+}
+
+export interface MenuBarHandle {
+  /** Focus the menu bar (F10, or Alt on its own). Remembers where focus was. */
+  focusBar(): void;
+  /** Open a menu by id and focus its first item (Alt+letter). */
+  openMenu(id: string): void;
+  isFocusWithin(): boolean;
+}
+
+export interface MenuBarProps {
+  menus: readonly MenuDef[];
+  /** Accessible name, "Main menu". */
+  label: string;
+  /** Text shown (and read) on items whose feature is not built yet. */
+  plannedLabel: string;
+  /** Show the Alt-mnemonic underline (Windows, Linux). */
+  mnemonics?: boolean;
+  ref?: Ref<MenuBarHandle>;
+}
+
+type ItemEl = HTMLElement;
+const ITEM_SELECTOR = ':scope > li > [role^="menuitem"]';
+
+function enabledItems(list: HTMLElement): ItemEl[] {
+  // Disabled items stay focusable (APG): a screen reader user can find them and hear why.
+  return [...list.querySelectorAll<ItemEl>(ITEM_SELECTOR)];
+}
+
+/**
+ * Menu bar with real submenus (schil.md section 4, richtlijn.md section 9).
+ * Roving tabindex: one tab stop. Disabled items stay visible and are skipped by arrows.
+ */
+export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: MenuBarProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const returnRef = useRef<HTMLElement | null>(null);
+  const [activeId, setActiveId] = useState<string>(menus[0]?.id ?? '');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [subPath, setSubPath] = useState<readonly string[]>([]);
+  const [showMnemonics, setShowMnemonics] = useState(false);
+  // Which element gets focus after the next render: [menu key, 'first' | 'last' | item id].
+  const [pending, setPending] = useState<{ key: string; which: string; n: number } | null>(null);
+
+  const rememberReturn = useCallback(() => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body && !rootRef.current?.contains(active)) {
+      returnRef.current = active;
+    }
+  }, []);
+
+  const titleEl = useCallback(
+    (id: string) => rootRef.current?.querySelector<HTMLElement>(`[data-title-id="${id}"]`) ?? null,
+    [],
+  );
+
+  const closeAll = useCallback(() => {
+    setOpenId(null);
+    setSubPath([]);
+    setPending(null);
+  }, []);
+
+  /** Leaves the menu bar: focus goes back to where it was before the menu. */
+  const leave = useCallback(() => {
+    closeAll();
+    setShowMnemonics(false);
+    const target = returnRef.current;
+    returnRef.current = null;
+    if (target?.isConnected) target.focus();
+    else focusFallback();
+  }, [closeAll]);
+
+  const openMenu = useCallback(
+    (id: string, which: 'first' | 'last' | null = 'first') => {
+      setActiveId(id);
+      setOpenId(id);
+      setSubPath([]);
+      setPending(which ? { key: id, which, n: Math.random() } : null);
+    },
+    [],
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      focusBar() {
+        rememberReturn();
+        const el = titleEl(activeId);
+        el?.focus();
+        setShowMnemonics(true);
+      },
+      openMenu(id) {
+        rememberReturn();
+        setShowMnemonics(true);
+        openMenu(id);
+      },
+      isFocusWithin: () => rootRef.current?.contains(document.activeElement) ?? false,
+    }),
+    [activeId, openMenu, rememberReturn, titleEl],
+  );
+
+  // Apply pending focus after the menu lists rendered.
+  useLayoutEffect(() => {
+    if (!pending || !rootRef.current) return;
+    const list = rootRef.current.querySelector<HTMLElement>(`[data-menu-key="${pending.key}"]`);
+    if (!list) return;
+    const items = enabledItems(list);
+    const target =
+      pending.which === 'first'
+        ? items[0]
+        : pending.which === 'last'
+          ? items[items.length - 1]
+          : items.find((el) => el.dataset['itemId'] === pending.which);
+    (target ?? list.closest('li')?.querySelector<HTMLElement>('[role^="menuitem"]'))?.focus();
+    setPending(null);
+  }, [pending]);
+
+  // Alt on its own focuses the menu bar; pointer-down outside closes menus.
+  useEffect(() => {
+    let altAlone = false;
+    const onKeyDown = (e: KeyboardEvent) => {
+      altAlone = e.key === 'Alt' && !e.ctrlKey && !e.shiftKey && !e.metaKey;
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === 'Alt' && altAlone && mnemonics) {
+        altAlone = false;
+        e.preventDefault();
+        const root = rootRef.current;
+        if (root?.contains(document.activeElement)) {
+          leave();
+        } else {
+          rememberReturn();
+          titleEl(activeId)?.focus();
+          setShowMnemonics(true);
+        }
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpenId(null);
+        setSubPath([]);
+        setShowMnemonics(false);
+        returnRef.current = null;
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('keyup', onKeyUp, true);
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('keyup', onKeyUp, true);
+      document.removeEventListener('pointerdown', onPointerDown, true);
+    };
+  }, [activeId, leave, mnemonics, rememberReturn, titleEl]);
+
+  const move = (id: string, delta: number) => {
+    const index = menus.findIndex((m) => m.id === id);
+    const next = menus[(index + delta + menus.length) % menus.length];
+    return next?.id ?? id;
+  };
+
+  const onTitleKeyDown = (event: ReactKeyboardEvent<HTMLElement>, id: string) => {
+    const isOpen = openId === id;
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowLeft': {
+        event.preventDefault();
+        const next = move(id, event.key === 'ArrowRight' ? 1 : -1);
+        setActiveId(next);
+        if (openId) openMenu(next);
+        else titleEl(next)?.focus();
+        break;
+      }
+      case 'ArrowDown':
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        openMenu(id, 'first');
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        openMenu(id, 'last');
+        break;
+      case 'Home':
+      case 'End': {
+        event.preventDefault();
+        const next = menus[event.key === 'Home' ? 0 : menus.length - 1]?.id ?? id;
+        setActiveId(next);
+        if (openId) openMenu(next);
+        else titleEl(next)?.focus();
+        break;
+      }
+      case 'Escape':
+        event.preventDefault();
+        if (isOpen) closeAll();
+        else leave();
+        break;
+      case 'Tab':
+        closeAll();
+        setShowMnemonics(false);
+        break;
+    }
+  };
+
+  const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLElement>, menuId: string) => {
+    const target = event.target as HTMLElement;
+    const item = target.closest<HTMLElement>('[role^="menuitem"]');
+    const list = item?.closest<HTMLElement>('[role="menu"]');
+    if (!item || !list) return;
+    const items = enabledItems(list);
+    const index = items.indexOf(item);
+    const inSub = list.dataset['menuKey']?.includes('/') ?? false;
+    const stop = () => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const parentItem = () => list.closest('li')?.querySelector<HTMLElement>(':scope > [role^="menuitem"]');
+    switch (event.key) {
+      case 'ArrowDown':
+        stop();
+        items[(index + 1) % items.length]?.focus();
+        break;
+      case 'ArrowUp':
+        stop();
+        items[(index - 1 + items.length) % items.length]?.focus();
+        break;
+      case 'Home':
+        stop();
+        items[0]?.focus();
+        break;
+      case 'End':
+        stop();
+        items[items.length - 1]?.focus();
+        break;
+      case 'ArrowRight':
+        stop();
+        if (item.getAttribute('aria-haspopup') === 'menu') {
+          openSubmenu(item);
+        } else if (!inSub) {
+          openMenu(move(menuId, 1));
+        }
+        break;
+      case 'ArrowLeft':
+        stop();
+        if (inSub) {
+          setSubPath((p) => p.slice(0, -1));
+          parentItem()?.focus();
+        } else {
+          openMenu(move(menuId, -1));
+        }
+        break;
+      case 'Enter':
+      case ' ':
+        stop();
+        if (item.getAttribute('aria-haspopup') === 'menu') openSubmenu(item);
+        else item.click();
+        break;
+      case 'Escape':
+        stop();
+        if (inSub) {
+          setSubPath((p) => p.slice(0, -1));
+          parentItem()?.focus();
+        } else {
+          closeAll();
+          setActiveId(menuId);
+          titleEl(menuId)?.focus();
+        }
+        break;
+      case 'Tab':
+        closeAll();
+        setShowMnemonics(false);
+        titleEl(menuId)?.focus();
+        break;
+      default:
+        if (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
+          const letter = event.key.toLowerCase();
+          const ordered = [...items.slice(index + 1), ...items.slice(0, index + 1)];
+          ordered.find((el) => (el.dataset['label'] ?? '').toLowerCase().startsWith(letter))?.focus();
+        }
+    }
+  };
+
+  const openSubmenu = (item: HTMLElement) => {
+    const id = item.dataset['itemId'];
+    const list = item.closest<HTMLElement>('[role="menu"]');
+    if (!id || !list) return;
+    const key = `${list.dataset['menuKey'] ?? ''}/${id}`;
+    const depth = key.split('/').length - 2;
+    setSubPath((p) => [...p.slice(0, depth), id]);
+    setPending({ key, which: 'first', n: Math.random() });
+  };
+
+  const activate = (node: MenuItemNode) => {
+    if (node.state !== 'ready') return;
+    closeAll();
+    setShowMnemonics(false);
+    const target = returnRef.current;
+    returnRef.current = null;
+    if (target?.isConnected) target.focus();
+    node.onSelect();
+  };
+
+  const renderList = (items: readonly MenuNode[], key: string, labelledBy: string, menuId: string) => (
+    <ul
+      role="menu"
+      className="qe-menu"
+      data-menu-key={key}
+      aria-labelledby={labelledBy}
+      onKeyDown={(e) => {
+        onMenuKeyDown(e, menuId);
+      }}
+    >
+      {items.map((node) => {
+        if (node.kind === 'separator') {
+          return <li key={node.id} role="separator" className="qe-menu-sep" />;
+        }
+        if (node.kind === 'submenu') {
+          const subKey = `${key}/${node.id}`;
+          const depth = key.split('/').length - 1;
+          const isOpen = openId === menuId && subPath[depth] === node.id;
+          const elId = `qe-menuitem-${subKey.replaceAll('/', '-')}`;
+          return (
+            <li key={node.id} role="none" className="qe-menu-li">
+              <div
+                id={elId}
+                role="menuitem"
+                tabIndex={-1}
+                aria-haspopup="menu"
+                aria-expanded={isOpen}
+                className="qe-menuitem"
+                data-item-id={node.id}
+                data-label={node.label}
+                onClick={(e) => {
+                  openSubmenu(e.currentTarget);
+                }}
+                onMouseEnter={(e) => {
+                  openSubmenu(e.currentTarget);
+                }}
+              >
+                <span className="qe-menuitem-label">{node.label}</span>
+                <IconChevronRight className="qe-icon qe-menuitem-arrow" />
+              </div>
+              {isOpen ? renderList(node.items, subKey, elId, menuId) : null}
+            </li>
+          );
+        }
+        const planned = node.state === 'planned';
+        const disabled = node.state !== 'ready';
+        return (
+          <li key={node.id} role="none" className="qe-menu-li">
+            <div
+              role={node.role === 'checkbox' ? 'menuitemcheckbox' : node.role === 'radio' ? 'menuitemradio' : 'menuitem'}
+              tabIndex={-1}
+              className="qe-menuitem"
+              data-item-id={node.id}
+              data-label={node.label}
+              data-planned={planned ? 'true' : undefined}
+              aria-disabled={disabled ? 'true' : undefined}
+              aria-checked={node.role ? (node.checked ?? false) : undefined}
+              aria-keyshortcuts={node.ariaKeyShortcuts || undefined}
+              onClick={() => {
+                activate(node);
+              }}
+            >
+              <span className="qe-menuitem-check" aria-hidden="true">
+                {node.role && node.checked ? '✓' : ''}
+              </span>
+              <span className="qe-menuitem-label">{node.label}</span>
+              {planned ? <span className="qe-menuitem-tag">{plannedLabel}</span> : null}
+              {node.shortcut ? (
+                <span className="qe-menuitem-shortcut" aria-hidden="true">
+                  {node.shortcut}
+                </span>
+              ) : null}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  return (
+    <div
+      ref={rootRef}
+      role="menubar"
+      aria-label={label}
+      className="qe-menubar"
+      data-mnemonics={showMnemonics ? 'true' : undefined}
+    >
+      {menus.map((menu) => {
+        const titleId = `qe-menutitle-${menu.id}`;
+        const isOpen = openId === menu.id;
+        const index = mnemonics && menu.mnemonic ? menu.label.toLowerCase().indexOf(menu.mnemonic.toLowerCase()) : -1;
+        return (
+          <div key={menu.id} className="qe-menubar-slot">
+            <div
+              id={titleId}
+              role="menuitem"
+              aria-label={menu.label}
+              aria-haspopup="menu"
+              aria-expanded={isOpen}
+              tabIndex={activeId === menu.id ? 0 : -1}
+              className="qe-menutitle"
+              data-title-id={menu.id}
+              onKeyDown={(e) => {
+                onTitleKeyDown(e, menu.id);
+              }}
+              onMouseDown={() => {
+                rememberReturn();
+              }}
+              onClick={() => {
+                setActiveId(menu.id);
+                if (isOpen) closeAll();
+                else openMenu(menu.id, null);
+              }}
+              onMouseEnter={() => {
+                if (openId && openId !== menu.id) openMenu(menu.id, null);
+              }}
+              onFocus={() => {
+                setActiveId(menu.id);
+              }}
+            >
+              {index >= 0 ? (
+                <>
+                  {menu.label.slice(0, index)}
+                  <span className="qe-mnemonic">{menu.label.charAt(index)}</span>
+                  {menu.label.slice(index + 1)}
+                </>
+              ) : (
+                menu.label
+              )}
+            </div>
+            {isOpen ? renderList(menu.items, menu.id, titleId, menu.id) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

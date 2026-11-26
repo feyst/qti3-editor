@@ -1,0 +1,549 @@
+import {
+  CommandSearch,
+  ContextGroup,
+  DocumentTabs,
+  IconBold,
+  IconCheck,
+  IconDownload,
+  IconEquation,
+  IconItalic,
+  IconList,
+  IconPicture,
+  IconRedo,
+  IconSave,
+  IconTable,
+  IconUnderline,
+  IconUndo,
+  InfoBar,
+  MenuBar,
+  PanelHeader,
+  ProblemsList,
+  ToolBar,
+  ToolButton,
+  ToolMenuButton,
+  Splitter,
+  ToolSeparator,
+  installFocusGuard,
+  setFocusFallback,
+  useCommandVersion,
+  useRegion,
+  useShellServices,
+  useShortcuts,
+  type ToolButtonProps,
+} from '@qti3-editor/ui';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { bindShellCommands } from './bindCommands';
+import { useShell, useShellState } from './context';
+import { Dialogs } from './Dialogs';
+import { flags } from './flags';
+import { focusSoon } from './focus';
+import { useNarrow } from './useNarrow';
+import { buildMenus } from './menuModel';
+import { menuSpecs } from './menus';
+import { OtherViews } from './OtherViews';
+import { PackagePanel } from './PackagePanel';
+import { PageView } from './PageView';
+import { PreviewView } from './PreviewView';
+import { PropertiesPanel } from './PropertiesPanel';
+import { createSearchSources } from './searchSources';
+import { StartView } from './StartView';
+import { StatusBarView } from './StatusBarView';
+import { computeProblems } from './problems';
+import { activeDoc, START_ID, type Doc } from './store';
+
+/** The application shell: regions, toolbar, tabs, panels (schil.md sections 1 and 4). */
+export function Shell() {
+  const { t } = useTranslation();
+  const { store, controller, env, platform, menubarRef, searchRef } = useShell();
+  const services = useShellServices();
+  const { commands, bindings } = services;
+  useCommandVersion();
+
+  const state = useShellState((s) => s);
+  const doc = activeDoc(state);
+  const preview = doc?.view === 'preview';
+
+  const packageRef = useRef<HTMLElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const docRef = useRef<HTMLElement>(null);
+  const propsRef = useRef<HTMLElement>(null);
+  const problemsRef = useRef<HTMLElement>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+
+  // ---- regions: F6 order = DOM order (schil.md section 1) ----
+  const narrow = useNarrow();
+  const commandsRef = useRef<HTMLDivElement>(null);
+  const enterDocument = useMemo(() => () => controller.focusDocument(), [controller]);
+  const enterCommands = useMemo(
+    () => () => {
+      const last = services.regions.lastFocusOf('commands');
+      const target =
+        last ?? commandsRef.current?.querySelector<HTMLElement>('[role="toolbar"] [tabindex="0"], [role="toolbar"] button:not([disabled])') ?? null;
+      target?.focus();
+      return document.activeElement === target;
+    },
+    [services],
+  );
+  const enterProblems = useMemo(
+    () => () => {
+      const first = problemsRef.current?.querySelector<HTMLElement>('.qe-problem');
+      const target = first ?? problemsRef.current;
+      target?.focus();
+      return document.activeElement === target;
+    },
+    [],
+  );
+  const drawerEnter = (name: 'package' | 'properties') => () => {
+    if (!narrow) return false;
+    store.getState().set({ drawer: name });
+    focusSoon(() => (name === 'package' ? packageRef.current : propsRef.current)?.querySelector<HTMLElement>('button, input, [tabindex="0"]') ?? null);
+    return true;
+  };
+  const enterPackageDrawer = useMemo(() => drawerEnter('package'), [narrow, store]);
+  const enterPropsDrawer = useMemo(() => drawerEnter('properties'), [narrow, store]);
+  const packageOpen = state.panels.package;
+  const propsOpen = state.panels.properties;
+  const problemsOpen = state.panels.problems;
+  useRegion({ id: 'commands', order: 1, enter: enterCommands }, commandsRef);
+  useRegion({ id: 'package', order: 2, isActive: () => packageOpen || narrow, ...(narrow ? { enter: enterPackageDrawer } : {}) }, packageRef);
+  useRegion({ id: 'tabs', order: 3 }, tabsRef);
+  useRegion({ id: 'document', order: 4, enter: enterDocument }, docRef);
+  useRegion({ id: 'problems', order: 5, isActive: () => problemsOpen, enter: enterProblems }, problemsRef);
+  useRegion({ id: 'properties', order: 6, isActive: () => propsOpen || narrow, ...(narrow ? { enter: enterPropsDrawer } : {}) }, propsRef);
+  useRegion({ id: 'status', order: 7 }, statusRef);
+
+  // A drawer closes again when focus leaves it (F6 on, Esc, or a click elsewhere).
+  useEffect(() => {
+    const onFocusIn = (event: FocusEvent) => {
+      const open = store.getState().drawer;
+      if (!open || !(event.target instanceof Node)) return;
+      const panel = open === 'package' ? packageRef.current : propsRef.current;
+      const toggle = (event.target as HTMLElement).closest?.('[data-drawer-toggle]');
+      if (panel && !panel.contains(event.target) && !toggle) store.getState().set({ drawer: null });
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !store.getState().drawer) return;
+      const open = store.getState().drawer;
+      const panel = open === 'package' ? packageRef.current : propsRef.current;
+      if (panel?.contains(document.activeElement)) {
+        store.getState().set({ drawer: null });
+        controller.focusDocument();
+      }
+    };
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [store, controller]);
+
+  // Interface size and page zoom (schil.md section 14).
+  useEffect(() => {
+    document.documentElement.style.setProperty('--qe-interface-scale', String(state.interfaceScale));
+    document.documentElement.style.setProperty('--qe-page-zoom', String(state.pageZoom));
+  }, [state.interfaceScale, state.pageZoom]);
+  useEffect(() => {
+    controller.setInterfaceScale(flags.getNumber('interfaceScale', 1));
+  }, [controller]);
+
+  // Announcements go through one polite live region.
+  const [announced, setAnnounced] = useState('');
+  useEffect(() => {
+    setAnnounced('');
+    const id = window.setTimeout(() => { setAnnounced(state.announcement.text); }, 50);
+    return () => { window.clearTimeout(id); };
+  }, [state.announcement]);
+
+  // ---- commands, search, shortcuts, focus safety net ----
+  useEffect(() => {
+    return bindShellCommands(
+      { store, platform, env, services, menubar: menubarRef, searchBox: searchRef },
+      controller,
+    );
+  }, [store, platform, env, services, controller, menubarRef, searchRef]);
+
+  useEffect(() => {
+    const unsubscribe = store.subscribe(() => { commands.invalidate(); });
+    return unsubscribe;
+  }, [store, commands]);
+
+  useEffect(() => {
+    const unregister = createSearchSources(t, services, store, controller).map((source) => services.search.register(source));
+    return () => {
+      for (const un of unregister) un();
+    };
+  }, [t, services, store, controller]);
+
+  useEffect(() => {
+    setFocusFallback(() => controller.focusDocument());
+    return installFocusGuard();
+  }, [controller]);
+
+  useShortcuts(() => state.dialog !== null);
+
+  useEffect(() => services.cursor.attach(docRef.current ?? document.body, () => store.getState().activeId), [services, store]);
+
+  // ---- theme and language ----
+  useEffect(() => {
+    const root = document.documentElement;
+    if (state.theme === 'system') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', state.theme);
+  }, [state.theme]);
+
+  // ---- window title and close guard (the platform writes the recovery copy itself) ----
+  const activeTitle = doc ? doc.attrs.title || t('doc.untitledItem') : t('app.name');
+  const anyUnsaved = state.docs.some((d) => d.changes > 0);
+  useEffect(() => {
+    void platform.lifecycle.setTitle(activeTitle, { modified: anyUnsaved });
+  }, [platform, activeTitle, anyUnsaved]);
+
+  useEffect(
+    () =>
+      platform.lifecycle.setCloseGuard({
+        hasUnsavedWork: () => store.getState().docs.some((d) => d.changes > 0),
+        // Closing the window with unsaved work: a native confirmation; per-tab choices use our dialogs.
+        confirmClose: () =>
+          platform.dialogs.confirm({
+            title: t('dialog.closeConfirm.title'),
+            message: t('dialog.closeConfirm.windowText'),
+            okLabel: t('dialog.closeConfirm.dontSave'),
+            cancelLabel: t('dialog.closeConfirm.cancel'),
+          }),
+      }),
+    [platform, store, t],
+  );
+
+  // ---- start-up: recovery entries ("Recovered" / "Kept in this browser"); focus on Start ----
+  useEffect(() => {
+    let cancelled = false;
+    void platform.recovery.list().then((entries) => {
+      if (cancelled) return;
+      store.getState().setRecovered([...entries]);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const el =
+            document.querySelector<HTMLElement>('[data-open-recovered]') ??
+            document.querySelector<HTMLElement>('[data-start-tile]');
+          if (el && document.activeElement === document.body) el.focus();
+        });
+      });
+    });
+    return () => { cancelled = true; };
+  }, [platform, store]);
+
+  // ---- menu model ----
+  const menus = useMemo(
+    () => buildMenus(menuSpecs(env), t, services, state),
+    // `state` and the command version change what the menus show.
+    [env, t, services, state],
+  );
+
+  // ---- toolbar ----
+  const commandButton = (id: string, label: string, icon: ReactNode, extra: Partial<ToolButtonProps> = {}): ToolButtonProps => {
+    const binding = bindings.get(id);
+    const s = commands.state(id);
+    return {
+      label,
+      icon,
+      disabled: s !== 'ready',
+      ...(s === 'planned' ? { plannedNote: t('common.notBuilt') } : {}),
+      ...(binding?.label ? { shortcut: binding.label } : {}),
+      ...(binding?.ariaKeyShortcuts ? { ariaKeyShortcuts: binding.ariaKeyShortcuts } : {}),
+      controlId: `toolbar.${id}`,
+      onPress: () => { commands.execute(id); },
+      ...extra,
+    };
+  };
+  const questionSelected = doc?.question && (doc.selection.kind === 'question' || doc.selection.kind === 'answer');
+  const markedCorrect = doc?.question && doc.selection.kind === 'answer' && doc.question.correctId === doc.selection.id;
+  const toolbarDisabled = preview;
+
+  const problems = doc ? computeProblems(doc) : [];
+  const tabs = [
+    { id: START_ID, title: t('start.title'), closable: false as const },
+    ...state.docs.map((d) => ({
+      id: d.id,
+      title: d.attrs.title || t('doc.untitledItem'),
+      dirty: d.changes > 0,
+      closable: true as const,
+    })),
+  ];
+
+  const showInfobar =
+    !env.canSaveInPlace && doc !== null && !state.infobarDismissed && !flags.get('infobarDismissed');
+
+  const secondary = 'qe-tb-secondary';
+  const planned = (id: string, label: string) => ({
+    id,
+    label,
+    disabled: true,
+    plannedTag: t('common.later'),
+    onAction: () => undefined,
+  });
+  const questionItems = [
+    { id: 'insert.multipleChoice', label: t('menu.insert.question.multipleChoice'), disabled: toolbarDisabled, onAction: () => { commands.execute('insert.multipleChoice'); } },
+    planned('insert.shortAnswer', t('menu.insert.question.shortAnswer')),
+    planned('insert.order', t('menu.insert.question.order')),
+    planned('insert.match', t('menu.insert.question.match')),
+    planned('insert.allQuestions', t('menu.insert.question.all')),
+  ];
+  const drawerOpen = state.drawer;
+  const widthPackage = state.widths.package;
+  const widthProps = state.widths.props;
+
+  return (
+    <div
+      className="qe-shell"
+      data-platform={env.runtime}
+      data-os={env.os}
+      data-storage={env.storageMode}
+      style={{ ['--qe-w-package' as string]: `${String(widthPackage)}px`, ['--qe-w-props' as string]: `${String(widthProps)}px` }}
+    >
+      <div ref={commandsRef} role="region" aria-label={t('shell.commands')} className="qe-commands">
+        <div className="qe-skiplinks">
+          <a
+            href="#qe-doc-panel"
+            className="qe-skip"
+            onClick={(e) => {
+              e.preventDefault();
+              controller.focusDocument();
+            }}
+          >
+            {t('shell.skipDocument')}
+          </a>
+          <a
+            href="#qe-package"
+            className="qe-skip"
+            onClick={(e) => {
+              e.preventDefault();
+              services.regions.enter('package');
+            }}
+          >
+            {t('shell.skipPackage')}
+          </a>
+        </div>
+        <div className="qe-topbar">
+          {env.nativeMenu ? null : (
+            <MenuBar
+              ref={menubarRef}
+              menus={menus}
+              label={t('regions.menubar')}
+              plannedLabel={t('common.later')}
+              mnemonics={env.os !== 'mac'}
+            />
+          )}
+          <CommandSearch
+            ref={searchRef}
+            index={services.search}
+            label={t('search.title')}
+            placeholder={t('search.placeholder')}
+            noResults={t('search.noResults')}
+            plannedLabel={t('common.later')}
+            kindLabel={(kind) => t(`search.kind.${kind}`)}
+            resultCount={(count) => t('search.results', { count })}
+          />
+        </div>
+
+        <ToolBar label={t('regions.toolbar')}>
+          <ToolButton
+            className="qe-narrow-only"
+            label={t('shell.package')}
+            text={t('shell.package')}
+            controlId="toolbar.drawer.package"
+            pressed={drawerOpen === 'package'}
+            onPress={() => { store.getState().set({ drawer: drawerOpen === 'package' ? null : 'package' }); if (drawerOpen !== 'package') services.regions.enter('package'); }}
+          />
+          <ToolButton
+            className="qe-narrow-only"
+            label={t('shell.properties')}
+            text={t('shell.properties')}
+            controlId="toolbar.drawer.properties"
+            pressed={drawerOpen === 'properties'}
+            onPress={() => { store.getState().set({ drawer: drawerOpen === 'properties' ? null : 'properties' }); if (drawerOpen !== 'properties') services.regions.enter('properties'); }}
+          />
+          <ToolButton {...commandButton('file.save', env.canSaveInPlace ? t('toolbar.save') : t('toolbar.download'), env.canSaveInPlace ? <IconSave /> : <IconDownload />)} />
+          <ToolSeparator className={secondary} />
+          <ToolButton {...commandButton('edit.undo', t('toolbar.undo'), <IconUndo />, { className: secondary })} />
+          <ToolButton {...commandButton('edit.redo', t('toolbar.redo'), <IconRedo />, { className: secondary })} />
+          <ToolSeparator className={secondary} />
+          <ToolButton {...commandButton('toolbar.paragraphStyle', t('toolbar.paragraphStyle'), null, { text: t('toolbar.paragraphStyle'), hasMenu: true, className: secondary })} />
+          <ToolButton {...commandButton('format.bold', t('toolbar.bold'), <IconBold />, { className: secondary })} />
+          <ToolButton {...commandButton('format.italic', t('toolbar.italic'), <IconItalic />, { className: secondary })} />
+          <ToolButton {...commandButton('format.underline', t('toolbar.underline'), <IconUnderline />, { className: secondary })} />
+          <ToolButton {...commandButton('format.style.bulleted', t('toolbar.bulletedList'), <IconList />, { className: secondary })} />
+          <ToolSeparator className={secondary} />
+          <ToolButton {...commandButton('insert.picture', t('toolbar.picture'), <IconPicture />, { className: secondary })} />
+          <ToolButton {...commandButton('insert.table', t('toolbar.table'), <IconTable />, { className: secondary })} />
+          <ToolButton {...commandButton('insert.equation', t('toolbar.equation'), <IconEquation />, { className: secondary })} />
+          <ToolSeparator className={secondary} />
+          <ToolMenuButton label={t('toolbar.insertQuestion')} text={t('toolbar.insertQuestion')} controlId="toolbar.insertQuestion" items={questionItems} />
+          <ToolMenuButton
+            label={t('shell.more')}
+            text={t('shell.more')}
+            controlId="toolbar.more"
+            className="qe-more"
+            items={[
+              planned('edit.undo', t('toolbar.undo')),
+              planned('edit.redo', t('toolbar.redo')),
+              planned('format.bold', t('toolbar.bold')),
+              planned('format.italic', t('toolbar.italic')),
+              planned('format.underline', t('toolbar.underline')),
+              planned('insert.picture', t('toolbar.picture')),
+              planned('insert.table', t('toolbar.table')),
+              planned('insert.equation', t('toolbar.equation')),
+            ]}
+          />
+          <ContextGroup name={questionSelected ? t('context.multipleChoice') : null}>
+            {questionSelected ? (
+              <>
+                <ToolButton
+                  {...commandButton('context.markCorrect', t('context.markCorrect'), null, {
+                    text: t('context.markCorrect'),
+                    pressed: Boolean(markedCorrect),
+                    controlId: 'choice.markCorrect.toolbar',
+                  })}
+                />
+                <ToolButton {...commandButton('context.addAnswer', t('context.addAnswer'), null, { text: t('context.addAnswer'), controlId: 'choice.addAnswer.toolbar' })} />
+                <ToolButton {...commandButton('answer.moveUp', t('context.moveUp'), null, { text: t('context.moveUp'), controlId: 'choice.moveUp.toolbar' })} />
+                <ToolButton {...commandButton('answer.moveDown', t('context.moveDown'), null, { text: t('context.moveDown'), controlId: 'choice.moveDown.toolbar' })} />
+              </>
+            ) : null}
+          </ContextGroup>
+          <div className="qe-toolbar-spacer" />
+          <ToolButton {...commandButton('item.check', t('toolbar.check'), <IconCheck />, { text: t('toolbar.check') })} />
+          <ToolButton
+            {...commandButton('view.preview', t('toolbar.preview'), null, {
+              text: t('toolbar.preview'),
+              pressed: preview,
+              onPress: () => { if (preview) controller.backToEditing(); else commands.execute('view.preview'); },
+            })}
+          />
+        </ToolBar>
+      </div>
+
+      <div ref={tabsRef}>
+        <DocumentTabs
+          label={t('regions.tabs')}
+          tabs={tabs}
+          activeId={state.activeId}
+          onActivate={(id) => { controller.activate(id); }}
+          onClose={(id) => { controller.requestClose(id); }}
+          unsavedLabel={t('common.unsavedChanges')}
+        />
+      </div>
+
+      {showInfobar ? (
+        <InfoBar
+          label={t('infobar.label')}
+          dismissLabel={t('common.gotIt')}
+          onDismiss={() => {
+            flags.set('infobarDismissed', true);
+            store.getState().set({ infobarDismissed: true });
+            controller.focusDocument();
+          }}
+        >
+          {t('infobar.browserCannotSave')}
+        </InfoBar>
+      ) : null}
+
+      <div className="qe-body" data-package={packageOpen ? 'open' : 'closed'} data-props={propsOpen ? 'open' : 'closed'}>
+        {packageOpen || narrow ? (
+          <nav
+            ref={packageRef}
+            id="qe-package"
+            className="qe-side qe-side-left"
+            aria-label={t('regions.package')}
+            data-region="package"
+            data-drawer-open={drawerOpen === 'package' ? 'true' : undefined}
+            tabIndex={-1}
+          >
+            <PackagePanel />
+            <Splitter
+              label={t('shell.splitter')}
+              side="left"
+              value={widthPackage}
+              min={200}
+              max={480}
+              onChange={(v) => { store.getState().set({ widths: { ...state.widths, package: v } }); }}
+            />
+          </nav>
+        ) : null}
+        <div className="qe-center" data-problems={problemsOpen ? 'open' : 'closed'}>
+          <main ref={docRef} className="qe-doc" aria-label={t('regions.document')} data-region="document" tabIndex={-1}>
+            <h2 className="qe-sr">{t('regions.document')}</h2>
+            <div id="qe-doc-panel" role="tabpanel" aria-labelledby={`qe-doctab-${state.activeId}`} className="qe-doc-panel">
+              {doc === null ? <StartView /> : <DocumentBody doc={doc} />}
+            </div>
+          </main>
+          {problemsOpen ? (
+            <section ref={problemsRef} className="qe-problems-panel" aria-label={t('regions.problems')} data-region="problems" tabIndex={-1}>
+              <PanelHeader
+                title={t('problems.title')}
+                actions={
+                  <button type="button" className="qe-iconbtn" aria-label={t('problems.close')} onClick={() => { controller.setPanel('problems', false); }}>
+                    ×
+                  </button>
+                }
+              />
+              <ProblemsList
+                emptyText={t('problems.none')}
+                severityLabel={(sev) => t(`problems.severity.${sev}`)}
+                problems={problems.map((p) => ({
+                  id: p.id,
+                  severity: p.severity,
+                  message: t(p.messageKey),
+                  place: p.params ? t(p.placeKey, p.params) : t(p.placeKey),
+                  onActivate: () => { controller.goToProblem(p); },
+                }))}
+              />
+            </section>
+          ) : null}
+        </div>
+        {propsOpen || narrow ? (
+          <aside
+            ref={propsRef}
+            className="qe-side qe-side-right"
+            aria-label={preview ? t('regions.result') : t('regions.properties')}
+            data-region="properties"
+            data-drawer-open={drawerOpen === 'properties' ? 'true' : undefined}
+            tabIndex={-1}
+          >
+            <Splitter
+              label={t('shell.splitter')}
+              side="right"
+              value={widthProps}
+              min={240}
+              max={560}
+              onChange={(v) => { store.getState().set({ widths: { ...state.widths, props: v } }); }}
+            />
+            <PropertiesPanel />
+          </aside>
+        ) : null}
+      </div>
+
+      <div ref={statusRef}>
+        <StatusBarView />
+      </div>
+      <div role="status" aria-live="polite" className="qe-sr" data-announcer>
+        {announced}
+      </div>
+      <span id="qe-problem-description" className="qe-sr">
+        {state.problemDescription}
+      </span>
+      <Dialogs />
+    </div>
+  );
+}
+
+function DocumentBody({ doc }: { doc: Doc }) {
+  switch (doc.view) {
+    case 'page':
+      return <PageView doc={doc} />;
+    case 'preview':
+      return <PreviewView doc={doc} />;
+    default:
+      return <OtherViews doc={doc} />;
+  }
+}

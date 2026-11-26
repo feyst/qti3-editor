@@ -1,0 +1,234 @@
+import { type I18nKey, type KeymapEntry } from '@qti3-editor/ui';
+import type { ShellEnvironment } from './env';
+
+export type Spec =
+  | { t: 'item'; id: string; key: I18nKey; role?: 'checkbox' | 'radio' }
+  | { t: 'sub'; id: string; key: I18nKey; items: Spec[] }
+  | { t: 'sep'; id: string };
+
+export interface MenuSpec {
+  id: string;
+  key: I18nKey;
+  mnemonic: string;
+  items: Spec[];
+}
+
+const item = (id: string, key: I18nKey, role?: 'checkbox' | 'radio'): Spec =>
+  role ? { t: 'item', id, key, role } : { t: 'item', id, key };
+const sub = (id: string, key: I18nKey, items: Spec[]): Spec => ({ t: 'sub', id, key, items });
+let sepCount = 0;
+const sep = (): Spec => ({ t: 'sep', id: `sep-${String((sepCount += 1))}` });
+
+/**
+ * Menu content (schil.md section 4) for an environment. `env = null` returns every item of
+ * every platform, used to register all command ids.
+ */
+export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
+  sepCount = 0;
+  const all = env === null;
+  const desktop = all || env.runtime === 'tauri';
+  const inPlace = all || env.canSaveInPlace;
+  const mac = !all && env.os === 'mac';
+  const winLinuxDesktop = all || (env.runtime === 'tauri' && env.os !== 'mac');
+
+  const file: Spec[] = [
+    sub('file.newMenu', 'menu.file.newMenu.title', [
+      item('file.new', 'menu.file.newMenu.item'),
+      item('file.new.multipleChoice', 'menu.file.newMenu.multipleChoice'),
+      item('file.new.stimulus', 'menu.file.newMenu.stimulus'),
+      item('file.new.test', 'menu.file.newMenu.test'),
+      item('file.new.package', 'menu.file.newMenu.emptyPackage'),
+    ]),
+    item('file.open', inPlace ? 'menu.file.open' : 'menu.file.openAny'),
+    ...(inPlace ? [item('file.openFolder', 'menu.file.openFolder')] : []),
+    sub('file.openRecent', 'menu.file.openRecent', [item('file.openRecent.none', 'menu.file.noRecent')]),
+    sep(),
+    item('file.save', inPlace ? 'menu.file.save' : 'menu.file.download'),
+    ...(inPlace ? [item('file.saveAs', 'menu.file.saveAs')] : []),
+    item('file.exportDelivery', 'menu.file.exportDelivery'),
+    sub('file.exportMenu', 'menu.file.exportMenu.title', [
+      item('file.export.package', 'menu.file.exportMenu.package'),
+      item('file.export.item', 'menu.file.exportMenu.item'),
+    ]),
+    sub('file.importMenu', 'menu.file.importMenu.title', [
+      item('file.import.items', 'menu.file.importMenu.items'),
+      item('file.import.qti2', 'menu.file.importMenu.qti2'),
+    ]),
+    sep(),
+    item('file.packageProperties', 'menu.file.packageProperties'),
+    item('file.checkPackage', 'menu.file.checkPackage'),
+    sep(),
+    item('file.close', 'menu.file.close'),
+    ...(desktop ? [item('file.newWindow', 'menu.file.newWindow')] : []),
+    ...(winLinuxDesktop ? [item('file.exit', 'menu.file.exit')] : []),
+  ];
+
+  const edit: Spec[] = [
+    item('edit.undo', 'menu.edit.undo'),
+    item('edit.redo', 'menu.edit.redo'),
+    sep(),
+    item('answer.moveUp', 'menu.edit.moveUp'),
+    item('answer.moveDown', 'menu.edit.moveDown'),
+    sep(),
+    item('edit.cut', 'menu.edit.cut'),
+    item('edit.copy', 'menu.edit.copy'),
+    item('edit.paste', 'menu.edit.paste'),
+    item('edit.pastePlain', 'menu.edit.pastePlain'),
+    sep(),
+    item('edit.find', 'menu.edit.find'),
+    item('edit.editXml', 'menu.edit.editXml'),
+    ...(mac ? [] : [sep(), item('edit.settings', 'menu.edit.settings')]),
+  ];
+
+  const view: Spec[] = [
+    item('view.page', 'menu.view.page'),
+    item('view.structure', 'menu.view.structure'),
+    item('view.xml', 'menu.view.xml'),
+    item('view.preview', 'menu.view.preview'),
+    sep(),
+    sub('view.panelsMenu', 'menu.view.panelsMenu.title', [
+      item('view.panels.package', 'menu.view.panelsMenu.package', 'checkbox'),
+      item('view.panels.properties', 'menu.view.panelsMenu.properties', 'checkbox'),
+      item('view.panels.problems', 'menu.view.panelsMenu.problems', 'checkbox'),
+      item('view.panels.outline', 'menu.view.panelsMenu.outline', 'checkbox'),
+    ]),
+    item('view.nextRegion', 'menu.view.nextRegion'),
+    ...(desktop
+      ? [
+          item('view.interfaceLarger', 'menu.view.interfaceLarger'),
+          item('view.interfaceSmaller', 'menu.view.interfaceSmaller'),
+          item('view.interfaceReset', 'menu.view.interfaceReset'),
+        ]
+      : []),
+    item('view.showQtiNames', 'menu.view.showQtiNames', 'checkbox'),
+    sub('view.themeMenu', 'menu.view.themeMenu.title', [
+      item('view.theme.system', 'menu.view.themeMenu.system', 'radio'),
+      item('view.theme.light', 'menu.view.themeMenu.light', 'radio'),
+      item('view.theme.dark', 'menu.view.themeMenu.dark', 'radio'),
+    ]),
+  ];
+
+  const insert: Spec[] = [
+    item('insert.picture', 'menu.insert.picture'),
+    item('insert.table', 'menu.insert.table'),
+    item('insert.equation', 'menu.insert.equation'),
+    item('insert.media', 'menu.insert.media'),
+    item('insert.link', 'menu.insert.link'),
+    item('insert.glossary', 'menu.insert.glossary'),
+    sep(),
+    sub('insert.questionMenu', 'menu.insert.question.title', [
+      item('insert.multipleChoice', 'menu.insert.question.multipleChoice'),
+      item('insert.shortAnswer', 'menu.insert.question.shortAnswer'),
+      item('insert.longAnswer', 'menu.insert.question.longAnswer'),
+      item('insert.dropdown', 'menu.insert.question.dropdown'),
+      item('insert.order', 'menu.insert.question.order'),
+      item('insert.match', 'menu.insert.question.match'),
+      sep(),
+      item('insert.allQuestions', 'menu.insert.question.all'),
+    ]),
+    sub('insert.feedbackMenu', 'menu.insert.feedbackMenu.title', [
+      item('insert.feedback.inline', 'menu.insert.feedbackMenu.inline'),
+      item('insert.feedback.block', 'menu.insert.feedbackMenu.block'),
+      item('insert.feedback.modal', 'menu.insert.feedbackMenu.modal'),
+    ]),
+    item('insert.rubric', 'menu.insert.rubric'),
+    sub('insert.templateMenu', 'menu.insert.templateMenu.title', [
+      item('insert.template.block', 'menu.insert.templateMenu.block'),
+      item('insert.template.inline', 'menu.insert.templateMenu.inline'),
+      item('insert.template.printed', 'menu.insert.templateMenu.printed'),
+    ]),
+    sep(),
+    item('insert.stimulus', 'menu.insert.stimulus'),
+    sub('insert.toolsMenu', 'menu.insert.toolsMenu.title', [
+      item('insert.tools.calculator', 'menu.insert.toolsMenu.calculator'),
+      item('insert.tools.ruler', 'menu.insert.toolsMenu.ruler'),
+      item('insert.tools.protractor', 'menu.insert.toolsMenu.protractor'),
+      item('insert.tools.other', 'menu.insert.toolsMenu.other'),
+    ]),
+  ];
+
+  const format: Spec[] = [
+    item('format.bold', 'menu.format.bold'),
+    item('format.italic', 'menu.format.italic'),
+    item('format.underline', 'menu.format.underline'),
+    item('format.subscript', 'menu.format.subscript'),
+    item('format.superscript', 'menu.format.superscript'),
+    sep(),
+    sub('format.styleMenu', 'menu.format.styleMenu.title', [
+      item('format.style.normal', 'menu.format.styleMenu.normal'),
+      item('format.style.heading', 'menu.format.styleMenu.heading'),
+      item('format.style.bulleted', 'menu.format.styleMenu.bulleted'),
+      item('format.style.numbered', 'menu.format.styleMenu.numbered'),
+    ]),
+    item('format.language', 'menu.format.language'),
+    sep(),
+    item('format.classes', 'menu.format.classes'),
+    sub('format.speechMenu', 'menu.format.speechMenu.title', [
+      item('format.speech.pronounce', 'menu.format.speechMenu.pronounce'),
+      item('format.speech.pause', 'menu.format.speechMenu.pause'),
+      item('format.speech.emphasis', 'menu.format.speechMenu.emphasis'),
+    ]),
+    item('format.screenReaderLabel', 'menu.format.screenReaderLabel'),
+  ];
+
+  const itemMenu: Spec[] = [
+    item('item.check', 'menu.item.check'),
+    item('item.nextProblem', 'menu.item.nextProblem'),
+    item('item.previousProblem', 'menu.item.previousProblem'),
+    sep(),
+    item('item.scoring', 'menu.item.scoring'),
+    item('item.feedback', 'menu.item.feedback'),
+    item('item.accessibility', 'menu.item.accessibility'),
+    sep(),
+    item('item.settings', 'menu.item.settings'),
+    item('item.metadata', 'menu.item.metadata'),
+    item('item.markDraft', 'menu.item.markDraft'),
+    sep(),
+    sub('item.advancedMenu', 'menu.item.advancedMenu.title', [
+      item('item.advanced.variables', 'menu.item.advancedMenu.variables'),
+      item('item.advanced.responseProcessing', 'menu.item.advancedMenu.responseProcessing'),
+      item('item.advanced.templateProcessing', 'menu.item.advancedMenu.templateProcessing'),
+      item('item.advanced.stylesheets', 'menu.item.advancedMenu.stylesheets'),
+      item('item.advanced.catalog', 'menu.item.advancedMenu.catalog'),
+      item('item.advanced.companion', 'menu.item.advancedMenu.companion'),
+    ]),
+  ];
+
+  const help: Spec[] = [
+    item('help.help', 'menu.help.help'),
+    item('search.open', 'menu.help.search'),
+    item('help.shortcuts', 'menu.help.shortcuts'),
+    item('help.spec', 'menu.help.spec'),
+    ...(mac ? [] : [sep(), item('help.about', 'menu.help.about')]),
+  ];
+
+  return [
+    { id: 'file', key: 'menu.file.title', mnemonic: 'F', items: file },
+    { id: 'edit', key: 'menu.edit.title', mnemonic: 'E', items: edit },
+    { id: 'view', key: 'menu.view.title', mnemonic: 'V', items: view },
+    { id: 'insert', key: 'menu.insert.title', mnemonic: 'I', items: insert },
+    { id: 'format', key: 'menu.format.title', mnemonic: 'O', items: format },
+    { id: 'item', key: 'menu.item.title', mnemonic: 'T', items: itemMenu },
+    { id: 'help', key: 'menu.help.title', mnemonic: 'H', items: help },
+  ];
+}
+
+/** Every command id with its label key: all menu items, plus keymap-only commands. */
+export function allCommandDefs(keymap: readonly KeymapEntry[]): { id: string; labelKey: I18nKey }[] {
+  const defs = new Map<string, I18nKey>();
+  const walk = (specs: Spec[]) => {
+    for (const spec of specs) {
+      if (spec.t === 'item') defs.set(spec.id, spec.key);
+      else if (spec.t === 'sub') walk(spec.items);
+    }
+  };
+  for (const menu of menuSpecs(null)) walk(menu.items);
+  for (const entry of keymap) if (!defs.has(entry.id)) defs.set(entry.id, entry.i18n);
+  const extras: [string, I18nKey][] = [
+    ['toolbar.paragraphStyle', 'toolbar.paragraphStyle'],
+    ['context.markCorrect', 'context.markCorrect'],
+    ['context.addAnswer', 'context.addAnswer'],
+  ];
+  for (const [id, key] of extras) if (!defs.has(id)) defs.set(id, key);
+  return [...defs].map(([id, labelKey]) => ({ id, labelKey }));
+}

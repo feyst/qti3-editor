@@ -1,0 +1,133 @@
+import type { ParseKeys } from 'i18next';
+import { type Environment, type Os, formatBinding, parseBinding, ariaKeyShortcut, type ParsedBinding } from './keys';
+
+export type I18nKey = ParseKeys;
+
+/**
+ * One row of the key binding table (schil.md section 3.1). `''` means: no shortcut.
+ * `webWin`/`webMac`: override in the web build; leave undefined to use the desktop value.
+ */
+export interface KeymapEntry {
+  readonly id: string;
+  readonly i18n: I18nKey;
+  readonly win: string;
+  readonly linux: string;
+  readonly mac: string;
+  readonly webWin?: string;
+  readonly webMac?: string;
+  /** Extra binding on macOS besides `mac` (F-key commands also get a key without `fn`). */
+  readonly alsoMac?: string;
+}
+
+const e = (
+  id: string,
+  i18n: I18nKey,
+  win: string,
+  linux: string,
+  mac: string,
+  web?: { webWin?: string; webMac?: string; alsoMac?: string },
+): KeymapEntry => ({ id, i18n, win, linux, mac, ...web });
+
+const NONE = { webWin: '', webMac: '' } as const;
+
+/** The only source of keyboard shortcuts (schil.md section 3.2). */
+export const KEYMAP: readonly KeymapEntry[] = [
+  e('file.new', 'menu.file.new', 'Ctrl+N', 'Ctrl+N', '⌘N', NONE),
+  e('file.open', 'menu.file.open', 'Ctrl+O', 'Ctrl+O', '⌘O'),
+  e('file.save', 'menu.file.save', 'Ctrl+S', 'Ctrl+S', '⌘S'),
+  e('file.saveAs', 'menu.file.saveAs', 'Ctrl+Shift+S', 'Ctrl+Shift+S', '⇧⌘S', NONE),
+  e('file.close', 'menu.file.close', 'Ctrl+W', 'Ctrl+W', '⌘W', NONE),
+  e('file.exit', 'menu.file.exit', 'Alt+F4', 'Ctrl+Q', '⌘Q', NONE),
+  e('edit.undo', 'menu.edit.undo', 'Ctrl+Z', 'Ctrl+Z', '⌘Z'),
+  e('edit.redo', 'menu.edit.redo', 'Ctrl+Y', 'Ctrl+Shift+Z', '⇧⌘Z'),
+  e('edit.find', 'menu.edit.find', 'Ctrl+F', 'Ctrl+F', '⌘F'),
+  e('edit.settings', 'menu.edit.settings', 'Ctrl+,', 'Ctrl+,', '⌘,'),
+  e('view.page', 'menu.view.page', 'Ctrl+Shift+1', 'Ctrl+Shift+1', '⌥⌘1'),
+  e('view.structure', 'menu.view.structure', 'Ctrl+Shift+2', 'Ctrl+Shift+2', '⌥⌘2'),
+  e('view.xml', 'menu.view.xml', 'Ctrl+Shift+3', 'Ctrl+Shift+3', '⌥⌘3'),
+  e('view.preview', 'menu.view.preview', 'Ctrl+F2', 'Ctrl+F2', '⌥⌘4'),
+  e('view.backToEditing', 'preview.backToEditing', 'Esc', 'Esc', 'Esc'),
+  e('view.nextRegion', 'menu.view.nextRegion', 'F6', 'F6', 'F6', { alsoMac: '⌥⌘6' }),
+  e('view.previousRegion', 'menu.view.previousRegion', 'Shift+F6', 'Shift+F6', '⇧F6', { alsoMac: '⇧⌥⌘6' }),
+  e('menubar.focus', 'menu.focusMenubar', 'F10', 'F10', ''),
+  e('menu.open.file', 'menu.file.title', 'Alt+F', 'Alt+F', ''),
+  e('menu.open.edit', 'menu.edit.title', 'Alt+E', 'Alt+E', ''),
+  e('menu.open.view', 'menu.view.title', 'Alt+V', 'Alt+V', ''),
+  e('menu.open.insert', 'menu.insert.title', 'Alt+I', 'Alt+I', ''),
+  e('menu.open.format', 'menu.format.title', 'Alt+O', 'Alt+O', ''),
+  e('menu.open.item', 'menu.item.title', 'Alt+T', 'Alt+T', ''),
+  e('menu.open.help', 'menu.help.title', 'Alt+H', 'Alt+H', ''),
+  e('search.open', 'search.title', 'Alt+Q', 'Alt+Q', '', { webMac: '⌘K' }),
+  e('insert.multipleChoice', 'menu.insert.question.multipleChoice', 'Ctrl+Shift+M', 'Ctrl+Shift+M', '⇧⌘M', NONE),
+  e('insert.equation', 'menu.insert.equation', 'Alt+=', 'Alt+=', '⌃='),
+  e('format.bold', 'menu.format.bold', 'Ctrl+B', 'Ctrl+B', '⌘B'),
+  e('format.italic', 'menu.format.italic', 'Ctrl+I', 'Ctrl+I', '⌘I'),
+  e('format.underline', 'menu.format.underline', 'Ctrl+U', 'Ctrl+U', '⌘U'),
+  e('item.check', 'menu.item.check', 'F7', 'F7', 'F7', { alsoMac: '⌥⌘7' }),
+  e('item.nextProblem', 'menu.item.nextProblem', 'F8', 'F8', 'F8'),
+  e('item.previousProblem', 'menu.item.previousProblem', 'Shift+F8', 'Shift+F8', '⇧F8'),
+  e('help.help', 'menu.help.help', 'F1', 'F1', '⌘?'),
+  e('answer.moveUp', 'menu.edit.moveUp', 'Alt+ArrowUp', 'Alt+ArrowUp', '⌥↑'),
+  e('answer.moveDown', 'menu.edit.moveDown', 'Alt+ArrowDown', 'Alt+ArrowDown', '⌥↓'),
+  e('view.interfaceLarger', 'menu.view.interfaceLarger', 'Ctrl+=', 'Ctrl+=', '⌘=', NONE),
+  e('view.interfaceSmaller', 'menu.view.interfaceSmaller', 'Ctrl+-', 'Ctrl+-', '⌘-', NONE),
+  e('view.interfaceReset', 'menu.view.interfaceReset', 'Ctrl+0', 'Ctrl+0', '⌘0', NONE),
+  e('context.menu', 'menu.contextMenu', 'Shift+F10', 'Shift+F10', 'Shift+F10'),
+];
+
+export interface ResolvedBinding {
+  /** The raw binding string for this environment; `''` when there is none. */
+  readonly binding: string;
+  readonly parsed: ParsedBinding | null;
+  /** Parsed extra bindings (same command). */
+  readonly alsoParsed: readonly ParsedBinding[];
+  /** Display label in the notation of the visitor's OS, e.g. `Ctrl+S` or `⌘S`. */
+  readonly label: string;
+  readonly ariaKeyShortcuts: string;
+}
+
+/** The binding string that applies in this environment (web build or desktop, per OS). */
+export function bindingFor(entry: KeymapEntry, env: Environment): string {
+  if (env.runtime === 'web') {
+    if (env.os === 'mac') return entry.webMac ?? entry.mac;
+    return entry.webWin ?? (env.os === 'linux' ? entry.linux : entry.win);
+  }
+  return entry[env.os];
+}
+
+/** Every binding string that triggers the command in this environment (primary first). */
+export function allBindingsFor(entry: KeymapEntry, env: Environment): string[] {
+  const list = [bindingFor(entry, env)];
+  if (env.os === 'mac' && entry.alsoMac) list.push(entry.alsoMac);
+  return list.filter((b) => b !== '');
+}
+
+export function resolveBinding(entry: KeymapEntry, env: Environment): ResolvedBinding {
+  const binding = bindingFor(entry, env);
+  return {
+    binding,
+    parsed: parseBinding(binding),
+    alsoParsed: allBindingsFor(entry, env).slice(1).flatMap((b) => parseBinding(b) ?? []),
+    label: formatBinding(binding, env.os),
+    ariaKeyShortcuts: ariaKeyShortcut(binding),
+  };
+}
+
+export function findEntry(id: string, keymap: readonly KeymapEntry[] = KEYMAP): KeymapEntry | undefined {
+  return keymap.find((entry) => entry.id === id);
+}
+
+/** Resolved bindings per command id for one environment (commands without a shortcut are omitted). */
+export function resolveKeymap(
+  env: Environment,
+  keymap: readonly KeymapEntry[] = KEYMAP,
+): ReadonlyMap<string, ResolvedBinding> {
+  const map = new Map<string, ResolvedBinding>();
+  for (const entry of keymap) {
+    const resolved = resolveBinding(entry, env);
+    if (resolved.parsed) map.set(entry.id, resolved);
+  }
+  return map;
+}
+
+export const OS_LIST: readonly Os[] = ['win', 'linux', 'mac'];

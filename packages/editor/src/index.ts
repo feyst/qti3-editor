@@ -1,0 +1,22 @@
+/**
+ * Editor engine: ProseMirror schema, node views and commands (ADR 0002).
+ *
+ * The schema is plain ProseMirror; it will be generated from the QTI model. This package must
+ * not import `@citolab/*` (ADR 0003).
+ */
+import { Schema } from '@tiptap/pm/model';
+
+/** Placeholder schema with only a document of paragraphs; replaced by the generated schema. */
+export function createSkeletonSchema(): Schema {
+  return new Schema({
+    nodes: {
+      doc: { content: 'paragraph+' },
+      paragraph: {
+        content: 'text*',
+        parseDOM: [{ tag: 'p' }],
+        toDOM: () => ['p', 0],
+      },
+      text: {},
+    },
+  });
+}

@@ -1,0 +1,253 @@
+import { ShellDialog, useShellServices, type DialogButton } from '@qti3-editor/ui';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useShell, useShellState } from './context';
+import type { PackageFormat } from '@qti3-editor/platform';
+import { downloadName, FLAG_SKIP_DOWNLOAD_EXPLAIN } from './controller';
+import { flags } from './flags';
+import { activeDoc } from './store';
+
+/** All dialogs of the shell. Each one is mounted while open, so its fields start fresh. */
+export function Dialogs() {
+  const dialog = useShellState((s) => s.dialog);
+  switch (dialog?.kind) {
+    case 'save':
+      return <SaveDialog />;
+    case 'download':
+      return <DownloadDialog />;
+    case 'closeConfirm':
+      return <CloseDialog docId={dialog.docId} />;
+    case 'shortcuts':
+      return <ShortcutsDialog />;
+    case 'about':
+      return <AboutDialog />;
+    case 'settings':
+      return <SettingsDialog />;
+    default:
+      return null;
+  }
+}
+
+function useClose() {
+  const { store } = useShell();
+  return () => {
+    store.getState().setDialog(null);
+  };
+}
+
+function SaveDialog() {
+  const { t } = useTranslation();
+  const { env, controller, store } = useShell();
+  const doc = useShellState((s) => activeDoc(s));
+  const pkg = useShellState((s) => s.pkg);
+  const close = useClose();
+  const [name, setName] = useState(doc ? controller.suggestedName(doc) : '');
+  const [format, setFormat] = useState<PackageFormat>('zip');
+  const singleOk = !pkg || pkg.items.length <= 1;
+  const choices: { id: PackageFormat; label: string; help: string; disabled?: boolean }[] = [
+    { id: 'zip', label: t('dialog.save.package'), help: t('dialog.save.packageHelp') },
+    { id: 'folder', label: t('dialog.save.folder'), help: t('dialog.save.folderHelp') },
+    { id: 'xml', label: t('dialog.save.single'), help: t('dialog.save.singleHelp'), disabled: !singleOk },
+  ];
+  const buttons: DialogButton[] = [
+    {
+      id: 'save',
+      label: t('dialog.save.save'),
+      role: 'default',
+      onPress: () => {
+        if (doc) void controller.performSaveAs(doc.id, name.trim() || controller.suggestedName(doc), format).then(() => { controller.focusDocument(); });
+      },
+    },
+    { id: 'cancel', label: t('common.cancel'), role: 'cancel' },
+  ];
+  void store;
+  return (
+    <ShellDialog isOpen title={t('dialog.save.title')} os={env.os} buttons={buttons} onClose={close} dialogId="save">
+      <label className="qe-field">
+        <span className="qe-field-label">{t('dialog.save.name')}</span>
+        <input type="text" className="qe-input" value={name} onChange={(e) => { setName(e.target.value); }} />
+      </label>
+      {env.runtime === 'tauri' ? (
+        <label className="qe-field">
+          <span className="qe-field-label">{t('dialog.save.where')}</span>
+          <input type="text" className="qe-input" readOnly value="Documents" />
+        </label>
+      ) : null}
+      <fieldset className="qe-fieldset">
+        <legend className="qe-field-label">{t('dialog.save.saveAs')}</legend>
+        {choices.map((c) => (
+          <label key={c.id} className="qe-choice">
+            <input type="radio" name="save-format" checked={format === c.id} disabled={c.disabled ?? false} onChange={() => { setFormat(c.id); }} />
+            <span>{c.label}</span>
+            <small>{c.help}</small>
+          </label>
+        ))}
+      </fieldset>
+    </ShellDialog>
+  );
+}
+
+function DownloadDialog() {
+  const { t } = useTranslation();
+  const { env, controller } = useShell();
+  const doc = useShellState((s) => activeDoc(s));
+  const close = useClose();
+  const [name, setName] = useState(doc ? controller.suggestedName(doc) : '');
+  const [dontExplain, setDontExplain] = useState(true);
+  const buttons: DialogButton[] = [
+    {
+      id: 'download',
+      label: t('dialog.download.download'),
+      role: 'default',
+      onPress: () => {
+        if (dontExplain) flags.set(FLAG_SKIP_DOWNLOAD_EXPLAIN, true);
+        if (doc) void controller.performSaveAs(doc.id, name.trim() || controller.suggestedName(doc), 'zip').then(() => { controller.focusDocument(); });
+      },
+    },
+    { id: 'cancel', label: t('common.cancel'), role: 'cancel' },
+  ];
+  return (
+    <ShellDialog isOpen title={t('dialog.download.title')} os={env.os} buttons={buttons} onClose={close} dialogId="download">
+      <p>{t('dialog.download.intro')}</p>
+      <ul className="qe-bullets">
+        <li>{t('dialog.download.point1')}</li>
+        <li>{t('dialog.download.point2')}</li>
+      </ul>
+      <label className="qe-field">
+        <span className="qe-field-label">{t('dialog.download.fileName')}</span>
+        <input type="text" className="qe-input" value={name} onChange={(e) => { setName(e.target.value); }} />
+        <small className="qe-dialog-note">{t('dialog.download.example', { name: downloadName(name || '…', new Date()) })}</small>
+      </label>
+      <label className="qe-choice">
+        <input type="checkbox" checked={dontExplain} onChange={(e) => { setDontExplain(e.target.checked); }} />
+        <span>{t('dialog.download.dontExplain')}</span>
+      </label>
+    </ShellDialog>
+  );
+}
+
+function CloseDialog({ docId }: { docId: string }) {
+  const { t } = useTranslation();
+  const { env, controller, store } = useShell();
+  const doc = useShellState((s) => s.docs.find((d) => d.id === docId));
+  const close = useClose();
+  if (!doc) return null;
+  const title = doc.attrs.title || t('doc.untitledItem');
+  const inPlace = env.canSaveInPlace;
+  const buttons: DialogButton[] = inPlace
+    ? [
+        {
+          id: 'save', label: t('dialog.closeConfirm.save'), role: 'default',
+          onPress: () => { void controller.runSave(docId).then((ok) => { if (ok) void controller.closeNow(docId); }); },
+        },
+        { id: 'dont-save', label: t('dialog.closeConfirm.dontSave'), role: 'destructive', onPress: () => { void controller.closeNow(docId); } },
+        { id: 'cancel', label: t('dialog.closeConfirm.cancel'), role: 'cancel' },
+      ]
+    : [
+        {
+          id: 'download', label: t('dialog.closeBrowser.download'), role: 'default',
+          onPress: () => { void controller.runSave(docId).then((ok) => { if (ok) void controller.closeNow(docId); }); },
+        },
+        { id: 'close', label: t('dialog.closeBrowser.close'), role: 'destructive', onPress: () => { void controller.closeNow(docId, { keepRecovery: true }); } },
+        { id: 'cancel', label: t('dialog.closeBrowser.cancel'), role: 'cancel' },
+      ];
+  void store;
+  return (
+    <ShellDialog
+      isOpen
+      title={inPlace ? t('dialog.closeConfirm.title') : t('dialog.closeBrowser.title')}
+      os={env.os}
+      buttons={buttons}
+      onClose={() => { close(); controller.focusDocument(); }}
+      dialogId="close"
+    >
+      <p>{inPlace ? t('dialog.closeConfirm.text', { title }) : t('dialog.closeBrowser.text', { count: doc.changes })}</p>
+    </ShellDialog>
+  );
+}
+
+function ShortcutsDialog() {
+  const { t } = useTranslation();
+  const { env } = useShell();
+  const close = useClose();
+  const { keymap, bindings } = useShellServices();
+  const rows = keymap
+    .filter((entry) => bindings.has(entry.id))
+    .map((entry) => ({ id: entry.id, label: t(entry.i18n), shortcut: bindings.get(entry.id)?.label ?? '' }));
+  const buttons: DialogButton[] = [{ id: 'close', label: t('common.close'), role: 'default' }];
+  return (
+    <ShellDialog isOpen title={t('dialog.shortcuts.title')} os={env.os} buttons={buttons} onClose={close} dialogId="shortcuts">
+      <table className="qe-shortcuts">
+        <thead>
+          <tr>
+            <th scope="col">{t('dialog.shortcuts.command')}</th>
+            <th scope="col">{t('dialog.shortcuts.shortcut')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <th scope="row">{row.label}</th>
+              <td>{row.shortcut}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </ShellDialog>
+  );
+}
+
+function AboutDialog() {
+  const { t } = useTranslation();
+  const { env } = useShell();
+  const close = useClose();
+  const buttons: DialogButton[] = [{ id: 'close', label: t('common.close'), role: 'default' }];
+  return (
+    <ShellDialog isOpen title={t('dialog.about.title')} os={env.os} buttons={buttons} onClose={close} dialogId="about">
+      <p>{t('dialog.about.text')}</p>
+    </ShellDialog>
+  );
+}
+
+const SIZES = [1, 1.25, 1.5, 1.75, 2] as const;
+
+function SettingsDialog() {
+  const { t } = useTranslation();
+  const { env, controller, store } = useShell();
+  const scale = useShellState((s) => s.interfaceScale);
+  const theme = useShellState((s) => s.theme);
+  const close = useClose();
+  const buttons: DialogButton[] = [{ id: 'close', label: t('settings.close'), role: 'default' }];
+  return (
+    <ShellDialog isOpen title={t('settings.title')} os={env.os} buttons={buttons} onClose={close} dialogId="settings">
+      <label className="qe-field">
+        <span className="qe-field-label">{t('settings.interfaceSize')}</span>
+        <select
+          className="qe-input"
+          data-autofocus
+          data-control-id="settings.interfaceSize"
+          value={String(scale)}
+          onChange={(e) => { controller.setInterfaceScale(Number(e.target.value)); }}
+        >
+          {SIZES.map((size) => (
+            <option key={size} value={String(size)}>{`${String(size * 100)}%`}</option>
+          ))}
+        </select>
+        <small className="qe-dialog-note">{t('settings.interfaceSizeHelp')}</small>
+      </label>
+      <label className="qe-field">
+        <span className="qe-field-label">{t('settings.theme')}</span>
+        <select
+          className="qe-input"
+          data-control-id="settings.theme"
+          value={theme}
+          onChange={(e) => { store.getState().set({ theme: e.target.value as 'system' | 'light' | 'dark' }); }}
+        >
+          <option value="system">{t('menu.view.themeMenu.system')}</option>
+          <option value="light">{t('menu.view.themeMenu.light')}</option>
+          <option value="dark">{t('menu.view.themeMenu.dark')}</option>
+        </select>
+      </label>
+    </ShellDialog>
+  );
+}
