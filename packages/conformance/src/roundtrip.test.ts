@@ -1,6 +1,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseItem, parseStimulus, serializeItem, serializeStimulus } from '@qti3-editor/qti-model';
+import {
+  parseDocument,
+  parseItem,
+  parseStimulus,
+  serializeItem,
+  serializeStimulus,
+  serializeXml,
+} from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import {
   canonicalXml,
@@ -48,12 +55,21 @@ async function failures(
 }
 
 /**
- * Writes the serializer output to packages/conformance/out/roundtrip/ (gitignored) so that
- * independent validators can be run over it, e.g. the Xerces one for ID/IDREF integrity:
- * `node spec/tools/validate-xerces.mjs --schema asi-3.0.1 packages/conformance/out/roundtrip`.
+ * Writes serializer output for independent validators (the Xerces CI job checks ID/IDREF
+ * integrity, which libxml2 does not). Directory: `$QTI_ROUNDTRIP_OUT` when set (CI), else
+ * `packages/conformance/out/roundtrip` (gitignored). Subdirectories: `asi/` (items, stimuli, tests,
+ * sections; validate with `--schema asi-3.0.1`), `cp/` (manifests valid under CP 3.0.1;
+ * `--schema cp-3.0.1`) and `cp-3.0.0/` (manifests that declare CP 3.0.0, not for the 3.0.1 job).
+ * File names are the example's relative path with `/` replaced by `__`.
  */
-function writeOutputs(examples: readonly Example[], outputs: readonly string[]): void {
-  const dir = join(REPO_ROOT, 'packages/conformance/out/roundtrip');
+function writeOutputs(
+  sub: 'asi' | 'cp' | 'cp-3.0.0',
+  examples: readonly Example[],
+  outputs: readonly string[],
+): void {
+  const root =
+    process.env['QTI_ROUNDTRIP_OUT'] ?? join(REPO_ROOT, 'packages/conformance/out/roundtrip');
+  const dir = join(root, sub);
   mkdirSync(dir, { recursive: true });
   examples.forEach((e, i) => {
     writeFileSync(join(dir, e.id.replaceAll('/', '__')), outputs[i] ?? '');
@@ -103,11 +119,67 @@ describe.skipIf(skipWithoutSpec('examples'))('round-trip of the official example
       async () => {
         const list = examples();
         const outputs = list.map((e) => serializers[kind](readExample(e), '3.0.1'));
-        writeOutputs(list, outputs);
+        writeOutputs('asi', list, outputs);
         const results = await validateQtiAll(outputs, { version: '3.0.1' });
         const bad = results.flatMap((r, i) =>
           r.valid ? [] : [`${list[i]?.id ?? '?'}: ${r.errors[0]?.message ?? ''}`],
         );
+        expect(bad).toEqual([]);
+      },
+      600_000,
+    );
+  }
+
+  // Tests, sections and manifests have no typed entry point yet: the generic tree must keep them.
+  for (const [kind, ref] of [
+    ['test', 'info§4.4#Root_AssessmentTest'],
+    ['section', 'info§4.2#Root_AssessmentSection'],
+    ['manifest', 'impl§6.2'],
+  ] as const) {
+    specTest(
+      ref,
+      `${kind}: generic parse then serialize is semantically equal to the source and valid`,
+      async () => {
+        const list = selectExamples({ kind, valid: true });
+        const outputs = list.map((e) => serializeXml(parseDocument(readExample(e))));
+        const bad: string[] = [];
+        for (const [i, e] of list.entries()) {
+          const same =
+            (await canonicalXml(outputs[i] ?? '')) === (await canonicalXml(readExample(e)));
+          if (!same) bad.push(`${e.id}: differs`);
+        }
+        const results = await Promise.all(
+          list.map((e, i) =>
+            validateQtiAll([outputs[i] ?? ''], { version: versionFor(e) }).then((r) => r[0]),
+          ),
+        );
+        results.forEach((r, i) => {
+          if (!r?.valid) bad.push(`${list[i]?.id ?? '?'}: ${r?.errors[0]?.message ?? 'no result'}`);
+        });
+        if (kind === 'manifest') {
+          const is301 = list.flatMap((e, i) => (versionFor(e) === '3.0.1' ? [i] : []));
+          writeOutputs(
+            'cp',
+            is301.map((i) => list[i] as Example),
+            is301.map((i) => outputs[i] ?? ''),
+          );
+          const old = list.flatMap((e, i) => (versionFor(e) === '3.0.1' ? [] : [i]));
+          writeOutputs(
+            'cp-3.0.0',
+            old.map((i) => list[i] as Example),
+            old.map((i) => outputs[i] ?? ''),
+          );
+        } else {
+          // The Xerces job validates asi/ against 3.0.1: so must libxml2 first.
+          const r301 = await validateQtiAll(outputs, { version: '3.0.1' });
+          r301.forEach((r, i) => {
+            if (!r.valid)
+              bad.push(
+                `${list[i]?.id ?? '?'}: not valid against 3.0.1: ${r.errors[0]?.message ?? ''}`,
+              );
+          });
+          writeOutputs('asi', list, outputs);
+        }
         expect(bad).toEqual([]);
       },
       600_000,

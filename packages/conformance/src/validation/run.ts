@@ -41,7 +41,15 @@ export function runValidationCases(engine: ValidationEngine | null): void {
         specTest(file.specRef, `${file.rule} ${c.id}: ${c.title}`, async () => {
           const findings = await engine.validateItem(buildItemXml({ ...c, id: `val-${c.id}` }));
           const key = (f: { rule: string; severity: string }): string => `${f.rule}:${f.severity}`;
-          expect(findings.map(key).sort()).toEqual(c.expect.map(key).sort());
+          // Only the rule under test (and rules the case names) are compared: other findings of an
+          // unfinished item, such as a missing correct response, are not what this case is about.
+          const relevant = new Set([file.rule, ...c.expect.map((e) => e.rule)]);
+          expect(
+            findings
+              .filter((f) => relevant.has(f.rule))
+              .map(key)
+              .sort(),
+          ).toEqual(c.expect.map(key).sort());
         });
       }
     }

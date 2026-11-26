@@ -1,0 +1,95 @@
+{
+  "ADAPT-01": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/qtiv3-examples/packaging/items/hint.xml",
+      "qti-examples/qtiv3-examples/packaging/maxfiles/example/adaptive.xml",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/adaptive.xml"
+    ]
+  },
+  "BIND-04": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/QTI3_BPIG_Examples/items/Example04-feedbackBlock-templateBlock.xml",
+      "qti-examples/QTI3_BPIG_Examples/items/QTI3-custom-stylesheet.xml",
+      "qti-examples/QTI3_BPIG_Examples/items/feedbackBlock-solution-random.xml",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hotspot_03/hotspot-qti3.xml",
+      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-f9f3153e2ba4/TheAnswer-001.xml",
+      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-d599169403d2/Example04-feedbackBlock-templateBlock.xml",
+      "qti-examples/qtiv3-examples/packaging/items/Example04-feedbackBlock-templateBlock.xml"
+    ]
+  },
+  "CAT-03": {
+    "status": "unreviewed",
+    "documents": ["qti-examples/qtiv3-examples/packaging/testWithLti/elements.xml"]
+  },
+  "EXPR-01": {
+    "status": "unreviewed",
+    "documents": ["qti-examples/qtiv3-examples/packaging/items/feedback_adaptive.xml"]
+  },
+  "EXT-01": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_01/graphic-gap-match-qti3.xml",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_02/graphic-gap-match-qti3.xml",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_03/graphic-gap-match-qti3.xml"
+    ]
+  },
+  "FB-01": {
+    "status": "unreviewed",
+    "documents": ["qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_102016.xml"]
+  },
+  "LABEL-01": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/QTI3_BPIG_Examples/items/feedbackBlock-solution-random.xml",
+      "qti-examples/qtiv3-examples/packaging/items/audio-video.xml",
+      "qti-examples/qtiv3-examples/packaging/items/media_coords.xml",
+      "qti-examples/qtiv3-examples/packaging/testWithLti/elements.xml"
+    ]
+  },
+  "MAP-01": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_RichardTake3_01/text_entry_qti3.xml",
+      "qti-examples/qtiv3-examples/packaging/items/text_entry.xml"
+    ]
+  },
+  "OUT-01": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_WritingPostcard_02/extended_text_qti3.xml",
+      "qti-examples/qtiv3-examples/packaging/items/choice_ruby.xml"
+    ]
+  },
+  "RP-02": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/qtiv3-examples/packaging/items/feedback_adaptive.xml",
+      "qti-examples/qtiv3-examples/packaging/maxfiles/example/adaptive.xml",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/adaptive.xml"
+    ]
+  },
+  "RPT-01": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/QTI3_BPIG_Examples/items/slider-1.xml",
+      "qti-examples/qtiv3-examples/packaging/items/choice_ruby.xml"
+    ]
+  },
+  "TEST-08": {
+    "status": "unreviewed",
+    "documents": ["qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Test_976288596.xml"]
+  },
+  "TPL-01": {
+    "status": "unreviewed",
+    "documents": ["qti-examples/qtiv3-examples/packaging/items/template.xml"]
+  },
+  "VAL-01": {
+    "status": "unreviewed",
+    "documents": [
+      "qti-examples/qtiv3-examples/packaging/pci/src/fractions1.xml",
+      "qti-examples/qtiv3-examples/packaging/pci/src/fractions_deps.xml"
+    ]
+  }
+}

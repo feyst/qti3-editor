@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rp } from '@qti3-editor/qti-model';
+import { qtiModelValidationEngine } from '../validation/qti-model-adapter';
 import {
   buildItemXml,
   formatRpValue,
@@ -22,7 +23,10 @@ import {
   type TemplateCheck,
   skipWithoutSpec,
   validateQtiAll,
+  type OutcomeEngine,
+  type RpEngine,
   type RpValue,
+  type TemplateEngine,
 } from '../index';
 
 const v = (x: unknown): RpValue => x as RpValue;
@@ -169,10 +173,11 @@ describe('rp-cases files', () => {
 });
 
 // ADR 0017: the engine is wired here, in packages/conformance; qti-model never imports conformance.
-runRpCases(rp.rpEngine);
+// The adapters use a structural JsonValue type of their own; they are cast to the harness interfaces.
+runRpCases(rp.rpEngine as unknown as RpEngine);
 
 // Same for the validation layer (docs/validatieregels.md): replace `null` by the adapter.
-runValidationCases(null);
+runValidationCases(qtiModelValidationEngine);
 
 describe('validation-cases files', () => {
   const files = loadValidationCaseFiles();
@@ -202,8 +207,8 @@ describe('validation-cases files', () => {
 });
 
 // Template processing and outcome processing: the same wiring pattern, engines not built yet.
-runTemplateCases(rp.templateEngine);
-runOutcomeCases(rp.outcomeEngine);
+runTemplateCases(rp.templateEngine as unknown as TemplateEngine);
+runOutcomeCases(rp.outcomeEngine as unknown as OutcomeEngine);
 
 describe('checkTemplateValue', () => {
   const int = (n: number): RpValue => ({ cardinality: 'single', baseType: 'integer', value: n });
