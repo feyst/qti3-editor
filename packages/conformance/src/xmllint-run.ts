@@ -60,14 +60,12 @@ function attempt(job: XmllintJob, script: string): Promise<Reply> {
     child.once('message', (m) => {
       reply = m as Reply;
     });
-    child.once('error', (e) => resolve({ crash: `could not start child: ${e.message}` }));
+    child.once('error', (e) => {
+      resolve({ crash: `could not start child: ${e.message}` });
+    });
     child.once('exit', (code, signal) => {
-      resolve(
-        reply ??
-          ({
-            crash: `child exited without a result (${signal ? `signal ${signal}` : `code ${String(code)}`})`,
-          } as Reply),
-      );
+      const how = signal ? `signal ${signal}` : `code ${String(code)}`;
+      resolve(reply ?? { crash: `child exited without a result (${how})` });
     });
     child.send(job, (e) => {
       if (e) resolve({ crash: `could not send the job: ${e.message}` });
