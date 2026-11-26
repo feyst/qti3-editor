@@ -74,3 +74,19 @@ gelezen kan de kandidaat daar maar één gap vullen. De spec spreekt zichzelf hi
 - model-validatie: AUTH-11 implementeren en AUTH-10 uitbreiden, met testgevallen.
 - Interactie-editors (stap 3): associate-standaard volgens §1; gap match en graphic gap match
   schrijven `max-associations` volgens §3.
+
+## Correctie (2026-11-26, spec-analist): graphic gap match
+§2 en §3 behandelden graphic gap match als gap match. Dat klopt niet. Info §5.60 zegt: "Unlike
+the simple gapMatchInteraction, each gap can have several choices associated with it if desired,
+furthermore, the same choice may be associated with an associableHotspot multiple times". De
+respons is altijd multiple. Daarom:
+- **AUTH-11**: de controle "één keuze per gap" geldt alleen voor `qti-gap-match-interaction`. Bij
+  graphic gap match begrenzen alleen `match-max` van het gebied (`qti-associable-hotspot`) en
+  van de keuze (`qti-gap-text`/`qti-gap-img`). Een herhaald paar is toegestaan.
+- **Ontbrekende `max-associations` bij graphic gap match**: bij lezen en valideren is er geen
+  bovengrens uit `max-associations`, alleen `match-max`. Het aantal gebieden is geen
+  bovengrens, omdat een gebied meerdere keuzes mag krijgen.
+- **Schrijven bij graphic gap match**: `max-associations` altijd expliciet. De standaard is de
+  som van de `match-max` van de gebieden. Is één daarvan 0, dan wordt de standaard 0
+  (onbeperkt).
+- Gap match blijft zoals in §3: de bovengrens is het aantal gaps.
