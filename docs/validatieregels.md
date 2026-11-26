@@ -98,7 +98,8 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-07](#auth-07) | Lege item body of stimulus body | qti-item-body, qti-stimulus-body | authoring | error | – |
 | [AUTH-08](#auth-08) | Lege feedback | qti-modal-feedback, qti-feedback-block, qti-feedback-inline, qti-test-feedback | authoring | warning | – |
 | [AUTH-09](#auth-09) | Gebied zonder beschrijving | qti-hotspot-choice, qti-associable-hotspot | authoring | warning | – |
-| [AUTH-10](#auth-10) | Documentvolgorde verraadt de juiste volgorde | qti-graphic-order-interaction; qti-order-interaction[not(@shuffle='true')] | authoring | warning | – |
+| [AUTH-10](#auth-10) | Documentvolgorde verraadt de juiste volgorde | qti-graphic-order-interaction; qti-order-interaction[not(@shuffle='true') or … | authoring | warning | – |
+| [AUTH-11](#auth-11) | Sleutel past niet binnen de grenzen | qti-correct-response van de responsvariabele van een interactie | authoring | error | – |
 
 ## EXT-01
 
@@ -1019,14 +1020,25 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## AUTH-10
 
-**Documentvolgorde verraadt de juiste volgorde.** Bij een volgorde-interactie waarvan de aangeboden volgorde vastligt, is de juiste volgorde gelijk aan de documentvolgorde van de keuzes. Die documentvolgorde is de lees- en tabvolgorde voor toetsenbord en schermlezer, en bij order zonder shuffle ook de beginstand op het scherm; de kandidaat krijgt het antwoord dan voorgezegd. Geldt voor qti-graphic-order-interaction (heeft geen shuffle) en qti-order-interaction met shuffle afwezig of false (default false). Alleen bij een juiste volgorde van minstens twee keuzes. De visuele positie van gebieden op de afbeelding valt erbuiten: die hoort vaak bij de vraag zelf.
+**Documentvolgorde verraadt de juiste volgorde.** Bij een volgorde-interactie waarvan de aangeboden volgorde vastligt, is de juiste volgorde gelijk aan de documentvolgorde van de keuzes. Die documentvolgorde is de lees- en tabvolgorde voor toetsenbord en schermlezer, en bij order zonder shuffle ook de beginstand op het scherm; de kandidaat krijgt het antwoord dan voorgezegd. Geldt voor qti-graphic-order-interaction (heeft geen shuffle) en qti-order-interaction met shuffle afwezig of false (default false), of met shuffle true terwijl elke keuze fixed='true' heeft (dan schudt er niets, info §5.97.1). Alleen bij een juiste volgorde van minstens twee keuzes. De visuele positie van gebieden op de afbeelding valt erbuiten: die hoort vaak bij de vraag zelf.
 
-- Context: qti-graphic-order-interaction; qti-order-interaction[not(@shuffle='true')]
+- Context: qti-graphic-order-interaction; qti-order-interaction[not(@shuffle='true') or not(qti-simple-choice[not(@fixed='true')])]
 - Controle: `correct-response van de gekoppelde responsvariabele = v1..vk met k ≥ 2 en v1..vk = de eerste k keuze-identifiers in documentvolgorde ⇒ warning.`
 - Categorie: authoring
 - Ernst: warning
-- specRef: `info§5.61#Data_GraphicOrderInteraction`, `info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle`
+- specRef: `info§5.61#Data_GraphicOrderInteraction`, `info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle`, `info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed`
 - Bron: editor (ADR 0022), ontwerp 3b
+
+## AUTH-11
+
+**Sleutel past niet binnen de grenzen.** De qti-correct-response van een interactie is een antwoord dat de kandidaat met die interactie niet kan geven, omdat het buiten de grenzen valt. (a) Keuze-interacties (choice, hottext, hotspot, order, graphic order): het aantal waarden is groter dan max-choices (als die niet 0 is) of kleiner dan min-choices. Default van max-choices: 1 bij choice, hottext en hotspot; bij order en graphic order alleen toetsen als het attribuut er staat. (b) Associatie-interacties (associate, match, gap match, graphic associate, graphic gap match): het aantal paren is groter dan max-associations (als die niet 0 is) of kleiner dan min-associations; of een keuze komt in meer paren voor dan haar match-max (als die niet 0 is); of bij gap match en graphic gap match krijgt één gap meer dan één keuze ('Each gap can have at most one choice associated with it', info §5.57). Uitzondering: ontbreekt max-associations bij gap match of graphic gap match, dan geldt als bovengrens het aantal gaps en niet de default 1 (ADR 0026). De spec eist niet letterlijk dat de sleutel haalbaar is, maar noemt hem 'the only possible value of the response variable to be considered correct' of een optimale waarde (info §5.115.5). Error volgens ADR 0022: bij match_correct kan geen kandidaat het item goed hebben, en de getoonde oplossing kan de kandidaat niet geven.
+
+- Context: qti-correct-response van de responsvariabele van een interactie
+- Controle: `aantal waarden ∉ [min, max] (max 0 = onbegrensd) ⇒ error; per keuze-identifier: aantal paren > match-max (≠ 0) ⇒ error; gap-match: gap-identifier meer dan eens ⇒ error.`
+- Categorie: authoring
+- Ernst: error
+- specRef: `info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response`, `info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices`, `info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations`, `info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max`, `info§5.57#Data_GapMatchInteraction`
+- Bron: editor (ADR 0022, 0026), ontwerp 3a
 
 ## Weggelaten bronregels
 

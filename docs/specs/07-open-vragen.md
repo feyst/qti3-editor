@@ -64,4 +64,7 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     Op `track` botst de QTI-betekenis van `label` (authoring-label, met de eis van `tool-name`)
     met de HTML-betekenis (zichtbare naam van het ondertitelspoor); besloten in ADR 0024, blijft op de 1EdTech-lijst. Letterlijk schond
     `audio-video.xml` daardoor LABEL-01.
+    Gap match en graphic gap match hebben `max-associations` met default 1, terwijl de
+    klassebeschrijving de grens van het aantal gaps laat afhangen; 12 officiële voorbeelden laten
+    het attribuut weg (ADR 0026: bij lezen geldt het aantal gaps, de editor schrijft het expliciet).
     Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018/0021.

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <rect width="480" height="320" fill="#E8EFF3"/>
+  <circle cx="70" cy="62" r="34" fill="#F2C14E"/>
+  <g stroke="#F2C14E" stroke-width="4"><path d="M70 12v-8M70 120v-8M20 62h-8M128 62h-8M35 27l-6-6M105 97l6 6M105 27l6-6M35 97l-6 6"/></g>
+  <rect y="230" width="480" height="90" fill="#8A6A4A"/>
+  <g fill="none" stroke="#5E4630" stroke-width="3"><path d="M250 232c-10 25-30 40-55 52M250 232c4 30 0 55-8 76M250 232c12 22 36 38 60 46"/></g>
+  <path d="M250 232V110" stroke="#4E7A3A" stroke-width="7"/>
+  <path d="M250 190c-40-6-70-26-80-52 30 0 62 14 80 40z" fill="#6B9E4F"/>
+  <path d="M250 160c38-8 66-30 74-56-30 2-60 18-74 44z" fill="#6B9E4F"/>
+  <g fill="#D95F5F"><circle cx="250" cy="96" r="14"/><circle cx="268" cy="104" r="12"/><circle cx="232" cy="104" r="12"/><circle cx="258" cy="80" r="12"/><circle cx="242" cy="80" r="12"/></g>
+  <circle cx="250" cy="92" r="8" fill="#F2C14E"/>
+  <g fill="#6FA8C8"><path d="M410 80c0 0-14 18-14 28a14 14 0 0 0 28 0c0-10-14-28-14-28z"/><path d="M440 120c0 0-10 13-10 20a10 10 0 0 0 20 0c0-7-10-20-10-20z"/></g>
+</svg>
