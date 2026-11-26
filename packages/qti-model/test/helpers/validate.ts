@@ -86,7 +86,11 @@ function loadSchemaSet(id: SchemaId): SchemaSet {
  */
 export function schemaOf(xml: string): SchemaId {
   const hint = /schemaLocation\s*=\s*["']([^"']+)["']/.exec(xml)?.[1] ?? '';
-  if (/<(?:[\w.-]+:)?manifest\b[^>]*imscp_v1p1/.test(xml.replace(/<\?[\s\S]*?\?>|<!--[\s\S]*?-->/g, ''))) {
+  if (
+    /<(?:[\w.-]+:)?manifest\b[^>]*imscp_v1p1/.test(
+      xml.replace(/<\?[\s\S]*?\?>|<!--[\s\S]*?-->/g, ''),
+    )
+  ) {
     return /imsqtiv3p0_imscpv1p2_v1p0\.xsd/.test(hint) ? 'cp-3.0.0' : 'cp-3.0.1';
   }
   return /imsqti_asiv3p0_v1p0\.xsd/.test(hint) ? 'asi-3.0.0' : 'asi-3.0.1';

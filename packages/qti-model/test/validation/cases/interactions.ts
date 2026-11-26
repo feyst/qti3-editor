@@ -1,4 +1,4 @@
-import { body, choice, choiceInt, correct, item, outc, resp, rp, type RuleCase } from '../builders';
+import { body, choice, choiceInt, correct, item, outc, resp, type RuleCase } from '../builders';
 
 const ch3 = choice('A') + choice('B') + choice('C');
 const ci = (attrs: string, card = 'single', base = 'identifier', choices = ch3): string =>
@@ -426,105 +426,6 @@ export const interactionCases: RuleCase[] = [
     xml: inl('required="true" min-choices="0"'),
     expect: ['required-min-mismatch'],
     severities: ['warning'],
-  },
-  {
-    rule: 'INC-01',
-    polarity: 'positive',
-    name: 'choice with a correct response; extended text needs none',
-    xml: item(
-      resp('RESPONSE', 'single', 'identifier', correct('A')) +
-        resp('R2', 'single', 'string') +
-        body(choiceInt() + '<qti-extended-text-interaction response-identifier="R2"/>'),
-    ),
-  },
-  {
-    rule: 'INC-01',
-    polarity: 'negative',
-    name: 'choice without correct response or mapping',
-    xml: ci(''),
-    expect: ['no-correct-response'],
-    severities: ['note'],
-  },
-  {
-    rule: 'INC-01',
-    polarity: 'deviation',
-    name: 'with a standard template the missing correct response is RPT-01, not a note',
-    xml: item(resp() + outc() + body(choiceInt()) + rp('', 'template="match_correct"')),
-    expect: [],
-  },
-  {
-    rule: 'INC-02',
-    polarity: 'positive',
-    name: 'choices with text or a picture',
-    xml: ci(
-      '',
-      'single',
-      'identifier',
-      choice('A') +
-        '<qti-simple-choice identifier="B"><img src="a.png" alt="a"/></qti-simple-choice>',
-    ),
-  },
-  {
-    rule: 'INC-02',
-    polarity: 'negative',
-    name: 'empty choice',
-    xml: ci(
-      '',
-      'single',
-      'identifier',
-      '<qti-simple-choice identifier="A">  </qti-simple-choice>' + choice('B'),
-    ),
-    expect: ['empty-choice'],
-    severities: ['note'],
-  },
-  {
-    rule: 'INC-03',
-    polarity: 'positive',
-    name: 'order with two choices',
-    xml: order('', choice('A') + choice('B')),
-  },
-  {
-    rule: 'INC-03',
-    polarity: 'negative',
-    name: 'order with one choice',
-    xml: order('', choice('A')),
-    expect: ['too-few-choices'],
-    severities: ['note'],
-  },
-  {
-    rule: 'INC-04',
-    polarity: 'positive',
-    name: 'SCORE with response processing, and SCORE scored externally',
-    xml: item(outc() + rp('')),
-  },
-  {
-    rule: 'INC-04',
-    polarity: 'negative',
-    name: 'SCORE without response processing',
-    xml: item(outc()),
-    expect: ['score-never-set'],
-    severities: ['note'],
-  },
-  {
-    rule: 'INC-04',
-    polarity: 'deviation',
-    name: 'external-scored: the score is set outside the item',
-    xml: item(outc('SCORE', 'float', 'single', '', 'external-scored="human"')),
-    expect: [],
-  },
-  {
-    rule: 'INC-05',
-    polarity: 'positive',
-    name: 'item body with text',
-    xml: item(body('<p>Question</p>')),
-  },
-  {
-    rule: 'INC-05',
-    polarity: 'negative',
-    name: 'item body with only empty paragraphs',
-    xml: item(body('<p/><div> </div><p><br/></p>')),
-    expect: ['empty-body'],
-    severities: ['note'],
   },
   // PCI
   {

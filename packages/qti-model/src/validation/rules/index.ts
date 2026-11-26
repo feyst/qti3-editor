@@ -14,6 +14,7 @@ const modules: ReadonlyArray<Record<string, unknown>> = [
   processing,
   tests,
   pkg,
+  authoring,
 ];
 
 /** Every implemented rule. */

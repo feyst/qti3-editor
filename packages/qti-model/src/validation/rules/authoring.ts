@@ -59,7 +59,12 @@ export const AUTH_01 = defineRule({
         kids(decl.el, 'qti-correct-response', 'qti-mapping', 'qti-area-mapping').length > 0 ||
         setCorrect.has(decl.identifier);
       if (!has) {
-        report(el, 'no-correct-response', { interaction: el.name }, { attribute: 'response-identifier' });
+        report(
+          el,
+          'no-correct-response',
+          { interaction: el.name },
+          { attribute: 'response-identifier' },
+        );
       }
     }
   },
@@ -102,7 +107,11 @@ export const AUTH_03 = defineRule({
   scopes: ITEM,
   messages: ['too-few-choices'],
   check(ctx, report) {
-    for (const el of interactionsOf(ctx, 'qti-order-interaction', 'qti-graphic-order-interaction')) {
+    for (const el of interactionsOf(
+      ctx,
+      'qti-order-interaction',
+      'qti-graphic-order-interaction',
+    )) {
       const count = qDescendants(el, CHOICE_OF[el.name] ?? '').length;
       if (count < 2) report(el, 'too-few-choices', { count });
     }
@@ -156,7 +165,8 @@ export const AUTH_06 = defineRule({
       if (!id || !decl) continue;
       const set = ctx.elements.some(
         (e) =>
-          isQ(e, 'qti-set-outcome-value', 'qti-lookup-outcome-value') && attr(e, 'identifier') === id,
+          isQ(e, 'qti-set-outcome-value', 'qti-lookup-outcome-value') &&
+          attr(e, 'identifier') === id,
       );
       const preset =
         kids(decl.el, 'qti-default-value').length > 0 ||
@@ -194,7 +204,13 @@ export const AUTH_08 = defineRule({
   check(ctx, report) {
     for (const el of ctx.elements) {
       if (
-        isQ(el, 'qti-modal-feedback', 'qti-feedback-block', 'qti-feedback-inline', 'qti-test-feedback') &&
+        isQ(
+          el,
+          'qti-modal-feedback',
+          'qti-feedback-block',
+          'qti-feedback-inline',
+          'qti-test-feedback',
+        ) &&
         !hasContent(ctx, el)
       ) {
         report(el, 'empty-feedback');
