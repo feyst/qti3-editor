@@ -344,8 +344,8 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
   <div id="live" class="sr" role="status" aria-live="polite"></div>
   <div class="scrim" id="scrim" hidden></div>
 </div>
-<p class="note"><b>In the name of an area:</b> <kbd>Enter</kbd> next / new area · <kbd>↑</kbd> <kbd>↓</kbd> previous / next area · <kbd>F2</kbd> go to its shape on the picture (and back) · <kbd>Ctrl+Enter</kbd> (⌘↩) Mark correct · <kbd>Alt+Shift+↑/↓</kbd> move the area in the list · <kbd>Shift+F10</kbd> area menu · <kbd>Esc</kbd> select the question.<br>
-<b>On the picture (the pen):</b> arrows move the pen one step, <kbd>Ctrl</kbd>+arrows one pixel · <kbd>Space</kbd> puts a point · <kbd>Backspace</kbd> takes the last point back · <kbd>Enter</kbd> finishes: 1 point = circle, 2 = rectangle, 3 or more = free shape · <kbd>Esc</kbd> cancels.<br>
+<p class="note"><b>In the name of an area:</b> <kbd>Enter</kbd> next / new area · <kbd>↑</kbd> <kbd>↓</kbd> previous / next area · <kbd>F2</kbd> go to its shape on the picture (and back; also the pen button in the row) · <kbd>Ctrl+Enter</kbd> (⌘↩) Mark correct · <kbd>Alt+Shift+↑/↓</kbd> move the area in the list · <kbd>Shift+F10</kbd> area menu · <kbd>Esc</kbd> select the question.<br>
+<b>On the picture (the pen):</b> arrows move the pen one step, <kbd>Shift</kbd>+arrows five steps, <kbd>Ctrl</kbd>+arrows one pixel (⌘ on a Mac) · <kbd>Space</kbd> puts a point · <kbd>Backspace</kbd> takes the last point back · <kbd>Enter</kbd> finishes: 1 point = circle, 2 = rectangle, 3 or more = free shape · <kbd>Esc</kbd> cancels.<br>
 <b>On an area (after F2 or a click):</b> arrows move it, <kbd>Shift</kbd>+arrows resize it · <kbd>Page Down</kbd>/<kbd>Page Up</kbd> step through its points, arrows then move that point, <kbd>Insert</kbd> adds a point after it, <kbd>Delete</kbd> removes it · <kbd>Enter</kbd>/<kbd>F2</kbd> back to the name.<br>
 <b>With the mouse:</b> drag = rectangle · click corner by corner, double-click to finish = free shape · double-click = circle · drag an area or a point to move it. <kbd>Ctrl+Shift+F2</kbd> Try it · <kbd>Ctrl+Z</kbd> undo.</p>
 </div>
@@ -582,7 +582,7 @@ function hint(o) {
   if (pen && pen.mode === 'point' && a) return '<b>' + esc(nameOf(o, a)) + ', ' + ptName(a, pen.pi) + '.</b> Arrows move this point' + (a.shape === 'poly' ? ' · Insert adds a point after it · Delete removes it' : '') + ' · Home: the whole area · Enter when done.';
   if (pen && pen.mode === 'area' && a) return '<b>' + esc(nameOf(o, a)) + '.</b> Arrows move it · Shift+arrows ' + (a.pos ? 'change how close counts as correct' : a.shape === 'poly' ? 'do nothing on a free shape' : 'resize it') + (a.pos ? '' : ' · Page Down steps through its points') + ' · Enter when done.';
   if (o.type === 'pos') return 'Drag the object to its correct place, or press F2 in its row: arrows move it, Shift+arrows change how close counts as correct.';
-  return 'Drag = rectangle · click corner by corner = free shape · double-click = circle. Keyboard: arrows move the pen, Space puts a point, Enter finishes.';
+  return 'Drag = rectangle · click corner by corner = free shape · double-click = circle. Keyboard: arrows move the pen (Shift = 5 steps, Ctrl = 1 pixel), Space puts a point, Enter finishes.';
 }
 function picInner(o) {
   var w = o.pic.w, h = o.pic.h, s = artSvg(o.pic.src, 0, 0, w, h), pen = S.pen && S.pen.o === o.id ? S.pen : null, sel = selItem(o), i;
@@ -750,12 +750,12 @@ function addArea(o) {
   tell('Area ' + (o.areas.indexOf(a) + 1) + ' added. Type its name, then draw it on the picture (F2).');
 }
 function delArea(o, a) {
-  var list = items(o), i = list.indexOf(a);
+  var list = items(o), i = list.indexOf(a), was = cap(nameOf(o, a));
   if (o.type !== 'point' && list.length === 1) { tell(o.type === 'pos' ? 'The picture needs at least one object to place.' : 'This question needs at least one area. Change this one, or delete the whole question.'); return; }
   snap(); list.splice(i, 1); o.pairs = o.pairs.filter(function (p) { return p[0] !== a.id && p[1] !== a.id; }); if (o.offer === a.id) o.offer = null; followMax(o);
   var nx = list[Math.min(i, list.length - 1)]; S.row = nx ? nx.id : null; if (S.pen) S.pen.mode = 'free';
   render(); var el = nx ? rowEl(nx) : byId('add-' + o.id); if (el) el.focus();
-  tell(cap(nameOf(o, a)) + ' deleted. Ctrl+Z puts it back.');
+  tell(was + ' deleted. Ctrl+Z puts it back.');
 }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function moveRow(o, a, d) {
@@ -788,7 +788,7 @@ function penKey(e, o) {
     e.preventDefault();
     if (e.altKey && e.shiftKey) { if (a && AR[k][1]) { moveRow(o, a, AR[k][1]); focusPic(o); } return; }
     var dx = AR[k][0] * d, dy = AR[k][1] * d;
-    if (pen.mode === 'free' || pen.mode === 'draw') { pen.x = clamp(pen.x + dx, 0, o.pic.w); pen.y = clamp(pen.y + dy, 0, o.pic.h); updPic(o); say(pen.x + ', ' + pen.y); return; }
+    if (pen.mode === 'free' || pen.mode === 'draw') { if (e.shiftKey) { dx *= 5; dy *= 5; } pen.x = clamp(pen.x + dx, 0, o.pic.w); pen.y = clamp(pen.y + dy, 0, o.pic.h); updPic(o); say(pen.x + ', ' + pen.y); return; }
     if (a.shape === 'default') { tell('“Whole picture” has no place or size to change.'); return; }
     if (pen.mode === 'point') { var p = apts(a)[pen.pi]; setPt(a, o, pen.pi, p[0] + dx, p[1] + dy); p = apts(a)[pen.pi]; say(cap(ptName(a, pen.pi)) + ': ' + p[0] + ', ' + p[1]); }
     else if (e.shiftKey) { if (!resizeArea(a, o, dx, dy)) { tell('A free shape is resized point by point: Page Down selects a point.'); return; } say(a.pos ? 'Within ' + a.tol + ' pixels counts as correct.' : describe(a, o)); }
@@ -1310,7 +1310,7 @@ function thisFields(o, a) {
       fld('f-aid', 'Answer name', inp('f-aid', a.rid, function (v) { return setRid(o, a, v); }, ' spellcheck="false" style="font-family:var(--qe-font-mono)"'), 'response-identifier', 'Each object has its own answer.');
   }
   if (hasNames(o)) h += fld('f-name', 'Name', inp('f-name', a.label, function (v) { a.label = v; }), 'hotspot-label', 'Read aloud in place of the area, and shown when students point at it. Do not give the answer away.');
-  h += fld('f-shape', 'Shape', sel('f-shape', a.shape, ['rect', 'circle', 'poly', 'default', 'ellipse'].filter(function (s) { return !(s === 'default' && o.type === 'ggap'); }).map(function (s) { return [s, SHAPES[s].name]; }), function (v) { if (v === 'default' && o.areas.some(function (x) { return x.shape === 'default' && x !== a; })) return 'There is already a “Whole picture” area.'; convert(a, o, v); }), 'shape="' + a.shape + '"');
+  h += fld('f-shape', 'Shape', sel('f-shape', a.shape, ['rect', 'circle', 'poly', 'default', 'ellipse'].filter(function (s) { return !(s === 'default' && o.type === 'ggap'); }).map(function (s) { return [s, SHAPES[s].name]; }), function (v) { if (v === 'default' && o.areas.some(function (x) { return x.shape === 'default' && x !== a; })) return 'There is already a “Whole picture” area.'; convert(a, o, v); return 'Shape changed to ' + SHAPES[v].name.toLowerCase() + '. ' + describe(a, o) + '.'; }), 'shape="' + a.shape + '"');
   if (o.type === 'point') h += '<div class="field"><span>Measured in</span><span>Pixels of the picture</span><span class="help">A click is stored in pixels, so these areas are too.</span></div>';
   else if (a.shape !== 'default') h += seg('f-aunit', a.unit, [['px', 'Pixels'], ['pct', 'Percent']], 'Measured in', function (v) { a.unit = v; snapUnit(a, o); if (v === 'pct') return 'Now in whole percents of the picture; the area moved to the nearest percent.'; }) + segEnd('', a.unit === 'pct' ? 'Whole percents only (QTI). The area stays in place when the picture is shown at another size.' : 'Exact, but tied to this size of the picture.');
   h += coordFields(o, a);

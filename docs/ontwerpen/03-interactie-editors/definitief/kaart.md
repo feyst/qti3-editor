@@ -195,4 +195,4 @@ hun tekst op het vel; de gaps en de selecteerbare woorden zijn knoppen in die te
 | Lege gap match / hottext | Kan niet ontstaan; laatste gap/woord → tekst | — |
 | AUTH-01 (geen juist antwoord), AUTH-02 (leeg antwoord) | — | Waarschuwing met vlag op het object |
 | Sleutel past niet binnen de grenzen (meer juist dan te kiezen, meer paren dan toegestaan) | Vraag of weigering bij het aanwijzen | Waarschuwing (nieuwe regel nodig, zie interacties.md §7) |
-| Order niet geshuffeld; volgorde nog niet gecontroleerd na wissel; plaatshoudende zin | — | Waarschuwing |
+| Order niet geshuffeld (AUTH-10); volgorde nog niet gecontroleerd na wissel; plaatshoudende zin | — | Waarschuwing |
