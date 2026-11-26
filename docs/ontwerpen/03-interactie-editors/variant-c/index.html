@@ -689,7 +689,7 @@ function oMove(it,id,d,viaButton){
   say(labelOf(it,id)+' is now number '+(j+1)+' of '+arr.length+'.');
 }
 function makeGap(it){
-  var el=host(it).querySelector('.gtext'),r=S.range;
+  var el=host(it).querySelector('.gtext'),ls=getSelection(),r=(ls.rangeCount&&el.contains(ls.anchorNode)&&!ls.isCollapsed)?ls.getRangeAt(0):S.range;
   if(!r||!el.contains(r.startContainer)||!el.contains(r.endContainer)||r.collapsed||!r.toString().trim()){say('Select the word or words in the sentence first, then choose Make a gap.');el.focus();return}
   if((r.startContainer.parentNode.closest&&r.startContainer.parentNode.closest('.gapslot'))||r.cloneContents().querySelector('.gapslot')){say('That selection already contains a gap.');return}
   var txt=r.toString().trim(),c=it.choices.filter(function(x){return x.text===txt})[0];if(!c){c=ch(it,txt,'word_');it.choices.push(c)}else c.mmax=Math.max(c.mmax,1)+1;

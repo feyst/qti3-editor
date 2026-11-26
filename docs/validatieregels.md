@@ -66,7 +66,7 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 | [CAT-02](#cat-02) | Eén kaart per support, één default per kaart | qti-catalog, qti-card | error | – |
 | [CAT-03](#cat-03) | Bestanden van een kaart staan in het pakket | qti-file-href, qti-resource-icon | error | – |
 | [SSML-01](#ssml-01) | data-ssml bevat geldige JSON volgens het data-ssml-model | elk element met @data-ssml | error | – |
-| [OUT-01](#out-01) | Vaste outcome-namen hebben een vast type | qti-outcome-declaration met identifier SCORE, MAXSCORE of PASSED | error | – |
+| [OUT-01](#out-01) | Vaste outcome-namen hebben een vast type | qti-outcome-declaration met identifier SCORE, MAXSCORE of PASSED | error | opmerking |
 | [BIND-04](#bind-04) | Eén interactie per responsevariabele | alle interacties, qti-response-declaration | error | – |
 | [TIME-01](#time-01) | duration alleen in tijdsafhankelijke items | qti-variable[@identifier='duration'] in items; ITEM.duration in outcome proce… | error | – |
 | [TEST-01](#test-01) | Pre-conditions en branch rules alleen bij lineair | qti-pre-condition, qti-branch-rule in sections en item-refs | warning | – |
@@ -79,7 +79,7 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 | [STIM-01](#stim-01) | Stimulusreferentie | qti-assessment-stimulus-ref | error | – |
 | [PKG-01](#pkg-01) | Manifest-basisregels | imscp:manifest, imscp:resource, imscp:file | error | – |
 | [PKG-02](#pkg-02) | Resource-type past bij de inhoud | imscp:resource | error | tegenstrijdigheid |
-| [PKG-03](#pkg-03) | Afhankelijkheden zijn compleet | imscp:dependency, imscp:resource | error | – |
+| [PKG-03](#pkg-03) | Afhankelijkheden zijn compleet | imscp:dependency, imscp:resource | warning | opmerking |
 | [PKG-04](#pkg-04) | Identifier in metadata en item stemmen overeen | lom:general/lom:identifier, lom:general/lom:title in de resource-metadata | error | – |
 | [PKG-05](#pkg-05) | Veilig importeren | import van elk XML-bestand en elk zip-bestand | error | opmerking |
 | [TEST-08](#test-08) | Geen lege secties | qti-assessment-section | error | – |
@@ -628,6 +628,7 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 - Ernst: error
 - specRef: `info§2.2.2#Variables`
 - Bron: info-model
+- **Correctie (opmerking):** Officiële voorbeelden declareren SCORE soms als integer. Blijft een fout (MUST in info §2.2.2.3); bij import biedt de editor aan het type naar float om te zetten en controleert dan de regels die SCORE zetten (integer-expressies vragen qti-integer-to-float).
 
 ## BIND-04
 
@@ -752,13 +753,14 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 
 ## PKG-03
 
-**Afhankelijkheden zijn compleet.** Een resource die naar iets anders verwijst (een toets naar items, een item naar een stimulus of gedeelde media) heeft daarvoor een dependency, of bevat het bestand zelf als file. dependency/@identifierref wijst naar een bestaande resource.
+**Afhankelijkheden zijn compleet.** Elk bestand waar een resource naar verwijst, staat in die resource als file of is bereikbaar via een dependency op een resource die het bevat. dependency/@identifierref wijst naar een bestaande resource. Een verwijzing naar een bestand dat wel elders in het manifest staat maar zonder dependency, is een waarschuwing: het Implementation Guide noemt een dependency een mogelijkheid ('can be used'), geen eis. Een bestand dat nergens in het manifest staat, valt onder PKG-01 (fout).
 
 - Context: imscp:dependency, imscp:resource
-- Controle: `elke externe verwijzing (href, src, data, stylesheet, catalog-bestanden) ⇒ bestand in eigen files of via dependency bereikbaar; identifierref bestaat (IDREF).`
-- Ernst: error
+- Controle: `externe verwijzing ⇒ eigen file of via dependency bereikbaar (anders: in manifest elders ⇒ warning; nergens ⇒ PKG-01); identifierref bestaat (IDREF).`
+- Ernst: warning
 - specRef: `impl§6#h.5esb962k7g83`
 - Bron: impl
+- **Correctie (opmerking):** Na toetsing aan het officiële corpus (veel pakketten zonder dependencies) teruggebracht van error naar warning; de editor schrijft bij export wel altijd volledige dependencies (ADR 0015).
 
 ## PKG-04
 

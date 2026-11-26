@@ -579,26 +579,40 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
 </style>
 </head>
 <body class="hide-qn">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.25 2.25h9.5l2 2v9.5h-11.5zM4.75 2.25v3.5h5.5v-3.5M4.75 13.75v-4.5h6.5v4.5"/></symbol>
-  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 3.5l-3 3 3 3M2.75 6.5h6.75a3.5 3.5 0 0 1 0 7h-3"/></symbol>
-  <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.5 3.5l3 3-3 3M13.25 6.5h-6.75a3.5 3.5 0 0 0 0 7h3"/></symbol>
-  <symbol id="i-list" viewBox="0 0 16 16"><path d="M6 4h8.5M6 8h8.5M6 12h8.5M1.5 4h2M1.5 8h2M1.5 12h2"/></symbol>
-  <symbol id="i-image" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 11l3.5-3.5 3 3 2-2 4 4"/><circle cx="10.5" cy="5.75" r="1"/></symbol>
-  <symbol id="i-table" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 6.25h12.5M1.75 9.75h12.5M6 2.75v10.5"/></symbol>
-  <symbol id="i-math" viewBox="0 0 16 16"><path d="M12.5 4.5v-1.75h-9l4.5 5.25-4.5 5.25h9v-1.75"/></symbol>
-  <symbol id="i-choice" viewBox="0 0 16 16"><circle cx="3.5" cy="4" r="1.75"/><circle cx="3.5" cy="12" r="1.75"/><path d="M8 4h6.5M8 12h6.5"/></symbol>
-  <symbol id="i-doc" viewBox="0 0 16 16"><path d="M2.75 1.75h10.5v12.5h-10.5zM5 5h6M5 8h6M5 11h3.5"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8c2-3.5 4.2-5 6.5-5s4.5 1.5 6.5 5c-2 3.5-4.2 5-6.5 5s-4.5-1.5-6.5-5z"/><circle cx="8" cy="8" r="2"/></symbol>
-  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.25l6.25 11.25h-12.5zM8 6.5v3.5M8 11.25v1"/></symbol>
-  <symbol id="i-error" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M5 1h6l4 4v6l-4 4H5l-4-4V5z"/><path stroke="var(--qe-surface)" d="M5.75 5.75l4.5 4.5M10.25 5.75l-4.5 4.5"/></symbol>
-  <symbol id="i-note" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v4M8 4.5v1"/></symbol>
-  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.25 3.25 6.75-7.5"/></symbol>
-  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5-4.5 4.5"/></symbol>
-  <symbol id="i-caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
-  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-new" viewBox="0 0 16 16"><path d="M3.75 1.75h6l2.5 2.5v10h-8.5z"/><path d="M9.75 1.75v2.5h2.5"/></symbol>
+    <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.75 3.25h4.5l1.5 1.5h6.5v8.5h-12.5z"/><path d="M1.75 6.75h12.5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.25 2.25h9.5l2 2v9.5h-11.5z"/><path d="M4.75 2.25v3.5h5.5v-3.5"/><path d="M4.75 13.75v-4.5h6.5v4.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.25 3.25l-3 3 3 3"/><path d="M2.75 6.25h6.5a4 4 0 0 1 0 8h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.75 3.25l3 3-3 3"/><path d="M13.25 6.25h-6.5a4 4 0 0 0 0 8h3"/></symbol>
+    <symbol id="i-bold" viewBox="0 0 16 16"><path d="M4.25 2.25h4.5a2.75 2.75 0 0 1 0 5.5h-4.5z" stroke-width="2"/><path d="M4.25 7.75h5.25a3 3 0 0 1 0 6h-5.25z" stroke-width="2"/></symbol>
+    <symbol id="i-italic" viewBox="0 0 16 16"><path d="M6.75 2.25h6M3.25 13.75h6M9.75 2.25l-3.5 11.5"/></symbol>
+    <symbol id="i-underline" viewBox="0 0 16 16"><path d="M4.25 1.75v6a3.75 3.75 0 0 0 7.5 0v-6"/><path d="M3.25 14.25h9.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 16 16"><path d="M6.25 3.75h7.5M6.25 8h7.5M6.25 12.25h7.5"/><path d="M2.5 3.75h1M2.5 8h1M2.5 12.25h1" stroke-width="2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M1.75 11.25l4-4 3 3 2-2 3.5 3.5"/><path d="M10.25 5.25h1" stroke-width="2"/></symbol>
+    <symbol id="i-table" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5zM1.75 6.25h12.5M1.75 9.75h12.5M6.25 2.75v10.5"/></symbol>
+    <symbol id="i-math" viewBox="0 0 16 16"><path d="M1.75 9.25l2 0 2 4.5 3-11.5h5.5"/><path d="M9.75 7.25l3.5 4.5M13.25 7.25l-3.5 4.5"/></symbol>
+    <symbol id="i-choice" viewBox="0 0 16 16"><circle cx="3.75" cy="4.25" r="2"/><circle cx="3.75" cy="11.75" r="2"/><path d="M8.25 4.25h6M8.25 11.75h6"/><circle cx="3.75" cy="4.25" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-textentry" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5z"/><path d="M5.25 6.75v2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.75 8.25l3.5 3.5 7-7.5"/></symbol>
+    <symbol id="i-error" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5 1h6l4 4v6l-4 4H5l-4-4V5zM7.25 3.75h1.5v5.5h-1.5zM7.25 10.5h1.5v1.75h-1.5z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5"/><path d="M8 11.5v.5" stroke-width="1.75"/></symbol>
+    <symbol id="i-note" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v4.25"/><path d="M8 4.75v.5" stroke-width="1.75"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 16 16"><path d="M6.25 3.75l4.25 4.25-4.25 4.25"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 16 16"><path d="M3.75 6.25l4.25 4.25 4.25-4.25"/></symbol>
+    <symbol id="i-preview" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v8.5h-12.5z"/><path d="M5.25 14.25h5.5M8 11.25v3"/><path d="M6.75 5.25l3 1.75-3 1.75z"/></symbol>
+    <symbol id="i-validate" viewBox="0 0 16 16"><path d="M3.25 1.75h7l2.5 2.5v4"/><path d="M3.25 1.75v12.5h4.5"/><path d="M8.75 12.25l2 2 3.5-4"/></symbol>
+    <symbol id="i-item" viewBox="0 0 16 16"><path d="M3.25 1.75h9.5v12.5h-9.5z"/><path d="M5.75 5.25h4.5M5.75 8h4.5M5.75 10.75h2.5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.75 3.25h4.5l1.5 1.5h6.5v8.5h-12.5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2.75v10.5M2.75 8h10.5"/></symbol>
+    <symbol id="i-min" viewBox="0 0 16 16"><path d="M3.5 8h9" stroke-width="1"/></symbol>
+    <symbol id="i-max" viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z" stroke-width="1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke-width="1"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 16 16"><path d="M2.25 1.75h11.5v12.5h-11.5z"/><path d="M4.75 9.25l2 2 4.5-5.5"/></symbol>
+  </defs>
 </svg>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="8" r="3.25"/><path d="M8.25 8h6M12 8v2.5M14.25 8v2"/></symbol>
   <symbol id="i-pin" viewBox="0 0 16 16"><path d="M5.75 1.75h4.5M6.5 1.75v4.5l-2.25 3h7.5l-2.25-3v-4.5M8 9.25v5"/></symbol>
@@ -610,8 +624,8 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
   <h1>Step 3a — interaction editors · variant B: “Answer it yourself”</h1>
   <div class="row">
     <ol class="path" id="path" aria-label="Paths">
-      <li data-step="choice">1 Choice: 4 answers, max 2, D fixed, 2 correct</li><li data-step="order">2 Order</li><li data-step="match">3 Match 2×3</li><li data-step="gap">4 Gap match</li>
-      <li data-step="inline">5 Inline choice</li><li data-step="entry">6 Text entry, 2 answers</li><li data-step="ext">7 Extended text, 6 lines</li><li data-step="conv">8 Choice → order</li>
+      <li data-step="choice">Choice: 4 answers, max 2, D fixed, 2 correct</li><li data-step="order">Order</li><li data-step="match">Match 2×3</li><li data-step="gap">Gap match</li>
+      <li data-step="inline">Inline choice</li><li data-step="entry">Text entry, 2 answers</li><li data-step="ext">Extended text, 6 lines</li><li data-step="conv">Choice → order</li>
     </ol>
     <button type="button" class="proto-btn" id="p-reset">Start again</button>
   </div>
@@ -1017,7 +1031,7 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
     if (o.type === 'choice' && to === 'order') return {
       kept: ['The question text and ' + o.choices.length + ' answers (they become the steps, in the same order)', 'Shuffle' + (o.choices.some(function (c) { return c.fixed; }) ? ' and “keep in place” on ' + o.choices.filter(function (c) { return c.fixed; }).map(function (c) { return L[o.choices.indexOf(c)]; }).join(', ') : ''), 'Answer names (' + o.choices.map(function (c) { return c.id; }).join(', ') + ')', 'Style classes, language and labels'],
       changed: ['Answer key: “' + (keyText(o) || 'none') + '” becomes a correct order — the order of the steps as they are now. Check it under Answer key.', 'Shuffle is switched on: an order question that is not shuffled shows the answer.', 'The answer variable changes from ' + (o.max === 1 ? 'one' : 'several') + ' identifier(s) to an ordered list (cardinality ordered).'],
-      dropped: ['“Students may pick ' + rangeText(o) + '” — order uses “order all” or “pick and order some” instead', o.orient === 'horizontal' ? '' : '', 'Labels A, B, C are kept as a class but order shows numbers by default'].filter(Boolean) };
+      dropped: ['“Students choose ' + (o.max === 1 ? 'one answer' : rangeText(o)) + '” — order uses “order all” or “pick and order some” instead', o.orient === 'horizontal' ? '' : '', 'Labels A, B, C are kept as a class but order shows numbers by default'].filter(Boolean) };
     if (o.type === 'order' && to === 'choice') return { kept: ['Question text and steps (they become answers)', 'Shuffle and keep-in-place'], changed: ['The correct order becomes: first step is the correct answer (one answer). Check it.', 'Answer variable becomes one identifier (single).'], dropped: ['The order itself'] };
     return { kept: ['Question text, accepted answers'], changed: ['Box size'], dropped: [] };
   }

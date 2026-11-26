@@ -1078,7 +1078,10 @@
       "source": [
         "info-model"
       ],
-      "correction": null
+      "correction": {
+        "kind": "opmerking",
+        "note": "Officiële voorbeelden declareren SCORE soms als integer. Blijft een fout (MUST in info §2.2.2.3); bij import biedt de editor aan het type naar float om te zetten en controleert dan de regels die SCORE zetten (integer-expressies vragen qti-integer-to-float)."
+      }
     },
     {
       "id": "BIND-04",
@@ -1274,17 +1277,20 @@
     {
       "id": "PKG-03",
       "title": "Afhankelijkheden zijn compleet",
-      "requirement": "Een resource die naar iets anders verwijst (een toets naar items, een item naar een stimulus of gedeelde media) heeft daarvoor een dependency, of bevat het bestand zelf als file. dependency/@identifierref wijst naar een bestaande resource.",
+      "requirement": "Elk bestand waar een resource naar verwijst, staat in die resource als file of is bereikbaar via een dependency op een resource die het bevat. dependency/@identifierref wijst naar een bestaande resource. Een verwijzing naar een bestand dat wel elders in het manifest staat maar zonder dependency, is een waarschuwing: het Implementation Guide noemt een dependency een mogelijkheid ('can be used'), geen eis. Een bestand dat nergens in het manifest staat, valt onder PKG-01 (fout).",
       "context": "imscp:dependency, imscp:resource",
-      "check": "elke externe verwijzing (href, src, data, stylesheet, catalog-bestanden) ⇒ bestand in eigen files of via dependency bereikbaar; identifierref bestaat (IDREF).",
-      "severity": "error",
+      "check": "externe verwijzing ⇒ eigen file of via dependency bereikbaar (anders: in manifest elders ⇒ warning; nergens ⇒ PKG-01); identifierref bestaat (IDREF).",
+      "severity": "warning",
       "specRef": [
         "impl§6#h.5esb962k7g83"
       ],
       "source": [
         "impl"
       ],
-      "correction": null
+      "correction": {
+        "kind": "opmerking",
+        "note": "Na toetsing aan het officiële corpus (veel pakketten zonder dependencies) teruggebracht van error naar warning; de editor schrijft bij export wel altijd volledige dependencies (ADR 0015)."
+      }
     },
     {
       "id": "PKG-04",

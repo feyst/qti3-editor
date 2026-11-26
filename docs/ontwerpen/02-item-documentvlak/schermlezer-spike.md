@@ -14,9 +14,9 @@ Datum: 2026-11-26 · Eigenaar: toegankelijkheid · Voor: `ontwerper-a` (schrijft
 3. **Niet: variant A** (`role="textbox"` op het hele vel). Technisch werkt het in Chromium, maar de ARIA-regel
    "kinderen van een textbox zijn presentational" maakt knoppen en groepen in schermlezers onbetrouwbaar,
    en ADR 0019 sluit het al uit. Variant A staat in de spike als referentie.
-4. **Wat de spike al hard bewees** (automatisch, Chromium): vijf bouwregels hieronder (R1–R5). Die zijn
+4. **Wat de spike al hard bewees** (automatisch, Chromium en WebKit): acht bouwregels hieronder (R1–R8). Die zijn
    voor `vlak.md` belangrijker dan de keuze tussen A, B en C.
-5. **Wat ons nog ontbreekt** zijn echte NVDA-, JAWS- en VoiceOver-uitkomsten en WebKit. Daarvoor staan hieronder
+5. **Wat ons nog ontbreekt** zijn echte NVDA-, JAWS- en VoiceOver-uitkomsten (WebKit is intussen automatisch gedraaid, zie §1b). Daarvoor staan hieronder
    scripts. De beslisregel staat in §5: faalt B op punt X, dan wordt het Y.
 
 ## 1. Wat gebouwd en getest is
@@ -36,7 +36,7 @@ vraag en drie keuzes, elk met een knop *Mark correct*, en een slotalinea. In C i
 Gemeenschappelijk toetsenbordmodel (ADR 0019): `Esc` selecteert het object, `↑/↓` lopen blokken langs,
 `Enter` bewerkt, `Alt+Shift+↑/↓` verplaatst, `Delete` verwijdert, melding via één `role=status`.
 
-### Automatische resultaten (Chromium 1.65 headless; ruwe log: `results-chromium.txt`)
+### Automatische resultaten (Chromium 1.65 en WebKit 27.2 headless; ruwe logs: `results-chromium.txt`, `results-webkit.txt`)
 
 | Controle | A | B | C |
 |---|---|---|---|
@@ -52,10 +52,35 @@ Gemeenschappelijk toetsenbordmodel (ADR 0019): `Esc` selecteert het object, `↑
 | `Alt+Shift+↓/↑` verplaatst en meldt "Moved to position 4 of 4." | ja | ja | ja |
 | `Delete` verwijdert object, `Ctrl+Z` zet het terug | ja | ja | ja, melding "Question deleted." |
 | Focus nooit op `body` na deze acties | ja | ja | ja |
-| WebKit | **niet kunnen draaien**: de host mist systeembibliotheken (`libgtk-4`, `libgstreamer…`), installatie vraagt sudo | idem | idem |
+| **WebKit 27.2**: axe, boom, toetsenbord, focus | **identiek aan Chromium** (alle rijen hierboven) | identiek | identiek |
 
-Dat sluit het "gaat het mis in de browser"-deel uit voor Chromium; het zegt **niets** over wat NVDA, JAWS of
-VoiceOver zeggen.
+Het sluit het "gaat het mis in de browser"-deel uit voor Chromium **en** WebKit (de engine op macOS en Linux); het zegt
+**niets** over wat NVDA, JAWS of VoiceOver zeggen. Verschillen tussen de engines: zie §1b.
+
+### 1b. Chromium en WebKit vergeleken
+
+Zelfde scripts (`run.js`, `nav.js`, `pointer.js`; `SPIKE_BROWSER=webkit`). Toegankelijkheidsboom in WebKit via
+Playwright `ariaSnapshot` (geen CDP).
+
+1. **Geen verschil in semantiek, toetsen of focus.** Namen en rollen komen in beide engines in de boom
+   (`aria-roledescription` staat in de WebKit-snapshot niet apart, wel als DOM-attribuut). Esc, Enter, `Alt+Shift+↑/↓`,
+   Delete, undo, panelen en "focus nooit op `body`" geven in A, B en C hetzelfde resultaat. De varianten
+   hoeven niet te veranderen.
+2. **Caretverloop met pijltjes verschilt in granulariteit, niet in uitkomst.** In beide engines loopt de caret door vraag
+   en antwoorden van A en B en blijft hij nergens hangen; het aantal toetsaanslagen per overgang verschilt (afgebroken regels
+   tellen anders; zie `results-nav-*.txt`). Schrijf geen test die een vast aantal pijltoetsen verwacht; test
+   "object bereikt binnen N regels" en het uiteindelijke blok. Variant C geeft in beide engines hetzelfde: één toets op het object.
+3. **Safari-specifiek (niet met Playwright te testen, wel bekend gedrag):** Safari slaat standaard knoppen over bij `Tab`
+   (alleen tekstvelden en koppelingen), tenzij Instellingen › Geavanceerd "Druk op Tab om elk onderdeel op een webpagina te
+   markeren" aanstaat, of met `Option+Tab`. *Mark correct* is in B dan voor een toetsenbordgebruiker zonder VoiceOver niet via
+   `Tab` bereikbaar. VoiceOver-gebruikers varen op VO-toetsen. **Aanbeveling voor `vlak.md`:** elke objectactie krijgt een toets
+   die niet van `Tab` afhangt: een sneltoets voor *Mark correct* vanuit de antwoordtekst (voorstel `Ctrl+Enter`, macOS `⌘↩`;
+   in `keymap.ts` en Alt+Q), en de actie blijft in Properties › Correct answer. Idem *Add answer* en *Delete answer*.
+4. **Muisklik op een knop in een object laat de focus op `body` (Chromium en WebKit gelijk).** Het prototype blokkeert
+   `mousedown` op *Mark correct* (`preventDefault`, om de caret in de tekst te houden). Staat de focus dan niet al in het vel,
+   dan is hij na de klik `body` (`pointer.js`). De klik zelf werkt (`aria-pressed` wisselt). Regel R8 hieronder.
+5. **R1, R2, R3 en R5** zijn in Chromium gevonden (zonder de fixes viel de focus op `body`, ontbraken namen en verdween de vraag uit het
+   model). WebKit is alleen met de gerepareerde code gedraaid en laat daarmee hetzelfde zien; het foute gedrag zonder de fixes is in WebKit niet apart gemeten.
 
 ## 2. Bouwregels die de spike afdwong (voor `vlak.md`)
 
@@ -76,6 +101,7 @@ VoiceOver zeggen.
   plakken en XML-import: de conformance-tester moet een corpusstap hebben "model na parse = verwacht model".
 - **R6. Eén `role=status` voor melding van selectie, verplaatsen, verwijderen en opslaan** en een `setTimeout` van ~30 ms
   tussen leegmaken en vullen, zodat dezelfde tekst twee keer achter elkaar toch wordt voorgelezen.
+- **R8. Muisklik op een knop in een node view herstelt de focus in het vel** (`view.focus()` als de focus niet al in de editor staat; zie §1b, punt 4).
 - **R7. Inline atomen kosten één extra toetsaanslag** (pijl selecteert eerst, volgende pijl gaat verder). Kondig dat aan
   ("Answer box, selected") en laat `Enter` op het atoom de eigenschappen openen.
 
@@ -107,8 +133,8 @@ hetzelfde voelt, ook al verschilt de uitvoering.
 3. **VoiceOver + Safari op contenteditable met `role="document"`.** VoiceOver behandelt contenteditable vaak als tekstveld
    en negeert rollen op het element. Er is geen manier om dat vooraf uit de DOM af te leiden.
 4. **Browse- versus focusmodus-overgangen** bij Tab van de editor naar *Mark correct* en terug.
-5. **WebKit** (Safari, en de Tauri-webview op macOS en Linux): onze toetsen (Esc, Alt+Shift+pijl) en de focusafhandeling
-   zijn alleen in Chromium getest.
+5. **Echt Safari en de Tauri-webviews** (WKWebView, WebKitGTK): Playwright-WebKit deelt de engine maar niet Safari's
+   toetsenbordinstellingen en VoiceOver-koppeling (zie §1b, punt 3).
 
 ## 5. Scripts voor de opdrachtgever (NVDA en VoiceOver)
 
@@ -172,5 +198,6 @@ toegankelijkheid; wij werken `vlak.md` en de testcases daarna bij.
 - Playwright-test op de toegankelijkheidsboom (CDP `Accessibility.getFullAXTree`): per objecttype namen en rollen (zie `run.js`).
 - "Focus nooit op body" na: object selecteren, bewerken, verwijderen, verplaatsen, *Mark correct*, paneel sluiten.
 - axe op alle toestanden van het vel (met en zonder Show-standen).
-- Draai `SPIKE_BROWSER=webkit node run.js` zodra WebKit op CI beschikbaar is; de resultaten in §1 gelden alleen voor Chromium.
+- Draai `run.js` voor `chromium` en `webkit` (lokaal en CI); de resultaten in §1 en §1b gelden voor beide engines.
+- Test caretverloop op bereikbaarheid van het object, niet op een vast aantal pijltoetsen (§1b punt 2).
 - Parse-test: model na parse van de voorbeeld-QTI gelijk aan het verwachte model (R5).

@@ -23,7 +23,7 @@ for(const v of ['a','b','c']){const ctx=await b.newContext({viewport:{width:1000
  const r=await p.evaluate(()=>axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag22aa','best-practice']}));
  console.log('axe violations:',r.violations.map(x=>x.impact+' '+x.id+'('+x.nodes.length+')').join(', ')||'none');
  for(const x of r.violations)console.log('   ',x.id,x.nodes.slice(0,2).map(n=>n.target.join(' ')+' :: '+(n.failureSummary||'').split('\n')[1]).join(' | '));
- if(BROWSER==='chromium'){console.log('AX tree of editor:');console.log((await axTree(p)).join('\n'))}
+ if(BROWSER==='chromium'){console.log('AX tree of editor:');console.log((await axTree(p)).join('\n'))}else{console.log('ARIA snapshot of editor:');console.log(await p.locator('.ProseMirror').ariaSnapshot())}
  const log=async(l)=>console.log('  '+l.padEnd(30),(await D(p)).padEnd(70),'|',await sel(p));
  const ann=async()=>{await p.waitForTimeout(120);return p.evaluate(()=>document.getElementById('announce').textContent)};
  console.log('KEYBOARD');
