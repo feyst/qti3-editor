@@ -282,6 +282,10 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-07.empty-body':
     'There is nothing to show yet: add text, a picture or an interaction.',
   'validation.AUTH-08.empty-feedback': 'This feedback is empty.',
+  'validation.AUTH-09.no-label':
+    'This area has no description for screen readers: add a hotspot label.',
+  'validation.AUTH-10.document-order-is-answer':
+    'The correct order is the same as the order of the choices in the document, so a screen reader reads out the answer.',
 
   // checkSerializable: the model would not be XSD-valid QTI
   'validation.XSD.unknown-root': 'The root element "{element}" is not a QTI document element.',

@@ -729,4 +729,24 @@ describe('validation rules (catalog cases)', () => {
       'AUTH-08 positive: feedback with only an end-attempt interaction (a button) is not empty (ADR 0025)',
     );
   });
+  it('[info§5.67.6#DataCharacteristic_HotspotChoice.Attr_hotspot-label | info§5.7.7#DataCharacteristic_AssociableHotspot.Attr_hotspot-label] AUTH-09 positive: hotspots with hotspot-label, aria-label or aria-labelledby', () => {
+    runCase('AUTH-09 positive: hotspots with hotspot-label, aria-label or aria-labelledby');
+  });
+  it('[info§5.67.6#DataCharacteristic_HotspotChoice.Attr_hotspot-label | info§5.7.7#DataCharacteristic_AssociableHotspot.Attr_hotspot-label] AUTH-09 negative: hotspot-choice and associable-hotspot without a label', () => {
+    runCase('AUTH-09 negative: hotspot-choice and associable-hotspot without a label');
+  });
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle] AUTH-10 positive: correct order differs from document order, or the order is shuffled', () => {
+    runCase(
+      'AUTH-10 positive: correct order differs from document order, or the order is shuffled',
+    );
+  });
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle] AUTH-10 positive: document order equals the answer, but shuffle is true', () => {
+    runCase('AUTH-10 positive: document order equals the answer, but shuffle is true');
+  });
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle] AUTH-10 negative: order without shuffle whose answer is the document order', () => {
+    runCase('AUTH-10 negative: order without shuffle whose answer is the document order');
+  });
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle] AUTH-10 negative: graphic order whose answer is the document order (prefix of two)', () => {
+    runCase('AUTH-10 negative: graphic order whose answer is the document order (prefix of two)');
+  });
 });

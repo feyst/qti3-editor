@@ -224,3 +224,42 @@ export const AUTH_08 = defineRule({
     }
   },
 });
+
+export const AUTH_09 = defineRule({
+  id: 'AUTH-09',
+  scopes: ITEM,
+  messages: ['no-label'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el, 'qti-hotspot-choice', 'qti-associable-hotspot')) continue;
+      const named = ['hotspot-label', 'aria-label'].some((a) => (attr(el, a) ?? '') !== '');
+      if (!named && attr(el, 'aria-labelledby') === undefined) {
+        report(el, 'no-label', { choice: el.name }, { attribute: 'hotspot-label' });
+      }
+    }
+  },
+});
+
+export const AUTH_10 = defineRule({
+  id: 'AUTH-10',
+  scopes: ITEM,
+  messages: ['document-order-is-answer'],
+  check(ctx, report) {
+    for (const el of interactionsOf(
+      ctx,
+      'qti-order-interaction',
+      'qti-graphic-order-interaction',
+    )) {
+      // Order without shuffle="true" keeps its document order; graphic order has no shuffle.
+      if (el.name === 'qti-order-interaction' && attr(el, 'shuffle') === 'true') continue;
+      const decl = responseOf(ctx, el);
+      const holder = decl && kids(decl.el, 'qti-correct-response')[0];
+      if (!holder) continue;
+      const values = kids(holder, 'qti-value').map((v) => textOf(v).trim());
+      const ids = qDescendants(el, CHOICE_OF[el.name] ?? '').map((c) => attr(c, 'identifier'));
+      if (values.length >= 2 && values.every((v, i) => ids[i] === v)) {
+        report(el, 'document-order-is-answer', { interaction: el.name });
+      }
+    }
+  },
+});

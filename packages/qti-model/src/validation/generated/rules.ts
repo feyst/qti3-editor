@@ -506,6 +506,22 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'authoring',
     specRef: ['policy'],
   },
+  'AUTH-09': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: [
+      'info§5.67.6#DataCharacteristic_HotspotChoice.Attr_hotspot-label',
+      'info§5.7.7#DataCharacteristic_AssociableHotspot.Attr_hotspot-label',
+    ],
+  },
+  'AUTH-10': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: [
+      'info§5.61#Data_GraphicOrderInteraction',
+      'info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle',
+    ],
+  },
 };
 
 /** BIND-02: base types and cardinalities allowed for the response declaration of an interaction. */

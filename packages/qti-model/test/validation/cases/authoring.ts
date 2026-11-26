@@ -294,4 +294,85 @@ export const authoringCases: RuleCase[] = [
         ),
     ),
   },
+  // AUTH-09
+  {
+    rule: 'AUTH-09',
+    polarity: 'positive',
+    name: 'hotspots with hotspot-label, aria-label or aria-labelledby',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('h1')) +
+        body(
+          '<qti-hotspot-interaction response-identifier="RESPONSE"><object type="image/png" data="a.png" width="10" height="10"/><qti-hotspot-choice identifier="h1" shape="rect" coords="0,0,10,10" hotspot-label="Head"/><qti-hotspot-choice identifier="h2" shape="rect" coords="0,0,10,10" aria-label="Arm"/><qti-hotspot-choice identifier="h3" shape="rect" coords="0,0,10,10" aria-labelledby="x"/></qti-hotspot-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-09',
+    polarity: 'negative',
+    name: 'hotspot-choice and associable-hotspot without a label',
+    xml: item(
+      resp('RESPONSE', 'directedPair', 'directedPair') +
+        body(
+          '<qti-graphic-associate-interaction response-identifier="RESPONSE"><object type="image/png" data="a.png" width="10" height="10"/><qti-associable-hotspot identifier="a" match-max="1" shape="rect" coords="0,0,5,5" hotspot-label=""/></qti-graphic-associate-interaction>',
+        ) +
+        '<qti-hotspot-choice identifier="z" shape="rect" coords="0,0,1,1"/>',
+    ),
+    expect: ['no-label', 'no-label'],
+    severities: ['warning', 'warning'],
+  },
+  // AUTH-10
+  {
+    rule: 'AUTH-10',
+    polarity: 'positive',
+    name: 'correct order differs from document order, or the order is shuffled',
+    xml: item(
+      resp('RESPONSE', 'ordered', 'identifier', correct('B', 'A', 'C')) +
+        body(
+          `<qti-order-interaction response-identifier="RESPONSE">${ch3}</qti-order-interaction>`,
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-10',
+    polarity: 'positive',
+    name: 'document order equals the answer, but shuffle is true',
+    xml: item(
+      resp('RESPONSE', 'ordered', 'identifier', correct('A', 'B', 'C')) +
+        body(
+          `<qti-order-interaction response-identifier="RESPONSE" shuffle="true">${ch3}</qti-order-interaction>`,
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-10',
+    polarity: 'negative',
+    name: 'order without shuffle whose answer is the document order',
+    xml: item(
+      resp('RESPONSE', 'ordered', 'identifier', correct('A', 'B', 'C')) +
+        body(
+          `<qti-order-interaction response-identifier="RESPONSE">${ch3}</qti-order-interaction>`,
+        ),
+    ),
+    expect: ['document-order-is-answer'],
+    severities: ['warning'],
+  },
+  {
+    rule: 'AUTH-10',
+    polarity: 'negative',
+    name: 'graphic order whose answer is the document order (prefix of two)',
+    xml: item(
+      resp('RESPONSE', 'ordered', 'identifier', correct('h1', 'h2')) +
+        body(
+          `<qti-graphic-order-interaction response-identifier="RESPONSE"><object type="image/png" data="a.png" width="10" height="10"/>${[
+            'h1',
+            'h2',
+            'h3',
+          ]
+            .map((id) => `<qti-hotspot-choice identifier="${id}" shape="rect" coords="0,0,1,1"/>`)
+            .join('')}</qti-graphic-order-interaction>`,
+        ),
+    ),
+    expect: ['document-order-is-answer'],
+    severities: ['warning'],
+  },
 ];
