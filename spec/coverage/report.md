@@ -9,19 +9,19 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (585/7705)**.
+Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (589/7705)**.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
 |---|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 0.0% (0/15) | 52.9% (9/17) | 0.0% (0/56) | 42.4% (25/59) |
-| Interacties en hun kind-elementen | 0.0% (0/41) | 31.7% (13/41) | 0.0% (0/2050) | 1.9% (38/2050) |
+| Interacties en hun kind-elementen | 0.0% (0/41) | 31.7% (13/41) | 0.0% (0/2050) | 1.9% (39/2050) |
 | Response processing en expressietaal | 0.0% (0/73) | 83.6% (61/73) | 0.0% (0/72) | 22.2% (16/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/80) | 2.5% (2/80) | 0.0% (0/4363) | 4.5% (196/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/80) | 2.5% (2/80) | 0.0% (0/4363) | 4.5% (198/4363) |
 | Feedback (modal, block, inline, test) | 0.0% (0/8) | 25.0% (2/8) | 0.0% (0/194) | 8.2% (16/194) |
 | Templates (declaraties, processing, template-content) | 0.0% (0/18) | 33.3% (6/18) | 0.0% (0/253) | 9.5% (24/253) |
-| Toets (test, test part, sections, outcome processing) | 0.0% (0/27) | 22.2% (6/27) | 0.0% (0/119) | 8.4% (10/119) |
+| Toets (test, test part, sections, outcome processing) | 0.0% (0/27) | 22.2% (6/27) | 0.0% (0/119) | 9.2% (11/119) |
 | Stimulus | 0.0% (0/3) | 33.3% (1/3) | 0.0% (0/67) | 0.0% (0/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/42) | 9.5% (4/42) | 0.0% (0/21) | 9.5% (2/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/98) | 66.7% (78/117) | 0.0% (0/81) | 93.8% (76/81) |
@@ -31,12 +31,12 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (585/7705)*
 | Category | UI | Tests |
 |---|---:|---:|
 | Item (declaraties, item body, stylesheets) | 0.0% (0/56) | 42.4% (25/59) |
-| Interacties en hun kind-elementen | 0.0% (0/2050) | 1.9% (38/2050) |
+| Interacties en hun kind-elementen | 0.0% (0/2050) | 1.9% (39/2050) |
 | Response processing en expressietaal | 0.0% (0/72) | 22.2% (16/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4363) | 4.5% (196/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4363) | 4.5% (198/4363) |
 | Feedback (modal, block, inline, test) | 0.0% (0/194) | 8.2% (16/194) |
 | Templates (declaraties, processing, template-content) | 0.0% (0/253) | 9.5% (24/253) |
-| Toets (test, test part, sections, outcome processing) | 0.0% (0/119) | 8.4% (10/119) |
+| Toets (test, test part, sections, outcome processing) | 0.0% (0/119) | 9.2% (11/119) |
 | Stimulus | 0.0% (0/67) | 0.0% (0/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/21) | 9.5% (2/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/81) | 93.8% (76/81) |
@@ -58,9 +58,13 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (585/7705)*
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1307; linked to at least one matrix row: 1157.
+- Tests that name a spec reference: 1313; linked to at least one matrix row: 1164.
 - References to a section without a matrix row: 29.
-- References that match no matrix row (typo or stale anchor): 63.
+- References that match no matrix row (typo or stale anchor): 67.
+  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 negative: label without tool-name and tool-version)`
+  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label on a track (visible caption name, ADR 0024) needs no tool-name)`
+  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label on the item, on a printed variable and on a digital material needs no tool-name)`
+  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label with tool-name and tool-version)`
   - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 deviation: zip-slip: entries that climb out of the extraction folder (added to the XXE rule))`
   - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 negative: document with a DOCTYPE)`
   - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 positive: document without DOCTYPE, safe paths)`
@@ -107,10 +111,6 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (585/7705)*
   - `info§2.8.2#Main2p8p2  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 negative: adaptive item in a simultaneous test part)`
   - `info§2.8.2#Main2p8p2  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 positive: non-adaptive item in a simultaneous test part)`
   - `info§2.8.3#Main2p8p3  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-01 negative: pre-condition on an item ref in a non-linear test part)`
-  - `info§2.8.3#Main2p8p3  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-01 positive: pre-condition in a linear test part)`
-  - `info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration  (packages/qti-model/test/validation/rules.generated.test.ts#PCI-01 negative: context variable not declared)`
-  - `info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration  (packages/qti-model/test/validation/rules.generated.test.ts#PCI-01 positive: context variable declared or QTI_CONTEXT)`
-  - `info§6.50#Abstract_TemplateRuleGroup  (packages/qti-model/test/validation/rules.generated.test.ts#TPL-01 negative: set-template-value on an outcome, on an undeclared variable, and with a wrong type)`
 
 ## Exceptions
 

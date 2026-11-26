@@ -97,6 +97,8 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-06](#auth-06) | Getoonde outcome wordt nooit berekend | qti-printed-variable | authoring | error | – |
 | [AUTH-07](#auth-07) | Lege item body of stimulus body | qti-item-body, qti-stimulus-body | authoring | error | – |
 | [AUTH-08](#auth-08) | Lege feedback | qti-modal-feedback, qti-feedback-block, qti-feedback-inline, qti-test-feedback | authoring | warning | – |
+| [AUTH-09](#auth-09) | Gebied zonder beschrijving | qti-hotspot-choice, qti-associable-hotspot | authoring | warning | – |
+| [AUTH-10](#auth-10) | Documentvolgorde verraadt de juiste volgorde | qti-graphic-order-interaction; qti-order-interaction[not(@shuffle='true')] | authoring | warning | – |
 
 ## EXT-01
 
@@ -1003,6 +1005,28 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Ernst: warning
 - specRef: `policy`
 - Bron: editor (ADR 0013, 0022)
+
+## AUTH-09
+
+**Gebied zonder beschrijving.** Een qti-hotspot-choice of qti-associable-hotspot heeft geen hotspot-label (en ook geen aria-label of aria-labelledby). hotspot-label is in de spec optioneel, maar is de alternatieve tekst van het gebied en moet 'in the same way as alternative text for img' behandeld worden; zonder label is het gebied voor een schermlezer naamloos (WCAG 1.1.1). Geen error zoals ALT-01: het item werkt voor de meeste kandidaten wel. 'Hidden hotspots' (waarvoor het label genegeerd wordt) definieert de spec niet nader; de regel maakt geen uitzondering.
+
+- Context: qti-hotspot-choice, qti-associable-hotspot
+- Controle: `not(@hotspot-label != '' or @aria-label != '' or @aria-labelledby) ⇒ warning.`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§5.67.6#DataCharacteristic_HotspotChoice.Attr_hotspot-label`, `info§5.7.7#DataCharacteristic_AssociableHotspot.Attr_hotspot-label`
+- Bron: editor (ADR 0022), ontwerp 3b
+
+## AUTH-10
+
+**Documentvolgorde verraadt de juiste volgorde.** Bij een volgorde-interactie waarvan de aangeboden volgorde vastligt, is de juiste volgorde gelijk aan de documentvolgorde van de keuzes. Die documentvolgorde is de lees- en tabvolgorde voor toetsenbord en schermlezer, en bij order zonder shuffle ook de beginstand op het scherm; de kandidaat krijgt het antwoord dan voorgezegd. Geldt voor qti-graphic-order-interaction (heeft geen shuffle) en qti-order-interaction met shuffle afwezig of false (default false). Alleen bij een juiste volgorde van minstens twee keuzes. De visuele positie van gebieden op de afbeelding valt erbuiten: die hoort vaak bij de vraag zelf.
+
+- Context: qti-graphic-order-interaction; qti-order-interaction[not(@shuffle='true')]
+- Controle: `correct-response van de gekoppelde responsvariabele = v1..vk met k ≥ 2 en v1..vk = de eerste k keuze-identifiers in documentvolgorde ⇒ warning.`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§5.61#Data_GraphicOrderInteraction`, `info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle`
+- Bron: editor (ADR 0022), ontwerp 3b
 
 ## Weggelaten bronregels
 

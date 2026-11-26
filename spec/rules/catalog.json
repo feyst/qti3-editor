@@ -1615,6 +1615,42 @@
       ],
       "correction": null,
       "category": "authoring"
+    },
+    {
+      "id": "AUTH-09",
+      "title": "Gebied zonder beschrijving",
+      "requirement": "Een qti-hotspot-choice of qti-associable-hotspot heeft geen hotspot-label (en ook geen aria-label of aria-labelledby). hotspot-label is in de spec optioneel, maar is de alternatieve tekst van het gebied en moet 'in the same way as alternative text for img' behandeld worden; zonder label is het gebied voor een schermlezer naamloos (WCAG 1.1.1). Geen error zoals ALT-01: het item werkt voor de meeste kandidaten wel. 'Hidden hotspots' (waarvoor het label genegeerd wordt) definieert de spec niet nader; de regel maakt geen uitzondering.",
+      "context": "qti-hotspot-choice, qti-associable-hotspot",
+      "check": "not(@hotspot-label != '' or @aria-label != '' or @aria-labelledby) ⇒ warning.",
+      "severity": "warning",
+      "specRef": [
+        "info§5.67.6#DataCharacteristic_HotspotChoice.Attr_hotspot-label",
+        "info§5.7.7#DataCharacteristic_AssociableHotspot.Attr_hotspot-label"
+      ],
+      "source": [
+        "editor (ADR 0022)",
+        "ontwerp 3b"
+      ],
+      "correction": null,
+      "category": "authoring"
+    },
+    {
+      "id": "AUTH-10",
+      "title": "Documentvolgorde verraadt de juiste volgorde",
+      "requirement": "Bij een volgorde-interactie waarvan de aangeboden volgorde vastligt, is de juiste volgorde gelijk aan de documentvolgorde van de keuzes. Die documentvolgorde is de lees- en tabvolgorde voor toetsenbord en schermlezer, en bij order zonder shuffle ook de beginstand op het scherm; de kandidaat krijgt het antwoord dan voorgezegd. Geldt voor qti-graphic-order-interaction (heeft geen shuffle) en qti-order-interaction met shuffle afwezig of false (default false). Alleen bij een juiste volgorde van minstens twee keuzes. De visuele positie van gebieden op de afbeelding valt erbuiten: die hoort vaak bij de vraag zelf.",
+      "context": "qti-graphic-order-interaction; qti-order-interaction[not(@shuffle='true')]",
+      "check": "correct-response van de gekoppelde responsvariabele = v1..vk met k ≥ 2 en v1..vk = de eerste k keuze-identifiers in documentvolgorde ⇒ warning.",
+      "severity": "warning",
+      "specRef": [
+        "info§5.61#Data_GraphicOrderInteraction",
+        "info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle"
+      ],
+      "source": [
+        "editor (ADR 0022)",
+        "ontwerp 3b"
+      ],
+      "correction": null,
+      "category": "authoring"
     }
   ],
   "removed": [
