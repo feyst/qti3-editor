@@ -17,6 +17,5 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
   `rp.coords-percent-no-size`. Tests: `describe('percentages in coords')` in `test/rp.test.ts`.
 
 ## Open
-- De cirkelstraal in procenten (% van de kleinste zijde) wacht op bevestiging van de spec-analist;
-  staat zo in ADR 0030 §2. Wijzigt het, dan alleen `axisOf` in `src/rp/geometry.ts` aanpassen.
 - Conformance-gevallen met `%` in `packages/conformance/rp-cases` zijn niet toegevoegd (niet mijn pakket).
+- Cirkelstraal in procenten (% van de kleinste zijde) is bevestigd: info §7.9 (Coords).
