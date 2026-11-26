@@ -58,9 +58,9 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.8% (599/7705)*
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1344; linked to at least one matrix row: 1190.
-- References to a section without a matrix row: 31.
-- References that match no matrix row (typo or stale anchor): 83.
+- Tests that name a spec reference: 1373; linked to at least one matrix row: 1217.
+- References to a section without a matrix row: 32.
+- References that match no matrix row (typo or stale anchor): 85.
   - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 negative: label without tool-name and tool-version)`
   - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label on a track (visible caption name, ADR 0024) needs no tool-name)`
   - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label on the item, on a printed variable and on a digital material needs no tool-name)`

@@ -659,4 +659,65 @@ export const authoringCases: RuleCase[] = [
     expect: ['key-outside-areas'],
     severities: ['warning'],
   },
+  // AUTH-11 (d)
+  {
+    rule: 'AUTH-11',
+    polarity: 'positive',
+    name: 'required gap and match-min choice are used in the key',
+    xml: item(
+      resp('G', 'multiple', 'directedPair', correct('W1 G1', 'W2 G2')) +
+        body(
+          '<qti-gap-match-interaction response-identifier="G"><qti-gap-text identifier="W1" match-max="1" match-min="1">a</qti-gap-text><qti-gap-text identifier="W2" match-max="1">b</qti-gap-text><blockquote><p>x <qti-gap identifier="G1" required="true"/> y <qti-gap identifier="G2"/></p></blockquote></qti-gap-match-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-11',
+    polarity: 'negative',
+    name: 'required gap and match-min choice missing from the key',
+    xml: item(
+      resp('G', 'multiple', 'directedPair', correct('W2 G2')) +
+        body(
+          '<qti-gap-match-interaction response-identifier="G"><qti-gap-text identifier="W1" match-max="1" match-min="1">a</qti-gap-text><qti-gap-text identifier="W2" match-max="1">b</qti-gap-text><blockquote><p>x <qti-gap identifier="G1" required="true"/> y <qti-gap identifier="G2"/></p></blockquote></qti-gap-match-interaction>',
+        ),
+    ),
+    expect: ['required-not-in-key', 'required-not-in-key'],
+    severities: ['error', 'error'],
+  },
+  // AUTH-15
+  {
+    rule: 'AUTH-15',
+    polarity: 'positive',
+    name: 'every gap has a word, or is required (that is AUTH-11)',
+    xml: item(
+      resp('G', 'multiple', 'directedPair', correct('W1 G1')) +
+        body(
+          '<qti-gap-match-interaction response-identifier="G"><qti-gap-text identifier="W1" match-max="1">a</qti-gap-text><qti-gap-text identifier="W2" match-max="1">b</qti-gap-text><blockquote><p>x <qti-gap identifier="G1"/> y <qti-gap identifier="G2" required="true"/></p></blockquote></qti-gap-match-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-15',
+    polarity: 'positive',
+    name: 'no key: AUTH-01 reports it; graphic gap match may leave areas empty',
+    xml: item(resp('G', 'multiple', 'directedPair') + body(gapMatch)),
+  },
+  {
+    rule: 'AUTH-15',
+    polarity: 'negative',
+    name: 'a gap that no pair targets, by correct response or positive mapping',
+    xml: item(
+      resp('G', 'multiple', 'directedPair', correct('W1 G1')) +
+        resp(
+          'G2',
+          'multiple',
+          'directedPair',
+          '<qti-mapping default-value="0"><qti-map-entry map-key="W1 G1" mapped-value="1"/><qti-map-entry map-key="W2 G2" mapped-value="0"/></qti-mapping>',
+        ) +
+        body(gapMatch) +
+        '<qti-gap-match-interaction response-identifier="G2"><qti-gap-text identifier="W1" match-max="1">a</qti-gap-text><qti-gap-text identifier="W2" match-max="1">b</qti-gap-text><p><qti-gap identifier="G1"/> <qti-gap identifier="G2"/></p></qti-gap-match-interaction>',
+    ),
+    expect: ['gap-without-word', 'gap-without-word'],
+    severities: ['warning', 'warning'],
+  },
 ];

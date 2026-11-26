@@ -344,6 +344,7 @@ export const AUTH_11 = defineRule({
     'match-max-exceeded',
     'gap-reused',
     'unknown-or-reversed',
+    'required-not-in-key',
   ],
   check(ctx, report) {
     for (const el of interactionsOf(ctx, ...CHOICE_DEFAULT_MAX.keys(), ...PAIRS)) {
@@ -423,6 +424,34 @@ export const AUTH_11 = defineRule({
         const ok =
           parts.length === allowed.length && parts.every((id, i) => allowed[i]?.has(id) === true);
         if (!ok) report(v, 'unknown-or-reversed', { interaction: el.name, value });
+      }
+    }
+    // (d) Everything that must be paired appears in the key (info 5.55.5, 5.58.6, 5.7.9, 5.131.7).
+    for (const el of interactionsOf(ctx, ...PAIRS)) {
+      const decl = responseOf(ctx, el);
+      const holder = decl && kids(decl.el, 'qti-correct-response')[0];
+      if (!holder) continue;
+      const pairs = kids(holder, 'qti-value').map((v) => textOf(v).trim().split(/\s+/));
+      const used = (id: string | undefined): number =>
+        pairs.reduce((n, pair) => n + pair.filter((t) => t === id).length, 0);
+      for (const gap of qDescendants(el, 'qti-gap')) {
+        const id = attr(gap, 'identifier');
+        if (attr(gap, 'required') === 'true' && !pairs.some((pair) => pair[1] === id)) {
+          report(gap, 'required-not-in-key', { element: gap.name, identifier: id ?? '' });
+        }
+      }
+      for (const c of qDescendants(
+        el,
+        'qti-gap-text',
+        'qti-gap-img',
+        'qti-associable-hotspot',
+        'qti-simple-associable-choice',
+      )) {
+        const min = numAttr(c, 'match-min') ?? 0;
+        const id = attr(c, 'identifier');
+        if (min >= 1 && used(id) < min) {
+          report(c, 'required-not-in-key', { element: c.name, identifier: id ?? '' });
+        }
       }
     }
   },
@@ -505,6 +534,39 @@ export const AUTH_14 = defineRule({
       const v = attr(el, 'data-qte-not-drawn');
       if (v !== undefined && v.trim() !== '' && v.trim() !== 'false') {
         report(el, 'not-drawn', { element: el.name }, { attribute: 'data-qte-not-drawn' });
+      }
+    }
+  },
+});
+
+export const AUTH_15 = defineRule({
+  id: 'AUTH-15',
+  scopes: ITEM,
+  messages: ['gap-without-word'],
+  check(ctx, report) {
+    for (const el of interactionsOf(ctx, 'qti-gap-match-interaction')) {
+      const decl = responseOf(ctx, el);
+      if (!decl) continue;
+      const correctKey = kids(decl.el, 'qti-correct-response')[0];
+      const mapping = kids(decl.el, 'qti-mapping')[0];
+      const positive = mapping
+        ? kids(mapping, 'qti-map-entry').filter((e) => Number(attr(e, 'mapped-value')) > 0)
+        : [];
+      if (!correctKey && positive.length === 0) continue;
+      const targets = new Set<string>();
+      const values = [
+        ...(correctKey ? kids(correctKey, 'qti-value').map((v) => textOf(v)) : []),
+        ...positive.map((e) => attr(e, 'map-key') ?? ''),
+      ];
+      for (const v of values) {
+        const target = v.trim().split(/\s+/)[1];
+        if (target !== undefined) targets.add(target);
+      }
+      for (const gap of qDescendants(el, 'qti-gap')) {
+        const id = attr(gap, 'identifier') ?? '';
+        if (!targets.has(id) && attr(gap, 'required') !== 'true') {
+          report(gap, 'gap-without-word', { gap: id, interaction: el.name });
+        }
       }
     }
   },

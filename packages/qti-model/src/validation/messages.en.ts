@@ -300,6 +300,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-13.key-outside-areas':
     'The correct point {point} is not in an area that scores points, so the shown solution scores nothing.',
   'validation.AUTH-14.not-drawn': 'This area is not drawn yet: draw it or remove it.',
+  'validation.AUTH-11.required-not-in-key':
+    'The {element} "{identifier}" must be paired, but the correct response does not use it enough.',
+  'validation.AUTH-15.gap-without-word': 'The gap "{gap}" has no correct word in the key.',
   'validation.AUTH-10.document-order-is-answer':
     'The correct order is the same as the order of the choices in the document, so a screen reader reads out the answer.',
 

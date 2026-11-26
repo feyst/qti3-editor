@@ -533,6 +533,8 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max',
       'info§5.57#Data_GapMatchInteraction',
       'info§5.60#Data_GraphicGapMatchInteraction',
+      'info§5.55.5#DataCharacteristic_Gap.Attr_required',
+      'info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min',
     ],
   },
   'AUTH-12': {
@@ -559,6 +561,14 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     specRef: [
       'info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension',
       'info§7.9#Derived_Coords',
+    ],
+  },
+  'AUTH-15': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: [
+      'info§5.57#Data_GapMatchInteraction',
+      'info§5.55.5#DataCharacteristic_Gap.Attr_required',
     ],
   },
 };
