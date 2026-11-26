@@ -532,6 +532,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations',
       'info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max',
       'info§5.57#Data_GapMatchInteraction',
+      'info§5.60#Data_GraphicGapMatchInteraction',
     ],
   },
 };

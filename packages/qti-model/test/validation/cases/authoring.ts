@@ -449,4 +449,27 @@ export const authoringCases: RuleCase[] = [
     xml: item(resp('G', 'multiple', 'directedPair', correct('W1 G1', 'W2 G1')) + body(gapMatch)),
     expect: ['gap-reused'],
   },
+  {
+    rule: 'AUTH-11',
+    polarity: 'positive',
+    name: 'graphic gap match: two choices on one area with match-max 2, no max-associations (info 5.60)',
+    xml: item(
+      resp('G', 'multiple', 'directedPair', correct('W1 H1', 'W2 H1', 'W1 H2')) +
+        body(
+          '<qti-graphic-gap-match-interaction response-identifier="G"><object type="image/png" data="a.png" width="10" height="10"/><qti-gap-img identifier="W1" match-max="0"><img src="a.png" alt="a" width="1" height="1"/></qti-gap-img><qti-gap-img identifier="W2" match-max="1"><img src="a.png" alt="b" width="1" height="1"/></qti-gap-img><qti-associable-hotspot identifier="H1" match-max="2" shape="rect" coords="0,0,5,5"/><qti-associable-hotspot identifier="H2" match-max="0" shape="rect" coords="5,5,9,9"/></qti-graphic-gap-match-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-11',
+    polarity: 'negative',
+    name: 'graphic gap match: an area used more often than its match-max',
+    xml: item(
+      resp('G', 'multiple', 'directedPair', correct('W1 H1', 'W2 H1')) +
+        body(
+          '<qti-graphic-gap-match-interaction response-identifier="G"><object type="image/png" data="a.png" width="10" height="10"/><qti-gap-img identifier="W1" match-max="1"><img src="a.png" alt="a" width="1" height="1"/></qti-gap-img><qti-gap-img identifier="W2" match-max="1"><img src="a.png" alt="b" width="1" height="1"/></qti-gap-img><qti-associable-hotspot identifier="H1" match-max="1" shape="rect" coords="0,0,5,5"/></qti-graphic-gap-match-interaction>',
+        ),
+    ),
+    expect: ['match-max-exceeded'],
+  },
 ];

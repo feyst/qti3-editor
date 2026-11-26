@@ -277,9 +277,10 @@ const CHOICE_DEFAULT_MAX = new Map<string, number | undefined>([
   ['qti-order-interaction', undefined],
   ['qti-graphic-order-interaction', undefined],
 ]);
+/** Gap match only: a gap holds one choice and its count bounds the pairs (ADR 0026). Graphic gap
+ * match has neither (info 5.60): there only match-max limits. */
 const GAP_MATCH: Readonly<Record<string, string>> = {
   'qti-gap-match-interaction': 'qti-gap',
-  'qti-graphic-gap-match-interaction': 'qti-associable-hotspot',
 };
 const PAIRS = [
   'qti-associate-interaction',
@@ -310,9 +311,11 @@ export const AUTH_11 = defineRule({
         const gapName = GAP_MATCH[el.name];
         max = gapName
           ? qDescendants(el, gapName).length
-          : isPairs
-            ? 1
-            : CHOICE_DEFAULT_MAX.get(el.name);
+          : el.name === 'qti-graphic-gap-match-interaction'
+            ? undefined
+            : isPairs
+              ? 1
+              : CHOICE_DEFAULT_MAX.get(el.name);
       }
       const p = { interaction: el.name, count, min, max: max ?? 0 };
       if (max !== undefined && max !== 0 && count > max) {

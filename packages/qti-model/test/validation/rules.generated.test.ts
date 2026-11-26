@@ -752,21 +752,29 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle | info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed] AUTH-10 negative: shuffle true but every choice fixed shuffles nothing', () => {
     runCase('AUTH-10 negative: shuffle true but every choice fixed shuffles nothing');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction] AUTH-11 positive: correct response within max-choices, and gap match without max-associations', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 positive: correct response within max-choices, and gap match without max-associations', () => {
     runCase(
       'AUTH-11 positive: correct response within max-choices, and gap match without max-associations',
     );
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction] AUTH-11 negative: more values than max-choices (default 1), fewer than min-choices', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 negative: more values than max-choices (default 1), fewer than min-choices', () => {
     runCase('AUTH-11 negative: more values than max-choices (default 1), fewer than min-choices');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction] AUTH-11 negative: more pairs than max-associations', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 negative: more pairs than max-associations', () => {
     runCase('AUTH-11 negative: more pairs than max-associations');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction] AUTH-11 negative: a choice is used in more pairs than its match-max', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 negative: a choice is used in more pairs than its match-max', () => {
     runCase('AUTH-11 negative: a choice is used in more pairs than its match-max');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction] AUTH-11 negative: one gap with two choices', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 negative: one gap with two choices', () => {
     runCase('AUTH-11 negative: one gap with two choices');
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 positive: graphic gap match: two choices on one area with match-max 2, no max-associations (info 5.60)', () => {
+    runCase(
+      'AUTH-11 positive: graphic gap match: two choices on one area with match-max 2, no max-associations (info 5.60)',
+    );
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction] AUTH-11 negative: graphic gap match: an area used more often than its match-max', () => {
+    runCase('AUTH-11 negative: graphic gap match: an area used more often than its match-max');
   });
 });
