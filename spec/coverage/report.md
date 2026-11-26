@@ -9,14 +9,14 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.8% (599/7705)**.
+Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.8% (601/7705)**.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
 |---|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 0.0% (0/15) | 58.8% (10/17) | 0.0% (0/56) | 42.4% (25/59) |
-| Interacties en hun kind-elementen | 0.0% (0/41) | 34.1% (14/41) | 0.0% (0/2050) | 2.2% (45/2050) |
+| Interacties en hun kind-elementen | 0.0% (0/41) | 34.1% (14/41) | 0.0% (0/2050) | 2.3% (47/2050) |
 | Response processing en expressietaal | 0.0% (0/73) | 83.6% (61/73) | 0.0% (0/72) | 22.2% (16/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/80) | 2.5% (2/80) | 0.0% (0/4363) | 4.6% (200/4363) |
 | Feedback (modal, block, inline, test) | 0.0% (0/8) | 25.0% (2/8) | 0.0% (0/194) | 8.2% (16/194) |
@@ -31,7 +31,7 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.8% (599/7705)*
 | Category | UI | Tests |
 |---|---:|---:|
 | Item (declaraties, item body, stylesheets) | 0.0% (0/56) | 42.4% (25/59) |
-| Interacties en hun kind-elementen | 0.0% (0/2050) | 2.2% (45/2050) |
+| Interacties en hun kind-elementen | 0.0% (0/2050) | 2.3% (47/2050) |
 | Response processing en expressietaal | 0.0% (0/72) | 22.2% (16/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4363) | 4.6% (200/4363) |
 | Feedback (modal, block, inline, test) | 0.0% (0/194) | 8.2% (16/194) |
@@ -58,9 +58,9 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.8% (599/7705)*
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1373; linked to at least one matrix row: 1217.
+- Tests that name a spec reference: 1377; linked to at least one matrix row: 1221.
 - References to a section without a matrix row: 32.
-- References that match no matrix row (typo or stale anchor): 85.
+- References that match no matrix row (typo or stale anchor): 87.
   - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 negative: label without tool-name and tool-version)`
   - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label on a track (visible caption name, ADR 0024) needs no tool-name)`
   - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label on the item, on a printed variable and on a digital material needs no tool-name)`

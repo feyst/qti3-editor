@@ -80,6 +80,11 @@ export interface RpCase {
    * strings sit in JSON). Default namespace is the QTI ASI namespace.
    */
   readonly responseDeclarations?: readonly string[];
+  /**
+   * The `qti-item-body` element as an XML string. Default: one paragraph. Set it when the case
+   * needs an interaction, for example the image whose size percent coordinates refer to.
+   */
+  readonly itemBody?: string;
   /** `qti-outcome-declaration` elements. */
   readonly outcomeDeclarations?: readonly string[];
   /** `qti-template-declaration` elements. */

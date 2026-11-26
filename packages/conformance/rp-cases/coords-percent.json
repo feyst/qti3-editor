@@ -1,0 +1,913 @@
+{
+  "subject": "coordinates in percent (area mapping, template map_response_point, qti-inside)",
+  "specRef": "info§7.9",
+  "context": "response",
+  "cases": [
+    {
+      "id": "area-rect-percent-hit",
+      "title": "rect in percent: a point inside the pixel rectangle counts",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "Image 200 x 100 pixels. rect 10%,20%,50%,80% is 20,20,100,80 pixels; (80,50) is inside. Read as pixels (10,20,50,80) it would miss, so this tells percent from pixels. Per-axis rule: info§7.9 and ADR 0030 section 2.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='10%,20%,50%,80%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [80, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "area-rect-percent-miss",
+      "title": "rect in percent: a point inside the rectangle as pixels, outside as percent, does not count",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "Image 200 x 100 pixels. rect 10%,20%,50%,80% is 20,20,100,80 pixels; (15,50) is left of it. Read as pixels (10,20,50,80) it would hit.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='10%,20%,50%,80%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [15, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "area-rect-mixed-pixels-and-percent",
+      "title": "rect with pixels and percentages mixed",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "Image 200 x 100 pixels. rect 20,10%,60%,90 is x 20 to 120 (60% of 200), y 10 (10% of 100) to 90; (110,50) is inside.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='20,10%,60%,90' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [110, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "area-circle-percent-radius-smaller-side-hit",
+      "title": "circle in percent: the radius is a percentage of the smaller side (inside)",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "Image 200 x 100 pixels. circle 50%,50%,40%: centre (100,50), radius 40% of min(200,100)=100, so 40 pixels (info§7.9: 'the radius should be the smaller value of the two'). (125,50) is 25 pixels from the centre.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='circle' coords='50%,50%,40%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [125, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "area-circle-percent-radius-smaller-side-miss",
+      "title": "circle in percent: the radius is not taken from the width",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "Image 200 x 100 pixels. Same circle, radius 40 pixels. (160,50) is 60 pixels from the centre: outside. With the width as base the radius would be 80 and it would hit.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='circle' coords='50%,50%,40%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [160, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "area-circle-percent-tall-image",
+      "title": "circle in percent on a tall image: smaller side is the width",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "Image 100 x 300 pixels. circle 50%,50%,40%: centre (50,150), radius 40% of min(100,300)=100, so 40 pixels. (50,200) is 50 pixels away: outside (with the height as base it would hit).",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='100' height='300'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='circle' coords='50%,50%,40%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 200]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "area-ellipse-percent-horizontal-radius-hit",
+      "title": "ellipse in percent: horizontal radius against the width",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "Image 200 x 100 pixels. ellipse 50%,50%,25%,40%: centre (100,50), rx 25% of 200 = 50, ry 40% of 100 = 40. (140,50) is 40 pixels right: inside.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='ellipse' coords='50%,50%,25%,40%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [140, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "area-ellipse-percent-vertical-radius-miss",
+      "title": "ellipse in percent: vertical radius against the height",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "Image 200 x 100 pixels. Same ellipse: ry is 40 pixels. (100,95) is 45 below the centre: outside. With the width as base ry would be 100 and it would hit.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='ellipse' coords='50%,50%,25%,40%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [100, 95]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "area-poly-percent-hit",
+      "title": "poly in percent: a point inside the triangle counts",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "Image 200 x 100 pixels. poly 10%,10%,90%,10%,50%,90% is (20,10),(180,10),(100,90); (100,50) is inside. Read as pixels the triangle (10,10),(90,10),(50,90) would not contain it.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='poly' coords='10%,10%,90%,10%,50%,90%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [100, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "area-poly-percent-miss",
+      "title": "poly in percent: a point outside the triangle does not count",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "Image 200 x 100 pixels. Same triangle; at y=80 it spans only x 88 to 112, so (30,80) is outside.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='poly' coords='10%,10%,90%,10%,50%,90%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [30, 80]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "area-percent-no-size-not-hit",
+      "title": "no known image size: the percentage area does not match",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "The interaction's object has no width and height. The area cannot be evaluated: the entry counts as not hit (default 0), it is not read as pixels. Read as pixels, rect 10%,10%,90%,90% would be 10,10,90,90 and contain (50,50).",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='10%,10%,90%,90%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "area-percent-size-is-percentage-not-hit",
+      "title": "image width and height are themselves percentages: not evaluable",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "object width='100%' height='100%' is not a size in pixels; the area is not evaluated and does not match.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='100%' height='100%'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='10%,10%,90%,90%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "id": "area-pixels-need-no-size",
+      "title": "pixel coordinates are evaluated without a known image size",
+      "specRef": [
+        "info§7.9",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§7.22#Derived_MapResponse"
+      ],
+      "note": "A pixel area does not depend on the image: rect 10,10,90,90 contains (50,50) although the object has no size (ADR 0030 section 2: only percentages need it).",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping><qti-area-map-entry shape='rect' coords='10,10,90,90' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response-point identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "template-map-response-point-percent-hit",
+      "title": "template map_response_point: a percentage area is scored against the image",
+      "specRef": ["info§7.9", "info§2.5.1"],
+      "note": "Image 200 x 100 pixels. rect 10%,20%,50%,80% is 20,20,100,80 pixels; (80,50) scores the mapped value 2.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping default-value='0.5'><qti-area-map-entry shape='rect' coords='10%,20%,50%,80%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [80, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "template-map-response-point-percent-no-size",
+      "title": "template map_response_point: no image size, the area does not match (default value)",
+      "specRef": ["info§7.9", "info§2.5.1"],
+      "note": "No size: the entry is not hit, so the point gets the area mapping's default-value 0.5, not the mapped value.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='RESPONSE' max-choices='1'><object type='image/png' data='map.png'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='point'><qti-area-mapping default-value='0.5'><qti-area-map-entry shape='rect' coords='10%,10%,90%,90%' mapped-value='2'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": {
+        "template": "map_response_point"
+      },
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      }
+    },
+    {
+      "id": "inside-rect-percent-inside",
+      "title": "qti-inside rect in percent: inside",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "Image 200 x 100 pixels. rect 10%,20%,50%,80% is 20,20,100,80 pixels; (80,50) is inside.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='10%,20%,50%,80%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [80, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "inside-rect-percent-outside",
+      "title": "qti-inside rect in percent: outside",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "Image 200 x 100 pixels. (15,50) is left of the rectangle; as pixels (10,20,50,80) it would be inside.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='10%,20%,50%,80%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [15, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "inside-circle-percent-inside",
+      "title": "qti-inside circle in percent: inside",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "Image 200 x 100 pixels. circle 50%,50%,40%: centre (100,50), radius 40 pixels (smaller side). (125,50) is inside.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='50%,50%,40%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [125, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "inside-circle-percent-outside",
+      "title": "qti-inside circle in percent: outside, radius not from the width",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "Image 200 x 100 pixels. (160,50) is 60 pixels from the centre: outside a radius of 40.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='50%,50%,40%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [160, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "inside-ellipse-percent-inside",
+      "title": "qti-inside ellipse in percent: inside",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "Image 200 x 100 pixels. ellipse 50%,50%,25%,40%: rx 50, ry 40. (140,50) is inside.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='50%,50%,25%,40%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [140, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "inside-ellipse-percent-outside",
+      "title": "qti-inside ellipse in percent: outside on the vertical axis",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "Image 200 x 100 pixels. (100,95) is 45 below the centre, ry is 40: outside.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='50%,50%,25%,40%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [100, 95]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "inside-poly-percent-inside",
+      "title": "qti-inside poly in percent: inside",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "Image 200 x 100 pixels. poly 10%,10%,90%,10%,50%,90% is (20,10),(180,10),(100,90); (100,50) is inside.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='10%,10%,90%,10%,50%,90%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [100, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "inside-poly-percent-outside",
+      "title": "qti-inside poly in percent: outside",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "Image 200 x 100 pixels. (30,80) is outside the triangle.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='10%,10%,90%,10%,50%,90%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [30, 80]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "inside-percent-no-size-is-null",
+      "title": "qti-inside in percent without a known image size is NULL",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "The interaction's object has no size: the area cannot be evaluated and qti-inside gives NULL (ADR 0030 section 2), not true or false.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='10%,10%,90%,90%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "inside-percent-size-is-percentage-is-null",
+      "title": "qti-inside in percent when the image size is a percentage is NULL",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "object width='100%' height='100%': no size in pixels, qti-inside gives NULL.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='100%' height='100%'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='10%,10%,90%,90%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "inside-pixels-need-no-size",
+      "title": "qti-inside in pixels needs no image size",
+      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "note": "rect 10,10,90,90 contains (50,50) with no image size: only percentages need the image.",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png'/></qti-select-point-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='10,10,90,90'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    }
+  ]
+}

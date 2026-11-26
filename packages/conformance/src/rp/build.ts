@@ -7,6 +7,11 @@ export interface ItemParts {
   readonly responseDeclarations?: readonly string[];
   readonly outcomeDeclarations?: readonly string[];
   readonly templateDeclarations?: readonly string[];
+  /**
+   * The `qti-item-body` element as an XML string; default `<qti-item-body><p>RP case</p></qti-item-body>`.
+   * Cases that need an interaction (the image size of percent coordinates, ADR 0030) set it.
+   */
+  readonly itemBody?: string;
   /** Default: no response processing element. */
   readonly responseProcessing?: RpCase['responseProcessing'];
   /** The `qti-template-processing` element as an XML string (template cases). */
@@ -30,7 +35,7 @@ export function buildItemXml(c: ItemParts): string {
     ...(c.outcomeDeclarations ?? []),
     ...(c.templateDeclarations ?? []),
     ...(c.templateProcessing === undefined ? [] : [c.templateProcessing]),
-    '<qti-item-body><p>RP case</p></qti-item-body>',
+    c.itemBody ?? '<qti-item-body><p>RP case</p></qti-item-body>',
     ...rp,
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
