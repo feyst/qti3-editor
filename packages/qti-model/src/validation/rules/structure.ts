@@ -142,6 +142,8 @@ export const LABEL_01 = defineRule({
       (el) =>
         attr(el, 'label') !== undefined &&
         !isQ(el, 'qti-printed-variable') &&
+        // track: label is the visible caption-track name (impl §3.7.9.3, ADR 0024).
+        el.name !== 'track' &&
         ctx.ancestors(el).some((a) => isQ(a, 'qti-item-body')),
     );
     if (!labelled) return;

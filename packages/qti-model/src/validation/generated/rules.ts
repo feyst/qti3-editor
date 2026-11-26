@@ -203,7 +203,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'LABEL-01': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§5.20.5#DataCharacteristic_BaseSequenceXBase.Attr_label'],
+    specRef: [
+      'info§5.20.5#DataCharacteristic_BaseSequenceXBase.Attr_label',
+      'info§5.17.5#DataCharacteristic_BaseSequenceEmpty.Attr_label',
+      'impl§3.7.9.3#audio-and-video-tracks',
+    ],
   },
   'DECL-01': {
     severity: 'error',

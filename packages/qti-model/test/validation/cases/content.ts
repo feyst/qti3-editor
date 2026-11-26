@@ -216,6 +216,16 @@ export const contentCases: RuleCase[] = [
       'label="Readable name"',
     ),
   },
+  {
+    rule: 'LABEL-01',
+    polarity: 'positive',
+    name: 'label on a track (visible caption name, ADR 0024) needs no tool-name',
+    xml: item(
+      body(
+        '<p><video src="a.mp4" width="10" height="10"><track src="a.vtt" kind="captions" srclang="nl" label="Nederlands"/></video></p>',
+      ),
+    ),
+  },
   // LANG-01
   {
     rule: 'LANG-01',
