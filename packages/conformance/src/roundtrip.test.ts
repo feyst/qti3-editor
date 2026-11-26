@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  cp,
   parseDocument,
   parseItem,
   parseStimulus,
@@ -185,6 +186,29 @@ describe.skipIf(skipWithoutSpec('examples'))('round-trip of the official example
       600_000,
     );
   }
+
+  specTest(
+    ['impl§6.2', 'info§2.1'],
+    'every official manifest, upgraded to CP 3.0.1 (ADR 0006), is valid and is written to cp/',
+    async () => {
+      const list = selectExamples({ kind: 'manifest' });
+      expect(list.length).toBeGreaterThan(0);
+      const outputs = list.map((e) => {
+        const doc = cp.parseManifest(readExample(e));
+        const upgraded = cp.writeManifest(doc).xml;
+        // upgradeManifest works on a copy and the written form is that upgrade.
+        expect(serializeXml(cp.upgradeManifest(doc).document)).toBe(upgraded);
+        return upgraded;
+      });
+      const results = await validateQtiAll(outputs, { version: '3.0.1' });
+      const bad = results.flatMap((r, i) =>
+        r.valid ? [] : [`${list[i]?.id ?? '?'}: ${r.errors[0]?.message ?? ''}`],
+      );
+      expect(bad).toEqual([]);
+      writeOutputs('cp', list, outputs);
+    },
+    600_000,
+  );
 
   it('leaves the known-invalid items equally invalid after a round trip', async () => {
     const list = selectExamples({ kind: 'item', valid: false });

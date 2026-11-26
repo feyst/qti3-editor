@@ -133,7 +133,7 @@ jobs:
         run: |
           # Layout (contract with packages/conformance/src/roundtrip.test.ts):
           #   asi/       items, stimuli, tests, sections   -> asi-3.0.1 (required, must not be empty)
-          #   cp/        manifests upgraded to CP 3.0.1    -> cp-3.0.1  (empty until the upgrade exists)
+          #   cp/        manifests upgraded to CP 3.0.1    -> cp-3.0.1  (required, must not be empty)
           #   cp-3.0.0/  manifests kept at CP 3.0.0        -> cp-3.0.0
           # One call per schema: compilation costs ~10 s per call.
           has_xml() { [ -n "$(find "roundtrip-out/$1" -name '*.xml' -print -quit 2>/dev/null)" ]; }
@@ -142,8 +142,8 @@ jobs:
             exit 1
           fi
           if ! has_xml cp; then
-            # TODO: make this an error once qti-model upgrades manifests to CP 3.0.1 (ADR 0006).
-            echo "::warning::No CP 3.0.1 manifests in roundtrip-out/cp yet"
+            echo "::error::No CP 3.0.1 manifests in roundtrip-out/cp"
+            exit 1
           fi
           status=0
           for pair in asi:asi-3.0.1 cp:cp-3.0.1 cp-3.0.0:cp-3.0.0; do
