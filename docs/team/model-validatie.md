@@ -12,8 +12,8 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - ADR 0025: PKG-01 meldt `referenced-file-missing`; PKG-03 meldt alleen bestanden in het pakket;
   AUTH-08 telt interacties en `qti-printed-variable` mee; STIM-01 heeft `wrong-resource-type`.
 - AUTH-09 (gebied zonder label) en AUTH-10 (documentvolgorde is het antwoord; ook bij shuffle met alleen fixed keuzes).
-- AUTH-11 (sleutel buiten de grenzen, error; ADR 0026): min/max-choices, min/max-associations, match-max, gap dubbel gebruikt.
-- Stand: tsc, eslint en de volledige qti-model-suite groen (1222 tests).
+- AUTH-11 (sleutel buiten de grenzen, error; ADR 0026): min/max-choices, min/max-associations, match-max, gap dubbel gebruikt (alleen gap match; bij graphic gap match begrenst alleen match-max, info §5.60). Clausule (c): `unknown-or-reversed` voor onbekende of omgekeerde identifiers in sleutelwaarden.
+- Stand: tsc, eslint en de volledige qti-model-suite groen (1226 tests).
 
 ## Werkwijze
 - Catalogus wijzigt: `pnpm generate:rules`, dan `pnpm generate:rule-tests` (vanuit `packages/qti-model`).
