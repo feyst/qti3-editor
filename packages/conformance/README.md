@@ -172,12 +172,20 @@ For now the test reports and does not fail. Environment variables:
 
 ## Round trip with the model
 
-`src/roundtrip.test.ts` runs every valid official item and stimulus through `parseItem` /
+`src/roundtrip.test.ts` (which also writes its output to `out/roundtrip/`, gitignored, so that
+`node spec/tools/validate.mjs` and `validate-xerces.mjs --schema asi-3.0.1` can run over it) runs every valid official item and stimulus through `parseItem` /
 `parseStimulus` and `serializeItem` / `serializeStimulus` of `@qti3-editor/qti-model`: the output
 must equal the source after libxml2 C14N (independent of the model's own canonicalisation), and be
 valid against the declared schema and against ASI 3.0.1. Known-invalid examples must stay equally
 invalid. `src/save-open-problems.test.ts` holds the contract and state list for ADR 0013 (saving
 unfinished work gives XSD-valid output); it is skipped until the validation layer exists.
+
+## Clipboard corpus
+
+`clipboard-corpus/` holds recordings of Word and Google Docs clipboard HTML with the requirement that
+pasting gives XSD-valid QTI (ADR 0019). The current ones are synthetic stand-ins; see its README for
+recording real ones. `src/clipboard.test.ts` checks the corpus and has the paste test, skipped until the
+editor exists.
 
 ## 5. Response-processing cases (test-first, engine-independent)
 
@@ -231,13 +239,29 @@ runRpCases(adapterAroundTheEngine); // runRpCases(null) registers one skipped te
 counts these cases as spec-bound tests only once a test calls `runRpCases` with an engine (any `*.test.ts` that does so counts); cases
 that are skipped or have an open question never count.
 
+### Template processing, outcome processing and validation cases
+
+Same principles, own directories and engine interfaces (`src/rp/extra-types.ts`):
+
+- `template-cases/*.json` (`runTemplateCases(engine)`): `TemplateEngine.runTemplateProcessing({ itemXml, seed })`
+  returns template values, correct responses and default values. Random operators are
+  checked on range or set over `runs` seeds (`integerRange`, `floatRange`, `oneOf`); `varies` demands
+  that a variable takes at least two values; the same seed must give the same result.
+- `outcome-cases/*.json` (`runOutcomeCases(engine)`): `OutcomeEngine.runOutcomeProcessing({ testXml, items, seed })`
+  with per item the item XML (declarations), responses, final outcomes, `attempted` and `selected`.
+- `validation-cases/*.json` (`runValidationCases(engine)`): items that are XSD-valid but must produce
+  given findings of the validation layer (rule id + severity), per rule of `docs/validatieregels.md`.
+  Cases that are invalid by rule rather than by runtime behaviour (ADR 0018, e.g. RP-02) live here.
+
+Wiring for all three is in `src/rp/rp.test.ts` (`null` until the engine exists). The RP engine of
+`qti-model` is wired through `src/rp/qti-model-adapter.ts`.
+
 ### Scope
 
-Item-level response processing only. Not covered here, still open: the test-level and
-outcome-processing expressions (`qti-number-correct`, `-incorrect`, `-presented`, `-responded`,
-`-selected`, `qti-outcome-minimum/-maximum`, `qti-test-variables`), template processing
-(`qti-random`, `qti-random-integer`, `qti-random-float`, `qti-repeat`) and `qti-custom-operator`
-(engine-defined, not testable against the spec).
+`rp-cases` is item-level response processing; test-level expressions and template processing have
+their own directories (above). Not covered: `qti-custom-operator` (engine-defined, not testable
+against the spec). Known limit of the format: a response that was submitted as NULL cannot be told
+apart from one that was never submitted.
 
 ## Layout
 

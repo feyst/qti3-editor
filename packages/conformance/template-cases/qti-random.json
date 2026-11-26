@@ -1,0 +1,348 @@
+{
+  "subject": "qti-random",
+  "specRef": "info§5.86#Data_LogicSingle",
+  "context": "template",
+  "cases": [
+    {
+      "id": "multiple-container",
+      "title": "pick from a multiple container",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='identifier'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-random><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value><qti-base-value base-type='identifier'>C</qti-base-value><qti-base-value base-type='identifier'>D</qti-base-value></qti-multiple></qti-random></qti-set-template-value></qti-template-processing>",
+      "runs": 80,
+      "varies": ["X"],
+      "expected": {
+        "templateValues": {
+          "X": {
+            "oneOf": [
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "A"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "B"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "C"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "D"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "ordered-container",
+      "title": "pick from an ordered container",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='identifier'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-random><qti-ordered><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value><qti-base-value base-type='identifier'>C</qti-base-value><qti-base-value base-type='identifier'>D</qti-base-value></qti-ordered></qti-random></qti-set-template-value></qti-template-processing>",
+      "runs": 80,
+      "varies": ["X"],
+      "expected": {
+        "templateValues": {
+          "X": {
+            "oneOf": [
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "A"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "B"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "C"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "D"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "single-valued-container",
+      "title": "container with one value always gives that value",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL. The only value in the container is selected.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='identifier'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-random><qti-multiple><qti-base-value base-type='identifier'>ONLY</qti-base-value></qti-multiple></qti-random></qti-set-template-value></qti-template-processing>",
+      "runs": 15,
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "identifier",
+            "value": "ONLY"
+          }
+        }
+      }
+    },
+    {
+      "id": "integer-base-type",
+      "title": "integer container gives a single integer",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random><qti-ordered><qti-base-value base-type='integer'>10</qti-base-value><qti-base-value base-type='integer'>20</qti-base-value><qti-base-value base-type='integer'>30</qti-base-value></qti-ordered></qti-random></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "oneOf": [
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 10
+              },
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 20
+              },
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 30
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "float-base-type",
+      "title": "float container gives a single float",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='F' cardinality='single' base-type='float'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='F'><qti-random><qti-multiple><qti-base-value base-type='float'>0.5</qti-base-value><qti-base-value base-type='float'>1.5</qti-base-value><qti-base-value base-type='float'>2.5</qti-base-value></qti-multiple></qti-random></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["F"],
+      "expected": {
+        "templateValues": {
+          "F": {
+            "oneOf": [
+              {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 0.5
+              },
+              {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1.5
+              },
+              {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.5
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "string-base-type",
+      "title": "string container gives a single string",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='T' cardinality='single' base-type='string'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='T'><qti-random><qti-ordered><qti-base-value base-type='string'>red</qti-base-value><qti-base-value base-type='string'>green</qti-base-value><qti-base-value base-type='string'>blue</qti-base-value></qti-ordered></qti-random></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["T"],
+      "expected": {
+        "templateValues": {
+          "T": {
+            "oneOf": [
+              {
+                "cardinality": "single",
+                "baseType": "string",
+                "value": "red"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "string",
+                "value": "green"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "string",
+                "value": "blue"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "duplicates-in-container",
+      "title": "duplicate values in the container: only the set of possible results is checked",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL. The result is one of the values in the container.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='identifier'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-random><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value></qti-multiple></qti-random></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["X"],
+      "expected": {
+        "templateValues": {
+          "X": {
+            "oneOf": [
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "A"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "B"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "null-subexpression",
+      "title": "NULL sub-expression gives NULL",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL. X has default D, so a NULL result proves the rule assigned NULL.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='identifier'><qti-default-value><qti-value>D</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-random><qti-null/></qti-random></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": null
+        }
+      }
+    },
+    {
+      "id": "empty-container",
+      "title": "empty container is NULL, so the result is NULL",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL. An empty container is NULL (info§2.11; ADR 0018): qti-multiple of only NULL sub-expressions is NULL.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='identifier'><qti-default-value><qti-value>D</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-random><qti-multiple><qti-null/></qti-multiple></qti-random></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": null
+        }
+      }
+    },
+    {
+      "id": "container-from-template-variable",
+      "title": "pick from a multiple container held in a template variable (declared default)",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL. The container comes from the declared default of a multiple template variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='POOL' cardinality='multiple' base-type='identifier'><qti-default-value><qti-value>P</qti-value><qti-value>Q</qti-value><qti-value>R</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='identifier'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-random><qti-variable identifier='POOL'/></qti-random></qti-set-template-value></qti-template-processing>",
+      "runs": 80,
+      "varies": ["X"],
+      "expected": {
+        "templateValues": {
+          "X": {
+            "oneOf": [
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "P"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "Q"
+              },
+              {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "R"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "members-from-random-integers",
+      "title": "pick from a container whose members are random integers",
+      "specRef": "info§2.11.3.36",
+      "note": "info§2.11.3.36: the qti-random operator takes a sub-expression with a multiple or ordered container value and any base-type. The result is a single value randomly selected from the container, with the same base-type but single cardinality. If the sub-expression is NULL then the result is also NULL. Container {random 1..2, random 5..6}: the result is one of the members, so in {1,2,5,6}.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random><qti-multiple><qti-random-integer min='1' max='2'/><qti-random-integer min='5' max='6'/></qti-multiple></qti-random></qti-set-template-value></qti-template-processing>",
+      "runs": 80,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "oneOf": [
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 1
+              },
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 2
+              },
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 5
+              },
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 6
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

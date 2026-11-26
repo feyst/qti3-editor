@@ -1,0 +1,64 @@
+{
+  "subject": "qti-exit-template",
+  "specRef": "info§6.50.2#AbstractAttribute_TemplateRuleGroup_qti-exit-template",
+  "context": "template",
+  "cases": [
+    {
+      "id": "exit-stops-processing",
+      "title": "rules after exit are not followed",
+      "specRef": "info§6.50.2",
+      "note": "info§6.50.2: the qti-exit-template rule terminates template processing immediately.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value><qti-exit-template/><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "exit-in-taken-branch",
+      "title": "exit in a taken branch also skips the rules after the condition",
+      "specRef": "info§6.50.2",
+      "note": "info§6.50.2: the qti-exit-template rule terminates template processing immediately.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value><qti-template-condition><qti-template-if><qti-base-value base-type='boolean'>true</qti-base-value><qti-exit-template/></qti-template-if></qti-template-condition><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "exit-in-skipped-branch",
+      "title": "exit in a branch that is not taken has no effect",
+      "specRef": "info§6.50.2",
+      "note": "info§6.50.2: the qti-exit-template rule terminates template processing immediately.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value><qti-template-condition><qti-template-if><qti-base-value base-type='boolean'>false</qti-base-value><qti-exit-template/></qti-template-if></qti-template-condition><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 2
+          }
+        }
+      }
+    }
+  ]
+}

@@ -52,6 +52,7 @@ export function runRpCases(engine: RpEngine | null): void {
               responses: c.responses ?? {},
               templateValues: c.templateValues ?? {},
               resolveTemplate,
+              seed: 1,
             });
             for (const [id, want] of Object.entries(c.expected)) {
               const got = result.outcomes[id] ?? null;

@@ -123,6 +123,8 @@ export interface RpEngineInput {
   readonly templateValues: Readonly<Record<string, RpValue>>;
   /** Resolves a template URI (`.../rptemplates/<name>`) to its XML. */
   readonly resolveTemplate: (uri: string) => string;
+  /** Seed for random expressions in response processing (qti-random); always 1 for now. */
+  readonly seed: number;
 }
 
 export interface RpEngineResult {

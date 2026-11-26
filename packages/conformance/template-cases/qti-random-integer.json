@@ -14,7 +14,309 @@
       "runs": 60,
       "varies": ["N"],
       "expected": {
-        "templateValues": { "N": { "integerRange": { "min": 2, "max": 20, "step": 3 } } }
+        "templateValues": {
+          "N": {
+            "integerRange": {
+              "min": 2,
+              "max": 20,
+              "step": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "default-step-is-one",
+      "title": "step defaults to 1: every integer in [min,max]",
+      "specRef": "info§7.34",
+      "note": "info§7.34 (RandomInteger): selects a random integer from the specified range [min,max] satisfying min + step * n for some integer n; min defaults to 0, step defaults to 1. With step absent the values min, min+1, ..., max are possible.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer min='1' max='6'/></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "integerRange": {
+              "min": 1,
+              "max": 6
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "default-min-is-zero",
+      "title": "min defaults to 0",
+      "specRef": "info§7.34.1",
+      "note": "info§7.34.1: min has Default = \"0\". So with max=4 only 0..4 are possible.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer max='4'/></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "integerRange": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "spec-example",
+      "title": "spec example min=2 max=11 step=3 gives {2,5,8,11}",
+      "specRef": "info§7.34",
+      "note": "info§7.34: \"with min=2, max=11 and step=3 the values {2,5,8,11} are possible\".",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer min='2' max='11' step='3'/></qti-set-template-value></qti-template-processing>",
+      "runs": 80,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "oneOf": [
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 2
+              },
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 5
+              },
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 8
+              },
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 11
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "min-equals-max",
+      "title": "min = max gives exactly that value",
+      "specRef": "info§7.34",
+      "note": "info§7.34: the range [min,max] contains only one integer, which satisfies min + step*0.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer min='7' max='7'/></qti-set-template-value></qti-template-processing>",
+      "runs": 10,
+      "expected": {
+        "templateValues": {
+          "N": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 7
+          }
+        }
+      }
+    },
+    {
+      "id": "negative-range",
+      "title": "range entirely below zero",
+      "specRef": "info§7.34",
+      "note": "info§7.34: random integer from [min,max]; min and max are integers (Integer primitive type), so negative bounds are allowed.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer min='-10' max='-4'/></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "integerRange": {
+              "min": -10,
+              "max": -4
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "negative-to-positive-step",
+      "title": "range across zero with step 3: values min + 3n",
+      "specRef": "info§7.34",
+      "note": "info§7.34: values satisfy min + step*n; with min=-9, max=9, step=3 these are -9,-6,-3,0,3,6,9.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer min='-9' max='9' step='3'/></qti-set-template-value></qti-template-processing>",
+      "runs": 80,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "integerRange": {
+              "min": -9,
+              "max": 9,
+              "step": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "step-larger-than-range",
+      "title": "step larger than the range: only min is possible",
+      "specRef": "info§7.34",
+      "note": "info§7.34: values satisfy min + step*n for an integer n and lie in [min,max]. With min=3, max=5, step=10 only n=0 gives a value in range, so the result is 3.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer min='3' max='5' step='10'/></qti-set-template-value></qti-template-processing>",
+      "runs": 20,
+      "expected": {
+        "templateValues": {
+          "N": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "step-equals-range",
+      "title": "step equal to the range: only min and max are possible",
+      "specRef": "info§7.34",
+      "note": "info§7.34: min=2, max=12, step=10: n=0 gives 2 and n=1 gives 12 (max is inside the closed range [min,max]).",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer min='2' max='12' step='10'/></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "oneOf": [
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 2
+              },
+              {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 12
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "min-max-variable-refs",
+      "title": "min and max refer to template variables",
+      "specRef": "info§2.7.2",
+      "note": "info§2.7.2: an integerOrVariableRef attribute may be replaced by a reference to a template variable of base-type integer and single cardinality, evaluated when the operator is evaluated. LO=5 and HI=8 give a result in [5,8].",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='LO' cardinality='single' base-type='integer'/>",
+        "<qti-template-declaration identifier='HI' cardinality='single' base-type='integer'/>",
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='LO'><qti-base-value base-type='integer'>5</qti-base-value></qti-set-template-value><qti-set-template-value identifier='HI'><qti-base-value base-type='integer'>8</qti-base-value></qti-set-template-value><qti-set-template-value identifier='N'><qti-random-integer min='LO' max='HI'/></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "integerRange": {
+              "min": 5,
+              "max": 8
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "variable-ref-from-declared-default",
+      "title": "min variable keeps its declared default when no rule sets it",
+      "specRef": "info§2.7.2",
+      "note": "info§2.7.2 and info§5.151.6: a template variable not set by processing has its declared default, which is then what the reference evaluates to. LO default 10, max=12 give [10,12].",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='LO' cardinality='single' base-type='integer'><qti-default-value><qti-value>10</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer min='LO' max='12'/></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "integerRange": {
+              "min": 10,
+              "max": 12
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "step-variable-ref",
+      "title": "step refers to a template variable",
+      "specRef": "info§2.7.2",
+      "note": "info§2.7.2: step is an integerOrVariableRef. ST=4, min=0, max=20 give 0,4,...,20.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='ST' cardinality='single' base-type='integer'/>",
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='ST'><qti-base-value base-type='integer'>4</qti-base-value></qti-set-template-value><qti-set-template-value identifier='N'><qti-random-integer min='0' max='20' step='ST'/></qti-set-template-value></qti-template-processing>",
+      "runs": 80,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "integerRange": {
+              "min": 0,
+              "max": 20,
+              "step": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "computed-bounds",
+      "title": "bounds computed by an earlier rule are used",
+      "specRef": "info§6.50",
+      "note": "info§6.50: template rules are followed in the order given and variables updated by a rule take their new value in following rules. HI = 3 + 2 = 5, N in [3,5].",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='LO' cardinality='single' base-type='integer'/>",
+        "<qti-template-declaration identifier='HI' cardinality='single' base-type='integer'/>",
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='LO'><qti-base-value base-type='integer'>3</qti-base-value></qti-set-template-value><qti-set-template-value identifier='HI'><qti-sum><qti-variable identifier='LO'/><qti-base-value base-type='integer'>2</qti-base-value></qti-sum></qti-set-template-value><qti-set-template-value identifier='N'><qti-random-integer min='LO' max='HI'/></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "integerRange": {
+              "min": 3,
+              "max": 5
+            }
+          }
+        }
       }
     }
   ]

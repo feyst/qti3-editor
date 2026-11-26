@@ -9,58 +9,108 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 0.0% (0/7681)**, **tests 1.3% (104/7705)**.
+Elements and attributes together: **UI 0.0% (0/7681)**, **tests 7.6% (582/7705)**.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
 |---|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 0.0% (0/15) | 23.5% (4/17) | 0.0% (0/56) | 28.8% (17/59) |
-| Interacties en hun kind-elementen | 0.0% (0/41) | 0.0% (0/41) | 0.0% (0/2050) | 0.0% (0/2050) |
-| Response processing en expressietaal | 0.0% (0/73) | 82.2% (60/73) | 0.0% (0/72) | 22.2% (16/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/80) | 0.0% (0/80) | 0.0% (0/4363) | 0.0% (0/4363) |
-| Feedback (modal, block, inline, test) | 0.0% (0/8) | 0.0% (0/8) | 0.0% (0/194) | 0.0% (0/194) |
-| Templates (declaraties, processing, template-content) | 0.0% (0/18) | 16.7% (3/18) | 0.0% (0/253) | 1.2% (3/253) |
-| Toets (test, test part, sections, outcome processing) | 0.0% (0/27) | 3.7% (1/27) | 0.0% (0/119) | 0.0% (0/119) |
-| Stimulus | 0.0% (0/3) | 0.0% (0/3) | 0.0% (0/67) | 0.0% (0/67) |
-| Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/42) | 0.0% (0/42) | 0.0% (0/21) | 0.0% (0/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/98) | 0.0% (0/117) | 0.0% (0/81) | 0.0% (0/81) |
+| Item (declaraties, item body, stylesheets) | 0.0% (0/15) | 47.1% (8/17) | 0.0% (0/56) | 40.7% (24/59) |
+| Interacties en hun kind-elementen | 0.0% (0/41) | 29.3% (12/41) | 0.0% (0/2050) | 1.9% (38/2050) |
+| Response processing en expressietaal | 0.0% (0/73) | 83.6% (61/73) | 0.0% (0/72) | 22.2% (16/72) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/80) | 2.5% (2/80) | 0.0% (0/4363) | 4.5% (196/4363) |
+| Feedback (modal, block, inline, test) | 0.0% (0/8) | 25.0% (2/8) | 0.0% (0/194) | 8.2% (16/194) |
+| Templates (declaraties, processing, template-content) | 0.0% (0/18) | 33.3% (6/18) | 0.0% (0/253) | 9.5% (24/253) |
+| Toets (test, test part, sections, outcome processing) | 0.0% (0/27) | 22.2% (6/27) | 0.0% (0/119) | 8.4% (10/119) |
+| Stimulus | 0.0% (0/3) | 33.3% (1/3) | 0.0% (0/67) | 0.0% (0/67) |
+| Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/42) | 9.5% (4/42) | 0.0% (0/21) | 9.5% (2/21) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/98) | 66.7% (78/117) | 0.0% (0/81) | 93.8% (76/81) |
 
 ## Attributes without shared coverage (own coverage only)
 
 | Category | UI | Tests |
 |---|---:|---:|
-| Item (declaraties, item body, stylesheets) | 0.0% (0/56) | 28.8% (17/59) |
-| Interacties en hun kind-elementen | 0.0% (0/2050) | 0.0% (0/2050) |
+| Item (declaraties, item body, stylesheets) | 0.0% (0/56) | 40.7% (24/59) |
+| Interacties en hun kind-elementen | 0.0% (0/2050) | 1.9% (38/2050) |
 | Response processing en expressietaal | 0.0% (0/72) | 22.2% (16/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4363) | 0.0% (0/4363) |
-| Feedback (modal, block, inline, test) | 0.0% (0/194) | 0.0% (0/194) |
-| Templates (declaraties, processing, template-content) | 0.0% (0/253) | 1.2% (3/253) |
-| Toets (test, test part, sections, outcome processing) | 0.0% (0/119) | 0.0% (0/119) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4363) | 4.5% (196/4363) |
+| Feedback (modal, block, inline, test) | 0.0% (0/194) | 8.2% (16/194) |
+| Templates (declaraties, processing, template-content) | 0.0% (0/253) | 9.5% (24/253) |
+| Toets (test, test part, sections, outcome processing) | 0.0% (0/119) | 8.4% (10/119) |
 | Stimulus | 0.0% (0/67) | 0.0% (0/67) |
-| Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/21) | 0.0% (0/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/81) | 0.0% (0/81) |
+| Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/21) | 9.5% (2/21) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/81) | 93.8% (76/81) |
 
 ## Constraints (Schematron) and vocabulary
 
 | Category | Constraints UI | Constraints tests | Vocabulary UI | Vocabulary tests |
 |---|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 0.0% (0/2) | 0.0% (0/2) | - (0/0) | - (0/0) |
-| Interacties en hun kind-elementen | 0.0% (0/44) | 0.0% (0/44) | 0.0% (0/51) | 0.0% (0/51) |
-| Response processing en expressietaal | 0.0% (0/1) | 0.0% (0/1) | - (0/0) | - (0/0) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4) | 0.0% (0/4) | 0.0% (0/351) | 0.0% (0/351) |
+| Item (declaraties, item body, stylesheets) | 0.0% (0/2) | 100.0% (2/2) | - (0/0) | - (0/0) |
+| Interacties en hun kind-elementen | 0.0% (0/44) | 100.0% (44/44) | 0.0% (0/51) | 0.0% (0/51) |
+| Response processing en expressietaal | 0.0% (0/1) | 100.0% (1/1) | - (0/0) | - (0/0) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4) | 100.0% (4/4) | 0.0% (0/351) | 0.0% (0/351) |
 | Feedback (modal, block, inline, test) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Templates (declaraties, processing, template-content) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Toets (test, test part, sections, outcome processing) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Stimulus | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
-| Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/1) | 0.0% (0/1) | 0.0% (0/5) | 0.0% (0/5) |
+| Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/1) | 100.0% (1/1) | 0.0% (0/5) | 0.0% (0/5) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1054; linked to at least one matrix row: 975.
-- References to a section without a matrix row: 1.
-- References that match no matrix row (typo or stale anchor): 0.
+- Tests that name a spec reference: 1272; linked to at least one matrix row: 1139.
+- References to a section without a matrix row: 22.
+- References that match no matrix row (typo or stale anchor): 63.
+  - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 deviation: zip-slip: entries that climb out of the extraction folder (added to the XXE rule))`
+  - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 negative: document with a DOCTYPE)`
+  - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 positive: document without DOCTYPE, safe paths)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-01 negative: boolean operand of a numeric operator; wrong operand count)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-01 negative: match of different base types)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-01 positive: typed operands)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-02 deviation: the three expressions that RP-01 reports are not reported twice)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-02 negative: number-correct in response processing)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-02 positive: no test-level expressions in response processing)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-03 negative: match on floats is a warning, on durations an error)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-03 positive: match on identifiers)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-04 negative: anchors in pattern-match are a warning)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-04 negative: figures 0, index 0, repeats 0)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-04 positive: figures 3, n 1, number-repeats 2, pattern without anchors)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#RP-01 negative: outcome-maximum in item response processing)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#RP-01 positive: item response processing without test-level expressions)`
+  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#ADAPT-01 negative: adaptive item that never completes)`
+  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#ADAPT-01 positive: adaptive item that completes)`
+  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 negative: adaptive item in a simultaneous test part)`
+  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 positive: non-adaptive item in a simultaneous test part)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-04 negative: two interactions on one response, one unused declaration)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-04 positive: one interaction per response, all used)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float))`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#OUT-01 negative: SCORE integer, PASSED string/multiple)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#OUT-01 positive: SCORE float, PASSED boolean)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 negative: duration in an item that is not time-dependent)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 negative: test: ITEM.duration on an item that is not time-dependent)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 positive: duration in a time-dependent item)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 positive: test: ITEM.duration on a time-dependent item)`
+  - `info§2.4#Main2p4  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-02 deviation: text entry with a record response and no other text declaration: warning, base type not demanded)`
+  - `info§2.4#Main2p4  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-02 negative: choice bound to a float response)`
+  - `info§2.4#Main2p4  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-02 negative: order bound to a single response)`
+  - `info§2.4#Main2p4  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-02 positive: choice with identifier/multiple)`
+  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 negative: SCORE that is not a float; match_correct without correct response)`
+  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 negative: map_response without mapping, and no SCORE)`
+  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 negative: map_response_point on a response that is not a point)`
+  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 negative: template without RESPONSE)`
+  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 positive: correct response set by template processing)`
+  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 positive: match_correct with correct response and SCORE)`
+  - `info§2.7#Main2p7  (packages/qti-model/test/validation/rules.generated.test.ts#TPL-02 negative: undeclared variable, float variable for an integer attribute, container variable)`
+  - `info§2.7#Main2p7  (packages/qti-model/test/validation/rules.generated.test.ts#TPL-02 positive: variable reference to an integer template variable; literal number)`
+  - `info§2.8#Main2p8  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-08 negative: section with only a rubric block)`
+  - `info§2.8#Main2p8  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-08 positive: section with an item ref)`
+  - `info§2.8.2#Main2p8p2  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 negative: adaptive item in a simultaneous test part)`
+  - `info§2.8.2#Main2p8p2  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 positive: non-adaptive item in a simultaneous test part)`
+  - `info§2.8.3#Main2p8p3  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-01 negative: pre-condition on an item ref in a non-linear test part)`
+  - `info§2.8.3#Main2p8p3  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-01 positive: pre-condition in a linear test part)`
+  - `info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration  (packages/qti-model/test/validation/rules.generated.test.ts#PCI-01 negative: context variable not declared)`
+  - `info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration  (packages/qti-model/test/validation/rules.generated.test.ts#PCI-01 positive: context variable declared or QTI_CONTEXT)`
+  - `info§6.50#Abstract_TemplateRuleGroup  (packages/qti-model/test/validation/rules.generated.test.ts#TPL-01 negative: set-template-value on an outcome, on an undeclared variable, and with a wrong type)`
 
 ## Exceptions
 

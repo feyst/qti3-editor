@@ -1,0 +1,342 @@
+{
+  "subject": "qti-set-template-value",
+  "specRef": "info§5.130#Data_SetValue",
+  "context": "template",
+  "cases": [
+    {
+      "id": "scalar-integer-float-string-boolean",
+      "title": "integer, float, string and boolean values",
+      "specRef": "info§5.130",
+      "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-template-declaration identifier='B' cardinality='single' base-type='float'/>",
+        "<qti-template-declaration identifier='C' cardinality='single' base-type='string'/>",
+        "<qti-template-declaration identifier='D' cardinality='single' base-type='boolean'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='A'><qti-base-value base-type='integer'>7</qti-base-value></qti-set-template-value><qti-set-template-value identifier='B'><qti-base-value base-type='float'>2.5</qti-base-value></qti-set-template-value><qti-set-template-value identifier='C'><qti-base-value base-type='string'>hello</qti-base-value></qti-set-template-value><qti-set-template-value identifier='D'><qti-base-value base-type='boolean'>true</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "A": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 7
+          },
+          "B": {
+            "cardinality": "single",
+            "baseType": "float",
+            "value": 2.5
+          },
+          "C": {
+            "cardinality": "single",
+            "baseType": "string",
+            "value": "hello"
+          },
+          "D": {
+            "cardinality": "single",
+            "baseType": "boolean",
+            "value": true
+          }
+        }
+      }
+    },
+    {
+      "id": "scalar-identifier-uri-duration",
+      "title": "identifier, uri and duration values",
+      "specRef": "info§5.130",
+      "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='A' cardinality='single' base-type='identifier'/>",
+        "<qti-template-declaration identifier='B' cardinality='single' base-type='uri'/>",
+        "<qti-template-declaration identifier='C' cardinality='single' base-type='duration'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='A'><qti-base-value base-type='identifier'>ID1</qti-base-value></qti-set-template-value><qti-set-template-value identifier='B'><qti-base-value base-type='uri'>http://example.org/a</qti-base-value></qti-set-template-value><qti-set-template-value identifier='C'><qti-base-value base-type='duration'>12.5</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "A": {
+            "cardinality": "single",
+            "baseType": "identifier",
+            "value": "ID1"
+          },
+          "B": {
+            "cardinality": "single",
+            "baseType": "uri",
+            "value": "http://example.org/a"
+          },
+          "C": {
+            "cardinality": "single",
+            "baseType": "duration",
+            "value": 12.5
+          }
+        }
+      }
+    },
+    {
+      "id": "scalar-point-pair-directed-pair",
+      "title": "point, pair and directedPair values",
+      "specRef": "info§5.130",
+      "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='A' cardinality='single' base-type='point'/>",
+        "<qti-template-declaration identifier='B' cardinality='single' base-type='pair'/>",
+        "<qti-template-declaration identifier='C' cardinality='single' base-type='directedPair'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='A'><qti-base-value base-type='point'>3 4</qti-base-value></qti-set-template-value><qti-set-template-value identifier='B'><qti-base-value base-type='pair'>A B</qti-base-value></qti-set-template-value><qti-set-template-value identifier='C'><qti-base-value base-type='directedPair'>A B</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "A": {
+            "cardinality": "single",
+            "baseType": "point",
+            "value": [3, 4]
+          },
+          "B": {
+            "cardinality": "single",
+            "baseType": "pair",
+            "value": ["A", "B"]
+          },
+          "C": {
+            "cardinality": "single",
+            "baseType": "directedPair",
+            "value": ["A", "B"]
+          }
+        }
+      }
+    },
+    {
+      "id": "multiple-container",
+      "title": "a multiple container value",
+      "specRef": "info§5.130",
+      "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='M' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='M'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value></qti-multiple></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "M": {
+            "cardinality": "multiple",
+            "baseType": "identifier",
+            "value": ["A", "B"]
+          }
+        }
+      }
+    },
+    {
+      "id": "ordered-container",
+      "title": "an ordered container value keeps its order",
+      "specRef": "info§5.130",
+      "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable. info§5.41.2: order is significant for ordered cardinality.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='O' cardinality='ordered' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='O'><qti-ordered><qti-base-value base-type='integer'>3</qti-base-value><qti-base-value base-type='integer'>1</qti-base-value><qti-base-value base-type='integer'>2</qti-base-value></qti-ordered></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "O": {
+            "cardinality": "ordered",
+            "baseType": "integer",
+            "value": [3, 1, 2]
+          }
+        }
+      }
+    },
+    {
+      "id": "record-from-default",
+      "title": "a record template variable is copied to another",
+      "specRef": "info§5.130",
+      "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='R1' cardinality='record'><qti-default-value><qti-value field-identifier='n' base-type='integer'>4</qti-value><qti-value field-identifier='s' base-type='string'>x</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='R2' cardinality='record'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='R2'><qti-variable identifier='R1'/></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "R2": {
+            "cardinality": "record",
+            "value": {
+              "n": {
+                "baseType": "integer",
+                "value": 4
+              },
+              "s": {
+                "baseType": "string",
+                "value": "x"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "overwrite",
+      "title": "a later rule overwrites an earlier value",
+      "specRef": "info§6.50",
+      "note": "info§6.50: template rules are followed in the order given, so the last assignment is the final value.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-template-value><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>3</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "overwrite-declared-default",
+      "title": "a rule overwrites the declared default",
+      "specRef": "info§5.130",
+      "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>5</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "self-reference",
+      "title": "variable updated with reference to its previous value",
+      "specRef": "info§5.130",
+      "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable. A variable can be updated with reference to a previously assigned value: X=X+10 with default 1 gives 11.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-sum><qti-variable identifier='X'/><qti-base-value base-type='integer'>10</qti-base-value></qti-sum></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 11
+          }
+        }
+      }
+    },
+    {
+      "id": "rule-order-reads-old-value",
+      "title": "a rule reads the value as of that point in the order",
+      "specRef": "info§6.50",
+      "note": "info§6.50: rules are followed in the order given; variables updated by a rule take their new value in following rules. Y=X+10 reads X=1, then X=5.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-sum><qti-variable identifier='X'/><qti-base-value base-type='integer'>10</qti-base-value></qti-sum></qti-set-template-value><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>5</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "Y": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 11
+          },
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "swap-through-temp",
+      "title": "three rules swap two variables",
+      "specRef": "info§6.50",
+      "note": "info§6.50: sequential evaluation. T=A; A=B; B=T swaps 1 and 2.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='B' cardinality='single' base-type='integer'><qti-default-value><qti-value>2</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='T' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='T'><qti-variable identifier='A'/></qti-set-template-value><qti-set-template-value identifier='A'><qti-variable identifier='B'/></qti-set-template-value><qti-set-template-value identifier='B'><qti-variable identifier='T'/></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "A": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 2
+          },
+          "B": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "convert-float-to-integer",
+      "title": "explicit type conversion with qti-truncate / qti-integer-to-float",
+      "specRef": "info§5.130",
+      "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable. The truncate, round or integerToFloat operators must be used to achieve numeric type conversion. truncate(6.8)=6, integerToFloat(3)=3.0.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>",
+        "<qti-template-declaration identifier='F' cardinality='single' base-type='float'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-truncate><qti-base-value base-type='float'>6.8</qti-base-value></qti-truncate></qti-set-template-value><qti-set-template-value identifier='F'><qti-integer-to-float><qti-base-value base-type='integer'>3</qti-base-value></qti-integer-to-float></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "N": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 6
+          },
+          "F": {
+            "cardinality": "single",
+            "baseType": "float",
+            "value": 3.0
+          }
+        }
+      }
+    },
+    {
+      "id": "set-from-random-integer",
+      "title": "assign the result of a random operator",
+      "specRef": "info§5.130",
+      "note": "info§5.130 with info§7.34.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='N'><qti-random-integer min='1' max='3'/></qti-set-template-value></qti-template-processing>",
+      "runs": 60,
+      "varies": ["N"],
+      "expected": {
+        "templateValues": {
+          "N": {
+            "integerRange": {
+              "min": 1,
+              "max": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "value-assigned-to-null-variable-with-default",
+      "title": "assigning NULL replaces the default",
+      "specRef": "info§5.130",
+      "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable. The value of the expression is NULL, so the variable becomes NULL (it has default 99).",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>99</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-null/></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": null
+        }
+      }
+    }
+  ]
+}

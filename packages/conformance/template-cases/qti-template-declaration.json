@@ -1,0 +1,283 @@
+{
+  "subject": "qti-template-declaration",
+  "specRef": "info§5.151#Data_TemplateDeclaration",
+  "context": "template",
+  "cases": [
+    {
+      "id": "default-single-integer-kept",
+      "title": "default of a single integer variable is kept when processing does not set it",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable. Processing sets only Y.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>5</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 5
+          },
+          "Y": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "default-single-float",
+      "title": "default of a float variable",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='F' cardinality='single' base-type='float'><qti-default-value><qti-value>2.5</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "F": {
+            "cardinality": "single",
+            "baseType": "float",
+            "value": 2.5
+          }
+        }
+      }
+    },
+    {
+      "id": "default-single-string",
+      "title": "default of a string variable",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='T' cardinality='single' base-type='string'><qti-default-value><qti-value>abc</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "T": {
+            "cardinality": "single",
+            "baseType": "string",
+            "value": "abc"
+          }
+        }
+      }
+    },
+    {
+      "id": "default-single-boolean",
+      "title": "default of a boolean variable",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='B' cardinality='single' base-type='boolean'><qti-default-value><qti-value>true</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "B": {
+            "cardinality": "single",
+            "baseType": "boolean",
+            "value": true
+          }
+        }
+      }
+    },
+    {
+      "id": "default-multiple",
+      "title": "default of a multiple variable",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable. info§5.41.2: the default value(s) are the qti-value children.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='M' cardinality='multiple' base-type='identifier'><qti-default-value><qti-value>A</qti-value><qti-value>B</qti-value><qti-value>C</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "M": {
+            "cardinality": "multiple",
+            "baseType": "identifier",
+            "value": ["A", "B", "C"]
+          }
+        }
+      }
+    },
+    {
+      "id": "default-ordered",
+      "title": "default of an ordered variable keeps its order",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable. info§5.41.2: order is significant for ordered cardinality.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='O' cardinality='ordered' base-type='integer'><qti-default-value><qti-value>3</qti-value><qti-value>1</qti-value><qti-value>2</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "O": {
+            "cardinality": "ordered",
+            "baseType": "integer",
+            "value": [3, 1, 2]
+          }
+        }
+      }
+    },
+    {
+      "id": "default-record",
+      "title": "default of a record variable",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable. Record values are given as qti-value with field-identifier and base-type.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='R' cardinality='record'><qti-default-value><qti-value field-identifier='n' base-type='integer'>4</qti-value><qti-value field-identifier='s' base-type='string'>x</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "R": {
+            "cardinality": "record",
+            "value": {
+              "n": {
+                "baseType": "integer",
+                "value": 4
+              },
+              "s": {
+                "baseType": "string",
+                "value": "x"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "default-point",
+      "title": "default of a point variable",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='P' cardinality='single' base-type='point'><qti-default-value><qti-value>3 4</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "P": {
+            "cardinality": "single",
+            "baseType": "point",
+            "value": [3, 4]
+          }
+        }
+      }
+    },
+    {
+      "id": "processing-overrides-default",
+      "title": "a value set by processing replaces the default",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>5</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>9</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 9
+          }
+        }
+      }
+    },
+    {
+      "id": "default-read-by-expression",
+      "title": "a rule reads the declared default",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable. X default 5; Y=X+1=6.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>5</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-sum><qti-variable identifier='X'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "Y": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 6
+          }
+        }
+      }
+    },
+    {
+      "id": "default-kept-when-branch-not-taken",
+      "title": "default kept when the rule setting it is in a branch that is not taken",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable. The false branch is skipped, so X keeps its default.",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>5</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-template-condition><qti-template-if><qti-base-value base-type='boolean'>false</qti-base-value><qti-set-template-value identifier='X'><qti-base-value base-type='integer'>9</qti-base-value></qti-set-template-value></qti-template-if></qti-template-condition></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "param-math-variable-do-not-change-value",
+      "title": "param-variable and math-variable do not change the runtime value",
+      "specRef": "info§5.151",
+      "note": "info§5.151.4/5.151.5: param-variable determines whether the value is substituted for object parameter values with the same name, math-variable whether it is substituted for MathML identifiers. Neither changes the value of the variable itself, so the declared default is the value. (Substitution into object parameters and MathML is rendering and is not covered by this case format.)",
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='X' cardinality='single' base-type='integer' param-variable='true'><qti-default-value><qti-value>5</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Z' cardinality='single' base-type='integer' math-variable='true'><qti-default-value><qti-value>6</qti-value></qti-default-value></qti-template-declaration>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "X": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 5
+          },
+          "Z": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 6
+          }
+        }
+      }
+    },
+    {
+      "id": "no-default-never-set",
+      "title": "variable without default that is never set",
+      "specRef": "info§5.151",
+      "note": "info§5.151: template declarations declare item variables that have their value set only during template processing; info§5.151.6: an optional qti-default-value for the template variable. The spec does not say what a template variable without default has as value before it is set.",
+      "ambiguity": {
+        "question": "info§5.151 / info§2.2: what is the value of a template variable without qti-default-value that processing never sets? NULL (like response variables and non-numeric outcomes), or 0 for numeric base-types (as info§2.2 states for outcome variables)? Candidate A: NULL. Candidate B: 0 for integer/float, NULL otherwise."
+      },
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='U' cardinality='single' base-type='integer'/>",
+        "<qti-template-declaration identifier='Y' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='Y'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-template-value></qti-template-processing>",
+      "expected": {
+        "templateValues": {
+          "U": null
+        }
+      }
+    }
+  ]
+}

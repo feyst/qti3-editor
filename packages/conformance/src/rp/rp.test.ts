@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { qtiModelRpEngine } from './qti-model-adapter';
+import { rp } from '@qti3-editor/qti-model';
 import {
   buildItemXml,
   formatRpValue,
@@ -169,7 +169,7 @@ describe('rp-cases files', () => {
 });
 
 // ADR 0017: the engine is wired here, in packages/conformance; qti-model never imports conformance.
-runRpCases(qtiModelRpEngine);
+runRpCases(rp.rpEngine);
 
 // Same for the validation layer (docs/validatieregels.md): replace `null` by the adapter.
 runValidationCases(null);
@@ -202,8 +202,8 @@ describe('validation-cases files', () => {
 });
 
 // Template processing and outcome processing: the same wiring pattern, engines not built yet.
-runTemplateCases(null);
-runOutcomeCases(null);
+runTemplateCases(rp.templateEngine);
+runOutcomeCases(rp.outcomeEngine);
 
 describe('checkTemplateValue', () => {
   const int = (n: number): RpValue => ({ cardinality: 'single', baseType: 'integer', value: n });

@@ -1,0 +1,1439 @@
+{
+  "subject": "qti-outcome-processing",
+  "specRef": [
+    "info\u00a75.102#Data_OutcomeProcessing",
+    "info\u00a75.99#Data_OutcomeCondition",
+    "info\u00a75.101#Data_OutcomeIf",
+    "info\u00a75.100#Data_OutcomeElse",
+    "info\u00a76.32.5#AbstractAttribute_OutcomeRule_qti-exit-test",
+    "info\u00a75.103#Data_OutcomeProcessingFragment"
+  ],
+  "context": "outcome",
+  "cases": [
+    {
+      "id": "rules-run-in-order",
+      "title": "rules are followed in the order given; a later rule sees the new value",
+      "specRef": "info\u00a75.102#Data_OutcomeProcessing",
+      "note": "info\u00a75.102.1: Outcome rules are followed in the order given. Variables updated by a rule take their new value when evaluated as part of any following rules. X = 1, then X = X + 2, then X = X * 5 gives 15 (another order would give another result).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='X'><qti-sum><qti-variable identifier='X'/><qti-base-value base-type='integer'>2</qti-base-value></qti-sum></qti-set-outcome-value><qti-set-outcome-value identifier='X'><qti-product><qti-variable identifier='X'/><qti-base-value base-type='integer'>5</qti-base-value></qti-product></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 15
+        }
+      }
+    },
+    {
+      "id": "later-rule-overrides",
+      "title": "a later set-outcome-value overrides an earlier one",
+      "specRef": ["info\u00a75.130#Data_SetValue", "info\u00a75.102#Data_OutcomeProcessing"],
+      "note": "info\u00a75.130: the setValue rule sets the variable to the value of the expression; rules run in order (info\u00a75.102.1), so the last one stands.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>5</qti-base-value></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      }
+    },
+    {
+      "id": "defaults-before-rules",
+      "title": "outcomes start at their declared default, numeric ones without default at 0, others NULL",
+      "specRef": "info\u00a75.102#Data_OutcomeProcessing",
+      "note": "info\u00a75.102: The values of the test's outcome variables are always reset to their defaults prior to carrying out the outcome rules. info\u00a72.2.2.3: without default a numeric outcome (integer or float) is initialised to 0, otherwise NULL (ADR 0018). The empty rule list leaves the initial values: D has default 7, F (float) 0.0, I (integer) 0, T (string) NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='D' cardinality='single' base-type='integer'><qti-default-value><qti-value>7</qti-value></qti-default-value></qti-outcome-declaration>",
+        "<qti-outcome-declaration identifier='F' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='I' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='T' cardinality='single' base-type='string'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "D": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 7
+        },
+        "F": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        },
+        "I": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        },
+        "T": null
+      }
+    },
+    {
+      "id": "default-read-by-rule",
+      "title": "a rule reads the declared default of a test outcome",
+      "specRef": "info\u00a75.102#Data_OutcomeProcessing",
+      "note": "info\u00a75.102: outcomes are reset to their defaults before the rules run, so an expression that reads the outcome sees the default (10), updated by earlier rules: X = X + 5 gives 15.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>10</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='X'><qti-sum><qti-variable identifier='X'/><qti-base-value base-type='integer'>5</qti-base-value></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 15
+        }
+      }
+    },
+    {
+      "id": "set-null",
+      "title": "setting an outcome to NULL gives NULL",
+      "specRef": ["info\u00a75.130#Data_SetValue", "info\u00a75.102#Data_OutcomeProcessing"],
+      "note": "info\u00a75.130: the setValue rule sets the variable to the value obtained from the expression; qti-null is NULL, also for an outcome with a default (9).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='X'><qti-null/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "X": null
+      }
+    },
+    {
+      "id": "sum-of-item-scores",
+      "title": "test score = sum of item SCOREs",
+      "specRef": "info\u00a75.102#Data_OutcomeProcessing",
+      "note": "Recipe: info\u00a72.11.2.8 and 2.11.3.40: qti-sum over qti-test-variables SCORE (1.0 + 0.5 + 2.0).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          }
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 0.5
+            }
+          }
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.5
+        }
+      }
+    },
+    {
+      "id": "prefixed-variables",
+      "title": "item variables are read with the item identifier as prefix",
+      "specRef": "info\u00a75.102#Data_OutcomeProcessing",
+      "note": "info\u00a72.11.1.2: during outcomes processing values from an individual item session are looked up by prefixing the variable name with the item identifier and a period: I1.SCORE + I2.SCORE.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-variable identifier='I1.SCORE'/><qti-variable identifier='I2.SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          }
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.5
+            }
+          }
+        }
+      },
+      "expected": {
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.5
+        }
+      }
+    },
+    {
+      "id": "normalised-score",
+      "title": "normalised score = sum of scores / sum of maxima",
+      "specRef": "info\u00a75.102#Data_OutcomeProcessing",
+      "note": "Recipe with info\u00a72.11.2.8, 2.11.2.7 and qti-divide (info\u00a72.11.3.19): (1.0 + 2.0) / (2.0 + 4.0) = 0.5.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='NORM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='NORM'><qti-divide><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-divide></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          }
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='4'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "NORM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      }
+    },
+    {
+      "id": "cut-score-passed",
+      "title": "pass/fail by cut score 4.0: total 5.0 is above the cut score",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.100#Data_OutcomeElse",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.99 and 5.101: qti-outcome-if runs its rules when the expression is true, otherwise the qti-outcome-else rules run. qti-gte (info\u00a72.11.3.23) is true when the first expression is greater than or equal to the second: 2.0 + 3.0 >= 4.0 is true.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='PASSED' cardinality='single' base-type='boolean'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-gte><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum><qti-base-value base-type='float'>4.0</qti-base-value></qti-gte><qti-set-outcome-value identifier='PASSED'><qti-base-value base-type='boolean'>true</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else><qti-set-outcome-value identifier='PASSED'><qti-base-value base-type='boolean'>false</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.0
+            }
+          }
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 3.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "PASSED": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "cut-score-boundary-passed",
+      "title": "pass/fail by cut score 4.0: total 4.0 is exactly on the cut score",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.100#Data_OutcomeElse",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.99 and 5.101: qti-outcome-if runs its rules when the expression is true, otherwise the qti-outcome-else rules run. qti-gte (info\u00a72.11.3.23) is true when the first expression is greater than or equal to the second: 2.0 + 2.0 >= 4.0 is true.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='PASSED' cardinality='single' base-type='boolean'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-gte><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum><qti-base-value base-type='float'>4.0</qti-base-value></qti-gte><qti-set-outcome-value identifier='PASSED'><qti-base-value base-type='boolean'>true</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else><qti-set-outcome-value identifier='PASSED'><qti-base-value base-type='boolean'>false</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.0
+            }
+          }
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "PASSED": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "cut-score-failed",
+      "title": "pass/fail by cut score 4.0: total 3.0 is below the cut score",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.100#Data_OutcomeElse",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.99 and 5.101: qti-outcome-if runs its rules when the expression is true, otherwise the qti-outcome-else rules run. qti-gte (info\u00a72.11.3.23) is true when the first expression is greater than or equal to the second: 1.0 + 2.0 >= 4.0 is false.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='PASSED' cardinality='single' base-type='boolean'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-gte><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum><qti-base-value base-type='float'>4.0</qti-base-value></qti-gte><qti-set-outcome-value identifier='PASSED'><qti-base-value base-type='boolean'>true</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else><qti-set-outcome-value identifier='PASSED'><qti-base-value base-type='boolean'>false</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          }
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "PASSED": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "grade-if-branch",
+      "title": "grade by thresholds: total 9.0 gives A",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.100#Data_OutcomeElse",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.99: if the expression of an outcomeIf or outcomeElseIf is true its sub-rules are followed and any following outcomeElseIf or outcomeElse parts are ignored; otherwise consideration passes to the next part, finally the outcomeElse. Here the qti-outcome-if branch is taken; the else-if is also true (9 >= 5) but is not considered.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='GRADE' cardinality='single' base-type='string'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-outcome-condition><qti-outcome-if><qti-gte><qti-variable identifier='TOTAL'/><qti-base-value base-type='float'>8</qti-base-value></qti-gte><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>A</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else-if><qti-gte><qti-variable identifier='TOTAL'/><qti-base-value base-type='float'>5</qti-base-value></qti-gte><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>B</qti-base-value></qti-set-outcome-value></qti-outcome-else-if><qti-outcome-else><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>C</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 9.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "GRADE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "A"
+        },
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.0
+        }
+      }
+    },
+    {
+      "id": "grade-else-if-branch",
+      "title": "grade by thresholds: total 6.0 gives B",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.100#Data_OutcomeElse",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.99: if the expression of an outcomeIf or outcomeElseIf is true its sub-rules are followed and any following outcomeElseIf or outcomeElse parts are ignored; otherwise consideration passes to the next part, finally the outcomeElse. Here the qti-outcome-if is false, the first true qti-outcome-else-if is followed.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='GRADE' cardinality='single' base-type='string'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-outcome-condition><qti-outcome-if><qti-gte><qti-variable identifier='TOTAL'/><qti-base-value base-type='float'>8</qti-base-value></qti-gte><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>A</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else-if><qti-gte><qti-variable identifier='TOTAL'/><qti-base-value base-type='float'>5</qti-base-value></qti-gte><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>B</qti-base-value></qti-set-outcome-value></qti-outcome-else-if><qti-outcome-else><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>C</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 6.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "GRADE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "B"
+        },
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6.0
+        }
+      }
+    },
+    {
+      "id": "grade-else-branch",
+      "title": "grade by thresholds: total 2.0 gives C",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.100#Data_OutcomeElse",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.99: if the expression of an outcomeIf or outcomeElseIf is true its sub-rules are followed and any following outcomeElseIf or outcomeElse parts are ignored; otherwise consideration passes to the next part, finally the outcomeElse. Here neither qti-outcome-if nor qti-outcome-else-if is true, so qti-outcome-else runs.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='GRADE' cardinality='single' base-type='string'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-outcome-condition><qti-outcome-if><qti-gte><qti-variable identifier='TOTAL'/><qti-base-value base-type='float'>8</qti-base-value></qti-gte><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>A</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else-if><qti-gte><qti-variable identifier='TOTAL'/><qti-base-value base-type='float'>5</qti-base-value></qti-gte><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>B</qti-base-value></qti-set-outcome-value></qti-outcome-else-if><qti-outcome-else><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>C</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "GRADE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "C"
+        },
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "second-else-if-reached",
+      "title": "several else-if parts: the first true one wins",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.99: consideration passes to the next outcomeElseIf until one is true. Three else-ifs, the second and third are true; only the second runs.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-base-value base-type='boolean'>false</qti-base-value><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else-if><qti-base-value base-type='boolean'>false</qti-base-value><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-outcome-else-if><qti-outcome-else-if><qti-base-value base-type='boolean'>true</qti-base-value><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>3</qti-base-value></qti-set-outcome-value></qti-outcome-else-if><qti-outcome-else-if><qti-base-value base-type='boolean'>true</qti-base-value><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>4</qti-base-value></qti-set-outcome-value></qti-outcome-else-if><qti-outcome-else><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>5</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "condition-without-else",
+      "title": "no branch true and no else: no rule runs",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.99: the qti-outcome-else is optional (it is followed 'if specified'). With a false if, X keeps its default 4.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>4</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-base-value base-type='boolean'>false</qti-base-value><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-outcome-if></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        }
+      }
+    },
+    {
+      "id": "null-condition-is-skipped",
+      "title": "a NULL condition counts as not true: the else branch runs",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.100#Data_OutcomeElse",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.101: if the expression is true the sub-rules are processed, otherwise they are skipped (including if the expression is NULL) and the following outcomeElseIf or outcomeElse parts are considered. The sum of an empty test-variables container is NULL, so qti-gte is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='GRADE' cardinality='single' base-type='string'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-gte><qti-sum><qti-test-variables variable-identifier='NOPE'/></qti-sum><qti-base-value base-type='float'>1</qti-base-value></qti-gte><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>if</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>else</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "GRADE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "else"
+        }
+      }
+    },
+    {
+      "id": "null-condition-falls-to-else-if",
+      "title": "a NULL if-condition passes to the else-if",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.101: a NULL expression skips the sub-rules and the following else-if parts are considered.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='GRADE' cardinality='single' base-type='string'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-gte><qti-sum><qti-test-variables variable-identifier='NOPE'/></qti-sum><qti-base-value base-type='float'>1</qti-base-value></qti-gte><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>if</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else-if><qti-base-value base-type='boolean'>true</qti-base-value><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>elseif</qti-base-value></qti-set-outcome-value></qti-outcome-else-if><qti-outcome-else><qti-set-outcome-value identifier='GRADE'><qti-base-value base-type='string'>else</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "GRADE": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "elseif"
+        }
+      }
+    },
+    {
+      "id": "rules-after-condition-continue",
+      "title": "rules after a condition run in order",
+      "specRef": ["info\u00a75.99#Data_OutcomeCondition", "info\u00a75.102#Data_OutcomeProcessing"],
+      "note": "info\u00a75.102.1: rules are followed in order. The condition sets X to 10, the following rule adds 1.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-base-value base-type='boolean'>true</qti-base-value><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>10</qti-base-value></qti-set-outcome-value></qti-outcome-if></qti-outcome-condition><qti-set-outcome-value identifier='X'><qti-sum><qti-variable identifier='X'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 11
+        }
+      }
+    },
+    {
+      "id": "nested-conditions",
+      "title": "conditions nested inside the rule list of a branch",
+      "specRef": [
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.100#Data_OutcomeElse",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.101.2: the sub-rules of an outcomeIf are outcome rules, so they may contain another qti-outcome-condition. Outer true, inner false: the inner else runs.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-base-value base-type='boolean'>true</qti-base-value><qti-outcome-condition><qti-outcome-if><qti-base-value base-type='boolean'>false</qti-base-value><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-if><qti-outcome-else><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>3</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "rules-in-else-run-in-order",
+      "title": "several rules inside a branch run in order",
+      "specRef": ["info\u00a75.100#Data_OutcomeElse", "info\u00a75.102#Data_OutcomeProcessing"],
+      "note": "info\u00a75.100.1: the outcome rules of an outcomeElse are followed in the order given.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-base-value base-type='boolean'>false</qti-base-value></qti-outcome-if><qti-outcome-else><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-set-outcome-value identifier='X'><qti-sum><qti-variable identifier='X'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "exit-test-stops-processing",
+      "title": "qti-exit-test terminates outcome processing",
+      "specRef": [
+        "info\u00a76.32.5#AbstractAttribute_OutcomeRule_qti-exit-test",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a76.32.5: the exit outcome rule terminates outcomes processing immediately (for this invocation). A = 1 is set before, A = 2 after the exit is not executed.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-exit-test/><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "exit-test-in-true-branch",
+      "title": "conditional exit: the rules after the condition are skipped",
+      "specRef": [
+        "info\u00a76.32.5#AbstractAttribute_OutcomeRule_qti-exit-test",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a76.32.5: exit terminates outcomes processing immediately, also when reached inside a qti-outcome-if (a total of 0 is a reason to stop).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-outcome-condition><qti-outcome-if><qti-lte><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum><qti-base-value base-type='float'>0</qti-base-value></qti-lte><qti-exit-test/></qti-outcome-if></qti-outcome-condition><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 0.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "exit-test-in-false-branch",
+      "title": "a condition that does not exit lets processing continue",
+      "specRef": [
+        "info\u00a76.32.5#AbstractAttribute_OutcomeRule_qti-exit-test",
+        "info\u00a75.101#Data_OutcomeIf",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a76.32.5 and 5.101: the exit is only executed when its qti-outcome-if is true; here it is false and B is set.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-outcome-condition><qti-outcome-if><qti-lte><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum><qti-base-value base-type='float'>0</qti-base-value></qti-lte><qti-exit-test/></qti-outcome-if></qti-outcome-condition><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 3.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "exit-test-in-else-branch",
+      "title": "exit inside the else branch",
+      "specRef": [
+        "info\u00a76.32.5#AbstractAttribute_OutcomeRule_qti-exit-test",
+        "info\u00a75.100#Data_OutcomeElse",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a76.32.5 and 5.100: exit inside qti-outcome-else terminates processing when that branch runs.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-base-value base-type='boolean'>false</qti-base-value><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else><qti-exit-test/></qti-outcome-else></qti-outcome-condition><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "exit-test-keeps-values-set-so-far",
+      "title": "outcome values set before the exit are kept",
+      "specRef": [
+        "info\u00a76.32.5#AbstractAttribute_OutcomeRule_qti-exit-test",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a76.32.5: terminates the processing; nothing is rolled back. Total is set before the exit.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-exit-test/><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.5
+            }
+          }
+        }
+      },
+      "expected": {
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.5
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "lookup-match-table-hit",
+      "title": "test-level lookup in a match table: a source value with an entry",
+      "specRef": [
+        "info\u00a75.87#Data_LookupOutcomeValue",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.87: the rule sets the outcome to the value obtained by looking up the expression in the lookup table of the outcome's declaration; info\u00a75.90: a qti-match-table finds the first entry with an exact match, info\u00a75.90.1: default-value is used when no entry matches. Source: qti-number-correct (integer).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='LEVEL' cardinality='single' base-type='string'><qti-match-table default-value='uri'><qti-match-table-entry source-value='0' target-value='boolean'/><qti-match-table-entry source-value='1' target-value='float'/><qti-match-table-entry source-value='2' target-value='integer'/></qti-match-table></qti-outcome-declaration>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-lookup-outcome-value identifier=\"LEVEL\"><qti-number-correct/></qti-lookup-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "B"
+            }
+          }
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        }
+      },
+      "expected": {
+        "LEVEL": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "integer"
+        }
+      }
+    },
+    {
+      "id": "lookup-match-table-default",
+      "title": "test-level lookup in a match table: no entry for the source value: default-value",
+      "specRef": [
+        "info\u00a75.87#Data_LookupOutcomeValue",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.87: the rule sets the outcome to the value obtained by looking up the expression in the lookup table of the outcome's declaration; info\u00a75.90: a qti-match-table finds the first entry with an exact match, info\u00a75.90.1: default-value is used when no entry matches. Source: qti-number-correct (integer).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='LEVEL' cardinality='single' base-type='string'><qti-match-table default-value='uri'><qti-match-table-entry source-value='0' target-value='boolean'/><qti-match-table-entry source-value='1' target-value='float'/><qti-match-table-entry source-value='2' target-value='integer'/></qti-match-table></qti-outcome-declaration>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-lookup-outcome-value identifier=\"LEVEL\"><qti-number-correct/></qti-lookup-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        }
+      },
+      "expected": {
+        "LEVEL": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "uri"
+        }
+      }
+    },
+    {
+      "id": "lookup-interpolation-between",
+      "title": "test-level lookup in an interpolation table: 6.5 lies between entries 5 and 8: the entry with source-value 5",
+      "specRef": [
+        "info\u00a75.87#Data_LookupOutcomeValue",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.87 and info\u00a75.78: an interpolation table transforms a source float by finding the first entry with a source-value less than or equal to (subject to include-boundary) the source value; default-value when no entry matches. Entries are listed from high to low.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='BAND' cardinality='single' base-type='integer'><qti-interpolation-table default-value='-1'><qti-interpolation-table-entry source-value='8' target-value='3'/><qti-interpolation-table-entry source-value='5' target-value='2'/><qti-interpolation-table-entry source-value='0' target-value='1'/></qti-interpolation-table></qti-outcome-declaration>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-lookup-outcome-value identifier=\"BAND\"><qti-variable identifier=\"TOTAL\"/></qti-lookup-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 6.5
+            }
+          }
+        }
+      },
+      "expected": {
+        "BAND": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6.5
+        }
+      }
+    },
+    {
+      "id": "lookup-interpolation-top",
+      "title": "test-level lookup in an interpolation table: 9.0 is above the highest source-value 8",
+      "specRef": [
+        "info\u00a75.87#Data_LookupOutcomeValue",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.87 and info\u00a75.78: an interpolation table transforms a source float by finding the first entry with a source-value less than or equal to (subject to include-boundary) the source value; default-value when no entry matches. Entries are listed from high to low.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='BAND' cardinality='single' base-type='integer'><qti-interpolation-table default-value='-1'><qti-interpolation-table-entry source-value='8' target-value='3'/><qti-interpolation-table-entry source-value='5' target-value='2'/><qti-interpolation-table-entry source-value='0' target-value='1'/></qti-interpolation-table></qti-outcome-declaration>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-lookup-outcome-value identifier=\"BAND\"><qti-variable identifier=\"TOTAL\"/></qti-lookup-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 9.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "BAND": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        },
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.0
+        }
+      }
+    },
+    {
+      "id": "lookup-interpolation-boundary",
+      "title": "test-level lookup in an interpolation table: 5.0 equals a source-value: the entry applies (include-boundary defaults to true)",
+      "specRef": [
+        "info\u00a75.87#Data_LookupOutcomeValue",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.87 and info\u00a75.78: an interpolation table transforms a source float by finding the first entry with a source-value less than or equal to (subject to include-boundary) the source value; default-value when no entry matches. Entries are listed from high to low.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='BAND' cardinality='single' base-type='integer'><qti-interpolation-table default-value='-1'><qti-interpolation-table-entry source-value='8' target-value='3'/><qti-interpolation-table-entry source-value='5' target-value='2'/><qti-interpolation-table-entry source-value='0' target-value='1'/></qti-interpolation-table></qti-outcome-declaration>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-lookup-outcome-value identifier=\"BAND\"><qti-variable identifier=\"TOTAL\"/></qti-lookup-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 5.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "BAND": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.0
+        }
+      }
+    },
+    {
+      "id": "lookup-interpolation-below-all",
+      "title": "test-level lookup in an interpolation table: -2.0 is below every source-value: default-value",
+      "specRef": [
+        "info\u00a75.87#Data_LookupOutcomeValue",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.87 and info\u00a75.78: an interpolation table transforms a source float by finding the first entry with a source-value less than or equal to (subject to include-boundary) the source value; default-value when no entry matches. Entries are listed from high to low.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='BAND' cardinality='single' base-type='integer'><qti-interpolation-table default-value='-1'><qti-interpolation-table-entry source-value='8' target-value='3'/><qti-interpolation-table-entry source-value='5' target-value='2'/><qti-interpolation-table-entry source-value='0' target-value='1'/></qti-interpolation-table></qti-outcome-declaration>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-lookup-outcome-value identifier=\"BAND\"><qti-variable identifier=\"TOTAL\"/></qti-lookup-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": -2.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "BAND": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -1
+        },
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -2.0
+        }
+      }
+    },
+    {
+      "id": "lookup-after-condition-and-set",
+      "title": "lookup after set-outcome-value and condition, in order",
+      "specRef": [
+        "info\u00a75.87#Data_LookupOutcomeValue",
+        "info\u00a75.99#Data_OutcomeCondition",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.102.1: rules in order, a lookup sees the value set by an earlier rule: TOTAL = 5.0 + 1 via a condition, then looked up (6.0 -> band 2).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='BAND' cardinality='single' base-type='integer'><qti-interpolation-table default-value='-1'><qti-interpolation-table-entry source-value='8' target-value='3'/><qti-interpolation-table-entry source-value='5' target-value='2'/><qti-interpolation-table-entry source-value='0' target-value='1'/></qti-interpolation-table></qti-outcome-declaration>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-outcome-condition><qti-outcome-if><qti-lt><qti-variable identifier='TOTAL'/><qti-base-value base-type='float'>6</qti-base-value></qti-lt><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-variable identifier='TOTAL'/><qti-base-value base-type='float'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-outcome-if></qti-outcome-condition><qti-lookup-outcome-value identifier=\"BAND\"><qti-variable identifier=\"TOTAL\"/></qti-lookup-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 5.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "BAND": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6.0
+        }
+      }
+    },
+    {
+      "id": "fragment-inline-in-order",
+      "title": "the rules of an inline fragment run in order, between other rules",
+      "specRef": [
+        "info\u00a75.103#Data_OutcomeProcessingFragment",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.103: a qti-outcome-processing-fragment is a simple group of outcome rules grouped to be managed as a separate resource (the XSD allows it inline in a rule list); its rules are followed like any other rules, in order.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='X'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-outcome-processing-fragment><qti-set-outcome-value identifier='X'><qti-sum><qti-variable identifier='X'/><qti-base-value base-type='integer'>10</qti-base-value></qti-sum></qti-set-outcome-value><qti-set-outcome-value identifier='X'><qti-product><qti-variable identifier='X'/><qti-base-value base-type='integer'>2</qti-base-value></qti-product></qti-set-outcome-value></qti-outcome-processing-fragment><qti-set-outcome-value identifier='X'><qti-sum><qti-variable identifier='X'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 23
+        }
+      }
+    },
+    {
+      "id": "fragment-with-condition-and-exit",
+      "title": "a fragment can hold conditions and exit-test",
+      "specRef": [
+        "info\u00a75.103#Data_OutcomeProcessingFragment",
+        "info\u00a76.32.5#AbstractAttribute_OutcomeRule_qti-exit-test",
+        "info\u00a75.102#Data_OutcomeProcessing"
+      ],
+      "note": "info\u00a75.103: the fragment holds outcome rules of any kind; info\u00a76.32.5: exit terminates outcomes processing immediately, also from inside a fragment.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='A' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='B' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-outcome-processing-fragment><qti-set-outcome-value identifier='A'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value><qti-exit-test/></qti-outcome-processing-fragment><qti-set-outcome-value identifier='B'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {}
+      },
+      "expected": {
+        "A": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "B": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "full-scoring-recipe",
+      "title": "recipe: total, normalised score and pass/fail by percentage",
+      "specRef": ["info\u00a75.99#Data_OutcomeCondition", "info\u00a75.102#Data_OutcomeProcessing"],
+      "note": "Recipe: TOTAL = sum of item SCOREs (2.0 + 3.0 + 1.0 = 6.0), MAX = sum of maxima (3 * 4 = 12), NORM = TOTAL / MAX = 0.5; PASSED when NORM >= 0.55 is false, so the else branch runs.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='MAX' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='NORM' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='PASSED' cardinality='single' base-type='boolean'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-set-outcome-value identifier='MAX'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-set-outcome-value identifier='NORM'><qti-divide><qti-variable identifier='TOTAL'/><qti-variable identifier='MAX'/></qti-divide></qti-set-outcome-value><qti-outcome-condition><qti-outcome-if><qti-gte><qti-variable identifier='NORM'/><qti-base-value base-type='float'>0.55</qti-base-value></qti-gte><qti-set-outcome-value identifier='PASSED'><qti-base-value base-type='boolean'>true</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else><qti-set-outcome-value identifier='PASSED'><qti-base-value base-type='boolean'>false</qti-base-value></qti-set-outcome-value></qti-outcome-else></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='4'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.0
+            }
+          }
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='4'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 3.0
+            }
+          }
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='4'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "TOTAL": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6.0
+        },
+        "MAX": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 12.0
+        },
+        "NORM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        },
+        "PASSED": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    }
+  ]
+}

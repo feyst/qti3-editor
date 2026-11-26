@@ -1,0 +1,1459 @@
+{
+  "subject": "qti-number-responded",
+  "specRef": "info§7.27#Derived_Number",
+  "context": "outcome",
+  "cases": [
+    {
+      "id": "no-attributes-whole-test",
+      "title": "without attributes all items of the test are in the sub-set",
+      "specRef": ["info§7.27#Derived_Number"],
+      "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§2.11.2 / info§7.27: without attributes the sub-set is every item of the test, each of them attempted with a non-default response.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='SA' title='SA' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='math'/><qti-assessment-section identifier='SB' title='SB' visible='true'><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='math hard'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='hard'/></qti-assessment-section><qti-assessment-item-ref identifier='I4' href='items/I4.xml'/></qti-assessment-section><qti-assessment-section identifier='SC' title='SC' visible='true'><qti-assessment-item-ref identifier='I5' href='items/I5.xml' category='math'/><qti-assessment-item-ref identifier='I6' href='items/I6.xml' category='easy'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I4": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I5": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I6": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 6
+        }
+      }
+    },
+    {
+      "id": "section-identifier-nested",
+      "title": "section-identifier includes the items of sub-sections",
+      "specRef": ["info§7.27.1#DerivedCharacteristic_Number.Attr_section-identifier"],
+      "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.1: only items in the qti-assessment-section with matching identifier are matched; items in sub-sections are included. SA: I1..I4 (4); SB: I2, I3 (2); SC: I5, I6 (2).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N_SA' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N_SB' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N_SC' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='SA' title='SA' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='math'/><qti-assessment-section identifier='SB' title='SB' visible='true'><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='math hard'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='hard'/></qti-assessment-section><qti-assessment-item-ref identifier='I4' href='items/I4.xml'/></qti-assessment-section><qti-assessment-section identifier='SC' title='SC' visible='true'><qti-assessment-item-ref identifier='I5' href='items/I5.xml' category='math'/><qti-assessment-item-ref identifier='I6' href='items/I6.xml' category='easy'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N_SA'><qti-number-responded section-identifier='SA'/></qti-set-outcome-value><qti-set-outcome-value identifier='N_SB'><qti-number-responded section-identifier='SB'/></qti-set-outcome-value><qti-set-outcome-value identifier='N_SC'><qti-number-responded section-identifier='SC'/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I4": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I5": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I6": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N_SA": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        },
+        "N_SB": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "N_SC": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "include-category-single",
+      "title": "include-category keeps only items with a matching category, also when an item has several",
+      "specRef": ["info§7.27.2#DerivedCharacteristic_Number.Attr_include-category"],
+      "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.2: only items with a matching category are included. math: I1, I2 (categories 'math hard'), I5 (3); hard: I2, I3 (2); easy: I6 (1).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N_M' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N_H' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N_E' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='SA' title='SA' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='math'/><qti-assessment-section identifier='SB' title='SB' visible='true'><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='math hard'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='hard'/></qti-assessment-section><qti-assessment-item-ref identifier='I4' href='items/I4.xml'/></qti-assessment-section><qti-assessment-section identifier='SC' title='SC' visible='true'><qti-assessment-item-ref identifier='I5' href='items/I5.xml' category='math'/><qti-assessment-item-ref identifier='I6' href='items/I6.xml' category='easy'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N_M'><qti-number-responded include-category='math'/></qti-set-outcome-value><qti-set-outcome-value identifier='N_H'><qti-number-responded include-category='hard'/></qti-set-outcome-value><qti-set-outcome-value identifier='N_E'><qti-number-responded include-category='easy'/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I4": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I5": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I6": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N_M": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        },
+        "N_H": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "N_E": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "include-category-list",
+      "title": "include-category with a list includes items matching a category of the list",
+      "specRef": ["info§7.27.2#DerivedCharacteristic_Number.Attr_include-category"],
+      "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.2: IdentifierList; an item with a matching category is included. 'hard easy': I2, I3, I6 = 3; 'math easy': I1, I2, I5, I6 = 4; 'math hard': I1, I2, I3, I5 = 4, I2 (which matches both listed categories) counted once.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N_HE' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N_ME' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N_MH' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='SA' title='SA' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='math'/><qti-assessment-section identifier='SB' title='SB' visible='true'><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='math hard'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='hard'/></qti-assessment-section><qti-assessment-item-ref identifier='I4' href='items/I4.xml'/></qti-assessment-section><qti-assessment-section identifier='SC' title='SC' visible='true'><qti-assessment-item-ref identifier='I5' href='items/I5.xml' category='math'/><qti-assessment-item-ref identifier='I6' href='items/I6.xml' category='easy'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N_HE'><qti-number-responded include-category='hard easy'/></qti-set-outcome-value><qti-set-outcome-value identifier='N_ME'><qti-number-responded include-category='math easy'/></qti-set-outcome-value><qti-set-outcome-value identifier='N_MH'><qti-number-responded include-category='math hard'/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I4": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I5": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I6": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N_HE": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        },
+        "N_ME": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        },
+        "N_MH": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        }
+      }
+    },
+    {
+      "id": "exclude-category-single",
+      "title": "exclude-category drops items with a matching category",
+      "specRef": ["info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category"],
+      "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.3: only items with no matching category are included. exclude hard: I1, I4, I5, I6 (4); exclude math: I3, I4, I6 (3); exclude 'math easy': I3, I4 (2).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N_H' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N_M' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N_ME' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='SA' title='SA' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='math'/><qti-assessment-section identifier='SB' title='SB' visible='true'><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='math hard'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='hard'/></qti-assessment-section><qti-assessment-item-ref identifier='I4' href='items/I4.xml'/></qti-assessment-section><qti-assessment-section identifier='SC' title='SC' visible='true'><qti-assessment-item-ref identifier='I5' href='items/I5.xml' category='math'/><qti-assessment-item-ref identifier='I6' href='items/I6.xml' category='easy'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N_H'><qti-number-responded exclude-category='hard'/></qti-set-outcome-value><qti-set-outcome-value identifier='N_M'><qti-number-responded exclude-category='math'/></qti-set-outcome-value><qti-set-outcome-value identifier='N_ME'><qti-number-responded exclude-category='math easy'/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I4": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I5": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I6": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N_H": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        },
+        "N_M": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        },
+        "N_ME": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "include-and-exclude-category",
+      "title": "include-category and exclude-category combine",
+      "specRef": [
+        "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
+        "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category"
+      ],
+      "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.2 + 7.27.3: both conditions apply. include math, exclude hard: I1, I5 (I2 is math but also hard) = 2; include 'math hard', exclude easy: I1, I2, I3, I5 = 4.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N_MH' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N_X' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='SA' title='SA' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='math'/><qti-assessment-section identifier='SB' title='SB' visible='true'><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='math hard'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='hard'/></qti-assessment-section><qti-assessment-item-ref identifier='I4' href='items/I4.xml'/></qti-assessment-section><qti-assessment-section identifier='SC' title='SC' visible='true'><qti-assessment-item-ref identifier='I5' href='items/I5.xml' category='math'/><qti-assessment-item-ref identifier='I6' href='items/I6.xml' category='easy'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N_MH'><qti-number-responded include-category='math' exclude-category='hard'/></qti-set-outcome-value><qti-set-outcome-value identifier='N_X'><qti-number-responded include-category='math hard' exclude-category='easy'/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I4": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I5": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I6": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N_MH": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "N_X": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 4
+        }
+      }
+    },
+    {
+      "id": "section-and-category",
+      "title": "section-identifier combines with include-category and exclude-category",
+      "specRef": [
+        "info§7.27.1#DerivedCharacteristic_Number.Attr_section-identifier",
+        "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
+        "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category"
+      ],
+      "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.1-3: all given attributes apply. SA + math: I1, I2 = 2; SA + exclude hard: I1, I4 = 2; SA + math + exclude hard: I1 = 1; SC + math: I5 = 1; SB + easy: none = 0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N1' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N2' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N3' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N4' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N5' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='SA' title='SA' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='math'/><qti-assessment-section identifier='SB' title='SB' visible='true'><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='math hard'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='hard'/></qti-assessment-section><qti-assessment-item-ref identifier='I4' href='items/I4.xml'/></qti-assessment-section><qti-assessment-section identifier='SC' title='SC' visible='true'><qti-assessment-item-ref identifier='I5' href='items/I5.xml' category='math'/><qti-assessment-item-ref identifier='I6' href='items/I6.xml' category='easy'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N1'><qti-number-responded section-identifier='SA' include-category='math'/></qti-set-outcome-value><qti-set-outcome-value identifier='N2'><qti-number-responded section-identifier='SA' exclude-category='hard'/></qti-set-outcome-value><qti-set-outcome-value identifier='N3'><qti-number-responded section-identifier='SA' include-category='math' exclude-category='hard'/></qti-set-outcome-value><qti-set-outcome-value identifier='N4'><qti-number-responded section-identifier='SC' include-category='math'/></qti-set-outcome-value><qti-set-outcome-value identifier='N5'><qti-number-responded section-identifier='SB' include-category='easy'/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I4": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I5": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I6": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N1": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "N2": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        },
+        "N3": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "N4": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "N5": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "empty-sub-sets",
+      "title": "sub-sets without matching items give 0",
+      "specRef": [
+        "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
+        "info§7.27.1#DerivedCharacteristic_Number.Attr_section-identifier",
+        "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category"
+      ],
+      "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§2.11.2: the result is the number of items in the sub-set, so a sub-set without items gives integer 0 (not NULL): unknown category (0), unknown section identifier (0). exclude 'math hard easy' leaves only I4, which has no category (1).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N1' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N2' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='N3' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='SA' title='SA' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='math'/><qti-assessment-section identifier='SB' title='SB' visible='true'><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='math hard'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='hard'/></qti-assessment-section><qti-assessment-item-ref identifier='I4' href='items/I4.xml'/></qti-assessment-section><qti-assessment-section identifier='SC' title='SC' visible='true'><qti-assessment-item-ref identifier='I5' href='items/I5.xml' category='math'/><qti-assessment-item-ref identifier='I6' href='items/I6.xml' category='easy'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N1'><qti-number-responded include-category='nosuch'/></qti-set-outcome-value><qti-set-outcome-value identifier='N2'><qti-number-responded section-identifier='NOSUCH'/></qti-set-outcome-value><qti-set-outcome-value identifier='N3'><qti-number-responded exclude-category='math hard easy'/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I4": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I5": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I6": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N1": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        },
+        "N2": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        },
+        "N3": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "response-vs-null",
+      "title": "an attempted item counts as responded when a response differs from the NULL default",
+      "note": "info§2.11.2.4: attempted at least once and at least one declared response has a value that differs from its declared default (typically NULL). I1 response A (counts), I2 attempted with NULL response (does not).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {},
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "not-attempted",
+      "title": "an item that was not attempted is never responded",
+      "note": "info§2.11.2.4: items must have been attempted at least once. I2 is not attempted and has no response; I3 is not attempted but the case records a response value (contradictory in practice; fixes that the attempted flag decides).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {},
+          "attempted": false
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": false
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "response-equals-default",
+      "title": "a response equal to the declared default is not a response",
+      "note": "info§2.11.2.4: a response counts only if it differs from the declared default. I1 default A, response A (no); I2 default A, response B (yes).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-default-value><qti-value>A</qti-value></qti-default-value></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-default-value><qti-value>A</qti-value></qti-default-value></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "B"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "default-untouched",
+      "title": "an attempted item with a default and no candidate change is not responded",
+      "note": "info§2.2.2.2 + 2.11.2.4: the default value is the response value at the start of the first attempt; if the candidate changes nothing, the response equals its default and is not 'responded'.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-default-value><qti-value>A</qti-value></qti-default-value></qti-response-declaration>"
+          ],
+          "responses": {},
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "cleared-default",
+      "title": "a NULL response against a non-NULL default",
+      "note": "info§2.11.2.4 literally: 'a value that differs from its declared default'. Item with default A where the candidate response is explicitly NULL (value cleared). Format limitation: an explicit NULL ('RESPONSE': null) versus a missing key (default applies) is not described by the case format.",
+      "ambiguity": {
+        "question": "Is an attempted item whose response was cleared to NULL, against a non-NULL declared default, 'responded' (literal reading: NULL differs from the default -> counted, N=1) or not (intention: no answer was given -> N=0)?"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-default-value><qti-value>A</qti-value></qti-default-value></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": null
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "two-variables-one-differs",
+      "title": "one differing response variable is enough",
+      "note": "info§2.11.2.4: 'at least one declared response has a value that differs'. I1 R1 differs, R2 NULL (counts); I2 both NULL (does not); I3 both differ (counts once).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='R1' cardinality='single' base-type='identifier'/>",
+            "<qti-response-declaration identifier='R2' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "R1": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='R1' cardinality='single' base-type='identifier'/>",
+            "<qti-response-declaration identifier='R2' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {},
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='R1' cardinality='single' base-type='identifier'/>",
+            "<qti-response-declaration identifier='R2' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "R1": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            },
+            "R2": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "B"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "two-variables-one-at-default",
+      "title": "a variable at its default does not hide another that differs",
+      "note": "info§2.11.2.4: R1 equals its default A, R2 has default B and response C: R2 differs, so the item counts.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='R1' cardinality='single' base-type='identifier'><qti-default-value><qti-value>A</qti-value></qti-default-value></qti-response-declaration>",
+            "<qti-response-declaration identifier='R2' cardinality='single' base-type='identifier'><qti-default-value><qti-value>B</qti-value></qti-default-value></qti-response-declaration>"
+          ],
+          "responses": {
+            "R1": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            },
+            "R2": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "C"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "independent-of-correctness",
+      "title": "wrong answers and items without correct response count as responded",
+      "note": "info§2.11.2.4 does not involve correct responses. I1 wrong answer, I2 correct answer, I3 no correct response defined: all differ from NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "B"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "X"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "multiple-vs-default",
+      "title": "multiple cardinality: compared as unordered container with the default",
+      "note": "info§2.11.2.4 + qti-match semantics (info§2.11.3.28: multiple containers unordered). I1 default [A,B], response [B,A]: same value, not responded. I2 default [A,B], response [A]: differs, responded. I3 no default, empty response (= NULL): not responded.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-default-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-default-value></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "multiple",
+              "baseType": "identifier",
+              "value": ["B", "A"]
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'><qti-default-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-default-value></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "multiple",
+              "baseType": "identifier",
+              "value": ["A"]
+            }
+          },
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='multiple' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "multiple",
+              "baseType": "identifier",
+              "value": []
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "ordered-vs-default",
+      "title": "ordered cardinality: another order differs from the default",
+      "note": "info§2.11.2.4 + qti-match semantics: ordered containers differ when the sequence differs. Default [A,B], response [B,A]: responded.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='ordered' base-type='identifier'><qti-default-value><qti-value>A</qti-value><qti-value>B</qti-value></qti-default-value></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "ordered",
+              "baseType": "identifier",
+              "value": ["B", "A"]
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "no-response-declarations",
+      "title": "an item without response variables cannot be responded",
+      "note": "info§2.11.2.4: needs at least one declared response with a differing value; an attempted item without declarations has none.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responses": {},
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "responded-vs-presented",
+      "title": "number-responded is a subset of number-presented",
+      "note": "info§2.11.2.3 vs 2.11.2.4: I1 attempted with a response, I2 attempted without a response, I3 not attempted. Presented 2, responded 1.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='RES' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='PRE' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='RES'><qti-number-responded/></qti-set-outcome-value><qti-set-outcome-value identifier='PRE'><qti-number-presented/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {},
+          "attempted": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+          ],
+          "responses": {},
+          "attempted": false
+        }
+      },
+      "expected": {
+        "RES": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        },
+        "PRE": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    }
+  ]
+}

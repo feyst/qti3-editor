@@ -1,0 +1,491 @@
+{
+  "subject": "qti-outcome-minimum",
+  "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+  "context": "outcome",
+  "cases": [
+    {
+      "id": "sum-of-minima",
+      "title": "looks up the normal-minimum of every item in the test",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.6: simultaneously looks up the normal-minimum value of an outcome variable in a sub-set of the items referred to in a test. The result has cardinality multiple and base-type float; qti-sum combines the container into one value (0 + 1 + 2.5).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='0'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='2.5'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.5
+        }
+      }
+    },
+    {
+      "id": "lowest-minimum",
+      "title": "qti-min over the container gives the lowest normal-minimum",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.6: the result is a container with one value per matching item; qti-min of a multiple container is the smallest value (info\u00a72.11.3.13).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-min><qti-outcome-minimum outcome-identifier='SCORE'/></qti-min></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='0'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='-2'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -2.0
+        }
+      }
+    },
+    {
+      "id": "integer-outcome-minimum-as-float",
+      "title": "normal-minimum of an integer outcome is read as float",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.6: the result has base-type float, also when the looked-up variables are integers (1 + 2).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='integer' normal-minimum='1'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='integer' normal-minimum='2'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        }
+      }
+    },
+    {
+      "id": "items-without-minimum-ignored",
+      "title": "an item without a declared normal-minimum is ignored",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.6: Items with no declared minimum are ignored. I2 declares SCORE without normal-minimum, so the container holds two values (1 + 2) and has size 2.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-set-outcome-value identifier='N'><qti-container-size><qti-outcome-minimum outcome-identifier='SCORE'/></qti-container-size></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='2'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        },
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "no-item-declares-minimum",
+      "title": "no item declares a minimum: the container is empty (NULL)",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.6: items with no declared minimum are ignored, so nothing is left; an empty container is treated as NULL (info\u00a72.11, ADR 0018), so qti-sum gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": null
+      }
+    },
+    {
+      "id": "items-without-the-outcome-ignored",
+      "title": "items that do not declare the outcome-identifier contribute nothing",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.4: outcome-identifier is 'as per the variable-identifier attribute of qti-test-variables' (info\u00a77.39.4: items with no matching variable are ignored). I2 declares only MAXSCORE.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value><qti-set-outcome-value identifier='N'><qti-container-size><qti-outcome-minimum outcome-identifier='SCORE'/></qti-container-size></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float' normal-minimum='0'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        },
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "outcome-identifier-selects-variable",
+      "title": "outcome-identifier chooses which variable of the items is looked up",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.4: outcome-identifier names the variable to look up in each item. Two outcomes per item with different minima: SCORE has 0 and 1, BONUS has 10 and 20.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='BONUS'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='0'/>",
+            "<qti-outcome-declaration identifier='BONUS' cardinality='single' base-type='float' normal-minimum='10'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>",
+            "<qti-outcome-declaration identifier='BONUS' cardinality='single' base-type='float' normal-minimum='20'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 30.0
+        }
+      }
+    },
+    {
+      "id": "section-identifier-with-subsections",
+      "title": "section-identifier restricts to the section and its sub-sections",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.1: only variables from items in the assessmentSection with matching identifier are matched. Items in sub-sections are included. S1 holds I1 and sub-section S1a with I2; I3 sits in S2 and is excluded (1 + 2).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S1' title='S1' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-section identifier='S1a' title='S1a' visible='true'><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-assessment-section><qti-assessment-section identifier='S2' title='S2' visible='true'><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE' section-identifier='S1'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='2'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='100'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 3.0
+        }
+      }
+    },
+    {
+      "id": "include-category-any-of-list",
+      "title": "include-category keeps items with a matching category (any of the listed)",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.2: only variables from items with a matching category are included. The attribute is a list: I1 (a), I2 (b) and I4 (a c) match 'a b'; I3 (c) and I5 (no category) do not (1 + 2 + 8).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='a'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='b'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='c'/><qti-assessment-item-ref identifier='I4' href='items/I4.xml' category='a c'/><qti-assessment-item-ref identifier='I5' href='items/I5.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE' include-category='a b'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='2'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='4'/>"
+          ]
+        },
+        "I4": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='8'/>"
+          ]
+        },
+        "I5": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='16'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 11.0
+        }
+      }
+    },
+    {
+      "id": "exclude-category",
+      "title": "exclude-category drops items with a matching category",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.3: only variables from items with no matching category are included. Items without any category are kept (1 + 8).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='a'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='b'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/><qti-assessment-item-ref identifier='I4' href='items/I4.xml' category='a'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE' exclude-category='a'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='2'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='4'/>"
+          ]
+        },
+        "I4": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='8'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 6.0
+        }
+      }
+    },
+    {
+      "id": "include-and-exclude-category-combined",
+      "title": "include-category and exclude-category both restrict the sub-set",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.2 and 7.28.3: an item must have a matching include category and no matching exclude category. I1 (a) qualifies, I2 (a b) has an excluded category, I3 (b) lacks the included one.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='a'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='a b'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='b'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE' include-category='a' exclude-category='b'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='2'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='4'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "id": "section-and-category-combined",
+      "title": "section-identifier and include-category narrow the sub-set together",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.1 and 7.28.2: both restrictions apply: only I2 is in S1 and has category a.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S1' title='S1' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='b'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='a'/></qti-assessment-section><qti-assessment-section identifier='S2' title='S2' visible='true'><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='a'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE' section-identifier='S1' include-category='a'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='2'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='4'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2.0
+        }
+      }
+    },
+    {
+      "id": "weighted-minimum",
+      "title": "weight-identifier applied to the minima",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.5: weight-identifier is 'as per the weight-identifier characteristic of qti-test-variables' (info\u00a77.39.5: the defined weight is applied to each variable; the result has base-type float). It is not stated whether the weight multiplies the declared normal-minimum.",
+      "ambiguity": {
+        "question": "Does weight-identifier on qti-outcome-minimum multiply each item's declared normal-minimum by that item's weight (1*2 + 2*3 = 8), or is the weight ignored because the minimum is a declaration attribute and not a variable value (3)? Section 7.28.5 only says 'as per qti-test-variables'."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'><qti-weight identifier='W' value='2'/></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'><qti-weight identifier='W' value='3'/></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE' weight-identifier='W'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='1'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-minimum='2'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 8.0
+        }
+      }
+    }
+  ]
+}

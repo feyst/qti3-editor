@@ -1,0 +1,268 @@
+{
+  "subject": "qti-set-default-value",
+  "specRef": "info§5.130#Data_SetValue",
+  "context": "template",
+  "cases": [
+    {
+      "id": "response-single-integer",
+      "title": "default of a single integer response",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='R'><qti-base-value base-type='integer'>5</qti-base-value></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "response-single-identifier",
+      "title": "default of a single identifier response",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='R'><qti-base-value base-type='identifier'>A</qti-base-value></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "cardinality": "single",
+            "baseType": "identifier",
+            "value": "A"
+          }
+        }
+      }
+    },
+    {
+      "id": "response-float-from-expression",
+      "title": "float default computed from a template variable",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable. 1.5+2.0=3.5.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='float'/>"
+      ],
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='F' cardinality='single' base-type='float'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-template-value identifier='F'><qti-base-value base-type='float'>1.5</qti-base-value></qti-set-template-value><qti-set-default-value identifier='R'><qti-sum><qti-variable identifier='F'/><qti-base-value base-type='float'>2.0</qti-base-value></qti-sum></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "cardinality": "single",
+            "baseType": "float",
+            "value": 3.5
+          }
+        }
+      }
+    },
+    {
+      "id": "response-multiple",
+      "title": "default of a multiple response",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='R'><qti-multiple><qti-base-value base-type='identifier'>A</qti-base-value><qti-base-value base-type='identifier'>B</qti-base-value></qti-multiple></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "cardinality": "multiple",
+            "baseType": "identifier",
+            "value": ["A", "B"]
+          }
+        }
+      }
+    },
+    {
+      "id": "response-ordered",
+      "title": "default of an ordered response keeps its order",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable. info§5.41.2: the order of the values is significant only for ordered cardinality.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='R'><qti-ordered><qti-base-value base-type='identifier'>B</qti-base-value><qti-base-value base-type='identifier'>A</qti-base-value></qti-ordered></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "cardinality": "ordered",
+            "baseType": "identifier",
+            "value": ["B", "A"]
+          }
+        }
+      }
+    },
+    {
+      "id": "response-record",
+      "title": "default of a record response from a record template variable",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "templateDeclarations": [
+        "<qti-template-declaration identifier='REC' cardinality='record'><qti-default-value><qti-value field-identifier='n' base-type='integer'>4</qti-value><qti-value field-identifier='s' base-type='string'>x</qti-value></qti-default-value></qti-template-declaration>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='R'><qti-variable identifier='REC'/></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "cardinality": "record",
+            "value": {
+              "n": {
+                "baseType": "integer",
+                "value": 4
+              },
+              "s": {
+                "baseType": "string",
+                "value": "x"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "response-point",
+      "title": "default of a point response",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='point'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='R'><qti-base-value base-type='point'>3 4</qti-base-value></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "cardinality": "single",
+            "baseType": "point",
+            "value": [3, 4]
+          }
+        }
+      }
+    },
+    {
+      "id": "overwrites-declared-default",
+      "title": "a rule replaces the declared default value",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable. The declaration has default 1; the rule sets 9.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-response-declaration>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='R'><qti-base-value base-type='integer'>9</qti-base-value></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 9
+          }
+        }
+      }
+    },
+    {
+      "id": "last-rule-wins",
+      "title": "two rules for the same variable: the last one stays",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50: rules are followed in the order given.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='R'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-default-value><qti-set-default-value identifier='R'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "outcome-variable",
+      "title": "default of an outcome variable",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='OUT'><qti-base-value base-type='integer'>5</qti-base-value></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "OUT": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "outcome-float",
+      "title": "default of a float outcome variable",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='OUT'><qti-base-value base-type='float'>0.25</qti-base-value></qti-set-default-value></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "OUT": {
+            "cardinality": "single",
+            "baseType": "float",
+            "value": 0.25
+          }
+        }
+      }
+    },
+    {
+      "id": "inside-condition",
+      "title": "set inside a template condition",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-template-condition><qti-template-if><qti-base-value base-type='boolean'>true</qti-base-value><qti-set-default-value identifier='R'><qti-base-value base-type='integer'>1</qti-base-value></qti-set-default-value></qti-template-if><qti-template-else><qti-set-default-value identifier='R'><qti-base-value base-type='integer'>2</qti-base-value></qti-set-default-value></qti-template-else></qti-template-condition></qti-template-processing>",
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "random-integer-value",
+      "title": "default from a random integer",
+      "specRef": "info§6.50.4",
+      "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable. With info§7.34.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
+      ],
+      "templateProcessing": "<qti-template-processing><qti-set-default-value identifier='R'><qti-random-integer min='1' max='4'/></qti-set-default-value></qti-template-processing>",
+      "runs": 60,
+      "expected": {
+        "defaultValues": {
+          "R": {
+            "integerRange": {
+              "min": 1,
+              "max": 4
+            }
+          }
+        }
+      }
+    }
+  ]
+}

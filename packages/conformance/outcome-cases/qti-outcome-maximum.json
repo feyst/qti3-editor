@@ -1,0 +1,538 @@
+{
+  "subject": "qti-outcome-maximum",
+  "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+  "context": "outcome",
+  "cases": [
+    {
+      "id": "sum-of-maxima",
+      "title": "looks up the normal-maximum of every item in the test",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.7: simultaneously looks up the normal-maximum value of an outcome variable in a sub-set of the items; result is a multiple float container; qti-sum combines it (2 + 3 + 0.5).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='3'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='0.5'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.5
+        }
+      }
+    },
+    {
+      "id": "highest-maximum",
+      "title": "qti-max over the container gives the highest normal-maximum",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.7 with info\u00a72.11.3.14: qti-max of the container is the greatest value.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-max><qti-outcome-maximum outcome-identifier='SCORE'/></qti-max></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='5'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='1'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.0
+        }
+      }
+    },
+    {
+      "id": "integer-outcome-maximum-as-float",
+      "title": "normal-maximum of an integer outcome is read as float",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.7: result has base-type float (4 + 6).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='integer' normal-maximum='4'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='integer' normal-maximum='6'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        }
+      }
+    },
+    {
+      "id": "one-item-without-maximum-gives-null",
+      "title": "any item of the sub-set without declared maximum makes the result NULL",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.7: If any of the items within the given subset have no declared maximum the result is NULL. I2 declares SCORE without normal-maximum; qti-is-null of the expression is true.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='GONE' cardinality='single' base-type='boolean'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='GONE'><qti-is-null><qti-outcome-maximum outcome-identifier='SCORE'/></qti-is-null></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='3'/>"
+          ]
+        }
+      },
+      "expected": {
+        "GONE": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "all-items-with-maximum-not-null",
+      "title": "all items declare a maximum: the result is not NULL",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.7: the result is NULL only if some item of the sub-set lacks a declared maximum.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='GONE' cardinality='single' base-type='boolean'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='GONE'><qti-is-null><qti-outcome-maximum outcome-identifier='SCORE'/></qti-is-null></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='3'/>"
+          ]
+        }
+      },
+      "expected": {
+        "GONE": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "sum-of-maxima-null-propagates",
+      "title": "a NULL maximum makes qti-sum NULL",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.7: result NULL if any item lacks a maximum; qti-sum of NULL is NULL (info\u00a72.11.3.40).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": null
+      }
+    },
+    {
+      "id": "item-without-the-outcome-gives-null",
+      "title": "an item of the sub-set that does not declare the outcome has no declared maximum",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.7: if any of the items within the given subset have no declared maximum the result is NULL; an item that does not declare the outcome at all has no declared maximum. (info\u00a77.39.4 says items with no matching variable are ignored for qti-test-variables, and 7.28.4 refers to it, so this is open.)",
+      "ambiguity": {
+        "question": "I2 does not declare SCORE at all. Is the result NULL (2.11.2.7: an item in the sub-set has no declared maximum) or is I2 ignored because the variable does not exist (7.39.4 via 7.28.4: items with no matching variable are ignored), giving the maximum of I1 alone?"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='GONE' cardinality='single' base-type='boolean'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='GONE'><qti-is-null><qti-outcome-maximum outcome-identifier='SCORE'/></qti-is-null></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='MAXSCORE' cardinality='single' base-type='float' normal-maximum='3'/>"
+          ]
+        }
+      },
+      "expected": {
+        "GONE": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "item-outside-section-not-considered",
+      "title": "an item without maximum outside the section sub-set does not make the result NULL",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.1 and 2.11.2.7: NULL only if an item within the given sub-set has no maximum. I3 lacks it but sits in S2 (2 + 3).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S1' title='S1' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section><qti-assessment-section identifier='S2' title='S2' visible='true'><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE' section-identifier='S1'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='3'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.0
+        }
+      }
+    },
+    {
+      "id": "section-identifier-with-subsections",
+      "title": "section-identifier includes items of sub-sections",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.1: items in sub-sections are included (2 + 3); I3 in S2 is not.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S1' title='S1' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-section identifier='S1a' title='S1a' visible='true'><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-assessment-section><qti-assessment-section identifier='S2' title='S2' visible='true'><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE' section-identifier='S1'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='3'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='100'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.0
+        }
+      }
+    },
+    {
+      "id": "include-category",
+      "title": "include-category keeps items with a matching category",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.2: only items with a matching category are included (2 + 8); the uncategorised item is not.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml' category='a'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='b'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml' category='a'/><qti-assessment-item-ref identifier='I4' href='items/I4.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE' include-category='a'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='4'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='8'/>"
+          ]
+        },
+        "I4": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='16'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 10.0
+        }
+      }
+    },
+    {
+      "id": "exclude-category-drops-item-without-maximum",
+      "title": "an excluded item without maximum does not make the result NULL",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.3 and 2.11.2.7: the sub-set contains only items without a matching exclude category; the excluded I2 lacks a maximum but is not in the sub-set (2 + 3).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml' category='survey'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE' exclude-category='survey'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='3'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.0
+        }
+      }
+    },
+    {
+      "id": "normalised-score",
+      "title": "normalised score = sum of scores / sum of maxima",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "Recipe: info\u00a72.11.2.8 (qti-test-variables) and 2.11.2.7 (qti-outcome-maximum) combined with qti-sum and qti-divide (info\u00a72.11.3.19): 3.0 / 6.0 = 0.5.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='NORM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='NORM'><qti-divide><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-divide></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          }
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.0
+            }
+          }
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 0.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "NORM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.5
+        }
+      }
+    },
+    {
+      "id": "normalised-score-null-when-maximum-missing",
+      "title": "normalised score is NULL when an item has no maximum",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a72.11.2.7: the sum of maxima is NULL if an item lacks a maximum; qti-divide with a NULL operand is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='NORM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'/><qti-assessment-item-ref identifier='I2' href='items/I2.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='NORM'><qti-divide><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-divide></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          }
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 2.0
+            }
+          }
+        }
+      },
+      "expected": {
+        "NORM": null
+      }
+    },
+    {
+      "id": "weighted-maximum",
+      "title": "weight-identifier applied to the maxima",
+      "specRef": "info\u00a77.28#Derived_OutcomeMinMax",
+      "note": "info\u00a77.28.5: weight-identifier is 'as per qti-test-variables' (7.39.5: the defined weight is applied to each variable; result base-type float). Whether the weight multiplies the declared normal-maximum is not stated.",
+      "ambiguity": {
+        "question": "Does weight-identifier on qti-outcome-maximum multiply each item's declared normal-maximum by that item's weight (3*2 + 4*0.5 + 1*1.0 = 9, missing weight = 1.0), or is it ignored (8)? Section 7.28.5 only says 'as per qti-test-variables'."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='nonlinear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'><qti-weight identifier='W' value='2'/></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'><qti-weight identifier='W' value='0.5'/></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'/></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE' weight-identifier='W'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='3'/>"
+          ]
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='4'/>"
+          ]
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='1'/>"
+          ]
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 9.0
+        }
+      }
+    }
+  ]
+}
