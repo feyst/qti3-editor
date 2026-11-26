@@ -52,7 +52,7 @@ gebruikt hetzelfde segment.
 | Wie scoort | *2 Scoring › Scored: Automatically / By a person / By another system / Not scored*. *Automatically* is uitgeschakeld bij drawing en upload, met de reden ("A file cannot be checked automatically"). |
 | `qti-outcome-declaration/@external-scored` (`human` / `externalMachine`) | Een **eigen outcome** `SCORE_<answer name>` met `external-scored`. De gewone `SCORE` blijft van de response processing; het afleversysteem telt ze op. Zo kunnen een slider (automatisch) en een tekening (mens) in één item staan. |
 | `normal-maximum` | *Points*: de hoogste score die een beoordelaar kan geven |
-| `qti-rubric-block use="scoring" view="scorer"` | *For the scorer*: tekst die alleen beoordelaars zien. Op het vel staat ze als grijs blok onder het object ("For the scorer (not shown to students)"). Zonder tekst volgt een waarschuwing (voorstel SCORER). |
+| `qti-rubric-block use="scoring" view="scorer"` | *For the scorer*: tekst die alleen beoordelaars zien. Op het vel staat ze als grijs blok onder het object ("For the scorer (not shown to students)"). Zonder tekst volgt een *Note* (AUTH-12): de spec eist het niet. Geschreven met de verplichte `use` én `view`. |
 | Punten en regels | *Scoring… (step 4)* |
 
 ## Slider (`qti-slider-interaction`, info§5.134)

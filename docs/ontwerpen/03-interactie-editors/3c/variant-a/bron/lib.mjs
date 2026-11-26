@@ -41,3 +41,12 @@ export function validate(files) {
     catch (e) { return v + ': FAILED\n' + (e.stdout || '') + (e.stderr || ''); }
   });
 }
+/** W3C Canonical XML 1.0 with comments (libxml2, as the round-trip tests of packages/conformance):
+ * attribute order, quote style, empty-element notation and whitespace inside tags no longer matter. */
+export async function canonical(xml) {
+  const req = createRequire(path.join(root, 'spec/tools/package.json'));
+  const { pathToFileURL } = await import('node:url');
+  const { validateXML } = await import(pathToFileURL(req.resolve('xmllint-wasm')).href);
+  const r = await validateXML({ xml: [{ fileName: 'x.xml', contents: xml }], normalization: 'c14n' });
+  return r.normalized;
+}

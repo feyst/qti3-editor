@@ -625,7 +625,10 @@ function openSample() {
   say('Opened pizza-shading.xml. It has a custom interaction (PCI) and an old custom interaction. ' + problems().length + ' problem(s); see the Problems list.');
   return pci;
 }
-function serializeOpened(d) { var s = new XMLSerializer().serializeToString(d.opened.dom); return (/^<\?xml[^>]*\?>\n?/.test(d.opened.original) ? d.opened.original.match(/^<\?xml[^>]*\?>\n?/)[0] : '') + s + (/\n$/.test(d.opened.original) && !/\n$/.test(s) ? '\n' : ''); }
+function serializeOpened(d) {
+  var s = new XMLSerializer().serializeToString(d.opened.dom).replace(/^<\?xml[^>]*\?>\n?/, ''), m = d.opened.original.match(/^<\?xml[^>]*\?>\n?/);
+  return (m ? m[0] : '') + s + (/\n$/.test(d.opened.original) && !/\n$/.test(s) ? '\n' : '');
+}
 function change(o, what, fn) { S.undo = { doc: CUR.id, xml: serializeOpened(CUR), sel: o.id }; fn(); CUR.opened.changes.push(what); CUR.dirty = true; }
 
 /* ================= insert ================= */
@@ -924,7 +927,7 @@ function fld(id, label, control, qn, help) { return '<div class="field"><label f
 function chk(id, label, on, qn, help) { return '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '>' + label + '</label>' + (qn ? '<span class="qn">' + qn + '</span>' : '') + (help ? '<span class="help">' + help + '</span>' : '') + '</div>'; }
 function renderProps(soft) {
   var pb = $('#pb-p'), pa = $('#pb-a');
-  if (soft && (pb.contains(document.activeElement) || pa.contains(document.activeElement) || S.leavingProps)) return;
+  if (soft && (pb.contains(document.activeElement) || pa.contains(document.activeElement) || S.inProps)) return;
   var o = S.sel && (CUR.objs[S.sel]), open = $$('details[open]', pb).map(function (d) { return d.id; });
   if (!o) { pb.innerHTML = itemProps(); pa.innerHTML = ''; wireItem(); return; }
   var t = TYPES[o.type], h = '<div class="crumbs"><button type="button" data-pc="item">' + esc(CUR.title) + '</button> › <b>' + esc(t.name) + '</b></div><div class="ptitle"><b>' + esc(t.name) + '</b><span class="qn">' + t.qti + '</span></div>';
@@ -1070,12 +1073,12 @@ function wirePci(o) {
   on('p-module', 'change', function (e) { var v = e.target.value.trim(); if (v && !/^[A-Za-z_][\w.-]*$/.test(v)) { e.target.setAttribute('aria-invalid', 'true'); return; } setA(el, 'module', v, 'module'); });
   on('p-class', 'change', function (e) { setA(el, 'class', e.target.value.trim().replace(/\s+/g, ' '), 'classes'); });
   $$('[data-dv]', $('#pb-p')).forEach(function (inp) { inp.addEventListener('change', function () { var n = dataAttrs(el)[+inp.dataset.dv][0]; setA(el, n, inp.value, 'setting ' + n.slice(5)); say('Setting ' + n.slice(5) + ' is now ' + q(inp.value) + '.'); }); });
-  $$('[data-dk]', $('#pb-p')).forEach(function (inp) { inp.addEventListener('change', function () { var old = dataAttrs(el)[+inp.dataset.dk], nn = 'data-' + inp.value.trim(); if (!/^data-[^A-Z\s]+$/.test(nn) || el.hasAttribute(nn)) { inp.setAttribute('aria-invalid', 'true'); say('A setting name is lower case, without spaces, and unique (EXT-01).'); return; } change(o, 'setting name ' + nn.slice(5), function () { el.removeAttribute(old[0]); el.setAttribute(nn, old[1]); }); afterPci(o); }); });
-  $$('[data-dd]', $('#pb-p')).forEach(function (b) { b.addEventListener('click', function () { var n = dataAttrs(el)[+b.dataset.dd][0]; change(o, 'removed setting ' + n.slice(5), function () { el.removeAttribute(n); }); afterPci(o, '#p-addset'); say('Setting ' + n.slice(5) + ' removed. Ctrl+Z brings it back.'); }); });
-  on('p-addset', 'click', function () { var k = 1; while (el.hasAttribute('data-setting-' + k)) k++; change(o, 'new setting', function () { el.setAttribute('data-setting-' + k, ''); }); afterPci(o, '[data-dk="' + (dataAttrs(el).length - 1) + '"]'); });
+  $$('[data-dk]', $('#pb-p')).forEach(function (inp) { inp.addEventListener('change', function () { var old = dataAttrs(el)[+inp.dataset.dk], nn = 'data-' + inp.value.trim(); if (!/^data-[^A-Z\s]+$/.test(nn) || el.hasAttribute(nn)) { inp.setAttribute('aria-invalid', 'true'); say('A setting name is lower case, without spaces, and unique (EXT-01).'); return; } change(o, 'setting name ' + nn.slice(5), function () { el.removeAttribute(old[0]); el.setAttribute(nn, old[1]); }); afterPci(o, '[data-dv="' + inp.dataset.dk + '"]', true); }); });
+  $$('[data-dd]', $('#pb-p')).forEach(function (b) { b.addEventListener('click', function () { var n = dataAttrs(el)[+b.dataset.dd][0]; change(o, 'removed setting ' + n.slice(5), function () { el.removeAttribute(n); }); afterPci(o, '#p-addset', true); say('Setting ' + n.slice(5) + ' removed. Ctrl+Z brings it back.'); }); });
+  on('p-addset', 'click', function () { var k = 1; while (el.hasAttribute('data-setting-' + k)) k++; change(o, 'new setting', function () { el.setAttribute('data-setting-' + k, ''); }); afterPci(o, '[data-dk="' + (dataAttrs(el).length - 1) + '"]', true); });
   $$('[data-mp], [data-mf]', $('#pb-p')).forEach(function (inp) { inp.addEventListener('change', function () { var m = kids(mods, 'qti-interaction-module')[+(inp.dataset.mp || inp.dataset.mf)]; setA(m, inp.dataset.mp != null ? 'primary-path' : 'fallback-path', inp.value.trim(), 'module path ' + attr(m, 'id')); }); });
   on('p-pconf', 'change', function (e) { setA(mods, 'primary-configuration', e.target.value.trim(), 'primary configuration'); });
-  on('p-sconf', 'change', function (e) { var v = e.target.value.trim(); change(o, 'fallback configuration', function () { mods.removeAttribute('fallback-configuration'); if (v) mods.setAttribute('secondary-configuration', v); else mods.removeAttribute('secondary-configuration'); }); afterPci(o); });
+  on('p-sconf', 'change', function (e) { var v = e.target.value.trim(); change(o, 'fallback configuration', function () { mods.removeAttribute('fallback-configuration'); if (v) mods.setAttribute('secondary-configuration', v); else mods.removeAttribute('secondary-configuration'); }); afterPci(o, '#p-sconf', true); });
   on('p-conv', 'click', function () { convertFallback(o); });
   var d = respDecl(attr(el, 'response-identifier'));
   on('p-bt', 'change', function (e) { setA(d, 'base-type', e.target.value, 'answer type'); }); on('p-card', 'change', function (e) { setA(d, 'cardinality', e.target.value, 'values'); });
@@ -1085,8 +1088,8 @@ function wirePci(o) {
     if (p.getElementsByTagName('parsererror').length) { e.target.setAttribute('aria-invalid', 'true'); say('The markup is not well-formed XML. The old markup is kept.'); status('Markup not changed: not well-formed.'); return; }
     if (mk.innerHTML === e.target.value) return; e.target.setAttribute('aria-invalid', 'false'); change(o, 'markup', function () { while (mk.firstChild) mk.removeChild(mk.firstChild); Array.prototype.forEach.call(p.documentElement.childNodes, function (n) { mk.appendChild(el.ownerDocument.importNode(n, true)); }); }); afterPci(o); });
 }
-function afterPci(o, focusSel) { var a = document.activeElement, id = a && a.id; rerender(o); renderProps(); var f = focusSel ? $(focusSel, $('#pb-p')) : id && document.getElementById(id); if (f) f.focus(); status('Changed: ' + CUR.opened.changes[CUR.opened.changes.length - 1] + '. Ctrl+S saves.'); }
-function convertFallback(o) { var mods = kids(o.el, 'qti-interaction-modules')[0], v = mods.getAttribute('fallback-configuration'); if (mods.hasAttribute('secondary-configuration') && mods.getAttribute('secondary-configuration') !== v) { say('There is already a different secondary-configuration. Choose the value in the field.'); return; } change(o, 'fallback-configuration → secondary-configuration (ADR 0010)', function () { mods.removeAttribute('fallback-configuration'); mods.setAttribute('secondary-configuration', v); }); afterPci(o, '#p-sconf'); say('Changed into secondary-configuration. The file can be saved as valid QTI now.'); }
+function afterPci(o, focusSel, rebuild) { rerender(o); if (rebuild) { renderProps(); var f = focusSel && $(focusSel, $('#pb-p')); if (f) f.focus(); } status('Changed: ' + CUR.opened.changes[CUR.opened.changes.length - 1] + '. Ctrl+S saves.'); }
+function convertFallback(o) { var mods = kids(o.el, 'qti-interaction-modules')[0], v = mods.getAttribute('fallback-configuration'); if (mods.hasAttribute('secondary-configuration') && mods.getAttribute('secondary-configuration') !== v) { say('There is already a different secondary-configuration. Choose the value in the field.'); return; } change(o, 'fallback-configuration → secondary-configuration (ADR 0010)', function () { mods.removeAttribute('fallback-configuration'); mods.setAttribute('secondary-configuration', v); }); afterPci(o, '#p-sconf', true); say('Changed into secondary-configuration. The file can be saved as valid QTI now.'); }
 
 /* ================= problems ================= */
 function problems() {
@@ -1140,7 +1143,8 @@ function xmlDoc(d) {
     if (b.k === 'obj') return objXml(d.objs[b.id]);
     if (b.k === 'rubric') return '    <qti-rubric-block view="scorer" use="instructions"><qti-content-body><p>' + x(txt(b.html) || 'Instructions for the scorer.') + '</p></qti-content-body></qti-rubric-block>';
     if (b.k === 'feedback') return '    <qti-feedback-block outcome-identifier="FEEDBACK" identifier="HINT" show-hide="show"><qti-content-body><p>' + x(txt(b.html) || 'Hint.') + '</p></qti-content-body></qti-feedback-block>';
-    var inner = x(txt(b.html.replace(/<span data-obj="([^"]+)"><\/span>/g, '\u0000$1\u0001'))).replace(/\u0000([^\u0001]+)\u0001/g, function (m, id) { var o = d.objs[id]; return '<qti-end-attempt-interaction response-identifier="' + o.rid + '" title="' + x(o.title) + '" count-attempt="' + o.count + '"/>'; });
+    // split on the object markers first: text parts become escaped text, markers become the interaction
+    var inner = b.html.split(/(<span data-obj="[^"]+"><\/span>)/).map(function (part) { var m = part.match(/^<span data-obj="([^"]+)"><\/span>$/); if (!m) return x(txt(part)); var o = d.objs[m[1]]; return o ? '<qti-end-attempt-interaction response-identifier="' + o.rid + '" title="' + x(o.title) + '" count-attempt="' + o.count + '"/>' : ''; }).join('');
     return inner.trim() ? '    <' + b.k + '>' + inner + '</' + b.k + '>' : '';
   }).filter(Boolean);
   return '<?xml version="1.0" encoding="UTF-8"?>\n<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="' + d.file.replace(/\.xml$/, '') + '" title="' + x(d.title) + '" adaptive="' + !!d.adaptive + '" time-dependent="false" xml:lang="en">\n' + decls.join('\n') +
@@ -1200,8 +1204,10 @@ document.addEventListener('keydown', function (e) {
   var t = next === regs[0] ? ($('#ctx button') || $('.tbtn[tabindex="0"]', next)) : next === regs[2] ? ($('#pb-p input, #pb-p select, #pb-p button, #pb-p summary') || $('#pt-p')) : $('#sb-probs');
   if (t) t.focus(); say(next === regs[0] ? 'Toolbar' : next === regs[2] ? 'Properties' : 'Status bar');
 }, true);
-// a change event fires while focus is on its way out of Properties: do not rebuild the panel under it
-$('aside.props').addEventListener('focusout', function () { S.leavingProps = true; setTimeout(function () { S.leavingProps = false; }, 0); });
+// Tab out of a changed field fires 'change' before 'focusout', with activeElement already on body.
+// So remember that the focus is in Properties until it lands somewhere else, and never rebuild the
+// panel under it in that window (it would take the next field, and the focus with it).
+document.addEventListener('focusin', function (e) { S.inProps = !!e.target.closest('aside.props'); });
 $('#pt-p').addEventListener('click', function () { tabs('p'); }); $('#pt-a').addEventListener('click', function () { tabs('a'); });
 function tabs(t) { $('#pt-p').setAttribute('aria-selected', String(t === 'p')); $('#pt-a').setAttribute('aria-selected', String(t === 'a')); $('#pt-p').tabIndex = t === 'p' ? 0 : -1; $('#pt-a').tabIndex = t === 'a' ? 0 : -1; $('#pb-p').hidden = t !== 'p'; $('#pb-a').hidden = t !== 'a'; }
 $('.ptabs').addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); var t = $('#pt-p').getAttribute('aria-selected') === 'true' ? 'a' : 'p'; tabs(t); $('#pt-' + t).focus(); } });

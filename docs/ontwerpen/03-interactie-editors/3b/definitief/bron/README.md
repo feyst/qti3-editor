@@ -1,4 +1,4 @@
-# Bron van 3b/variant-c
+# Bron van 3b/definitief
 
 `../index.html` is de samenvoeging van `part1.html` (kop, CSS, schil), `part2.js` (model, geometrie,
 vel, pen) en `part3.js` (events, menu's, dialogen, Properties, Try it, XML, demo-inhoud).
@@ -8,6 +8,7 @@ Tests (Playwright uit de repo-root, `chromium` of `webkit` als argument; uitvoer
 
 | Script | Wat |
 |---|---|
+| `test-adr0027.mjs` | 61 controles op de punten van ADR 0027 en jury.md; schrijft ook de tussenstand "zes ingevoegd, niets getekend" naar `out/` |
 | `test-fill.mjs` | laden, *Fill in all six*, XML naar `out/fill.xml` |
 | `test-paths-keyboard.mjs` | de zes paden + Try it, alleen toetsenbord; telt focus op `body` |
 | `test-paths-mixed.mjs` | dezelfde paden met muis en toetsenbord, undo, soort wisselen, F8 |

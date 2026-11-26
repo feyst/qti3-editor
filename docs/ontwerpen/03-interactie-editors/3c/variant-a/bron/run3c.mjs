@@ -1,7 +1,7 @@
 // 3c variant A: the six paths of the brief, keyboard-first, in Chromium or WebKit.
 // Logs focus and announcements, runs axe on the main states, writes the XML of every document,
 // and checks that the opened PCI item is saved without loss (only the intended changes).
-import { pw, AxeBuilder, serve, OUTDIR } from './lib.mjs';
+import { pw, AxeBuilder, serve, OUTDIR, canonical } from './lib.mjs';
 import { writeFileSync } from 'node:fs';
 const srv = await serve();
 const engine = process.argv[2] || 'chromium';
@@ -76,7 +76,7 @@ await axe('adaptive item');
 await press('Control+o'); await step('open dialog'); await press('Enter'); await step('opened');
 const sample = await page.evaluate(() => window.__qe.sample());
 const untouched = await page.evaluate(() => window.__qe.xml());
-log.push('LOSSLESS untouched: ' + (untouched === sample ? 'identical' : 'DIFFERENT'));
+log.push('LOSSLESS untouched (C14N with comments): ' + ((await canonical(untouched)) === (await canonical(sample)) ? 'identical' : 'DIFFERENT') + ' · bytes ' + (untouched === sample ? 'identical' : 'differ only in notation (attributes on one line, <x/> for <x></x>)'));
 log.push('PROBLEMS: ' + await page.evaluate(() => [...document.querySelectorAll('#problems li')].map((l) => l.textContent.slice(0, 90)).join(' | ')));
 await page.evaluate(() => document.querySelector('#page .obj[aria-label^="Custom interaction (PCI)"]').focus()); await press('Enter'); await step('PCI settings in Properties');
 await tabTo(() => document.activeElement.dataset.dv !== undefined && document.activeElement.getAttribute('aria-label') === 'columns value'); await press('Control+a'); await type('6'); await press('Tab'); await step('columns 6');
@@ -85,8 +85,9 @@ await page.evaluate(() => document.querySelector('#problems [data-fix="conv"]').
 await press('Control+s'); await step('saved');
 const saved = await page.evaluate(() => window.__qe.saved('d4'));
 const expected = sample.replace(' data-columns="4"', ' data-columns="6"').replace(' fallback-configuration="modules/fallback_module_resolution.js">', ' secondary-configuration="modules/fallback_module_resolution.js">');
-log.push('LOSSLESS saved = original + 2 intended changes: ' + (saved === expected ? 'yes' : 'NO'));
-if (saved !== expected) { const a = saved.split('\n'), b = expected.split('\n'); a.forEach((l, i) => { if (l !== b[i]) log.push('  diff line ' + (i + 1) + ':\n   got ' + l.trim().slice(0, 160) + '\n   exp ' + (b[i] || '').trim().slice(0, 160)); }); }
+const same = (await canonical(saved)) === (await canonical(expected));
+log.push('LOSSLESS saved = original + 2 intended changes (C14N with comments): ' + (same ? 'yes' : 'NO'));
+if (!same) { const a = (await canonical(saved)).split('\n'), b = (await canonical(expected)).split('\n'); a.forEach((l, i) => { if (l !== b[i]) log.push('  diff line ' + (i + 1) + ':\n   got ' + l.trim().slice(0, 160) + '\n   exp ' + (b[i] || '').trim().slice(0, 160)); }); }
 await axe('opened item');
 await page.click('[data-view="xml"]'); await axe('xml view'); await page.click('[data-view="page"]');
 

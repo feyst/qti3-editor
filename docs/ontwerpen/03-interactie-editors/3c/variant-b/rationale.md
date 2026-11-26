@@ -71,8 +71,9 @@ editor bewijst vóór het opslaan dat er niets anders verandert.
      item, zonder dat de één de ander overschrijft. Het afleversysteem telt ze op; de editor zegt
      dat ("Its own score, set from outside the item").
    - *Automatically* is bij een bestand uitgeschakeld, met de reden.
-   - Ontbreken de beoordelaarsinstructies, dan volgt een waarschuwing: "scored by a person" zonder
-     "waarop" levert ongelijke beoordeling op.
+   - Ontbreken de beoordelaarsinstructies, dan volgt een *Note* (AUTH-12): "scored by a person"
+     zonder "waarop" levert ongelijke beoordeling op. Het is geen waarschuwing, omdat de spec het
+     niet eist. Het rubric block krijgt altijd de verplichte `use="scoring"` én `view="scorer"`.
 
 3. **Het juiste antwoord op het object.**
    - Slider: de schuif in de editor is de echte schuif. Pijltjes per stap, Home/End, en
@@ -157,16 +158,18 @@ editor bewijst vóór het opslaan dat er niets anders verandert.
 De hintknop maakt in stap 3 al één feedbackblok; de rest van de feedbackontwerpen hoort bij stap 5
 (*Feedback… (step 5)*).
 
-## Voorstel voor de regelcatalogus
+## Regel voor de regelcatalogus
 
-**SCORER** (warning): een interactie met een eigen outcome `external-scored="human"` en zonder
-`qti-rubric-block use="scoring"`. Ter beoordeling door de spec-analist.
+Het voorstel SCORER is opgenomen als **AUTH-12** (note): een interactie met een eigen outcome
+`external-scored="human"` en zonder `qti-rubric-block use="scoring"`. De ernst is note, omdat de
+spec het niet eist en het IG-voorbeeld ook geen rubric heeft. Het prototype toont het als *Note* in
+Problems, zonder vlag op het object.
 
 ## Hoe getest
 
 Headless **Chromium en WebKit** (Playwright 1.65, 1300 × 1000). [bron/paths.mjs](bron/paths.mjs)
 loopt de zes paden door via de echte UI. Pad 1, 5 en 6 gaan alleen met het toetsenbord. Na de
-stappen wordt gecontroleerd dat de focus niet op `body` staat. Resultaat: **51 van 51 controles
+stappen wordt gecontroleerd dat de focus niet op `body` staat. Resultaat: **52 van 52 controles
 geslaagd in beide engines**, zonder consolefouten.
 
 1. **Slider**
@@ -181,9 +184,10 @@ geslaagd in beide engines**, zonder consolefouten.
    - *Try it*: na twee keer afspelen is de knop uit ("Played 2 of 2").
 3. **Tekening**
    - Zonder beschrijving wordt de afbeelding geweigerd (ALT-01).
-   - De plattegrond, met de focus daarna op *For the scorer*.
+   - De plattegrond, met de focus daarna op *For the scorer*. Zonder instructies staat er een
+     *Note* AUTH-12.
    - In de XML: `external-scored="human" normal-maximum="2"`, een rubric block met
-     `view="scorer"` en `base-type="file"`. *Automatically* is uitgeschakeld.
+     `use="scoring" view="scorer"` en `base-type="file"`. *Automatically* is uitgeschakeld.
 4. **Upload**
    - PDF staat aangevinkt; `type="application/pdf"`.
    - *Try it*: `essay.docx` wordt geweigerd, `report.pdf` ingeleverd.

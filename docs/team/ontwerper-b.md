@@ -55,7 +55,7 @@ Alle drie staan als fix in `overrides.css`.
   - Bestanden: `index.html`, `kaart.md` en `rationale.md`.
   - In `bron/`: de onderdelen van `index.html`, `build.sh`, `paths.mjs` en `axe.mjs`.
 - Testresultaten:
-  - 51/51 padcontroles in Chromium en WebKit;
+  - 52/52 padcontroles in Chromium en WebKit (na de AUTH-12-correctie);
   - axe schoon in 12 toestanden, in beide engines;
   - de XML van de drie documenten is XSD-geldig in libxml2 en Xerces.
 

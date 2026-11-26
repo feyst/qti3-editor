@@ -71,6 +71,7 @@ await p.click('.media button[data-k="floorplan"]'); await p.click('#dlg-ok');
 ok(await p.getAttribute('#dlg-alt', 'aria-invalid') === 'true', 'P3 insert without a description is refused (ALT-01)');
 await p.fill('#dlg-alt', 'Floor plan of a flat with a kitchen, living room, bedroom and bathroom'); await p.click('#dlg-ok');
 ok(await p.evaluate(() => document.activeElement.id === 'pp-instr'), 'P3 focus on “For the scorer”');
+ok(await p.evaluate(() => [...document.querySelectorAll('#problems li')].some((li) => /Note/.test(li.textContent) && /no instructions for the scorer/.test(li.textContent) && /AUTH-12/.test(li.textContent))), 'P3 no scorer instructions yet: a Note (AUTH-12), not a warning');
 await p.keyboard.type('2 points: one line from the front door to the kitchen through doorways.'); await p.keyboard.press('Tab');
 o = await st(() => { const o = objs(S.docs[0]).find((o) => o.type === 'drawing'); return { who: o.score.who, pts: o.score.points }; });
 ok(o.who === 'person' && o.pts === 2, `P3 scored by a person, 2 points by default (${JSON.stringify(o)})`);

@@ -17,25 +17,16 @@ Drie opdrachten van de lead, in deze volgorde; na elke opdracht apart rapportere
   donker + forced colors + `base/`, `bron/` met build-, stijlpagina- en fotoscript). Gerapporteerd
   aan de lead. Twee lay-outfouten in de app gemeld (staan in `rationale.md`).
 - 3b/variant-c (prototype, kaart, rationale, bron) — gecommit door de lead.
-- 3b/definitief, **bijna af**:
-  - `bron/part1.html`, `part2.js`, `part3.js` + gebouwde `index.html`: alle overnames, herstelpunten
-    en beslispunten van ADR 0027 zijn verwerkt (ook de serializerfouten).
-  - `bron/test-adr0027.mjs` (nieuw) en de vijf oudere scripts: groen in Chromium en WebKit, 0× focus
-    op `body`; axe schoon; 11 XML-bestanden geldig in `validate.mjs` en `validate-xerces.mjs`.
-  - `grafisch.md` (bouwspec) is geschreven.
+- **3b/definitief**: compleet (`index.html`, `kaart.md`, `grafisch.md`, `bron/` met zeven testscripts).
+  Alle punten van ADR 0027 verwerkt; alle scripts groen in Chromium en WebKit, 0× focus op `body`,
+  axe schoon, 11 XML-bestanden geldig in beide validators. Gerapporteerd aan de lead.
 
 ## Bezig
-- **3b/definitief, nog onaf:**
-  - `kaart.md` ontbreekt. Basis: `3b/variant-c/kaart.md`; bijwerken naar ADR 0027 (geen
-    "Decorative only"; leesvolgorde op tab Accessibility; juist punt met `T`; Snap/Zoom; 1–9;
-    schaalvinkjes; `match-group` en *Show only when* echt; *Author label* schrijft `tool-name`;
-    *Done*; regel-id's in Problems).
-  - `bron/README.md` noemt `test-adr0027.mjs` nog niet.
-  - In `grafisch.md` §10 staat "63 controles": natellen (`node test-adr0027.mjs chromium | grep -c "^ok"`).
-  - Daarna rapporteren aan de lead (wat gedaan, wat bewust niet, spec-paragrafen, hoe getest).
+- **3c variant C**: nog niet begonnen. Map `docs/ontwerpen/03-interactie-editors/3c/variant-c/` bestaat nog niet.
 
 ## Volgende stap
-1. 3b/definitief: de drie punten onder Bezig, dan rapporteren.
-2. 3c variant C (`brief-3c.md`, `spec-brief.md` familie 4, in `3c/variant-c/` met `bron/`).
-3. Jury 0b afwachten; bij winst de overname met frontend afstemmen (zie `rationale.md`, "Overnemen
-   vraagt drie dingen").
+1. 3c variant C: `brief-3c.md` en `spec-brief.md` familie 4 lezen; patroon ADR 0023 + ADR 0027
+   (`3b/definitief/grafisch.md`); prototype + `kaart.md` + `rationale.md` + `bron/` in `3c/variant-c/`.
+   De bron van 3b/definitief (`part1.html`, `part2.js`, `part3.js`, `build.sh`) is een bruikbare basis
+   voor schil, Properties, dialogen, menu's en XML-weergave.
+2. Jury 0b afwachten; bij winst de overname met frontend afstemmen (`00b-visuele-herziening/variant-c/rationale.md`).

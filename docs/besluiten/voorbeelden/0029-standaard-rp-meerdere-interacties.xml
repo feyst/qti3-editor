@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="multi-interaction-rp" title="Rivers of the Netherlands"
+    adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE_1" cardinality="single" base-type="identifier">
+    <qti-correct-response>
+      <qti-value>RHINE</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_2" cardinality="single" base-type="string">
+    <qti-correct-response>
+      <qti-value>Maas</qti-value>
+    </qti-correct-response>
+    <qti-mapping default-value="0">
+      <qti-map-entry map-key="Maas" mapped-value="2" case-sensitive="false"/>
+      <qti-map-entry map-key="Meuse" mapped-value="2" case-sensitive="false"/>
+    </qti-mapping>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_3" cardinality="single" base-type="point">
+    <qti-correct-response>
+      <qti-value>120 80</qti-value>
+    </qti-correct-response>
+    <qti-area-mapping default-value="0">
+      <qti-area-map-entry shape="circle" coords="120,80,20" mapped-value="1"/>
+    </qti-area-mapping>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="4">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>4</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE_1" max-choices="1">
+      <qti-prompt>Which river enters the Netherlands at Lobith?</qti-prompt>
+      <qti-simple-choice identifier="RHINE">Rhine</qti-simple-choice>
+      <qti-simple-choice identifier="SCHELDT">Scheldt</qti-simple-choice>
+      <qti-simple-choice identifier="EMS">Ems</qti-simple-choice>
+    </qti-choice-interaction>
+    <p>The river that flows through Maastricht is the
+      <qti-text-entry-interaction response-identifier="RESPONSE_2" expected-length="10"/>.</p>
+    <qti-select-point-interaction response-identifier="RESPONSE_3" max-choices="1">
+      <qti-prompt>Click on Lobith.</qti-prompt>
+      <img src="images/netherlands.png" alt="Map of the Netherlands with its main rivers" width="300" height="360"/>
+    </qti-select-point-interaction>
+  </qti-item-body>
+  <qti-response-processing>
+    <qti-set-outcome-value identifier="SCORE">
+      <qti-base-value base-type="float">0</qti-base-value>
+    </qti-set-outcome-value>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-match>
+          <qti-variable identifier="RESPONSE_1"/>
+          <qti-correct identifier="RESPONSE_1"/>
+        </qti-match>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-base-value base-type="float">1</qti-base-value>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-not>
+          <qti-is-null>
+            <qti-variable identifier="RESPONSE_2"/>
+          </qti-is-null>
+        </qti-not>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-map-response identifier="RESPONSE_2"/>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-not>
+          <qti-is-null>
+            <qti-variable identifier="RESPONSE_3"/>
+          </qti-is-null>
+        </qti-not>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-map-response-point identifier="RESPONSE_3"/>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+  </qti-response-processing>
+</qti-assessment-item>

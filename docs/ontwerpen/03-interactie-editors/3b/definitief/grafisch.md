@@ -614,7 +614,7 @@ Scripts in [bron/](bron/README.md), Playwright, headless Chromium en WebKit, 132
 
 | Script | Wat | Uitkomst (beide engines) |
 |---|---|---|
-| `test-adr0027.mjs` | 63 controles op de punten van ADR 0027 en jury.md: één `role=status`, menu-toetsen, radio-focus, geen "decoratief", tussenstand zonder tekeningen, eerste sleep tekent, AUTH-10 live / Mix / Keep, positiesortering, *Only some*, `T`, punt buiten gebied, concave vorm, `1`–`9`, Snap, Zoom, schalen (aan, uit, vrije proporties), `max-associations` als som, `match-group`, `template-identifier`/`show-hide`, `label` + `tool-name`, AUTH-11, tellers, model-C-toetsen (Enter, Esc ×3, Done) | alles goed, 0× focus op `body` |
+| `test-adr0027.mjs` | 61 controles op de punten van ADR 0027 en jury.md: één `role=status`, menu-toetsen, radio-focus, geen "decoratief", tussenstand zonder tekeningen, eerste sleep tekent, AUTH-10 live / Mix / Keep, positiesortering, *Only some*, `T`, punt buiten gebied, concave vorm, `1`–`9`, Snap, Zoom, schalen (aan, uit, vrije proporties), `max-associations` als som, `match-group`, `template-identifier`/`show-hide`, `label` + `tool-name`, AUTH-11, tellers, model-C-toetsen (Enter, Esc ×3, Done) | alles goed, 0× focus op `body` |
 | `test-paths-keyboard.mjs` | de zes paden van de brief + Try it, alleen toetsenbord (863 aanslagen) | alle paden afgevinkt, 0× `body` |
 | `test-paths-mixed.mjs` | dezelfde paden met muis en toetsenbord, undo, soort wisselen, `F8` | goed, 0× `body` |
 | `test-mouse.mjs` | dubbelklik, hoek voor hoek, sluiten op het eerste punt, gebied en punt slepen, middenpunt | goed |

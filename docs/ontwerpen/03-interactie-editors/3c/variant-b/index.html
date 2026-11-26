@@ -569,7 +569,7 @@ function scoreText(o) {
   if (o.type === 'ea') return o.action === 'hint' ? 'shows the hint; not scored' : 'ends the attempt; not scored';
   const s = o.score; const [, t] = WHO[s.who];
   if (s.who === 'auto') return o.type === 'slider' ? (o.key == null ? '<span class="warn-t">no correct value yet</span>' : `${t} · correct ${o.key}${o.tol ? ' ± ' + o.tol : ''} · ${s.points} point`) : t;
-  if (s.who === 'person' || s.who === 'system') return `${t} · up to ${s.points} point${s.points === 1 ? '' : 's'}${s.who === 'person' && !s.instr.trim() ? ' · <span class="warn-t">no scorer instructions yet</span>' : ''}`;
+  if (s.who === 'person' || s.who === 'system') return `${t} · up to ${s.points} point${s.points === 1 ? '' : 's'}${s.who === 'person' && !s.instr.trim() ? ' · <span class="muted">no scorer instructions yet</span>' : ''}`;
   return t;
 }
 const sliderBase = (o) => [o.lo, o.hi, o.step].every((v) => Number.isInteger(+v)) ? 'integer' : 'float';
@@ -600,7 +600,7 @@ function problems(d = D()) {
     if (o.type === 'drawing' && o.pic && !o.pic.alt) out.push({ sev: 'e', rule: 'ALT-01', text: `${nm}: background is not described yet.`, o });
     if (o.type === 'ea' && !o.title.trim()) out.push({ sev: 'e', rule: 'title', text: 'Hint button has no text.', o });
     if (o.type === 'ea' && o.action === 'hint' && !o.hint.trim()) out.push({ sev: 'w', rule: 'AUTH-08', text: 'Hint button: the hint is empty.', o });
-    if (o.score && o.score.who === 'person' && !o.score.instr.trim()) out.push({ sev: 'w', rule: 'SCORER (proposal)', text: `${nm}: scored by a person, but there are no instructions for the scorer.`, o });
+    if (o.score && o.score.who === 'person' && !o.score.instr.trim()) out.push({ sev: 'n', rule: 'AUTH-12', text: `${nm}: scored by a person, but there are no instructions for the scorer.`, o });
   });
   return out;
 }
