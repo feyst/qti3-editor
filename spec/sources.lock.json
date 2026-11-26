@@ -1,0 +1,257 @@
+{
+  "generatedAt": "2026-11-26T09:48:44.939Z",
+  "files": {
+    "docs/bind-asi-3.0.1.html": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.html",
+      "size": 5214186,
+      "sha256": "f203dfcad2ac6e5b6eeedde00984892a9be88e9042b2d959ec1be1732bff35c7",
+      "lastModified": "Tue, 19 Nov 2024 12:45:46 GMT"
+    },
+    "docs/conf.html": {
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/conf/",
+      "size": 178136,
+      "sha256": "91b717b6c223453b3f6a4d20cc728344ca015439171dce6ae58dd89e770bfd5a",
+      "lastModified": null
+    },
+    "docs/data-ssml.html": {
+      "url": "https://www.imsglobal.org/sites/default/files/spec/qti/v3/data-ssml_infobind/imsqtiv3p0_datassml_v1p0_InfoBind.html",
+      "size": 263260,
+      "sha256": "e7c7473c1431a7dc4a072b74ef5053aeec7d6ed502b49595450a2ea5e1b0bc26",
+      "lastModified": "Thu, 15 Aug 2024 13:00:30 GMT"
+    },
+    "docs/guide.html": {
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/guide/",
+      "size": 126122,
+      "sha256": "aa61e8aea5c1dea243b15fbafe1dbbba78eae60452c1dd390d64e82291a3ac72",
+      "lastModified": null
+    },
+    "docs/impl.html": {
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/impl/",
+      "size": 2173395,
+      "sha256": "af9d3b8fcbee9a9dbccab411566048abcf5f19b4d32abd08e69d57f487d9ae34",
+      "lastModified": null
+    },
+    "docs/info.html": {
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/info/",
+      "size": 5189172,
+      "sha256": "6cf0658f86de0731e28a35917bb088c866b3a6982f98c611e128ba419c1dbc5c",
+      "lastModified": "Thu, 02 Jun 2022 08:36:37 GMT"
+    },
+    "docs/md-bind.html": {
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/md-bind/",
+      "size": 306616,
+      "sha256": "540be500930b7cad7700775062ae09fff0a77160d245d0ba300f8287729a7c3a",
+      "lastModified": "Tue, 17 May 2022 12:34:42 GMT"
+    },
+    "docs/migr.html": {
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/migr/",
+      "size": 198393,
+      "sha256": "97bd2501c957ffef7ada9cc65aa5c014d27c5ac1dc6eec1e41037612ef3268dd",
+      "lastModified": null
+    },
+    "docs/oview.html": {
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/oview/",
+      "size": 66665,
+      "sha256": "edf2b4341fa6937fd8bc49ad4a6a4427fed50a206171e49facbe6db0a34d8835",
+      "lastModified": null
+    },
+    "docs/vocab.html": {
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/vocab/",
+      "size": 690550,
+      "sha256": "1be1b50eaa0b659213cf568f77fa8c89cbfbca793eae7420143aa3f1ff509e21",
+      "lastModified": null
+    },
+    "examples/qti-examples.tar.gz": {
+      "url": "https://github.com/1EdTech/qti-examples",
+      "commit": "7cde716e59319d1a65e23a8ca5ed48dbf4ea4c00",
+      "size": 34116590,
+      "sha256": "81221d5df1e65941f869d95891a7435b545abc2b84e18495bbc586e86adcad8c"
+    },
+    "rptemplates/CC2_map_response.xml": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/CC2_map_response.xml",
+      "size": 1745,
+      "sha256": "fc04667858961793d92996ab05ecbe6720d6315d8766fa87d6550eb3ff47f195",
+      "lastModified": "Tue, 05 Mar 2019 17:43:36 GMT"
+    },
+    "rptemplates/CC2_match_basic.xml": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/CC2_match_basic.xml",
+      "size": 1415,
+      "sha256": "e145670037cce93ada7812a5ecc73d1dfabfe4aa8f5e2b7e085ad4bc1dfad5aa",
+      "lastModified": "Tue, 05 Mar 2019 17:43:36 GMT"
+    },
+    "rptemplates/CC2_match.xml": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/CC2_match.xml",
+      "size": 1031,
+      "sha256": "bd256441609ca92250d70a94e5b6b1e4185ce7b9f4104a6c658594b71c3be5b6",
+      "lastModified": "Tue, 05 Mar 2019 17:43:36 GMT"
+    },
+    "rptemplates/map_response_point.xml": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response_point.xml",
+      "size": 984,
+      "sha256": "250526822baf07cbf639c7a766e482ccbbe79b5f6e60f2b6f72fb9faa6a46d78",
+      "lastModified": "Tue, 05 Mar 2019 17:43:36 GMT"
+    },
+    "rptemplates/map_response.xml": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response.xml",
+      "size": 938,
+      "sha256": "69a528253506a84f660b5a73aea80cc099cceb48f57f2d14a799a5e1a5c6e728",
+      "lastModified": "Tue, 05 Mar 2019 17:43:36 GMT"
+    },
+    "rptemplates/match_correct.xml": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml",
+      "size": 1001,
+      "sha256": "c788936025f120d5314d2c69ee0f74f981ce4c132e3b9908f4160251a52dd857",
+      "lastModified": "Tue, 05 Mar 2019 17:43:36 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3-common.xsd": {
+      "url": "https://purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3-common.xsd",
+      "size": 4056,
+      "sha256": "94007301de9c8ed29ffed4a5eba6ca6b1e2e7511eda8d2b39e01b97d7d7e5d06",
+      "lastModified": "Mon, 04 Mar 2019 12:14:05 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3-content.xsd": {
+      "url": "https://purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3-content.xsd",
+      "size": 28446,
+      "sha256": "922b4082d00559df86b0389842b1d1ba9537db0050ab229d64ad313ddfb44098",
+      "lastModified": "Mon, 04 Mar 2019 12:14:05 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3-presentation.xsd": {
+      "url": "https://purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3-presentation.xsd",
+      "size": 84118,
+      "sha256": "74d605b09528b7c55a4ae803debc429c27a2afa6cd34607d28df79bcc7f3575b",
+      "lastModified": "Mon, 04 Mar 2019 12:14:05 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3-strict-content.xsd": {
+      "url": "https://purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3-strict-content.xsd",
+      "size": 6835,
+      "sha256": "cd0da554afbe2d1570c4e548a29ee5eb0b25aea1d6455bacf664080cb5982640",
+      "lastModified": "Mon, 04 Mar 2019 12:14:04 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3.xsd": {
+      "url": "https://purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3.xsd",
+      "size": 425,
+      "sha256": "af49edc2c29c4976d6a9d8860388c026b94ca75edfbd67bbaf67448da9990656",
+      "lastModified": "Mon, 04 Mar 2019 12:14:04 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/md/v1p3/schema/xsd/imsmd_loose_v1p3p2.xsd": {
+      "url": "https://purl.imsglobal.org/spec/md/v1p3/schema/xsd/imsmd_loose_v1p3p2.xsd",
+      "size": 93244,
+      "sha256": "1ae9e77aba63b6789574631213c97fd00a3d43aeffb58050ac7befb665fba9f6",
+      "lastModified": "Tue, 08 Jan 2019 17:31:56 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd",
+      "size": 18628097,
+      "sha256": "01290bee61a090fa83d2d313f6821156eac9364a7a1f99caa21b1e8fbe0e8bac",
+      "lastModified": "Thu, 07 Apr 2022 12:59:13 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd",
+      "size": 18772611,
+      "sha256": "bd82f6df3c7acec951fffc78548325a01e9e9bc91d5768d7415bdcbdc018341d",
+      "lastModified": "Tue, 19 Nov 2024 12:45:47 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_metadatav3p0_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_metadatav3p0_v1p0.xsd",
+      "size": 15567,
+      "sha256": "448c18d65607695d2a60ce96c42003df98f28630fb044ca14ccc609bad384c8b",
+      "lastModified": "Thu, 31 Mar 2022 09:22:54 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_resultv3p0_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_resultv3p0_v1p0.xsd",
+      "size": 42790,
+      "sha256": "8cf1d3c89cbb1f198691410598ac4f8755a3b3ee6c1459747c3548fa6ccdc509",
+      "lastModified": "Thu, 29 May 2025 15:18:17 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_usagedatav3p0_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_usagedatav3p0_v1p0.xsd",
+      "size": 20306,
+      "sha256": "7d32e1aca4dc8cc681b87c97588a3bd6321e0a841504870b060b0da89c468d32",
+      "lastModified": "Tue, 16 Nov 2021 11:59:29 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_afa3p0drd_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_afa3p0drd_v1p0.xsd",
+      "size": 22404,
+      "sha256": "dd3822a3fe0f42af9a25b33be56d11d1a1f3c54ea791bcc355965ceb8f41b064",
+      "lastModified": "Mon, 01 Apr 2019 16:36:18 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_afa3p0pnp_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_afa3p0pnp_v1p0.xsd",
+      "size": 167049,
+      "sha256": "e2d11a25a31142acdbbc831853a16bf51b7c7e0ba1b68d61d0b9a0eb7e32840e",
+      "lastModified": "Thu, 14 Jan 2021 14:46:38 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_cpextv1p2_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_cpextv1p2_v1p0.xsd",
+      "size": 13640,
+      "sha256": "3f8deb01dd5ac3ad4b81522e159650c01b3dfe199cae6a6be7e87487e790ad85",
+      "lastModified": "Mon, 01 Apr 2019 17:18:58 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_csmv1p1_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_csmv1p1_v1p0.xsd",
+      "size": 13614,
+      "sha256": "caa7ddf900afa66fd5efb212a8834b42480f675de092ae927ce0c95b74443d2e",
+      "lastModified": "Wed, 13 Mar 2019 19:19:12 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_imscpv1p2_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_imscpv1p2_v1p0.xsd",
+      "size": 32677,
+      "sha256": "30be3dad4fe0ee103295268317ee0ff2b1826b8b55023db974a993edf3ce9101",
+      "lastModified": "Wed, 06 Apr 2022 15:55:07 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0p1_afa3p0drd_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0p1_afa3p0drd_v1p0.xsd",
+      "size": 22412,
+      "sha256": "5057bc38307c4a182cf6b2ccc1297474f6001470d7d4342567eab59b19ed2906",
+      "lastModified": "Tue, 23 Jul 2024 20:04:48 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0p1_cpextv1p2_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0p1_cpextv1p2_v1p0.xsd",
+      "size": 13654,
+      "sha256": "e2f7511da9d99152a88e255cc89ea7f65150a3ab0232c6d69aa4c2194245866f",
+      "lastModified": "Tue, 23 Jul 2024 20:04:46 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0p1_csmv1p1_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0p1_csmv1p1_v1p0.xsd",
+      "size": 13623,
+      "sha256": "2d7d76a165a13065f9c3b3e5fa63ae0a6c31132ac32f1c1402a5f34f59c26f98",
+      "lastModified": "Tue, 23 Jul 2024 20:04:45 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0p1_imscpv1p2_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0p1_imscpv1p2_v1p0.xsd",
+      "size": 27485,
+      "sha256": "cc59960859c6c84b85b9a8611cca8b6149c8758976fce21f3d346fc3acbd4a90",
+      "lastModified": "Tue, 23 Jul 2024 20:04:44 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/ssml/v1p1/schema/xsd/ssmlv1p1-core.xsd": {
+      "url": "https://purl.imsglobal.org/spec/ssml/v1p1/schema/xsd/ssmlv1p1-core.xsd",
+      "size": 3410,
+      "sha256": "f5e6d5ca575722c5ee1de50aefbe483bb8c88d2c46e65f4d7eecb713b8c1f485",
+      "lastModified": "Mon, 09 Mar 2020 21:28:54 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/ssml/v1p1/schema/xsd/synthesis-nonamespace.xsd": {
+      "url": "https://purl.imsglobal.org/spec/ssml/v1p1/schema/xsd/synthesis-nonamespace.xsd",
+      "size": 36614,
+      "sha256": "10608b0b9ad809f78be41e84c655d210fcf27ccc84996ef97cd6dc80b00ace5c",
+      "lastModified": "Mon, 09 Mar 2020 21:28:55 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/w3/1999/schema/xsd/xlink.xsd": {
+      "url": "https://purl.imsglobal.org/spec/w3/1999/schema/xsd/xlink.xsd",
+      "size": 8350,
+      "sha256": "e49074eafa608cbf3bc01c2de3406781d466f6ae6adbb90f26cc450d5bf02a1c",
+      "lastModified": "Thu, 12 Mar 2020 20:36:35 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/w3/2001/schema/xsd/XInclude.xsd": {
+      "url": "https://purl.imsglobal.org/spec/w3/2001/schema/xsd/XInclude.xsd",
+      "size": 3818,
+      "sha256": "b72e1d2a0ab90aca502b827ce12572bfb4ef787fee89b4dcc1ce474dd3c00df0",
+      "lastModified": "Wed, 25 Mar 2020 18:26:31 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/w3/2001/schema/xsd/xml.xsd": {
+      "url": "https://purl.imsglobal.org/spec/w3/2001/schema/xsd/xml.xsd",
+      "size": 9061,
+      "sha256": "4c637d0381d988dbf24b680becde6e1c8301b4c4ceef8bfa45a1ee130e77a682",
+      "lastModified": "Wed, 25 Mar 2020 18:26:31 GMT"
+    }
+  }
+}

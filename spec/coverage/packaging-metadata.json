@@ -1,0 +1,5058 @@
+{
+  "category": "packaging-metadata",
+  "label": "Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD)",
+  "entries": [
+    {
+      "id": "cp-3.0.1:afa:accessForAllResource",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:accessForAllResource",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "Access_For_All_Resource.Type",
+      "contentModel": "(afa:accessMode*, afa:accessModeAdapted*, afa:adaptationType*, afa:atInteroperable?, afa:controlFlexibility*, afa:displayTransformability*, afa:educationalComplexityOfAdaptation?, afa:hasAdaptation*, afa:hazard*, afa:isAdaptationOf*, afa:languageOfAdaptation*, afa:adaptationDetail*, afa:adaptationMediaType*, afa:apiInteroperable*, afa:educationalLevelOfAdaptation*, afa:isFullAdaptationOf*, afa:isPartialAdaptationOf*, any(##other,strict)*)",
+      "mixed": false,
+      "children": [
+        "afa:accessMode",
+        "afa:accessModeAdapted",
+        "afa:adaptationDetail",
+        "afa:adaptationMediaType",
+        "afa:adaptationType",
+        "afa:apiInteroperable",
+        "afa:atInteroperable",
+        "afa:controlFlexibility",
+        "afa:displayTransformability",
+        "afa:educationalComplexityOfAdaptation",
+        "afa:educationalLevelOfAdaptation",
+        "afa:hasAdaptation",
+        "afa:hazard",
+        "afa:isAdaptationOf",
+        "afa:isFullAdaptationOf",
+        "afa:isPartialAdaptationOf",
+        "afa:languageOfAdaptation"
+      ],
+      "parents": [
+        "cpext:metadata"
+      ],
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:accessMode",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:accessMode",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "base": "xs:string",
+            "enum": [
+              "auditory",
+              "colour",
+              "itemSize",
+              "olfactory",
+              "orientation",
+              "position",
+              "tactile",
+              "textOnImage",
+              "textual",
+              "visual"
+            ]
+          },
+          {
+            "name": "ExtensionString.Type",
+            "base": "xs:string",
+            "pattern": [
+              "(ext:)[ a-z | A-Z | 0-9 | . | _ ]+"
+            ]
+          }
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:accessModeAdapted",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:accessModeAdapted",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "base": "xs:string",
+            "enum": [
+              "auditory",
+              "colour",
+              "itemSize",
+              "olfactory",
+              "orientation",
+              "position",
+              "tactile",
+              "textOnImage",
+              "textual",
+              "visual"
+            ]
+          },
+          {
+            "name": "ExtensionString.Type",
+            "base": "xs:string",
+            "pattern": [
+              "(ext:)[ a-z | A-Z | 0-9 | . | _ ]+"
+            ]
+          }
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:adaptationDetail",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:adaptationDetail",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "name": "ExtensionString.Type",
+            "base": "xs:string",
+            "pattern": [
+              "(ext:)[ a-z | A-Z | 0-9 | . | _ ]+"
+            ]
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              "enhanced",
+              "verbatim",
+              "realTime",
+              "symbolic",
+              "recorded",
+              "synthesized"
+            ]
+          }
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:adaptationMediaType",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:adaptationMediaType",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "name": "ExtensionString.Type",
+            "base": "xs:string",
+            "pattern": [
+              "(ext:)[ a-z | A-Z | 0-9 | . | _ ]+"
+            ]
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              "Daisy",
+              "braille",
+              "NIMAS",
+              "MathML",
+              "ChemML",
+              "LaTeX",
+              "OEBPS",
+              "PDF",
+              "LIT",
+              "Nemeth",
+              "EPUB3"
+            ]
+          }
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:adaptationType",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:adaptationType",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "name": "ExtensionString.Type",
+            "base": "xs:string",
+            "pattern": [
+              "(ext:)[ a-z | A-Z | 0-9 | . | _ ]+"
+            ]
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              "alternativeText",
+              "audioDescription",
+              "captions",
+              "e-book",
+              "haptic",
+              "highContrast",
+              "longDescription",
+              "signLanguage",
+              "transcript"
+            ]
+          }
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:apiInteroperable",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:apiInteroperable",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "name": "ExtensionString.Type",
+            "base": "xs:string",
+            "pattern": [
+              "(ext:)[ a-z | A-Z | 0-9 | . | _ ]+"
+            ]
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              "AndroidAccessibility",
+              "ARIA",
+              "ATK",
+              "AT-SPI",
+              "BlackberryAccessibility",
+              "iAccessible2",
+              "JavaAccessibility",
+              "MacOSXAccessibility",
+              "MSAA",
+              "UIAutomation"
+            ]
+          }
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:atInteroperable",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:atInteroperable",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "xs:boolean",
+      "contentModel": "#text(xs:boolean)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "xs:boolean"
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:controlFlexibility",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:controlFlexibility",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "name": "ExtensionString.Type",
+            "base": "xs:string",
+            "pattern": [
+              "(ext:)[ a-z | A-Z | 0-9 | . | _ ]+"
+            ]
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              "fullKeyboardControl",
+              "fullMouseControl"
+            ]
+          }
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:displayTransformability",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:displayTransformability",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "name": "ExtensionString.Type",
+            "base": "xs:string",
+            "pattern": [
+              "(ext:)[ a-z | A-Z | 0-9 | . | _ ]+"
+            ]
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              "backgroundColour",
+              "cursorPresentation",
+              "fontFace",
+              "fontSize",
+              "fontWeight",
+              "foregroundColour",
+              "highlightPresentation",
+              "layout",
+              "letterSpacing",
+              "lineHeight",
+              "structurePresentation",
+              "wordSpacing"
+            ]
+          }
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:educationalComplexityOfAdaptation",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:educationalComplexityOfAdaptation",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "name": "ExtensionString.Type",
+            "base": "xs:string",
+            "pattern": [
+              "(ext:)[ a-z | A-Z | 0-9 | . | _ ]+"
+            ]
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              "enriched",
+              "simplified"
+            ]
+          }
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:educationalLevelOfAdaptation",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:educationalLevelOfAdaptation",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "xs:normalizedString",
+      "contentModel": "#text(xs:normalizedString)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "xs:normalizedString"
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:hasAdaptation",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:hasAdaptation",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "xs:anyURI",
+      "contentModel": "#text(xs:anyURI)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "xs:anyURI"
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:hazard",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:hazard",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "name": "ExtensionString.Type",
+            "base": "xs:string",
+            "pattern": [
+              "(ext:)[ a-z | A-Z | 0-9 | . | _ ]+"
+            ]
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              "flashing",
+              "sound",
+              "olfactoryHazard",
+              "motionSimulation"
+            ]
+          }
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:isAdaptationOf",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:isAdaptationOf",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "xs:anyURI",
+      "contentModel": "#text(xs:anyURI)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "xs:anyURI"
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:isFullAdaptationOf",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:isFullAdaptationOf",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "xs:anyURI",
+      "contentModel": "#text(xs:anyURI)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "xs:anyURI"
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:isPartialAdaptationOf",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:isPartialAdaptationOf",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "xs:anyURI",
+      "contentModel": "#text(xs:anyURI)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "xs:anyURI"
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:afa:languageOfAdaptation",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "afa:languageOfAdaptation",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0",
+      "xsdType": "xs:normalizedString",
+      "contentModel": "#text(xs:normalizedString)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "afa:accessForAllResource"
+      ],
+      "textType": {
+        "base": "xs:normalizedString"
+      },
+      "attributeCount": 0,
+      "specRef": "impl§5#h.gio2zmx6d5zb",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:cpext:metadata",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "cpext:metadata",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_extensionv1p2",
+      "xsdType": "Metadata.Type",
+      "contentModel": "afa:accessForAllResource",
+      "mixed": false,
+      "children": [
+        "afa:accessForAllResource"
+      ],
+      "parents": [
+        "cpext:variant"
+      ],
+      "attributeCount": 0,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "cp-3.0.1:cpext:variant",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "cpext:variant",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_extensionv1p2",
+      "xsdType": "Variant.Type",
+      "contentModel": "cpext:metadata",
+      "mixed": false,
+      "children": [
+        "cpext:metadata"
+      ],
+      "parents": [
+        "imscp:resource"
+      ],
+      "attributeCount": 2,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:cpext:variant/@identifier",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "cpext:variant/@identifier",
+      "element": "cpext:variant",
+      "attribute": "identifier",
+      "type": {
+        "base": "xs:ID"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "Variant.Type",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:cpext:variant/@identifierref",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "cpext:variant/@identifierref",
+      "element": "cpext:variant",
+      "attribute": "identifierref",
+      "type": {
+        "base": "xs:IDREF"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "Variant.Type",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:caseItemURI",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:caseItemURI",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscsmd_v1p1",
+      "xsdType": "xs:anyURI",
+      "contentModel": "#text(xs:anyURI)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "csm:labelledGUID"
+      ],
+      "textType": {
+        "base": "xs:anyURI"
+      },
+      "attributeCount": 0,
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:curriculumStandardsMetadata",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:curriculumStandardsMetadata",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscsmd_v1p1",
+      "xsdType": "CurriculumStandardsMetadata.Type",
+      "contentModel": "csm:setOfGUIDs+",
+      "mixed": false,
+      "children": [
+        "csm:setOfGUIDs"
+      ],
+      "parents": [
+        "csm:curriculumStandardsMetadataSet"
+      ],
+      "attributeCount": 1,
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:curriculumStandardsMetadata/@providerId",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:curriculumStandardsMetadata/@providerId",
+      "element": "csm:curriculumStandardsMetadata",
+      "attribute": "providerId",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "CurriculumStandardsMetadata.Type",
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:curriculumStandardsMetadataSet",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:curriculumStandardsMetadataSet",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscsmd_v1p1",
+      "xsdType": "CurriculumStandardsMetadataSet.Type",
+      "contentModel": "csm:curriculumStandardsMetadata+",
+      "mixed": false,
+      "children": [
+        "csm:curriculumStandardsMetadata"
+      ],
+      "parents": [
+        "imscp:metadata[ManifestMetadataDType]",
+        "imscp:metadata[ResourceMetadataDType]"
+      ],
+      "attributeCount": 2,
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:curriculumStandardsMetadataSet/@resourceLabel",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:curriculumStandardsMetadataSet/@resourceLabel",
+      "element": "csm:curriculumStandardsMetadataSet",
+      "attribute": "resourceLabel",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "CurriculumStandardsMetadataSet.Type",
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:curriculumStandardsMetadataSet/@resourcePartId",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:curriculumStandardsMetadataSet/@resourcePartId",
+      "element": "csm:curriculumStandardsMetadataSet",
+      "attribute": "resourcePartId",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "CurriculumStandardsMetadataSet.Type",
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:GUID",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:GUID",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscsmd_v1p1",
+      "xsdType": "xs:normalizedString",
+      "contentModel": "#text(xs:normalizedString)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "csm:labelledGUID"
+      ],
+      "textType": {
+        "base": "xs:normalizedString"
+      },
+      "attributeCount": 0,
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:label",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:label",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscsmd_v1p1",
+      "xsdType": "xs:normalizedString",
+      "contentModel": "#text(xs:normalizedString)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "csm:labelledGUID"
+      ],
+      "textType": {
+        "base": "xs:normalizedString"
+      },
+      "attributeCount": 0,
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:labelledGUID",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:labelledGUID",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscsmd_v1p1",
+      "xsdType": "LabelledGUID.Type",
+      "contentModel": "(csm:label?, csm:caseItemURI?, csm:GUID)",
+      "mixed": false,
+      "children": [
+        "csm:GUID",
+        "csm:caseItemURI",
+        "csm:label"
+      ],
+      "parents": [
+        "csm:setOfGUIDs"
+      ],
+      "attributeCount": 0,
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:setOfGUIDs",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:setOfGUIDs",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscsmd_v1p1",
+      "xsdType": "SetOfGUIDs.Type",
+      "contentModel": "csm:labelledGUID+",
+      "mixed": false,
+      "children": [
+        "csm:labelledGUID"
+      ],
+      "parents": [
+        "csm:curriculumStandardsMetadata"
+      ],
+      "attributeCount": 2,
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:setOfGUIDs/@region",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:setOfGUIDs/@region",
+      "element": "csm:setOfGUIDs",
+      "attribute": "region",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "SetOfGUIDs.Type",
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:csm:setOfGUIDs/@version",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "csm:setOfGUIDs/@version",
+      "element": "csm:setOfGUIDs",
+      "attribute": "version",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "SetOfGUIDs.Type",
+      "specRef": "impl§6.4#h.efymfq62blg8",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:dependency",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:dependency",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "DependencyDType",
+      "contentModel": "",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "imscp:resource"
+      ],
+      "attributeCount": 1,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:dependency/@identifierref",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:dependency/@identifierref",
+      "element": "imscp:dependency",
+      "attribute": "identifierref",
+      "type": {
+        "base": "xs:IDREF"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "DependencyDType",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:file",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:file",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "FileDType",
+      "contentModel": "imscp:metadata?",
+      "mixed": false,
+      "children": [
+        "imscp:metadata[FileMetadataDType]"
+      ],
+      "parents": [
+        "imscp:resource"
+      ],
+      "attributeCount": 1,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:file/@href",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:file/@href",
+      "element": "imscp:file",
+      "attribute": "href",
+      "type": {
+        "base": "xs:anyURI"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "FileDType",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:manifest",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:manifest",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "ManifestDType",
+      "root": true,
+      "contentModel": "(imscp:metadata, imscp:organizations, imscp:resources)",
+      "mixed": false,
+      "children": [
+        "imscp:metadata[ManifestMetadataDType]",
+        "imscp:organizations",
+        "imscp:resources"
+      ],
+      "parents": [],
+      "attributeCount": 2,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:manifest/@identifier",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:manifest/@identifier",
+      "element": "imscp:manifest",
+      "attribute": "identifier",
+      "type": {
+        "base": "xs:ID"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "ManifestDType",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:manifest/@xml:base",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:manifest/@xml:base",
+      "element": "imscp:manifest",
+      "attribute": "xml:base",
+      "type": {
+        "base": "xs:anyURI"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ManifestDType",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:metadata[FileMetadataDType]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:metadata[FileMetadataDType]",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "FileMetadataDType",
+      "contentModel": "any(##other,strict)*",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "imscp:file"
+      ],
+      "attributeCount": 0,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:metadata[ManifestMetadataDType]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:metadata[ManifestMetadataDType]",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "ManifestMetadataDType",
+      "contentModel": "(imscp:schema, imscp:schemaversion, csm:curriculumStandardsMetadataSet?, lom:lom?)",
+      "mixed": false,
+      "children": [
+        "csm:curriculumStandardsMetadataSet",
+        "imscp:schema",
+        "imscp:schemaversion",
+        "lom:lom"
+      ],
+      "parents": [
+        "imscp:manifest"
+      ],
+      "attributeCount": 0,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:metadata[ResourceMetadataDType]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:metadata[ResourceMetadataDType]",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "ResourceMetadataDType",
+      "contentModel": "(qtim:qtiMetadata?, csm:curriculumStandardsMetadataSet?, lom:lom?)",
+      "mixed": false,
+      "children": [
+        "csm:curriculumStandardsMetadataSet",
+        "lom:lom",
+        "qtim:qtiMetadata"
+      ],
+      "parents": [
+        "imscp:resource"
+      ],
+      "attributeCount": 0,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:organizations",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:organizations",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "OrganizationsDType",
+      "contentModel": "",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "imscp:manifest"
+      ],
+      "attributeCount": 0,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:resource",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:resource",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "ResourceDType",
+      "contentModel": "(imscp:metadata?, imscp:file+, imscp:dependency*, cpext:variant{0,0})",
+      "mixed": false,
+      "children": [
+        "cpext:variant",
+        "imscp:dependency",
+        "imscp:file",
+        "imscp:metadata[ResourceMetadataDType]"
+      ],
+      "parents": [
+        "imscp:resources"
+      ],
+      "attributeCount": 4,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:resource/@identifier",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:resource/@identifier",
+      "element": "imscp:resource",
+      "attribute": "identifier",
+      "type": {
+        "base": "xs:ID"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "ResourceDType",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:resource/@type",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:resource/@type",
+      "element": "imscp:resource",
+      "attribute": "type",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "imsqti_test_xmlv3p0",
+          "imsqti_section_xmlv3p0",
+          "imsqti_item_xmlv3p0",
+          "imsqti_resprocessing_xmlv3p0",
+          "imsqti_outcomes_xmlv3p0",
+          "imsqti_stimulus_xmlv3p0",
+          "imsqti_fragment_xmlv3p0",
+          "imsqti_rptemplate_xmlv3p0",
+          "associatedcontent/learning-application-resource",
+          "webcontent",
+          "imslti_xmlv1p1",
+          "imsltia_xmlv1p0",
+          "controlfile",
+          "resourcemetadata/xml",
+          "resourceextmetadata/xml",
+          "qtiusagedata/xml",
+          "pls",
+          "css2",
+          "css3",
+          "extension"
+        ]
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "ResourceDType",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:resource/@xml:base",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:resource/@xml:base",
+      "element": "imscp:resource",
+      "attribute": "xml:base",
+      "type": {
+        "base": "xs:anyURI"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ResourceDType",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:resource/@href",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:resource/@href",
+      "element": "imscp:resource",
+      "attribute": "href",
+      "type": {
+        "base": "xs:anyURI"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ResourceDType",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:resources",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:resources",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "ResourcesDType",
+      "contentModel": "imscp:resource*",
+      "mixed": false,
+      "children": [
+        "imscp:resource"
+      ],
+      "parents": [
+        "imscp:manifest"
+      ],
+      "attributeCount": 1,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:resources/@xml:base",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:resources/@xml:base",
+      "element": "imscp:resources",
+      "attribute": "xml:base",
+      "type": {
+        "base": "xs:anyURI"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ResourcesDType",
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:schema",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:schema",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "imscp:metadata[ManifestMetadataDType]"
+      ],
+      "textType": {
+        "base": "xs:string",
+        "enum": [
+          "QTI Package",
+          "QTI Test Bank",
+          "QTI Item Bank",
+          "QTI Object Bank",
+          "QTI Test",
+          "QTI Section",
+          "QTI Item"
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:imscp:schemaversion",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "imscp:schemaversion",
+      "namespace": "http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "imscp:metadata[ManifestMetadataDType]"
+      ],
+      "textType": {
+        "base": "xs:string",
+        "enum": [
+          "3.0.1"
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "impl§6#h.5esb962k7g83",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:aggregationLevel",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:aggregationLevel",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "AggregationLevel.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:general"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:annotation",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:annotation",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Annotation.Type",
+      "contentModel": "(lom:entity? | lom:date? | lom:description? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:date",
+        "lom:description",
+        "lom:entity"
+      ],
+      "parents": [
+        "lom:lom"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:annotation/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:annotation/@{##other}*",
+      "element": "lom:annotation",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Annotation.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:catalog",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:catalog",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:identifier"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:catalog/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:catalog/@{##other}*",
+      "element": "lom:catalog",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:classification",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:classification",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Classification.Type",
+      "contentModel": "(lom:purpose? | lom:taxonPath* | lom:description? | lom:keyword* | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:description",
+        "lom:keyword",
+        "lom:purpose",
+        "lom:taxonPath"
+      ],
+      "parents": [
+        "lom:lom"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:classification/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:classification/@{##other}*",
+      "element": "lom:classification",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Classification.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:context",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:context",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Context.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:educational"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:context/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:context/@{##other}*",
+      "element": "lom:context",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Context.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:contribute[ContributeLifeCycle.Type]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:contribute[ContributeLifeCycle.Type]",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "ContributeLifeCycle.Type",
+      "contentModel": "(lom:role? | lom:entity* | lom:date? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:date",
+        "lom:entity",
+        "lom:role[RoleLifeCycle.Type]"
+      ],
+      "parents": [
+        "lom:lifeCycle"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:contribute[ContributeLifeCycle.Type]/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:contribute[ContributeLifeCycle.Type]/@{##other}*",
+      "element": "lom:contribute[ContributeLifeCycle.Type]",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "ContributeLifeCycle.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:contribute[ContributeMetaMetadata.Type]",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "ContributeMetaMetadata.Type",
+      "contentModel": "(lom:role? | lom:entity* | lom:date? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:date",
+        "lom:entity",
+        "lom:role[RoleMetaMetadata.Type]"
+      ],
+      "parents": [
+        "lom:metaMetadata"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type]/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:contribute[ContributeMetaMetadata.Type]/@{##other}*",
+      "element": "lom:contribute[ContributeMetaMetadata.Type]",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "ContributeMetaMetadata.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:copyrightAndOtherRestrictions",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:copyrightAndOtherRestrictions",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CopyrightAndOtherRestrictions.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:rights"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:copyrightAndOtherRestrictions/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:copyrightAndOtherRestrictions/@{##other}*",
+      "element": "lom:copyrightAndOtherRestrictions",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CopyrightAndOtherRestrictions.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:cost",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:cost",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Cost.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:rights"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:cost/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:cost/@{##other}*",
+      "element": "lom:cost",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Cost.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:coverage",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:coverage",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LangString.Type",
+      "contentModel": "lom:string*",
+      "mixed": false,
+      "children": [
+        "lom:string"
+      ],
+      "parents": [
+        "lom:general"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:coverage/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:coverage/@{##other}*",
+      "element": "lom:coverage",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LangString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:date",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:date",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "DateTime.Type",
+      "contentModel": "(lom:dateTime? | lom:description? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:dateTime",
+        "lom:description"
+      ],
+      "parents": [
+        "lom:annotation",
+        "lom:contribute[ContributeLifeCycle.Type]",
+        "lom:contribute[ContributeMetaMetadata.Type]"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:date/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:date/@{##other}*",
+      "element": "lom:date",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "DateTime.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:dateTime",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:dateTime",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:date"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:dateTime/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:dateTime/@{##other}*",
+      "element": "lom:dateTime",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:description",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:description",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LangString.Type",
+      "contentModel": "lom:string*",
+      "mixed": false,
+      "children": [
+        "lom:string"
+      ],
+      "parents": [
+        "lom:annotation",
+        "lom:classification",
+        "lom:date",
+        "lom:duration[Duration.Type]",
+        "lom:educational",
+        "lom:general",
+        "lom:resource",
+        "lom:rights",
+        "lom:typicalLearningTime"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:description/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:description/@{##other}*",
+      "element": "lom:description",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LangString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:difficulty",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:difficulty",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Difficulty.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:educational"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:difficulty/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:difficulty/@{##other}*",
+      "element": "lom:difficulty",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Difficulty.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:duration[CharacterString.Type]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:duration[CharacterString.Type]",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:duration[Duration.Type]",
+        "lom:typicalLearningTime"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:duration[CharacterString.Type]/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:duration[CharacterString.Type]/@{##other}*",
+      "element": "lom:duration[CharacterString.Type]",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:duration[Duration.Type]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:duration[Duration.Type]",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Duration.Type",
+      "contentModel": "(lom:duration? | lom:description? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:description",
+        "lom:duration[CharacterString.Type]"
+      ],
+      "parents": [
+        "lom:technical"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:duration[Duration.Type]/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:duration[Duration.Type]/@{##other}*",
+      "element": "lom:duration[Duration.Type]",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Duration.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:educational",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:educational",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Educational.Type",
+      "contentModel": "(lom:interactivityType? | lom:learningResourceType* | lom:interactivityLevel? | lom:semanticDensity? | lom:intendedEndUserRole* | lom:context* | lom:typicalAgeRange* | lom:difficulty? | lom:typicalLearningTime? | lom:description? | lom:language* | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:context",
+        "lom:description",
+        "lom:difficulty",
+        "lom:intendedEndUserRole",
+        "lom:interactivityLevel",
+        "lom:interactivityType",
+        "lom:language",
+        "lom:learningResourceType",
+        "lom:semanticDensity",
+        "lom:typicalAgeRange",
+        "lom:typicalLearningTime"
+      ],
+      "parents": [
+        "lom:lom"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:educational/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:educational/@{##other}*",
+      "element": "lom:educational",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Educational.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:entity",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:entity",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:annotation",
+        "lom:contribute[ContributeLifeCycle.Type]",
+        "lom:contribute[ContributeMetaMetadata.Type]"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:entity/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:entity/@{##other}*",
+      "element": "lom:entity",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:entry[CharacterString.Type]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:entry[CharacterString.Type]",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:identifier"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:entry[CharacterString.Type]/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:entry[CharacterString.Type]/@{##other}*",
+      "element": "lom:entry[CharacterString.Type]",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:entry[LangString.Type]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:entry[LangString.Type]",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LangString.Type",
+      "contentModel": "lom:string*",
+      "mixed": false,
+      "children": [
+        "lom:string"
+      ],
+      "parents": [
+        "lom:taxon"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:entry[LangString.Type]/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:entry[LangString.Type]/@{##other}*",
+      "element": "lom:entry[LangString.Type]",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LangString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:format",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:format",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:technical"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:format/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:format/@{##other}*",
+      "element": "lom:format",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:general",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:general",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "General.Type",
+      "contentModel": "(lom:identifier* | lom:title? | lom:language* | lom:description* | lom:keyword* | lom:coverage* | lom:structure? | lom:aggregationLevel? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:aggregationLevel",
+        "lom:coverage",
+        "lom:description",
+        "lom:identifier",
+        "lom:keyword",
+        "lom:language",
+        "lom:structure",
+        "lom:title"
+      ],
+      "parents": [
+        "lom:lom"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:general/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:general/@{##other}*",
+      "element": "lom:general",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "General.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:id",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:id",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:taxon"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:id/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:id/@{##other}*",
+      "element": "lom:id",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:identifier",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:identifier",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Identifier.Type",
+      "contentModel": "(lom:catalog? | lom:entry? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:catalog",
+        "lom:entry[CharacterString.Type]"
+      ],
+      "parents": [
+        "lom:general",
+        "lom:metaMetadata",
+        "lom:resource"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:identifier/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:identifier/@{##other}*",
+      "element": "lom:identifier",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Identifier.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:installationRemarks",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:installationRemarks",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LangString.Type",
+      "contentModel": "lom:string*",
+      "mixed": false,
+      "children": [
+        "lom:string"
+      ],
+      "parents": [
+        "lom:technical"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:installationRemarks/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:installationRemarks/@{##other}*",
+      "element": "lom:installationRemarks",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LangString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:intendedEndUserRole",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:intendedEndUserRole",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "IntendedEndUserRole.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:educational"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:intendedEndUserRole/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:intendedEndUserRole/@{##other}*",
+      "element": "lom:intendedEndUserRole",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "IntendedEndUserRole.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:interactivityLevel",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:interactivityLevel",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "InteractivityLevel.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:educational"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:interactivityLevel/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:interactivityLevel/@{##other}*",
+      "element": "lom:interactivityLevel",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "InteractivityLevel.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:interactivityType",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:interactivityType",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "InteractivityType.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:educational"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:interactivityType/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:interactivityType/@{##other}*",
+      "element": "lom:interactivityType",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "InteractivityType.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:keyword",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:keyword",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LangString.Type",
+      "contentModel": "lom:string*",
+      "mixed": false,
+      "children": [
+        "lom:string"
+      ],
+      "parents": [
+        "lom:classification",
+        "lom:general"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:keyword/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:keyword/@{##other}*",
+      "element": "lom:keyword",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LangString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:kind",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:kind",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Kind.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:relation"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:kind/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:kind/@{##other}*",
+      "element": "lom:kind",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Kind.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:language",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:language",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:educational",
+        "lom:general",
+        "lom:metaMetadata"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:language/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:language/@{##other}*",
+      "element": "lom:language",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:learningResourceType",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:learningResourceType",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LearningResourceType.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:educational"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:learningResourceType/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:learningResourceType/@{##other}*",
+      "element": "lom:learningResourceType",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LearningResourceType.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:lifeCycle",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:lifeCycle",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LifeCycle.Type",
+      "contentModel": "(lom:version? | lom:status? | lom:contribute* | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:contribute[ContributeLifeCycle.Type]",
+        "lom:status",
+        "lom:version"
+      ],
+      "parents": [
+        "lom:lom"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:lifeCycle/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:lifeCycle/@{##other}*",
+      "element": "lom:lifeCycle",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LifeCycle.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:location",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:location",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:technical"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:location/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:location/@{##other}*",
+      "element": "lom:location",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:lom",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:lom",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LOM.Type",
+      "contentModel": "(lom:general? | lom:lifeCycle? | lom:metaMetadata? | lom:technical? | lom:educational* | lom:rights? | lom:relation* | lom:annotation* | lom:classification* | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:annotation",
+        "lom:classification",
+        "lom:educational",
+        "lom:general",
+        "lom:lifeCycle",
+        "lom:metaMetadata",
+        "lom:relation",
+        "lom:rights",
+        "lom:technical"
+      ],
+      "parents": [
+        "imscp:metadata[ManifestMetadataDType]",
+        "imscp:metadata[ResourceMetadataDType]"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:lom/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:lom/@{##other}*",
+      "element": "lom:lom",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LOM.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:maximumVersion",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:maximumVersion",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:orComposite"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:maximumVersion/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:maximumVersion/@{##other}*",
+      "element": "lom:maximumVersion",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:metadataschema",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:metadataschema",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:metaMetadata"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:metadataschema/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:metadataschema/@{##other}*",
+      "element": "lom:metadataschema",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:metaMetadata",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:metaMetadata",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "MetaMetadata.Type",
+      "contentModel": "(lom:identifier* | lom:contribute* | lom:metadataschema* | lom:language? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:contribute[ContributeMetaMetadata.Type]",
+        "lom:identifier",
+        "lom:language",
+        "lom:metadataschema"
+      ],
+      "parents": [
+        "lom:lom"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:metaMetadata/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:metaMetadata/@{##other}*",
+      "element": "lom:metaMetadata",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "MetaMetadata.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:minimumVersion",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:minimumVersion",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:orComposite"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:minimumVersion/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:minimumVersion/@{##other}*",
+      "element": "lom:minimumVersion",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:name",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:name",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Name.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:orComposite"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:name/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:name/@{##other}*",
+      "element": "lom:name",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Name.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:orComposite",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:orComposite",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "OrComposite.Type",
+      "contentModel": "(lom:type? | lom:name? | lom:minimumVersion? | lom:maximumVersion? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:maximumVersion",
+        "lom:minimumVersion",
+        "lom:name",
+        "lom:type"
+      ],
+      "parents": [
+        "lom:requirement"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:orComposite/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:orComposite/@{##other}*",
+      "element": "lom:orComposite",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "OrComposite.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:otherPlatformRequirements",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:otherPlatformRequirements",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LangString.Type",
+      "contentModel": "lom:string*",
+      "mixed": false,
+      "children": [
+        "lom:string"
+      ],
+      "parents": [
+        "lom:technical"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:otherPlatformRequirements/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:otherPlatformRequirements/@{##other}*",
+      "element": "lom:otherPlatformRequirements",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LangString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:purpose",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:purpose",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Purpose.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:classification"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:purpose/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:purpose/@{##other}*",
+      "element": "lom:purpose",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Purpose.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:relation",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:relation",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Relation.Type",
+      "contentModel": "(lom:kind? | lom:resource? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:kind",
+        "lom:resource"
+      ],
+      "parents": [
+        "lom:lom"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:relation/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:relation/@{##other}*",
+      "element": "lom:relation",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Relation.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:requirement",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:requirement",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Requirement.Type",
+      "contentModel": "(lom:orComposite* | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:orComposite"
+      ],
+      "parents": [
+        "lom:technical"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:requirement/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:requirement/@{##other}*",
+      "element": "lom:requirement",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Requirement.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:resource",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:resource",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Resource.Type",
+      "contentModel": "(lom:identifier* | lom:description* | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:description",
+        "lom:identifier"
+      ],
+      "parents": [
+        "lom:relation"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:resource/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:resource/@{##other}*",
+      "element": "lom:resource",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Resource.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:rights",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:rights",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Rights.Type",
+      "contentModel": "(lom:cost? | lom:copyrightAndOtherRestrictions? | lom:description? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:copyrightAndOtherRestrictions",
+        "lom:cost",
+        "lom:description"
+      ],
+      "parents": [
+        "lom:lom"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:rights/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:rights/@{##other}*",
+      "element": "lom:rights",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Rights.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:role[RoleLifeCycle.Type]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:role[RoleLifeCycle.Type]",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "RoleLifeCycle.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:contribute[ContributeLifeCycle.Type]"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:role[RoleLifeCycle.Type]/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:role[RoleLifeCycle.Type]/@{##other}*",
+      "element": "lom:role[RoleLifeCycle.Type]",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "RoleLifeCycle.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:role[RoleMetaMetadata.Type]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:role[RoleMetaMetadata.Type]",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "RoleMetaMetadata.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:contribute[ContributeMetaMetadata.Type]"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:role[RoleMetaMetadata.Type]/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:role[RoleMetaMetadata.Type]/@{##other}*",
+      "element": "lom:role[RoleMetaMetadata.Type]",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "RoleMetaMetadata.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:semanticDensity",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:semanticDensity",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "SemanticDensity.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:educational"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:semanticDensity/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:semanticDensity/@{##other}*",
+      "element": "lom:semanticDensity",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "SemanticDensity.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:size",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:size",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:technical"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:size/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:size/@{##other}*",
+      "element": "lom:size",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:source[CharacterString.Type]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:source[CharacterString.Type]",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:aggregationLevel",
+        "lom:context",
+        "lom:copyrightAndOtherRestrictions",
+        "lom:cost",
+        "lom:difficulty",
+        "lom:intendedEndUserRole",
+        "lom:interactivityLevel",
+        "lom:interactivityType",
+        "lom:kind",
+        "lom:learningResourceType",
+        "lom:name",
+        "lom:purpose",
+        "lom:role[RoleLifeCycle.Type]",
+        "lom:role[RoleMetaMetadata.Type]",
+        "lom:semanticDensity",
+        "lom:status",
+        "lom:structure",
+        "lom:type"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:source[CharacterString.Type]/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:source[CharacterString.Type]/@{##other}*",
+      "element": "lom:source[CharacterString.Type]",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:source[LangString.Type]",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:source[LangString.Type]",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LangString.Type",
+      "contentModel": "lom:string*",
+      "mixed": false,
+      "children": [
+        "lom:string"
+      ],
+      "parents": [
+        "lom:taxonPath"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:source[LangString.Type]/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:source[LangString.Type]/@{##other}*",
+      "element": "lom:source[LangString.Type]",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LangString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:status",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:status",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Status.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:lifeCycle"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:status/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:status/@{##other}*",
+      "element": "lom:status",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Status.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:string",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:string",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LanguageString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:coverage",
+        "lom:description",
+        "lom:entry[LangString.Type]",
+        "lom:installationRemarks",
+        "lom:keyword",
+        "lom:otherPlatformRequirements",
+        "lom:source[LangString.Type]",
+        "lom:title",
+        "lom:typicalAgeRange",
+        "lom:version"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 1,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:string/@language",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:string/@language",
+      "element": "lom:string",
+      "attribute": "language",
+      "type": {
+        "base": "xs:string"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "LanguageString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:string/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:string/@{##other}*",
+      "element": "lom:string",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LanguageString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:structure",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:structure",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Structure.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:general"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:structure/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:structure/@{##other}*",
+      "element": "lom:structure",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Structure.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:taxon",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:taxon",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Taxon.Type",
+      "contentModel": "(lom:id? | lom:entry? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:entry[LangString.Type]",
+        "lom:id"
+      ],
+      "parents": [
+        "lom:taxonPath"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:taxon/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:taxon/@{##other}*",
+      "element": "lom:taxon",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Taxon.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:taxonPath",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:taxonPath",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "TaxonPath.Type",
+      "contentModel": "(lom:source? | lom:taxon* | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[LangString.Type]",
+        "lom:taxon"
+      ],
+      "parents": [
+        "lom:classification"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:taxonPath/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:taxonPath/@{##other}*",
+      "element": "lom:taxonPath",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "TaxonPath.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:technical",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:technical",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Technical.Type",
+      "contentModel": "(lom:format* | lom:size? | lom:location* | lom:requirement* | lom:installationRemarks? | lom:otherPlatformRequirements? | lom:duration? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:duration[Duration.Type]",
+        "lom:format",
+        "lom:installationRemarks",
+        "lom:location",
+        "lom:otherPlatformRequirements",
+        "lom:requirement",
+        "lom:size"
+      ],
+      "parents": [
+        "lom:lom"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:technical/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:technical/@{##other}*",
+      "element": "lom:technical",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Technical.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:title",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:title",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LangString.Type",
+      "contentModel": "lom:string*",
+      "mixed": false,
+      "children": [
+        "lom:string"
+      ],
+      "parents": [
+        "lom:general"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:title/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:title/@{##other}*",
+      "element": "lom:title",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LangString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:type",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:type",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Type.Type",
+      "contentModel": "(lom:source? | lom:value? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:source[CharacterString.Type]",
+        "lom:value"
+      ],
+      "parents": [
+        "lom:orComposite"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:type/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:type/@{##other}*",
+      "element": "lom:type",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Type.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:typicalAgeRange",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:typicalAgeRange",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LangString.Type",
+      "contentModel": "lom:string*",
+      "mixed": false,
+      "children": [
+        "lom:string"
+      ],
+      "parents": [
+        "lom:educational"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:typicalAgeRange/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:typicalAgeRange/@{##other}*",
+      "element": "lom:typicalAgeRange",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LangString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:typicalLearningTime",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:typicalLearningTime",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "Duration.Type",
+      "contentModel": "(lom:duration? | lom:description? | any(##other,lax)*)*",
+      "mixed": false,
+      "children": [
+        "lom:description",
+        "lom:duration[CharacterString.Type]"
+      ],
+      "parents": [
+        "lom:educational"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:typicalLearningTime/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:typicalLearningTime/@{##other}*",
+      "element": "lom:typicalLearningTime",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "Duration.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:value",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:value",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "CharacterString.Type",
+      "contentModel": "#text(xs:string)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "lom:aggregationLevel",
+        "lom:context",
+        "lom:copyrightAndOtherRestrictions",
+        "lom:cost",
+        "lom:difficulty",
+        "lom:intendedEndUserRole",
+        "lom:interactivityLevel",
+        "lom:interactivityType",
+        "lom:kind",
+        "lom:learningResourceType",
+        "lom:name",
+        "lom:purpose",
+        "lom:role[RoleLifeCycle.Type]",
+        "lom:role[RoleMetaMetadata.Type]",
+        "lom:semanticDensity",
+        "lom:status",
+        "lom:structure",
+        "lom:type"
+      ],
+      "textType": {
+        "base": "xs:string"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:value/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:value/@{##other}*",
+      "element": "lom:value",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "CharacterString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:version",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:version",
+      "namespace": "http://ltsc.ieee.org/xsd/LOM",
+      "xsdType": "LangString.Type",
+      "contentModel": "lom:string*",
+      "mixed": false,
+      "children": [
+        "lom:string"
+      ],
+      "parents": [
+        "lom:lifeCycle"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "cp-3.0.1:lom:version/@{##other}*",
+      "kind": "attribute",
+      "category": "packaging-metadata",
+      "schema": "cp-3.0.1",
+      "xsdPath": "lom:version/@{##other}*",
+      "element": "lom:version",
+      "attribute": "{##other}*",
+      "wildcard": {
+        "namespace": "##other",
+        "processContents": "lax"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "LangString.Type",
+      "specRef": "md§2.7#LOM",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:composite",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:composite",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "xs:boolean",
+      "contentModel": "#text(xs:boolean)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "textType": {
+        "base": "xs:boolean"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.3#RootClasses",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:customTypeIdentifier",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:customTypeIdentifier",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "xs:normalizedString",
+      "contentModel": "#text(xs:normalizedString)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:portableCustomInteractionContext"
+      ],
+      "textType": {
+        "base": "xs:normalizedString"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.3#RootClasses",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:feedbackType",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:feedbackType",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "textType": {
+        "base": "xs:string",
+        "enum": [
+          "adaptive",
+          "nonadaptive",
+          "none"
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.3#RootClasses",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:interactionKind",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:interactionKind",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "xs:normalizedString",
+      "contentModel": "#text(xs:normalizedString)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:portableCustomInteractionContext"
+      ],
+      "textType": {
+        "base": "xs:normalizedString"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.3#RootClasses",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:interactionType",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:interactionType",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "textType": {
+        "base": "xs:string",
+        "enum": [
+          "associateInteraction",
+          "choiceInteraction",
+          "customInteraction",
+          "drawingInteraction",
+          "endAttemptInteraction",
+          "extendedTextInteraction",
+          "gapMatchInteraction",
+          "graphicAssociateInteraction",
+          "graphicGapMatchInteraction",
+          "graphicOrderInteraction",
+          "hotspotInteraction",
+          "hottextInteraction",
+          "inlineChoiceInteraction",
+          "matchInteraction",
+          "mediaInteraction",
+          "orderInteraction",
+          "portableCustomInteraction",
+          "positionObjectInteraction",
+          "selectPointInteraction",
+          "sliderInteraction",
+          "textEntryInteraction",
+          "uploadInteraction"
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.3#RootClasses",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:itemTemplate",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:itemTemplate",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "xs:boolean",
+      "contentModel": "#text(xs:boolean)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "textType": {
+        "base": "xs:boolean"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.3#RootClasses",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:portableCustomInteractionContext",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:portableCustomInteractionContext",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "PCIContextDType",
+      "contentModel": "(qtim:customTypeIdentifier?, qtim:interactionKind?)",
+      "mixed": false,
+      "children": [
+        "qtim:customTypeIdentifier",
+        "qtim:interactionKind"
+      ],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.4.1#Data_PCIContext",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:qtiMetadata",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:qtiMetadata",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "QTIMetadataDType",
+      "root": true,
+      "contentModel": "(qtim:itemTemplate?, qtim:timeDependent?, qtim:composite?, qtim:interactionType*, qtim:portableCustomInteractionContext?, qtim:feedbackType?, qtim:solutionAvailable?, qtim:scoringMode*, qtim:toolName?, qtim:toolVersion?, qtim:toolVendor?)",
+      "mixed": false,
+      "children": [
+        "qtim:composite",
+        "qtim:feedbackType",
+        "qtim:interactionType",
+        "qtim:itemTemplate",
+        "qtim:portableCustomInteractionContext",
+        "qtim:scoringMode",
+        "qtim:solutionAvailable",
+        "qtim:timeDependent",
+        "qtim:toolName",
+        "qtim:toolVendor",
+        "qtim:toolVersion"
+      ],
+      "parents": [
+        "imscp:metadata[ResourceMetadataDType]"
+      ],
+      "attributeCount": 0,
+      "specRef": "md§2.3.1#Root_QTIMetadata",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:scoringMode",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:scoringMode",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "anonymous",
+      "contentModel": "#text(anonymous simple type)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "textType": {
+        "base": "xs:string",
+        "enum": [
+          "human",
+          "externalmachine",
+          "responseprocessing"
+        ]
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.3#RootClasses",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:solutionAvailable",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:solutionAvailable",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "xs:boolean",
+      "contentModel": "#text(xs:boolean)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "textType": {
+        "base": "xs:boolean"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.3#RootClasses",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:timeDependent",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:timeDependent",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "xs:boolean",
+      "contentModel": "#text(xs:boolean)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "textType": {
+        "base": "xs:boolean"
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.3#RootClasses",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:toolName",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:toolName",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "String256DType",
+      "contentModel": "#text(String256DType)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "textType": {
+        "name": "String256DType",
+        "base": "xs:string",
+        "facets": {
+          "maxLength": "256"
+        }
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.5.1#Derived_String256",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:toolVendor",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:toolVendor",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "String256DType",
+      "contentModel": "#text(String256DType)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "textType": {
+        "name": "String256DType",
+        "base": "xs:string",
+        "facets": {
+          "maxLength": "256"
+        }
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.5.1#Derived_String256",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "md-3.0:qtim:toolVersion",
+      "kind": "element",
+      "category": "packaging-metadata",
+      "schema": "md-3.0",
+      "xsdPath": "qtim:toolVersion",
+      "namespace": "http://www.imsglobal.org/xsd/imsqti_metadata_v3p0",
+      "xsdType": "String256DType",
+      "contentModel": "#text(String256DType)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qtim:qtiMetadata"
+      ],
+      "textType": {
+        "name": "String256DType",
+        "base": "xs:string",
+        "facets": {
+          "maxLength": "256"
+        }
+      },
+      "attributeCount": 0,
+      "specRef": "md§2.5.1#Derived_String256",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    }
+  ]
+}

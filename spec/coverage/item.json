@@ -1,0 +1,1874 @@
+{
+  "category": "item",
+  "label": "Item (declaraties, item body, stylesheets)",
+  "entries": [
+    {
+      "id": "asi-3.0.1:qti-area-map-entry",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-area-map-entry",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "AreaMapEntryDType",
+      "contentModel": "EMPTY",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qti-area-mapping"
+      ],
+      "attributeCount": 3,
+      "specRef": "info§7.4#Derived_AreaMapEntry",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-area-map-entry/@shape",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-area-map-entry/@shape",
+      "element": "qti-area-map-entry",
+      "attribute": "shape",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "circle",
+          "default",
+          "ellipse",
+          "poly",
+          "rect"
+        ]
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "AreaMapEntryDType",
+      "specRef": "info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-area-map-entry/@coords",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-area-map-entry/@coords",
+      "element": "qti-area-map-entry",
+      "attribute": "coords",
+      "type": {
+        "name": "CoordsDType",
+        "base": "xs:normalizedString",
+        "pattern": [
+          "(([0-9]+%?[,]){2}([0-9]+%?))|(([0-9]+%?[,]){3}([0-9]+%?))|(([0-9]+%?[,]){2}(([0-9]+%?[,]){2})+([0-9]+%?[,])([0-9]+%?))"
+        ]
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "AreaMapEntryDType",
+      "specRef": "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-area-map-entry/@mapped-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-area-map-entry/@mapped-value",
+      "element": "qti-area-map-entry",
+      "attribute": "mapped-value",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "AreaMapEntryDType",
+      "specRef": "info§7.4.3#DerivedCharacteristic_AreaMapEntry.Attr_mapped-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-area-mapping",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-area-mapping",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "AreaMappingDType",
+      "contentModel": "qti-area-map-entry+",
+      "mixed": false,
+      "children": [
+        "qti-area-map-entry"
+      ],
+      "parents": [
+        "qti-response-declaration"
+      ],
+      "attributeCount": 3,
+      "specRef": "info§5.5#Data_AreaMapping",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-area-mapping/@lower-bound",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-area-mapping/@lower-bound",
+      "element": "qti-area-mapping",
+      "attribute": "lower-bound",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AreaMappingDType",
+      "specRef": "info§5.5.1#DataCharacteristic_AreaMapping.Attr_lower-bound",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-area-mapping/@upper-bound",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-area-mapping/@upper-bound",
+      "element": "qti-area-mapping",
+      "attribute": "upper-bound",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AreaMappingDType",
+      "specRef": "info§5.5.2#DataCharacteristic_AreaMapping.Attr_upper-bound",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-area-mapping/@default-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-area-mapping/@default-value",
+      "element": "qti-area-mapping",
+      "attribute": "default-value",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": false,
+      "default": "0",
+      "declaredIn": "AreaMappingDType",
+      "specRef": "info§5.5.3#DataCharacteristic_AreaMapping.Attr_default-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-item",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-item",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "AssessmentItemDType",
+      "root": true,
+      "contentModel": "(qti-context-declaration*, qti-response-declaration*, qti-outcome-declaration*, qti-template-declaration*, qti-template-processing?, qti-assessment-stimulus-ref*, qti-companion-materials-info?, qti-stylesheet*, qti-item-body?, qti-catalog-info?, qti-response-processing?, qti-modal-feedback*)",
+      "mixed": false,
+      "children": [
+        "qti-assessment-stimulus-ref",
+        "qti-catalog-info",
+        "qti-companion-materials-info",
+        "qti-context-declaration",
+        "qti-item-body",
+        "qti-modal-feedback",
+        "qti-outcome-declaration",
+        "qti-response-declaration",
+        "qti-response-processing",
+        "qti-stylesheet",
+        "qti-template-declaration",
+        "qti-template-processing"
+      ],
+      "parents": [],
+      "attributeCount": 8,
+      "specRef": "info§4.1#Root_AssessmentItem",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-item/@identifier",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-item/@identifier",
+      "element": "qti-assessment-item",
+      "attribute": "identifier",
+      "type": {
+        "name": "IdentifierDType",
+        "base": "xs:NCName"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "AssessmentItemDType",
+      "specRef": "info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-item/@title",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-item/@title",
+      "element": "qti-assessment-item",
+      "attribute": "title",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "AssessmentItemDType",
+      "specRef": "info§4.1.2#RootCharacteristic_AssessmentItem.Attr_title",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-item/@label",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-item/@label",
+      "element": "qti-assessment-item",
+      "attribute": "label",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentItemDType",
+      "specRef": "info§4.1.3#RootCharacteristic_AssessmentItem.Attr_label",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-item/@xml:lang",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-item/@xml:lang",
+      "element": "qti-assessment-item",
+      "attribute": "xml:lang",
+      "type": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "base": "xs:language"
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              ""
+            ]
+          }
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentItemDType",
+      "specRef": "info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-item/@tool-name",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-item/@tool-name",
+      "element": "qti-assessment-item",
+      "attribute": "tool-name",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentItemDType",
+      "specRef": "info§4.1.5#RootCharacteristic_AssessmentItem.Attr_tool-name",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-item/@tool-version",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-item/@tool-version",
+      "element": "qti-assessment-item",
+      "attribute": "tool-version",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentItemDType",
+      "specRef": "info§4.1.6#RootCharacteristic_AssessmentItem.Attr_tool-version",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-item/@adaptive",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-item/@adaptive",
+      "element": "qti-assessment-item",
+      "attribute": "adaptive",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "AssessmentItemDType",
+      "specRef": "info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-item/@time-dependent",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-item/@time-dependent",
+      "element": "qti-assessment-item",
+      "attribute": "time-dependent",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "AssessmentItemDType",
+      "specRef": "info§4.1.8#RootCharacteristic_AssessmentItem.Attr_time-dependent",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-item/@data-*",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-item/@data-*",
+      "element": "qti-assessment-item",
+      "attribute": "data-*",
+      "wildcard": {
+        "namespace": "##any",
+        "processContents": "lax",
+        "attributeGroup": "extensionAnyTypeLax.Attr"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentItemDType",
+      "specRef": "info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-context-declaration",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-context-declaration",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "ContextDeclarationDType",
+      "contentModel": "qti-default-value?",
+      "mixed": false,
+      "children": [
+        "qti-default-value"
+      ],
+      "parents": [
+        "qti-assessment-item",
+        "qti-assessment-test"
+      ],
+      "attributeCount": 3,
+      "specRef": "info§5.34#Data_ContextDeclaration",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-context-declaration/@identifier",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-context-declaration/@identifier",
+      "element": "qti-context-declaration",
+      "attribute": "identifier",
+      "type": {
+        "name": "IdentifierDType",
+        "base": "xs:NCName"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "ContextDeclarationDType",
+      "specRef": "info§5.34.1#DataCharacteristic_ContextDeclaration.Attr_identifier",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-context-declaration/@cardinality",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-context-declaration/@cardinality",
+      "element": "qti-context-declaration",
+      "attribute": "cardinality",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "multiple",
+          "ordered",
+          "record",
+          "single"
+        ]
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "ContextDeclarationDType",
+      "specRef": "info§5.34.2#DataCharacteristic_ContextDeclaration.Attr_cardinality",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-context-declaration/@base-type",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-context-declaration/@base-type",
+      "element": "qti-context-declaration",
+      "attribute": "base-type",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "boolean",
+          "directedPair",
+          "duration",
+          "file",
+          "float",
+          "identifier",
+          "integer",
+          "pair",
+          "point",
+          "string",
+          "uri"
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ContextDeclarationDType",
+      "specRef": "info§5.34.3#DataCharacteristic_ContextDeclaration.Attr_base-type",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-correct-response",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-correct-response",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "CorrectResponseDType",
+      "contentModel": "qti-value+",
+      "mixed": false,
+      "children": [
+        "qti-value"
+      ],
+      "parents": [
+        "qti-response-declaration"
+      ],
+      "attributeCount": 1,
+      "specRef": "info§5.35#Data_CorrectResponse",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-correct-response/@interpretation",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-correct-response/@interpretation",
+      "element": "qti-correct-response",
+      "attribute": "interpretation",
+      "type": {
+        "base": "xs:string"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "CorrectResponseDType",
+      "specRef": "info§5.35.1#DataCharacteristic_CorrectResponse.Attr_interpretation",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-default-value",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-default-value",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "DefaultValueDType",
+      "contentModel": "qti-value+",
+      "mixed": false,
+      "children": [
+        "qti-value"
+      ],
+      "parents": [
+        "qti-context-declaration",
+        "qti-outcome-declaration",
+        "qti-response-declaration",
+        "qti-template-declaration"
+      ],
+      "attributeCount": 1,
+      "specRef": "info§5.41#Data_DefaultValue",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-default-value/@interpretation",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-default-value/@interpretation",
+      "element": "qti-default-value",
+      "attribute": "interpretation",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "DefaultValueDType",
+      "specRef": "info§5.41.1#DataCharacteristic_DefaultValue.Attr_interpretation",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-interpolation-table",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-interpolation-table",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "InterpolationTableDType",
+      "contentModel": "qti-interpolation-table-entry+",
+      "mixed": false,
+      "children": [
+        "qti-interpolation-table-entry"
+      ],
+      "parents": [
+        "qti-outcome-declaration"
+      ],
+      "attributeCount": 1,
+      "specRef": "info§5.78#Data_InterpolationTable",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-interpolation-table/@default-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-interpolation-table/@default-value",
+      "element": "qti-interpolation-table",
+      "attribute": "default-value",
+      "type": {
+        "base": "xs:string"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "InterpolationTableDType",
+      "specRef": "info§5.78.1#DataCharacteristic_InterpolationTable.Attr_default-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-interpolation-table-entry",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-interpolation-table-entry",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "InterpolationTableEntryDType",
+      "contentModel": "EMPTY",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qti-interpolation-table"
+      ],
+      "attributeCount": 3,
+      "specRef": "info§7.18#Derived_InterpolationTableEntry",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-interpolation-table-entry/@source-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-interpolation-table-entry/@source-value",
+      "element": "qti-interpolation-table-entry",
+      "attribute": "source-value",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "InterpolationTableEntryDType",
+      "specRef": "info§7.18.1#DerivedCharacteristic_InterpolationTableEntry.Attr_source-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-interpolation-table-entry/@include-boundary",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-interpolation-table-entry/@include-boundary",
+      "element": "qti-interpolation-table-entry",
+      "attribute": "include-boundary",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "true",
+      "declaredIn": "InterpolationTableEntryDType",
+      "specRef": "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-interpolation-table-entry/@target-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-interpolation-table-entry/@target-value",
+      "element": "qti-interpolation-table-entry",
+      "attribute": "target-value",
+      "type": {
+        "base": "xs:string"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "InterpolationTableEntryDType",
+      "specRef": "info§7.18.3#DerivedCharacteristic_InterpolationTableEntry.Attr_target-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-item-body",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-item-body",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "ItemBodyDType",
+      "contentModel": "%set-13+",
+      "mixed": false,
+      "children": [
+        "address",
+        "article",
+        "aside",
+        "audio",
+        "blockquote",
+        "div",
+        "dl",
+        "figure",
+        "footer",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "header",
+        "hr",
+        "m:math",
+        "nav",
+        "ol",
+        "p",
+        "pre",
+        "qti-associate-interaction",
+        "qti-choice-interaction",
+        "qti-custom-interaction",
+        "qti-drawing-interaction",
+        "qti-extended-text-interaction",
+        "qti-feedback-block[FeedbackBlockDType]",
+        "qti-gap-match-interaction",
+        "qti-graphic-associate-interaction",
+        "qti-graphic-gap-match-interaction",
+        "qti-graphic-order-interaction",
+        "qti-hotspot-interaction",
+        "qti-hottext-interaction",
+        "qti-match-interaction",
+        "qti-media-interaction",
+        "qti-order-interaction",
+        "qti-portable-custom-interaction",
+        "qti-position-object-stage",
+        "qti-rubric-block[RubricBlockDType]",
+        "qti-select-point-interaction",
+        "qti-slider-interaction",
+        "qti-template-block[TemplateBlockDType]",
+        "qti-upload-interaction",
+        "section",
+        "table",
+        "ul",
+        "video",
+        "xi:include"
+      ],
+      "parents": [
+        "qti-assessment-item"
+      ],
+      "attributeCount": 6,
+      "specRef": "info§5.79#Data_ItemBody",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-item-body/@id",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-item-body/@id",
+      "element": "qti-item-body",
+      "attribute": "id",
+      "type": {
+        "name": "UniqueIdentifierDType",
+        "base": "xs:ID"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ItemBodyDType",
+      "specRef": "info§5.79.1#DataCharacteristic_ItemBody.Attr_id",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-item-body/@class",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-item-body/@class",
+      "element": "qti-item-body",
+      "attribute": "class",
+      "type": {
+        "base": "list",
+        "itemType": {
+          "name": "StringListDType",
+          "base": "xs:string"
+        }
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ItemBodyDType",
+      "specRef": "info§5.79.2#DataCharacteristic_ItemBody.Attr_class",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-item-body/@xml:lang",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-item-body/@xml:lang",
+      "element": "qti-item-body",
+      "attribute": "xml:lang",
+      "type": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "base": "xs:language"
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              ""
+            ]
+          }
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ItemBodyDType",
+      "specRef": "info§5.79.3#DataCharacteristic_ItemBody.Attr_language",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-item-body/@label",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-item-body/@label",
+      "element": "qti-item-body",
+      "attribute": "label",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ItemBodyDType",
+      "specRef": "info§5.79.4#DataCharacteristic_ItemBody.Attr_label",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-item-body/@dir",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-item-body/@dir",
+      "element": "qti-item-body",
+      "attribute": "dir",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "ltr",
+          "rtl",
+          "auto"
+        ]
+      },
+      "required": false,
+      "default": "auto",
+      "declaredIn": "ItemBodyDType",
+      "specRef": "info§5.79.5#DataCharacteristic_ItemBody.Attr_dir",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-item-body/@data-catalog-idref",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-item-body/@data-catalog-idref",
+      "element": "qti-item-body",
+      "attribute": "data-catalog-idref",
+      "type": {
+        "base": "xs:IDREF"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ItemBodyDType",
+      "specRef": "info§5.79.6#DataCharacteristic_ItemBody.Attr_data-catalog-idref",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-map-entry",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-map-entry",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "MapEntryDType",
+      "contentModel": "EMPTY",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qti-mapping"
+      ],
+      "attributeCount": 3,
+      "specRef": "info§7.21#Derived_MapEntry",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-map-entry/@map-key",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-map-entry/@map-key",
+      "element": "qti-map-entry",
+      "attribute": "map-key",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "MapEntryDType",
+      "specRef": "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-map-entry/@mapped-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-map-entry/@mapped-value",
+      "element": "qti-map-entry",
+      "attribute": "mapped-value",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "MapEntryDType",
+      "specRef": "info§7.21.2#DerivedCharacteristic_MapEntry.Attr_mapped-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-map-entry/@case-sensitive",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-map-entry/@case-sensitive",
+      "element": "qti-map-entry",
+      "attribute": "case-sensitive",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "MapEntryDType",
+      "specRef": "info§7.21.3#DerivedCharacteristic_MapEntry.Attr_case-sensitive",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-mapping",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-mapping",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "MappingDType",
+      "contentModel": "qti-map-entry+",
+      "mixed": false,
+      "children": [
+        "qti-map-entry"
+      ],
+      "parents": [
+        "qti-response-declaration"
+      ],
+      "attributeCount": 3,
+      "specRef": "info§5.88#Data_Mapping",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-mapping/@lower-bound",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-mapping/@lower-bound",
+      "element": "qti-mapping",
+      "attribute": "lower-bound",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "MappingDType",
+      "specRef": "info§5.88.1#DataCharacteristic_Mapping.Attr_lower-bound",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-mapping/@upper-bound",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-mapping/@upper-bound",
+      "element": "qti-mapping",
+      "attribute": "upper-bound",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "MappingDType",
+      "specRef": "info§5.88.2#DataCharacteristic_Mapping.Attr_upper-bound",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-mapping/@default-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-mapping/@default-value",
+      "element": "qti-mapping",
+      "attribute": "default-value",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": false,
+      "default": "0",
+      "declaredIn": "MappingDType",
+      "specRef": "info§5.88.3#DataCharacteristic_Mapping.Attr_default-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-match-table",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-match-table",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "MatchTableDType",
+      "contentModel": "qti-match-table-entry+",
+      "mixed": false,
+      "children": [
+        "qti-match-table-entry"
+      ],
+      "parents": [
+        "qti-outcome-declaration"
+      ],
+      "attributeCount": 1,
+      "specRef": "info§5.90#Data_MatchTable",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0014",
+        "scope": "ui",
+        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "asi-3.0.1:qti-match-table/@default-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-match-table/@default-value",
+      "element": "qti-match-table",
+      "attribute": "default-value",
+      "type": {
+        "base": "xs:string"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "MatchTableDType",
+      "specRef": "info§5.90.1#DataCharacteristic_MatchTable.Attr_default-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0014",
+        "scope": "ui",
+        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "asi-3.0.1:qti-match-table-entry",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-match-table-entry",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "MatchTableEntryDType",
+      "contentModel": "EMPTY",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qti-match-table"
+      ],
+      "attributeCount": 2,
+      "specRef": "info§7.23#Derived_MatchTableEntry",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0014",
+        "scope": "ui",
+        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "asi-3.0.1:qti-match-table-entry/@source-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-match-table-entry/@source-value",
+      "element": "qti-match-table-entry",
+      "attribute": "source-value",
+      "type": {
+        "base": "xs:int"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "MatchTableEntryDType",
+      "specRef": "info§7.23.1#DerivedCharacteristic_MatchTableEntry.Attr_source-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0014",
+        "scope": "ui",
+        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "asi-3.0.1:qti-match-table-entry/@target-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-match-table-entry/@target-value",
+      "element": "qti-match-table-entry",
+      "attribute": "target-value",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "boolean",
+          "directedPair",
+          "duration",
+          "file",
+          "float",
+          "identifier",
+          "integer",
+          "pair",
+          "point",
+          "string",
+          "uri"
+        ]
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "MatchTableEntryDType",
+      "specRef": "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo",
+      "exception": {
+        "adr": "0014",
+        "scope": "ui",
+        "reason": "target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+      }
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "OutcomeDeclarationDType",
+      "root": true,
+      "contentModel": "(qti-default-value?, (qti-match-table | qti-interpolation-table)?)",
+      "mixed": false,
+      "children": [
+        "qti-default-value",
+        "qti-interpolation-table",
+        "qti-match-table"
+      ],
+      "parents": [
+        "qti-assessment-item",
+        "qti-assessment-test"
+      ],
+      "attributeCount": 11,
+      "specRef": "info§4.5#Root_OutcomeDeclaration",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@identifier",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@identifier",
+      "element": "qti-outcome-declaration",
+      "attribute": "identifier",
+      "type": {
+        "name": "IdentifierDType",
+        "base": "xs:NCName"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.1#RootCharacteristic_OutcomeDeclaration.Attr_identifier",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@cardinality",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@cardinality",
+      "element": "qti-outcome-declaration",
+      "attribute": "cardinality",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "multiple",
+          "ordered",
+          "record",
+          "single"
+        ]
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@base-type",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@base-type",
+      "element": "qti-outcome-declaration",
+      "attribute": "base-type",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "boolean",
+          "directedPair",
+          "duration",
+          "file",
+          "float",
+          "identifier",
+          "integer",
+          "pair",
+          "point",
+          "string",
+          "uri"
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@view",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@view",
+      "element": "qti-outcome-declaration",
+      "attribute": "view",
+      "type": {
+        "base": "list",
+        "itemType": {
+          "name": "ViewEnumDType",
+          "base": "xs:string",
+          "enum": [
+            "author",
+            "candidate",
+            "proctor",
+            "scorer",
+            "testConstructor",
+            "tutor"
+          ]
+        }
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.4#RootCharacteristic_OutcomeDeclaration.Attr_view",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@interpretation",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@interpretation",
+      "element": "qti-outcome-declaration",
+      "attribute": "interpretation",
+      "type": {
+        "base": "xs:string"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.5#RootCharacteristic_OutcomeDeclaration.Attr_interpretation",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@long-interpretation",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@long-interpretation",
+      "element": "qti-outcome-declaration",
+      "attribute": "long-interpretation",
+      "type": {
+        "base": "xs:anyURI"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.6#RootCharacteristic_OutcomeDeclaration.Attr_long-interpretation",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@normal-maximum",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@normal-maximum",
+      "element": "qti-outcome-declaration",
+      "attribute": "normal-maximum",
+      "type": {
+        "name": "NonNegativeDoubleDType",
+        "base": "xs:double",
+        "facets": {
+          "minInclusive": "0.0"
+        }
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@normal-minimum",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@normal-minimum",
+      "element": "qti-outcome-declaration",
+      "attribute": "normal-minimum",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": false,
+      "default": "0.0",
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@mastery-value",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@mastery-value",
+      "element": "qti-outcome-declaration",
+      "attribute": "mastery-value",
+      "type": {
+        "base": "xs:double"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@external-scored",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@external-scored",
+      "element": "qti-outcome-declaration",
+      "attribute": "external-scored",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "externalMachine",
+          "human"
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-outcome-declaration/@variable-identifier-ref",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-outcome-declaration/@variable-identifier-ref",
+      "element": "qti-outcome-declaration",
+      "attribute": "variable-identifier-ref",
+      "type": {
+        "name": "UniqueIdentifierRefDType",
+        "base": "xs:IDREF"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "OutcomeDeclarationDType",
+      "specRef": "info§4.5.11#RootCharacteristic_OutcomeDeclaration.Attr_variable-identifier-ref",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-response-declaration",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-response-declaration",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "ResponseDeclarationDType",
+      "contentModel": "(qti-default-value?, qti-correct-response?, qti-mapping?, qti-area-mapping?)",
+      "mixed": false,
+      "children": [
+        "qti-area-mapping",
+        "qti-correct-response",
+        "qti-default-value",
+        "qti-mapping"
+      ],
+      "parents": [
+        "qti-assessment-item"
+      ],
+      "attributeCount": 3,
+      "specRef": "info§5.115#Data_ResponseDeclaration",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-response-declaration/@identifier",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-response-declaration/@identifier",
+      "element": "qti-response-declaration",
+      "attribute": "identifier",
+      "type": {
+        "name": "UniqueIdentifierDType",
+        "base": "xs:ID"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "ResponseDeclarationDType",
+      "specRef": "info§5.115.1#DataCharacteristic_ResponseDeclaration.Attr_identifier",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-response-declaration/@cardinality",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-response-declaration/@cardinality",
+      "element": "qti-response-declaration",
+      "attribute": "cardinality",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "multiple",
+          "ordered",
+          "record",
+          "single"
+        ]
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "ResponseDeclarationDType",
+      "specRef": "info§5.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-response-declaration/@base-type",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-response-declaration/@base-type",
+      "element": "qti-response-declaration",
+      "attribute": "base-type",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "boolean",
+          "directedPair",
+          "duration",
+          "file",
+          "float",
+          "identifier",
+          "integer",
+          "pair",
+          "point",
+          "string",
+          "uri"
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ResponseDeclarationDType",
+      "specRef": "info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stylesheet",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stylesheet",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "StyleSheetDType",
+      "contentModel": "EMPTY",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qti-assessment-item",
+        "qti-assessment-stimulus",
+        "qti-assessment-test",
+        "qti-feedback-block[FeedbackBlockDType]",
+        "qti-feedback-block[TemplateBlockFeedbackBlockDType]",
+        "qti-modal-feedback",
+        "qti-portable-custom-interaction",
+        "qti-rubric-block[RubricBlockDType]",
+        "qti-rubric-block[TestRubricBlockDType]",
+        "qti-template-block[RubricBlockTemplateBlockDType]",
+        "qti-template-block[TemplateBlockDType]",
+        "qti-test-feedback"
+      ],
+      "attributeCount": 4,
+      "specRef": "info§7.36#Derived_StyleSheet",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stylesheet/@href",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stylesheet/@href",
+      "element": "qti-stylesheet",
+      "attribute": "href",
+      "type": {
+        "base": "xs:anyURI"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "StyleSheetDType",
+      "specRef": "info§7.36.1#DerivedCharacteristic_StyleSheet.Attr_href",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stylesheet/@type",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stylesheet/@type",
+      "element": "qti-stylesheet",
+      "attribute": "type",
+      "type": {
+        "name": "MimeTypeDType",
+        "base": "xs:normalizedString",
+        "pattern": [
+          "[\\p{IsBasicLatin}-[()<>@,;:\\\\\"/\\[\\]?=]]+/[\\p{IsBasicLatin}-[()<>@,;:\\\\\"/\\[\\]?=]]+"
+        ]
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "StyleSheetDType",
+      "specRef": "info§7.36.2#DerivedCharacteristic_StyleSheet.Attr_type",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stylesheet/@media",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stylesheet/@media",
+      "element": "qti-stylesheet",
+      "attribute": "media",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "StyleSheetDType",
+      "specRef": "info§7.36.3#DerivedCharacteristic_StyleSheet.Attr_media",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stylesheet/@title",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stylesheet/@title",
+      "element": "qti-stylesheet",
+      "attribute": "title",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "StyleSheetDType",
+      "specRef": "info§7.36.4#DerivedCharacteristic_StyleSheet.Attr_title",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-value",
+      "kind": "element",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-value",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "ValueDType",
+      "contentModel": "#text(xs:normalizedString)",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qti-correct-response",
+        "qti-default-value"
+      ],
+      "textType": {
+        "base": "xs:normalizedString"
+      },
+      "attributeCount": 2,
+      "specRef": "info§7.46#Derived_Value",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-value/@field-identifier",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-value/@field-identifier",
+      "element": "qti-value",
+      "attribute": "field-identifier",
+      "type": {
+        "name": "IdentifierDType",
+        "base": "xs:NCName"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ValueDType",
+      "specRef": "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-value/@base-type",
+      "kind": "attribute",
+      "category": "item",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-value/@base-type",
+      "element": "qti-value",
+      "attribute": "base-type",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "boolean",
+          "directedPair",
+          "duration",
+          "file",
+          "float",
+          "identifier",
+          "integer",
+          "pair",
+          "point",
+          "string",
+          "uri"
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ValueDType",
+      "specRef": "info§7.46.2#DerivedCharacteristic_Value.Attr_base-type",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:schematron/RULE_SET_SPECIFIC_CLASS_OUTCOMEDEC",
+      "kind": "constraint",
+      "category": "item",
+      "xsdPath": "schematron/RULE_SET_SPECIFIC_CLASS_OUTCOMEDEC",
+      "title": "Enforce the correct use of the OutcomeDeclaration attributes.",
+      "contexts": [
+        "//qti:qti-outcome-declaration"
+      ],
+      "assertionCount": 2,
+      "assertions": [
+        "[RULE SPECIFIC CLASS OUTCOMEDEC 1: Assertion 1] The mastery-value attribute value must not be less than the normal-minimum value.",
+        "[RULE SPECIFIC CLASS OUTCOMEDEC 1: Assertion 2] The mastery-value attribute value must not be greater than the normal-maximum value."
+      ],
+      "specRef": "bind-3.0.1#SchematronRules",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:schematron/RULE_SET_SPECIFIC_CLASS_RESPONSEDEC",
+      "kind": "constraint",
+      "category": "item",
+      "xsdPath": "schematron/RULE_SET_SPECIFIC_CLASS_RESPONSEDEC",
+      "title": "Enforce the correct use of the ResponseDeclaration attributes.",
+      "contexts": [
+        "//qti:qti-inline-choice-interaction",
+        "//qti:qti-choice-interaction"
+      ],
+      "assertionCount": 2,
+      "assertions": [
+        "[RULE 1 SPECIFIC CLASS RESPONSEDEC: Assertion 1] The response variable has an invalid cardinality attribute value (this MUST be single) with respect to the associated InlineChoiceInteraction.",
+        "[RULE 2 SPECIFIC CLASS RESPONSEDEC: Assertion 1] The value of the cardinality attribute for the response variable is inconsistent with the value of the max-choices attribute for the associated ChoiceInteraction."
+      ],
+      "specRef": "bind-3.0.1#SchematronRules",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    }
+  ]
+}

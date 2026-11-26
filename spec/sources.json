@@ -1,0 +1,145 @@
+{
+  "$comment": "Official 1EdTech QTI 3.0 sources. Files are NOT redistributed in this repo (1EdTech licence, see docs/bronnen.md); run spec/fetch.sh to download them. Imports/includes of XSDs are followed recursively.",
+  "xsd": [
+    {
+      "id": "asi-3.0.1",
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd",
+      "role": "primary"
+    },
+    {
+      "id": "asi-3.0.0",
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd",
+      "role": "comparison"
+    },
+    {
+      "id": "cp-3.0.1",
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0p1_imscpv1p2_v1p0.xsd",
+      "role": "primary"
+    },
+    {
+      "id": "cp-3.0.0",
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_imscpv1p2_v1p0.xsd",
+      "role": "comparison"
+    },
+    {
+      "id": "md-3.0",
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_metadatav3p0_v1p0.xsd",
+      "role": "primary"
+    },
+    {
+      "id": "pnp-3.0",
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_afa3p0pnp_v1p0.xsd",
+      "role": "reference"
+    },
+    {
+      "id": "result-3.0",
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_resultv3p0_v1p0.xsd",
+      "role": "reference"
+    },
+    {
+      "id": "usagedata-3.0",
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_usagedatav3p0_v1p0.xsd",
+      "role": "reference"
+    }
+  ],
+  "docs": [
+    {
+      "id": "info",
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/info/",
+      "file": "info.html",
+      "title": "ASI Information Model 3.0"
+    },
+    {
+      "id": "bind-3.0.1",
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.html",
+      "file": "bind-asi-3.0.1.html",
+      "title": "ASI 3.0.1 Data Model (XSD) checklist"
+    },
+    {
+      "id": "impl",
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/impl/",
+      "file": "impl.html",
+      "title": "Best Practices and Implementation Guide 3.0.1"
+    },
+    {
+      "id": "vocab",
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/vocab/",
+      "file": "vocab.html",
+      "title": "Shared Vocabulary and CSS Classes"
+    },
+    {
+      "id": "conf",
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/conf/",
+      "file": "conf.html",
+      "title": "Conformance and Certification"
+    },
+    {
+      "id": "oview",
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/oview/",
+      "file": "oview.html",
+      "title": "Overview"
+    },
+    {
+      "id": "md-bind",
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/md-bind/",
+      "file": "md-bind.html",
+      "title": "Metadata XML Binding"
+    },
+    {
+      "id": "migr",
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/migr/",
+      "file": "migr.html",
+      "title": "Migration Guide 2.x to 3.0"
+    },
+    {
+      "id": "guide",
+      "url": "https://www.imsglobal.org/spec/qti/v3p0/guide/",
+      "file": "guide.html",
+      "title": "Beginner's Guide"
+    },
+    {
+      "id": "data-ssml",
+      "url": "https://www.imsglobal.org/sites/default/files/spec/qti/v3/data-ssml_infobind/imsqtiv3p0_datassml_v1p0_InfoBind.html",
+      "file": "data-ssml.html",
+      "title": "Support for SSML using the data-ssml property (Info Model + JSON Binding)"
+    }
+  ],
+  "rptemplates": [
+    {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml",
+      "file": "match_correct.xml"
+    },
+    {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response.xml",
+      "file": "map_response.xml"
+    },
+    {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response_point.xml",
+      "file": "map_response_point.xml"
+    },
+    {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/CC2_match.xml",
+      "file": "CC2_match.xml"
+    },
+    {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/CC2_match_basic.xml",
+      "file": "CC2_match_basic.xml"
+    },
+    {
+      "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/CC2_map_response.xml",
+      "file": "CC2_map_response.xml"
+    }
+  ],
+  "examples": {
+    "repo": "https://github.com/1EdTech/qti-examples",
+    "commit": "7cde716e59319d1a65e23a8ca5ed48dbf4ea4c00",
+    "paths": [
+      "qtiv3-examples",
+      "QTI3_BPIG_Examples",
+      "QTI3_BeginnersGuide_Examples",
+      "PCI_ImplementationGuide_Examples",
+      "NOTICE",
+      "README.md"
+    ]
+  }
+}

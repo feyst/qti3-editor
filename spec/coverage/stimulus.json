@@ -1,0 +1,1642 @@
+{
+  "category": "stimulus",
+  "label": "Stimulus",
+  "entries": [
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus",
+      "kind": "element",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "AssessmentStimulusDType",
+      "root": true,
+      "contentModel": "(qti-stylesheet*, qti-stimulus-body, qti-catalog-info?)",
+      "mixed": false,
+      "children": [
+        "qti-catalog-info",
+        "qti-stimulus-body",
+        "qti-stylesheet"
+      ],
+      "parents": [],
+      "attributeCount": 6,
+      "specRef": "info§4.3#Root_AssessmentStimulus",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus/@identifier",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus/@identifier",
+      "element": "qti-assessment-stimulus",
+      "attribute": "identifier",
+      "type": {
+        "name": "IdentifierDType",
+        "base": "xs:NCName"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "AssessmentStimulusDType",
+      "specRef": "info§4.3.1#RootCharacteristic_AssessmentStimulus.Attr_identifier",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus/@title",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus/@title",
+      "element": "qti-assessment-stimulus",
+      "attribute": "title",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "AssessmentStimulusDType",
+      "specRef": "info§4.3.2#RootCharacteristic_AssessmentStimulus.Attr_title",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus/@label",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus/@label",
+      "element": "qti-assessment-stimulus",
+      "attribute": "label",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentStimulusDType",
+      "specRef": "info§4.3.3#RootCharacteristic_AssessmentStimulus.Attr_label",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus/@xml:lang",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus/@xml:lang",
+      "element": "qti-assessment-stimulus",
+      "attribute": "xml:lang",
+      "type": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "base": "xs:language"
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              ""
+            ]
+          }
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentStimulusDType",
+      "specRef": "info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus/@tool-name",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus/@tool-name",
+      "element": "qti-assessment-stimulus",
+      "attribute": "tool-name",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentStimulusDType",
+      "specRef": "info§4.3.5#RootCharacteristic_AssessmentStimulus.Attr_tool-name",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus/@tool-version",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus/@tool-version",
+      "element": "qti-assessment-stimulus",
+      "attribute": "tool-version",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentStimulusDType",
+      "specRef": "info§4.3.6#RootCharacteristic_AssessmentStimulus.Attr_tool-version",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus/@data-*",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus/@data-*",
+      "element": "qti-assessment-stimulus",
+      "attribute": "data-*",
+      "wildcard": {
+        "namespace": "##any",
+        "processContents": "lax",
+        "attributeGroup": "extensionAnyTypeLax.Attr"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentStimulusDType",
+      "specRef": "info§4.3.7#RootCharacteristic_AssessmentStimulus.Attr_dataExtension",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus-ref",
+      "kind": "element",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus-ref",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "AssessmentStimulusRefDType",
+      "contentModel": "EMPTY",
+      "mixed": false,
+      "children": [],
+      "parents": [
+        "qti-assessment-item"
+      ],
+      "attributeCount": 3,
+      "specRef": "info§7.6#Derived_AssessmentStimulusRef",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus-ref/@identifier",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus-ref/@identifier",
+      "element": "qti-assessment-stimulus-ref",
+      "attribute": "identifier",
+      "type": {
+        "name": "IdentifierDType",
+        "base": "xs:NCName"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "AssessmentStimulusRefDType",
+      "specRef": "info§7.6.1#DerivedCharacteristic_AssessmentStimulusRef.Attr_identifier",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus-ref/@href",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus-ref/@href",
+      "element": "qti-assessment-stimulus-ref",
+      "attribute": "href",
+      "type": {
+        "base": "xs:anyURI"
+      },
+      "required": true,
+      "default": null,
+      "declaredIn": "AssessmentStimulusRefDType",
+      "specRef": "info§7.6.2#DerivedCharacteristic_AssessmentStimulusRef.Attr_href",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus-ref/@title",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus-ref/@title",
+      "element": "qti-assessment-stimulus-ref",
+      "attribute": "title",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentStimulusRefDType",
+      "specRef": "info§7.6.3#DerivedCharacteristic_AssessmentStimulusRef.Attr_title",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-assessment-stimulus-ref/@data-*",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-assessment-stimulus-ref/@data-*",
+      "element": "qti-assessment-stimulus-ref",
+      "attribute": "data-*",
+      "wildcard": {
+        "namespace": "##any",
+        "processContents": "lax",
+        "attributeGroup": "extensionAnyTypeLax.Attr"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "AssessmentStimulusRefDType",
+      "specRef": "info§7.6.4#DerivedCharacteristic_AssessmentStimulusRef.Attr_dataExtension",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body",
+      "kind": "element",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body",
+      "namespace": "http://www.imsglobal.org/xsd/imsqtiasi_v3p0",
+      "xsdType": "StimulusBodyDType",
+      "contentModel": "%set-23+",
+      "mixed": false,
+      "children": [
+        "address",
+        "article",
+        "aside",
+        "audio",
+        "blockquote",
+        "div",
+        "dl",
+        "figure",
+        "footer",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "header",
+        "hr",
+        "m:math",
+        "nav",
+        "ol",
+        "p",
+        "pre",
+        "section",
+        "table",
+        "ul",
+        "video",
+        "xi:include"
+      ],
+      "parents": [
+        "qti-assessment-stimulus"
+      ],
+      "attributeCount": 55,
+      "specRef": "info§5.137#Data_StimulusBody",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@role",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@role",
+      "element": "qti-stimulus-body",
+      "attribute": "role",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "article",
+          "columnheader",
+          "definition",
+          "document",
+          "group",
+          "heading",
+          "img",
+          "list",
+          "listitem",
+          "math",
+          "note",
+          "presentation",
+          "region",
+          "row",
+          "rowgroup",
+          "rowheader",
+          "separator",
+          "toolbar",
+          "button",
+          "checkbox",
+          "gridcell",
+          "link",
+          "log",
+          "option",
+          "radio",
+          "slider",
+          "spinbutton",
+          "status",
+          "tab",
+          "tabpanel",
+          "textbox",
+          "timer",
+          "listbox",
+          "radiogroup",
+          "tablist",
+          "complementary",
+          "contentinfo",
+          "alert",
+          "alertdialog",
+          "application",
+          "banner",
+          "combobox",
+          "dialog",
+          "form",
+          "grid",
+          "main",
+          "marquee",
+          "menu",
+          "menubar",
+          "menuitem",
+          "menuitemcheckbox",
+          "menuitemradio",
+          "navigation",
+          "progressbar",
+          "scrollbar",
+          "search",
+          "tooltip",
+          "tree",
+          "treegrid",
+          "treeitem",
+          "searchbox",
+          "switch",
+          "term",
+          "figure",
+          "code",
+          "time",
+          "subscript",
+          "superscript",
+          "meter",
+          "generic",
+          "insertion",
+          "deletion",
+          "strong",
+          "emphasis"
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.1#DataCharacteristic_ARIABase.Attr_role",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-controls",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-controls",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-controls",
+      "type": {
+        "base": "xs:IDREFS"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.2#DataCharacteristic_ARIABase.Attr_aria-controls",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-describedby",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-describedby",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-describedby",
+      "type": {
+        "base": "xs:IDREFS"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-flowto",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-flowto",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-flowto",
+      "type": {
+        "base": "xs:IDREFS"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.4#DataCharacteristic_ARIABase.Attr_aria-flowto",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-label",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-label",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-label",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-labelledby",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-labelledby",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-labelledby",
+      "type": {
+        "base": "xs:IDREFS"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-level",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-level",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-level",
+      "type": {
+        "name": "ARIALevelIntegerDType",
+        "base": "xs:integer",
+        "facets": {
+          "minInclusive": "1"
+        }
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.7#DataCharacteristic_ARIABase.Attr_aria-level",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-live",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-live",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-live",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "off",
+          "polite",
+          "assertive"
+        ]
+      },
+      "required": false,
+      "default": "off",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.8#DataCharacteristic_ARIABase.Attr_aria-live",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-orientation",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-orientation",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-orientation",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "vertical",
+          "horizontal"
+        ]
+      },
+      "required": false,
+      "default": "horizontal",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.9#DataCharacteristic_ARIABase.Attr_aria-orientation",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-owns",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-owns",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-owns",
+      "type": {
+        "base": "xs:IDREFS"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.10#DataCharacteristic_ARIABase.Attr_aria-owns",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-hidden",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-hidden",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-hidden",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-activedescendant",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-activedescendant",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-activedescendant",
+      "type": {
+        "base": "xs:IDREF"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.12#DataCharacteristic_ARIABase.Attr_aria-activedescendant",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-atomic",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-atomic",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-atomic",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.13#DataCharacteristic_ARIABase.Attr_aria-atomic",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-autocomplete",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-autocomplete",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-autocomplete",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "inline",
+          "list",
+          "both",
+          "none"
+        ]
+      },
+      "required": false,
+      "default": "none",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.14#DataCharacteristic_ARIABase.Attr_aria-autocomplete",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-busy",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-busy",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-busy",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.15#DataCharacteristic_ARIABase.Attr_aria-busy",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-checked",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-checked",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-checked",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "true",
+          "false",
+          "mixed",
+          "undefined"
+        ]
+      },
+      "required": false,
+      "default": "undefined",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.16#DataCharacteristic_ARIABase.Attr_aria-checked",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-disabled",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-disabled",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-disabled",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.17#DataCharacteristic_ARIABase.Attr_aria-disabled",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-expanded",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-expanded",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-expanded",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "true",
+          "false",
+          "undefined"
+        ]
+      },
+      "required": false,
+      "default": "undefined",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.18#DataCharacteristic_ARIABase.Attr_aria-expanded",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-haspopup",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-haspopup",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-haspopup",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.19#DataCharacteristic_ARIABase.Attr_aria-haspopup",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-invalid",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-invalid",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-invalid",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "true",
+          "false",
+          "grammar",
+          "spelling"
+        ]
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.20#DataCharacteristic_ARIABase.Attr_aria-invalid",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-multiline",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-multiline",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-multiline",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.21#DataCharacteristic_ARIABase.Attr_aria-multiline",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-multiselectable",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-multiselectable",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-multiselectable",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.22#DataCharacteristic_ARIABase.Attr_aria-multiselectable",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-posinset",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-posinset",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-posinset",
+      "type": {
+        "name": "ARIALevelIntegerDType",
+        "base": "xs:integer",
+        "facets": {
+          "minInclusive": "1"
+        }
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.23#DataCharacteristic_ARIABase.Attr_aria-posinset",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-pressed",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-pressed",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-pressed",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "true",
+          "false",
+          "mixed",
+          "undefined"
+        ]
+      },
+      "required": false,
+      "default": "undefined",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.24#DataCharacteristic_ARIABase.Attr_aria-pressed",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-readonly",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-readonly",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-readonly",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.25#DataCharacteristic_ARIABase.Attr_aria-readonly",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-relevant",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-relevant",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-relevant",
+      "type": {
+        "base": "list",
+        "itemType": {
+          "name": "ARIARelevantListDType",
+          "base": "xs:string",
+          "enum": [
+            "additions",
+            "removals",
+            "text",
+            "all",
+            "additions text"
+          ]
+        }
+      },
+      "required": false,
+      "default": "additions text",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.26#DataCharacteristic_ARIABase.Attr_aria-relevant",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-required",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-required",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-required",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.27#DataCharacteristic_ARIABase.Attr_aria-required",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-selected",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-selected",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-selected",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "true",
+          "false",
+          "undefined"
+        ]
+      },
+      "required": false,
+      "default": "undefined",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.28#DataCharacteristic_ARIABase.Attr_aria-selected",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-setsize",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-setsize",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-setsize",
+      "type": {
+        "base": "xs:integer"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.29#DataCharacteristic_ARIABase.Attr_aria-setsize",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-sort",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-sort",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-sort",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "ascending",
+          "descending",
+          "none",
+          "other"
+        ]
+      },
+      "required": false,
+      "default": "none",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.30#DataCharacteristic_ARIABase.Attr_aria-sort",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-valuemax",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-valuemax",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-valuemax",
+      "type": {
+        "base": "xs:decimal"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.31#DataCharacteristic_ARIABase.Attr_aria-valuemax",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-valuemin",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-valuemin",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-valuemin",
+      "type": {
+        "base": "xs:decimal"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.32#DataCharacteristic_ARIABase.Attr_aria-valuemin",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-valuenow",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-valuenow",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-valuenow",
+      "type": {
+        "base": "xs:decimal"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.33#DataCharacteristic_ARIABase.Attr_aria-valuenow",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-valuetext",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-valuetext",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-valuetext",
+      "type": {
+        "base": "xs:string"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.34#DataCharacteristic_ARIABase.Attr_aria-valuetext",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-modal",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-modal",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-modal",
+      "type": {
+        "base": "xs:boolean"
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.35#DataCharacteristic_ARIABase.Attr_aria-modal",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-current",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-current",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-current",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "page",
+          "step",
+          "location",
+          "date",
+          "time",
+          "true",
+          "false",
+          "undefined"
+        ]
+      },
+      "required": false,
+      "default": "false",
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.36#DataCharacteristic_ARIABase.Attr_aria-current",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-placeholder",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-placeholder",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-placeholder",
+      "type": {
+        "base": "xs:string"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.37#DataCharacteristic_ARIABase.Attr_aria-placeholder",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-colcount",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-colcount",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-colcount",
+      "type": {
+        "base": "xs:nonNegativeInteger"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.38#DataCharacteristic_ARIABase.Attr_aria-colcount",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-rowcount",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-rowcount",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-rowcount",
+      "type": {
+        "base": "xs:nonNegativeInteger"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.39#DataCharacteristic_ARIABase.Attr_aria-rowcount",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-colindex",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-colindex",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-colindex",
+      "type": {
+        "base": "xs:nonNegativeInteger"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.40#DataCharacteristic_ARIABase.Attr_aria-colindex",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-rowindex",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-rowindex",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-rowindex",
+      "type": {
+        "base": "xs:nonNegativeInteger"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.41#DataCharacteristic_ARIABase.Attr_aria-rowindex",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-colspan",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-colspan",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-colspan",
+      "type": {
+        "base": "xs:nonNegativeInteger"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.42#DataCharacteristic_ARIABase.Attr_aria-colspan",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-rowspan",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-rowspan",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-rowspan",
+      "type": {
+        "base": "xs:nonNegativeInteger"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.43#DataCharacteristic_ARIABase.Attr_aria-rowspan",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-keyshortcuts",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-keyshortcuts",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-keyshortcuts",
+      "type": {
+        "base": "xs:string"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.44#DataCharacteristic_ARIABase.Attr_aria-keyshortcuts",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-roledescription",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-roledescription",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-roledescription",
+      "type": {
+        "base": "xs:string"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.45#DataCharacteristic_ARIABase.Attr_aria-roledescription",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-errormessage",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-errormessage",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-errormessage",
+      "type": {
+        "base": "xs:IDREF"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.46#DataCharacteristic_ARIABase.Attr_aria-errormessage",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@aria-details",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@aria-details",
+      "element": "qti-stimulus-body",
+      "attribute": "aria-details",
+      "type": {
+        "base": "xs:IDREF"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "ARIABaseDType",
+      "specRef": "info§5.2.47#DataCharacteristic_ARIABase.Attr_aria-details",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@id",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@id",
+      "element": "qti-stimulus-body",
+      "attribute": "id",
+      "type": {
+        "name": "UniqueIdentifierDType",
+        "base": "xs:ID"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "BaseSequenceDType",
+      "specRef": "info§5.16.1#DataCharacteristic_BaseSequence.Attr_id",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@class",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@class",
+      "element": "qti-stimulus-body",
+      "attribute": "class",
+      "type": {
+        "base": "list",
+        "itemType": {
+          "name": "StringListDType",
+          "base": "xs:string"
+        }
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "BaseSequenceDType",
+      "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@lang",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@lang",
+      "element": "qti-stimulus-body",
+      "attribute": "lang",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "BaseSequenceDType",
+      "specRef": "info§5.16.3#DataCharacteristic_BaseSequence.Attr_lang",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@xml:lang",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@xml:lang",
+      "element": "qti-stimulus-body",
+      "attribute": "xml:lang",
+      "type": {
+        "base": "union",
+        "memberTypes": [
+          {
+            "base": "xs:language"
+          },
+          {
+            "base": "xs:string",
+            "enum": [
+              ""
+            ]
+          }
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "BaseSequenceDType",
+      "specRef": "info§5.16.4#DataCharacteristic_BaseSequence.Attr_language",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@label",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@label",
+      "element": "qti-stimulus-body",
+      "attribute": "label",
+      "type": {
+        "base": "xs:normalizedString"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "BaseSequenceDType",
+      "specRef": "info§5.16.5#DataCharacteristic_BaseSequence.Attr_label",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@dir",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@dir",
+      "element": "qti-stimulus-body",
+      "attribute": "dir",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "ltr",
+          "rtl",
+          "auto"
+        ]
+      },
+      "required": false,
+      "default": "auto",
+      "declaredIn": "BaseSequenceDType",
+      "specRef": "info§5.16.6#DataCharacteristic_BaseSequence.Attr_dir",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@data-catalog-idref",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@data-catalog-idref",
+      "element": "qti-stimulus-body",
+      "attribute": "data-catalog-idref",
+      "type": {
+        "base": "xs:IDREF"
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "BaseSequenceDType",
+      "specRef": "info§5.16.7#DataCharacteristic_BaseSequence.Attr_data-catalog-idref",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@data-qti-suppress-tts",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@data-qti-suppress-tts",
+      "element": "qti-stimulus-body",
+      "attribute": "data-qti-suppress-tts",
+      "type": {
+        "base": "xs:string",
+        "enum": [
+          "computer-read-aloud",
+          "screen-reader",
+          "all"
+        ]
+      },
+      "required": false,
+      "default": null,
+      "declaredIn": "BaseSequenceDType",
+      "specRef": "info§5.16.8#DataCharacteristic_BaseSequence.Attr_data-qti-suppress-tts",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "asi-3.0.1:qti-stimulus-body/@data-*",
+      "kind": "attribute",
+      "category": "stimulus",
+      "schema": "asi-3.0.1",
+      "xsdPath": "qti-stimulus-body/@data-*",
+      "element": "qti-stimulus-body",
+      "attribute": "data-*",
+      "wildcard": {
+        "namespace": "##any",
+        "processContents": "lax",
+        "attributeGroup": "extensionAnyTypeLax.Attr"
+      },
+      "type": null,
+      "required": false,
+      "default": null,
+      "declaredIn": "BaseSequenceDType",
+      "specRef": "info§10.1#Extensions",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    }
+  ]
+}
