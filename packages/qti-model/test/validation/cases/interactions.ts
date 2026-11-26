@@ -44,6 +44,14 @@ const pci = (attrs: string, inner = ''): string =>
       ),
   );
 
+const inl = (attrs: string): string =>
+  item(
+    resp() +
+      body(
+        `<qti-inline-choice-interaction response-identifier="RESPONSE" ${attrs}><qti-inline-choice identifier="A">a</qti-inline-choice></qti-inline-choice-interaction>`,
+      ),
+  );
+
 export const interactionCases: RuleCase[] = [
   // MINMAX
   {
@@ -397,6 +405,27 @@ export const interactionCases: RuleCase[] = [
     name: 'default shape may carry the whole-image coordinates (not counted)',
     xml: hotItem(hot('default', '0,0,100%,100%')),
     expect: [],
+  },
+  {
+    rule: 'INLINE-01',
+    polarity: 'positive',
+    name: 'required and min-choices agree',
+    xml: inl('required="true" min-choices="1"'),
+  },
+  {
+    rule: 'INLINE-01',
+    polarity: 'negative',
+    name: 'min-choices 2',
+    xml: inl('min-choices="2"'),
+    expect: ['min-above-one'],
+  },
+  {
+    rule: 'INLINE-01',
+    polarity: 'negative',
+    name: 'required true with min-choices 0 is a warning',
+    xml: inl('required="true" min-choices="0"'),
+    expect: ['required-min-mismatch'],
+    severities: ['warning'],
   },
   // PCI
   {

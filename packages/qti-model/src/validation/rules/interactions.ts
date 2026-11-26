@@ -671,3 +671,29 @@ export const PV_01 = defineRule({
     }
   },
 });
+
+// ---- INLINE-01 ----------------------------------------------------------------------------------
+
+export const INLINE_01 = defineRule({
+  id: 'INLINE-01',
+  scopes: ITEM,
+  messages: ['min-above-one', 'required-min-mismatch'],
+  check(ctx, report) {
+    for (const el of interactionsOf(ctx, 'qti-inline-choice-interaction')) {
+      const min = num(attr(el, 'min-choices'));
+      const required = attr(el, 'required');
+      if (min !== undefined && min > 1) {
+        report(el, 'min-above-one', { min }, { attribute: 'min-choices' });
+      }
+      // Both set and contradictory (ADR 0020): a warning; the stricter one applies.
+      if (min !== undefined && required !== undefined && (required === 'true') !== min >= 1) {
+        report(
+          el,
+          'required-min-mismatch',
+          { required, min },
+          { attribute: 'required', severity: 'warning' },
+        );
+      }
+    }
+  },
+});

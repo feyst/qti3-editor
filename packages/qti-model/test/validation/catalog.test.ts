@@ -94,3 +94,17 @@ describe('English messages', () => {
     }
   });
 });
+
+describe('[info§5.69.2#DataCharacteristic_Img.Attr_alt] ALT-01 and export', () => {
+  it('blocks export while the marker is there, and the marker never reaches an exportable document', async () => {
+    const { parseDocument } = await import('../../src');
+    const { blocksExport, validate } = await import('../../src/validation');
+    const { body, item } = await import('./builders');
+    const marked = parseDocument(
+      item(body('<p><img src="a.png" alt="" data-qte-needs-description="true"/></p>')),
+    );
+    expect(blocksExport(validate(marked, { only: ['ALT-01'] }))).toBe(true);
+    const described = parseDocument(item(body('<p><img src="a.png" alt="A cat"/></p>')));
+    expect(blocksExport(validate(described, { only: ['ALT-01'] }))).toBe(false);
+  });
+});

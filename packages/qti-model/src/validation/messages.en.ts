@@ -257,6 +257,14 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.LANG-01.conflict':
     'The language "{lang}" (lang) differs from "{xmlLang}" (xml:lang); lang is used.',
 
+  'validation.ALT-01.needs-description':
+    'Picture is not described yet. Saved with an empty description; export is blocked until you describe it or mark it decorative.',
+
+  'validation.INLINE-01.min-above-one':
+    'The minimum number of choices ({min}) cannot be more than 1 for an inline choice.',
+  'validation.INLINE-01.required-min-mismatch':
+    'required="{required}" and a minimum of {min} contradict each other; the stricter one applies.',
+
   // checkSerializable: the model would not be XSD-valid QTI
   'validation.XSD.unknown-root': 'The root element "{element}" is not a QTI document element.',
   'validation.XSD.missing-attribute': 'The element {element} needs the attribute "{attribute}".',

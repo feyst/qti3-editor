@@ -365,6 +365,20 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§2.11#Main2p11',
     ],
   },
+  'INLINE-01': {
+    severity: 'error',
+    specRef: [
+      'info§5.74.2#DataCharacteristic_InlineChoiceInteraction.Attr_required',
+      'info§5.74.3#DataCharacteristic_InlineChoiceInteraction.Attr_min-choices',
+    ],
+  },
+  'ALT-01': {
+    severity: 'error',
+    specRef: [
+      'info§5.69.2#DataCharacteristic_Img.Attr_alt',
+      'info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension',
+    ],
+  },
 };
 
 /** BIND-02: base types and cardinalities allowed for the response declaration of an interaction. */

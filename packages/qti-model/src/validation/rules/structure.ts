@@ -373,3 +373,21 @@ export const CAT_02 = defineRule({
     }
   },
 });
+
+// ---- ALT-01 -------------------------------------------------------------------------------------
+
+/** Marker the editor writes on an image that still needs a description (ADR 0013, 0019). */
+export const NEEDS_DESCRIPTION_ATTRIBUTE = 'data-qte-needs-description';
+
+export const ALT_01 = defineRule({
+  id: 'ALT-01',
+  scopes: CONTENT_DOCS,
+  messages: ['needs-description'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (isQ(el, 'img') && attr(el, NEEDS_DESCRIPTION_ATTRIBUTE) === 'true') {
+        report(el, 'needs-description', {}, { attribute: NEEDS_DESCRIPTION_ATTRIBUTE });
+      }
+    }
+  },
+});

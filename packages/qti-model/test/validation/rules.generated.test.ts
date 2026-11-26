@@ -63,6 +63,18 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.20.5#DataCharacteristic_BaseSequenceXBase.Attr_label] LABEL-01 negative: label without tool-name and tool-version', () => {
     runCase('LABEL-01 negative: label without tool-name and tool-version');
   });
+  it('[info§5.69.2#DataCharacteristic_Img.Attr_alt | info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension] ALT-01 positive: decorative image: empty alt without marker', () => {
+    runCase('ALT-01 positive: decorative image: empty alt without marker');
+  });
+  it('[info§5.69.2#DataCharacteristic_Img.Attr_alt | info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension] ALT-01 negative: image saved as not yet described', () => {
+    runCase('ALT-01 negative: image saved as not yet described');
+  });
+  it('[info§5.69.2#DataCharacteristic_Img.Attr_alt | info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension] ALT-01 negative: alt with text and a leftover marker still counts', () => {
+    runCase('ALT-01 negative: alt with text and a leftover marker still counts');
+  });
+  it('[info§5.69.2#DataCharacteristic_Img.Attr_alt | info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension] ALT-01 negative: image inside a gap image', () => {
+    runCase('ALT-01 negative: image inside a gap image');
+  });
   it('[info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang | info§5.20.4#DataCharacteristic_BaseSequenceXBase.Attr_language] LANG-01 positive: lang equal to xml:lang (case-insensitive)', () => {
     runCase('LANG-01 positive: lang equal to xml:lang (case-insensitive)');
   });
@@ -265,6 +277,15 @@ describe('validation rules (catalog cases)', () => {
     runCase(
       'COORDS-01 deviation: default shape may carry the whole-image coordinates (not counted)',
     );
+  });
+  it('[info§5.74.2#DataCharacteristic_InlineChoiceInteraction.Attr_required | info§5.74.3#DataCharacteristic_InlineChoiceInteraction.Attr_min-choices] INLINE-01 positive: required and min-choices agree', () => {
+    runCase('INLINE-01 positive: required and min-choices agree');
+  });
+  it('[info§5.74.2#DataCharacteristic_InlineChoiceInteraction.Attr_required | info§5.74.3#DataCharacteristic_InlineChoiceInteraction.Attr_min-choices] INLINE-01 negative: min-choices 2', () => {
+    runCase('INLINE-01 negative: min-choices 2');
+  });
+  it('[info§5.74.2#DataCharacteristic_InlineChoiceInteraction.Attr_required | info§5.74.3#DataCharacteristic_InlineChoiceInteraction.Attr_min-choices] INLINE-01 negative: required true with min-choices 0 is a warning', () => {
+    runCase('INLINE-01 negative: required true with min-choices 0 is a warning');
   });
   it('[bind-3.0.1#SchematronRules | info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration] PCI-01 positive: context variable declared or QTI_CONTEXT', () => {
     runCase('PCI-01 positive: context variable declared or QTI_CONTEXT');

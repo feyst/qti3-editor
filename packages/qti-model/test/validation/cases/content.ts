@@ -174,6 +174,37 @@ export const contentCases: RuleCase[] = [
     xml: item(body('<p label="x">t</p>')),
     expect: ['missing-tool-name', 'missing-tool-version'],
   },
+  {
+    rule: 'ALT-01',
+    polarity: 'positive',
+    name: 'decorative image: empty alt without marker',
+    xml: item(body('<p><img src="a.png" alt=""/></p>')),
+  },
+  {
+    rule: 'ALT-01',
+    polarity: 'negative',
+    name: 'image saved as not yet described',
+    xml: item(body('<p><img src="a.png" alt="" data-qte-needs-description="true"/></p>')),
+    expect: ['needs-description'],
+  },
+  {
+    rule: 'ALT-01',
+    polarity: 'negative',
+    name: 'alt with text and a leftover marker still counts',
+    xml: item(body('<p><img src="a.png" alt="A cat" data-qte-needs-description="true"/></p>')),
+    expect: ['needs-description'],
+  },
+  {
+    rule: 'ALT-01',
+    polarity: 'negative',
+    name: 'image inside a gap image',
+    xml: item(
+      body(
+        '<qti-gap-match-interaction response-identifier="R"><qti-gap-img identifier="G" match-max="1"><img src="a.png" alt="" data-qte-needs-description="true"/></qti-gap-img></qti-gap-match-interaction>',
+      ),
+    ),
+    expect: ['needs-description'],
+  },
   // LANG-01
   {
     rule: 'LANG-01',
