@@ -82,8 +82,19 @@ describe('official manifests (CP 3.0.0/3.0.1)', () => {
     it('[ADR 0006] the upgrade says what it changed', () => {
       for (const m of manifests) {
         const codes = messages[m.name] ?? [];
-        if (cp.cpVersionOf(cp.parseManifest(m.xml)) === '3.0.0')
-          expect(codes, m.name).toContain('cp.upgraded.schemaversion');
+        const doc = cp.parseManifest(m.xml);
+        const sv = doc.root.children
+          .flatMap((c) => (c.kind === 'element' && c.name === 'metadata' ? c.children : []))
+          .find((c) => c.kind === 'element' && c.name === 'schemaversion');
+        const declared =
+          sv?.kind === 'element'
+            ? sv.children
+                .map((t) => (t.kind === 'text' ? t.value : ''))
+                .join('')
+                .trim()
+            : '';
+        // Only a manifest that declares 3.0.0 gets a schemaversion change; the others already say 3.0.1.
+        expect(codes.includes('cp.upgraded.schemaversion'), m.name).toBe(declared === '3.0.0');
       }
     });
   });
@@ -107,15 +118,14 @@ describe('upgrade', () => {
     expect(serializeXml(doc)).toBe(before);
     expect(cp.cpVersionOf(doc)).toBe('3.0.0');
     expect(cp.cpVersionOf(up.document)).toBe('3.0.1');
-    expect(up.messages.map((m) => m.code)).toEqual(
-      [
-        'cp.upgraded.schemaversion',
-        'cp.upgraded.schema-location',
-        'cp.upgraded.resource-type',
-        'cp.upgraded.resource-type',
-        'cp.variant-dropped',
-      ].sort((a, b) => 0 * a.length * b.length),
-    );
+    // Header changes first, then per resource in document order.
+    expect(up.messages.map((m) => m.code)).toEqual([
+      'cp.upgraded.schemaversion',
+      'cp.upgraded.schema-location',
+      'cp.variant-dropped',
+      'cp.upgraded.resource-type',
+      'cp.upgraded.resource-type',
+    ]);
     expect(up.messages.find((m) => m.code === 'cp.variant-dropped')).toMatchObject({
       severity: 'warning',
       params: { resource: 'R1' },
@@ -271,9 +281,12 @@ describe('building a package (export)', () => {
     const doc = createItem({ identifier: id, title: `Item ${id}`, lang: 'en' });
     doc.root.children.push(
       createElement('qti-item-body', {}, [
-        createElement('p', {}, [text('Look: ')]),
-        createElement('img', { src: '../media/shared.png', alt: 'shared' }),
-        ...(extra ? [createElement('img', { src: extra, alt: 'own' })] : []),
+        // img is inline content, so it belongs inside a block.
+        createElement('p', {}, [
+          text('Look: '),
+          createElement('img', { src: '../media/shared.png', alt: 'shared' }),
+          ...(extra ? [createElement('img', { src: extra, alt: 'own' })] : []),
+        ]),
       ]),
     );
     return doc;
@@ -308,7 +321,7 @@ describe('building a package (export)', () => {
     });
     expect(results['manifest']).toMatchObject({ valid: true, schema: 'cp-3.0.1' });
     expect(results['q1']).toMatchObject({ valid: true, schema: 'asi-3.0.1' });
-    expect(manifestXml).toContain('<qtim:interactionType') === false;
+    expect(manifestXml).not.toContain('<qtim:interactionType');
     expect(manifestXml).toContain('<qtim:timeDependent>false</qtim:timeDependent>');
     expect(manifestXml).toContain('<lom:entry>q1</lom:entry>');
     // Reading it back gives the same package without problems.

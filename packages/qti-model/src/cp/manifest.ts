@@ -16,7 +16,6 @@ import {
   CP_301_SCHEMA_LOCATION,
   CP_NAMESPACE,
   RESOURCE_TYPE_ALIASES,
-  type ResourceType,
 } from './namespaces';
 
 /** An element in the CP namespace. */
@@ -210,16 +209,15 @@ const cp = <N extends string>(
   name: N,
   attributes: Record<string, string> = {},
   children: XmlNode[] = [],
-): CpElement<N> =>
-  ({
-    kind: 'element',
-    name,
-    prefix: null,
-    ns: CP_NAMESPACE,
-    namespaces: {},
-    attributes,
-    children,
-  }) as CpElement<N>;
+): CpElement<N> => ({
+  kind: 'element',
+  name,
+  prefix: null,
+  ns: CP_NAMESPACE,
+  namespaces: {},
+  attributes,
+  children,
+});
 
 const textEl = (name: string, value: string): CpElement => cp(name, {}, [{ kind: 'text', value }]);
 
@@ -253,14 +251,14 @@ export function createManifest(init: NewManifest): ManifestDocument {
       cp('organizations'),
       cp('resources'),
     ],
-  ) as ManifestElement;
+  );
   root.namespaces = { '': CP_NAMESPACE, xsi: XSI_NAMESPACE };
   return { declaration: { version: '1.0', encoding: 'UTF-8' }, prologue: [], root, epilogue: [] };
 }
 
 export interface NewResource {
   identifier: string;
-  type: ResourceType | string;
+  type: string;
   href?: string;
   /** `file/@href` values; CP 3.0.1 requires at least one. */
   files: readonly string[];

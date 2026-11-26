@@ -24,7 +24,6 @@ import {
   type ResourceInfo,
 } from './manifest';
 import {
-  CSM_NAMESPACE,
   LOM_NAMESPACE,
   MANIFEST_PATH,
   QTI_METADATA_NAMESPACE,
@@ -51,7 +50,7 @@ export interface QtiPackage {
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8');
 export const textToBytes = (s: string): Uint8Array => encoder.encode(s);
-export const bytesToText = (b: Uint8Array): string => decoder.decode(b).replace(/^﻿/, '');
+export const bytesToText = (b: Uint8Array): string => decoder.decode(b).replace(/^\uFEFF/, '');
 
 const warn = (code: string, params: Record<string, string | number> = {}): PackageMessage => ({
   code,
@@ -270,7 +269,6 @@ function declareMetadataNamespaces(pkg: QtiPackage): void {
   const ns = pkg.manifest.root.namespaces;
   ns['qtim'] ??= QTI_METADATA_NAMESPACE;
   ns['lom'] ??= LOM_NAMESPACE;
-  void CSM_NAMESPACE;
 }
 
 export interface AddItemOptions {
@@ -352,7 +350,7 @@ export function addItem(
   const path = normalisePackagePath(options.path);
   if (path === undefined) throw new QtiParseError('cp.unsafe-path', { path: options.path });
   pkg.files.set(path, textToBytes(serializeItem(document)));
-  const item = document.root;
+  const { root: item } = document;
   const identifier = uniqueId(pkg, `RES-${item.attributes.identifier ?? 'item'}`);
   declareMetadataNamespaces(pkg);
   const metadata: XmlElement[] = [qtiMetadataElement(deriveQtiMetadata(item, options.manual))];
@@ -380,13 +378,13 @@ export function addItem(
 /** Adds a stimulus: the file and a resource of type `imsqti_stimulus_xmlv3p0`. */
 export function addStimulus(
   pkg: QtiPackage,
-  document: StimulusDocument,
+  stimulus: StimulusDocument,
   options: { path: string },
 ): ResourceInfo {
   const path = normalisePackagePath(options.path);
   if (path === undefined) throw new QtiParseError('cp.unsafe-path', { path: options.path });
-  pkg.files.set(path, textToBytes(serializeStimulus(document)));
-  const identifier = uniqueId(pkg, `RES-${document.root.attributes.identifier ?? 'stimulus'}`);
+  pkg.files.set(path, textToBytes(serializeStimulus(stimulus)));
+  const identifier = uniqueId(pkg, `RES-${stimulus.root.attributes.identifier ?? 'stimulus'}`);
   addResource(pkg.manifest.root, {
     identifier,
     type: 'imsqti_stimulus_xmlv3p0',
