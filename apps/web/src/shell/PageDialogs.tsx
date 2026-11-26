@@ -1,0 +1,313 @@
+import {
+  latexToMathML,
+  linearToMathML,
+  parseMathML,
+  unsupportedLatexCommands,
+  type DialogRequest,
+} from '@qti3-editor/editor';
+import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
+import { useRef, useState } from 'react';
+import { useShell } from './context';
+import { editorT } from './editorTexts';
+import type { Doc } from './store';
+
+type FormulaRequest = Extract<DialogRequest, { kind: 'formula' }>;
+type ImageRequest = Extract<DialogRequest, { kind: 'image' }>;
+
+/** Formula (Alt+=) and picture dialogs of the page (vlak.md sections 10 and 12). */
+export function PageDialogs({ doc }: { doc: Doc }) {
+  const request = doc.page.dialog;
+  if (!request) return null;
+  return request.kind === 'formula' ? (
+    <FormulaDialog doc={doc} request={request} />
+  ) : (
+    <ImageDialog doc={doc} request={request} />
+  );
+}
+
+/** Closes the dialog; focus never stays on body: cancel returns to the opener or the page. */
+function useDialogClose(doc: Doc) {
+  const { controller } = useShell();
+  return (inserted: boolean) => {
+    controller.page.closeDialog(doc.id);
+    const fallback = () => {
+      if (inserted || document.activeElement === document.body || !document.activeElement) {
+        controller.focusDocument();
+      }
+    };
+    window.requestAnimationFrame(fallback);
+  };
+}
+
+const MATHML_ERROR_KEYS = new Set([
+  'editor.page.formula.notWellFormed',
+  'editor.page.formula.notMath',
+]);
+
+function FormulaDialog({ doc, request }: { doc: Doc; request: FormulaRequest }) {
+  const { env, controller } = useShell();
+  const close = useDialogClose(doc);
+  const linearRef = useRef<HTMLInputElement>(null);
+  const [linear, setLinear] = useState('');
+  const [spoken, setSpoken] = useState(request.spoken);
+  const [source, setSource] = useState(request.mathml);
+  const [sourceEdited, setSourceEdited] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const warnings =
+    sourceEdited && !source.trim().startsWith('<') ? unsupportedLatexCommands(source) : [];
+  const preview = linear.trim() !== '' ? linearToMathML(linear) : '';
+
+  /** MathML to insert: the source when the author edited it, else the linear field. */
+  const currentMathml = (): string => {
+    if (sourceEdited && source.trim() !== '') {
+      return source.trim().startsWith('<') ? source : latexToMathML(source);
+    }
+    return linear.trim() !== '' ? linearToMathML(linear) : request.mathml;
+  };
+
+  const apply = () => {
+    const mathml = currentMathml();
+    const parsed = parseMathML(mathml);
+    if (!parsed.ok) {
+      setError(
+        MATHML_ERROR_KEYS.has(parsed.reasonKey)
+          ? editorT('page.sourceInvalid')
+          : editorT(parsed.reasonKey),
+      );
+      return;
+    }
+    const result = controller.page.run(doc.id, 'insert.formula', {
+      mathml,
+      spoken,
+      ...(request.mode === 'edit' && request.pos !== null ? { pos: request.pos } : {}),
+    });
+    if (result && !result.ok) {
+      setError(editorT(result.reasonKey));
+      return;
+    }
+    close(true);
+  };
+
+  const wrap = (before: string, after = '') => {
+    const input = linearRef.current;
+    const start = input?.selectionStart ?? linear.length;
+    const end = input?.selectionEnd ?? linear.length;
+    const selected = linear.slice(start, end);
+    return { start, end, selected, before, after };
+  };
+  const edit = (build: (s: string) => { text: string; caret: number }) => {
+    const { start, end, selected } = wrap('');
+    const { text, caret } = build(selected);
+    setLinear(linear.slice(0, start) + text + linear.slice(end));
+    window.requestAnimationFrame(() => {
+      linearRef.current?.focus();
+      linearRef.current?.setSelectionRange(start + caret, start + caret);
+    });
+  };
+  const buttons: [string, string, (s: string) => { text: string; caret: number }][] = [
+    ['power', 'page.formulaPower', (s) => ({ text: `${s}^`, caret: s.length + 1 })],
+    ['subscript', 'page.formulaSubscript', (s) => ({ text: `${s}_`, caret: s.length + 1 })],
+    [
+      'fraction',
+      'page.formulaFraction',
+      (s) => (s ? { text: `(${s})/()`, caret: s.length + 5 } : { text: '/', caret: 1 }),
+    ],
+    ['root', 'page.formulaRoot', (s) => ({ text: `sqrt(${s})`, caret: s.length + 5 })],
+    ['arrow', 'page.formulaArrow', (s) => ({ text: `${s}->`, caret: s.length + 2 })],
+    ['times', 'page.formulaTimes', (s) => ({ text: `${s}*`, caret: s.length + 1 })],
+  ];
+
+  const dialogButtons: DialogButton[] = [
+    {
+      id: 'insert',
+      label: editorT(request.mode === 'edit' ? 'page.formulaApply' : 'page.formulaInsert'),
+      role: 'default',
+      onPress: apply,
+      keepOpen: true,
+    },
+    { id: 'cancel', label: editorT('page.cancel'), role: 'cancel' },
+  ];
+
+  return (
+    <ShellDialog
+      isOpen
+      title={editorT('page.formulaTitle')}
+      os={env.os}
+      buttons={dialogButtons}
+      onClose={() => {
+        close(false);
+      }}
+      dialogId="formula"
+    >
+      <label className="qe-field">
+        <span className="qe-field-label">{editorT('page.formulaLinear')}</span>
+        <input
+          ref={linearRef}
+          type="text"
+          className="qe-input"
+          data-control-id="page.formula.linear"
+          data-autofocus
+          aria-describedby="qe-formula-hint"
+          value={linear}
+          onChange={(e) => {
+            setLinear(e.target.value);
+            setError(null);
+          }}
+        />
+      </label>
+      <p id="qe-formula-hint" className="qe-hint">
+        {editorT('page.formulaLinearHint')}
+      </p>
+      <div className="qe-formula-tools" role="group" aria-label={editorT('page.formulaTitle')}>
+        {buttons.map(([id, key, build]) => (
+          <button
+            key={id}
+            type="button"
+            className="qe-btn"
+            data-formula-tool={id}
+            onClick={() => {
+              edit(build);
+            }}
+          >
+            {editorT(key)}
+          </button>
+        ))}
+      </div>
+      <p className="qe-field-label">{editorT('page.formulaPreview')}</p>
+      <pre className="qe-formula-preview" data-formula-preview>
+        {preview}
+      </pre>
+      <label className="qe-field">
+        <span className="qe-field-label">{editorT('page.formulaSpoken')}</span>
+        <input
+          type="text"
+          className="qe-input"
+          data-control-id="page.formula.spoken"
+          value={spoken}
+          onChange={(e) => {
+            setSpoken(e.target.value);
+          }}
+        />
+      </label>
+      <details className="qe-details" open={request.mathml !== '' || undefined}>
+        <summary>{editorT('page.formulaSource')}</summary>
+        <textarea
+          className="qe-input qe-formula-source"
+          data-control-id="page.formula.source"
+          aria-label={editorT('page.formulaSource')}
+          rows={5}
+          value={source}
+          onChange={(e) => {
+            setSource(e.target.value);
+            setSourceEdited(true);
+            setError(null);
+          }}
+        />
+        {warnings.length > 0 ? (
+          <p className="qe-hint">{warnings.map((w) => `\\${w}`).join(', ')}</p>
+        ) : null}
+      </details>
+      {error ? (
+        <p role="alert" className="qe-error" data-formula-error>
+          {error}
+        </p>
+      ) : null}
+    </ShellDialog>
+  );
+}
+
+function ImageDialog({ doc, request }: { doc: Doc; request: ImageRequest }) {
+  const { env, controller } = useShell();
+  const close = useDialogClose(doc);
+  const [src, setSrc] = useState(request.src);
+  const [alt, setAlt] = useState(request.alt);
+  const [decorative, setDecorative] = useState(request.decorative);
+  const [attempted, setAttempted] = useState(false);
+  const invalid = attempted && !decorative && alt.trim() === '';
+
+  const apply = () => {
+    if (!decorative && alt.trim() === '') {
+      setAttempted(true);
+      return;
+    }
+    const result = controller.page.run(doc.id, 'insert.image', {
+      src,
+      alt: decorative ? '' : alt,
+      decorative,
+      ...(request.mode === 'edit' && request.pos !== null ? { pos: request.pos } : {}),
+    });
+    if (result && !result.ok) return;
+    close(true);
+  };
+
+  const buttons: DialogButton[] = [
+    {
+      id: 'insert',
+      label: editorT(request.mode === 'edit' ? 'page.formulaApply' : 'page.formulaInsert'),
+      role: 'default',
+      onPress: apply,
+      keepOpen: true,
+    },
+    { id: 'cancel', label: editorT('page.cancel'), role: 'cancel' },
+  ];
+
+  return (
+    <ShellDialog
+      isOpen
+      title={editorT('page.pictureTitle')}
+      os={env.os}
+      buttons={buttons}
+      onClose={() => {
+        close(false);
+      }}
+      dialogId="picture"
+    >
+      <label className="qe-field">
+        <span className="qe-field-label">{editorT('page.pictureSource')}</span>
+        <input
+          type="text"
+          className="qe-input"
+          data-control-id="page.image.src"
+          value={src}
+          onChange={(e) => {
+            setSrc(e.target.value);
+          }}
+        />
+      </label>
+      <label className="qe-field">
+        <span className="qe-field-label">{editorT('page.pictureDescription')}</span>
+        <input
+          type="text"
+          className="qe-input"
+          data-control-id="page.image.alt"
+          disabled={decorative}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? 'qe-picture-needs' : undefined}
+          data-invalid={invalid ? 'true' : undefined}
+          value={alt}
+          onChange={(e) => {
+            setAlt(e.target.value);
+          }}
+        />
+      </label>
+      <label className="qe-checkrow">
+        <input
+          type="checkbox"
+          className="qe-checkbox"
+          data-control-id="page.image.decorative"
+          checked={decorative}
+          onChange={(e) => {
+            setDecorative(e.target.checked);
+          }}
+        />
+        <span>{editorT('page.pictureDecorative')}</span>
+      </label>
+      {invalid ? (
+        <p id="qe-picture-needs" role="alert" className="qe-error">
+          {editorT('page.pictureNeedsChoice')}
+        </p>
+      ) : null}
+    </ShellDialog>
+  );
+}

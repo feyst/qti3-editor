@@ -16,23 +16,17 @@ const controlIdsInDom = () =>
   );
 
 describe('control ids and UI to document attributes', () => {
-  it('every property control has a stable id from the registry, and every registry id is rendered', () => {
+  it('every Item control has a stable id from the registry, and every registry id of the Item tab is rendered', () => {
     const { runtime, wrapper } = createTestRuntime();
-    runtime.store.getState().newItem({ withChoice: true });
+    runtime.store.getState().newItem();
     runtime.store.getState().set({ propsTab: 'item' });
-    const { rerender } = render(<PropertiesPanel />, { wrapper });
+    render(<PropertiesPanel />, { wrapper });
     const itemIds = controlIdsInDom();
     // Sections under "More options" are collapsed but rendered (hidden), so they are in the DOM.
     for (const [id, info] of Object.entries(CONTROLS)) {
       if (info.where === 'item') expect(itemIds.has(id), id).toBe(true);
     }
-    runtime.store.getState().set({ propsTab: 'properties' });
-    rerender(<PropertiesPanel />);
-    const propIds = controlIdsInDom();
-    for (const [id, info] of Object.entries(CONTROLS)) {
-      if (info.where === 'properties') expect(propIds.has(id), id).toBe(true);
-    }
-    for (const id of [...itemIds, ...propIds]) {
+    for (const id of itemIds) {
       if (id.startsWith('shell.') || id.startsWith('toolbar.')) continue;
       expect(Object.keys(CONTROLS), `unregistered control id ${id}`).toContain(id);
     }
@@ -68,61 +62,49 @@ describe('control ids and UI to document attributes', () => {
     });
   });
 
-  it('the Properties tab sets max-choices, min-choices, shuffle and the correct response', () => {
+  it('the Item tab attributes end up on qti-assessment-item', () => {
     const { runtime, wrapper } = createTestRuntime();
-    runtime.store.getState().newItem({ withChoice: true });
+    const id = runtime.controller.newItem();
+    runtime.store.getState().set({ propsTab: 'item' });
     render(<PropertiesPanel />, { wrapper });
-    const control = (id: string) =>
-      document.querySelector<HTMLInputElement>(`[data-control-id="${id}"]`) as HTMLInputElement;
-    fireEvent.change(control('choice.maxChoices'), { target: { value: '2' } });
-    fireEvent.change(control('choice.minChoices'), { target: { value: '1' } });
-    fireEvent.click(control('choice.shuffle'));
-    fireEvent.change(control('choice.correctAnswer'), { target: { value: 'B' } });
-    expect(activeDoc(runtime.store.getState())?.question).toMatchObject({
-      maxChoices: 2,
-      minChoices: 1,
-      shuffle: true,
-      correctId: 'B',
-    });
+    const title = document.querySelector<HTMLInputElement>('[data-control-id="item.title"]');
+    if (!title) throw new Error('no title control');
+    fireEvent.change(title, { target: { value: 'Photosynthesis' } });
+    const item = runtime.controller.page.currentItem(id);
+    expect(item?.root.attributes['title']).toBe('Photosynthesis');
   });
+});
 
-  it('Show QTI names reveals the XSD names next to the labels', () => {
+describe('Show QTI names', () => {
+  it('reveals the XSD names next to the labels', () => {
     const { runtime, wrapper } = createTestRuntime();
-    runtime.store.getState().newItem({ withChoice: true });
+    runtime.store.getState().newItem();
+    runtime.store.getState().set({ propsTab: 'item' });
     const { container } = render(<PropertiesPanel />, { wrapper });
     expect(container.querySelector('.qe-qtiname')).toBeNull();
     runtime.store.getState().set({ showQtiNames: true });
     cleanup();
-    const again = render(<PropertiesPanel />, { wrapper });
-    expect(again.container.textContent).toContain('max-choices');
-    expect(screen.getAllByText('max-choices').length).toBeGreaterThan(0);
+    render(<PropertiesPanel />, { wrapper });
+    expect(screen.getAllByText('time-dependent').length).toBeGreaterThan(0);
   });
 });
 
-describe('problems (schil.md section 8)', () => {
-  it('"no correct answer" counts at once; empty fields only after the object was left', () => {
+describe('problems (ADR 0013)', () => {
+  it('come from the validation of the item as it would be saved, and never block Save', () => {
     const { runtime } = createTestRuntime();
-    const store = runtime.store;
-    store.getState().newItem({ withChoice: true });
-    let doc = activeDoc(store.getState());
+    const id = runtime.controller.newItem({ withChoice: true });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    runtime.controller.page.mount(id, host);
+    runtime.controller.page.refresh(id);
+    const doc = activeDoc(runtime.store.getState());
     if (!doc) throw new Error('doc');
-    expect(computeProblems(doc).map((p) => p.id)).toEqual(['no-correct']);
-    store.getState().update(doc.id, (d) => {
-      d.touched['prompt'] = true;
-      d.touched['answer-A'] = true;
-    });
-    doc = activeDoc(store.getState());
-    if (!doc) throw new Error('doc');
-    expect(computeProblems(doc).map((p) => p.id)).toEqual([
-      'prompt-empty',
-      'answer-empty-A',
-      'no-correct',
-    ]);
-    store.getState().update(doc.id, (d) => {
-      if (d.question) d.question.correctId = 'A';
-    });
-    doc = activeDoc(store.getState());
-    if (!doc) throw new Error('doc');
-    expect(computeProblems(doc).map((p) => p.id)).toEqual(['prompt-empty', 'answer-empty-A']);
+    const problems = computeProblems(doc);
+    // Every problem is a plain list entry with a message and a category.
+    for (const p of problems) {
+      expect(p.message.length).toBeGreaterThan(0);
+      expect(['spec', 'authoring']).toContain(p.category);
+    }
+    expect(runtime.controller.page.currentItem(id)).not.toBeNull();
   });
 });

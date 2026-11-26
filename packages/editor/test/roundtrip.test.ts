@@ -1,6 +1,7 @@
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
-import { applyDocToItem, itemToDoc } from '../src/page/mapping';
+import { itemToDoc } from '../src/page/mapping';
+import { initialDoc, writeItem } from '../src/view/itemBridge';
 import { bodyOf, loadExamples, mergedFingerprint, validateXsd } from './helpers';
 
 const items = loadExamples().filter((e) => e.root === 'qti-assessment-item');
@@ -19,7 +20,9 @@ describe('item body <-> ProseMirror document (corpus)', () => {
       const pm = itemToDoc(original);
       if (!pm) continue; // an item without a body has nothing to map
       pm.check();
-      const written = applyDocToItem(original, pm);
+      // The Save path of the page: the document written back, declarations kept in step (BIND-01).
+      expect(initialDoc(original).eq(pm), `${example.name}: initial document`).toBe(true);
+      const written = writeItem(original, pm);
       const xml = serializeItem(written, { asiVersion: 'preserve' });
 
       const before = mergedFingerprint(bodyOf(original));

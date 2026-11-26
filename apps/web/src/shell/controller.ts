@@ -13,18 +13,21 @@ import {
 import type { CommandSearchHandle, MenuBarHandle, ShellServices } from '@qti3-editor/ui';
 import type { RefObject } from 'react';
 import type { ShellEnvironment } from './env';
-import { controlEl, docPanel, fieldEl, focusField, focusSoon } from './focus';
+import { controlEl, docPanel, focusSoon } from './focus';
+import type { PageCommandId } from '@qti3-editor/editor';
+import { redo, undo } from '@tiptap/pm/history';
+import { NodeSelection, TextSelection } from '@tiptap/pm/state';
+import { ITEM_FILE, attrsFromItem, itemToXml, newItemDocument, tryParseItem } from './itemModel';
+import { createPageHost } from './pageHost';
 import { i18n } from '../i18n';
 import { flags } from './flags';
 import { computeProblems, countBySeverity, type Problem } from './problems';
 import {
   activeDoc,
-  nextAnswerId,
-  serializeDoc,
+  emptyAttrs,
   START_ID,
   type Doc,
   type PackageItemSummary,
-  type PropsTab,
   type ShellStore,
   type View,
 } from './store';
@@ -61,14 +64,11 @@ export function summarisePackage(opened: OpenedPackage): PackageItemSummary[] {
   return items;
 }
 
-const ITEM_FILE = 'qe-item.json';
-
 export const FLAG_SKIP_DOWNLOAD_EXPLAIN = 'skipDownloadExplain';
 
 /** Everything the shell can do. Commands, buttons and dialogs all go through here. */
 export function createController(deps: ControllerDeps) {
   const { store, platform, env, services } = deps;
-  const now = deps.now ?? Date.now;
   const state = () => store.getState();
   const doc = (): Doc | null => activeDoc(state());
 
@@ -81,20 +81,37 @@ export function createController(deps: ControllerDeps) {
     else send();
   }
 
+  // ---- the page (ProseMirror) ----
+  const page = createPageHost({
+    store,
+    announce: (text) => {
+      announce(text);
+    },
+    leave: (direction) => {
+      if (direction === 1) services.regions.focusNext();
+      else services.regions.focusPrevious();
+    },
+    blockMenu: () => {
+      // The block menu is a later step; Properties shows the block meanwhile.
+      state().set({ propsTab: 'properties' });
+      state().setPanel('properties', true);
+      services.regions.enter('properties');
+    },
+  });
+  let itemCounter = 0;
+
   // ---- focus ----
-  /** Cursor memory of the active document, else its first field, else the document region. */
+  /** The page of the active document, else the document region. */
   function focusDocument(): boolean {
     const current = doc();
-    if (current) {
-      if (services.cursor.restore(current.id)) return true;
-      if (current.view === 'page') {
-        const el = fieldEl('paragraph') ?? fieldEl('prompt');
-        if (el) {
-          el.focus();
-          if (document.activeElement === el) return true;
-        }
+    if (current?.view === 'page') {
+      const editor = page.editor(current.id);
+      if (editor) {
+        editor.focus();
+        if (document.activeElement === editor.view.dom) return true;
       }
     }
+    if (current && current.view !== 'page' && services.cursor.restore(current.id)) return true;
     return services.regions.enter('document');
   }
 
@@ -110,8 +127,9 @@ export function createController(deps: ControllerDeps) {
     const fallback = () => focusDocument();
     if (view === 'page') {
       focusSoon(() => {
-        if (services.cursor.restore(docId)) return document.activeElement as HTMLElement;
-        return fieldEl('paragraph');
+        const editor = page.editor(docId);
+        editor?.focus();
+        return editor?.view.dom ?? null;
       }, fallback);
     } else if (view === 'structure') {
       focusSoon(
@@ -140,101 +158,51 @@ export function createController(deps: ControllerDeps) {
       .docs.find((d) => d.id === id)
       ?.attrs.title.trim() || 'Untitled item';
 
+  /** Puts a new, empty item in a new tab; it can start with a question. */
   function newItem(opts: { withChoice?: boolean } = {}): string {
-    const id = state().newItem(opts);
+    const id = state().newItem();
+    itemCounter += 1;
+    const attrs = state().docs.find((d) => d.id === id)?.attrs ?? emptyAttrs();
+    page.register(
+      id,
+      newItemDocument(`item-${String(itemCounter)}`, attrs),
+      opts.withChoice ? { id: 'insert.choice' } : null,
+    );
     attach(id, platform.storage.create(suggestedNameFor(id)));
-    if (opts.withChoice) focusField('prompt', focusDocument);
-    else focusField('paragraph', focusDocument);
+    focusView('page', id);
     return id;
   }
 
+  /** Runs a page command on the active document, showing the page first. */
+  function runPage(id: PageCommandId, args?: Record<string, unknown>) {
+    const current = doc();
+    if (!current) return null;
+    if (current.view !== 'page') {
+      state().update(current.id, (d) => {
+        d.view = 'page';
+      });
+    }
+    const result = page.run(current.id, id, args);
+    focusView('page', current.id);
+    return result;
+  }
+
   function insertChoice(): void {
-    let current = doc();
-    if (!current) {
+    if (!doc()) {
       newItem({ withChoice: true });
       return;
     }
-    const id = current.id;
-    if (current.view !== 'page')
-      state().update(id, (d) => {
-        d.view = 'page';
-      });
-    current = doc();
-    if (current && !current.question) {
-      state().update(
-        id,
-        (d) => {
-          d.question = {
-            prompt: '',
-            answers: [
-              { id: 'A', text: '' },
-              { id: 'B', text: '' },
-              { id: 'C', text: '' },
-            ],
-            correctId: null,
-            maxChoices: 1,
-            minChoices: 0,
-            shuffle: false,
-          };
-          d.selection = { kind: 'question' };
-        },
-        `insert-choice-${String(now())}`,
-      );
-    }
-    focusField('prompt', focusDocument);
+    runPage('insert.choice');
   }
 
-  function addAnswer(): void {
+  function undoRedo(direction: 'undo' | 'redo'): void {
     const current = doc();
-    if (!current?.question) return;
-    const newId = nextAnswerId(current.question);
-    state().update(
-      current.id,
-      (d) => {
-        d.question?.answers.push({ id: newId, text: '' });
-        d.selection = { kind: 'answer', id: newId };
-      },
-      `add-answer-${newId}`,
-    );
-    focusField(`answer-${newId}`, focusDocument);
-  }
-
-  function markCorrect(answerId: string): void {
-    const current = doc();
-    if (!current?.question) return;
-    state().update(
-      current.id,
-      (d) => {
-        if (d.question) d.question.correctId = d.question.correctId === answerId ? null : answerId;
-      },
-      `mark-correct-${answerId}-${String(now())}`,
-    );
-  }
-
-  function markCorrectAtCursor(): void {
-    const current = doc();
-    if (current?.selection.kind === 'answer') markCorrect(current.selection.id);
-  }
-
-  /** Non-drag way to reorder answers (schil.md section 13). */
-  function moveAnswer(direction: -1 | 1): void {
-    const current = doc();
-    const q = current?.question;
-    if (!current || !q || current.selection.kind !== 'answer') return;
-    const id = current.selection.id;
-    const from = q.answers.findIndex((a) => a.id === id);
-    const to = from + direction;
-    if (from < 0 || to < 0 || to >= q.answers.length) return;
-    state().update(
-      current.id,
-      (d) => {
-        const list = d.question?.answers;
-        if (list) list.splice(to, 0, ...list.splice(from, 1));
-      },
-      `move-answer-${id}-${String(now())}`,
-    );
-    focusField(`answer-${id}`, focusDocument);
-    announce(i18n.t('announce.moved', { letter: id, n: to + 1, total: q.answers.length }));
+    const editor = current ? page.editor(current.id) : null;
+    if (!editor) return;
+    editor.focus();
+    const { view } = editor;
+    const run = direction === 'undo' ? undo : redo;
+    run(view.state, view.dispatch);
   }
 
   function setInterfaceScale(scale: number): void {
@@ -274,11 +242,13 @@ export function createController(deps: ControllerDeps) {
   const unsubscribers = new Map<string, () => void>();
   let pkgData: PackageData | null = null;
 
+  /** The files to save for a document: the package's files with this item written into them. */
   const dataOf = (docId: string): PackageData => {
-    const d = state().docs.find((x) => x.id === docId);
-    const own = d ? [textFile(ITEM_FILE, serializeDoc(d))] : [];
-    // Until qti-model serialises QTI, the item travels as a private JSON file next to the package files.
-    return createPackageData([...(pkgData?.files ?? []), ...own]);
+    const item = page.currentItem(docId);
+    const inPackage = pkgData?.files.some((f) => f.path === docId) ?? false;
+    const path = inPackage ? docId : ITEM_FILE;
+    const others = (pkgData?.files ?? []).filter((f) => f.path !== path);
+    return createPackageData(item ? [...others, textFile(path, itemToXml(item))] : others);
   };
 
   function attach(docId: string, storage: StorageDocument): void {
@@ -292,6 +262,17 @@ export function createController(deps: ControllerDeps) {
     storage.setSnapshotSource(() => ({ data: dataOf(docId) }));
     push();
   }
+
+  // A change of the Item tab changes what validation sees.
+  const attrsSeen = new Map<string, string>();
+  store.subscribe((s) => {
+    for (const d of s.docs) {
+      const key = JSON.stringify(d.attrs);
+      const before = attrsSeen.get(d.id);
+      attrsSeen.set(d.id, key);
+      if (before !== undefined && before !== key) page.refresh(d.id);
+    }
+  });
 
   // Every new undo step of a document is one `recordChange` on its storage document.
   store.subscribe((s) => {
@@ -343,9 +324,17 @@ export function createController(deps: ControllerDeps) {
 
   function openItem(item: PackageItemSummary): void {
     const existed = state().docs.some((d) => d.id === item.id);
-    state().openSummary(item);
-    if (!existed && pkgStorage) attach(item.id, pkgStorage);
-    focusField('paragraph', focusDocument);
+    if (!existed) {
+      const file = pkgData?.files.find((f) => f.path === item.id);
+      const parsed = file ? tryParseItem(new TextDecoder().decode(file.bytes)) : null;
+      const base = emptyAttrs();
+      const attrs = { ...base, ...(parsed ? attrsFromItem(parsed) : { title: item.title }) };
+      itemCounter += 1;
+      state().openSummary(item, attrs);
+      page.register(item.id, parsed ?? newItemDocument(`item-${String(itemCounter)}`, attrs));
+      if (pkgStorage) attach(item.id, pkgStorage);
+    } else state().openSummary(item);
+    focusView('page', item.id);
   }
 
   async function openRecovered(entry: RecoverySummary): Promise<void> {
@@ -358,11 +347,15 @@ export function createController(deps: ControllerDeps) {
         showPackage(restored);
         return;
       }
-      const id = state().openFromSnapshot(new TextDecoder().decode(file.bytes));
-      if (id) {
-        attach(id, restored.document);
-        focusField('paragraph', focusDocument);
+      const parsed = tryParseItem(new TextDecoder().decode(file.bytes));
+      if (!parsed) {
+        showPackage(restored);
+        return;
       }
+      const id = state().openFromAttrs(attrsFromItem(parsed));
+      page.register(id, parsed);
+      attach(id, restored.document);
+      focusView('page', id);
     } catch (error) {
       void platform.dialogs.message({
         title: 'QTI 3 Editor',
@@ -462,6 +455,7 @@ export function createController(deps: ControllerDeps) {
     unsubscribers.delete(docId);
     seenEdits.delete(docId);
     services.cursor.forget(docId);
+    page.forget(docId);
     state().closeDoc(docId);
     // Items of a package share its storage document, which stays open with the package.
     if (storage && storage !== pkgStorage)
@@ -480,8 +474,7 @@ export function createController(deps: ControllerDeps) {
   const problemsOf = (d: Doc | null): Problem[] => (d ? computeProblems(d) : []);
 
   function describeTarget(problem: Problem): void {
-    const message = i18n.t(problem.messageKey);
-    state().set({ problemDescription: message });
+    state().set({ problemDescription: problem.message });
     // After focus moved: the target is described by the problem it resolves.
     window.setTimeout(() => {
       const target = document.activeElement;
@@ -498,6 +491,24 @@ export function createController(deps: ControllerDeps) {
     }, 120);
   }
 
+  /** Puts the selection of the page on the node a problem belongs to, and the focus in the page. */
+  function selectInPage(docId: string, pos: number): void {
+    const editor = page.editor(docId);
+    if (!editor) return;
+    const { view } = editor;
+    const node = view.state.doc.nodeAt(pos);
+    const tr = view.state.tr;
+    if (node && (node.isAtom || node.type.spec.selectable) && !node.isTextblock) {
+      tr.setSelection(NodeSelection.create(view.state.doc, pos));
+    } else if (pos <= view.state.doc.content.size) {
+      tr.setSelection(
+        TextSelection.near(view.state.doc.resolve(Math.min(pos + 1, view.state.doc.content.size))),
+      );
+    }
+    view.dispatch(tr.scrollIntoView());
+    editor.focus();
+  }
+
   function goToProblem(problem: Problem): void {
     const current = doc();
     if (!current) return;
@@ -506,25 +517,25 @@ export function createController(deps: ControllerDeps) {
       state().update(current.id, (d) => {
         d.view = 'page';
       });
-    const t = problem.target;
-    if (t.kind === 'markCorrect') {
-      focusSoon(
-        () => docPanel()?.querySelector<HTMLElement>(`[data-mark-correct="${t.answerId}"]`) ?? null,
-        focusDocument,
-      );
-    } else if (t.kind === 'field') {
-      focusField(t.fieldId, focusDocument);
-    } else {
-      state().set({ propsTab: t.tab satisfies PropsTab });
-      state().setPanel('properties', true);
-      state().update(current.id, (d) => {
-        d.selection = { kind: 'item' };
-      });
-      focusSoon(() => controlEl(t.controlId), focusDocument);
-    }
+    const id = current.id;
+    const open = (): HTMLElement | null => {
+      const editor = page.editor(id);
+      if (!editor) return null;
+      if (problem.pos !== null) selectInPage(id, problem.pos);
+      if (problem.controlId) {
+        state().set({ propsTab: 'accessibility' });
+        state().setPanel('properties', true);
+        focusSoon(() => controlEl(problem.controlId ?? ''), focusDocument);
+      }
+      return editor.view.dom;
+    };
+    if (page.editor(id)) open();
+    else focusSoon(open, focusDocument);
   }
 
   function check(): void {
+    const checked = doc();
+    if (checked) page.refresh(checked.id);
     const list = problemsOf(doc());
     state().setPanel('problems', true);
     const first = list[0];
@@ -572,11 +583,16 @@ export function createController(deps: ControllerDeps) {
           severity: i18n.t(`problems.severity.${target.severity}`),
           n: next + 1,
           total: list.length,
-          message: i18n.t(target.messageKey),
+          message: target.message,
         }),
         150,
       );
     }
+  }
+
+  function goToFirstOfRule(ruleId: string): void {
+    const first = problemsOf(doc()).find((p) => p.ruleId === ruleId);
+    if (first) goToProblem(first);
   }
 
   function goToFirstOfSeverity(severity: 'error' | 'warning'): void {
@@ -596,10 +612,9 @@ export function createController(deps: ControllerDeps) {
     focusView,
     newItem,
     insertChoice,
-    addAnswer,
-    markCorrect,
-    markCorrectAtCursor,
-    moveAnswer,
+    page,
+    runPage,
+    undoRedo,
     setInterfaceScale,
     announce,
     setView,
@@ -624,6 +639,7 @@ export function createController(deps: ControllerDeps) {
     check,
     stepProblem,
     goToFirstOfSeverity,
+    goToFirstOfRule,
     setPanel,
   };
 }

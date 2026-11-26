@@ -8,6 +8,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { CONTROLS, qtiName, type ControlId } from './controls';
 import { useShell, useShellState } from './context';
+import { accessibilityCount, PageAccessibility, PageProperties } from './PageProperties';
 import { ResultPanel } from './PreviewView';
 import { STRUCTURE_NODES } from './structure';
 import { activeDoc, type Doc, type ItemAttributes, type PropsTab } from './store';
@@ -28,6 +29,12 @@ export function PropertiesPanel() {
   const tab = useShellState((s) => s.propsTab);
   const { store } = useShell();
   const preview = doc?.view === 'preview';
+  const { controller } = useShell();
+  const count = doc ? accessibilityCount(doc, controller.page.editor(doc.id)) : 0;
+  const accessibilityLabel =
+    count > 0
+      ? `${t('props.tabs.accessibility')} (${String(count)})`
+      : t('props.tabs.accessibility');
   const title = preview ? t('result.title') : t('props.tabs.properties');
 
   return (
@@ -55,8 +62,8 @@ export function PropertiesPanel() {
             { id: 'item', label: t('props.tabs.item'), content: <ItemProperties doc={doc} /> },
             {
               id: 'accessibility',
-              label: t('props.tabs.accessibility'),
-              content: <p className="qe-empty">{t('props.accessibility.empty')}</p>,
+              label: accessibilityLabel,
+              content: <PageAccessibility doc={doc} />,
             },
           ]}
         />
@@ -83,7 +90,6 @@ export function ItemProperties({ doc }: { doc: Doc }) {
       `attr-${key}`,
     );
   };
-  const titleEmpty = doc.attrs.title.trim() === '' && doc.touched['title'];
   const row = (
     id: ControlId,
     label: string,
@@ -117,17 +123,9 @@ export function ItemProperties({ doc }: { doc: Doc }) {
               onChange={(e) => {
                 set('title', e.target.value);
               }}
-              onBlur={() => {
-                if (!doc.touched['title'])
-                  store.getState().update(doc.id, (d) => {
-                    d.touched['title'] = true;
-                  });
-              }}
             />
           ),
-          titleEmpty
-            ? { error: t('props.item.titleRequired') }
-            : { hint: t('props.item.titleHint') },
+          { hint: t('props.item.titleHint') },
         )}
         {row('item.label', t('props.item.label'), (f) => (
           <input
@@ -207,12 +205,9 @@ export function ItemProperties({ doc }: { doc: Doc }) {
   );
 }
 
-/** Properties of the selected object: a multiple choice question, an answer, or a Structure node. */
+/** Properties of what is selected: a Structure node, or the block or text on the page. */
 export function SelectionProperties({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
-  const { store } = useShell();
-  const show = useQtiNames();
-  const q = doc.question;
   const sel = doc.selection;
 
   if (sel.kind === 'structure') {
@@ -224,116 +219,7 @@ export function SelectionProperties({ doc }: { doc: Doc }) {
       </>
     );
   }
-  if (!q || (sel.kind !== 'question' && sel.kind !== 'answer')) {
-    return <p className="qe-empty">{t('props.nothing')}</p>;
-  }
-  const setQ = (fn: (q: NonNullable<Doc['question']>) => void, key: string) => {
-    store.getState().update(
-      doc.id,
-      (d) => {
-        if (d.question) fn(d.question);
-      },
-      key,
-    );
-  };
-  return (
-    <>
-      <p className="qe-breadcrumb">{t('context.multipleChoice')}</p>
-      <PropertySection title={t('props.section.scoring')} count={1}>
-        <PropertyRow
-          controlId="choice.correctAnswer"
-          label={t('props.choice.correctAnswer')}
-          qtiName={qtiName('choice.correctAnswer')}
-          showQtiName={show}
-        >
-          {(f) => (
-            <select
-              {...f}
-              className="qe-input"
-              value={q.correctId ?? ''}
-              onChange={(e) => {
-                setQ((x) => {
-                  x.correctId = e.target.value === '' ? null : e.target.value;
-                }, 'correct-answer');
-              }}
-            >
-              <option value="">{t('props.choice.noCorrect')}</option>
-              {q.answers.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.text ? `${a.id}. ${a.text}` : t('doc.answerLabel', { letter: a.id })}
-                </option>
-              ))}
-            </select>
-          )}
-        </PropertyRow>
-      </PropertySection>
-      <PropertySection title={t('props.section.general')} count={3}>
-        <PropertyRow
-          controlId="choice.maxChoices"
-          label={t('props.choice.maxChoices')}
-          qtiName={qtiName('choice.maxChoices')}
-          showQtiName={show}
-          hint={t('props.choice.maxChoicesHint')}
-        >
-          {(f) => (
-            <input
-              {...f}
-              type="number"
-              min={0}
-              className="qe-input"
-              value={q.maxChoices}
-              onChange={(e) => {
-                setQ((x) => {
-                  x.maxChoices = Math.max(0, Number.parseInt(e.target.value || '0', 10));
-                }, 'max-choices');
-              }}
-            />
-          )}
-        </PropertyRow>
-        <PropertyRow
-          controlId="choice.minChoices"
-          label={t('props.choice.minChoices')}
-          qtiName={qtiName('choice.minChoices')}
-          showQtiName={show}
-        >
-          {(f) => (
-            <input
-              {...f}
-              type="number"
-              min={0}
-              className="qe-input"
-              value={q.minChoices}
-              onChange={(e) => {
-                setQ((x) => {
-                  x.minChoices = Math.max(0, Number.parseInt(e.target.value || '0', 10));
-                }, 'min-choices');
-              }}
-            />
-          )}
-        </PropertyRow>
-        <PropertyRow
-          controlId="choice.shuffle"
-          label={t('props.choice.shuffle')}
-          qtiName={qtiName('choice.shuffle')}
-          showQtiName={show}
-        >
-          {(f) => (
-            <input
-              {...f}
-              type="checkbox"
-              className="qe-checkbox"
-              checked={q.shuffle}
-              onChange={(e) => {
-                setQ((x) => {
-                  x.shuffle = e.target.checked;
-                }, 'shuffle');
-              }}
-            />
-          )}
-        </PropertyRow>
-      </PropertySection>
-    </>
-  );
+  return <PageProperties doc={doc} />;
 }
 
 export const ALL_CONTROL_IDS = Object.keys(CONTROLS) as ControlId[];

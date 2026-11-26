@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
 /** Focus must never be on `body` after an action (schil.md section 2). Polls briefly: the
@@ -43,7 +44,7 @@ export async function openApp(page: Page, env?: string): Promise<void> {
 export async function newItem(page: Page): Promise<void> {
   await page.locator('[data-start-tile="item"]').focus();
   await press(page, 'Enter');
-  await expect.poll(async () => (await active(page)).field).toBe('paragraph');
+  await expect.poll(async () => (await active(page)).role).toBe('document');
 }
 
 /** Name of the F6 region that holds the focus. */
@@ -57,3 +58,76 @@ export const regionName = (page: Page) =>
     if (region) return region;
     return el.closest('[role="tablist"]') ? 'tabs' : '';
   });
+
+/** Runs a command through the Alt+Q search (the web build has no shortcut for most commands). */
+export async function runCommand(page: Page, query: string): Promise<void> {
+  await press(page, 'Alt+q');
+  await page.keyboard.type(query);
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await press(page, 'Enter');
+}
+
+/** Inserts a multiple choice question at the cursor and waits for the object frame. */
+export async function insertChoice(page: Page): Promise<void> {
+  await runCommand(page, 'Multiple choice');
+  await expect(page.locator('.qe-sheet [data-qe-object="interaction"]')).toHaveCount(1);
+}
+
+export const sheet = (page: Page) => page.locator('#qe-doc-panel .qe-sheet');
+
+/** Axe on the whole page with the WCAG 2.2 AA tags; fails with a readable list. */
+export async function expectNoAxeViolations(page: Page, step: string): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations.map(
+      (v) =>
+        `${step} · ${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.any.map((a) => a.message).join('/')}`).join(' | ')}`,
+    ),
+  ).toEqual([]);
+}
+
+/** Types a formula through Alt+= (the dialog), in linear notation. */
+export async function insertFormula(page: Page, linear: string): Promise<void> {
+  await press(page, 'Alt+=');
+  const field = page.locator('[data-control-id="page.formula.linear"]');
+  await expect(field).toBeVisible();
+  await field.fill(linear);
+  await press(page, 'Enter');
+  await expect(page.getByRole('dialog')).toBeHidden();
+}
+
+/** Inserts a picture through Insert › Picture…; `alt` empty with `decorative` set marks it decorative. */
+export async function insertPicture(
+  page: Page,
+  options: { alt: string; decorative?: boolean },
+): Promise<void> {
+  await runCommand(page, 'Picture');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.locator('[data-control-id="page.image.src"]').fill('media/leaf.png');
+  if (options.decorative) await page.locator('[data-control-id="page.image.decorative"]').check();
+  else await page.locator('[data-control-id="page.image.alt"]').fill(options.alt);
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^(Insert|Apply)$/ })
+    .click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+}
+
+/** Simulates a paste of clipboard HTML/text into the sheet. */
+export async function pasteInto(page: Page, html: string, text = ''): Promise<void> {
+  await sheet(page).focus();
+  await page.evaluate(
+    ({ html: h, text: t }) => {
+      const data = new DataTransfer();
+      if (h) data.setData('text/html', h);
+      data.setData('text/plain', t);
+      const target = document.querySelector('#qe-doc-panel .qe-sheet');
+      target?.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+      );
+    },
+    { html, text },
+  );
+}

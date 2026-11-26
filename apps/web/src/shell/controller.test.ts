@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { downloadName, formatTime, summarisePackage } from './controller';
 import { detectEnvironment } from './env';
-import { activeDoc, type Doc } from './store';
+import { itemToXml, tryParseItem } from './itemModel';
+import { activeDoc } from './store';
 import { createTestRuntime } from './testing';
 
 describe('environment from the platform', () => {
@@ -23,48 +24,48 @@ describe('environment from the platform', () => {
   });
 });
 
+/** Mounts the page of a document in jsdom, so edits flow through the real editor. */
+function mountPage(runtime: ReturnType<typeof createTestRuntime>['runtime'], id: string) {
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  const editor = runtime.controller.page.mount(id, host);
+  if (!editor) throw new Error('no editor');
+  return editor;
+}
+
+/** One typed character, as the editor would receive it. */
+const type = (editor: ReturnType<typeof mountPage>, text: string) => {
+  const { view } = editor;
+  view.dispatch(view.state.tr.insertText(text, view.state.selection.from));
+};
+
 describe('controller with the memory platform', () => {
   it('a new item gets a storage document; the status follows the platform', () => {
     const { runtime } = createTestRuntime();
     const id = runtime.controller.newItem();
     expect(runtime.controller.storages.has(id)).toBe(true);
     expect(activeDoc(runtime.store.getState())?.status.kind).toBe('never');
-    runtime.store.getState().update(
-      id,
-      (d) => {
-        d.paragraph = 'x';
-      },
-      'field-paragraph',
-    );
+    type(mountPage(runtime, id), 'x');
     expect(activeDoc(runtime.store.getState())?.changes).toBe(1);
     expect(activeDoc(runtime.store.getState())?.status.kind).toBe('dirty');
   });
 
-  it('a run of typing in one field is one change; a new field is a new one', () => {
+  it('a run of typing is one change; a structural command is a new one', () => {
     const { runtime } = createTestRuntime();
-    const id = runtime.controller.newItem({ withChoice: true });
-    const type = (key: string, fn: (d: Doc) => void) => {
-      runtime.store.getState().update(id, fn, key);
-    };
-    type('field-prompt', (d) => {
-      if (d.question) d.question.prompt = 'a';
-    });
-    type('field-prompt', (d) => {
-      if (d.question) d.question.prompt = 'ab';
-    });
-    type('field-prompt', (d) => {
-      if (d.question) d.question.prompt = 'abc';
-    });
+    const id = runtime.controller.newItem();
+    const editor = mountPage(runtime, id);
+    type(editor, 'a');
+    type(editor, 'b');
+    type(editor, 'c');
     expect(activeDoc(runtime.store.getState())?.changes).toBe(1);
-    type('field-answer-A', (d) => {
-      if (d.question) d.question.answers[0] = { id: 'A', text: 'x' };
-    });
+    editor.run('heading.1');
     expect(activeDoc(runtime.store.getState())?.changes).toBe(2);
   });
 
   it('Save without a target asks for Save as, then saves and shows the time (never blocked by problems)', async () => {
     const { runtime, controller } = createTestRuntime();
-    const id = runtime.controller.newItem({ withChoice: true }); // has a warning: no correct answer
+    const id = runtime.controller.newItem({ withChoice: true }); // has a problem: no correct answer
+    mountPage(runtime, id);
     await runtime.controller.save();
     expect(runtime.store.getState().dialog).toEqual({ kind: 'save' });
     controller.nextPick('/Documents/item.zip');
@@ -74,13 +75,7 @@ describe('controller with the memory platform', () => {
     expect(doc?.changes).toBe(0);
     expect(controller.disk.has('/Documents/item.zip')).toBe(true);
     // Save writes back without asking again.
-    runtime.store.getState().update(
-      id,
-      (d) => {
-        d.paragraph = 'more';
-      },
-      'field-paragraph',
-    );
+    type(mountPage(runtime, id), 'more');
     runtime.store.getState().set({ dialog: null });
     await runtime.controller.save();
     expect(runtime.store.getState().dialog).toBeNull();
@@ -90,13 +85,7 @@ describe('controller with the memory platform', () => {
   it('download mode: first Save explains, then downloads with date and time in the name', async () => {
     const { runtime, controller } = createTestRuntime({ mode: 'download' });
     const id = runtime.controller.newItem();
-    runtime.store.getState().update(
-      id,
-      (d) => {
-        d.paragraph = 'x';
-      },
-      'field-paragraph',
-    );
+    type(mountPage(runtime, id), 'x');
     await runtime.controller.save();
     expect(runtime.store.getState().dialog).toEqual({ kind: 'download' });
     expect(await runtime.controller.performSaveAs(id, 'My item', 'zip')).toBe(true);
@@ -108,13 +97,7 @@ describe('controller with the memory platform', () => {
   it('a crash keeps the work; the restarted app lists it and restores it', async () => {
     const first = createTestRuntime();
     const id = first.runtime.controller.newItem();
-    first.runtime.store.getState().update(
-      id,
-      (d) => {
-        d.paragraph = 'precious';
-      },
-      'field-paragraph',
-    );
+    type(mountPage(first.runtime, id), 'precious');
     first.controller.goToBackground();
     await new Promise((resolve) => setTimeout(resolve, 20));
     first.controller.crash();
@@ -131,36 +114,24 @@ describe('controller with the memory platform', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(runtime.store.getState().docs).toHaveLength(0);
     const id2 = runtime.controller.newItem();
-    runtime.store.getState().update(
-      id2,
-      (d) => {
-        d.paragraph = 'x';
-      },
-      'field-paragraph',
-    );
+    type(mountPage(runtime, id2), 'x');
     runtime.controller.requestClose(id2);
     expect(runtime.store.getState().dialog).toEqual({ kind: 'closeConfirm', docId: id2 });
   });
 
-  it('moves answers without dragging', () => {
-    const { runtime } = createTestRuntime();
+  it('saves the item as QTI XML with what was typed, and reads it back', async () => {
+    const { runtime, controller } = createTestRuntime();
     const id = runtime.controller.newItem({ withChoice: true });
-    runtime.store.getState().update(id, (d) => {
-      d.selection = { kind: 'answer', id: 'A' };
-    });
-    runtime.controller.moveAnswer(1);
-    expect(activeDoc(runtime.store.getState())?.question?.answers.map((a) => a.id)).toEqual([
-      'B',
-      'A',
-      'C',
-    ]);
-    runtime.controller.moveAnswer(-1);
-    runtime.controller.moveAnswer(-1);
-    expect(activeDoc(runtime.store.getState())?.question?.answers.map((a) => a.id)).toEqual([
-      'A',
-      'B',
-      'C',
-    ]);
+    const editor = mountPage(runtime, id);
+    editor.view.dispatch(editor.view.state.tr.insertText('Hello', 1));
+    controller.nextPick('/Documents/item.zip');
+    expect(await runtime.controller.performSaveAs(id, 'item', 'zip')).toBe(true);
+    const item = runtime.controller.page.currentItem(id);
+    expect(item).not.toBeNull();
+    const xml = itemToXml(item as NonNullable<typeof item>);
+    expect(xml).toContain('qti-choice-interaction');
+    expect(xml).toContain('qti-response-declaration');
+    expect(tryParseItem(xml)).not.toBeNull();
   });
 });
 

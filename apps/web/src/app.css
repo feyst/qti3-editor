@@ -310,3 +310,254 @@
 .qe-page .qe-muted {
   color: var(--qe-page-muted);
 }
+
+/* page dialogs */
+.qe-formula-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0;
+}
+.qe-formula-preview {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  min-height: 2em;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 0.8em;
+}
+.qe-formula-source {
+  width: 100%;
+  font-family: monospace;
+}
+input[data-invalid='true'] {
+  border-color: var(--qe-error, #b00020);
+  outline: 2px solid var(--qe-error, #b00020);
+}
+.qe-error {
+  color: var(--qe-error, #b00020);
+}
+
+/* page properties */
+.qe-page-title {
+  margin: 0 0 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.qe-page-note {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--qe-warning, #b26a00);
+  overflow-wrap: anywhere;
+}
+.qe-page-classes {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.qe-page-classes legend {
+  padding: 0;
+  font-weight: 600;
+}
+.qe-page-class {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 24px;
+  overflow-wrap: anywhere;
+}
+.qe-page-classlist {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* page editor (vlak.md) */
+.qe-pageview {
+  display: block;
+}
+.qe-pagebars {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--qe-chrome);
+}
+.qe-showbar {
+  background: var(--qe-chrome);
+  border-bottom: 1px solid var(--qe-rule-strong);
+  padding: var(--qe-space-2) var(--qe-space-4);
+}
+.qe-showbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-4);
+}
+.qe-showbar-label,
+.qe-showbar-margin {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+}
+.qe-showas {
+  width: auto;
+  min-width: 14rem;
+  background: var(--qe-surface);
+  color: var(--qe-text);
+}
+.qe-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-3);
+  margin-top: var(--qe-space-2);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border: 1px solid var(--qe-rule-strong);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+}
+.qe-pastebar {
+  margin: var(--qe-space-2) var(--qe-space-4);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border: 1px solid var(--qe-rule-strong);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+}
+.qe-pastebar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+  margin-top: var(--qe-space-2);
+}
+.qe-sheet-host {
+  min-height: 20rem;
+}
+.qe-sheet {
+  outline: none;
+  min-height: 20rem;
+  white-space: pre-wrap;
+}
+.qe-sheet:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 6px;
+}
+.qe-sheet p,
+.qe-sheet h2,
+.qe-sheet h3,
+.qe-sheet h4,
+.qe-sheet ul,
+.qe-sheet ol,
+.qe-sheet table,
+.qe-sheet blockquote {
+  margin: 0 0 var(--qe-space-4);
+}
+.qe-sheet h2 {
+  font-size: 1.5em;
+}
+.qe-sheet h3 {
+  font-size: 1.25em;
+}
+.qe-sheet table {
+  border-collapse: collapse;
+}
+.qe-sheet td,
+.qe-sheet th {
+  border: 1px solid var(--qe-page-rule);
+  padding: 0.25em 0.5em;
+  min-width: 3em;
+}
+.qe-sheet .qe-object {
+  white-space: normal;
+}
+.qe-sheet .qe-object:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 4px;
+}
+.qe-sheet .qe-object.qe-selected,
+.qe-sheet .ProseMirror-selectednode {
+  border: 2px solid var(--qe-page-accent);
+}
+.qe-sheet .qe-object.qe-selected > .qe-object-tab {
+  background: var(--qe-page-accent);
+  color: var(--qe-page-on-accent);
+}
+.qe-sheet .qe-answer {
+  display: list-item;
+  list-style: upper-alpha inside;
+  min-height: 0;
+  padding: 0 var(--qe-space-2);
+}
+.qe-atom {
+  display: inline-block;
+  vertical-align: baseline;
+  padding: 0 0.15em;
+  border-radius: var(--qe-radius);
+}
+.qe-atom:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 2px;
+}
+.qe-atom.qe-selected,
+.qe-atom.ProseMirror-selectednode {
+  outline: 2px solid var(--qe-page-accent);
+}
+.qe-image[data-needs-description='true'] {
+  outline: 2px dashed var(--qe-error);
+}
+.qe-image img {
+  max-width: 100%;
+}
+.qe-cond-hidden {
+  display: none;
+}
+.qe-notshown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+  align-items: center;
+  margin: 0 0 var(--qe-space-4);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border: 1px dashed var(--qe-page-object-rule);
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+  white-space: normal;
+}
+.qe-notshown button {
+  font: inherit;
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+  padding: 0 var(--qe-space-2);
+}
+.qe-margin .qe-margin-mark {
+  position: absolute;
+  left: -2.2rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  font: var(--qe-fs-s) var(--qe-font-ui);
+  background: transparent;
+  color: var(--qe-page-muted);
+  border: 0;
+}
+.qe-situation-author .qe-pastenote {
+  border-left: 3px solid var(--qe-page-warn);
+  padding-left: var(--qe-space-2);
+}
+.qe-pastebar summary {
+  display: inline-block;
+  min-height: 1.8462rem;
+  padding: 0.25rem 0;
+  cursor: default;
+}
+.qe-pastebar details {
+  margin: var(--qe-space-1) 0;
+}
+.qe-pastebar-actions .qe-btn {
+  min-height: 1.8462rem;
+}
+.qe-pastebar p {
+  margin: 0 0 var(--qe-space-1);
+}

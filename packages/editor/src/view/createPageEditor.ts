@@ -1,0 +1,163 @@
+import { baseKeymap } from '@tiptap/pm/commands';
+import { history, redo, undo } from '@tiptap/pm/history';
+import { keymap } from '@tiptap/pm/keymap';
+import { EditorState, NodeSelection, type Plugin } from '@tiptap/pm/state';
+import { EditorView } from '@tiptap/pm/view';
+import { schema } from '../page/schema';
+import { AUTHOR, hiddenBlocks, situationLabelKey, type Situation } from '../page/show';
+import { createBlockKeymap } from './blockKeymap';
+import { createPageViewPlugin, pageViewKey } from './decorations';
+import { createFocusGuard, focusSelection } from './focusGuard';
+import { canRunCommand, runCommand, type CommandEnv } from './commands';
+import { initialDoc, pageProblemsFor, writeItem } from './itemBridge';
+import { createNodeViews, nodeLabel } from './nodeViews';
+import { createPastePlugin } from './pastePlugin';
+import { selectionInfo } from './selectionInfo';
+import type { PageCommandId, PageEditor, PageEditorCallbacks, PageEditorOptions } from './types';
+
+/** Optional extra callback: the "Show everything" button line asks the app to switch to Author. */
+export interface PageEditorExtraCallbacks extends PageEditorCallbacks {
+  requestSituation?(situation: Situation): void;
+}
+
+/**
+ * Creates the page: one ProseMirror view for the item body (vlak.md section 1). The sheet is
+ * `role=document` (never `textbox`), objects are node views with their own roles and labels
+ * (section 5), and the keyboard block model is one plugin (section 3). Nothing in here knows
+ * React or an i18n instance.
+ */
+export function createPageEditor(mount: HTMLElement, options: PageEditorOptions): PageEditor {
+  const { t, callbacks, item } = options;
+  const env: CommandEnv = { t, callbacks };
+  const extra = callbacks;
+  let editor: PageEditor | null = null;
+
+  const paste = createPastePlugin({ t, callbacks, itemLanguage: options.itemLanguage });
+  const plugins: Plugin[] = [
+    createBlockKeymap(env),
+    keymap({ 'Mod-z': undo, 'Mod-y': redo, 'Mod-Shift-z': redo }),
+    keymap(baseKeymap),
+    history(),
+    paste.plugin,
+    createPageViewPlugin(
+      { situation: options.situation ?? AUTHOR, margin: options.margin ?? false },
+      {
+        t,
+        showEverything: () => {
+          editor?.setSituation(AUTHOR);
+          extra.requestSituation?.(AUTHOR);
+        },
+      },
+    ),
+    createFocusGuard(),
+  ];
+
+  const base = options.state
+    ? options.state.reconfigure({ plugins })
+    : EditorState.create({ doc: initialDoc(item), plugins });
+
+  const view = new EditorView(mount, {
+    state: base,
+    nodeViews: createNodeViews({ t }),
+    attributes: {
+      role: 'document',
+      'aria-label': options.label,
+      'aria-describedby': options.describedBy,
+      lang: options.itemLanguage,
+      spellcheck: 'true',
+    },
+    dispatchTransaction(tr) {
+      const before = view.state;
+      const next = before.apply(tr);
+      view.updateState(next);
+      if (tr.docChanged) callbacks.onChange(next.doc, tr);
+      if (tr.docChanged || !next.selection.eq(before.selection)) {
+        callbacks.onSelection(selectionInfo(next));
+        const sel = next.selection;
+        // R7: an inline atom costs one extra key press; say what was selected.
+        if (
+          sel instanceof NodeSelection &&
+          sel.node.isInline &&
+          !before.selection.eq(sel) &&
+          !tr.docChanged
+        ) {
+          callbacks.announce(
+            t('editor.page.announce.atomSelected', { label: nodeLabel(t, sel.node) }),
+          );
+        }
+      }
+    },
+  });
+
+  const dispatchMeta = (meta: Record<string, unknown>) => {
+    view.dispatch(view.state.tr.setMeta(pageViewKey, meta));
+  };
+
+  editor = {
+    view,
+    currentItem: () => writeItem(item, view.state.doc),
+    problems: () => pageProblemsFor(item, view.state.doc),
+    run(id: PageCommandId, args?: Record<string, unknown>) {
+      const result = runCommand(view, id, env, args);
+      if (id.startsWith('block.') && result.ok) focusSelection(view);
+      return result;
+    },
+    can: (id: PageCommandId) => canRunCommand(view.state, id),
+    setSituation(situation) {
+      dispatchMeta({ situation });
+      if (situation.kind === 'author')
+        callbacks.announce(t('editor.page.announce.situationAuthor'));
+      else {
+        const { key, params } = situationLabelKey(situation);
+        callbacks.announce(
+          t('editor.page.announce.situation', {
+            situation: t(key, params),
+            count: hiddenBlocks(view.state.doc, situation).length,
+          }),
+        );
+      }
+    },
+    setMargin(on) {
+      dispatchMeta({ margin: on });
+    },
+    setNodeAttrs(pos, attrs) {
+      const node = view.state.doc.nodeAt(pos);
+      if (!node) return false;
+      const wasNode =
+        view.state.selection instanceof NodeSelection && view.state.selection.from === pos;
+      const tr = view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...attrs });
+      // A selected object stays selected, so Properties keeps showing it.
+      if (wasNode) tr.setSelection(NodeSelection.create(tr.doc, pos));
+      view.dispatch(tr);
+      return true;
+    },
+    focus() {
+      focusSelection(view);
+    },
+    dismissPasteReport: () => {
+      paste.dismiss(view);
+    },
+    undoPaste: () => {
+      paste.undo(view);
+    },
+    describePicture(pos) {
+      const node = view.state.doc.nodeAt(pos);
+      if (node?.type.name !== 'image') return;
+      callbacks.requestDialog({
+        kind: 'image',
+        mode: 'edit',
+        pos,
+        src: (node.attrs['src'] as string | null) ?? '',
+        alt: (node.attrs['alt'] as string | null) ?? '',
+        decorative: false,
+      });
+    },
+    destroy() {
+      view.destroy();
+    },
+  };
+  callbacks.onSelection(selectionInfo(view.state));
+  return editor;
+}
+
+export { schema as pageSchema };

@@ -1,0 +1,173 @@
+import { NodeSelection, Plugin, PluginKey, Selection } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { AUTHOR, hiddenBlocks, type Situation } from '../page/show';
+import { nodeLabel } from './nodeViews';
+import type { Translate } from './types';
+
+/**
+ * Show situations, margin marks and paste notes as decorations: the document never changes
+ * (vlak.md section 8). Outside Author the editor aids are gone, a hidden block becomes one button
+ * line and typing carries on.
+ */
+
+export interface PageViewState {
+  situation: Situation;
+  margin: boolean;
+}
+
+export const pageViewKey = new PluginKey<PageViewState>('qe-page-view');
+
+export interface DecorationEnv {
+  t: Translate;
+  /** The button line "Show everything" was used. */
+  showEverything(): void;
+}
+
+export function setSituationMeta(situation: Situation): Partial<PageViewState> {
+  return { situation };
+}
+
+function button(className: string, text: string, label: string): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = className;
+  b.textContent = text;
+  b.setAttribute('aria-label', label);
+  return b;
+}
+
+export function createPageViewPlugin(
+  initial: PageViewState,
+  env: DecorationEnv,
+): Plugin<PageViewState> {
+  const { t } = env;
+  return new Plugin<PageViewState>({
+    key: pageViewKey,
+    state: {
+      init: () => initial,
+      apply(tr, value) {
+        const meta = tr.getMeta(pageViewKey) as Partial<PageViewState> | undefined;
+        return meta ? { ...value, ...meta } : value;
+      },
+    },
+    props: {
+      attributes(state) {
+        const v = pageViewKey.getState(state);
+        const author = (v?.situation ?? AUTHOR).kind === 'author';
+        return {
+          class: [
+            'qe-sheet',
+            author ? 'qe-situation-author' : 'qe-situation-other',
+            v?.margin && author ? 'qe-margin' : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
+          'data-situation': v?.situation.key ?? 'author',
+        };
+      },
+      decorations(state) {
+        const v = pageViewKey.getState(state);
+        if (!v) return null;
+        const decorations: Decoration[] = [];
+        const author = v.situation.kind === 'author';
+        if (author) {
+          state.doc.forEach((node, offset, index) => {
+            if (v.margin) {
+              const label = t('editor.page.margin.block', { label: nodeLabel(t, node) });
+              decorations.push(
+                Decoration.widget(
+                  offset,
+                  (view) => {
+                    const b = button('qe-margin-mark', '¶', label);
+                    b.tabIndex = -1;
+                    b.contentEditable = 'false';
+                    b.dataset['qeMargin'] = String(index);
+                    const select = () => {
+                      view.dispatch(
+                        view.state.tr.setSelection(NodeSelection.create(view.state.doc, offset)),
+                      );
+                      view.dom.focus({ preventScroll: true });
+                    };
+                    b.addEventListener('mousedown', (e) => {
+                      e.preventDefault();
+                    });
+                    b.addEventListener('click', select);
+                    b.addEventListener('keydown', (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        select();
+                      }
+                    });
+                    return b;
+                  },
+                  { side: -1, key: `margin-${String(offset)}-${label}`, stopEvent: () => true },
+                ),
+              );
+            }
+          });
+          state.doc.descendants((node, pos) => {
+            if (node.attrs['pasteNote']) {
+              decorations.push(
+                Decoration.node(pos, pos + node.nodeSize, {
+                  class: 'qe-pastenote',
+                  'data-paste-note': 'true',
+                }),
+              );
+            }
+            return true;
+          });
+        } else {
+          for (const hidden of hiddenBlocks(state.doc, v.situation)) {
+            decorations.push(
+              Decoration.node(hidden.pos, hidden.pos + hidden.node.nodeSize, {
+                class: 'qe-cond-hidden',
+                style: 'display:none',
+              }),
+            );
+            const text = t(hidden.reasonKey, hidden.params);
+            decorations.push(
+              Decoration.widget(
+                hidden.pos,
+                () => {
+                  const wrap = document.createElement(hidden.inline ? 'span' : 'div');
+                  wrap.className = 'qe-notshown';
+                  wrap.contentEditable = 'false';
+                  const msg = document.createElement('span');
+                  msg.textContent = `${text} `;
+                  const b = button(
+                    'qe-notshown-button',
+                    t('editor.page.show.showEverything'),
+                    `${text} ${t('editor.page.show.showEverything')}`,
+                  );
+                  b.dataset['qeShowEverything'] = 'true';
+                  b.addEventListener('click', () => {
+                    env.showEverything();
+                  });
+                  wrap.append(msg, b);
+                  return wrap;
+                },
+                { side: -1, key: `hidden-${String(hidden.pos)}-${text}`, stopEvent: () => true },
+              ),
+            );
+          }
+        }
+        return decorations.length ? DecorationSet.create(state.doc, decorations) : null;
+      },
+    },
+    // Keep a caret out of a block that just became hidden.
+    appendTransaction(trs, oldState, newState) {
+      const before = pageViewKey.getState(oldState);
+      const after = pageViewKey.getState(newState);
+      if (!trs.some((tr) => tr.getMeta(pageViewKey)) || before?.situation === after?.situation)
+        return null;
+      if (!after || after.situation.kind === 'author') return null;
+      const hidden = hiddenBlocks(newState.doc, after.situation);
+      const { from } = newState.selection;
+      const inside = hidden.find((h) => from >= h.pos && from <= h.pos + h.node.nodeSize);
+      if (!inside) return null;
+      const end = Math.min(inside.pos + inside.node.nodeSize, newState.doc.content.size);
+      return newState.tr.setSelection(Selection.near(newState.doc.resolve(end), 1));
+    },
+  });
+}

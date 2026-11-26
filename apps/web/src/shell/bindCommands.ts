@@ -1,3 +1,4 @@
+import type { PageCommandId } from '@qti3-editor/editor';
 import type { ShellController } from './controller';
 import type { ControllerDeps } from './controller';
 import { activeDoc, START_ID } from './store';
@@ -107,34 +108,63 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     () => (doc() ? c.problemsOf(doc()).length > 0 : false),
   );
 
+  const onPage = () => doc() !== null;
+  const page = (id: PageCommandId, args?: Record<string, unknown>) => () => {
+    c.runPage(id, args);
+  };
   bind(
-    'context.markCorrect',
+    'insert.equation',
     () => {
-      c.markCorrectAtCursor();
+      const current = doc();
+      if (!current) return;
+      state().update(current.id, (d) => {
+        d.view = 'page';
+        d.page.dialog = { kind: 'formula', mode: 'insert', pos: null, mathml: '', spoken: '' };
+      });
     },
-    () => doc()?.selection.kind === 'answer',
+    onPage,
   );
   bind(
-    'context.addAnswer',
+    'insert.picture',
     () => {
-      c.addAnswer();
+      const current = doc();
+      if (!current) return;
+      state().update(current.id, (d) => {
+        d.view = 'page';
+        d.page.dialog = {
+          kind: 'image',
+          mode: 'insert',
+          pos: null,
+          src: '',
+          alt: '',
+          decorative: false,
+        };
+      });
     },
-    () => doc()?.question != null,
+    onPage,
   );
-
+  bind('insert.feedback.block', page('insert.feedbackBlock'), onPage);
+  bind('insert.rubric', page('insert.rubricBlock'), onPage);
+  bind('format.bold', page('mark.strong'), onPage);
+  bind('format.italic', page('mark.em'), onPage);
+  bind('format.underline', page('mark.underline'), onPage);
+  bind('format.subscript', page('mark.sub'), onPage);
+  bind('format.superscript', page('mark.sup'), onPage);
+  bind('format.style.normal', page('paragraph'), onPage);
+  bind('format.style.heading', page('heading.1'), onPage);
   bind(
-    'answer.moveUp',
+    'edit.undo',
     () => {
-      c.moveAnswer(-1);
+      c.undoRedo('undo');
     },
-    () => doc()?.selection.kind === 'answer',
+    onPage,
   );
   bind(
-    'answer.moveDown',
+    'edit.redo',
     () => {
-      c.moveAnswer(1);
+      c.undoRedo('redo');
     },
-    () => doc()?.selection.kind === 'answer',
+    onPage,
   );
   bind('edit.settings', () => {
     state().setDialog({ kind: 'settings' });

@@ -1,0 +1,139 @@
+import type { ItemDocument } from '@qti3-editor/qti-model';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import type { EditorState, Transaction } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
+import type { InsertCheck } from '../page/insertRules';
+import type { PasteSummary } from '../page/paste';
+import type { PageProblem } from '../page/problems';
+import type { Situation } from '../page/show';
+
+/**
+ * Contract between the page engine (`createPageEditor`), the plugin/command modules and the app
+ * (apps/web). The engine knows no React and no i18n instance: texts go through `Translate`
+ * (i18n keys `editor.page.*`, `editor.paste.*`), everything the app has to show or open goes
+ * through callbacks.
+ */
+
+export type Translate = (key: string, params?: Record<string, string | number>) => string;
+
+/** What the cursor is on, for Properties, the breadcrumb and the context toolbar. */
+export interface PageSelectionInfo {
+  /** `text`: caret or range; `block`: a node selection on a top-level block; `atom`: a node selection on an inline atom. */
+  kind: 'text' | 'block' | 'atom';
+  /** Node type name of the selected node, or of the textblock around the caret. */
+  nodeType: string;
+  /** Position of that node in the document. */
+  pos: number;
+  /** Node type names from the top-level block down to `nodeType`. */
+  path: readonly string[];
+  /** Top-level block index and the block count. */
+  blockIndex: number;
+  blockCount: number;
+}
+
+export type DialogRequest =
+  | { kind: 'formula'; mode: 'insert' | 'edit'; pos: number | null; mathml: string; spoken: string }
+  | {
+      kind: 'image';
+      mode: 'insert' | 'edit';
+      pos: number | null;
+      src: string;
+      alt: string;
+      decorative: boolean;
+    };
+
+/** State of the paste report bar (vlak.md section 7.4). `null` hides it. */
+export interface PasteReportState {
+  summary: PasteSummary;
+  /** `true` after a paste that can still be undone with {@link PageEditor.undoPaste}. */
+  canUndo: boolean;
+  /** Number of pictures still without a description. */
+  needDescription: number;
+}
+
+export interface PageEditorCallbacks {
+  /** Text for the polite `role=status` region of the page (already translated). */
+  announce(text: string): void;
+  /** A short message for the status bar, e.g. the reason an insertion is refused. */
+  status(text: string): void;
+  /** The document changed; `tr.docChanged` is `true`, selection-only changes do not call this. */
+  onChange(doc: PMNode, tr: Transaction): void;
+  /** The selection moved (also after a document change). */
+  onSelection(info: PageSelectionInfo): void;
+  onPasteReport(report: PasteReportState | null): void;
+  /** The engine wants a dialog (Alt+= for formula, Enter on a formula or picture). */
+  requestDialog(request: DialogRequest): void;
+  /** `Shift+F10` / Menu key / *Properties* in the block menu: the app opens its menu or panel. */
+  requestBlockMenu(info: PageSelectionInfo, anchor: HTMLElement | null): void;
+  /** `Tab` past the last object, or `Shift+Tab` before the first: move to the next F6 stop. */
+  requestLeave(direction: 1 | -1): void;
+  /** The "Show everything" button line switched the sheet back to Author; update the Show as list. */
+  requestSituation?(situation: Situation): void;
+}
+
+export interface PageEditorOptions {
+  item: ItemDocument;
+  t: Translate;
+  /** Language of the item (`xml:lang`); a pasted `lang` equal to it is dropped. */
+  itemLanguage: string;
+  callbacks: PageEditorCallbacks;
+  /** Accessible name of the sheet (`aria-label`). */
+  label: string;
+  /** Id of the element that holds the keyboard help (`aria-describedby`). */
+  describedBy: string;
+  margin?: boolean;
+  situation?: Situation;
+  /** Restore an earlier state, e.g. after switching tabs; defaults to a state made from `item`. */
+  state?: EditorState;
+}
+
+/** Commands the app can run; each returns the check that explains a refusal. */
+export type PageCommandId =
+  | 'insert.choice'
+  | 'insert.formula'
+  | 'insert.image'
+  | 'insert.feedbackBlock'
+  | 'insert.rubricBlock'
+  | 'insert.afterBlock'
+  | 'heading.1'
+  | 'heading.2'
+  | 'heading.3'
+  | 'paragraph'
+  | 'mark.strong'
+  | 'mark.em'
+  | 'mark.underline'
+  | 'mark.sub'
+  | 'mark.sup'
+  | 'mark.link'
+  | 'block.moveUp'
+  | 'block.moveDown'
+  | 'block.delete'
+  | 'block.select'
+  | 'block.enter'
+  | 'paste.keepTextOnly'
+  | 'paste.undo';
+
+/** An insert refusal, or a command-specific refusal (for example MathML that is not well-formed). */
+export type CommandResult = InsertCheck | { ok: false; ruleId?: undefined; reasonKey: string };
+
+export interface PageEditor {
+  readonly view: EditorView;
+  /** The item with its body written back from the current document (the Save path). */
+  currentItem(): ItemDocument;
+  /** The same, with the problems of the validation layer mapped to places in the page. */
+  problems(): PageProblem[];
+  /** Runs a command; `{ ok: false }` has the rule and reason. Never throws for a refusal. */
+  run(id: PageCommandId, args?: Record<string, unknown>): CommandResult;
+  /** Whether the command would run here, without running it. */
+  can(id: PageCommandId): CommandResult;
+  setSituation(situation: Situation): void;
+  setMargin(on: boolean): void;
+  /** Sets attributes on the node at `pos` (Properties). One transaction. */
+  setNodeAttrs(pos: number, attrs: Record<string, unknown>): boolean;
+  /** Moves the DOM focus into the sheet (R3: `view.dom.focus()`), restoring the selection. */
+  focus(): void;
+  dismissPasteReport(): void;
+  undoPaste(): void;
+  describePicture(pos: number): void;
+  destroy(): void;
+}

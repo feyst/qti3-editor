@@ -23,7 +23,7 @@ export const STRUCTURE_NODES: readonly {
       'qti-template-declaration',
       'qti-context-declaration',
     ],
-    filled: (d) => d.question !== null,
+    filled: (d) => d.page.situations.some((s) => s.kind === 'student'),
   },
   {
     id: 'itemText',
@@ -35,7 +35,7 @@ export const STRUCTURE_NODES: readonly {
     id: 'responseProcessing',
     labelKey: 'structure.node.responseProcessing',
     qtiNames: ['qti-response-processing'],
-    filled: (d) => d.question !== null,
+    filled: (d) => d.page.situations.some((s) => s.kind === 'student'),
   },
   {
     id: 'templateProcessing',

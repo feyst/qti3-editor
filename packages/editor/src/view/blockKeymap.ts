@@ -1,0 +1,300 @@
+import type { Node as PMNode } from '@tiptap/pm/model';
+import { NodeSelection, Plugin, Selection, type EditorState } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
+import { neighbourBlock, topBlock } from '../page/blockModel';
+import { announceBlockSelected } from './announce';
+import { canRunCommand, runCommand, type CommandEnv } from './commands';
+import { focusSelection } from './focusGuard';
+import { mathSource, nodeLabel, OBJECT_TYPES } from './nodeViews';
+import { selectionInfo } from './selectionInfo';
+import type { PageCommandId } from './types';
+
+/**
+ * The keyboard block model (vlak.md section 3) as one plugin. Block commands (move, delete,
+ * select, enter) go through `runCommand`, which announces; this file adds the focus (R3) and the
+ * keys. The plugin does nothing when the event comes from a control inside the sheet (R4).
+ */
+
+const isMac = (): boolean =>
+  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+
+const fromControl = (event: Event): boolean =>
+  event.target instanceof Element &&
+  event.target.closest('button, input, select, textarea, a[href]') !== null;
+
+const nodeSel = (state: EditorState): NodeSelection | null =>
+  state.selection instanceof NodeSelection ? state.selection : null;
+
+/** A node selection on a block (not on an inline atom). */
+const blockSel = (state: EditorState): NodeSelection | null => {
+  const s = nodeSel(state);
+  return s && !s.node.isInline ? s : null;
+};
+
+/** Positions of the objects of the document, in order. */
+function objectPositions(doc: PMNode): { pos: number; end: number }[] {
+  const out: { pos: number; end: number }[] = [];
+  doc.descendants((node, pos) => {
+    if (OBJECT_TYPES.has(node.type.name)) out.push({ pos, end: pos + node.nodeSize });
+    return true;
+  });
+  return out;
+}
+
+function selectObject(view: EditorView, pos: number): void {
+  view.dispatch(
+    view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)).scrollIntoView(),
+  );
+  focusSelection(view);
+}
+
+const isCell = (name: string) => name === 'table_cell' || name === 'table_header';
+
+function tableCell(state: EditorState): { cell: number; table: number } | null {
+  const { $from } = state.selection;
+  let cell = -1;
+  for (let d = $from.depth; d > 0; d -= 1) {
+    const name = $from.node(d).type.name;
+    if (cell < 0 && isCell(name)) cell = d;
+    if (cell >= 0 && name === 'table') return { cell, table: d };
+  }
+  return null;
+}
+
+/** Tab in a table cell: next cell, a new row after the last cell; Shift+Tab: previous cell. */
+function tabInTable(view: EditorView, direction: 1 | -1, env: CommandEnv): boolean {
+  const found = tableCell(view.state);
+  if (!found) return false;
+  const { state } = view;
+  const { $from } = state.selection;
+  const tableStart = $from.start(found.table);
+  const cells: number[] = [];
+  $from.node(found.table).descendants((node, pos) => {
+    if (isCell(node.type.name)) cells.push(tableStart + pos);
+    return !isCell(node.type.name);
+  });
+  const current = $from.before(found.cell);
+  const target = cells[cells.indexOf(current) + direction];
+  if (target !== undefined) {
+    view.dispatch(
+      state.tr.setSelection(Selection.near(state.doc.resolve(target + 1), 1)).scrollIntoView(),
+    );
+    return true;
+  }
+  if (direction < 0) return true;
+  // After the last cell: add a row below the last row.
+  const rowDepth = found.cell - 1;
+  const row = $from.node(rowDepth);
+  if (row.type.name !== 'table_row') return true;
+  const emptyCells: PMNode[] = [];
+  row.forEach((c) => {
+    const made = c.type.createAndFill({ ...c.attrs, pasteNote: null, id: null });
+    if (made) emptyCells.push(made);
+  });
+  const at = $from.after(rowDepth);
+  const tr = state.tr.insert(at, row.type.create({ ...row.attrs, id: null }, emptyCells));
+  tr.setSelection(Selection.near(tr.doc.resolve(at + 2), 1)).scrollIntoView();
+  view.dispatch(tr);
+  env.callbacks.announce(env.t('editor.page.announce.tableRowAdded'));
+  return true;
+}
+
+/** Tab: the next object on the page, then out of the sheet (to the next F6 stop). */
+function tabToObject(view: EditorView, direction: 1 | -1, env: CommandEnv): void {
+  const { state } = view;
+  const objects = objectPositions(state.doc);
+  const sel = state.selection;
+  const next =
+    direction === 1
+      ? objects.find((o) => o.pos >= sel.to)
+      : [...objects].reverse().find((o) => o.end <= sel.from);
+  if (next) {
+    selectObject(view, next.pos);
+    const node = view.state.doc.nodeAt(next.pos);
+    if (node) env.callbacks.announce(nodeLabel(env.t, node));
+    return;
+  }
+  env.callbacks.requestLeave(direction);
+}
+
+export function createBlockKeymap(env: CommandEnv): Plugin {
+  const run = (view: EditorView, id: PageCommandId): void => {
+    runCommand(view, id, env);
+    focusSelection(view);
+  };
+
+  /** Enter (or Esc) on a selected block: into the text, DOM focus back on the sheet (R3). */
+  const enterText = (view: EditorView): void => {
+    const before = view.state.selection;
+    runCommand(view, 'block.enter', env);
+    if (view.state.selection === before && before instanceof NodeSelection) {
+      // An atom without text: nothing to edit here; say so and keep the object focused.
+      env.callbacks.announce(
+        env.t('editor.page.announce.nothingToEdit', { label: nodeLabel(env.t, before.node) }),
+      );
+      focusSelection(view);
+      return;
+    }
+    view.dom.focus({ preventScroll: true });
+  };
+
+  return new Plugin({
+    props: {
+      handleKeyDown(view, event) {
+        if (event.isComposing || fromControl(event)) return false;
+        const { state } = view;
+        const { key } = event;
+        const mod = event.ctrlKey || event.metaKey;
+        const plain = !mod && !event.altKey && !event.shiftKey;
+        const block = blockSel(state);
+        const atom = nodeSel(state);
+
+        // Formula: Alt+= (macOS: Ctrl+=). Ctrl+= elsewhere is subscript.
+        if (
+          (key === '=' || event.code === 'Equal') &&
+          (isMac() ? event.ctrlKey && !event.altKey : event.altKey && !event.ctrlKey) &&
+          !event.shiftKey
+        ) {
+          event.preventDefault();
+          const check = canRunCommand(state, 'insert.formula');
+          if (!check.ok) {
+            env.callbacks.status(env.t(check.reasonKey));
+            env.callbacks.announce(env.t(check.reasonKey));
+            return true;
+          }
+          env.callbacks.requestDialog({
+            kind: 'formula',
+            mode: 'insert',
+            pos: null,
+            mathml: '',
+            spoken: '',
+          });
+          return true;
+        }
+
+        if (mod && !event.altKey && !event.shiftKey) {
+          const marks: Record<string, PageCommandId> = {
+            b: 'mark.strong',
+            i: 'mark.em',
+            u: 'mark.underline',
+          };
+          const id = marks[key.toLowerCase()];
+          if (!id) return false;
+          event.preventDefault();
+          runCommand(view, id, env);
+          return true;
+        }
+
+        // Alt+Shift+arrows: move the block around the cursor or the selected block.
+        if (event.altKey && event.shiftKey && !mod && (key === 'ArrowUp' || key === 'ArrowDown')) {
+          event.preventDefault();
+          run(view, key === 'ArrowUp' ? 'block.moveUp' : 'block.moveDown');
+          return true;
+        }
+
+        // Shift+F10 / Menu key: the block menu.
+        if ((key === 'F10' && event.shiftKey && !mod && !event.altKey) || key === 'ContextMenu') {
+          event.preventDefault();
+          const sel = selectionInfo(state);
+          const pos = sel.kind === 'text' ? (topBlock(state)?.pos ?? 0) : sel.pos;
+          const dom = view.nodeDOM(pos);
+          env.callbacks.requestBlockMenu(sel, dom instanceof HTMLElement ? dom : view.dom);
+          return true;
+        }
+
+        if (key === 'Tab' && !mod && !event.altKey) {
+          event.preventDefault();
+          const direction = event.shiftKey ? -1 : 1;
+          if (!tabInTable(view, direction, env)) tabToObject(view, direction, env);
+          return true;
+        }
+
+        if (key === 'Escape' && plain) {
+          if (block) {
+            event.preventDefault();
+            enterText(view);
+            return true;
+          }
+          if (atom || !topBlock(state)) return false;
+          event.preventDefault();
+          run(view, 'block.select');
+          return true;
+        }
+
+        if (block && plain) {
+          if (key === 'ArrowDown' || key === 'ArrowUp') {
+            event.preventDefault();
+            const { tr, edge } = neighbourBlock(state, key === 'ArrowDown' ? 1 : -1);
+            if (edge) {
+              env.callbacks.announce(
+                env.t(
+                  edge === 'first'
+                    ? 'editor.page.announce.firstBlock'
+                    : 'editor.page.announce.lastBlock',
+                ),
+              );
+              return true;
+            }
+            if (tr) {
+              view.dispatch(tr);
+              const sel = selectionInfo(view.state);
+              const target = view.state.doc.child(sel.blockIndex);
+              env.callbacks.announce(
+                announceBlockSelected(
+                  env.t,
+                  target,
+                  sel.blockIndex,
+                  sel.blockCount,
+                  nodeLabel(env.t, target),
+                ),
+              );
+              focusSelection(view);
+            }
+            return true;
+          }
+          if (key === 'Enter') {
+            event.preventDefault();
+            enterText(view);
+            return true;
+          }
+          if (key === 'Delete' || key === 'Backspace') {
+            event.preventDefault();
+            run(view, 'block.delete');
+            return true;
+          }
+        }
+
+        if (atom?.node.isInline && plain && key === 'Enter') {
+          const node = atom.node;
+          if (node.type.name === 'math') {
+            event.preventDefault();
+            env.callbacks.requestDialog({
+              kind: 'formula',
+              mode: 'edit',
+              pos: atom.from,
+              mathml: mathSource(node),
+              spoken: (node.attrs['spoken'] as string | null) ?? '',
+            });
+            return true;
+          }
+          if (node.type.name === 'image') {
+            event.preventDefault();
+            env.callbacks.requestDialog({
+              kind: 'image',
+              mode: 'edit',
+              pos: atom.from,
+              src: (node.attrs['src'] as string | null) ?? '',
+              alt: (node.attrs['alt'] as string | null) ?? '',
+              decorative: node.attrs['alt'] === '' && node.attrs['needsDescription'] !== true,
+            });
+            return true;
+          }
+        }
+
+        // A letter on a selected block: leave the selection and type at the end of the block.
+        if (block && !mod && !event.altKey && key.length === 1) enterText(view);
+        return false;
+      },
+    },
+  });
+}

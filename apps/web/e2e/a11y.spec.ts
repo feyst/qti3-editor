@@ -1,6 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { active, expectFocusNotBody, newItem, openApp, press, regionName } from './helpers';
+import {
+  active,
+  expectFocusNotBody,
+  insertChoice,
+  newItem,
+  openApp,
+  press,
+  regionName,
+} from './helpers';
 
 test.describe('accessibility requirements of schil.md', () => {
   test('B1: the Properties panel tabs work with the keyboard (APG tabs)', async ({ page }) => {
@@ -25,33 +33,32 @@ test.describe('accessibility requirements of schil.md', () => {
   test('B2: Check and F8 are announced in the status region', async ({ page }) => {
     await openApp(page);
     await newItem(page);
-    await press(page, 'Tab', 'Enter');
+    await insertChoice(page);
     await press(page, 'F7');
-    await expect(page.locator('[data-announcer]')).toContainText('Check finished: 1 warning');
-    await press(page, 'F8');
     await expect(page.locator('[data-announcer]')).toContainText(
-      'Warning 1 of 1: Students can never score this point.',
+      'Check finished: 1 error, 3 warnings',
     );
+    await press(page, 'F8');
+    await expect(page.locator('[data-announcer]')).toContainText(/of 4: /);
     await expect(page.locator(':focus')).toHaveAttribute(
       'aria-describedby',
       'qe-problem-description',
     );
   });
 
-  test('B4: Mark correct has a constant name with the answer, state in aria-pressed', async ({
+  test('B4: the question object has a constant name and role, the selection is a state', async ({
     page,
   }) => {
     await openApp(page);
     await newItem(page);
-    await press(page, 'Tab', 'Enter');
-    const button = page.getByRole('button', { name: 'Mark correct, answer A' });
-    await expect(button).toHaveAttribute('aria-pressed', 'false');
-    await button.focus();
-    await press(page, 'Enter');
-    await expect(page.getByRole('button', { name: 'Mark correct, answer A' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await insertChoice(page);
+    const frame = page.locator('[data-qe-object="interaction"]');
+    await expect(frame).toHaveAttribute('aria-roledescription', 'question');
+    const name = await frame.getAttribute('aria-label');
+    await press(page, 'Escape');
+    await expect(frame).toHaveClass(/qe-selected/);
+    expect(await frame.getAttribute('aria-label')).toBe(name);
+    await expect.poll(async () => (await active(page)).role).toBe('group');
   });
 
   test('B5: AltGr never triggers a shortcut and "@" can be typed in the search field', async ({
@@ -80,7 +87,7 @@ test.describe('accessibility requirements of schil.md', () => {
         }),
       );
     });
-    expect((await active(page)).field).toBe('paragraph');
+    expect((await active(page)).role).toBe('document');
     await press(page, 'Alt+q');
     expect((await active(page)).role).toBe('combobox');
     await page.keyboard.insertText('@');
@@ -139,30 +146,29 @@ test.describe('accessibility requirements of schil.md', () => {
     expect(Number(await splitter.getAttribute('aria-valuenow'))).toBe(before + 16);
   });
 
-  test('moving an answer without dragging: Alt+ArrowDown', async ({ page }) => {
+  test('moving a block without dragging: Alt+Shift+ArrowDown', async ({ page }) => {
     await openApp(page);
     await newItem(page);
-    await press(page, 'Tab', 'Enter');
-    await page.getByRole('textbox', { name: 'Answer A' }).focus();
     await page.keyboard.type('first');
-    await press(page, 'Alt+ArrowDown');
-    await expect(page.locator('[data-answer-id]').nth(1).getByRole('textbox')).toHaveText('first');
-    await expect(page.locator('[data-announcer]')).toContainText(
-      'Answer A moved to position 2 of 3',
-    );
-    expect((await active(page)).field).toBe('answer-A');
+    await press(page, 'Enter');
+    await page.keyboard.type('second');
+    await press(page, 'Alt+Shift+ArrowUp');
+    await expect(page.locator('.qe-sheet > p').first()).toHaveText('second');
+    await expect(page.locator('[data-announcer]')).toContainText('Moved up');
     await expectFocusNotBody(page, 'move');
   });
 
-  test('caret moves between fields with the arrow keys', async ({ page }) => {
+  test('Tab moves from object to object; the caret reaches the end block', async ({ page }) => {
     await openApp(page);
     await newItem(page);
-    await press(page, 'Tab', 'Enter');
-    expect((await active(page)).field).toBe('prompt');
+    await insertChoice(page);
+    await press(page, 'Escape');
+    await expect.poll(async () => (await active(page)).role).toBe('group');
     await press(page, 'ArrowDown');
-    expect((await active(page)).field).toBe('answer-A');
-    await press(page, 'ArrowUp');
-    expect((await active(page)).field).toBe('prompt');
+    await expect(page.locator('.qe-sheet > p').last()).toBeVisible();
+    await press(page, 'Enter');
+    await page.keyboard.type('after');
+    await expect(page.locator('.qe-sheet > p').last()).toHaveText('after');
   });
 
   test('skip links move focus to the document and the package', async ({ page }) => {
@@ -176,7 +182,8 @@ test.describe('accessibility requirements of schil.md', () => {
   test('N2: a problem button name starts with its visible text', async ({ page }) => {
     await openApp(page);
     await newItem(page);
-    await press(page, 'Tab', 'Enter', 'F7');
+    await insertChoice(page);
+    await press(page, 'F7');
     const button = page.locator('.qe-problem').first();
     const visible = (await button.innerText()).replaceAll(/\s+/g, ' ').trim();
     await expect(button).toHaveAccessibleName(visible);

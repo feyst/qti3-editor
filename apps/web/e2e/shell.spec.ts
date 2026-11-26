@@ -1,6 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { active, expectFocusNotBody, newItem, openApp, press, regionName } from './helpers';
+import {
+  active,
+  expectFocusNotBody,
+  insertChoice,
+  newItem,
+  openApp,
+  press,
+  regionName,
+} from './helpers';
 
 test.describe('shell, keyboard only', () => {
   test('start-up puts focus on Start, never on body', async ({ page }) => {
@@ -18,40 +26,34 @@ test.describe('shell, keyboard only', () => {
     await page.keyboard.type('Which pigment makes leaves green?');
     await expectFocusNotBody(page, 'typing');
 
-    // Tab to "Multiple choice" in "How should students answer?", Enter.
-    await press(page, 'Tab');
-    expect((await active(page)).text).toContain('Multiple choice');
-    await press(page, 'Enter');
-    await expect.poll(async () => (await active(page)).field).toBe('prompt');
-    await expect(
-      page.getByRole('listitem').filter({ has: page.locator('[data-answer-id]') }),
-    ).toHaveCount(0);
-    await expect(page.locator('[data-answer-id]')).toHaveCount(3);
-    await expect(page.getByRole('button', { name: '1 warning' })).toBeVisible();
+    // Insert › Question › Multiple choice (found with Alt+Q): the object frame appears and is selected.
+    await insertChoice(page);
+    await expect(page.locator('.qe-sheet')).toHaveAttribute('role', 'document');
+    const frame = page.locator('.qe-sheet [data-qe-object="interaction"]');
+    await expect(frame).toHaveAttribute('role', 'group');
+    await expect(frame).toHaveAttribute('aria-label', /Multiple choice question, 3 answers/);
+    await expectFocusNotBody(page, 'insert question');
+    // The problems come from validation: the empty choices and the missing correct response.
+    await expect(page.getByRole('button', { name: '1 error' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '3 warnings' })).toBeVisible();
 
-    // F8 goes to Mark correct of A; Enter keeps focus there and clears the problem.
+    // F8 goes to the object the first problem belongs to.
     await press(page, 'F8');
-    await expect.poll(async () => (await active(page)).text).toContain('Mark correct');
-    await press(page, 'Enter');
-    expect((await active(page)).text).toContain('Correct');
-    await expect(page.getByRole('button', { name: 'No problems' })).toBeVisible();
-    await expect(page.locator('[data-mark-correct="A"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await active(page)).role).toBe('group');
+    expect((await active(page)).label).toContain('Multiple choice question');
 
-    // Preview: focus on the first radio.
+    // Preview: focus on the first radio, the choices come from the item.
     await press(page, 'Control+F2');
     await expect.poll(async () => (await active(page)).tag).toBe('INPUT');
     await press(page, 'Space');
     await press(page, 'Tab');
     await press(page, 'Enter');
-    await expect(page.getByRole('status').filter({ hasText: 'Correct' }).first()).toContainText(
-      'score 1 of 1',
-    );
     await expect(page.getByRole('complementary', { name: 'Result' })).toContainText('MAXSCORE');
 
-    // Esc returns the cursor to where it was.
+    // Esc returns to the page; the question is still there.
     await press(page, 'Escape');
     await expect(
-      page.getByRole('main', { name: 'Document' }).locator('[data-mark-correct="A"]'),
+      page.getByRole('main', { name: 'Document' }).locator('[data-qe-object="interaction"]'),
     ).toBeVisible();
     await expect.poll(async () => (await active(page)).tag).not.toBe('BODY');
 
@@ -80,8 +82,13 @@ test.describe('shell, keyboard only', () => {
     expect(seen).toEqual(['properties', 'status', 'commands', 'package', 'tabs', 'document']);
     await press(page, 'Shift+F6');
     expect(await regionName(page)).toBe('tabs');
-    // F7 opens the Problems panel and focuses it (the item has no problems yet); it joins the F6 ring.
+    // F7 opens the Problems panel and goes to the first problem (a new item has one: no title);
+    // the panel joins the F6 ring after the document.
     await press(page, 'F7');
+    await expect(page.locator('[data-region="problems"]')).toBeVisible();
+    await expect.poll(() => regionName(page)).toMatch(/^(document|problems)$/);
+    await page.locator('#qe-doc-panel .qe-sheet').focus();
+    await press(page, 'F6');
     expect(await regionName(page)).toBe('problems');
     await press(page, 'F6');
     expect(await regionName(page)).toBe('properties');
@@ -114,7 +121,7 @@ test.describe('shell, keyboard only', () => {
     await press(page, 'Escape');
     expect((await active(page)).text).toBe('Insert');
     await press(page, 'Escape');
-    expect((await active(page)).field).toBe('paragraph');
+    expect((await active(page)).role).toBe('document');
   });
 
   test('menu items that are not built are marked and skipped', async ({ page }) => {
@@ -122,9 +129,9 @@ test.describe('shell, keyboard only', () => {
     await newItem(page);
     await press(page, 'F10');
     await press(page, 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Enter');
-    const picture = page.getByRole('menuitem', { name: /Picture/ });
-    await expect(picture).toHaveAttribute('aria-disabled', 'true');
-    await expect(picture).toContainText('later');
+    const table = page.getByRole('menuitem', { name: /Table/ });
+    await expect(table).toHaveAttribute('aria-disabled', 'true');
+    await expect(table).toContainText('later');
     await press(page, 'Escape', 'Escape');
   });
 
@@ -133,14 +140,12 @@ test.describe('shell, keyboard only', () => {
   }) => {
     await openApp(page);
     await newItem(page);
-    await press(page, 'Tab', 'Enter'); // insert multiple choice
-    await expect.poll(async () => (await active(page)).field).toBe('prompt');
     await press(page, 'Alt+q');
     expect((await active(page)).role).toBe('combobox');
-    await page.keyboard.type('max-choices');
-    await expect(page.getByRole('option').first()).toContainText('Maximum answers');
+    await page.keyboard.type('qti-assessment-item/@title');
+    await expect(page.getByRole('option').first()).toContainText('Title');
     await press(page, 'Enter');
-    await expect.poll(async () => (await active(page)).controlId).toBe('choice.maxChoices');
+    await expect.poll(async () => (await active(page)).controlId).toBe('item.title');
 
     await press(page, 'Alt+q');
     await page.keyboard.type('template processing');
@@ -166,7 +171,7 @@ test.describe('shell, keyboard only', () => {
     await press(page, 'Control+Shift+2');
     await expect.poll(async () => (await active(page)).role).toBe('treeitem');
     await press(page, 'Control+Shift+1');
-    await expect.poll(async () => (await active(page)).field).toBe('paragraph');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
   });
 
   test('package filter: genetics gives 16 items, arrows and Enter open a second tab', async ({
@@ -189,7 +194,7 @@ test.describe('shell, keyboard only', () => {
       page.getByRole('tablist', { name: 'Open documents' }).getByRole('tab'),
     ).toHaveCount(2);
     await expectFocusNotBody(page, 'open item from tree');
-    await expect.poll(async () => (await active(page)).field).toBe('paragraph');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
   });
 
   test('dialog keeps focus inside and returns it to the opener on Esc', async ({ page }) => {
@@ -246,8 +251,8 @@ test.describe('shell, keyboard only', () => {
     await expect(page.getByRole('heading', { name: /Recovered:/ })).toBeVisible();
     await expect.poll(async () => (await active(page)).text).toContain('Open recovered version');
     await press(page, 'Enter');
-    await expect.poll(async () => (await active(page)).field).toBe('paragraph');
-    await expect(page.getByRole('textbox', { name: 'Item text' })).toHaveText('unsaved work');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
+    await expect(page.getByRole('document', { name: 'Item text' })).toContainText('unsaved work');
   });
 
   test('Tab key through the page shows a focus ring everywhere', async ({ page }) => {
@@ -293,13 +298,13 @@ test.describe('platform differences', () => {
   test('desktop: Ctrl+N creates a new item and Save asks Where', async ({ page }) => {
     await openApp(page, 'os:linux,runtime:tauri');
     await press(page, 'Control+n');
-    await expect.poll(async () => (await active(page)).field).toBe('paragraph');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
     await press(page, 'Control+s');
     await expect(
       page.getByRole('dialog', { name: 'Save package' }).getByLabel('Where'),
     ).toBeVisible();
     await press(page, 'Escape');
-    await expect.poll(async () => (await active(page)).field).toBe('paragraph');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
   });
 
   test('macOS desktop: no menu bar in the window, Shift+Cmd+M inserts a question', async ({
@@ -308,9 +313,10 @@ test.describe('platform differences', () => {
     await openApp(page, 'os:mac,runtime:tauri');
     await expect(page.getByRole('menubar')).toHaveCount(0);
     await page.keyboard.press('Meta+n');
-    await expect.poll(async () => (await active(page)).field).toBe('paragraph');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
     await page.keyboard.press('Meta+Shift+m');
-    await expect.poll(async () => (await active(page)).field).toBe('prompt');
+    await expect(page.locator('.qe-sheet [data-qe-object="interaction"]')).toHaveCount(1);
+    await expectFocusNotBody(page, 'insert question');
   });
 
   test('Firefox/Safari: download button, kept-in-browser status, info bar, close dialog', async ({
@@ -361,7 +367,7 @@ test.describe('accessibility (axe)', () => {
   test('item with multiple choice, problems open', async ({ page }) => {
     await openApp(page);
     await newItem(page);
-    await press(page, 'Tab', 'Enter');
+    await insertChoice(page);
     await press(page, 'F7');
     await run(page);
   });

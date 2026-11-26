@@ -22,3 +22,4 @@ export function createSkeletonSchema(): Schema {
 }
 
 export * from './page';
+export * from './view';

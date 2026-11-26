@@ -1,12 +1,23 @@
 import { useTranslation } from 'react-i18next';
 import { useShell } from './context';
+import { useMemo } from 'react';
+import { deriveChoice } from './itemModel';
 import type { Doc } from './store';
+
+/** The first multiple choice question of the item as it would be saved now. */
+function useQuestion(doc: Doc) {
+  const { controller } = useShell();
+  return useMemo(() => {
+    const item = controller.page.currentItem(doc.id);
+    return item ? deriveChoice(item) : null;
+  }, [controller, doc.id]);
+}
 
 /** Placeholder preview (the Citolab renderer comes in design step 11): a plain choice list. */
 export function PreviewView({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const { store, controller } = useShell();
-  const q = doc.question;
+  const q = useQuestion(doc);
   const set = (fn: (d: Doc) => void) => {
     store.getState().update(doc.id, fn);
   };
@@ -36,7 +47,6 @@ export function PreviewView({ doc }: { doc: Doc }) {
         </button>
       </div>
       <article className="qe-page qe-page-preview">
-        {doc.paragraph ? <p>{doc.paragraph}</p> : null}
         {q ? (
           <form
             onSubmit={(e) => {
@@ -81,7 +91,7 @@ export function PreviewView({ doc }: { doc: Doc }) {
 /** Right panel in the preview: Result (RESPONSE, SCORE, MAXSCORE, completionStatus). */
 export function ResultPanel({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
-  const q = doc.question;
+  const q = useQuestion(doc);
   const given = q?.answers.find((a) => a.id === doc.preview.answerId);
   const submitted = doc.preview.submitted;
   const correct = Boolean(

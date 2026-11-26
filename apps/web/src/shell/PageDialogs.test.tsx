@@ -1,0 +1,133 @@
+// @vitest-environment jsdom
+import {
+  createPageEditor,
+  linearToMathML,
+  type DialogRequest,
+  type PageEditorCallbacks,
+} from '@qti3-editor/editor';
+import { createItem, serializeItem } from '@qti3-editor/qti-model';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PageDialogs } from './PageDialogs';
+import { activeDoc } from './store';
+import { createTestRuntime } from './testing';
+
+afterEach(cleanup);
+
+const rect = { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0 } as DOMRect;
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => rect;
+Element.prototype.scrollIntoView = () => undefined;
+
+function setup(dialog: DialogRequest) {
+  const { runtime, wrapper } = createTestRuntime();
+  const id = runtime.store.getState().newItem();
+  runtime.store.getState().update(id, (d) => {
+    d.page.dialog = dialog;
+  });
+  const run = vi.spyOn(runtime.controller.page, 'run').mockReturnValue({ ok: true });
+  const doc = activeDoc(runtime.store.getState());
+  if (!doc) throw new Error('no doc');
+  render(<PageDialogs doc={doc} />, { wrapper });
+  return { runtime, run, id };
+}
+
+const formula: DialogRequest = {
+  kind: 'formula',
+  mode: 'insert',
+  pos: null,
+  mathml: '',
+  spoken: '',
+};
+const image: DialogRequest = {
+  kind: 'image',
+  mode: 'insert',
+  pos: null,
+  src: 'a.png',
+  alt: '',
+  decorative: false,
+};
+
+describe('formula dialog', () => {
+  it('passes the linear notation as MathML to insert.formula and closes', () => {
+    const { run, runtime, id } = setup(formula);
+    const input = document.querySelector<HTMLInputElement>(
+      '[data-control-id="page.formula.linear"]',
+    );
+    expect(input).not.toBeNull();
+    if (!input) return;
+    fireEvent.change(input, { target: { value: 'x^2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+    expect(run).toHaveBeenCalledWith(id, 'insert.formula', {
+      mathml: linearToMathML('x^2'),
+      spoken: '',
+    });
+    expect(activeDoc(runtime.store.getState())?.page.dialog).toBeNull();
+  });
+
+  it('keeps the dialog open and says so when the MathML source is not valid', () => {
+    const { run, runtime } = setup(formula);
+    const source = document.querySelector<HTMLTextAreaElement>(
+      '[data-control-id="page.formula.source"]',
+    );
+    if (!source) throw new Error('no source');
+    fireEvent.change(source, { target: { value: '<math><mi>x</math>' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+    expect(run).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(activeDoc(runtime.store.getState())?.page.dialog).not.toBeNull();
+  });
+});
+
+describe('picture dialog', () => {
+  it('does not close without a description or Decorative only', () => {
+    const { run, runtime } = setup(image);
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+    expect(run).not.toHaveBeenCalled();
+    const alt = document.querySelector('[data-control-id="page.image.alt"]');
+    expect(alt?.getAttribute('aria-invalid')).toBe('true');
+    expect(activeDoc(runtime.store.getState())?.page.dialog).not.toBeNull();
+    fireEvent.click(document.querySelector('[data-control-id="page.image.decorative"]') as Element);
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+    expect(run).toHaveBeenCalledWith(expect.anything(), 'insert.image', {
+      src: 'a.png',
+      alt: '',
+      decorative: true,
+    });
+  });
+});
+
+describe('UI to XML', () => {
+  it('the dialogs arguments give MathML and an img with alt in the saved item', () => {
+    const mount = document.createElement('div');
+    document.body.append(mount);
+    const callbacks: PageEditorCallbacks = {
+      announce: () => undefined,
+      status: () => undefined,
+      onChange: () => undefined,
+      onSelection: () => undefined,
+      onPasteReport: () => undefined,
+      requestDialog: () => undefined,
+      requestBlockMenu: () => undefined,
+      requestLeave: () => undefined,
+    };
+    const editor = createPageEditor(mount, {
+      item: createItem({ identifier: 'i1', title: 'T' }),
+      t: (key) => key,
+      itemLanguage: 'en',
+      callbacks,
+      label: 'Item text',
+      describedBy: 'help',
+    });
+    act(() => {
+      editor.run('insert.formula', { mathml: linearToMathML('x^2'), spoken: 'x squared' });
+      editor.run('insert.image', { src: 'media/a.png', alt: 'A leaf', decorative: false });
+    });
+    const xml = serializeItem(editor.currentItem());
+    expect(xml).toContain('<msup>');
+    expect(xml).toMatch(
+      /<img[^>]*src="media\/a.png"[^>]*alt="A leaf"|<img[^>]*alt="A leaf"[^>]*src="media\/a.png"/,
+    );
+    editor.destroy();
+  });
+});

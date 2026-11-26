@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { ShellServices, SearchHit, SearchSource } from '@qti3-editor/ui';
 import { menuSpecs, type Spec } from './menus';
-import { CONTROLS, qtiName, type ControlId } from './controls';
+import { CONTROLS, controlLabel, qtiName, type ControlId } from './controls';
 import { controlEl } from './focus';
 import { focusSoon } from './focus';
 import { STRUCTURE_NODES } from './structure';
@@ -61,32 +61,30 @@ export function createSearchSources(
     id: 'properties',
     hits() {
       const doc = activeDoc(store.getState());
-      return (Object.keys(CONTROLS) as ControlId[])
-        .filter((id) => CONTROLS[id].where !== 'page')
-        .map((id): SearchHit => {
-          const info = CONTROLS[id];
-          const needsQuestion = info.where === 'properties';
-          const available = doc !== null && (!needsQuestion || doc.question !== null);
-          return {
-            id,
-            kind: 'property',
-            label: t(info.labelKey),
-            detail: t(info.where === 'item' ? 'props.tabs.item' : 'props.tabs.properties'),
-            qtiNames: [qtiName(id), info.xsdPath],
-            disabled: !available,
-            perform: () => {
-              const current = activeDoc(store.getState());
-              if (!current) return;
-              store.getState().update(current.id, (d) => {
-                if (d.view === 'preview') d.view = 'page';
-                d.selection = needsQuestion ? { kind: 'question' } : { kind: 'item' };
-              });
-              store.getState().set({ propsTab: info.where === 'item' ? 'item' : 'properties' });
-              store.getState().setPanel('properties', true);
-              focusSoon(() => controlEl(id), controller.focusDocument);
-            },
-          };
-        });
+      return (Object.keys(CONTROLS) as ControlId[]).map((id): SearchHit => {
+        const info = CONTROLS[id];
+        const needsQuestion = info.where === 'properties';
+        const available = doc !== null && (!needsQuestion || doc.page.selection !== null);
+        return {
+          id,
+          kind: 'property',
+          label: controlLabel(info, t),
+          detail: t(info.where === 'item' ? 'props.tabs.item' : 'props.tabs.properties'),
+          qtiNames: [qtiName(id), info.xsdPath],
+          disabled: !available,
+          perform: () => {
+            const current = activeDoc(store.getState());
+            if (!current) return;
+            store.getState().update(current.id, (d) => {
+              if (d.view === 'preview') d.view = 'page';
+              d.selection = needsQuestion ? { kind: 'page' } : { kind: 'item' };
+            });
+            store.getState().set({ propsTab: info.where === 'item' ? 'item' : 'properties' });
+            store.getState().setPanel('properties', true);
+            focusSoon(() => controlEl(id), controller.focusDocument);
+          },
+        };
+      });
     },
   };
 

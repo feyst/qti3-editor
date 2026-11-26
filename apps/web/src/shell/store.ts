@@ -1,4 +1,12 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
+import type {
+  DialogRequest,
+  PageProblem,
+  PageSelectionInfo,
+  PasteReportState,
+  Situation,
+} from '@qti3-editor/editor';
+import { AUTHOR } from '@qti3-editor/editor';
 import type { RecoverySummary, SaveStatus } from '@qti3-editor/platform';
 
 export interface PackageItemSummary {
@@ -30,37 +38,45 @@ export interface ItemAttributes {
   'tool-version': string;
 }
 
-export interface Answer {
-  id: string;
-  text: string;
-}
-
-/** Placeholder document model for a multiple choice question until qti-model is wired in. */
+/** What the preview and the Result panel need from a multiple choice question in the item. */
 export interface ChoiceQuestion {
   prompt: string;
-  answers: Answer[];
+  answers: { id: string; text: string }[];
   /** Identifier of the correct `qti-simple-choice`, or `null` when none is set. */
   correctId: string | null;
-  /** `qti-choice-interaction/@max-choices`. */
-  maxChoices: number;
-  /** `qti-choice-interaction/@min-choices`. */
-  minChoices: number;
-  /** `qti-choice-interaction/@shuffle`. */
-  shuffle: boolean;
 }
 
-export type Selection =
-  | { kind: 'item' }
-  | { kind: 'text' }
-  | { kind: 'question' }
-  | { kind: 'answer'; id: string }
-  | { kind: 'structure'; node: string };
+/** UI state of the page view of one document (the ProseMirror state itself lives in the controller). */
+export interface PageUi {
+  situation: Situation;
+  situations: Situation[];
+  margin: boolean;
+  /** What the cursor is on; `null` until the page reported it. */
+  selection: PageSelectionInfo | null;
+  /** Validation problems of the item as it would be saved, mapped to places in the page. */
+  problems: PageProblem[];
+  pasteReport: PasteReportState | null;
+  /** A formula or picture dialog the page asked for. */
+  dialog: DialogRequest | null;
+}
+
+export function emptyPageUi(): PageUi {
+  return {
+    situation: AUTHOR,
+    situations: [AUTHOR],
+    margin: false,
+    selection: null,
+    problems: [],
+    pasteReport: null,
+    dialog: null,
+  };
+}
+
+export type Selection = { kind: 'item' } | { kind: 'page' } | { kind: 'structure'; node: string };
 
 export interface Doc {
   id: string;
   attrs: ItemAttributes;
-  paragraph: string;
-  question: ChoiceQuestion | null;
   view: View;
   selection: Selection;
   /** Undo steps made in this session (a run of typing in one field is one). */
@@ -70,8 +86,7 @@ export interface Doc {
   /** Save state as the platform reports it; drives the status bar. */
   status: SaveStatus;
   lastChangeKey: string | null;
-  /** Fields the user has left; empty ones only count as problems after that. */
-  touched: Record<string, true>;
+  page: PageUi;
   preview: { answerId: string | null; submitted: boolean };
   problemCursor: number;
 }
@@ -110,9 +125,9 @@ export interface ShellState {
 }
 
 export interface ShellActions {
-  newItem: (opts?: { withChoice?: boolean; title?: string; id?: string }) => string;
-  openSummary: (item: PackageItemSummary) => string;
-  openFromSnapshot: (snapshot: string, id?: string) => string | null;
+  newItem: (opts?: { title?: string; id?: string; attrs?: Partial<ItemAttributes> }) => string;
+  openSummary: (item: PackageItemSummary, attrs?: Partial<ItemAttributes>) => string;
+  openFromAttrs: (attrs: Partial<ItemAttributes>, id?: string) => string;
   closeDoc: (id: string) => void;
   activate: (id: string) => void;
   update: (id: string, fn: (doc: Doc) => void, changeKey?: string | null) => void;
@@ -138,51 +153,20 @@ export function emptyAttrs(): ItemAttributes {
   };
 }
 
-export function newChoiceQuestion(): ChoiceQuestion {
-  return {
-    prompt: '',
-    answers: [
-      { id: 'A', text: '' },
-      { id: 'B', text: '' },
-      { id: 'C', text: '' },
-    ],
-    correctId: null,
-    maxChoices: 1,
-    minChoices: 0,
-    shuffle: false,
-  };
-}
-
-export function nextAnswerId(question: ChoiceQuestion): string {
-  const used = new Set(question.answers.map((a) => a.id));
-  for (let i = 0; i < 26; i += 1) {
-    const id = String.fromCharCode(65 + i);
-    if (!used.has(id)) return id;
-  }
-  return `A${String(question.answers.length + 1)}`;
-}
-
 function blankDoc(id: string, title = ''): Doc {
   return {
     id,
     attrs: { ...emptyAttrs(), title },
-    paragraph: '',
-    question: null,
     view: 'page',
-    selection: { kind: 'text' },
+    selection: { kind: 'page' },
     edits: 0,
     changes: 0,
     status: { kind: 'never' },
     lastChangeKey: null,
-    touched: {},
+    page: emptyPageUi(),
     preview: { answerId: null, submitted: false },
     problemCursor: -1,
   };
-}
-
-export function serializeDoc(doc: Doc): string {
-  const { attrs, paragraph, question } = doc;
-  return JSON.stringify({ attrs, paragraph, question });
 }
 
 export function createShellStore(): ShellStore {
@@ -208,36 +192,29 @@ export function createShellStore(): ShellStore {
     newItem(opts = {}) {
       const id = opts.id ?? `doc-${String(get().nextId)}`;
       const doc = blankDoc(id, opts.title ?? '');
-      if (opts.withChoice) {
-        doc.question = newChoiceQuestion();
-        doc.selection = { kind: 'question' };
-      }
+      Object.assign(doc.attrs, opts.attrs);
       set((s) => ({ docs: [...s.docs, doc], activeId: id, nextId: s.nextId + 1 }));
       return id;
     },
 
-    openSummary(item) {
+    openSummary(item, attrs) {
       const existing = get().docs.find((d) => d.id === item.id);
       if (existing) {
         set({ activeId: existing.id });
         return existing.id;
       }
       const doc = blankDoc(item.id, item.title);
-      doc.paragraph = item.title;
+      Object.assign(doc.attrs, attrs);
       set((s) => ({ docs: [...s.docs, doc], activeId: item.id }));
       return item.id;
     },
 
-    openFromSnapshot(snapshot, wanted) {
-      try {
-        const data = JSON.parse(snapshot) as Pick<Doc, 'attrs' | 'paragraph' | 'question'>;
-        const id = wanted ?? `doc-${String(get().nextId)}`;
-        const doc = { ...blankDoc(id), ...data, id };
-        set((s) => ({ docs: [...s.docs, doc], activeId: id, nextId: s.nextId + 1 }));
-        return id;
-      } catch {
-        return null;
-      }
+    openFromAttrs(attrs, wanted) {
+      const id = wanted ?? `doc-${String(get().nextId)}`;
+      const doc = blankDoc(id);
+      Object.assign(doc.attrs, attrs);
+      set((s) => ({ docs: [...s.docs, doc], activeId: id, nextId: s.nextId + 1 }));
+      return id;
     },
 
     closeDoc(id) {

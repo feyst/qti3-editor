@@ -1,0 +1,479 @@
+import { serializeXml, type XmlElement } from '@qti3-editor/qti-model';
+import { toggleMark } from '@tiptap/pm/commands';
+import { closeHistory } from '@tiptap/pm/history';
+import { type Node as PMNode, type NodeType } from '@tiptap/pm/model';
+import { type EditorState, NodeSelection, TextSelection, type Transaction } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
+import {
+  blockLabel,
+  deleteBlock,
+  enterBlock,
+  moveBlock,
+  selectBlock,
+  topBlock,
+} from '../page/blockModel';
+import { parseMathML } from '../page/formula';
+import { type InsertCheck, type InsertKind, canInsert } from '../page/insertRules';
+import { createMathNode } from '../page/formula';
+import { headingShift } from '../page/schema';
+import { markType, nodeType } from '../page/schemaAccess';
+import { createChoiceInteraction, freeResponseIdentifier } from './choice';
+import { pasteTextOnlyFromClipboard, undoPaste } from './pastePlugin';
+import type { CommandResult, PageCommandId, PageEditorCallbacks, Translate } from './types';
+
+export interface CommandEnv {
+  t: Translate;
+  callbacks: PageEditorCallbacks;
+}
+
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+const OK: InsertCheck = { ok: true };
+
+const INSERT_KIND: Partial<Record<PageCommandId, InsertKind>> = {
+  'insert.choice': 'blockInteraction',
+  'insert.formula': 'formula',
+  'insert.image': 'image',
+  'insert.feedbackBlock': 'feedbackBlock',
+  'insert.rubricBlock': 'rubricBlock',
+};
+
+const MARK_OF: Record<string, string> = {
+  'mark.strong': 'strong',
+  'mark.em': 'em',
+  'mark.underline': 'underline',
+  'mark.sub': 'sub',
+  'mark.sup': 'sup',
+  'mark.link': 'link',
+};
+
+/** Whether a command is allowed at the selection, without running it. */
+export function canRunCommand(state: EditorState, id: PageCommandId): CommandResult {
+  const kind = INSERT_KIND[id];
+  if (kind) return canInsert(kind, state.selection.$from);
+  return OK;
+}
+
+// ---- placing nodes -----------------------------------------------------------------------------
+
+/**
+ * Puts a block at the cursor: an empty paragraph is replaced, otherwise it goes after the nearest
+ * block (at any depth) whose parent accepts it. Returns its position, or `null` when nothing fits.
+ * A block that ends up last in the document gets an empty paragraph behind it to type in.
+ */
+function placeBlock(tr: Transaction, node: PMNode, after?: number): number | null {
+  const sel = tr.selection;
+  const { $from } = sel;
+  let at: number | null = null;
+  if (after !== undefined) {
+    const $a = tr.doc.resolve(after);
+    if ($a.parent.canReplaceWith($a.index(), $a.index(), node.type)) {
+      tr.insert(after, node);
+      at = after;
+    }
+  } else if (sel instanceof NodeSelection && !sel.node.isInline) {
+    if ($from.parent.canReplaceWith($from.index() + 1, $from.index() + 1, node.type)) {
+      tr.insert(sel.to, node);
+      at = sel.to;
+    }
+  } else if (
+    $from.parent.isTextblock &&
+    $from.parent.content.size === 0 &&
+    $from.depth >= 1 &&
+    $from
+      .node($from.depth - 1)
+      .canReplaceWith($from.index($from.depth - 1), $from.index($from.depth - 1) + 1, node.type)
+  ) {
+    at = $from.before();
+    tr.replaceWith(at, $from.after(), node);
+  } else {
+    for (let d = $from.depth; d >= 1 && at === null; d -= 1) {
+      const index = $from.indexAfter(d - 1);
+      if ($from.node(d - 1).canReplaceWith(index, index, node.type)) {
+        at = $from.after(d);
+        tr.insert(at, node);
+      }
+    }
+  }
+  if (at === null) return null;
+  const $at = tr.doc.resolve(at);
+  if ($at.parent.type.name === 'doc' && $at.index() === tr.doc.childCount - 1) {
+    tr.insert(at + node.nodeSize, nodeType('paragraph').create());
+  }
+  return at;
+}
+
+/** Puts an inline atom at the cursor; where text cannot go, in a new paragraph after the block. */
+function placeInline(tr: Transaction, node: PMNode, after?: number): number {
+  const { $from, $to } = tr.selection;
+  if (
+    after === undefined &&
+    $from.parent.inlineContent &&
+    $from.parent.canReplaceWith($from.index(), $to.index(), node.type)
+  ) {
+    const at = $from.pos;
+    tr.replaceSelectionWith(node, false);
+    return at;
+  }
+  const para = nodeType('paragraph').create(null, node);
+  const at = placeBlock(tr, para, after);
+  return at === null ? tr.selection.from : at + 1;
+}
+
+// ---- insert commands ---------------------------------------------------------------------------
+
+function refusal(check: Extract<InsertCheck, { ok: false }>, env: CommandEnv): CommandResult {
+  const text = env.t(check.reasonKey);
+  env.callbacks.status(text);
+  env.callbacks.announce(text);
+  return check;
+}
+
+function insertCommand(
+  view: EditorView,
+  id: PageCommandId,
+  env: CommandEnv,
+  args: Record<string, unknown>,
+  after?: number,
+): CommandResult {
+  const { state } = view;
+  const kind = INSERT_KIND[id];
+  if (kind && after === undefined) {
+    const check = canInsert(kind, state.selection.$from);
+    if (!check.ok) return refusal(check, env);
+  }
+  const tr = state.tr;
+  const said = (key: string) => {
+    env.callbacks.announce(env.t(key));
+  };
+
+  switch (id) {
+    case 'insert.choice': {
+      const taken = new Set<string>();
+      state.doc.descendants((n) => {
+        const rid = (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'];
+        if (rid) taken.add(rid);
+      });
+      const xml = createChoiceInteraction(freeResponseIdentifier(taken));
+      const at = placeBlock(tr, nodeType('interaction').create({ xml }), after);
+      if (at === null) return OK;
+      tr.setSelection(NodeSelection.create(tr.doc, at));
+      said('editor.page.cmd.choiceInserted');
+      break;
+    }
+    case 'insert.feedbackBlock': {
+      const node = nodeType('feedback_block').create(
+        {
+          'outcome-identifier': (args['outcomeIdentifier'] as string | undefined) ?? 'FEEDBACK',
+          identifier: (args['identifier'] as string | undefined) ?? 'correct',
+          'show-hide': (args['showHide'] as string | undefined) ?? 'show',
+        },
+        nodeType('paragraph').create(),
+      );
+      const at = placeBlock(tr, node, after);
+      if (at === null) return OK;
+      tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1), 1));
+      said('editor.page.cmd.feedbackInserted');
+      break;
+    }
+    case 'insert.rubricBlock': {
+      const node = nodeType('rubric_block').create(
+        { view: (args['view'] as string | undefined) ?? 'scorer' },
+        nodeType('paragraph').create(),
+      );
+      const at = placeBlock(tr, node, after);
+      if (at === null) return OK;
+      tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1), 1));
+      said('editor.page.cmd.rubricInserted');
+      break;
+    }
+    case 'insert.formula': {
+      const parsed = parseMathML(str(args['mathml']));
+      if (!parsed.ok) {
+        env.callbacks.status(env.t(parsed.reasonKey));
+        return { ok: false, reasonKey: parsed.reasonKey };
+      }
+      const spoken = (args['spoken'] as string | undefined)?.trim() || null;
+      const node = createMathNode(parsed.element, spoken);
+      const pos = args['pos'];
+      if (typeof pos === 'number' && state.doc.nodeAt(pos)?.type.name === 'math') {
+        tr.replaceWith(pos, pos + 1, node);
+        tr.setSelection(TextSelection.near(tr.doc.resolve(pos + 1)));
+        said('editor.page.cmd.formulaChanged');
+      } else {
+        const at = placeInline(tr, node, after);
+        tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1)));
+        said('editor.page.cmd.formulaInserted');
+      }
+      break;
+    }
+    case 'insert.image': {
+      const alt = str(args['alt']);
+      const decorative = args['decorative'] === true;
+      const described = alt.trim() !== '';
+      const attrs = {
+        src: str(args['src']),
+        alt: described ? alt.trim() : '',
+        needsDescription: !described && !decorative,
+      };
+      const pos = args['pos'];
+      const existing = typeof pos === 'number' ? state.doc.nodeAt(pos) : null;
+      if (typeof pos === 'number' && existing?.type.name === 'image') {
+        tr.setNodeMarkup(pos, undefined, { ...existing.attrs, ...attrs, missingData: false });
+        said('editor.page.cmd.imageChanged');
+      } else {
+        const at = placeInline(tr, nodeType('image').create(attrs), after);
+        tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1)));
+        env.callbacks.announce(
+          env.t(
+            attrs.needsDescription
+              ? 'editor.page.cmd.imageNotDescribed'
+              : 'editor.page.cmd.imageInserted',
+          ),
+        );
+      }
+      break;
+    }
+    default:
+      return OK;
+  }
+  view.dispatch(closeHistory(tr).scrollIntoView());
+  return OK;
+}
+
+/** The alternative of a refused insertion: put it right after the quote, list, table or section. */
+function insertAfterBlock(
+  view: EditorView,
+  env: CommandEnv,
+  args: Record<string, unknown>,
+): CommandResult {
+  const target = args['kind'] as PageCommandId | undefined;
+  const kind = target ? INSERT_KIND[target] : undefined;
+  if (!target || !kind) return OK;
+  const check = canInsert(kind, view.state.selection.$from);
+  if (check.ok) return insertCommand(view, target, env, args);
+  const alt = check.alternative;
+  if (!alt) return refusal(check, env);
+  const after = view.state.selection.$from.after(alt.depth);
+  return insertCommand(view, target, env, args, after);
+}
+
+// ---- blocks, headings, marks -------------------------------------------------------------------
+
+function setTextblockType(view: EditorView, type: NodeType, level?: number): boolean {
+  const { state } = view;
+  const tr = state.tr;
+  const hits: number[] = [];
+  state.doc.nodesBetween(state.selection.from, state.selection.to, (node, pos) => {
+    if (!node.isTextblock || node.type.name === 'code_block') return true;
+    if (node.type !== type || (level !== undefined && node.attrs['level'] !== level)) {
+      tr.setNodeMarkup(pos, type, level === undefined ? node.attrs : { ...node.attrs, level });
+      hits.push(pos);
+    }
+    return false;
+  });
+  if (hits.length > 0) view.dispatch(closeHistory(tr).scrollIntoView());
+  return hits.length > 0;
+}
+
+function headingCommand(view: EditorView, env: CommandEnv, ui: 1 | 2 | 3): void {
+  const level = ui + headingShift.value;
+  const { $from } = view.state.selection;
+  const current = $from.parent;
+  if (current.type.name === 'heading' && current.attrs['level'] === level) {
+    setTextblockType(view, nodeType('paragraph'));
+    env.callbacks.announce(env.t('editor.page.cmd.paragraph'));
+    return;
+  }
+  if (setTextblockType(view, nodeType('heading'), level))
+    env.callbacks.announce(env.t('editor.page.cmd.heading', { level: ui, tag: level }));
+}
+
+function markCommand(
+  view: EditorView,
+  env: CommandEnv,
+  id: string,
+  args: Record<string, unknown>,
+): void {
+  const name = MARK_OF[id];
+  if (!name) return;
+  const type = markType(name);
+  const { from, to, empty, $from } = view.state.selection;
+  const isOn = () =>
+    empty
+      ? !!type.isInSet(view.state.storedMarks ?? $from.marks())
+      : view.state.doc.rangeHasMark(from, to, type);
+  const was = isOn();
+  if (name === 'link') {
+    const href = typeof args['href'] === 'string' ? args['href'] : '';
+    if (href === '' && !was) return;
+    if (href === '' || was) toggleMark(type)(view.state, view.dispatch);
+    if (href !== '') toggleMark(type, { href })(view.state, view.dispatch);
+  } else {
+    toggleMark(type)(view.state, view.dispatch);
+  }
+  env.callbacks.announce(env.t(`editor.page.cmd.mark.${name}.${isOn() ? 'on' : 'off'}`));
+}
+
+function selectedAnnouncement(state: EditorState, env: CommandEnv): string {
+  const block = topBlock(state);
+  if (!block) return '';
+  const label = blockLabel(block.node);
+  return env.t('editor.page.cmd.blockSelected', {
+    label: env.t(label.key, label.params),
+    n: block.index + 1,
+    count: state.doc.childCount,
+  });
+}
+
+function blockCommand(view: EditorView, id: PageCommandId, env: CommandEnv): void {
+  const { state } = view;
+  switch (id) {
+    case 'block.select': {
+      const tr = selectBlock(state);
+      if (!tr) return;
+      view.dispatch(tr);
+      env.callbacks.announce(selectedAnnouncement(view.state, env));
+      return;
+    }
+    case 'block.enter': {
+      const sel = state.selection;
+      if (sel instanceof NodeSelection && sel.node.isInline) {
+        const node = sel.node;
+        if (node.type.name === 'math')
+          env.callbacks.requestDialog({
+            kind: 'formula',
+            mode: 'edit',
+            pos: sel.from,
+            mathml: mathSource(node.attrs['xml'] as XmlElement),
+            spoken: (node.attrs['spoken'] as string | null) ?? '',
+          });
+        else if (node.type.name === 'image')
+          env.callbacks.requestDialog({
+            kind: 'image',
+            mode: 'edit',
+            pos: sel.from,
+            src: (node.attrs['src'] as string | null) ?? '',
+            alt: (node.attrs['alt'] as string | null) ?? '',
+            decorative: node.attrs['needsDescription'] !== true && !node.attrs['alt'],
+          });
+        return;
+      }
+      const tr = enterBlock(state);
+      if (tr) view.dispatch(tr);
+      return;
+    }
+    case 'block.moveUp':
+    case 'block.moveDown': {
+      const up = id === 'block.moveUp';
+      const result = moveBlock(state, up ? -1 : 1);
+      if (!result) return;
+      if (!result.moved) {
+        env.callbacks.announce(
+          env.t(
+            result.edge === 'top' ? 'editor.page.cmd.alreadyTop' : 'editor.page.cmd.alreadyBottom',
+          ),
+        );
+        return;
+      }
+      view.dispatch(closeHistory(result.tr));
+      env.callbacks.announce(
+        env.t(up ? 'editor.page.cmd.movedUp' : 'editor.page.cmd.movedDown', {
+          n: result.index + 1,
+          count: result.count,
+        }),
+      );
+      return;
+    }
+    case 'block.delete': {
+      const sel = state.selection;
+      let node: PMNode;
+      if (sel instanceof NodeSelection && sel.node.isInline) {
+        node = sel.node;
+        view.dispatch(closeHistory(state.tr).deleteSelection().scrollIntoView());
+      } else {
+        const result = deleteBlock(state);
+        if (result) {
+          node = result.node;
+          view.dispatch(closeHistory(result.tr));
+        } else if (sel instanceof NodeSelection && state.doc.childCount === 1) {
+          // The item body keeps one block: the last block becomes an empty paragraph.
+          node = sel.node;
+          const tr = state.tr.replaceWith(sel.from, sel.to, nodeType('paragraph').create());
+          view.dispatch(closeHistory(tr).setSelection(TextSelection.create(tr.doc, 1)));
+        } else return;
+      }
+      const label = blockLabel(node);
+      env.callbacks.announce(
+        env.t('editor.page.cmd.deleted', { label: env.t(label.key, label.params) }),
+      );
+      return;
+    }
+    default:
+  }
+}
+
+/**
+ * Runs a command. A refused insertion changes nothing; the result has the rule and reason, and
+ * the reason is also sent to the status bar and the live region.
+ *
+ * Arguments (`args`): `insert.formula`: `mathml` (source), `spoken`, `pos` (edit that formula);
+ * `insert.image`: `src`, `alt`, `decorative`, `pos`; `insert.feedbackBlock`: `outcomeIdentifier`,
+ * `identifier`, `showHide`; `insert.rubricBlock`: `view`; `insert.afterBlock`: `kind` (the
+ * insert command that was refused) plus that command's arguments; `mark.link`: `href`.
+ */
+export function runCommand(
+  view: EditorView,
+  id: PageCommandId,
+  env: CommandEnv,
+  args: Record<string, unknown> = {},
+): CommandResult {
+  if (id.startsWith('insert.')) {
+    return id === 'insert.afterBlock'
+      ? insertAfterBlock(view, env, args)
+      : insertCommand(view, id, env, args);
+  }
+  if (id.startsWith('block.')) {
+    blockCommand(view, id, env);
+    return OK;
+  }
+  if (id.startsWith('mark.')) {
+    markCommand(view, env, id, args);
+    return OK;
+  }
+  switch (id) {
+    case 'heading.1':
+      headingCommand(view, env, 1);
+      break;
+    case 'heading.2':
+      headingCommand(view, env, 2);
+      break;
+    case 'heading.3':
+      headingCommand(view, env, 3);
+      break;
+    case 'paragraph':
+      if (setTextblockType(view, nodeType('paragraph')))
+        env.callbacks.announce(env.t('editor.page.cmd.paragraph'));
+      break;
+    case 'paste.keepTextOnly':
+      pasteTextOnlyFromClipboard(view);
+      break;
+    case 'paste.undo':
+      undoPaste(view);
+      break;
+    default:
+  }
+  return OK;
+}
+
+/** The MathML source of a formula atom, for the edit dialog. */
+function mathSource(element: XmlElement): string {
+  try {
+    return serializeXml(
+      { declaration: null, prologue: [], root: element, epilogue: [] },
+      { declaration: false },
+    );
+  } catch {
+    return '';
+  }
+}

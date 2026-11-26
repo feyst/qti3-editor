@@ -16,8 +16,11 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@qti3-editor/editor": "workspace:*",
     "@qti3-editor/platform": "workspace:*",
+    "@qti3-editor/qti-model": "workspace:*",
     "@qti3-editor/ui": "workspace:*",
+    "@tiptap/pm": "3.35.0",
     "i18next": "27.2.9",
     "react": "19.3.1",
     "react-dom": "19.3.1",

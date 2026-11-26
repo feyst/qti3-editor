@@ -1,4 +1,5 @@
 import type { I18nKey } from '@qti3-editor/ui';
+import { editorT, type AppTextKey } from './editorTexts';
 
 /**
  * Stable control ids of every UI control in the shell that sets a QTI element or attribute.
@@ -8,9 +9,10 @@ import type { I18nKey } from '@qti3-editor/ui';
 export interface ControlInfo {
   /** XSD path in `spec/coverage`, e.g. `qti-assessment-item/@title`. */
   readonly xsdPath: string;
-  readonly labelKey: I18nKey;
+  /** A key of the shell's own texts, or (page controls) of the page's `editor` namespace. */
+  readonly labelKey: I18nKey | AppTextKey;
   /** Where it lives in the UI. */
-  readonly where: 'properties' | 'item' | 'page';
+  readonly where: 'properties' | 'item' | 'page' | 'accessibility';
 }
 
 export const CONTROLS = {
@@ -49,32 +51,72 @@ export const CONTROLS = {
     labelKey: 'props.item.toolVersion',
     where: 'item',
   },
-  'choice.maxChoices': {
-    xsdPath: 'qti-choice-interaction/@max-choices',
-    labelKey: 'props.choice.maxChoices',
+  'page.heading.level': {
+    xsdPath: 'qti-item-body/h2',
+    labelKey: 'page.props.headingLevel',
     where: 'properties',
   },
-  'choice.minChoices': {
-    xsdPath: 'qti-choice-interaction/@min-choices',
-    labelKey: 'props.choice.minChoices',
+  'page.lang': { xsdPath: 'span/@lang', labelKey: 'page.props.language', where: 'properties' },
+  'page.classes': { xsdPath: 'p/@class', labelKey: 'page.props.look', where: 'properties' },
+  'page.image.description': {
+    xsdPath: 'img/@alt',
+    labelKey: 'page.props.description',
     where: 'properties',
   },
-  'choice.shuffle': {
-    xsdPath: 'qti-choice-interaction/@shuffle',
-    labelKey: 'props.choice.shuffle',
+  'page.role': { xsdPath: 'p/@role', labelKey: 'page.props.role', where: 'accessibility' },
+  'page.ariaLabel': {
+    xsdPath: 'p/@aria-label',
+    labelKey: 'page.props.screenReaderLabel',
+    where: 'accessibility',
+  },
+  'page.describedBy': {
+    xsdPath: 'p/@aria-describedby',
+    labelKey: 'page.props.describedBy',
+    where: 'accessibility',
+  },
+  'page.suppressTts': {
+    xsdPath: 'p/@data-qti-suppress-tts',
+    labelKey: 'page.props.doNotRead',
+    where: 'accessibility',
+  },
+  'page.image.decorative': {
+    xsdPath: 'img/@alt',
+    labelKey: 'page.props.decorative',
     where: 'properties',
   },
-  'choice.correctAnswer': {
-    xsdPath: 'qti-correct-response/qti-value',
-    labelKey: 'props.choice.correctAnswer',
+  'page.id': { xsdPath: 'p/@id', labelKey: 'page.props.id', where: 'properties' },
+  'page.label': { xsdPath: 'p/@label', labelKey: 'page.props.label', where: 'properties' },
+  'page.dir': { xsdPath: 'p/@dir', labelKey: 'page.props.dir', where: 'properties' },
+  'page.feedback.showHide': {
+    xsdPath: 'qti-feedback-block/@show-hide',
+    labelKey: 'page.props.showHide',
     where: 'properties',
   },
-  'choice.markCorrect': {
-    xsdPath: 'qti-correct-response/qti-value',
-    labelKey: 'doc.markCorrect',
-    where: 'page',
+  'page.feedback.outcome': {
+    xsdPath: 'qti-feedback-block/@outcome-identifier',
+    labelKey: 'page.props.outcome',
+    where: 'properties',
   },
-  'choice.addAnswer': { xsdPath: 'qti-simple-choice', labelKey: 'doc.addAnswer', where: 'page' },
+  'page.feedback.identifier': {
+    xsdPath: 'qti-feedback-block/@identifier',
+    labelKey: 'page.props.condition',
+    where: 'properties',
+  },
+  'page.rubric.view': {
+    xsdPath: 'qti-rubric-block/@view',
+    labelKey: 'page.props.view',
+    where: 'properties',
+  },
+  'page.rubric.use': {
+    xsdPath: 'qti-rubric-block/@use',
+    labelKey: 'page.props.use',
+    where: 'properties',
+  },
+  'page.listNumbering': {
+    xsdPath: 'ol/@class',
+    labelKey: 'page.props.listNumbering',
+    where: 'properties',
+  },
 } as const satisfies Record<string, ControlInfo>;
 
 export type ControlId = keyof typeof CONTROLS;
@@ -82,3 +124,8 @@ export type ControlId = keyof typeof CONTROLS;
 /** XML attribute (or element) names of the controls, as shown with "Show QTI names". */
 export const qtiName = (id: ControlId): string =>
   (CONTROLS[id].xsdPath.split('/').pop() ?? '').replace(/^@/, '');
+
+/** The visible name of a control; page controls use the `editor` namespace. */
+export function controlLabel(info: ControlInfo, t: (key: I18nKey) => string): string {
+  return info.labelKey.startsWith('page.') ? editorT(info.labelKey) : t(info.labelKey as I18nKey);
+}

@@ -1,11 +1,18 @@
 import { TreeView, type TreeRow } from '@qti3-editor/ui';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { itemToXml } from './itemModel';
 import { useShell } from './context';
 import { STRUCTURE_NODES } from './structure';
 import type { Doc } from './store';
 
-export function XmlView() {
+export function XmlView({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
+  const { controller } = useShell();
+  const xml = useMemo(() => {
+    const item = controller.page.currentItem(doc.id);
+    return item ? itemToXml(item) : '';
+  }, [controller, doc.id]);
   return (
     <textarea
       className="qe-xml"
@@ -13,8 +20,8 @@ export function XmlView() {
       readOnly
       aria-readonly="true"
       aria-label={t('doc.xmlTitle')}
-      value={t('doc.placeholderView', { view: t('menu.view.xml') })}
-      rows={12}
+      value={xml}
+      rows={24}
     />
   );
 }
@@ -57,5 +64,5 @@ export function StructureView({ doc }: { doc: Doc }) {
 }
 
 export function OtherViews({ doc }: { doc: Doc }) {
-  return doc.view === 'structure' ? <StructureView doc={doc} /> : <XmlView />;
+  return doc.view === 'structure' ? <StructureView doc={doc} /> : <XmlView doc={doc} />;
 }

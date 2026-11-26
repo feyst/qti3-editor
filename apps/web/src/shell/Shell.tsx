@@ -1,6 +1,5 @@
 import {
   CommandSearch,
-  ContextGroup,
   DocumentTabs,
   IconBold,
   IconCheck,
@@ -316,10 +315,6 @@ export function Shell() {
       ...extra,
     };
   };
-  const questionSelected =
-    doc?.question && (doc.selection.kind === 'question' || doc.selection.kind === 'answer');
-  const markedCorrect =
-    doc?.question && doc.selection.kind === 'answer' && doc.question.correctId === doc.selection.id;
   const toolbarDisabled = preview;
 
   const problems = doc ? computeProblems(doc) : [];
@@ -531,37 +526,6 @@ export function Shell() {
               planned('insert.equation', t('toolbar.equation')),
             ]}
           />
-          <ContextGroup name={questionSelected ? t('context.multipleChoice') : null}>
-            {questionSelected ? (
-              <>
-                <ToolButton
-                  {...commandButton('context.markCorrect', t('context.markCorrect'), null, {
-                    text: t('context.markCorrect'),
-                    pressed: Boolean(markedCorrect),
-                    controlId: 'choice.markCorrect.toolbar',
-                  })}
-                />
-                <ToolButton
-                  {...commandButton('context.addAnswer', t('context.addAnswer'), null, {
-                    text: t('context.addAnswer'),
-                    controlId: 'choice.addAnswer.toolbar',
-                  })}
-                />
-                <ToolButton
-                  {...commandButton('answer.moveUp', t('context.moveUp'), null, {
-                    text: t('context.moveUp'),
-                    controlId: 'choice.moveUp.toolbar',
-                  })}
-                />
-                <ToolButton
-                  {...commandButton('answer.moveDown', t('context.moveDown'), null, {
-                    text: t('context.moveDown'),
-                    controlId: 'choice.moveDown.toolbar',
-                  })}
-                />
-              </>
-            ) : null}
-          </ContextGroup>
           <div className="qe-toolbar-spacer" />
           <ToolButton
             {...commandButton('item.check', t('toolbar.check'), <IconCheck />, {
@@ -685,8 +649,8 @@ export function Shell() {
                 problems={problems.map((p) => ({
                   id: p.id,
                   severity: p.severity,
-                  message: t(p.messageKey),
-                  place: p.params ? t(p.placeKey, p.params) : t(p.placeKey),
+                  message: p.message,
+                  place: p.place,
                   onActivate: () => {
                     controller.goToProblem(p);
                   },
