@@ -85,6 +85,7 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 | [TEST-08](#test-08) | Geen lege secties | qti-assessment-section | error | – |
 | [LANG-01](#lang-01) | lang en xml:lang spreken elkaar niet tegen | de 117 elementen met zowel lang als xml:lang | warning | – |
 | [EXPR-04](#expr-04) | Verboden attribuutwaarden in expressies | qti-round-to, qti-equal-rounded, qti-index, qti-repeat, qti-pattern-match/@pa… | error | – |
+| [INLINE-01](#inline-01) | required en min-choices bij inline choice | qti-inline-choice-interaction | error | – |
 
 ## EXT-01
 
@@ -811,6 +812,16 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 - Controle: `letterlijke waarden binnen het toegestane bereik; '^' of '$' in een patroon ⇒ waarschuwing.`
 - Ernst: error
 - specRef: `info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures`, `info§5.72#Data_Index`, `info§2.11#Main2p11`
+- Bron: info-model
+
+## INLINE-01
+
+**required en min-choices bij inline choice.** min-choices is bij een inline choice hoogstens 1 (de respons is altijd single). required="true" en min-choices="1" betekenen hetzelfde; staan ze tegenstrijdig (de ene eist een keuze, de andere niet), dan is dat een waarschuwing en geldt de strengste (ADR 0020).
+
+- Context: qti-inline-choice-interaction
+- Controle: `@min-choices ≤ 1 (error); (@required='true') = (@min-choices ≥ 1) anders warning.`
+- Ernst: error
+- specRef: `info§5.74.2#DataCharacteristic_InlineChoiceInteraction.Attr_required`, `info§5.74.3#DataCharacteristic_InlineChoiceInteraction.Attr_min-choices`
 - Bron: info-model
 
 ## Weggelaten bronregels

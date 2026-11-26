@@ -1374,6 +1374,22 @@
         "info-model"
       ],
       "correction": null
+    },
+    {
+      "id": "INLINE-01",
+      "title": "required en min-choices bij inline choice",
+      "requirement": "min-choices is bij een inline choice hoogstens 1 (de respons is altijd single). required=\"true\" en min-choices=\"1\" betekenen hetzelfde; staan ze tegenstrijdig (de ene eist een keuze, de andere niet), dan is dat een waarschuwing en geldt de strengste (ADR 0020).",
+      "context": "qti-inline-choice-interaction",
+      "check": "@min-choices ≤ 1 (error); (@required='true') = (@min-choices ≥ 1) anders warning.",
+      "severity": "error",
+      "specRef": [
+        "info§5.74.2#DataCharacteristic_InlineChoiceInteraction.Attr_required",
+        "info§5.74.3#DataCharacteristic_InlineChoiceInteraction.Attr_min-choices"
+      ],
+      "source": [
+        "info-model"
+      ],
+      "correction": null
     }
   ],
   "removed": [
