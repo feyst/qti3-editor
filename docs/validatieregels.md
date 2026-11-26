@@ -10,7 +10,7 @@ testen dan bedoeld, en aangevuld met eisen uit de klassebeschrijvingen van het I
 Model die de XSD niet afdwingt, plus XSD-eisen die libxml2 niet controleert (IDREF). De bron
 staat per regel. De eisen staan in eigen woorden; de normatieve tekst staat achter de `specRef`.
 
-Ernst: **error**: Het document schendt een normatieve eis; de editor mag het niet zo opslaan zonder melding. **warning**: Toegestaan volgens de letter van de spec, maar vrijwel zeker niet bedoeld of slecht ondersteund.
+Ernst: **error**: Het document schendt een normatieve eis; de editor mag het niet zo opslaan zonder melding. **warning**: Toegestaan volgens de letter van de spec, maar vrijwel zeker niet bedoeld of slecht ondersteund. **note**: Geldige QTI, maar onvoltooid werk (ADR 0013, 0022): komt in de problemenlijst als hint, blokkeert niets, ook export niet.
 
 ## Overzicht
 
@@ -87,6 +87,11 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 | [EXPR-04](#expr-04) | Verboden attribuutwaarden in expressies | qti-round-to, qti-equal-rounded, qti-index, qti-repeat, qti-pattern-match/@pa… | error | – |
 | [INLINE-01](#inline-01) | required en min-choices bij inline choice | qti-inline-choice-interaction | error | – |
 | [ALT-01](#alt-01) | Afbeelding nog niet beschreven | img (ook in picture, qti-gap-img en als achtergrond van grafische interacties) | error | – |
+| [INC-01](#inc-01) | Interactie zonder juist antwoord | qti-choice-interaction, qti-order-interaction, qti-associate-interaction, qti… | note | – |
+| [INC-02](#inc-02) | Lege keuze | qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap-t… | note | – |
+| [INC-03](#inc-03) | Volgorde met één keuze | qti-order-interaction, qti-graphic-order-interaction | note | – |
+| [INC-04](#inc-04) | SCORE zonder response processing | qti-assessment-item met qti-outcome-declaration[@identifier='SCORE'] | note | – |
+| [INC-05](#inc-05) | Lege item body | qti-item-body | note | – |
 
 ## EXT-01
 
@@ -834,6 +839,56 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 - Ernst: error
 - specRef: `info§5.69.2#DataCharacteristic_Img.Attr_alt`, `info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension`
 - Bron: editor (ADR 0013, 0019)
+
+## INC-01
+
+**Interactie zonder juist antwoord.** Een interactie die automatisch te scoren is, heeft in haar response-declaratie geen qti-correct-response en geen qti-mapping of qti-area-mapping. Dat is geldige QTI (qti-correct-response is optioneel), maar er is dan niets om tegen te scoren. Uitgezonderd: interacties die naar hun aard handmatig of niet gescoord worden (extended text, upload, drawing, media, end attempt, custom, PCI). Een ontbrekende correct response bij een RP-template valt onder RPT-01 (error), niet hieronder.
+
+- Context: qti-choice-interaction, qti-order-interaction, qti-associate-interaction, qti-match-interaction, qti-gap-match-interaction, qti-inline-choice-interaction, qti-hottext-interaction, qti-text-entry-interaction, qti-hotspot-interaction, qti-select-point-interaction, qti-graphic-order-interaction, qti-graphic-associate-interaction, qti-graphic-gap-match-interaction, qti-position-object-interaction, qti-slider-interaction
+- Controle: `declaratie van @response-identifier heeft geen qti-correct-response, qti-mapping of qti-area-mapping ⇒ note.`
+- Ernst: note
+- specRef: `info§5.35#Data_CorrectResponse`, `info§5.115#Data_ResponseDeclaration`
+- Bron: editor (ADR 0013, 0022)
+
+## INC-02
+
+**Lege keuze.** Een keuze heeft geen inhoud: geen tekst (na witruimte), geen img, picture, object, math of andere inhoud. Geldig volgens de XSD, maar de kandidaat ziet een leeg antwoord. Niet voor elementen die per definitie leeg zijn (qti-gap, qti-hotspot-choice, qti-associable-hotspot).
+
+- Context: qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap-text, qti-hottext
+- Controle: `normalize-space(.) = '' and not(.//*[self::img or self::picture or self::object or self::m:math or self::audio or self::video or self::svg]) ⇒ note.`
+- Ernst: note
+- specRef: `info§5.132#Data_SimpleChoice`, `info§5.131#Data_SimpleAssociableChoice`
+- Bron: editor (ADR 0013, 0022)
+
+## INC-03
+
+**Volgorde met één keuze.** Een order- of graphic-order-interactie met minder dan twee keuzes heeft niets te ordenen. De XSD vraagt er minstens één.
+
+- Context: qti-order-interaction, qti-graphic-order-interaction
+- Controle: `count(qti-simple-choice | qti-hotspot-choice) < 2 ⇒ note.`
+- Ernst: note
+- specRef: `info§5.97#Data_OrderInteraction`
+- Bron: editor (ADR 0013, 0022)
+
+## INC-04
+
+**SCORE zonder response processing.** Het item declareert een outcome SCORE maar heeft geen qti-response-processing, en SCORE heeft geen external-scored. SCORE houdt dan altijd zijn defaultwaarde. Met external-scored (human of externalMachine) wordt de score buiten het item gezet; dan geen melding.
+
+- Context: qti-assessment-item met qti-outcome-declaration[@identifier='SCORE']
+- Controle: `not(qti-response-processing) and not(qti-outcome-declaration[@identifier='SCORE']/@external-scored) ⇒ note.`
+- Ernst: note
+- specRef: `info§4.6#Root_ResponseProcessing`, `info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored`
+- Bron: editor (ADR 0013, 0022)
+
+## INC-05
+
+**Lege item body.** De item body heeft geen zichtbare inhoud: geen tekst (na witruimte), geen interactie, afbeelding, media, math of include. Geldig volgens de XSD, maar er is niets om te tonen.
+
+- Context: qti-item-body
+- Controle: `normalize-space(.) = '' and geen element behalve lege p/div/span/br ⇒ note.`
+- Ernst: note
+- specRef: `info§5.79#Data_ItemBody`
+- Bron: editor (ADR 0013, 0022)
 
 ## Weggelaten bronregels
 
