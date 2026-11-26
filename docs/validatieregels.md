@@ -48,7 +48,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [ARIA-02](#aria-02) | Beperkte role op h1 | h1 | spec | error | opmerking |
 | [PCI-01](#pci-01) | Contextvariabele van een PCI bestaat | qti-portable-custom-interaction/qti-context-variable | spec | error | – |
 | [PCI-02](#pci-02) | Templatevariabele van een PCI bestaat | qti-portable-custom-interaction/qti-template-variable | spec | error | attribuutnaam |
-| [LABEL-01](#label-01) | label vraagt tool-name en tool-version | qti-item-body en zijn nakomelingen met @label, behalve qti-printed-variable; … | spec | error | – |
+| [LABEL-01](#label-01) | label vraagt tool-name en tool-version | qti-item-body en zijn nakomelingen met @label, behalve qti-printed-variable e… | spec | error | – |
 | [DECL-01](#decl-01) | Variabele-identifiers zijn uniek en niet gereserveerd | qti-context-declaration, qti-response-declaration, qti-outcome-declaration, q… | spec | error | – |
 | [DECL-02](#decl-02) | Base-type hoort bij de cardinality | alle vier soorten declaraties | spec | error | – |
 | [VAL-01](#val-01) | Waarden passen bij de declaratie | qti-correct-response, qti-default-value (in alle declaraties) | spec | error | – |
@@ -462,14 +462,14 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## LABEL-01
 
-**label vraagt tool-name en tool-version.** Gebruikt een item het label-attribuut van de inhoudselementen (BaseSequence*, BasePromptInteraction, ItemBody), dan moeten tool-name en tool-version op qti-assessment-item gezet zijn. Niet bedoeld: het label van qti-assessment-item en qti-assessment-stimulus zelf (leesbare naam), van qti-digital-material (ItemFileInfo: beschrijving van het bestand) en van qti-printed-variable (tooltip); die hebben elk een eigen definitie zonder deze eis.
+**label vraagt tool-name en tool-version.** Gebruikt een item het label-attribuut van de inhoudselementen (BaseSequence*, BasePromptInteraction, ItemBody), dan moeten tool-name en tool-version op qti-assessment-item gezet zijn. Niet bedoeld: het label van qti-assessment-item en qti-assessment-stimulus zelf (leesbare naam), van qti-digital-material (ItemFileInfo: beschrijving van het bestand) en van qti-printed-variable (tooltip); die hebben elk een eigen definitie zonder deze eis. Ook niet: label op track; daar is het de zichtbare naam van het tekstspoor in de ondertitelkeuze (impl §3.7.9.3), niet een auteurslabel (ADR 0024).
 
-- Context: qti-item-body en zijn nakomelingen met @label, behalve qti-printed-variable; qti-digital-material valt erbuiten
-- Controle: `//qti-item-body/descendant-or-self::*[@label][not(self::qti-printed-variable)] ⇒ /qti-assessment-item/@tool-name and /qti-assessment-item/@tool-version.`
+- Context: qti-item-body en zijn nakomelingen met @label, behalve qti-printed-variable en track; qti-digital-material valt erbuiten
+- Controle: `//qti-item-body/descendant-or-self::*[@label][not(self::qti-printed-variable or self::track)] ⇒ /qti-assessment-item/@tool-name and /qti-assessment-item/@tool-version.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§5.20.5#DataCharacteristic_BaseSequenceXBase.Attr_label`
-- Bron: info-model
+- specRef: `info§5.20.5#DataCharacteristic_BaseSequenceXBase.Attr_label`, `info§5.17.5#DataCharacteristic_BaseSequenceEmpty.Attr_label`, `impl§3.7.9.3#audio-and-video-tracks`
+- Bron: info-model, impl
 
 ## DECL-01
 

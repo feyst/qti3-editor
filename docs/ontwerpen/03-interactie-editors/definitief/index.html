@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interaction editors A</title>
+<title>Interaction editors</title>
 <link rel="stylesheet" href="../../00-visuele-richtlijn/definitief/tokens.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>
-/* Step 3a, variant A. Shell = ADR 0012 / schil.md, page = ADR 0019 / 02 definitief, tokens = ADR 0005. */
+/* Step 3a, final design (ADR 0023): variant A with the take-overs from B and C. Shell = ADR 0012 / schil.md, page = ADR 0019 / 02 definitief, tokens = ADR 0005. */
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { background: var(--qe-panel); color: var(--qe-text); font: var(--qe-fs-ui)/1.45 var(--qe-font-ui); }
@@ -101,7 +101,9 @@ aside.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-
 .key { display: flex; gap: 4px; align-items: center; }
 .kbtn { font: var(--qe-fs-m) var(--qe-font-ui); height: 24px; padding: 0 8px; border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); color: var(--qe-page-text); border-radius: var(--qe-radius); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .kbtn:hover { background: #F1EEE8; }
-.kbtn[aria-pressed="true"].ok { border-color: var(--qe-page-ok); color: var(--qe-page-ok); font-weight: 600; }
+.kbtn[aria-pressed="true"].ok { border-color: var(--qe-page-ok); color: var(--qe-page-ok); background: var(--qe-page-ok-weak); font-weight: 600; }
+.kbtn[aria-disabled="true"] { opacity: .55; }
+.stays { font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-accent); }
 .kbtn.pin[aria-pressed="true"] { border-color: var(--qe-page-accent); color: var(--qe-page-accent); }
 .kbtn .i { width: 13px; height: 13px; }
 .kbtn.quiet { border-color: transparent; }
@@ -120,9 +122,12 @@ aside.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-
 .grid th, .grid td { border: 1px solid var(--qe-page-rule); padding: 3px 8px; text-align: center; }
 .grid th { font-weight: 600; background: #F4F2ED; }
 .grid th[scope="row"] { text-align: left; }
-.grid td[role="gridcell"] { cursor: default; min-width: 70px; }
-.grid td[role="gridcell"]:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: -2px; }
-.grid td[aria-checked="true"] { background: var(--qe-page-ok-weak); color: var(--qe-page-ok); font-weight: 600; }
+.grid td.pcell { cursor: default; min-width: 70px; }
+.grid td.pcell.on { background: var(--qe-page-ok-weak); color: var(--qe-page-ok); font-weight: 600; }
+.grid td.none { background: #EEEBE5; }
+.grid input.pc { width: 16px; height: 16px; margin: 0; accent-color: var(--qe-page-ok); }
+.grid input.pc:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.gridhelp { font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-muted); margin: 3px 0 0; }
 /* gaps, inline chips */
 .bank { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0; }
 .chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--qe-page-control); padding: 0 6px; min-height: 26px; background: var(--qe-page-bg); }
@@ -135,7 +140,9 @@ aside.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-
 .gap:focus-visible, .ichip:focus-visible, .tchip:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
 .gap.is-sel, .ichip.is-sel, .tchip.is-sel { border: 2px solid var(--qe-page-accent); }
 .gap .i, .ichip .i, .tchip .i { width: 12px; height: 12px; }
-.hot { border-bottom: 2px dotted var(--qe-page-accent); cursor: default; }
+.hot { border-bottom: 2px dotted var(--qe-page-accent); cursor: default; padding: 0 1px; }
+.hot:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 1px; }
+.hot.is-sel { box-shadow: 0 0 0 2px var(--qe-page-accent); }
 .hot.ok { background: var(--qe-page-ok-weak); border-bottom-style: solid; border-bottom-color: var(--qe-page-ok); }
 .box { border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); }
 .extbox { margin-top: 4px; padding: 6px 8px; color: var(--qe-page-muted); font: var(--qe-fs-m)/1.5 var(--qe-font-ui); }
@@ -148,6 +155,7 @@ aside.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-
 .try { background: #FBFAF7; }
 .try .cand { display: flex; gap: 8px; align-items: center; padding: 4px 6px; border: 1px solid var(--qe-page-rule); margin-bottom: 4px; background: var(--qe-page-bg); }
 .try .tryres { font: 600 var(--qe-fs-m) var(--qe-font-ui); }
+.pop .tryzone { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--qe-rule); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 /* properties */
 .crumbs { padding: 6px 10px 0; font-size: var(--qe-fs-s); }
@@ -201,11 +209,15 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
 .carry { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); }
 .carry th, .carry td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--qe-rule); vertical-align: top; }
 .carry th { color: var(--qe-text-muted); font-weight: 600; }
+.carry td.np { color: var(--qe-error); font-weight: 600; }
+.btn[disabled] { opacity: .5; }
 .gallery { position: absolute; z-index: 60; width: 520px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
 .gallery h4 { grid-column: 1 / -1; margin: 6px 4px 2px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
 .gallery [role="menuitem"] { display: grid; grid-template-columns: 22px 1fr; align-items: center; padding: 3px 6px; cursor: default; }
 .gallery [role="menuitem"]:focus { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 2px 0 0 var(--qe-accent); outline: none; }
 .gallery [role="menuitem"] small { grid-column: 2; color: var(--qe-text-muted); }
+.gallery [role="menuitem"][aria-disabled="true"] > span { color: var(--qe-text-muted); }
+.gallery [role="menuitem"][aria-disabled="true"] small { color: var(--qe-warn); }
 .rowmenu { position: absolute; z-index: 75; min-width: 230px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); padding: 4px 0; margin: 0; list-style: none; font: var(--qe-fs-ui) var(--qe-font-ui); }
 .rowmenu [role="menuitem"] { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 3px 12px; }
 .rowmenu [role="menuitem"]:focus { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 2px 0 0 var(--qe-accent); outline: none; }
@@ -245,11 +257,11 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
 </defs></svg>
 
 <header class="demo">
-  <h1>Step 3a · Interaction editors · variant A</h1>
+  <h1>Step 3a · Interaction editors · final design</h1>
   <span class="note" style="margin:0">One anatomy for every interaction: tab · rows with a gutter and an answer key · footer with the summary and <b>Try it</b>. Properties always has the same four sections.</span>
 </header>
 <ol class="path" id="path" aria-label="Paths">
-  <li data-s="p1">1 Multiple choice: 4 answers, pick 2, last fixed, two correct</li><li data-s="p2">2 Order</li><li data-s="p3">3 Match 2 × 3</li><li data-s="p4">4 Gap match in a sentence</li><li data-s="p5">5 Inline choice</li><li data-s="p6">6 Text entry, two accepted answers</li><li data-s="p7">7 Extended text with expected lines</li><li data-s="p8">8 Choice → order</li><li data-s="try">Try it on an object</li>
+  <li data-s="p1">1 Multiple choice: 4 answers, pick 2, last fixed, two correct</li><li data-s="p2">2 Order</li><li data-s="p3">3 Match 2 × 3</li><li data-s="p4">4 Gap match in a sentence</li><li data-s="p5">5 Inline choice</li><li data-s="p6">6 Text entry, two accepted answers</li><li data-s="p7">7 Extended text with expected lines</li><li data-s="p8">8 Choice → order</li><li data-s="p9">9 Associate (connect pairs)</li><li data-s="p10">10 Hottext (select words)</li><li data-s="try">Try it on an object</li>
 </ol>
 
 <div class="stage">
@@ -296,7 +308,7 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
   <div id="live" class="sr" role="status" aria-live="polite"></div>
   <div class="scrim" id="scrim" hidden></div>
 </div>
-<p class="note">Keyboard (adds to ADR 0019's block model): <kbd>Esc</kbd> selects the object · <kbd>Enter</kbd> in an answer = next/new answer · <kbd>Backspace</kbd> in an empty answer removes it · <kbd>Ctrl+Enter</kbd> (⌘↩) marks the answer at the cursor correct — a key that does not depend on Tab, because Safari skips buttons · <kbd>Alt+Shift+↑/↓</kbd> moves the answer at the cursor (the object when it is selected) · <kbd>Shift+F10</kbd> answer menu · arrows + <kbd>Space</kbd> in the pairs grid · <kbd>Ctrl+Shift+F2</kbd> Try it (this object only) · <kbd>Esc</kbd> back.</p>
+<p class="note" id="obj-help">Keyboard (adds to ADR 0019's block model): <kbd>Esc</kbd> selects the object, also from a button on it · <kbd>Enter</kbd> in an answer = next/new answer · <kbd>Backspace</kbd> in an empty answer removes it · <kbd>Ctrl+Enter</kbd> (<kbd>⌘↩</kbd>) marks the answer at the cursor correct; it does not depend on Tab, because Safari skips buttons · <kbd>Alt+Shift+↑/↓</kbd> moves the answer at the cursor (the object when it is selected) · <kbd>Shift+F10</kbd> menu of the answer, word or object · pairs grid: arrows, <kbd>Space</kbd> · <kbd>Ctrl+G</kbd> (<kbd>⌘G</kbd>) makes a gap of the selected word · on a gap or selectable word: <kbd>Enter</kbd> edits or marks correct, <kbd>Delete</kbd> turns it back into text · <kbd>Ctrl+Shift+F2</kbd> Try it (this object only) · <kbd>Ctrl+Z</kbd> undoes a type change or a removal.</p>
 </div>
 
 <script>
@@ -330,7 +342,16 @@ var TYPES = {
   hot: { name: 'Select words in a text', icon: 'i-hot', qti: 'qti-hottext-interaction' }
 };
 function L(i) { return String.fromCharCode(65 + i); }
-function mkChoice(text) { return { id: uid('c'), text: text || '', fixed: false, tid: '', showhide: 'show' }; }
+function mkChoice(text, matchMax) { var c = { id: uid('c'), text: text || '', fixed: false, tid: '', showhide: 'show' }; if (matchMax != null) c.matchMax = matchMax; return c; }
+/* names used in announcements: always the item text, never an empty slot (jury 3a, a11y) */
+function q(t) { return '“' + String(t).trim() + '”'; }
+function choiceName(o, c) {
+  if (!c) return '';
+  if (o.type === 'match') { var si = o.src.indexOf(c); if (si >= 0) return c.text.trim() ? q(c.text) : 'left item ' + (si + 1); var ti = o.tgt.indexOf(c); return c.text.trim() ? q(c.text) : 'right item ' + L(ti); }
+  var i = (o.choices || []).indexOf(c);
+  return (o.type === 'assoc' ? 'item ' + (i + 1) : 'answer ' + L(i)) + (c.text.trim() ? ' ' + q(c.text) : '');
+}
+function hotText(o, id) { var m = o.html.match(new RegExp('<span data-hot="' + id + '">([^<]*)</span>')); return m ? m[1] : id; }
 
 M.blocks = [
   { k: 'h2', id: 'b1', html: 'Plants and light' },
@@ -374,13 +395,16 @@ function create(type) {
   var o = { id: uid('o'), type: type, rid: nextRid(), prompt: '', cls: [], msgMin: '', msgMax: '' };
   if (type === 'choice') Object.assign(o, { choices: [mkChoice(), mkChoice(), mkChoice()], correct: [], max: 1, min: 0, shuffle: false, orient: 'vertical', labels: 'upper-alpha', suffix: 'none', stacking: 0 });
   if (type === 'order') Object.assign(o, { choices: [mkChoice(), mkChoice(), mkChoice()], shuffle: true, part: false, min: 1, max: 3, orient: 'vertical' });
-  if (type === 'match') Object.assign(o, { src: [mkChoice(), mkChoice()], tgt: [mkChoice(), mkChoice(), mkChoice()], pairs: [], max: 0, min: 0, shuffle: false, tabular: false });
-  if (type === 'assoc') Object.assign(o, { choices: [mkChoice('Sun'), mkChoice('Leaf'), mkChoice('Light'), mkChoice('Chlorophyll')], pairs: [], max: 2, min: 0, shuffle: false });
-  if (type === 'gap') { var g1 = uid('g'); Object.assign(o, { words: [], html: '', gaps: {}, max: 1, min: 0, shuffle: true, reuse: false }); }
+  // ADR 0020 §2: rows match-max 1, columns 0, max-associations = number of rows (multiple), follows the rows until the author sets it
+  if (type === 'match') Object.assign(o, { src: [mkChoice('', 1), mkChoice('', 1)], tgt: [mkChoice('', 0), mkChoice('', 0), mkChoice('', 0)], pairs: [], max: 2, maxAuto: true, min: 0, shuffle: false, tabular: false });
+  // associate: same rule, one list. Every item in at most one pair (match-max 1); max-associations = half the items, following the list
+  if (type === 'assoc') Object.assign(o, { choices: [mkChoice('', 1), mkChoice('', 1), mkChoice('', 1), mkChoice('', 1)], pairs: [], max: 2, maxAuto: true, min: 0, shuffle: false });
+  // gap match and hottext are never created empty: makeFromSelection() fills html, words/gaps, hots (ADR 0023 point 3)
+  if (type === 'gap') Object.assign(o, { words: [], html: '', gaps: {}, max: 1, maxAuto: true, min: 0, shuffle: true, reuse: false });
   if (type === 'inline') Object.assign(o, { options: [], correct: '', dataPrompt: 'Choose…', label: '', required: false, shuffle: false });
   if (type === 'text') Object.assign(o, { answers: [''], ignoreCase: true, baseType: 'string', expLen: '', pattern: '', placeholder: '', format: '', width: '' });
   if (type === 'ext') Object.assign(o, { lines: 5, placeholder: '', format: 'plain', counter: '', maxStr: 1, minStr: 0, baseType: 'string', expLen: '' });
-  if (type === 'hot') Object.assign(o, { html: 'Plants need <span data-hot="h1">light</span>, <span data-hot="h2">water</span> and <span data-hot="h3">music</span> to grow.', correct: [], max: 2, min: 0 });
+  if (type === 'hot') Object.assign(o, { html: '', correct: [], max: 1, min: 0, ctlHidden: false, unselHidden: false });
   M.objs[o.id] = o;
   return o;
 }
@@ -390,7 +414,7 @@ function render() {
   page.innerHTML = M.blocks.map(function (b) {
     if (b.k === 'obj') return objHtml(M.objs[b.id]);
     var tag = b.k === 'h2' ? 'h2' : 'p';
-    return '<' + tag + ' class="blk ph" data-b="' + b.id + '" contenteditable="true" aria-label="' + (tag === 'h2' ? 'Heading' : 'Paragraph') + '" data-ph="Type here, or select a word and use the context group in the toolbar.">' + inlineHtml(b.html) + '</' + tag + '>';
+    return '<' + tag + ' class="blk ph" data-b="' + b.id + '" contenteditable="true" data-ph="Type here, or select a word and use the context group in the toolbar.">' + inlineHtml(b.html) + '</' + tag + '>';
   }).join('');
   bindPage(); renderProps(); renderProblems(); renderCtx();
 }
@@ -414,22 +438,22 @@ function summary(o) {
     case 'choice':
       n = o.correct.length;
       return (n ? '<span class="ok-t">' + svg('i-check') + ' <b>' + n + ' correct</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' No correct answer yet</span>') + ' · students pick ' + (o.max === 1 ? 'one' : o.max === 0 ? 'any number' : 'up to ' + o.max) + (o.min > 0 ? ' (at least ' + o.min + ')' : '') + (o.shuffle ? ' · shuffled' + (o.choices.some(function (c) { return c.fixed; }) ? ' (' + o.choices.map(function (c, i) { return c.fixed ? L(i) : ''; }).filter(Boolean).join(', ') + ' stays put)' : '') : '');
-    case 'order': return '<span class="ok-t">' + svg('i-check') + ' <b>Correct order: as listed</b></span> · ' + (o.shuffle ? 'students see them shuffled' : '<span class="warn-t">not shuffled: students see the answer</span>') + (o.part ? ' · they order ' + o.min + '–' + o.max + ' of ' + o.choices.length : '');
-    case 'match': return (o.pairs.length ? '<span class="ok-t">' + svg('i-check') + ' <b>' + o.pairs.length + ' correct pair' + (o.pairs.length > 1 ? 's' : '') + '</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' Mark the correct pairs in the grid</span>') + ' · students make ' + (o.max === 0 ? 'any number of' : 'up to ' + o.max) + ' pairs';
-    case 'gap': var gs = Object.keys(o.gaps); return (gs.length ? (cv.length === gs.length ? '<span class="ok-t">' + svg('i-check') + ' <b>Every gap has its word</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' ' + (gs.length - cv.length) + ' gap(s) without a correct word</span>') : '<span class="warn-t">' + svg('i-warn') + ' No gaps yet: select a word and choose Make gap</span>') + ' · ' + o.words.length + ' words, ' + gs.length + ' gaps' + (o.reuse ? ' · words can be used again' : '');
-    case 'assoc': return (o.pairs.length ? '<b>' + o.pairs.length + ' correct pair(s)</b>' : '<span class="warn-t">No correct pairs yet</span>') + ' · sketch';
-    case 'hot': return (o.correct.length ? '<span class="ok-t"><b>' + o.correct.length + ' correct</b></span>' : '<span class="warn-t">No correct words yet</span>') + ' · students select up to ' + o.max + ' · sketch';
+    case 'order': return (o.checkOrder ? '<span class="warn-t">' + svg('i-warn') + ' <b>Correct order: as listed — check it</b></span> · ' : '<span class="ok-t">' + svg('i-check') + ' <b>Correct order: as listed</b></span> · ') + (o.shuffle ? 'students see them shuffled' : '<span class="warn-t">not shuffled: students see the answer</span>') + (o.part ? ' · they order ' + o.min + '–' + o.max + ' of ' + o.choices.length : '');
+    case 'match': return (o.pairs.length ? '<span class="ok-t">' + svg('i-check') + ' <b>' + o.pairs.length + ' correct pair' + (o.pairs.length > 1 ? 's' : '') + '</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' Mark the correct pairs in the grid</span>') + ' · students make ' + (o.max === 0 ? 'any number of' : 'up to ' + o.max) + ' pairs' + (o.maxAuto ? ' (one per row)' : '') + (o.max !== 0 && o.pairs.length > o.max ? ' · <span class="warn-t">fewer than the correct pairs</span>' : '');
+    case 'gap': var gs = Object.keys(o.gaps); return (gs.length ? (cv.length === gs.length ? '<span class="ok-t">' + svg('i-check') + ' <b>Every gap has its word</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' ' + (gs.length - cv.length) + ' gap(s) without a correct word</span>') : '<span class="warn-t">' + svg('i-warn') + ' No gaps yet: select a word and choose Make gap</span>') + ' · ' + o.words.length + ' word' + (o.words.length === 1 ? '' : 's') + ', ' + gs.length + ' gap' + (gs.length === 1 ? '' : 's') + (o.reuse ? ' · words can be used again' : '') + (o.placeholder ? ' · <span class="warn-t">placeholder sentence: type yours</span>' : '');
+    case 'assoc': return (o.pairs.length ? '<span class="ok-t">' + svg('i-check') + ' <b>' + o.pairs.length + ' correct pair' + (o.pairs.length > 1 ? 's' : '') + '</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' Mark the correct pairs in the grid</span>') + ' · students make ' + (o.max === 0 ? 'any number of' : 'up to ' + o.max) + ' pairs' + (o.max !== 0 && o.pairs.length > o.max ? ' · <span class="warn-t">fewer than the correct pairs</span>' : '');
+    case 'hot': var nh = (o.html.match(/data-hot=/g) || []).length; return (o.correct.length ? '<span class="ok-t">' + svg('i-check') + ' <b>' + o.correct.length + ' correct</b></span>' : '<span class="warn-t">' + svg('i-warn') + ' No correct word yet</span>') + ' · ' + nh + ' selectable word' + (nh === 1 ? '' : 's') + ' · students pick ' + (o.max === 1 ? 'one' : o.max === 0 ? 'any number' : 'up to ' + o.max) + (o.placeholder ? ' · <span class="warn-t">placeholder text: type yours</span>' : '');
     case 'ext': return '<b>Scored by a person.</b> Expected about ' + o.lines + ' lines' + (o.maxStr > 1 ? ' · ' + o.maxStr + ' separate answers' : '');
   }
   return '';
 }
 function objHtml(o) {
   var t = TYPES[o.type], sel = S.sel === o.id, tr = S.tries[o.id];
-  var nokey = (o.type === 'choice' && !o.correct.length) ? ' nokey' : '';
+  var nokey = ((o.type === 'choice' || o.type === 'hot') && !o.correct.length) ? ' nokey' : '';
   var h = '<div class="obj blk' + (sel ? ' is-sel' : '') + nokey + (tr ? ' try' : '') + '" data-obj="' + o.id + '" data-b="' + o.id + '" contenteditable="false" tabindex="0" role="group" aria-label="' + esc(t.name + ', ' + plainSummary(o)) + '" aria-describedby="obj-help">' +
     '<span class="otab">' + svg(t.icon) + esc(t.name) + (tr ? ' · trying as a student' : '') + '<span class="qn">' + t.qti + ' · ' + o.rid + '</span></span>' + flagHtml(o);
   if (tr) return h + tryHtml(o) + '</div>';
-  if (o.type !== 'inline' && o.type !== 'text') h += '<div class="prompt ph" contenteditable="true" data-f="prompt" data-ph="Question or instruction (optional prompt)" aria-label="Prompt">' + esc(o.prompt) + '</div>';
+  if (o.type !== 'inline' && o.type !== 'text') h += '<div class="prompt ph" contenteditable="true" role="textbox" data-f="prompt" data-ph="Question or instruction (optional prompt)" aria-label="Prompt">' + esc(o.prompt) + '</div>';
   h += bodyHtml(o);
   h += '<div class="ofoot"><span class="sum">' + summary(o) + '</span>' + footBtns(o) + '<button class="kbtn" type="button" data-a="try" title="Ctrl+Shift+F2">' + svg('i-play') + ' Try it</button></div>' + offerHtml(o) + '</div>';
   return h;
@@ -439,11 +463,13 @@ function footBtns(o) {
   if (o.type === 'choice' || o.type === 'order') return '<button class="kbtn" type="button" data-a="add">' + svg('i-plus') + ' Add answer</button>';
   if (o.type === 'match') return '<button class="kbtn" type="button" data-a="addsrc">' + svg('i-plus') + ' Left item</button><button class="kbtn" type="button" data-a="addtgt">' + svg('i-plus') + ' Right item</button>';
   if (o.type === 'gap') return '<button class="kbtn" type="button" data-a="addword">' + svg('i-plus') + ' Extra word</button>';
+  if (o.type === 'assoc') return '<button class="kbtn" type="button" data-a="add">' + svg('i-plus') + ' Item</button>';
   if (o.type === 'ext') return '<button class="kbtn" type="button" data-a="rubric">Add scorer instructions</button><button class="kbtn" type="button" data-a="scoring">' + svg('i-score') + ' Scoring…</button>';
   return '';
 }
 function offerHtml(o) {
-  if (o.offer === 'several') return '<div class="offer" role="alert">' + svg('i-warn') + ' Two correct answers need students to pick more than one. <button class="btn primary" type="button" data-a="several">Let students pick up to ' + Math.max(2, o.correct.length + 1) + '</button><button class="btn" type="button" data-a="replace">No, replace the correct answer</button></div>';
+  if (o.offer === 'several') { var n = o.correct.length + 1; return '<div class="offer">' + svg('i-warn') + ' ' + n + ' correct answers need students to pick ' + (o.max === 1 ? 'more than one' : 'up to ' + n) + '. <button class="btn primary" type="button" data-a="several">Let students pick up to ' + n + '</button><button class="btn" type="button" data-a="replace">' + (o.max === 1 ? 'No, replace the correct answer' : 'No, keep ' + o.correct.length + ' correct') + '</button></div>'; }
+  if (o.type === 'order' && o.checkOrder) return '<div class="offer">' + svg('i-warn') + ' The answers are in the order they had as a multiple choice; that order is now the correct order. <button class="btn primary" type="button" data-a="orderok">The order is right</button></div>';
   return '';
 }
 function flagHtml(o) {
@@ -456,26 +482,26 @@ function rowHtml(o, c, i, opts) {
   var multi = o.type === 'choice' && o.max !== 1;
   var gut = o.type === 'order' ? '<span class="pos" aria-hidden="true">' + (i + 1) + '</span>' : '<span class="ctl ' + (multi ? 'box' : 'radio') + '" aria-hidden="true"></span>' + (o.labels !== 'none' && o.type === 'choice' ? labelFor(o, i) : '');
   var key = '';
-  if (o.type === 'choice') key = '<button class="kbtn ok" type="button" tabindex="-1" data-a="correct" data-c="' + c.id + '" aria-pressed="' + correct + '" aria-label="Answer ' + L(i) + ' is correct">' + (correct ? svg('i-check') + ' Correct' : 'Mark correct') + '</button>';
-  if ((o.type === 'choice' || o.type === 'order') && o.shuffle) key += '<button class="kbtn pin quiet" type="button" tabindex="-1" data-a="fixed" data-c="' + c.id + '" aria-pressed="' + !!c.fixed + '" aria-label="Keep answer ' + L(i) + ' in place when shuffling" title="Keep in place when shuffling (fixed)">' + svg('i-pin') + (c.fixed ? ' Stays put' : '') + '</button>';
-  return '<li class="row' + (correct ? ' correct' : '') + (S.row === c.id ? ' focus-row' : '') + '" data-c="' + c.id + '"><span class="gut">' + gut + '<span class="qn">' + c.id + '</span></span><span class="rt ph" contenteditable="true" data-f="choice" data-c="' + c.id + '" data-ph="Answer ' + L(i) + '" aria-label="Answer ' + L(i) + (o.type === 'order' ? ', position ' + (i + 1) : '') + '">' + esc(c.text) + '</span><span class="key">' + key + '</span></li>';
+  // one constant name "Mark correct, answer A"; the state is aria-pressed (vlak.md §5.1, ADR 0023)
+  if (o.type === 'choice') key = '<button class="kbtn ok" type="button" tabindex="-1" data-a="correct" data-c="' + c.id + '" aria-pressed="' + correct + '" aria-label="Mark correct, answer ' + L(i) + '" title="Ctrl+Enter (⌘↩) in the answer">' + (correct ? svg('i-check') + ' ' : '') + 'Mark correct</button>';
+  if ((o.type === 'choice' || o.type === 'order') && o.shuffle) key += (c.fixed ? '<span class="stays" aria-hidden="true">Stays put</span>' : '') + '<button class="kbtn pin quiet" type="button" tabindex="-1" data-a="fixed" data-c="' + c.id + '" aria-pressed="' + !!c.fixed + '" aria-label="Keep in place when shuffling, answer ' + L(i) + '" title="Keep in place when shuffling (fixed)">' + svg('i-pin') + '</button>';
+  return '<li class="row' + (correct ? ' correct' : '') + (S.row === c.id ? ' focus-row' : '') + '" data-c="' + c.id + '"><span class="gut">' + gut + '<span class="qn">' + c.id + '</span></span><span class="rt ph" contenteditable="true" role="textbox" data-f="choice" data-c="' + c.id + '" data-ph="Answer ' + L(i) + '" aria-label="Answer ' + L(i) + (o.type === 'order' ? ', position ' + (i + 1) + ' of ' + o.choices.length : '') + (correct ? ', correct' : '') + '">' + esc(c.text) + '</span><span class="key">' + key + '</span></li>';
 }
 function labelFor(o, i) { var m = { 'upper-alpha': L(i), 'lower-alpha': L(i).toLowerCase(), decimal: String(i + 1), 'cjk-ideographic': '一二三四五六七八九十'[i] || i + 1 }[o.labels]; return m ? '<span>' + m + ({ period: '.', parenthesis: ')' }[o.suffix] || '') + '</span>' : ''; }
 function bodyHtml(o) {
   switch (o.type) {
     case 'choice': case 'order': return '<ul class="rows" role="list" aria-label="Answers">' + o.choices.map(function (c, i) { return rowHtml(o, c, i); }).join('') + '</ul>';
     case 'match':
-      var set = function (arr, side, title) { return '<div><div class="setlabel">' + title + '</div><ul class="rows" aria-label="' + title + '">' + arr.map(function (c, i) { return '<li class="row" data-c="' + c.id + '" style="grid-template-columns:24px 1fr auto"><span class="gut">' + (side === 'src' ? i + 1 : L(i)) + '</span><span class="rt ph" contenteditable="true" data-f="' + side + '" data-c="' + c.id + '" data-ph="' + (side === 'src' ? 'Left item ' + (i + 1) : 'Right item ' + L(i)) + '" aria-label="' + (side === 'src' ? 'Left item ' + (i + 1) : 'Right item ' + L(i)) + '">' + esc(c.text) + '</span><span class="qn">' + c.id + '</span></li>'; }).join('') + '</ul></div>'; };
-      var grid = '<table class="grid" role="grid" aria-label="Correct pairs: rows are left items, columns are right items. Space toggles a pair."><thead><tr><th scope="col"><span class="sr">Left item</span></th>' + o.tgt.map(function (t, j) { return '<th scope="col">' + L(j) + ' ' + esc(t.text || '…').slice(0, 14) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        o.src.map(function (s, i) { return '<tr><th scope="row">' + (i + 1) + ' ' + esc(s.text || '…').slice(0, 18) + '</th>' + o.tgt.map(function (t, j) { var on = o.pairs.indexOf(s.id + ' ' + t.id) >= 0; return '<td role="gridcell" tabindex="' + (i === 0 && j === 0 ? 0 : -1) + '" data-p="' + s.id + ' ' + t.id + '" aria-checked="' + on + '" aria-label="' + esc((s.text || 'left ' + (i + 1)) + ' with ' + (t.text || 'right ' + L(j))) + '">' + (on ? '✓ pair' : '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
-      return '<div class="mcols">' + set(o.src, 'src', 'Left items (students start here)') + set(o.tgt, 'tgt', 'Right items') + '</div><div class="setlabel" style="margin-top:8px">Correct pairs</div>' + grid;
+      var set = function (arr, side, title) { return '<div><div class="setlabel" id="sl-' + side + o.id + '">' + title + '</div><ul class="rows" aria-labelledby="sl-' + side + o.id + '">' + arr.map(function (c, i) { var nm = side === 'src' ? 'Left item ' + (i + 1) : 'Right item ' + L(i); return '<li class="row" data-c="' + c.id + '" style="grid-template-columns:24px 1fr auto"><span class="gut" aria-hidden="true">' + (side === 'src' ? i + 1 : L(i)) + '</span><span class="rt ph" contenteditable="true" role="textbox" data-f="' + side + '" data-c="' + c.id + '" data-ph="' + nm + '" aria-label="' + nm + '">' + esc(c.text) + '</span><span class="qn">' + c.id + ' · match-max ' + c.matchMax + '</span></li>'; }).join('') + '</ul></div>'; };
+      return '<div class="mcols">' + set(o.src, 'src', 'Left items (students start here)') + set(o.tgt, 'tgt', 'Right items') + '</div><div class="setlabel" style="margin-top:8px">Correct pairs</div>' + pairGrid(o);
     case 'gap':
-      return '<div class="setlabel">Word bank (shown to students' + (o.shuffle ? ', shuffled' : '') + ')</div><div class="bank" role="list" aria-label="Word bank">' + o.words.map(function (w, i) { return '<span class="chip" role="listitem" data-w="' + w.id + '"><span class="rt ph" contenteditable="true" data-f="word" data-c="' + w.id + '" data-ph="word" aria-label="Word ' + (i + 1) + '">' + esc(w.text) + '</span>' + (usedBy(o, w.id).length ? '' : ' <span class="muted" style="font:11px var(--qe-font-ui)">extra</span>') + '<span class="qn">' + w.id + '</span><button type="button" class="x" data-a="delword" data-c="' + w.id + '" aria-label="Remove word ' + esc(w.text) + '" tabindex="-1">' + svg('i-close') + '</button></span>'; }).join('') + (o.words.length ? '' : '<span class="muted" style="font:12px var(--qe-font-ui)">Words appear here when you make gaps.</span>') + '</div>' +
-        '<div class="setlabel">Text with gaps</div><p class="gtext ph" contenteditable="true" data-f="gtext" aria-label="Text with gaps. Select a word and press Make gap." data-ph="Type the sentence, then select a word and choose Make gap in the toolbar.">' + gapTextHtml(o) + '</p>';
+      var lastWord = o.words.length === 1 && Object.keys(o.gaps).length > 0;
+      return '<div class="setlabel" id="wb-' + o.id + '">Word bank (shown to students' + (o.shuffle ? ', shuffled' : '') + ')</div><ul class="bank" style="list-style:none;margin:0" aria-labelledby="wb-' + o.id + '">' + o.words.map(function (w, i) { return '<li class="chip" data-w="' + w.id + '"><span class="rt ph" contenteditable="true" role="textbox" data-f="word" data-c="' + w.id + '" data-ph="word" aria-label="Word ' + (i + 1) + '">' + esc(w.text) + '</span>' + (usedBy(o, w.id).length ? '' : ' <span class="muted" style="font:11px var(--qe-font-ui)">extra</span>') + '<span class="qn">' + w.id + ' · match-max ' + w.matchMax + '</span><button type="button" class="x" data-a="delword" data-c="' + w.id + '" aria-label="Remove word ' + esc(q(w.text || 'empty')) + '"' + (lastWord ? ' aria-disabled="true" title="A gap match needs at least one word"' : ' title="Remove word"') + ' tabindex="-1">' + svg('i-close') + '</button></li>'; }).join('') + '</ul>' +
+        '<div class="setlabel">Text with gaps</div><div role="group" aria-label="Text with gaps. Select a word and press Ctrl+G to make a gap."><p class="gtext ph" contenteditable="true" data-f="gtext" data-ph="Type the sentence, then select a word and choose Make gap (Ctrl+G).">' + gapTextHtml(o) + '</p></div>';
     case 'assoc':
-      return '<ul class="rows" aria-label="Items">' + o.choices.map(function (c, i) { return '<li class="row" style="grid-template-columns:24px 1fr auto"><span class="gut">' + (i + 1) + '</span><span class="rt" contenteditable="true" data-f="choice" data-c="' + c.id + '" aria-label="Item ' + (i + 1) + '">' + esc(c.text) + '</span><span class="qn">match-max 1</span></li>'; }).join('') + '</ul><div class="setlabel">Correct pairs</div><div class="bank">' + o.pairs.map(function (p) { var a = p.split(' '); return '<span class="chip">' + esc(o.choices.filter(function (c) { return c.id === a[0]; })[0].text) + ' — ' + esc(o.choices.filter(function (c) { return c.id === a[1]; })[0].text) + '</span>'; }).join('') + '<select class="sel" style="width:auto" data-a="assoc1" aria-label="First item of a new pair"><option value="">Pair…</option>' + o.choices.map(function (c) { return '<option value="' + c.id + '">' + esc(c.text) + '</option>'; }).join('') + '</select><select class="sel" style="width:auto" data-a="assoc2" aria-label="Second item of the new pair"><option value="">with…</option>' + o.choices.map(function (c) { return '<option value="' + c.id + '">' + esc(c.text) + '</option>'; }).join('') + '</select></div>';
+      return '<div class="setlabel" id="sl-a' + o.id + '">Items (students connect them in pairs)</div><ul class="rows" aria-labelledby="sl-a' + o.id + '">' + o.choices.map(function (c, i) { return '<li class="row" data-c="' + c.id + '" style="grid-template-columns:24px 1fr auto"><span class="gut" aria-hidden="true">' + (i + 1) + '</span><span class="rt ph" contenteditable="true" role="textbox" data-f="choice" data-c="' + c.id + '" data-ph="Item ' + (i + 1) + '" aria-label="Item ' + (i + 1) + '">' + esc(c.text) + '</span><span class="qn">' + c.id + ' · match-max ' + c.matchMax + '</span></li>'; }).join('') + '</ul><div class="setlabel" style="margin-top:8px">Correct pairs</div>' + pairGrid(o);
     case 'hot':
-      return '<p class="gtext" data-f="hottext" aria-label="Text with selectable words. Enter on a selectable word marks it correct.">' + o.html.replace(/<span data-hot="([^"]+)">([^<]*)<\/span>/g, function (m, id, t) { var ok = o.correct.indexOf(id) >= 0; return '<span class="hot' + (ok ? ' ok' : '') + '" tabindex="0" role="button" aria-pressed="' + ok + '" data-hot="' + id + '" aria-label="Selectable word ' + esc(t) + (ok ? ', correct' : '') + '">' + esc(t) + '</span>'; }) + '</p>';
+      return '<div class="setlabel">Text with selectable words</div><div role="group" aria-label="Text with selectable words. Select a word and choose Make selectable."><p class="gtext ph" contenteditable="true" data-f="hottext" data-ph="Type the text, select a word and choose Make selectable.">' + hotHtml(o) + '</p></div>';
     case 'ext':
       return '<div class="extbox box" style="min-height:' + (o.lines * 1.5 + 0.8) + 'em" aria-hidden="true">' + esc(o.placeholder || 'The student writes here') + ' <br><span style="font-size:11px">about ' + o.lines + ' lines · ' + ({ plain: 'plain text', preformatted: 'preformatted', xhtml: 'with formatting' }[o.format]) + (o.counter ? ' · ' + (o.counter === 'up' ? 'counts up' : 'counts down') : '') + '</span></div>';
   }
@@ -490,6 +516,27 @@ function gapTextHtml(o) {
   });
 }
 
+/* hottext words: the word itself is the key, like Mark correct on a row */
+function hotHtml(o) {
+  return o.html.replace(/<span data-hot="([^"]+)">([^<]*)<\/span>/g, function (m, id, t) { var ok = o.correct.indexOf(id) >= 0; return '<span class="hot' + (ok ? ' ok' : '') + (S.row === id ? ' is-sel' : '') + '" contenteditable="false" tabindex="0" role="button" aria-pressed="' + ok + '" data-hot="' + id + '" aria-label="Mark correct, selectable word ' + esc(q(t)) + '" title="Enter or Ctrl+Enter: mark correct · Delete: plain text again · Shift+F10: menu">' + t + '<span class="qn">' + id + '</span></span>'; });
+}
+/* the pairs grid for match (left × right, directed) and associate (upper triangle, undirected): native checkboxes, one tab stop, arrows move */
+function pairKey(o, a, b) { if (o.type === 'assoc' && o.choices.indexOf(findChoice(o, a)) > o.choices.indexOf(findChoice(o, b))) return b + ' ' + a; return a + ' ' + b; }
+function itemName(o, c) { if (o.type === 'match') { var i = o.src.indexOf(c); return c.text.trim() || (i >= 0 ? 'Left item ' + (i + 1) : 'Right item ' + L(o.tgt.indexOf(c))); } return c.text.trim() || 'Item ' + (o.choices.indexOf(c) + 1); }
+function pairLabel(o, k) { var a = k.split(' '), x = findChoice(o, a[0]), y = findChoice(o, a[1]); if (!x || !y) return k; return o.type === 'match' ? itemName(o, x) + ' matches ' + itemName(o, y) : itemName(o, x) + ' and ' + itemName(o, y) + ' are a pair'; }
+function pairGrid(o) {
+  var dir = o.type === 'match', rows = dir ? o.src : o.choices.slice(0, -1), cols = dir ? o.tgt : o.choices.slice(1), gid = 'gh-' + o.id;
+  var keys = []; rows.forEach(function (r) { cols.forEach(function (c) { if (dir || o.choices.indexOf(c) > o.choices.indexOf(r)) keys.push(pairKey(o, r.id, c.id)); }); });
+  var cur = keys.indexOf(o.gridKey) >= 0 ? o.gridKey : keys[0];
+  var cut = function (t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  return '<table class="grid" aria-describedby="' + gid + '"><caption class="sr">Correct pairs</caption><thead><tr><td></td>' + cols.map(function (c) { return '<th scope="col">' + (dir ? L(o.tgt.indexOf(c)) : o.choices.indexOf(c) + 1) + ' ' + esc(cut(itemName(o, c), 16)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    rows.map(function (r) { return '<tr><th scope="row">' + (dir ? o.src.indexOf(r) + 1 : o.choices.indexOf(r) + 1) + ' ' + esc(cut(itemName(o, r), 20)) + '</th>' + cols.map(function (c) {
+      if (!dir && o.choices.indexOf(c) <= o.choices.indexOf(r)) return '<td class="none"></td>';
+      var k = pairKey(o, r.id, c.id), on = o.pairs.indexOf(k) >= 0;
+      return '<td class="pcell' + (on ? ' on' : '') + '"><input type="checkbox" class="pc" data-p="' + k + '" tabindex="' + (k === cur ? 0 : -1) + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(pairLabel(o, k)) + '"></td>'; }).join('') + '</tr>'; }).join('') +
+    '</tbody></table><p class="gridhelp" id="' + gid + '">' + (dir ? 'Rows are left items, columns right items.' : 'Each pair appears once; the order within a pair does not matter.') + ' Arrows move, Space marks a pair.</p>';
+}
+
 /* ================= try it: this object only, as the student sees it ================= */
 function tryHtml(o) {
   var t = S.tries[o.id], h = '<div style="font:12px var(--qe-font-ui);color:var(--qe-page-muted);margin-bottom:6px">Try it — answer as a student. Esc or Back to editing returns.</div>';
@@ -499,6 +546,8 @@ function tryHtml(o) {
   if (o.type === 'order') { if (!t.seq) t.seq = order(o.choices).map(function (c) { return c.id; }); h += '<ol style="padding-left:1.4em;margin:0">' + t.seq.map(function (id, i) { var c = o.choices.filter(function (x) { return x.id === id; })[0]; return '<li class="cand" style="justify-content:space-between">' + esc(c.text) + '<span><button class="kbtn" type="button" data-t="up" data-i="' + i + '" aria-label="Move ' + esc(c.text) + ' up">↑</button> <button class="kbtn" type="button" data-t="down" data-i="' + i + '" aria-label="Move ' + esc(c.text) + ' down">↓</button></span></li>'; }).join('') + '</ol>'; }
   if (o.type === 'match') h += '<table class="grid"><tr><th></th>' + o.tgt.map(function (x) { return '<th>' + esc(x.text) + '</th>'; }).join('') + '</tr>' + o.src.map(function (s) { return '<tr><th scope="row">' + esc(s.text) + '</th>' + o.tgt.map(function (x) { var k = s.id + ' ' + x.id; return '<td><input type="checkbox" data-t="pair" value="' + k + '" aria-label="' + esc(s.text + ' with ' + x.text) + '"' + (t.ans.indexOf(k) >= 0 ? ' checked' : '') + '></td>'; }).join('') + '</tr>'; }).join('') + '</table>';
   if (o.type === 'gap') h += '<p class="gtext">' + o.html.replace(/<span data-gap="([^"]+)"><\/span>/g, function (m, g) { return '<select class="sel" style="width:auto;display:inline-block" data-t="gap" data-g="' + g + '" aria-label="Gap"><option value="">…</option>' + o.words.map(function (w) { return '<option value="' + w.id + '"' + (t.gaps && t.gaps[g] === w.id ? ' selected' : '') + '>' + esc(w.text) + '</option>'; }).join('') + '</select>'; }) + '</p><p style="font:12px var(--qe-font-ui);color:var(--qe-page-muted)">Players let students drag the words; the prototype uses dropdowns.</p>';
+  if (o.type === 'assoc') h += '<table class="grid"><caption class="sr">Make pairs</caption><thead><tr><td></td>' + o.choices.slice(1).map(function (x) { return '<th scope="col">' + esc(itemName(o, x)) + '</th>'; }).join('') + '</tr></thead><tbody>' + o.choices.slice(0, -1).map(function (r, ri) { return '<tr><th scope="row">' + esc(itemName(o, r)) + '</th>' + o.choices.slice(1).map(function (c, ci) { if (ci + 1 <= ri) return '<td class="none"></td>'; var k = pairKey(o, r.id, c.id); return '<td><input type="checkbox" data-t="pair" value="' + k + '" aria-label="' + esc(pairLabel(o, k)) + '"' + (t.ans.indexOf(k) >= 0 ? ' checked' : '') + '></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  if (o.type === 'hot') h += '<p class="gtext">' + o.html.replace(/<span data-hot="([^"]+)">([^<]*)<\/span>/g, function (m, id, w) { return '<label class="hot"><input type="' + (o.max === 1 ? 'radio' : 'checkbox') + '" name="h' + o.id + '" data-t="hot" value="' + id + '"' + (t.ans.indexOf(id) >= 0 ? ' checked' : '') + '> ' + w + '</label>'; }) + '</p>';
   if (o.type === 'ext') h += '<textarea class="ta" rows="' + o.lines + '" style="height:auto" placeholder="' + esc(o.placeholder) + '" aria-label="Your answer"></textarea>';
   h += '<div class="ofoot"><button class="btn primary" type="button" data-t="check">Check answer</button><button class="btn" type="button" data-t="fill">Fill in the correct answer</button><span class="tryres" id="tryres-' + o.id + '" role="status">' + (t.res || '') + '</span><span style="flex:1"></span><button class="btn" type="button" data-t="back">Back to editing</button></div>';
   return h;
@@ -513,7 +562,8 @@ function score(o, ans) {
 function tryCollect(o) {
   var t = S.tries[o.id], el = objEl(o.id);
   if (o.type === 'choice') t.ans = $$('input:checked', el).map(function (x) { return x.value; });
-  if (o.type === 'match') t.ans = $$('input[data-t=pair]:checked', el).map(function (x) { return x.value; });
+  if (o.type === 'match' || o.type === 'assoc') t.ans = $$('input[data-t=pair]:checked', el).map(function (x) { return x.value; });
+  if (o.type === 'hot') t.ans = $$('input[data-t=hot]:checked', el).map(function (x) { return x.value; });
   if (o.type === 'gap') { t.gaps = {}; $$('select[data-t=gap]', el).forEach(function (s) { if (s.value) t.gaps[s.dataset.g] = s.value; }); t.ans = Object.keys(t.gaps).map(function (g) { return t.gaps[g] + ' ' + g; }); }
   if (o.type === 'order') t.ans = t.seq.slice();
 }
@@ -532,12 +582,14 @@ function renderPop(o) {
   if (o.type === 'inline') {
     pop.innerHTML = '<h3>Dropdown options</h3><div role="radiogroup" aria-label="Correct option">' + o.options.map(function (x, i) { return '<div class="opt"><input type="radio" name="ic" data-pa="correct" value="' + x.id + '"' + (x.id === o.correct ? ' checked' : '') + ' aria-label="Option ' + (i + 1) + ' is correct"><input class="inp" data-pa="opt" data-c="' + x.id + '" value="' + esc(x.text) + '" aria-label="Option ' + (i + 1) + (x.id === o.correct ? ', correct' : '') + '"><button class="btn" type="button" data-pa="del" data-c="' + x.id + '" aria-label="Remove option ' + (i + 1) + '">' + svg('i-close') + '</button></div>'; }).join('') + '</div>' +
       '<button class="btn" type="button" data-pa="add">' + svg('i-plus') + ' Add option</button><p class="muted" style="margin:6px 0 0">The radio button marks the correct option. Enter in the last option adds a new one.</p>' +
+      '<div class="tryzone"><label for="pt-in">Try it</label><select class="sel" id="pt-in" style="width:auto"><option value="">' + esc(o.dataPrompt || 'Choose…') + '</option>' + o.options.map(function (c) { return '<option value="' + c.id + '">' + esc(c.text) + '</option>'; }).join('') + '</select><button class="btn" type="button" data-pa="trycheck">Check</button><button class="btn" type="button" data-pa="tryfill">Fill in the correct answer</button><span id="pt-res" role="status"></span></div>' +
       '<div class="row2"><button class="btn primary" type="button" data-pa="done">Done</button></div>';
   } else {
     pop.innerHTML = '<h3>Answer box</h3><div class="field top"><span>Accepted answers</span><div class="alist">' + o.answers.map(function (a, i) { return '<div class="ar"><input class="inp" data-pa="ans" data-i="' + i + '" value="' + esc(a) + '" aria-label="Accepted answer ' + (i + 1) + (i === 0 ? ' (the correct answer)' : '') + '"><button class="btn" type="button" data-pa="delans" data-i="' + i + '" aria-label="Remove accepted answer ' + (i + 1) + '">' + svg('i-close') + '</button></div>'; }).join('') + '<button class="btn" type="button" data-pa="addans">' + svg('i-plus') + ' Another accepted answer</button></div></div>' +
       '<div class="field"><span></span><label class="chkl"><input type="checkbox" data-pa="case"' + (o.ignoreCase ? ' checked' : '') + '>Ignore capitals (Chlorophyll = chlorophyll)</label></div>' +
       '<div class="field"><label for="pp-bt">Answer is</label><select class="sel" id="pp-bt" data-pa="bt"><option value="string"' + (o.baseType === 'string' ? ' selected' : '') + '>Text</option><option value="integer"' + (o.baseType === 'integer' ? ' selected' : '') + '>A whole number</option><option value="float"' + (o.baseType === 'float' ? ' selected' : '') + '>A number</option></select></div>' +
       (o.answers.filter(function (a) { return a.trim(); }).length > 1 ? '<p class="muted" style="margin:4px 0 0">More than one accepted answer: each one gives full points. This uses <i>points per answer</i>; fine-tune in Scoring (step 4).</p>' : '') +
+      '<div class="tryzone"><label for="pt-in">Try it</label><input class="inp" id="pt-in" style="width:140px"><button class="btn" type="button" data-pa="trycheck">Check</button><button class="btn" type="button" data-pa="tryfill">Fill in the correct answer</button><span id="pt-res" role="status"></span></div>' +
       '<div class="row2"><button class="btn link" type="button" data-pa="more">More settings in Properties</button><button class="btn primary" type="button" data-pa="done">Done</button></div>';
   }
   var f = $('input.inp:placeholder-shown, input.inp', pop); var empty = $$('input.inp', pop).filter(function (x) { return !x.value; })[0]; (empty || f || $('button', pop)).focus();
@@ -567,10 +619,26 @@ function onField(f) {
   if (k === 'choice') findChoice(o, c).text = f.textContent;
   if (k === 'src' || k === 'tgt') findChoice(o, c).text = f.textContent;
   if (k === 'word') o.words.filter(function (w) { return w.id === c; })[0].text = f.textContent;
-  if (k === 'gtext') o.html = stripGaps(f);
+  if (k === 'gtext' || k === 'hottext') {
+    // typing in the text of a gap match / hottext; a deleted gap or selectable word is synced, the last one turns the object back into text
+    var nh = k === 'gtext' ? stripGaps(f) : stripHots(f), attr = k === 'gtext' ? 'data-gap' : 'data-hot';
+    var ids = (nh.match(new RegExp(attr + '="([^"]+)"', 'g')) || []).map(function (m) { return m.split('"')[1]; });
+    var old = k === 'gtext' ? Object.keys(o.gaps) : (o.html.match(/data-hot="([^"]+)"/g) || []).map(function (m) { return m.split('"')[1]; });
+    var gone = old.filter(function (g) { return ids.indexOf(g) < 0; });
+    o.placeholder = false;
+    if (gone.length) {
+      snapshot(o.id); o.html = nh;
+      if (!ids.length) { backToText(o, k === 'gtext' ? 'Last gap deleted.' : 'Last selectable word deleted.'); return; }
+      if (k === 'gtext') { gone.forEach(function (g) { delete o.gaps[g]; }); usedWords(o); followMax(o); } else o.correct = o.correct.filter(function (x) { return ids.indexOf(x) >= 0; });
+      rerender(o, 'obj'); var tx = $('.gtext', objEl(o.id)); tx.focus(); placeCaretEnd(tx);
+      say((k === 'gtext' ? 'Gap deleted. ' + ids.length + ' gaps left.' : 'Selectable word deleted. ' + ids.length + ' left.') + ' Ctrl+Z restores it.'); return;
+    }
+    o.html = nh;
+  }
   refreshSoon(o);
 }
 function stripChips(el) { var c = el.cloneNode(true); $$('[data-obj]', c).forEach(function (x) { var s = document.createElement('span'); s.setAttribute('data-obj', x.dataset.obj); x.replaceWith(s); }); return c.innerHTML.replace(/<span data-obj="([^"]+)"><\/span>/g, '<span data-obj="$1"></span>'); }
+function stripHots(el) { var c = el.cloneNode(true); $$('[data-hot]', c).forEach(function (x) { var s = document.createElement('span'); s.setAttribute('data-hot', x.dataset.hot); s.textContent = x.firstChild ? x.firstChild.textContent : ''; x.replaceWith(s); }); return c.innerHTML.replace(/<br>$/, ''); }
 function stripGaps(el) { var c = el.cloneNode(true); $$('[data-gap]', c).forEach(function (x) { var s = document.createElement('span'); s.setAttribute('data-gap', x.dataset.gap); x.replaceWith(s); }); return c.innerHTML; }
 function findChoice(o, id) { return (o.choices || []).concat(o.src || [], o.tgt || []).filter(function (c) { return c.id === id; })[0]; }
 var rt; function refreshSoon(o) { clearTimeout(rt); rt = setTimeout(function () { if (o) refreshFoot(o); renderProblems(); renderProps(true); checkPaths(); }, 200); }
@@ -584,6 +652,7 @@ function focusSelector(o) {
   if (ae.dataset.a) return 'btn:[data-a="' + ae.dataset.a + '"]' + (ae.dataset.c ? '[data-c="' + ae.dataset.c + '"]' : '');
   if (ae.dataset.p) return 'btn:[data-p="' + ae.dataset.p + '"]';
   if (ae.dataset.gap) return 'btn:[data-gap="' + ae.dataset.gap + '"]';
+  if (ae.dataset.hot) return 'btn:.hot[data-hot="' + ae.dataset.hot + '"]';
   if (ae.dataset.c && ae.isContentEditable) return 'choice:' + ae.dataset.c;
   if (ae.dataset.f === 'prompt') return 'prompt';
   return 'obj';
@@ -608,54 +677,92 @@ function focusAt(o, key) {
 
 page.addEventListener('click', function (e) {
   var a = e.target.closest('[data-a]'), t = e.target.closest('[data-t]'), o = objOf(e.target);
+  // R8: a mouse click on a button must leave the focus on that button (WebKit does not focus buttons on click)
+  var btn = e.target.closest('button, [role=button]'); if (btn && page.contains(btn) && document.activeElement !== btn) btn.focus();
   if (t && o) { tryAction(o, t.dataset.t, t); return; }
+  if (o && S.tries[o.id]) return;
   if (a && o) { action(o, a.dataset.a, a); return; }
   var g = e.target.closest('.gap'); if (g) { S.sel = objOf(g).id; S.row = g.dataset.gap; markSel(); renderProps(); gapMenu(objOf(g), g.dataset.gap, g); return; }
-  var h = e.target.closest('.hot'); if (h) { toggleHot(objOf(h), h.dataset.hot); return; }
+  var h = e.target.closest('.hot'); if (h) { S.sel = o.id; S.row = h.dataset.hot; toggleHot(o, h.dataset.hot); return; }
   var ch = e.target.closest('.ichip, .tchip'); if (ch) { S.sel = ch.dataset.obj; S.row = null; markSel(); renderProps(); openInlineEditor(M.objs[ch.dataset.obj]); return; }
-  var cell = e.target.closest('td[data-p]'); if (cell) { togglePair(objOf(cell), cell.dataset.p); return; }
-  if (o && e.target.closest('.obj') && !e.target.closest('[contenteditable="true"]')) { S.sel = o.id; S.row = null; markSel(); renderProps(); renderCtx(); }
+  if (o && e.target.closest('.obj') && !e.target.closest('[contenteditable="true"]') && !e.target.closest('input')) { S.sel = o.id; S.row = null; markSel(); renderProps(); renderCtx(); }
 });
+/* pairs grid: Space (native checkbox) and click arrive here */
 page.addEventListener('change', function (e) {
-  var o = objOf(e.target); if (!o) return;
-  if (e.target.dataset.a === 'assoc1' || e.target.dataset.a === 'assoc2') { var a1 = $('[data-a=assoc1]', objEl(o.id)).value, a2 = $('[data-a=assoc2]', objEl(o.id)).value; if (a1 && a2 && a1 !== a2) { o.pairs.push(a1 + ' ' + a2); rerender(o, 'obj'); say('Pair added.'); } }
+  var o = objOf(e.target); if (!o || S.tries[o.id]) return;
+  if (e.target.classList.contains('pc')) { S.sel = o.id; togglePair(o, e.target.dataset.p); }
 });
 
 function action(o, a, btn) {
+  if (btn && btn.getAttribute('aria-disabled') === 'true') { var why = btn.title || 'Not available.'; say(why + '.'); status(why + '.'); return; }
   if (a === 'correct') { markCorrect(o, btn.dataset.c); return; }
-  if (a === 'fixed') { var c = findChoice(o, btn.dataset.c); c.fixed = !c.fixed; rerender(o, 'btn:[data-a=fixed][data-c="' + c.id + '"]'); say(c.fixed ? 'Answer stays in place when shuffling.' : 'Answer is shuffled with the others.'); done1(o); return; }
-  if (a === 'add') { var n = mkChoice(); o.choices.push(n); rerender(o, 'choice:' + n.id); return; }
-  if (a === 'addsrc') { var s = mkChoice(); o.src.push(s); rerender(o, 'choice:' + s.id); return; }
-  if (a === 'addtgt') { var t = mkChoice(); o.tgt.push(t); rerender(o, 'choice:' + t.id); return; }
-  if (a === 'addword') { var w = { id: uid('w'), text: '', matchMax: 1 }; o.words.push(w); rerender(o); var f = $('.rt[data-c="' + w.id + '"]', objEl(o.id)); if (f) f.focus(); return; }
-  if (a === 'delword') { o.words = o.words.filter(function (w) { return w.id !== btn.dataset.c; }); Object.keys(o.gaps).forEach(function (g) { if (o.gaps[g].correct === btn.dataset.c) o.gaps[g].correct = ''; }); rerender(o, 'obj'); say('Word removed. Gaps that used it need a new correct word.'); return; }
+  if (a === 'fixed') { var c = findChoice(o, btn.dataset.c); c.fixed = !c.fixed; rerender(o, 'btn:[data-a=fixed][data-c="' + c.id + '"]'); say(cap(choiceName(o, c)) + (c.fixed ? ' stays in place when shuffling.' : ' is shuffled with the others.')); done1(o); return; }
+  if (a === 'add') { var n = mkChoice('', o.type === 'assoc' ? 1 : null); o.choices.push(n); followMax(o); rerender(o, 'choice:' + n.id); say('New ' + (o.type === 'assoc' ? 'item ' + o.choices.length : 'answer ' + L(o.choices.length - 1)) + '.'); return; }
+  if (a === 'addsrc') { var s = mkChoice('', 1); o.src.push(s); followMax(o); rerender(o, 'choice:' + s.id); say('New left item ' + o.src.length + '. Students make up to ' + o.max + ' pairs.'); return; }
+  if (a === 'addtgt') { var t = mkChoice('', 0); o.tgt.push(t); rerender(o, 'choice:' + t.id); say('New right item ' + L(o.tgt.length - 1) + '.'); return; }
+  if (a === 'addword') { var w = { id: uid('w'), text: '', matchMax: 1 }; o.words.push(w); rerender(o); var f = $('.rt[data-c="' + w.id + '"]', objEl(o.id)); if (f) f.focus(); say('Extra word: type it. Students see it in the word bank but it fits no gap.'); return; }
+  if (a === 'delword') { deleteWord(o, btn.dataset.c); return; }
   if (a === 'try') { startTry(o); return; }
-  if (a === 'several') { o.max = Math.max(2, o.correct.length + 1); o.offer = null; markCorrect(o, o.pendingCorrect, true, true); say('Students can now pick up to ' + o.max + '. Answer ' + L(o.choices.indexOf(findChoice(o, o.pendingCorrect))) + ' is also correct.'); return; }
-  if (a === 'replace') { o.correct = [o.pendingCorrect]; o.offer = null; rerender(o, 'choice:' + o.pendingCorrect); say('Correct answer replaced.'); return; }
+  if (a === 'several') { o.max = o.correct.length + 1; o.offer = null; markCorrect(o, o.pendingCorrect, true, o.pendingKeys); say('Students can now pick up to ' + o.max + '. ' + cap(o.type === 'hot' ? 'word ' + q(hotText(o, o.pendingCorrect)) : choiceName(o, findChoice(o, o.pendingCorrect))) + ' is also correct. ' + o.correct.length + ' correct.'); return; }
+  if (a === 'replace') { var pc = o.pendingCorrect; if (o.max === 1) { o.correct = [pc]; say('Correct answer replaced: ' + (o.type === 'hot' ? 'word ' + q(hotText(o, pc)) : choiceName(o, findChoice(o, pc))) + '.'); } else say('Kept ' + o.correct.length + ' correct answers.'); o.offer = null; rerender(o, o.type === 'hot' ? 'btn:.hot[data-hot="' + pc + '"]' : 'choice:' + pc); return; }
+  if (a === 'orderok') { o.checkOrder = false; rerender(o, 'choice:' + o.choices[0].id); say('Correct order confirmed: ' + o.choices.map(function (c) { return c.text || '(empty)'; }).join(', ') + '.'); return; }
   if (a === 'rubric') { status('Inserts "Instructions for a role (rubric)" for the scorer after this question (step 2, group I).'); say('Scorer instructions would be inserted after the question.'); return; }
   if (a === 'scoring') { status('Opens Scoring for this question (step 4): points, rubric, how it is scored.'); return; }
 }
+function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+/* the maximum follows the content until the author sets it (ADR 0020 §2, ADR 0023 point 2) */
+function followMax(o) {
+  if (!o.maxAuto) return;
+  if (o.type === 'match') o.max = o.src.length;
+  if (o.type === 'assoc') o.max = Math.max(1, Math.floor(o.choices.length / 2));
+  if (o.type === 'gap') o.max = Math.max(1, Object.keys(o.gaps).length);
+}
+/* Mark correct for choice and hottext. A further correct answer above the maximum: ask (default) or refuse (the author set the maximum) */
 function markCorrect(o, cid, force, fromKeys) {
-  var i = o.correct.indexOf(cid), c = findChoice(o, cid), idx = o.choices.indexOf(c);
-  if (i >= 0) { o.correct.splice(i, 1); say('Answer ' + L(idx) + ' is no longer correct.'); }
-  else if (o.max === 1 && o.correct.length && !force) {
-    // a second correct answer with "pick one": ask, do not silently replace (MINMAX / BIND-03 prevention)
-    o.pendingCorrect = cid; o.offer = 'several'; rerender(o, 'btn:.offer .btn.primary'); say('Two correct answers need students to pick more than one. Choose: let students pick more, or replace the correct answer.'); return;
-  } else { o.correct.push(cid); if (o.max !== 0 && o.max < o.correct.length) o.max = o.correct.length; say('Answer ' + L(idx) + ' is correct. ' + o.correct.length + ' correct.'); }
-  rerender(o, fromKeys ? 'choice:' + cid : 'btn:[data-a=correct][data-c="' + cid + '"]'); done1(o);
-}
-function togglePair(o, p) {
-  var i = o.pairs.indexOf(p); if (i >= 0) o.pairs.splice(i, 1); else o.pairs.push(p);
-  var srcId = p.split(' ')[0];
-  if (o.type === 'match') { // keep match-max in step: a left item with 2 correct partners needs match-max ≥ 2
-    var s = findChoice(o, srcId), cnt = o.pairs.filter(function (x) { return x.split(' ')[0] === srcId; }).length; if (s.matchMax && s.matchMax < cnt) s.matchMax = cnt;
+  var isHot = o.type === 'hot', i = o.correct.indexOf(cid), c = isHot ? null : findChoice(o, cid);
+  var nm = isHot ? 'word ' + q(hotText(o, cid)) : choiceName(o, c);
+  var back = isHot ? 'btn:.hot[data-hot="' + cid + '"]' : fromKeys ? 'choice:' + cid : 'btn:[data-a=correct][data-c="' + cid + '"]';
+  if (i >= 0) { o.correct.splice(i, 1); rerender(o, back); say(cap(nm) + ' is no longer correct. ' + o.correct.length + ' correct.'); return; }
+  if (!force && o.max !== 0 && o.correct.length >= o.max) {
+    if (o.maxFixed) { say('Not marked: students pick at most ' + o.max + ', which you set. Unmark another answer first, or raise "at most" in Properties.'); status('Refused: ' + o.correct.length + ' correct already and students pick at most ' + o.max + ' (you set this limit).'); return; }
+    o.pendingCorrect = cid; o.pendingKeys = fromKeys; o.offer = 'several'; rerender(o, 'btn:.offer .btn.primary');
+    say((o.correct.length + 1) + ' correct answers need students to pick ' + (o.max === 1 ? 'more than one' : 'up to ' + (o.correct.length + 1)) + '. Let students pick up to ' + (o.correct.length + 1) + ', or ' + (o.max === 1 ? 'replace the correct answer.' : 'keep ' + o.correct.length + '.')); return;
   }
-  rerender(o, 'btn:td[data-p="' + p + '"]');
-  say((i >= 0 ? 'Not a pair: ' : 'Correct pair: ') + pairName(o, p) + '. ' + o.pairs.length + ' correct pairs.');
-  if (o.type === 'match' && o.pairs.length >= 2) done('p3');
+  o.correct.push(cid); rerender(o, back); say(cap(nm) + ' is correct. ' + o.correct.length + ' correct.'); done1(o);
 }
-function pairName(o, p) { var a = p.split(' '); return (findChoice(o, a[0]) || {}).text + ' with ' + (findChoice(o, a[1]) || {}).text; }
-function toggleHot(o, id) { var i = o.correct.indexOf(id); if (i >= 0) o.correct.splice(i, 1); else o.correct.push(id); rerender(o, 'btn:.hot[data-hot="' + id + '"]'); }
+function togglePair(o, p, viaKeys) {
+  var i = o.pairs.indexOf(p); if (i >= 0) o.pairs.splice(i, 1); else o.pairs.push(p);
+  // a left item (or associate item) with more correct partners than its match-max: raise match-max with it (MINMAX-03)
+  var raised = '';
+  p.split(' ').forEach(function (id, side) {
+    if (o.type === 'match' && side === 1) return;
+    var it = findChoice(o, id), cnt = o.pairs.filter(function (x) { return x.split(' ').indexOf(id) >= 0; }).length;
+    if (it && it.matchMax && it.matchMax < cnt) { it.matchMax = cnt; raised = ' ' + itemName(o, it) + ' can now be used ' + cnt + ' times.'; }
+  });
+  o.gridKey = p; rerender(o, 'btn:input.pc[data-p="' + p + '"]');
+  say((i >= 0 ? 'Pair removed: ' : 'Pair added: ') + pairLabel(o, p) + '. ' + o.pairs.length + ' pair' + (o.pairs.length === 1 ? '' : 's') + '.' + raised + (o.max !== 0 && o.pairs.length > o.max ? ' More than students can make (' + o.max + ').' : ''));
+  checkPaths();
+}
+function toggleHot(o, id) { markCorrect(o, id, false, false); }
+/* remove a word from the word bank; the last word cannot go while there are gaps (ADR 0023 point 3) */
+function deleteWord(o, wid) {
+  if (o.words.length === 1 && Object.keys(o.gaps).length) { say('A gap match needs at least one word. Remove the gaps first, or add another word.'); status('The last word cannot be removed while there are gaps.'); return false; }
+  var w = o.words.filter(function (x) { return x.id === wid; })[0];
+  o.words = o.words.filter(function (x) { return x.id !== wid; });
+  var orphan = 0; Object.keys(o.gaps).forEach(function (g) { if (o.gaps[g].correct === wid) { o.gaps[g].correct = ''; orphan++; } });
+  rerender(o, 'obj'); say('Word ' + q(w.text || 'empty') + ' removed.' + (orphan ? ' ' + orphan + ' gap(s) need a new correct word.' : '')); return true;
+}
+/* the last gap (or selectable word) disappears: the object becomes plain text again, with Undo (ADR 0023 point 3) */
+function backToText(o, why) {
+  var i = M.blocks.findIndex(function (b) { return b.id === o.id; }); if (i < 0) return;
+  var html = o.type === 'gap' ? o.html.replace(/<span data-gap="[^"]+"><\/span>/g, '') : o.html.replace(/<span data-hot="[^"]+">([^<]*)<\/span>/g, '$1');
+  var nb = [{ k: 'p', id: uid('b'), html: html }]; if (o.prompt.trim()) nb.unshift({ k: 'p', id: uid('b'), html: esc(o.prompt) });
+  M.blocks.splice.apply(M.blocks, [i, 1].concat(nb)); delete M.objs[o.id]; S.sel = null; S.row = null; render();
+  var el = page.querySelector('[data-b="' + nb[nb.length - 1].id + '"]'); el.focus(); placeCaretEnd(el);
+  say(why + ' ' + TYPES[o.type].name + ' is plain text again. Ctrl+Z brings it back.'); status(TYPES[o.type].name + ' is plain text again. Ctrl+Z undoes.');
+}
+function placeCaretEnd(el) { var r = document.createRange(); r.selectNodeContents(el); r.collapse(false); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+function snapshot(focusId) { S.undo = JSON.stringify(M); S.undoFocus = focusId; }
 
 /* gap menu: choose the correct word for a gap (keyboard: Enter on the gap) */
 function gapMenu(o, g, anchor) {
@@ -663,12 +770,20 @@ function gapMenu(o, g, anchor) {
   var r = anchor.getBoundingClientRect(), wr = win.getBoundingClientRect();
   pop = document.createElement('div'); pop.className = 'pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Correct word for this gap');
   pop.style.left = Math.min(r.left - wr.left, wr.width - 360) + 'px'; pop.style.top = (r.bottom - wr.top + 6) + 'px';
-  pop.innerHTML = '<h3>Correct word for gap ' + (gapOrder(o).indexOf(g) + 1) + '</h3><div role="radiogroup" aria-label="Correct word">' + o.words.map(function (w) { return '<label class="opt" style="grid-template-columns:auto 1fr"><input type="radio" name="gw" value="' + w.id + '"' + (o.gaps[g].correct === w.id ? ' checked' : '') + '> ' + esc(w.text || '(empty word)') + '</label>'; }).join('') + '</div><div class="field"><span></span><label class="chkl"><input type="checkbox" id="gp-req"' + (o.gaps[g].required ? ' checked' : '') + '>Students must fill this gap</label></div><div class="row2"><button class="btn" type="button" id="gp-del">Remove gap (word stays in the text)</button><button class="btn primary" type="button" id="gp-ok">Done</button></div>';
+  pop.innerHTML = '<h3>Correct word for gap ' + (gapOrder(o).indexOf(g) + 1) + '</h3><div role="radiogroup" aria-label="Correct word">' + o.words.map(function (w) { return '<label class="opt" style="grid-template-columns:auto 1fr"><input type="radio" name="gw" value="' + w.id + '"' + (o.gaps[g].correct === w.id ? ' checked' : '') + '> ' + esc(w.text || '(empty word)') + '</label>'; }).join('') + '</div><div class="field"><span></span><label class="chkl"><input type="checkbox" id="gp-req"' + (o.gaps[g].required ? ' checked' : '') + '>Students must fill this gap</label></div><div class="row2"><button class="btn" type="button" id="gp-del">Remove gap (the word goes back into the sentence)</button><button class="btn primary" type="button" id="gp-ok">Done</button></div>';
   win.appendChild(pop);
   ($('input:checked', pop) || $('input', pop) || $('#gp-ok', pop)).focus();
-  pop.addEventListener('change', function (e) { if (e.target.name === 'gw') { o.gaps[g].correct = e.target.value; usedWords(o); refreshGapText(o); say('Correct word for this gap: ' + o.words.filter(function (w) { return w.id === e.target.value; })[0].text); } if (e.target.id === 'gp-req') o.gaps[g].required = e.target.checked; });
+  pop.addEventListener('change', function (e) { if (e.target.name === 'gw') { o.gaps[g].correct = e.target.value; usedWords(o); refreshGapText(o); say('Correct word for gap ' + (gapOrder(o).indexOf(g) + 1) + ': ' + q(o.words.filter(function (w) { return w.id === e.target.value; })[0].text) + '.'); } if (e.target.id === 'gp-req') o.gaps[g].required = e.target.checked; });
   $('#gp-ok', pop).onclick = function () { closePop(false); var x = $('.gap[data-gap="' + g + '"]', objEl(o.id)); if (x) x.focus(); };
-  $('#gp-del', pop).onclick = function () { var w = o.words.filter(function (x) { return x.id === o.gaps[g].correct; })[0]; o.html = o.html.replace('<span data-gap="' + g + '"></span>', w ? esc(w.text) : ''); delete o.gaps[g]; closePop(false); rerender(o, 'obj'); say('Gap removed.'); };
+  $('#gp-del', pop).onclick = function () {
+    var w = o.words.filter(function (x) { return x.id === o.gaps[g].correct; })[0], last = Object.keys(o.gaps).length === 1;
+    snapshot(o.id);
+    o.html = o.html.replace('<span data-gap="' + g + '"></span>', w ? esc(w.text) : ''); delete o.gaps[g];
+    if (w && !usedBy(o, w.id).length && o.words.length > 1) o.words = o.words.filter(function (x) { return x !== w; });
+    closePop(false);
+    if (last) { backToText(o, 'Last gap removed; ' + q(w ? w.text : '') + ' is back in the sentence.'); return; }
+    followMax(o); usedWords(o); rerender(o, 'obj'); say('Gap removed; ' + q(w ? w.text : '') + ' is back in the sentence. ' + Object.keys(o.gaps).length + ' gap(s) left.');
+  };
   pop.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); $('#gp-ok', pop).click(); } });
 }
 function usedWords(o) { var max = {}; Object.keys(o.gaps).forEach(function (g) { var w = o.gaps[g].correct; if (w) max[w] = (max[w] || 0) + 1; }); o.words.forEach(function (w) { w.matchMax = o.reuse ? 0 : Math.max(1, max[w.id] || 1); }); }
@@ -693,48 +808,75 @@ function tryAction(o, t, el) {
 }
 
 /* ================= keyboard (ADR 0019 block model + answer level) ================= */
+function selectObj(o) { S.sel = o.id; S.row = null; markSel(); renderProps(); renderCtx(); var el = objEl(o.id); if (el) el.focus(); else { var ch = page.querySelector('[data-obj="' + o.id + '"]'); if (ch) ch.focus(); } say(TYPES[o.type].name + ' selected. ' + plainSummary(o) + '. Enter to edit, Shift+F10 for actions, Ctrl+Shift+F2 to try it.'); }
+function gridMove(cb, k) {
+  var tbl = cb.closest('table'), rows = $$('tbody tr', tbl), td = cb.closest('td'), tr = td.parentElement;
+  var ri = rows.indexOf(tr), ci = $$('td', tr).indexOf(td), dr = k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0, dc = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0;
+  for (var r = ri + dr, c = ci + dc; r >= 0 && r < rows.length; r += dr, c += dc) {
+    var cell = $$('td', rows[r])[c]; if (!cell) break; var n = $('input.pc', cell);
+    if (n) { $$('input.pc', tbl).forEach(function (x) { x.tabIndex = -1; }); n.tabIndex = 0; n.focus(); objOf(n).gridKey = n.dataset.p; return; }
+    if (!dr && !dc) break;
+  }
+  say(dr ? (dr < 0 ? 'First row.' : 'Last row.') : (dc < 0 ? 'First column.' : 'Last column.'));
+}
+function unmakeHot(o, id) {
+  var w = hotText(o, id), last = (o.html.match(/data-hot=/g) || []).length === 1;
+  snapshot(o.id);
+  o.html = o.html.replace(new RegExp('<span data-hot="' + id + '">([^<]*)</span>'), '$1'); o.correct = o.correct.filter(function (x) { return x !== id; });
+  if (last) { backToText(o, 'Last selectable word ' + q(w) + ' is plain text again.'); return; }
+  rerender(o, 'obj'); say(q(w) + ' is plain text again. ' + (o.html.match(/data-hot=/g) || []).length + ' selectable words left.');
+}
+function removeGap(o, g) { gapMenu(o, g, $('.gap[data-gap="' + g + '"]', objEl(o.id))); $('#gp-del', pop).click(); }
 page.addEventListener('keydown', function (e) {
   var k = e.key, t = e.target, o = objOf(t);
   var inField = t.isContentEditable && t !== page;
+  var mod = e.ctrlKey || e.metaKey;
   if (e.ctrlKey && e.shiftKey && k === 'F2') { var oo = o || M.objs[S.sel]; if (oo) { e.preventDefault(); if (S.tries[oo.id]) tryAction(oo, 'back'); else startTry(oo); } return; }
   if (o && S.tries[o.id]) { if (k === 'Escape') { e.preventDefault(); tryAction(o, 'back'); } return; }
-  // object focused
+  if (mod && !e.shiftKey && !e.altKey && (k === 'g' || k === 'G')) { e.preventDefault(); makeGap(); return; }
+  // object focused (block model, ADR 0019)
   if (o && t.classList.contains('obj')) {
     if (k === 'Enter') { e.preventDefault(); S.sel = o.id; markSel(); renderProps(); var f = $('.prompt, [contenteditable="true"]', t); if (f) focusAt(o, 'prompt'); return; }
     if (e.altKey && e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); moveBlock(o.id, k === 'ArrowUp' ? -1 : 1); return; }
     if ((e.shiftKey && k === 'F10') || k === 'ContextMenu') { e.preventDefault(); objMenu(o, t); return; }
+    if (k === 'Delete') { e.preventDefault(); deleteObj(o); return; }
     return;
   }
+  // R4: Esc on any control inside an object selects the object
+  if (o && k === 'Escape' && !inField && t !== objEl(o.id)) { e.preventDefault(); selectObj(o); return; }
   // answer row level
   var c = t.dataset && t.dataset.c, f = t.dataset && t.dataset.f;
   if (inField && o && (f === 'choice' || f === 'src' || f === 'tgt')) {
-    var list = f === 'src' ? o.src : f === 'tgt' ? o.tgt : o.choices, idx = list.indexOf(findChoice(o, c));
-    if (k === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); var nx = list[idx + 1]; if (nx && !nx.text.trim()) { focusAt(o, 'choice:' + nx.id); return; } if (!t.textContent.trim() && idx === list.length - 1 && list.length > 2) { list.pop(); rerender(o); leaveObj(o); say('Left the question.'); return; } var n = mkChoice(); list.splice(idx + 1, 0, n); rerender(o, 'choice:' + n.id); say('New answer ' + L(idx + 1) + '.'); done1(o); return; }
-    if (k === 'Backspace' && !t.textContent.length && list.length > 1) { e.preventDefault(); list.splice(idx, 1); if (o.correct) o.correct = o.correct.filter(function (x) { return x !== c; }); if (o.pairs) o.pairs = o.pairs.filter(function (p) { return p.split(' ').indexOf(c) < 0; }); rerender(o, 'choice:' + list[Math.max(0, idx - 1)].id); say('Answer removed.'); return; }
-    if (k === 'Enter' && (e.ctrlKey || e.metaKey || e.altKey) && o.type === 'choice') { e.preventDefault(); markCorrect(o, c, false, true); return; }
-    if (e.altKey && e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); var j = idx + (k === 'ArrowUp' ? -1 : 1); if (j < 0 || j >= list.length) { say(j < 0 ? 'Already first.' : 'Already last.'); return; } var x = list[idx]; list[idx] = list[j]; list[j] = x; rerender(o, 'choice:' + c); say('Moved to position ' + (j + 1) + ' of ' + list.length + (o.type === 'order' ? '. This is also its place in the correct order.' : '.')); if (o.type === 'order') done('p2'); return; }
+    var list = f === 'src' ? o.src : f === 'tgt' ? o.tgt : o.choices, idx = list.indexOf(findChoice(o, c)), what = o.type === 'assoc' ? 'item' : o.type === 'match' ? (f === 'src' ? 'left item' : 'right item') : 'answer';
+    if (k === 'Enter' && !e.altKey && !mod) { e.preventDefault(); var nx = list[idx + 1]; if (nx && !nx.text.trim()) { focusAt(o, 'choice:' + nx.id); return; } if (!t.textContent.trim() && idx === list.length - 1 && list.length > 2) { list.pop(); followMax(o); rerender(o); leaveObj(o); say('Empty ' + what + ' removed. Left the question.'); return; } var n = mkChoice('', o.type === 'match' ? (f === 'src' ? 1 : 0) : o.type === 'assoc' ? 1 : null); list.splice(idx + 1, 0, n); followMax(o); rerender(o, 'choice:' + n.id); say('New ' + what + ' ' + (f === 'tgt' ? L(idx + 1) : o.type === 'choice' || o.type === 'order' ? L(idx + 1) : idx + 2) + '.' + (o.maxAuto && (o.type === 'match' || o.type === 'assoc') ? ' Students make up to ' + o.max + ' pairs.' : '')); done1(o); return; }
+    if (k === 'Backspace' && !t.textContent.length && list.length > 1) { e.preventDefault(); list.splice(idx, 1); if (o.correct) o.correct = o.correct.filter(function (x) { return x !== c; }); if (o.pairs) o.pairs = o.pairs.filter(function (p) { return p.split(' ').indexOf(c) < 0; }); followMax(o); rerender(o, 'choice:' + list[Math.max(0, idx - 1)].id); say('Empty ' + what + ' removed. ' + list.length + ' left.'); return; }
+    if (k === 'Enter' && mod && o.type === 'choice') { e.preventDefault(); markCorrect(o, c, false, true); return; }
+    if (e.altKey && e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); var j = idx + (k === 'ArrowUp' ? -1 : 1); if (j < 0 || j >= list.length) { say(j < 0 ? 'Already first.' : 'Already last.'); return; } var x = list[idx]; list[idx] = list[j]; list[j] = x; if (o.type === 'order') o.checkOrder = false; rerender(o, 'choice:' + c); say(cap(x.text.trim() ? q(x.text) : what) + ' moved to position ' + (j + 1) + ' of ' + list.length + (o.type === 'order' ? '. This is also its place in the correct order.' : '.')); if (o.type === 'order') done('p2'); return; }
     if ((e.shiftKey && k === 'F10') || k === 'ContextMenu') { e.preventDefault(); rowMenu(o, c, t); return; }
   }
-  if (inField && o && k === 'Escape') { e.preventDefault(); S.sel = o.id; S.row = null; markSel(); renderProps(); objEl(o.id).focus(); say(TYPES[o.type].name + ' selected. Enter to edit, Shift+F10 for actions, Ctrl+Shift+F2 to try it.'); return; }
-  if (inField && o && f === 'prompt' && k === 'Enter') { e.preventDefault(); var first = $('.rt[contenteditable="true"]', objEl(o.id)); if (first) first.focus(); return; }
-  // pairs grid: arrows + Space
-  var cell = t.closest && t.closest('td[data-p]');
-  if (cell) {
-    var row = cell.parentElement, ri = $$('tr', row.parentElement).indexOf(row), ci = $$('td', row).indexOf(cell), rows = $$('tbody tr', cell.closest('table'));
-    var go = function (r2, c2) { var tr2 = rows[r2]; if (!tr2) return; var td = $$('td', tr2)[c2]; if (!td) return; $$('td[data-p]', cell.closest('table')).forEach(function (x) { x.tabIndex = -1; }); td.tabIndex = 0; td.focus(); };
-    if (k === 'ArrowRight') { e.preventDefault(); go(ri, ci + 1); } else if (k === 'ArrowLeft') { e.preventDefault(); go(ri, ci - 1); } else if (k === 'ArrowDown') { e.preventDefault(); go(ri + 1, ci); } else if (k === 'ArrowUp') { e.preventDefault(); go(ri - 1, ci); }
-    else if (k === ' ' || k === 'Enter' || (k === 'Enter' && e.altKey)) { e.preventDefault(); togglePair(o, cell.dataset.p); }
+  if (inField && o && f === 'word' && k === 'Backspace' && !t.textContent.length) { e.preventDefault(); deleteWord(o, c); return; }
+  if (inField && o && k === 'Escape') { e.preventDefault(); selectObj(o); return; }
+  if (inField && o && f === 'prompt' && k === 'Enter') { e.preventDefault(); var first = $(o.type === 'gap' || o.type === 'hot' ? '.gtext' : '.rt[contenteditable="true"]', objEl(o.id)); if (first) { first.focus(); placeCaretEnd(first); } return; }
+  // pairs grid: arrows; Space is the native checkbox; Enter and Ctrl+Enter also toggle
+  if (t.classList && t.classList.contains('pc')) {
+    if (/^Arrow/.test(k)) { e.preventDefault(); gridMove(t, k); return; }
+    if (k === 'Enter') { e.preventDefault(); t.checked = !t.checked; togglePair(o, t.dataset.p, true); return; }
     return;
   }
   var gap = t.closest && t.closest('.gap');
   if (gap && (k === 'Enter' || k === ' ')) { e.preventDefault(); S.sel = o.id; S.row = gap.dataset.gap; markSel(); renderProps(); gapMenu(o, gap.dataset.gap, gap); return; }
+  if (gap && (k === 'Delete' || k === 'Backspace')) { e.preventDefault(); removeGap(o, gap.dataset.gap); return; }
   var hot = t.closest && t.closest('.hot');
-  if (hot && (k === 'Enter' || k === ' ')) { e.preventDefault(); toggleHot(o, hot.dataset.hot); return; }
+  if (hot && (k === 'Enter' || k === ' ')) { e.preventDefault(); S.sel = o.id; S.row = hot.dataset.hot; toggleHot(o, hot.dataset.hot); return; }
+  if (hot && (k === 'Delete' || k === 'Backspace')) { e.preventDefault(); unmakeHot(o, hot.dataset.hot); return; }
+  if (hot && ((e.shiftKey && k === 'F10') || k === 'ContextMenu')) { e.preventDefault(); hotMenu(o, hot.dataset.hot, hot); return; }
   var chip = t.closest && t.closest('.ichip, .tchip');
   if (chip && (k === 'Enter' || k === ' ')) { e.preventDefault(); S.sel = chip.dataset.obj; markSel(); renderProps(); openInlineEditor(M.objs[chip.dataset.obj]); return; }
+  if (chip && k === 'Escape') { e.preventDefault(); selectObj(M.objs[chip.dataset.obj]); return; }
 });
 function done1(o) {
   if (o.type === 'choice' && o.choices.length >= 4 && o.max === 2 && o.correct.length === 2 && o.choices[o.choices.length - 1].fixed && o.shuffle) done('p1');
+  checkPaths();
 }
 function leaveObj(o) {
   var i = M.blocks.findIndex(function (b) { return b.id === o.id; }), nb = M.blocks[i + 1];
@@ -758,15 +900,30 @@ function rowMenu(o, c, field) {
   var ch = findChoice(o, c), items = [];
   if (o.type === 'choice') items.push([o.correct.indexOf(c) >= 0 ? 'Not correct' : 'Mark correct', 'Ctrl+Enter', 'correct']);
   items.push(['Move up', 'Alt+Shift+↑', 'up'], ['Move down', 'Alt+Shift+↓', 'down']);
-  if (o.shuffle && ch.fixed !== undefined) items.push([ch.fixed ? 'Shuffle with the others' : 'Keep in place when shuffling', '', 'fixed']);
-  items.push(['Answer properties', '', 'props'], ['Delete answer', 'Backspace (empty)', 'del']);
-  menuAt(field, 'Answer actions', items, function (m) {
-    if (m === 'correct') { markCorrect(o, c); return; }
+  if (o.shuffle && (o.type === 'choice' || o.type === 'order')) items.push([ch.fixed ? 'Shuffle with the others' : 'Keep in place when shuffling', '', 'fixed']);
+  items.push([o.type === 'choice' || o.type === 'order' ? 'Answer properties' : 'Item properties', '', 'props'], ['Delete', 'Backspace (empty)', 'del']);
+  menuAt(field, 'Actions for ' + choiceName(o, ch), items, function (m) {
+    if (m === 'correct') { markCorrect(o, c, false, true); return; }
     if (m === 'up' || m === 'down') { field.focus(); field.dispatchEvent(new KeyboardEvent('keydown', { key: m === 'up' ? 'ArrowUp' : 'ArrowDown', altKey: true, shiftKey: true, bubbles: true })); return; }
-    if (m === 'fixed') { ch.fixed = !ch.fixed; rerender(o, 'choice:' + c); return; }
+    if (m === 'fixed') { ch.fixed = !ch.fixed; rerender(o, 'choice:' + c); say(cap(choiceName(o, ch)) + (ch.fixed ? ' stays in place when shuffling.' : ' is shuffled with the others.')); done1(o); return; }
     if (m === 'props') { S.row = c; renderProps(); var d = $('#sec-ans'); if (d) { d.open = true; $('input, select', d).focus(); } return; }
-    if (m === 'del') { var list = o.choices || o.src; var i = list.indexOf(ch); list.splice(i, 1); if (o.correct) o.correct = o.correct.filter(function (x) { return x !== c; }); rerender(o, 'obj'); say('Answer deleted.'); }
+    if (m === 'del') { var list = o.src && o.src.indexOf(ch) >= 0 ? o.src : o.tgt && o.tgt.indexOf(ch) >= 0 ? o.tgt : o.choices; if (list.length < 2) { say('The last one cannot be deleted.'); field.focus(); return; } var nm = choiceName(o, ch), i = list.indexOf(ch); list.splice(i, 1); if (o.correct) o.correct = o.correct.filter(function (x) { return x !== c; }); if (o.pairs) o.pairs = o.pairs.filter(function (p) { return p.split(' ').indexOf(c) < 0; }); followMax(o); rerender(o, 'choice:' + list[Math.max(0, i - 1)].id); say(cap(nm) + ' deleted.'); }
   }, function () { field.focus(); });
+}
+function hotMenu(o, id, el) {
+  var ok = o.correct.indexOf(id) >= 0;
+  menuAt(el, 'Actions for selectable word ' + q(hotText(o, id)), [[ok ? 'Not correct' : 'Mark correct', 'Enter', 'correct'], ['Make plain text again', 'Delete', 'plain'], ['Properties', '', 'props']], function (m) {
+    if (m === 'correct') { toggleHot(o, id); return; }
+    if (m === 'plain') { unmakeHot(o, id); return; }
+    if (m === 'props') { S.sel = o.id; S.row = id; renderProps(); var d = $('#sec-ans'); if (d) { d.open = true; $('input, select', d).focus(); } }
+  }, function () { el.focus(); });
+}
+function deleteObj(o) {
+  snapshot(null);
+  var i = M.blocks.findIndex(function (b) { return b.id === o.id; });
+  M.blocks = M.blocks.filter(function (b) { return b.id !== o.id; }); delete M.objs[o.id]; S.sel = null; S.row = null; render();
+  var nb = M.blocks[Math.min(i, M.blocks.length - 1)]; var el = nb && page.querySelector('[data-b="' + nb.id + '"]'); if (el) el.focus();
+  say(TYPES[o.type].name + ' deleted with its answer variable ' + o.rid + '. Ctrl+Z restores both.');
 }
 function objMenu(o, el) {
   menuAt(el, TYPES[o.type].name + ' actions', [['Edit', 'Enter', 'edit'], ['Try it', 'Ctrl+Shift+F2', 'try'], ['Change question type…', '', 'change'], ['Move up', 'Alt+Shift+↑', 'up'], ['Move down', 'Alt+Shift+↓', 'down'], ['Properties', '', 'props'], ['Scoring… (step 4)', '', 'scoring'], ['Delete', 'Del', 'del']], function (m) {
@@ -776,94 +933,215 @@ function objMenu(o, el) {
     if (m === 'up' || m === 'down') { moveBlock(o.id, m === 'up' ? -1 : 1); return; }
     if (m === 'props') { var f = $('#pb-p select, #pb-p input, #pb-p button'); if (f) f.focus(); return; }
     if (m === 'scoring') { status('Opens Scoring for this question (step 4).'); el.focus(); return; }
-    if (m === 'del') { M.blocks = M.blocks.filter(function (b) { return b.id !== o.id; }); delete M.objs[o.id]; S.sel = null; render(); page.querySelector('[data-b]').focus(); say('Question deleted with its answer variable. Ctrl+Z restores both.'); }
+    if (m === 'del') deleteObj(o);
   }, function () { el.focus(); });
 }
 
-/* ================= change type (path 8) ================= */
+/* ================= change type (path 8; ADR 0023 point 4: What / After the change / Why) ================= */
 var CHANGE = {
-  choice: ['order', 'hot', 'inline', 'match'],
-  order: ['choice', 'match'],
+  choice: ['order', 'inline', 'match', 'hot'],
+  order: ['choice'],
   inline: ['choice'],
-  match: ['choice', 'order']
+  match: ['assoc', 'gap'],
+  assoc: ['match'],
+  gap: ['match'],
+  hot: ['choice'],
+  text: ['ext'],
+  ext: ['text']
 };
+/* returns { rows: [[what, after, why]], np: reason when the change is not possible } */
 function carryOver(o, to) {
-  var rows = [];
-  var nC = (o.choices || o.src || o.options || []).length;
+  var rows = [], nC = (o.choices || o.src || o.options || []).length, idf = ['Identifiers', 'kept', 'Scoring and feedback keep working.'];
+  var var_ = function (after, why) { rows.push(['Answer variable ' + o.rid, after, why]); };
   if (o.type === 'choice' && to === 'order') {
     rows.push(['Prompt', 'kept', '']);
     rows.push(['Answers (' + nC + ')', 'kept, in this order', '']);
-    rows.push(['Correct answers (' + o.correct.length + ')', '<b>not kept</b>', 'Order has no "correct answers": the order you list them in becomes the correct order. Check it after the change.']);
-    rows.push(['Pick up to ' + o.max, '<b>dropped</b>', 'Students order all answers. Choose "Order only some" in Properties if you need a part.']);
+    rows.push(['Correct answers (' + o.correct.length + ')', '<b>not kept</b>', 'Order has no "correct answers": <b>the current order becomes the correct order</b>. The question asks you to check it.']);
+    rows.push(['Pick ' + (o.max === 1 ? 'one' : o.max === 0 ? 'any number' : 'up to ' + o.max), '<b>dropped</b>', 'Students order all answers. Choose "Only some" in Properties for a part.']);
     rows.push(['Shuffle, fixed answers', 'kept; shuffle switched on', 'Without shuffle students would see the correct order.']);
-    rows.push(['Numbering, layout', 'kept where Order has it', '']);
-    rows.push(['Answer variable ' + o.rid, 'kept, now "ordered list"', 'cardinality ordered (BIND-02)']);
+    rows.push(['Numbering, layout', 'layout kept; numbering dropped', 'Order shows positions, not letters.']);
+    rows.push(idf); var_('kept, now "an ordered list of answers"', 'cardinality ordered (BIND-02)');
+  } else if (o.type === 'order' && to === 'choice') {
+    rows.push(['Prompt, answers (' + nC + ')', 'kept, in this order', '']);
+    rows.push(['Correct order', '<b>not kept</b>', 'Multiple choice needs answers marked correct. Mark them after the change.']);
+    rows.push(['Students order all / some', 'becomes "students pick one"', 'Change it under How students answer.']);
+    rows.push(['Shuffle, fixed answers', 'kept', '']);
+    rows.push(idf); var_('kept, now "one answer choice"', 'cardinality single (BIND-02/03)');
+  } else if (o.type === 'choice' && to === 'inline') {
+    if (o.correct.length > 1) return { np: o.correct.length + ' answers are correct; a dropdown has exactly one correct option. Unmark the others first.' };
+    rows.push(['Prompt', o.prompt.trim() ? '<b>becomes the sentence</b> before the dropdown' : '(empty)', 'A dropdown sits in a sentence and has no prompt.']);
+    rows.push(['Answers (' + nC + ')', 'become the options', 'Options are text only; formatting in answers is kept as text.']);
+    rows.push(['Correct answer', o.correct.length ? 'kept' : 'none yet', '']);
+    rows.push(['Pick up to / shuffle', 'shuffle kept; one choice', 'A dropdown always has one choice.']);
+    rows.push(['Answer required', 'off', 'Switch it on in Properties if needed.']);
+    rows.push(idf); var_('kept, "one answer choice"', 'cardinality single (BIND-02)');
+  } else if (o.type === 'inline' && to === 'choice') {
+    rows.push(['Sentence around the dropdown', 'stays as text, with … where the dropdown was', 'Multiple choice is a block after the sentence.']);
+    rows.push(['Options (' + o.options.length + ')', 'become the answers', '']);
+    rows.push(['Correct option', o.correct ? 'kept' : 'none yet', '']);
+    rows.push(['Text before choosing, answer required', '<b>dropped</b>', 'Multiple choice has no such setting.']);
+    rows.push(idf); var_('kept, "one answer choice"', 'cardinality single');
+  } else if (o.type === 'choice' && to === 'hot') {
+    return { np: 'Selectable words live in a text. Write the text, select a word and choose Make selectable.' };
+  } else if (o.type === 'hot' && to === 'choice') {
+    var nh = (o.html.match(/data-hot=/g) || []).length;
+    rows.push(['Text', '<b>becomes the prompt</b>, as plain text', 'Multiple choice has no text with words to select.']);
+    rows.push(['Selectable words (' + nh + ')', 'become the answers', '']);
+    rows.push(['Correct words (' + o.correct.length + ')', 'kept', '']);
+    rows.push(['Students pick', 'kept', '']);
+    rows.push(idf); var_('kept', 'same base-type and cardinality');
   } else if (o.type === 'choice' && to === 'match') {
+    rows.push(['Prompt', 'kept', '']);
     rows.push(['Answers (' + nC + ')', 'become the left items', 'Add right items and mark pairs.']);
     rows.push(['Correct answers', '<b>not kept</b>', 'Pairs are a different kind of answer.']);
-  } else if (o.type === 'choice' && to === 'inline') {
-    rows.push(['Prompt', '<b>moves into the text</b> before the dropdown', 'A dropdown has no prompt.']);
-    rows.push(['Answers', 'become options', 'Only text survives; pictures and formatting in answers are dropped.']);
-    rows.push(['Correct answers', o.correct.length > 1 ? '<b>only the first is kept</b>' : 'kept', 'A dropdown has one correct option.']);
-  } else if (o.type === 'choice' && to === 'hot') {
-    rows.push(['Answers', 'become selectable words in one sentence', '']);
-    rows.push(['Correct answers', 'kept', '']);
-  } else {
-    rows.push(['Prompt and text', 'kept', '']);
-    rows.push(['Answers', 'kept where the new type has a place for them', '']);
-    rows.push(['Correct answer', 'converted where possible', '']);
+    rows.push(['Pick up to', 'becomes "up to ' + nC + ' pairs (one per row)"', 'ADR 0020: one pair per row.']);
+    rows.push(idf); var_('kept, now "a set of pairs, left → right"', 'base-type directedPair, multiple');
+  } else if (o.type === 'match' && to === 'assoc') {
+    rows.push(['Prompt', 'kept', '']);
+    rows.push(['Left items (' + o.src.length + ') and right items (' + o.tgt.length + ')', 'become one list: left first', 'Associate has one list.']);
+    rows.push(['Correct pairs (' + o.pairs.length + ')', 'kept; <b>the direction is lost</b>', '"Bean A → Sunlight" becomes "Bean A and Sunlight". Students may connect any two items.']);
+    rows.push(['Can be used … times', 'kept per item', 'match-max stays on every item.']);
+    rows.push(['Pairs students may make', 'kept (' + o.max + ')', '']);
+    rows.push(idf); var_('kept, now "a set of pairs (no direction)"', 'base-type pair (BIND-02)');
+  } else if (o.type === 'assoc' && to === 'match') {
+    rows.push(['Prompt', 'kept', '']);
+    rows.push(['Items (' + o.choices.length + ')', 'split: the first item of each pair goes left, its partner right; items without a pair go left', 'Match has two lists.']);
+    rows.push(['Correct pairs (' + o.pairs.length + ')', 'kept, <b>now with a direction</b>: left → right', 'Check that each pair reads the right way round.']);
+    rows.push(['Can be used … times', 'kept per item', '']);
+    rows.push(idf); var_('kept, now "a set of pairs, left → right"', 'base-type directedPair (BIND-02)');
+  } else if ((o.type === 'match' && to === 'gap') || (o.type === 'gap' && to === 'match')) {
+    return { np: 'Gap match puts words into a sentence; match pairs two lists. The content does not carry over. Insert a new question instead.' };
+  } else if (o.type === 'text' && to === 'ext') {
+    rows.push(['Sentence around the box', 'stays as text, with … where the box was', 'A long answer is a block after the sentence.']);
+    rows.push(['Accepted answers (' + o.answers.filter(function (a) { return a.trim(); }).length + ')', '<b>dropped</b>', 'A long answer is scored by a person; it has no correct answer. Ctrl+Z brings them back.']);
+    rows.push(['Answer is text / number', 'kept', '']);
+    rows.push(['Box length, only allow', 'kept', 'expected-length, pattern-mask']);
+    rows.push(idf); var_('kept, "one text"', 'base-type string, single');
+  } else if (o.type === 'ext' && to === 'text') {
+    rows.push(['Prompt', o.prompt.trim() ? '<b>becomes the sentence</b> before the answer box' : '(empty)', 'An answer box sits in a sentence.']);
+    rows.push(['Expected lines, word counter, format', '<b>dropped</b>', 'An answer box is one line.']);
+    rows.push(['Separate answers', o.maxStr > 1 ? '<b>dropped</b>: one answer' : 'one answer', 'An answer box takes one value (BIND-02).']);
+    rows.push(['Correct answer', 'none yet', 'Type the accepted answers in the answer box.']);
+    rows.push(['Box length, only allow', 'kept', 'expected-length, pattern-mask']);
+    rows.push(idf); var_('kept, "one text"', 'cardinality single');
   }
-  return rows;
+  return { rows: rows };
 }
 function changeTypeDialog(o) {
   var opts = CHANGE[o.type] || [];
-  dialog('Change question type', '<div class="field"><label for="ct-to">Change ' + esc(TYPES[o.type].name) + ' into</label><select class="sel" id="ct-to">' + opts.map(function (t) { return '<option value="' + t + '">' + TYPES[t].name + '</option>'; }).join('') + '</select></div><div id="ct-carry"></div><p class="muted" style="margin:0">Nothing is lost for good: Ctrl+Z undoes the change.</p>', 'Change', function () {
-    var to = $('#ct-to').value; convert(o, to); return true;
-  }, objEl(o.id));
-  function show() { var to = $('#ct-to').value; $('#ct-carry').innerHTML = '<table class="carry"><thead><tr><th>What</th><th>After the change</th><th>Why</th></tr></thead><tbody>' + carryOver(o, to).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table>'; }
+  dialog('Change question type', '<div class="field"><label for="ct-to">Change ' + esc(TYPES[o.type].name) + ' into</label><select class="sel" id="ct-to">' + opts.map(function (t) { return '<option value="' + t + '">' + TYPES[t].name + (carryOver(o, t).np ? ' (not possible)' : '') + '</option>'; }).join('') + '</select></div><div id="ct-carry" aria-live="polite"></div><p class="muted" style="margin:0">Nothing is lost for good: Ctrl+Z undoes the change.</p>', 'Change', function () {
+    var to = $('#ct-to').value; if (carryOver(o, to).np) return false; convert(o, to); return true;
+  }, objEl(o.id) || page.querySelector('[data-obj="' + o.id + '"]'));
+  function show() {
+    var to = $('#ct-to').value, r = carryOver(o, to), ok = $('#dlg-ok');
+    $('#ct-carry').innerHTML = r.np ? '<table class="carry"><thead><tr><th>What</th><th>After the change</th><th>Why</th></tr></thead><tbody><tr><td>' + esc(TYPES[to].name) + '</td><td class="np">Not possible</td><td>' + r.np + '</td></tr></tbody></table>'
+      : '<table class="carry"><thead><tr><th>What</th><th>After the change</th><th>Why</th></tr></thead><tbody>' + r.rows.map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td><td>' + x[2] + '</td></tr>'; }).join('') + '</tbody></table>';
+    ok.disabled = !!r.np;
+  }
   $('#ct-to').addEventListener('change', show); show();
 }
+function blockIndexOfInline(id) { return M.blocks.findIndex(function (b) { return b.html && b.html.indexOf('data-obj="' + id + '"') >= 0; }); }
 function convert(o, to) {
-  S.undo = JSON.stringify(M);
-  var n = { id: o.id, type: to, rid: o.rid, prompt: o.prompt, cls: [], msgMin: '', msgMax: '' };
-  if (to === 'order') Object.assign(n, { choices: o.choices.map(function (c) { return Object.assign({}, c); }), shuffle: true, part: false, min: 1, max: o.choices.length, orient: o.orient || 'vertical' });
-  if (to === 'match') Object.assign(n, { src: o.choices.map(function (c) { return Object.assign({}, c, { matchMax: 1 }); }), tgt: [mkChoice(), mkChoice()], pairs: [], max: 0, min: 0, shuffle: false });
-  if (to === 'choice') Object.assign(n, { choices: (o.choices || o.src || o.options).map(function (c) { return { id: c.id, text: c.text, fixed: !!c.fixed }; }), correct: o.correct && typeof o.correct === 'string' ? [o.correct] : [], max: 1, min: 0, shuffle: !!o.shuffle, orient: 'vertical', labels: 'upper-alpha', suffix: 'none', stacking: 0 });
-  if (to === 'hot') Object.assign(n, { html: o.choices.map(function (c) { return '<span data-hot="' + c.id + '">' + esc(c.text) + '</span>'; }).join(', '), correct: o.correct.slice(), max: Math.max(1, o.max), min: 0 });
+  snapshot(o.id);
+  var n = { id: o.id, type: to, rid: o.rid, prompt: o.prompt || '', cls: [], msgMin: '', msgMax: '' };
+  var copy = function (c, extra) { return Object.assign({ id: c.id, text: c.text, fixed: !!c.fixed, tid: c.tid || '', showhide: c.showhide || 'show' }, extra || {}); };
+  var focus = 'obj', msg = '';
+  if (to === 'order') { Object.assign(n, { choices: o.choices.map(function (c) { return copy(c); }), shuffle: true, part: false, min: 1, max: o.choices.length, orient: o.orient || 'vertical', checkOrder: true }); focus = 'choice:' + n.choices[0].id; msg = 'The current order is now the correct order: check it. First: ' + q(n.choices[0].text || 'empty') + ', position 1 of ' + n.choices.length + '.'; }
+  if (to === 'choice') {
+    var src = o.type === 'hot' ? (o.html.match(/<span data-hot="[^"]+">[^<]*<\/span>/g) || []).map(function (m) { var a = m.match(/data-hot="([^"]+)">([^<]*)</); return { id: a[1], text: a[2] }; }) : (o.choices || o.options);
+    var corr = o.type === 'inline' ? (o.correct ? [o.correct] : []) : o.type === 'hot' ? o.correct.slice() : [];
+    Object.assign(n, { choices: src.map(function (c) { return copy(c); }), correct: corr, max: o.type === 'hot' ? o.max : 1, min: o.type === 'hot' ? o.min : 0, shuffle: !!o.shuffle, orient: 'vertical', labels: 'upper-alpha', suffix: 'none', stacking: 0 });
+    if (o.type === 'hot') n.prompt = o.html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    focus = 'btn:[data-a=correct][data-c="' + n.choices[0].id + '"]';
+    msg = corr.length ? cap(corr.length + ' correct: ' + corr.map(function (id) { return choiceName(n, n.choices.filter(function (c) { return c.id === id; })[0]); }).join(', ') + '.') : 'No correct answer yet. Mark correct, answer A: Ctrl+Enter in the answer.';
+  }
+  if (to === 'match') {
+    if (o.type === 'assoc') {
+      var left = [], right = [];
+      o.pairs.forEach(function (p) { var a = p.split(' '); if (left.indexOf(a[0]) < 0 && right.indexOf(a[0]) < 0) left.push(a[0]); if (right.indexOf(a[1]) < 0 && left.indexOf(a[1]) < 0) right.push(a[1]); });
+      o.choices.forEach(function (c) { if (left.indexOf(c.id) < 0 && right.indexOf(c.id) < 0) left.push(c.id); });
+      Object.assign(n, { src: left.map(function (id) { var c = findChoice(o, id); return copy(c, { matchMax: c.matchMax }); }), tgt: right.map(function (id) { var c = findChoice(o, id); return copy(c, { matchMax: 0 }); }), pairs: o.pairs.filter(function (p) { var a = p.split(' '); return left.indexOf(a[0]) >= 0 && right.indexOf(a[1]) >= 0; }), max: o.max, maxAuto: o.maxAuto, min: o.min, shuffle: o.shuffle, tabular: false });
+      if (!n.tgt.length) n.tgt = [mkChoice('', 0)];
+    } else {
+      Object.assign(n, { src: o.choices.map(function (c) { return copy(c, { matchMax: 1 }); }), tgt: [mkChoice('', 0), mkChoice('', 0)], pairs: [], max: o.choices.length, maxAuto: true, min: 0, shuffle: !!o.shuffle, tabular: false });
+    }
+    focus = 'btn:input.pc'; msg = n.pairs.length ? n.pairs.length + ' pairs, now left → right. Check the direction.' : 'Mark the correct pairs in the grid: arrows and Space.';
+  }
+  if (to === 'assoc') {
+    Object.assign(n, { choices: o.src.concat(o.tgt).map(function (c) { return copy(c, { matchMax: c.matchMax == null ? 1 : c.matchMax }); }), pairs: [], max: o.max, maxAuto: o.maxAuto, min: o.min, shuffle: o.shuffle });
+    n.pairs = o.pairs.map(function (p) { var a = p.split(' '); return pairKey(n, a[0], a[1]); });
+    focus = 'btn:input.pc'; msg = n.pairs.length + ' pairs kept, without direction.';
+  }
   M.objs[o.id] = n;
-  if (to === 'inline') { status('Dropdown conversion: the prompt moves into the paragraph (not shown in this prototype).'); }
-  rerender(n, 'obj');
-  say(TYPES[o.type].name + ' changed into ' + TYPES[to].name + '. Check the correct answer. Ctrl+Z undoes.');
-  status('Changed into ' + TYPES[to].name + '. The order of the answers is now the correct order.');
+  // inline ↔ block: the object moves between a paragraph and the block list
+  if (to === 'inline' || (to === 'text' && o.type === 'ext')) {
+    if (to === 'inline') Object.assign(n, { options: o.choices.map(function (c) { return copy(c); }), correct: o.correct[0] || '', dataPrompt: 'Choose…', label: '', required: false, shuffle: !!o.shuffle });
+    else Object.assign(n, { answers: [''], ignoreCase: true, baseType: o.baseType || 'string', expLen: o.expLen || '', pattern: o.pattern || '', placeholder: o.placeholder || '', format: '', width: '' });
+    n.inlineHost = true; delete n.prompt; n.prompt = '';
+    var bi = M.blocks.findIndex(function (b) { return b.id === o.id; });
+    M.blocks.splice(bi, 1, { k: 'p', id: uid('b'), html: (o.prompt.trim() ? esc(o.prompt.trim()) + ' ' : '') + '<span data-obj="' + o.id + '"></span>' });
+    S.sel = o.id; render(); var chip = page.querySelector('[data-obj="' + o.id + '"]'); if (chip) chip.focus();
+    msg = to === 'inline' ? (n.correct ? 'Correct option kept: ' + q(n.options.filter(function (x) { return x.id === n.correct; })[0].text) + '.' : 'No correct option yet.') + ' Enter opens the options.' : 'Type the accepted answers: Enter opens the answer box.';
+  } else if ((to === 'choice' && o.type === 'inline') || (to === 'ext' && o.type === 'text')) {
+    if (to === 'ext') Object.assign(n, { lines: 5, placeholder: o.placeholder || '', format: 'plain', counter: '', maxStr: 1, minStr: 0, baseType: o.baseType || 'string', expLen: o.expLen || '', pattern: o.pattern || '' });
+    var pi = blockIndexOfInline(o.id), pb = M.blocks[pi];
+    pb.html = pb.html.replace('<span data-obj="' + o.id + '"></span>', '…');
+    M.blocks.splice(pi + 1, 0, { k: 'obj', id: o.id });
+    if (!M.blocks[pi + 2]) M.blocks.push({ k: 'p', id: uid('b'), html: '' });
+    S.sel = o.id; render(); focusAt(n, focus === 'obj' ? 'obj' : focus);
+    if (to === 'ext') msg = 'Accepted answers dropped: a long answer is scored by a person. Ctrl+Z brings them back.';
+  } else {
+    if (to === 'ext' || to === 'text') {}
+    S.sel = o.id; rerender(n, focus);
+  }
+  say(TYPES[o.type].name + ' changed into ' + TYPES[to].name + '. ' + msg + ' Ctrl+Z undoes.');
+  status('Changed into ' + TYPES[to].name + '. Ctrl+Z undoes.');
   if (o.type === 'choice' && to === 'order') done('p8');
 }
 
 /* ================= insert (gallery + context group) ================= */
-var galleryEl = null;
+var galleryEl = null, gallerySel = null;
+/* gap match and hottext come from a selected word (ADR 0023 point 3); in an empty paragraph a placeholder sentence */
+function fromTextState(si) {
+  if (si && si.text) {
+    if (si.host.tagName !== 'P' || !si.host.dataset.b) return { ok: false, why: 'Select a word in an ordinary paragraph' };
+    if (si.host.querySelector('[data-obj]')) return { ok: false, why: 'This sentence already has a dropdown or answer box' };
+    return { ok: true, sub: 'from “' + si.text.slice(0, 18) + '”' };
+  }
+  var i = curBlockIndex(), b = M.blocks[i];
+  if (b && b.k === 'p' && !b.html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, '').trim() && lastCaret) return { ok: true, sub: 'with a placeholder sentence', empty: true };
+  return { ok: false, why: 'Select a word in your text first' };
+}
 function openGallery(anchor) {
-  closeGallery(false);
+  closeGallery(false); gallerySel = selectionInfo();
   var r = anchor.getBoundingClientRect(), wr = win.getBoundingClientRect();
   galleryEl = document.createElement('div'); galleryEl.className = 'gallery'; galleryEl.setAttribute('role', 'menu'); galleryEl.setAttribute('aria-label', 'Insert question');
   galleryEl.style.left = (r.left - wr.left) + 'px'; galleryEl.style.top = (r.bottom - wr.top + 2) + 'px';
   var groups = [['Choose', ['choice', 'inline', 'hot']], ['Order and match', ['order', 'match', 'assoc', 'gap']], ['Write', ['text', 'ext']]];
-  var sub = { choice: 'one or more answers', inline: 'in a sentence', hot: 'words in a text (sketch)', order: 'put answers in order', match: 'two lists, pairs', assoc: 'pairs in one list (sketch)', gap: 'words into a sentence', text: 'a word or number in a sentence', ext: 'an essay or explanation' };
-  galleryEl.innerHTML = groups.map(function (g) { return '<h4>' + g[0] + '</h4>' + g[1].map(function (t) { return '<div role="menuitem" tabindex="-1" data-type="' + t + '">' + svg(TYPES[t].icon) + '<span>' + TYPES[t].name + '</span><small>' + sub[t] + '</small></div>'; }).join(''); }).join('') + '<h4>On a picture, other (steps 3b, 3c)</h4><div role="menuitem" tabindex="-1" aria-disabled="true">' + svg('i-insert') + '<span>All question types…</span><small>22 types</small></div>';
+  var sub = { choice: 'one or more answers', inline: 'in a sentence', hot: 'words in a text', order: 'put answers in order', match: 'two lists, pairs', assoc: 'pairs in one list', gap: 'words into a sentence', text: 'a word or number in a sentence', ext: 'an essay or explanation' };
+  var st = fromTextState(gallerySel);
+  galleryEl.innerHTML = groups.map(function (g) { return '<h4>' + g[0] + '</h4>' + g[1].map(function (t) {
+    var dis = (t === 'gap' || t === 'hot') && !st.ok, sb = (t === 'gap' || t === 'hot') ? (st.ok ? st.sub : st.why) : sub[t];
+    return '<div role="menuitem" tabindex="-1" data-type="' + t + '"' + (dis ? ' aria-disabled="true" data-why="' + esc(st.why) + '"' : '') + '>' + svg(TYPES[t].icon) + '<span>' + TYPES[t].name + '</span><small>' + esc(sb) + '</small></div>'; }).join(''); }).join('') +
+    '<h4>On a picture, other (steps 3b, 3c)</h4><div role="menuitem" tabindex="-1" aria-disabled="true" data-why="Designed in steps 3b and 3c">' + svg('i-insert') + '<span>All question types…</span><small>22 types</small></div>';
   win.appendChild(galleryEl);
-  var items = $$('[role=menuitem]:not([aria-disabled])', galleryEl); items[0].focus();
-  galleryEl.addEventListener('keydown', function (e) { var i = items.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); items[(i + 1) % items.length].focus(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); } else if (e.key === 'Enter') { e.preventDefault(); var t = document.activeElement.dataset.type; closeGallery(false); insert(t); } else if (e.key === 'Escape') { e.preventDefault(); closeGallery(true); } });
-  galleryEl.addEventListener('click', function (e) { var it = e.target.closest('[data-type]'); if (it) { closeGallery(false); insert(it.dataset.type); } });
+  var items = $$('[role=menuitem]', galleryEl); items[0].focus();
+  var pick = function (it) { if (it.getAttribute('aria-disabled') === 'true') { say(it.dataset.why + '.'); status(it.dataset.why + '.'); return; } var t = it.dataset.type; closeGallery(false); insert(t); };
+  galleryEl.addEventListener('keydown', function (e) { var i = items.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); items[(i + 1) % items.length].focus(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); } else if (e.key === 'Enter') { e.preventDefault(); pick(document.activeElement); } else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeGallery(true); } });
+  galleryEl.addEventListener('click', function (e) { var it = e.target.closest('[role=menuitem]'); if (it) pick(it); });
 }
 var lastCaret = null;
 function closeGallery(back) { if (galleryEl) { galleryEl.remove(); galleryEl = null; if (back) $('#insq').focus(); } }
 document.addEventListener('selectionchange', function () { var s = getSelection(); if (s.rangeCount && page.contains(s.anchorNode)) { lastCaret = s.getRangeAt(0).cloneRange(); renderCtx(); } });
 function curBlockIndex() { var n = lastCaret && lastCaret.startContainer; n = n && (n.nodeType === 1 ? n : n.parentElement); var b = n && n.closest('[data-b]'); var i = b ? M.blocks.findIndex(function (x) { return x.id === b.dataset.b; }) : M.blocks.length - 1; return i; }
 function insert(type) {
-  if (type === 'inline' || type === 'text') { makeInlineFromSelection(type, true); return; }
+  if (type === 'inline' || type === 'text') { makeInlineFromSelection(type, true, gallerySel); return; }
+  if (type === 'gap' || type === 'hot') { var st = fromTextState(gallerySel); if (!st.ok) { say(st.why + '.'); return; } if (st.empty) makePlaceholder(type); else makeFromParagraph(type, gallerySel); return; }
   var o = create(type), i = curBlockIndex(), b = M.blocks[i];
   if (b && b.k === 'p' && !b.html.replace(/<[^>]+>/g, '').trim()) M.blocks.splice(i, 1, { k: 'obj', id: o.id }); else M.blocks.splice(i + 1, 0, { k: 'obj', id: o.id });
   if (!M.blocks[M.blocks.findIndex(function (x) { return x.id === o.id; }) + 1]) M.blocks.push({ k: 'p', id: uid('b'), html: '' });
   S.sel = o.id; S.row = null; render();
-  focusAt(o, 'prompt'); say(TYPES[type].name + ' inserted. Type the prompt; Enter goes to the first answer.');
+  focusAt(o, 'prompt'); say(TYPES[type].name + ' inserted. Type the prompt; Enter goes to the first ' + (type === 'assoc' || type === 'match' ? 'item' : 'answer') + '.');
 }
 /* the fastest path for in-text interactions: select the word that is the answer */
 function selectionInfo() {
@@ -872,13 +1150,44 @@ function selectionInfo() {
   if (!host || host !== (r.endContainer.nodeType === 1 ? r.endContainer : r.endContainer.parentElement).closest('[contenteditable="true"]')) return null;
   return { r: r, host: host, text: r.toString().trim() };
 }
+/* replace the selection by a node, keeping the spaces around the word */
+function replaceSel(r, node) {
+  var raw = r.toString(), lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
+  r.deleteContents(); if (trail) r.insertNode(document.createTextNode(trail)); r.insertNode(node); if (lead) r.insertNode(document.createTextNode(lead));
+}
+function marker(type, id, text) { var sp = document.createElement('span'); sp.setAttribute(type === 'gap' ? 'data-gap' : 'data-hot', id); if (type === 'hot') sp.textContent = text; return sp; }
+function cleanHtml(el) { return el.innerHTML.replace(/<span data-(gap|hot)="([^"]+)"[^>]*>/g, '<span data-$1="$2">').replace(/<br>$/, ''); }
+function finishNew(o, focusSel, msg) {
+  var bi = M.blocks.findIndex(function (b) { return b.id === o.id; });
+  if (!M.blocks[bi + 1] || M.blocks[bi + 1].k === 'obj') M.blocks.splice(bi + 1, 0, { k: 'p', id: uid('b'), html: '' });
+  S.sel = o.id; S.row = null; render(); var x = $(focusSel, objEl(o.id)); (x || objEl(o.id)).focus(); say(msg);
+}
+function makeFromParagraph(type, si) {
+  var b = M.blocks.filter(function (x) { return x.id === si.host.dataset.b; })[0], o = create(type), id = uid(type === 'gap' ? 'G' : 'h');
+  replaceSel(si.r, marker(type, id, si.text));
+  o.html = cleanHtml(si.host);
+  if (type === 'gap') { var w = { id: uid('w'), text: si.text, matchMax: 1 }; o.words = [w]; o.gaps[id] = { correct: w.id, required: false }; usedWords(o); followMax(o); }
+  M.blocks.splice(M.blocks.indexOf(b), 1, { k: 'obj', id: o.id });
+  finishNew(o, type === 'gap' ? '.gap' : '.hot', type === 'gap' ? 'Gap match made from this sentence. ' + q(si.text) + ' is gap 1, the only word in the word bank, and the correct word. Select another word and press Ctrl+G for the next gap.' : 'Select words in a text, made from this sentence. ' + q(si.text) + ' is selectable. Enter marks it correct.');
+  if (type === 'hot') done('p10');
+}
+function makePlaceholder(type) {
+  var i = curBlockIndex(), o = create(type), id = uid(type === 'gap' ? 'G' : 'h');
+  if (type === 'gap') { var w = { id: uid('w'), text: 'answer', matchMax: 1 }; o.words = [w]; o.gaps[id] = { correct: w.id, required: false }; o.html = 'Type your sentence; the word <span data-gap="' + id + '"></span> is the gap.'; usedWords(o); }
+  else { o.html = 'Type your text; the word <span data-hot="' + id + '">answer</span> can be selected.'; }
+  o.placeholder = true;
+  M.blocks.splice(i, 1, { k: 'obj', id: o.id });
+  finishNew(o, '.gtext', TYPES[type].name + ' inserted with a placeholder sentence. Type your own sentence; select a word and press ' + (type === 'gap' ? 'Ctrl+G' : 'Make selectable') + '.');
+}
 function renderCtx() {
   var c = $('#ctx'), si = selectionInfo(), h = '';
-  var host = si ? si.host : null;
-  if (si && si.text && host.dataset.f === 'gtext') h = '<span class="nm">“' + esc(si.text.slice(0, 18)) + '”</span><button class="tbtn" type="button" data-cmd="makegap">' + svg('i-gap') + ' Make gap</button>';
-  else if (si && si.text && host.dataset.b) h = '<span class="nm">“' + esc(si.text.slice(0, 18)) + '”</span><button class="tbtn" type="button" data-cmd="makeinline">' + svg('i-dropdown') + ' Make dropdown</button><button class="tbtn" type="button" data-cmd="maketext">' + svg('i-textentry') + ' Make answer box</button>';
+  var host = si ? si.host : null, f = host ? host.dataset.f : null;
+  var nm = si && si.text ? '<span class="nm">“' + esc(si.text.slice(0, 18)) + '”</span>' : '';
+  if (si && si.text && f === 'gtext') h = nm + '<button class="tbtn" type="button" data-cmd="makegap" aria-keyshortcuts="Control+G">' + svg('i-gap') + ' Make gap</button>';
+  else if (si && si.text && f === 'hottext') h = nm + '<button class="tbtn" type="button" data-cmd="makehot">' + svg('i-hot') + ' Make selectable</button>';
+  else if (si && si.text && host.dataset.b && host.tagName === 'P') h = nm + '<button class="tbtn" type="button" data-cmd="makegap" aria-keyshortcuts="Control+G">' + svg('i-gap') + ' Make gap</button><button class="tbtn" type="button" data-cmd="makeinline">' + svg('i-dropdown') + ' Make dropdown</button><button class="tbtn" type="button" data-cmd="maketext">' + svg('i-textentry') + ' Make answer box</button><button class="tbtn" type="button" data-cmd="makehot">' + svg('i-hot') + ' Make selectable</button>';
   else if (S.sel) { var o = M.objs[S.sel]; if (o) h = '<span class="nm">' + esc(TYPES[o.type].name) + '</span><button class="tbtn" type="button" data-cmd="try">' + svg('i-play') + ' Try it</button>' + (CHANGE[o.type] ? '<button class="tbtn" type="button" data-cmd="change">' + svg('i-swap') + ' Change type…</button>' : ''); }
-  else h = '<span class="nm">Select a word in the text to turn it into a gap, dropdown or answer box.</span>';
+  else h = '<span class="nm">Select a word in the text to turn it into a gap, dropdown, answer box or selectable word.</span>';
   c.innerHTML = h;
 }
 $('#toolbar').addEventListener('mousedown', function (e) { if (e.target.closest('[data-cmd], #insq')) e.preventDefault(); });
@@ -887,6 +1196,7 @@ $('#toolbar').addEventListener('click', function (e) {
   var b = e.target.closest('[data-cmd]'); if (!b) return;
   var cmd = b.dataset.cmd;
   if (cmd === 'makegap') makeGap();
+  if (cmd === 'makehot') makeHot();
   if (cmd === 'makeinline') makeInlineFromSelection('inline');
   if (cmd === 'maketext') makeInlineFromSelection('text');
   if (cmd === 'try' && S.sel) startTry(M.objs[S.sel]);
@@ -895,36 +1205,49 @@ $('#toolbar').addEventListener('click', function (e) {
 });
 $('#menu-insert').addEventListener('click', function () { openGallery($('#menu-insert')); });
 $('#toolbar').addEventListener('keydown', function (e) { var bs = $$('.tbtn', $('#toolbar')), i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); var n = bs[(i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length]; bs.forEach(function (x) { x.tabIndex = -1; }); n.tabIndex = 0; n.focus(); } });
+/* Make gap (Ctrl+G): in the text of a gap match a new gap; in an ordinary paragraph a new gap match */
 function makeGap() {
-  var si = selectionInfo(); if (!si || si.host.dataset.f !== 'gtext') { status('Select a word in the text of a gap question first.'); return; }
+  var si = selectionInfo();
+  if (!si || !si.text) { say('Select a word first; it becomes the gap and its correct word.'); status('Make gap: select a word first.'); return; }
+  if (si.host.dataset.f !== 'gtext') { var st = fromTextState(si); if (!st.ok) { say(st.why + '.'); status(st.why + '.'); return; } makeFromParagraph('gap', si); return; }
   var o = objOf(si.host), w = { id: uid('w'), text: si.text, matchMax: 1 }, g = uid('G');
   o.words.push(w); o.gaps[g] = { correct: w.id, required: false };
-  var span = document.createElement('span'); span.setAttribute('data-gap', g); si.r.deleteContents(); si.r.insertNode(span);
-  o.html = stripGaps(si.host).replace(/<span data-gap="([^"]+)"[^>]*><\/span>/g, '<span data-gap="$1"></span>');
-  usedWords(o);
-  if (Object.keys(o.gaps).length > 1 && o.max === 1) o.max = Object.keys(o.gaps).length; // BIND-03: more gaps → multiple, max follows
-  if (o.max !== 0 && o.max < Object.keys(o.gaps).length) o.max = Object.keys(o.gaps).length;
-  rerender(o); var x = $('.gap[data-gap="' + g + '"]', objEl(o.id)); if (x) x.focus();
-  say('Gap ' + Object.keys(o.gaps).length + ' made. "' + w.text + '" is in the word bank and is the correct word for this gap.');
-  if (Object.keys(o.gaps).length >= 2) done('p4');
+  replaceSel(si.r, marker('gap', g)); o.html = cleanHtml(si.host); o.placeholder = false;
+  usedWords(o); followMax(o);
+  rerender(o, 'btn:.gap[data-gap="' + g + '"]');
+  var n = Object.keys(o.gaps).length;
+  say('Gap ' + (gapOrder(o).indexOf(g) + 1) + ' made. ' + q(w.text) + ' is in the word bank and is the correct word for this gap. ' + n + ' gaps' + (o.maxAuto ? '; students fill up to ' + o.max + '.' : '.'));
+  if (n >= 2) done('p4');
 }
-function makeInlineFromSelection(type, viaGallery) {
-  var si = selectionInfo(), b;
-  if (!si || !si.host.dataset.b) {
+/* Make selectable: in the text of a hottext a new selectable word; in an ordinary paragraph a new hottext */
+function makeHot() {
+  var si = selectionInfo();
+  if (!si || !si.text) { say('Select a word first.'); return; }
+  if (si.host.dataset.f !== 'hottext') { var st = fromTextState(si); if (!st.ok) { say(st.why + '.'); status(st.why + '.'); return; } makeFromParagraph('hot', si); return; }
+  var o = objOf(si.host), h = uid('h');
+  replaceSel(si.r, marker('hot', h, si.text)); o.html = cleanHtml(si.host); o.placeholder = false;
+  rerender(o, 'btn:.hot[data-hot="' + h + '"]');
+  say(q(si.text) + ' is selectable. ' + (o.html.match(/data-hot=/g) || []).length + ' selectable words. Enter marks it correct.');
+}
+function makeInlineFromSelection(type, viaGallery, gsel) {
+  var si = gsel !== undefined ? gsel : selectionInfo(), b;
+  if (si && (!si.text || si.host.tagName !== 'P' || !si.host.dataset.b)) si = si && si.text ? 'bad' : null;
+  if (si === 'bad') { status('Select the word that is the answer, in an ordinary paragraph.'); say('Select the word that is the answer, in an ordinary paragraph.'); return; }
+  if (!si) {
     if (viaGallery) { // no selection: insert at the caret with empty content
       var r = lastCaret; if (!r) { status('Put the cursor in a sentence first.'); return; }
       si = { r: r, host: (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement).closest('[data-b]'), text: '' };
-      if (!si.host || si.host.tagName !== 'P') { status('Put the cursor in a sentence first: this question goes inside the text.'); return; }
-    } else { status('Select the word that is the answer, in an ordinary paragraph.'); return; }
+      if (!si.host || si.host.tagName !== 'P') { status('Put the cursor in a sentence first: this question goes inside the text.'); say('Put the cursor in a sentence first.'); return; }
+    } else { status('Select the word that is the answer, in an ordinary paragraph.'); say('Select the word that is the answer, in an ordinary paragraph.'); return; }
   }
   var o = create(type); o.inlineHost = true;
   if (type === 'inline') { var c1 = mkChoice(si.text); o.options = [c1, mkChoice(''), mkChoice('')]; o.correct = si.text ? c1.id : ''; }
   if (type === 'text') { o.answers = [si.text]; o.expLen = si.text ? String(Math.max(5, si.text.length + 2)) : ''; }
-  var span = document.createElement('span'); span.setAttribute('data-obj', o.id); si.r.deleteContents(); si.r.insertNode(span);
+  var span = document.createElement('span'); span.setAttribute('data-obj', o.id); if (si.text) replaceSel(si.r, span); else si.r.insertNode(span);
   b = M.blocks.filter(function (x) { return x.id === si.host.dataset.b; })[0]; b.html = stripChips(si.host);
   S.sel = o.id; render();
   openInlineEditor(o);
-  say((type === 'inline' ? 'Dropdown' : 'Answer box') + ' made' + (si.text ? ' from "' + si.text + '". It is the correct answer.' : '.') + (type === 'inline' ? ' Add the other options.' : ''));
+  say((type === 'inline' ? 'Dropdown' : 'Answer box') + ' made' + (si.text ? ' from ' + q(si.text) + '. It is the correct answer.' : '.') + (type === 'inline' ? ' Add the other options; Enter adds one.' : ' Add other accepted answers if needed.'));
 }
 /* popover editing */
 win.addEventListener('input', function (e) {
@@ -946,6 +1269,11 @@ win.addEventListener('click', function (e) {
   if (pa === 'delans') { o.answers.splice(+b.dataset.i, 1); if (!o.answers.length) o.answers = ['']; renderPop(o); refreshChip(o); }
   if (pa === 'more') { closePop(false); renderProps(); var f = $('#pb-p input, #pb-p select'); if (f) f.focus(); return; }
   if (pa === 'done') { closePop(true); checkPaths(); }
+  if (pa === 'tryfill') { $('#pt-in', pop).value = o.type === 'inline' ? o.correct : (o.answers[0] || ''); pa = 'trycheck'; }
+  if (pa === 'trycheck') { var v = $('#pt-in', pop).value, ok;
+    if (o.type === 'inline') ok = !!v && v === o.correct;
+    else { var acc = o.answers.filter(function (a) { return a.trim(); }); ok = acc.some(function (a) { return o.baseType === 'string' ? (o.ignoreCase ? a.trim().toLowerCase() === v.trim().toLowerCase() : a.trim() === v.trim()) : v.trim() !== '' && Number(a) === Number(v); }); }
+    var r = 'Score ' + (ok ? 1 : 0) + ' of 1 · ' + (ok ? 'correct' : 'not correct'); $('#pt-res', pop).textContent = r; done('try'); }
 });
 win.addEventListener('keydown', function (e) {
   if (!pop || !pop.contains(e.target) || pop.classList.contains('rowmenu')) return; var o = M.objs[popReturn];
@@ -967,7 +1295,9 @@ function renderProps(soft) {
   h += sec('sec-how', 'How students answer', howHint(o), howFields(o), true);
   h += sec('sec-key', 'Correct answer', keyHint(o), keyFields(o), true);
   h += sec('sec-look', 'Look', lookHint(o), lookFields(o), false);
-  if (S.row && (o.choices || o.src)) { var c = findChoice(o, S.row); if (c) h += sec('sec-ans', 'This answer', c.id, ansFields(o, c), false); }
+  if (S.row && (o.choices || o.src)) { var c = findChoice(o, S.row); if (c) h += sec('sec-ans', o.type === 'match' || o.type === 'assoc' ? 'This item' : 'This answer', c.id, ansFields(o, c), false); }
+  if (S.row && o.type === 'hot' && o.html.indexOf('data-hot="' + S.row + '"') >= 0) h += sec('sec-ans', 'This selectable word', S.row, fld('f-hid', 'Identifier', '<input class="inp" id="f-hid" value="' + esc(S.row) + '" spellcheck="false" style="font-family:var(--qe-font-mono)">', 'identifier (ID-01)', 'Renaming updates the correct answer.') + fld('f-tvar', 'Show only when', '<select class="sel" id="f-tvar"><option>always</option><option>template variable… (step 6)</option></select>', 'template-identifier · show-hide'), false);
+  if (S.row && o.type === 'gap' && o.gaps[S.row]) h += sec('sec-ans', 'This gap', S.row, '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-greq"' + (o.gaps[S.row].required ? ' checked' : '') + '>Students must fill this gap</label><span class="qn">required on qti-gap</span></div>' + fld('f-tvar', 'Show only when', '<select class="sel" id="f-tvar"><option>always</option><option>template variable… (step 6)</option></select>', 'template-identifier · show-hide · match-group'), false);
   h += sec('sec-adv', 'Answer variable and more', d.id, advFields(o, d), false);
   pb.innerHTML = h; open.forEach(function (id) { var x = document.getElementById(id); if (x) x.open = true; });
   pa.innerHTML = '<div class="ptitle"><b>' + esc(t.name) + '</b><span class="muted">Accessibility</span></div><div class="fields">' + fld('a-label', 'Screen reader label', '<input class="inp" id="a-label">', 'aria-label') + fld('a-tts', 'Do not read aloud', '<select class="sel" id="a-tts"><option>Read normally</option><option>Not by read-aloud</option><option>Not by screen readers</option></select>', 'data-qti-suppress-tts') + fld('a-ssml', 'Pronunciation', '<button class="btn" type="button">Spoken text… (step 7)</button>', 'data-ssml') + '<p class="muted" style="margin:0">Student keyboard and screen-reader use is the player\'s job; the editor checks what it can (labels on gaps and areas, step 3b).</p></div>';
@@ -982,7 +1312,7 @@ function howFields(o) {
   if (o.type === 'choice' || o.type === 'hot') {
     var mode = o.max === 1 ? 'one' : o.max === 0 ? 'any' : 'upto';
     h += '<div class="field top"><span id="lb-pick">Students pick</span><div>' + segc('f-pick', mode, [['one', 'One answer'], ['upto', 'Up to…'], ['any', 'Any number']]) + '</div><span class="qn">max-choices · cardinality ' + decl(o).card + '</span></div>';
-    if (mode !== 'one') h += '<div class="field"><span>Range</span><div class="range"><label>at least <input class="num" id="f-min" type="number" min="0" value="' + o.min + '" aria-describedby="f-range-msg"></label>' + (mode === 'upto' ? '<label>at most <input class="num" id="f-max" type="number" min="1" value="' + o.max + '" aria-describedby="f-range-msg"></label>' : '') + '</div><span class="help" id="f-range-msg">' + rangeMsg(o) + '</span><span class="qn">min-choices · max-choices (MINMAX-01)</span></div>';
+    if (mode !== 'one') h += '<div class="field"><span>Range</span><div class="range"><label>at least <input class="num" id="f-min" type="number" min="0" value="' + o.min + '" aria-describedby="f-range-msg"></label>' + (mode === 'upto' ? '<label>at most <input class="num" id="f-max" type="number" min="1" value="' + o.max + '" aria-describedby="f-range-msg"></label>' : '') + '</div><span class="help" id="f-range-msg">' + rangeMsg(o) + (o.maxFixed ? ' You set this limit: a further correct answer is refused.' : '') + '</span><span class="qn">min-choices · max-choices (MINMAX-01)</span></div>';
     if (o.type === 'choice') h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-shuffle"' + (o.shuffle ? ' checked' : '') + '>Shuffle answers for each student</label><span class="help">A pin on an answer keeps it in place (like "All of the above").</span><span class="qn">shuffle · fixed</span></div>';
   }
   if (o.type === 'order') {
@@ -991,12 +1321,14 @@ function howFields(o) {
     h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-shuffle"' + (o.shuffle ? ' checked' : '') + '>Shuffle (recommended: otherwise students see the answer)</label><span class="qn">shuffle</span></div>';
   }
   if (o.type === 'match' || o.type === 'gap' || o.type === 'assoc') {
-    h += '<div class="field"><span>Pairs students may make</span><div class="range"><label>at least <input class="num" id="f-min" type="number" min="0" value="' + o.min + '"></label><label>at most <input class="num" id="f-max" type="number" min="0" value="' + o.max + '"></label></div><span class="help" id="f-range-msg">' + rangeMsg(o) + '</span><span class="qn">min-associations · max-associations (MINMAX-02, BIND-03)</span></div>';
+    var unit = o.type === 'gap' ? 'gaps students fill' : 'pairs', follows = o.type === 'match' ? 'one per row' : o.type === 'assoc' ? 'every item in one pair' : 'one per gap';
+    h += '<div class="field"><span>' + (o.type === 'gap' ? 'Gaps students fill' : 'Pairs students may make') + '</span><div class="range"><label>at least <input class="num" id="f-min" type="number" min="0" value="' + o.min + '" aria-describedby="f-range-msg"></label><label>at most <input class="num" id="f-max" type="number" min="0" value="' + o.max + '" aria-describedby="f-range-msg"></label></div><span class="help" id="f-range-msg">' + (o.maxAuto ? 'Students make up to ' + o.max + ' ' + unit + ' (' + follows + '). Follows the ' + (o.type === 'match' ? 'left items' : o.type === 'assoc' ? 'items' : 'gaps') + ' until you change it.' : 'You set this. ' + (o.max === 0 ? 'No upper limit.' : '')) + '</span>' + (o.maxAuto ? '' : '<button class="btn link" type="button" data-pc="maxauto" style="grid-column:2;justify-self:start">Follow the ' + (o.type === 'match' ? 'left items' : o.type === 'assoc' ? 'items' : 'gaps') + ' again</button>') + '<span class="qn">min-associations · max-associations (MINMAX-02, BIND-03, ADR 0020)</span></div>';
     if (o.type === 'gap') h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-reuse"' + (o.reuse ? ' checked' : '') + '>A word can be used in more than one gap</label><span class="qn">match-max on qti-gap-text</span></div>';
-    if (o.type === 'match') h += '<div class="field"><span>Each left item</span><select class="sel" id="f-mmax"><option value="1">matches one right item</option><option value="0">can match several</option></select><span class="qn">match-max (MINMAX-03)</span></div>';
+    if (o.type === 'match') h += fld('f-mmax', 'Each left item', '<select class="sel" id="f-mmax"><option value="1">matches one right item</option><option value="0">can match several</option></select>', 'match-max on set 1 (MINMAX-03)') + fld('f-tmax', 'Each right item', '<select class="sel" id="f-tmax"><option value="0">can be used by several left items</option><option value="1">can be used once</option></select>', 'match-max on set 2 (ADR 0020: 0)');
+    if (o.type === 'assoc') h += fld('f-amax', 'Each item', '<select class="sel" id="f-amax"><option value="1">is in one pair at most</option><option value="0">can be in several pairs</option></select>', 'match-max (MINMAX-03)');
     h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-shuffle"' + (o.shuffle ? ' checked' : '') + '>Shuffle ' + (o.type === 'gap' ? 'the words' : 'the items') + '</label><span class="qn">shuffle</span></div>';
   }
-  if (o.type === 'inline') h += fld('f-dprompt', 'Text before choosing', '<input class="inp" id="f-dprompt" value="' + esc(o.dataPrompt) + '">', 'data-prompt') + '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-req"' + (o.required ? ' checked' : '') + '>Students must choose</label><span class="qn">required</span></div><div class="field"><span>Options</span><button class="btn" type="button" data-pc="editinline">Edit options…</button></div>';
+  if (o.type === 'inline') h += fld('f-dprompt', 'Text before choosing', '<input class="inp" id="f-dprompt" value="' + esc(o.dataPrompt) + '">', 'data-prompt') + '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-req"' + (o.required ? ' checked' : '') + '>Answer required</label><span class="help">Students must choose an option.</span><span class="qn">required + min-choices="1" (ADR 0020 §1)</span></div><div class="field"><span>Options</span><button class="btn" type="button" data-pc="editinline">Edit options…</button></div>';
   if (o.type === 'text') h += '<div class="field"><span>Answer is</span>' + segc('f-bt', o.baseType, [['string', 'Text'], ['integer', 'Whole number'], ['float', 'Number']]) + '<span class="qn">base-type of ' + o.rid + '</span></div>' + fld('f-len', 'Box length', '<input class="num" id="f-len" value="' + esc(o.expLen) + '">', 'expected-length', 'Characters; a hint for the size of the box.') + fld('f-ph', 'Placeholder', '<input class="inp" id="f-ph" value="' + esc(o.placeholder) + '">', 'placeholder-text') + fld('f-pat', 'Only allow', '<select class="sel" id="f-pat"><option value="">Anything</option><option value="[0-9]+"' + (o.pattern === '[0-9]+' ? ' selected' : '') + '>Digits</option><option value="[A-Za-z]+"' + (o.pattern === '[A-Za-z]+' ? ' selected' : '') + '>One word, letters only</option><option value="custom">Own pattern…</option></select>', 'pattern-mask (XML Schema regex)', 'Students get a message when the input does not fit.');
   if (o.type === 'ext') h += fld('f-lines', 'Expected lines', '<input class="num" id="f-lines" type="number" min="1" value="' + o.lines + '">', 'expected-lines', 'About 72 characters per line. Sets the box height.') + fld('f-ph', 'Placeholder', '<input class="inp" id="f-ph" value="' + esc(o.placeholder) + '">', 'placeholder-text') + fld('f-fmt', 'Students write', '<select class="sel" id="f-fmt"><option value="plain"' + (o.format === 'plain' ? ' selected' : '') + '>Plain text</option><option value="xhtml"' + (o.format === 'xhtml' ? ' selected' : '') + '>Text with formatting</option><option value="preformatted"' + (o.format === 'preformatted' ? ' selected' : '') + '>Preformatted (code)</option></select>', 'format') + fld('f-counter', 'Word counter', '<select class="sel" id="f-counter"><option value="">None</option><option value="up"' + (o.counter === 'up' ? ' selected' : '') + '>Counts up</option><option value="down"' + (o.counter === 'down' ? ' selected' : '') + '>Counts down to expected length</option></select>', 'qti-counter-up / -down') + fld('f-maxstr', 'Separate answers', '<input class="num" id="f-maxstr" type="number" min="1" value="' + o.maxStr + '">', 'max-strings / min-strings (STR-01)', '1 = one text. More = several boxes (multiple).');
   return h;
@@ -1007,12 +1339,13 @@ function rangeMsg(o) {
   if (o.type === 'choice') return o.max === 0 ? 'No upper limit.' : 'Students pick ' + (o.min ? o.min + ' to ' : 'up to ') + o.max + ' of ' + n + '.';
   return o.max === 0 ? 'No upper limit.' : '';
 }
-function keyHint(o) { var cv = correctValues(o); if (o.type === 'ext') return 'by a person'; if (o.type === 'order') return 'as listed'; return cv.length ? cv.length + ' set' : 'not set'; }
+function keyHint(o) { var cv = correctValues(o); if (o.type === 'ext') return 'by a person'; if (o.type === 'order') return o.checkOrder ? 'as listed · check' : 'as listed'; return cv.length ? cv.length + ' set' : 'not set'; }
 function keyFields(o) {
   var h = '';
   if (o.type === 'choice') h += '<div class="field top"><span>Correct</span><div>' + o.choices.map(function (c, i) { return '<label class="chkl" style="display:flex"><input type="checkbox" data-key="' + c.id + '"' + (o.correct.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + L(i) + ' — ' + esc(c.text || '(empty)') + '</label>'; }).join('') + '</div><span class="help">Same as "Mark correct" on the page (Ctrl+Enter in an answer).</span><span class="qn">qti-correct-response</span></div>';
   if (o.type === 'order') h += '<p class="help" style="margin:0">The order on the page is the correct order. Move answers with Alt+Shift+↑/↓ or the answer menu (Shift+F10).</p>';
-  if (o.type === 'match') h += '<p class="help" style="margin:0">Mark pairs in the grid on the page (arrows + Space). ' + o.pairs.length + ' correct pairs.</p>';
+  if (o.type === 'match' || o.type === 'assoc') h += '<div class="field top"><span>Correct pairs</span><div>' + (o.pairs.length ? o.pairs.map(function (p) { return '<div>' + esc(pairLabel(o, p)) + '</div>'; }).join('') : '<span class="muted">none yet</span>') + '</div><span class="help">Mark pairs in the grid on the page (arrows + Space).</span><span class="qn">qti-correct-response (' + (o.type === 'match' ? 'directedPair' : 'pair') + ')</span></div>';
+  if (o.type === 'hot') h += '<div class="field top"><span>Correct</span><div>' + (o.html.match(/<span data-hot="[^"]+">[^<]*<\/span>/g) || []).map(function (m) { var a = m.match(/data-hot="([^"]+)">([^<]*)</); return '<label class="chkl" style="display:flex"><input type="checkbox" data-key="' + a[1] + '"' + (o.correct.indexOf(a[1]) >= 0 ? ' checked' : '') + '>' + a[2] + '</label>'; }).join('') + '</div><span class="help">Same as Enter on the word on the page.</span><span class="qn">qti-correct-response</span></div>';
   if (o.type === 'gap') h += '<p class="help" style="margin:0">Each gap shows its correct word. Enter on a gap changes it.</p>';
   if (o.type === 'inline') h += '<p class="help" style="margin:0">The checked option in the dropdown editor is correct.</p>';
   if (o.type === 'text') h += '<div class="field top"><span>Accepted</span><div>' + o.answers.filter(function (a) { return a.trim(); }).map(function (a) { return '<div>' + esc(a) + '</div>'; }).join('') + '</div><span class="help">' + (o.ignoreCase ? 'Capitals are ignored.' : 'Capitals must match.') + '</span><span class="qn">qti-correct-response + qti-mapping (case-sensitive=' + !o.ignoreCase + ')</span></div>';
@@ -1024,30 +1357,39 @@ function lookHint(o) { return o.type === 'choice' ? ({ 'upper-alpha': 'A B C', '
 function lookFields(o) {
   var h = '';
   if (o.type === 'choice' || o.type === 'order') h += fld('f-orient', 'Layout', '<select class="sel" id="f-orient"><option value="vertical"' + (o.orient === 'vertical' ? ' selected' : '') + '>Below each other</option><option value="horizontal"' + (o.orient === 'horizontal' ? ' selected' : '') + '>Next to each other</option></select>', 'orientation + qti-orientation-* (kept equal, ADR 0011)');
-  if (o.type === 'choice') h += fld('f-labels', 'Number the answers', '<select class="sel" id="f-labels"><option value="upper-alpha">A, B, C</option><option value="lower-alpha">a, b, c</option><option value="decimal">1, 2, 3</option><option value="cjk-ideographic">一, 二, 三</option><option value="none">No labels</option></select>', 'qti-labels-*') + fld('f-suffix', 'After the label', '<select class="sel" id="f-suffix"><option value="none">nothing</option><option value="period">a period</option><option value="parenthesis">a bracket</option></select>', 'qti-labels-suffix-*') + fld('f-stack', 'Columns', '<select class="sel" id="f-stack"><option value="0">automatic</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>', 'qti-choices-stacking-*') + '<div class="field"><span></span><label class="chkl"><input type="checkbox">Hide radio buttons and checkboxes</label><span class="qn">qti-input-control-hidden</span></div>';
+  if (o.type === 'choice') h += fld('f-labels', 'Number the answers', '<select class="sel" id="f-labels"><option value="upper-alpha">A, B, C</option><option value="lower-alpha">a, b, c</option><option value="decimal">1, 2, 3</option><option value="cjk-ideographic">一, 二, 三</option><option value="none">No labels</option></select>', 'qti-labels-*') + fld('f-suffix', 'After the label', '<select class="sel" id="f-suffix"><option value="none">nothing</option><option value="period">a period</option><option value="parenthesis">a bracket</option></select>', 'qti-labels-suffix-*') + fld('f-stack', 'Columns', '<select class="sel" id="f-stack"><option value="0">automatic</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>', 'qti-choices-stacking-*') + '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-ctlh"' + (o.ctlHidden ? ' checked' : '') + '>Hide radio buttons and checkboxes</label><span class="qn">qti-input-control-hidden</span></div>';
+  if (o.type === 'hot') h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-ctlh"' + (o.ctlHidden ? ' checked' : '') + '>Hide radio buttons and checkboxes</label><span class="qn">qti-input-control-hidden</span></div><div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-unsh"' + (o.unselHidden ? ' checked' : '') + '>Show selectable words only when chosen</label><span class="qn">qti-unselected-hidden</span></div>';
   if (o.type === 'match') h += '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-tab"' + (o.tabular ? ' checked' : '') + '>Show as a table with checkboxes</label><span class="qn">qti-match-tabular</span></div>';
   if (o.type === 'gap' || o.type === 'match') h += fld('f-where', 'Words/items appear', '<select class="sel" id="f-where"><option>above</option><option>below</option><option>left</option><option>right</option></select>', 'qti-choices-top|bottom|left|right');
   if (o.type === 'text' || o.type === 'inline' || o.type === 'gap') h += fld('f-width', 'Box width', '<select class="sel" id="f-width"><option value="">automatic</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>40</option><option>50</option><option>72</option></select>', 'qti-input-width-*');
-  if (o.type === 'ext') h += fld('f-height', 'Box height', '<select class="sel"><option>from expected lines</option><option>3 lines</option><option>6 lines</option><option>15 lines</option></select>', 'qti-height-lines-3|6|15');
+  if (o.type === 'ext') h += fld('f-height', 'Box height', '<select class="sel" id="f-height"><option>from expected lines</option><option>3 lines</option><option>6 lines</option><option>15 lines</option></select>', 'qti-height-lines-3|6|15');
   h += '<div class="field"><span>Other classes</span><button class="btn" type="button">All styles and classes…</button><span class="qn">class (shared vocabulary §1.2)</span></div>';
   return h;
 }
 function ansFields(o, c) {
   return fld('f-cid', 'Identifier', '<input class="inp" id="f-cid" value="' + esc(c.id) + '" spellcheck="false" style="font-family:var(--qe-font-mono)">', 'identifier (ID-01)', 'Renaming updates the correct answer and scoring.') +
     (o.type === 'choice' || o.type === 'order' ? '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="f-fixed"' + (c.fixed ? ' checked' : '') + '>Keep in place when shuffling</label><span class="qn">fixed</span></div>' : '') +
-    (o.type === 'match' ? fld('f-cmm', 'Can be used', '<input class="num" id="f-cmm" type="number" min="0" value="' + (c.matchMax == null ? 1 : c.matchMax) + '">', 'match-max (0 = no limit) · match-min · match-group', 'times') : '') +
+    (o.type === 'match' || o.type === 'assoc' ? fld('f-cmm', 'Can be used', '<input class="num" id="f-cmm" type="number" min="0" value="' + (c.matchMax == null ? 1 : c.matchMax) + '">', 'match-max (0 = no limit)', 'times; 0 = no limit') + fld('f-cmin', 'Must be used', '<input class="num" id="f-cmin" type="number" min="0" value="' + (c.matchMin || 0) + '">', 'match-min', 'times') + fld('f-cgrp', 'Only with', '<input class="inp" id="f-cgrp" placeholder="any item" value="' + esc(c.matchGroup || '') + '" style="font-family:var(--qe-font-mono)">', 'match-group', 'Identifiers it may be paired with, separated by spaces.') : '') +
     fld('f-tvar', 'Show only when', '<select class="sel" id="f-tvar"><option>always</option><option>template variable… (step 6)</option></select>', 'template-identifier · show-hide');
+}
+function storage(o, d) {
+  if (d.baseType === 'directedPair') return o.type === 'gap' ? (d.card === 'single' ? 'one pair, word → gap' : 'a set of pairs, word → gap') : (d.card === 'single' ? 'one pair, row → column' : 'a set of pairs, row → column');
+  if (d.baseType === 'pair') return d.card === 'single' ? 'one pair (no direction)' : 'a set of pairs (no direction)';
+  if (d.card === 'ordered') return 'an ordered list of answers';
+  var what = { identifier: 'answer choice', string: 'text', integer: 'whole number', float: 'number' }[d.baseType];
+  return d.card === 'single' ? 'one ' + what : 'several ' + what + (what === 'text' ? 's' : 's');
 }
 function advFields(o, d) {
   var mm = (o.type === 'choice' || o.type === 'order' || o.type === 'match' || o.type === 'gap' || o.type === 'hot');
   return fld('f-rid', 'Answer name', '<input class="inp" id="f-rid" value="' + esc(o.rid) + '" style="font-family:var(--qe-font-mono)" aria-describedby="f-rid-err">', 'response-identifier (BIND-01)', 'Used by scoring and feedback. Renaming updates both.') + '<div class="field"><span></span><span class="err" id="f-rid-err" hidden></span></div>' +
-    '<div class="field top"><span>Stored as</span><div class="declbox"><code>' + d.id + '</code>: ' + ({ identifier: 'answer choice', directedPair: 'pair (left → right)', pair: 'pair', string: 'text', integer: 'whole number', float: 'number' }[d.baseType]) + ', ' + ({ single: 'one value', multiple: 'several values', ordered: 'ordered list' }[d.card]) + '.<br>Follows from the settings above (BIND-02, BIND-03).<span class="qn" style="display:block">qti-response-declaration base-type="' + d.baseType + '" cardinality="' + d.card + '"</span></div></div>' +
+    '<div class="field top"><span>Answer storage</span><div class="declbox"><code>' + d.id + '</code> keeps ' + storage(o, d) + '.<br>Follows from the question type and How students answer (BIND-02, BIND-03).<span class="qn" style="display:block">qti-response-declaration base-type="' + d.baseType + '" cardinality="' + d.card + '"</span></div></div>' +
     (o.type === 'order' || o.type === 'hot' ? fld('f-default', 'Starting value', '<button class="btn" type="button">Set a starting ' + (o.type === 'order' ? 'order' : 'selection') + '…</button>', 'qti-default-value') : '') +
     (o.type === 'text' || o.type === 'ext' ? fld('f-sid', 'Also keep raw text in', '<input class="inp" id="f-sid" placeholder="e.g. ' + o.rid + '_TEXT" style="font-family:var(--qe-font-mono)">', 'string-identifier (STRID-01, IDREF-01)') + fld('f-base', 'Number base', '<input class="num" id="f-base" value="10">', 'base') + fld('f-format', 'Format hint', '<input class="inp" id="f-format">', 'format') : '') +
     (mm ? fld('f-msgmin', 'Message: too few', '<input class="inp" id="f-msgmin" placeholder="Default message of the player" value="' + esc(o.msgMin) + '">', 'data-min-selections-message') + fld('f-msgmax', 'Message: too many', '<input class="inp" id="f-msgmax" placeholder="Default message of the player" value="' + esc(o.msgMax) + '">', 'data-max-selections-message') : '') +
     (o.type === 'text' || o.type === 'ext' ? fld('f-patmsg', 'Message: wrong input', '<input class="inp" id="f-patmsg">', 'data-patternmask-message') : '') +
     (o.type === 'order' || o.type === 'gap' ? fld('f-cw', 'Width of the answer area', '<input class="num" id="f-cw" placeholder="px">', 'data-choices-container-width') : '') +
     (o.type === 'match' ? fld('f-fch', 'Top-left table text', '<input class="inp" id="f-fch">', 'data-first-column-header') : '') +
+    (o.type === 'inline' ? fld('f-minmsg', 'Message: nothing chosen', '<input class="inp" id="f-minmsg" placeholder="Default message of the player">', 'data-min-selections-message') : '') +
     (o.type === 'inline' ? fld('f-ilabel', 'Visible label', '<input class="inp" id="f-ilabel" value="' + esc(o.label) + '">', 'qti-label') : '') +
     fld('f-id', 'ID', '<input class="inp" id="f-id">', 'id', 'Not the same as the answer name.') + '<div class="field"><span>Data attributes</span><button class="btn" type="button">Add data-… attribute</button><span class="qn">data-*</span></div>' +
     '<div class="field"><span></span><button class="btn link" type="button" data-pc="structure">Open the answer variable in Structure</button></div>';
@@ -1068,13 +1410,30 @@ function wireProps(o) {
     if (o.type === 'order' && o.part) { if (vmin < 1) { vmin = 1; note = 'At least 1. '; } if (vmax > n) { vmax = n; note += 'At most the ' + n + ' answers. '; } }
     if (vmax !== 0 && vmin > vmax) { if (document.activeElement === mn) { vmax = vmin; if (mx) mx.value = vmax; note += 'Maximum raised to ' + vmax + ' so it is not below the minimum. '; } else { vmin = vmax; if (mn) mn.value = vmin; note += 'Minimum lowered to ' + vmin + '. '; } }
     if ((o.type === 'choice' || o.type === 'hot') && vmax !== 0 && o.correct.length > vmax) { note += 'There are ' + o.correct.length + ' correct answers, more than students can pick. '; }
-    o.min = vmin; o.max = vmax; if (msg) msg.textContent = note + rangeMsg(o);
+    if ((o.type === 'match' || o.type === 'assoc') && vmax !== 0 && o.pairs.length > vmax) { note += 'The correct answer has ' + o.pairs.length + ' pairs, more than students can make. '; }
+    if (mx && document.activeElement === mx && vmax !== o.max) { if (o.type === 'choice' || o.type === 'hot') o.maxFixed = true; else o.maxAuto = false; }
+    o.min = vmin; o.max = vmax; if (msg) msg.textContent = note + (o.type === 'match' || o.type === 'assoc' || o.type === 'gap' ? (o.maxAuto ? '' : 'You set this. ') : rangeMsg(o));
     refreshFoot(o); renderProblems(); done1(o);
   };
   on('f-min', 'input', range); on('f-max', 'input', range);
   on('f-shuffle', 'change', function (e) { o.shuffle = e.target.checked; rerender(o); $('#f-shuffle').focus(); done1(o); });
   on('f-reuse', 'change', function (e) { o.reuse = e.target.checked; usedWords(o); refreshFoot(o); });
-  on('f-mmax', 'change', function (e) { o.src.forEach(function (s) { s.matchMax = +e.target.value; }); });
+  on('f-mmax', 'change', function (e) { o.src.forEach(function (s) { s.matchMax = +e.target.value; }); rerender(o); $('#f-mmax').focus(); });
+  on('f-tmax', 'change', function (e) { o.tgt.forEach(function (s) { s.matchMax = +e.target.value; }); rerender(o); $('#f-tmax').focus(); });
+  on('f-amax', 'change', function (e) { o.choices.forEach(function (s) { s.matchMax = +e.target.value; }); rerender(o); $('#f-amax').focus(); });
+  var tm = $('#f-tmax'); if (tm) tm.value = String(o.tgt[0] && o.tgt[0].matchMax === 1 ? 1 : 0);
+  var am = $('#f-amax'); if (am) am.value = String(o.choices[0] && o.choices[0].matchMax === 0 ? 0 : 1);
+  on('f-ctlh', 'change', function (e) { o.ctlHidden = e.target.checked; });
+  on('f-unsh', 'change', function (e) { o.unselHidden = e.target.checked; });
+  on('f-greq', 'change', function (e) { o.gaps[S.row].required = e.target.checked; });
+  on('f-cmin', 'input', function (e) { findChoice(o, S.row).matchMin = Math.max(0, parseInt(e.target.value, 10) || 0); });
+  on('f-cgrp', 'input', function (e) { findChoice(o, S.row).matchGroup = e.target.value.trim(); });
+  on('f-minmsg', 'input', function (e) { o.msgMin = e.target.value; });
+  on('f-hid', 'change', function (e) {
+    var v = e.target.value.trim(), old = S.row;
+    if (!/^[A-Za-z_][\w.-]*$/.test(v) || (v !== old && o.html.indexOf('data-hot="' + v + '"') >= 0)) { e.target.setAttribute('aria-invalid', 'true'); status('Identifier must be unique and start with a letter (ID-01).'); return; }
+    o.html = o.html.replace('data-hot="' + old + '"', 'data-hot="' + v + '"'); o.correct = o.correct.map(function (x) { return x === old ? v : x; }); S.row = v; rerender(o); status('Identifier renamed; the correct answer follows.');
+  });
   on('f-dprompt', 'input', function (e) { o.dataPrompt = e.target.value; });
   on('f-req', 'change', function (e) { o.required = e.target.checked; });
   on('f-len', 'input', function (e) { o.expLen = e.target.value.replace(/\D/g, ''); });
@@ -1107,10 +1466,11 @@ function wireProps(o) {
     if (c === 'structure') status('Structure › Variables › ' + o.rid + ' (step 4 view).');
     if (c === 'editinline') openInlineEditor(o);
     if (c === 'item') { S.sel = null; S.row = null; markSel(); renderProps(); }
+    if (c === 'maxauto') { o.maxAuto = true; followMax(o); rerender(o); renderProps(); var mx = $('#f-max'); if (mx) mx.focus(); say('Pairs students may make follows the content again: up to ' + o.max + '.'); }
   }); });
 }
 function segSet(o, id, v) {
-  if (id === 'f-pick') { o.max = v === 'one' ? 1 : v === 'any' ? 0 : Math.max(2, o.correct.length, o.max === 1 ? 2 : o.max); if (v === 'one' && o.correct.length > 1) { o.correct = o.correct.slice(0, 1); say('Only one answer can be correct now; the first stays.'); } if (o.min > o.max && o.max) o.min = o.max; }
+  if (id === 'f-pick') { o.max = v === 'one' ? 1 : v === 'any' ? 0 : Math.max(2, o.correct.length, o.max === 1 ? 2 : o.max); o.maxFixed = false; if (v === 'one' && o.correct.length > 1) { o.correct = o.correct.slice(0, 1); say('Only one answer can be correct now; the first stays.'); } if (o.min > o.max && o.max) o.min = o.max; }
   if (id === 'f-part') { o.part = v === 'some'; o.min = o.part ? 1 : 1; o.max = o.choices.length; }
   if (id === 'f-bt') { o.baseType = v; }
   rerender(o); renderProps(); var b = $('#' + id + ' [aria-checked=true]'); if (b) b.focus(); done1(o);
@@ -1123,14 +1483,19 @@ $('.ptabs').addEventListener('keydown', function (e) { if (e.key === 'ArrowRight
 function problems() {
   var p = [];
   Object.keys(M.objs).forEach(function (k) {
-    var o = M.objs[k]; if (!M.blocks.some(function (b) { return b.id === k; }) && !document.querySelector('[data-obj="' + k + '"]') && !inParagraph(k)) return;
-    var cv = correctValues(o), n = TYPES[o.type].name;
+    var o = M.objs[k]; if (!M.blocks.some(function (b) { return b.id === k; }) && !inParagraph(k)) return;
+    var cv = correctValues(o), n = TYPES[o.type].name + ' (' + o.rid + ')';
     if (o.type !== 'ext' && o.type !== 'order' && !cv.length) p.push({ s: 'w', obj: k, short: 'No correct answer', m: n + ' has no correct answer.', why: 'Students can never score this point.' });
-    if (o.type === 'choice' && o.max !== 0 && o.correct.length > o.max) p.push({ s: 'w', obj: k, short: 'Too many correct', m: n + ': ' + o.correct.length + ' correct answers, students pick up to ' + o.max + '.', why: 'Nobody can get it fully right.' });
-    if (o.choices && o.choices.some(function (c) { return !c.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty answer', m: n + ' has an empty answer.', why: 'Students would see an empty option.' });
+    if ((o.type === 'choice' || o.type === 'hot') && o.max !== 0 && o.correct.length > o.max) p.push({ s: 'w', obj: k, short: 'Too many correct', m: n + ': ' + o.correct.length + ' correct answers, students pick up to ' + o.max + '.', why: 'Nobody can get it fully right.' });
+    if ((o.type === 'match' || o.type === 'assoc') && o.max !== 0 && o.pairs.length > o.max) p.push({ s: 'w', obj: k, short: 'Too few pairs allowed', m: n + ': the correct answer has ' + o.pairs.length + ' pairs, students may make ' + o.max + '.', why: 'Nobody can get it fully right (ADR 0020).' });
+    if (o.choices && o.choices.some(function (c) { return !c.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty answer', m: n + ' has an empty ' + (o.type === 'assoc' ? 'item' : 'answer') + '.', why: 'Students would see an empty option.' });
+    if (o.src && o.src.concat(o.tgt).some(function (c) { return !c.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty item', m: n + ' has an empty item.', why: 'Students would see an empty option.' });
     if (o.type === 'order' && !o.shuffle) p.push({ s: 'w', obj: k, short: 'Not shuffled', m: n + ' is not shuffled.', why: 'Students see the correct order.' });
-    if (o.type === 'gap') Object.keys(o.gaps).forEach(function (g) { if (!o.gaps[g].correct) p.push({ s: 'w', obj: k, short: 'Gap without word', m: 'A gap has no correct word.', why: 'It can never be filled correctly.' }); });
-    if (o.type === 'inline' && o.options.some(function (x) { return !x.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty option', m: 'Dropdown has an empty option.', why: 'Students would see an empty line.' });
+    if (o.type === 'order' && o.checkOrder) p.push({ s: 'w', obj: k, short: 'Check the order', m: n + ': the correct order comes from the multiple choice it was.', why: 'Check that the order on the page is the correct order.' });
+    if (o.placeholder) p.push({ s: 'w', obj: k, short: 'Placeholder text', m: n + ' still has the placeholder sentence.', why: 'Type your own sentence.' });
+    if (o.type === 'gap') Object.keys(o.gaps).forEach(function (g) { if (!o.gaps[g].correct) p.push({ s: 'w', obj: k, short: 'Gap without word', m: n + ': gap ' + (gapOrder(o).indexOf(g) + 1) + ' has no correct word.', why: 'It can never be filled correctly.' }); });
+    if (o.type === 'gap' && o.words.some(function (w) { return !w.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty word', m: n + ' has an empty word in the word bank.', why: 'Students would see an empty word.' });
+    if (o.type === 'inline' && o.options.some(function (x) { return !x.text.trim(); })) p.push({ s: 'w', obj: k, short: 'Empty option', m: n + ' has an empty option.', why: 'Students would see an empty line.' });
   });
   return p;
 }
@@ -1149,6 +1514,8 @@ function checkPaths() {
     if (o.type === 'match' && o.src.length === 2 && o.tgt.length === 3 && o.pairs.length >= 2) done('p3');
     if (o.type === 'inline' && o.correct && o.options.filter(function (x) { return x.text.trim(); }).length >= 2) done('p5');
     if (o.type === 'text' && o.answers.filter(function (a) { return a.trim(); }).length >= 2) done('p6');
+    if (o.type === 'assoc' && o.choices.filter(function (c) { return c.text.trim(); }).length >= 4 && o.pairs.length >= 2) done('p9');
+    if (o.type === 'hot' && (o.html.match(/data-hot=/g) || []).length >= 2 && o.correct.length >= 1) done('p10');
   });
 }
 
@@ -1161,48 +1528,54 @@ function xmlItem() {
     var d = decl(o), cv = correctValues(o);
     var dx = '  <qti-response-declaration identifier="' + d.id + '" cardinality="' + d.card + '" base-type="' + d.baseType + '">';
     if (cv.length) dx += '\n    <qti-correct-response>' + cv.map(function (v) { return '<qti-value>' + x(v) + '</qti-value>'; }).join('') + '</qti-correct-response>';
+    // text entry: correct-response = the first answer; a mapping entry per accepted answer, also for one answer when capitals are ignored (ADR 0020 §3)
     var accepted = o.type === 'text' ? o.answers.filter(function (a) { return a.trim(); }) : [];
-    if (accepted.length > 1 || (o.type === 'text' && o.ignoreCase && accepted.length)) dx += '\n    <qti-mapping default-value="0">' + accepted.map(function (a) { return '<qti-map-entry map-key="' + x(a.trim()) + '" mapped-value="1" case-sensitive="' + !o.ignoreCase + '"/>'; }).join('') + '</qti-mapping>';
+    var useMap = o.type === 'text' && d.baseType === 'string' && (accepted.length > 1 || (o.ignoreCase && accepted.length));
+    if (useMap) dx += '\n    <qti-mapping default-value="0">' + accepted.map(function (a) { return '<qti-map-entry map-key="' + x(a.trim()) + '" mapped-value="1" case-sensitive="' + !o.ignoreCase + '"/>'; }).join('') + '</qti-mapping>';
     dx += '\n  </qti-response-declaration>';
     decls.push(dx);
-    if (o.type === 'ext') return;
-    var useMap = o.type === 'text' && (accepted.length > 1 || o.ignoreCase);
+    if (o.type === 'ext' || !cv.length) return;
+    // more than one interaction in this item: own rules, one point per interaction (step 4 refines this)
     rp.push('    <qti-response-condition><qti-response-if>' + (useMap ? '<qti-not><qti-is-null><qti-variable identifier="' + d.id + '"/></qti-is-null></qti-not><qti-set-outcome-value identifier="SCORE"><qti-sum><qti-variable identifier="SCORE"/><qti-map-response identifier="' + d.id + '"/></qti-sum></qti-set-outcome-value>' : '<qti-match><qti-variable identifier="' + d.id + '"/><qti-correct identifier="' + d.id + '"/></qti-match><qti-set-outcome-value identifier="SCORE"><qti-sum><qti-variable identifier="SCORE"/><qti-base-value base-type="float">1</qti-base-value></qti-sum></qti-set-outcome-value>') + '</qti-response-if></qti-response-condition>');
   });
   M.blocks.forEach(function (b) {
     if (b.k === 'obj') { body.push(objXml(M.objs[b.id], '    ')); return; }
-    var inner = b.html.replace(/<span data-obj="([^"]+)"><\/span>/g, function (m, id) { return inlineXml(M.objs[id]); }).replace(/<br>/g, '').replace(/&nbsp;/g, ' ');
+    var inner = cleanInline(b.html.replace(/<span data-obj="([^"]+)"><\/span>/g, function (m, id) { return '\u0000' + id + '\u0001'; })).replace(/\u0000([^\u0001]+)\u0001/g, function (m, id) { return inlineXml(M.objs[id]); });
     if (b.k === 'p' && !inner.replace(/<[^>]+>/g, '').trim() && inner.indexOf('qti-') < 0) return;
     body.push('    <' + (b.k === 'h2' ? 'h2' : 'p') + '>' + inner + '</' + (b.k === 'h2' ? 'h2' : 'p') + '>');
   });
   return '<?xml version="1.0" encoding="UTF-8"?>\n<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="light-growth" title="Light and growth" time-dependent="false" xml:lang="en">\n' + decls.join('\n') + '\n  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n  <qti-item-body>\n' + body.join('\n') + '\n  </qti-item-body>\n' + (rp.length ? '  <qti-response-processing>\n' + rp.join('\n') + '\n  </qti-response-processing>\n' : '') + '</qti-assessment-item>\n';
 }
+/* contenteditable leftovers to XHTML: only text, strong/em/b/i and the markers survive in this prototype */
+function cleanInline(h) { return h.replace(/&nbsp;/g, ' ').replace(/<br\s*\/?>/g, '').replace(/<(?!\/?(strong|em|b|i)>|\/?span data-(gap|hot)="|\/span>)[^>]*>/g, '').replace(/\s+$/, ''); }
 function cls(o, extra) { var c = (o.cls || []).concat(extra || []); return c.length ? ' class="' + c.join(' ') + '"' : ''; }
 function msgs(o) { return (o.msgMin ? ' data-min-selections-message="' + x(o.msgMin) + '"' : '') + (o.msgMax ? ' data-max-selections-message="' + x(o.msgMax) + '"' : ''); }
 function prompt(o, ind) { return o.prompt.trim() ? ind + '  <qti-prompt>' + x(o.prompt) + '</qti-prompt>\n' : ''; }
+function assocAttrs(c) { return ' match-max="' + (c.matchMax == null ? 1 : c.matchMax) + '"' + (c.matchMin ? ' match-min="' + c.matchMin + '"' : '') + (c.matchGroup ? ' match-group="' + x(c.matchGroup) + '"' : '') + (c.fixed ? ' fixed="true"' : ''); }
 function objXml(o, ind) {
   var t = TYPES[o.type].qti;
   if (o.type === 'choice') {
     var lab = o.labels !== 'upper-alpha' || o.suffix !== 'none' ? ['qti-labels-' + o.labels].concat(o.suffix !== 'none' ? ['qti-labels-suffix-' + o.suffix] : []) : [];
-    return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-choices="' + o.max + '"' + (o.min ? ' min-choices="' + o.min + '"' : '') + ' orientation="' + o.orient + '"' + cls(o, lab.concat(o.orient === 'horizontal' ? ['qti-orientation-horizontal'] : [])) + msgs(o) + '>\n' + prompt(o, ind) + o.choices.map(function (c) { return ind + '  <qti-simple-choice identifier="' + c.id + '"' + (c.fixed ? ' fixed="true"' : '') + '>' + x(c.text) + '</qti-simple-choice>'; }).join('\n') + '\n' + ind + '</' + t + '>';
+    return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-choices="' + o.max + '"' + (o.min ? ' min-choices="' + o.min + '"' : '') + ' orientation="' + o.orient + '"' + cls(o, lab.concat(o.orient === 'horizontal' ? ['qti-orientation-horizontal'] : [], o.ctlHidden ? ['qti-input-control-hidden'] : [])) + msgs(o) + '>\n' + prompt(o, ind) + o.choices.map(function (c) { return ind + '  <qti-simple-choice identifier="' + c.id + '"' + (c.fixed ? ' fixed="true"' : '') + '>' + x(c.text) + '</qti-simple-choice>'; }).join('\n') + '\n' + ind + '</' + t + '>';
   }
   if (o.type === 'order') return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '"' + (o.part ? ' min-choices="' + o.min + '" max-choices="' + o.max + '"' : '') + ' orientation="' + o.orient + '"' + msgs(o) + '>\n' + prompt(o, ind) + o.choices.map(function (c) { return ind + '  <qti-simple-choice identifier="' + c.id + '"' + (c.fixed ? ' fixed="true"' : '') + '>' + x(c.text) + '</qti-simple-choice>'; }).join('\n') + '\n' + ind + '</' + t + '>';
   if (o.type === 'match') {
-    var set = function (arr) { return ind + '  <qti-simple-match-set>\n' + arr.map(function (c) { return ind + '    <qti-simple-associable-choice identifier="' + c.id + '" match-max="' + (c.matchMax == null ? 1 : c.matchMax) + '">' + x(c.text) + '</qti-simple-associable-choice>'; }).join('\n') + '\n' + ind + '  </qti-simple-match-set>'; };
+    var set = function (arr) { return ind + '  <qti-simple-match-set>\n' + arr.map(function (c) { return ind + '    <qti-simple-associable-choice identifier="' + c.id + '"' + assocAttrs(c) + '>' + x(c.text) + '</qti-simple-associable-choice>'; }).join('\n') + '\n' + ind + '  </qti-simple-match-set>'; };
     return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-associations="' + o.max + '"' + (o.min ? ' min-associations="' + o.min + '"' : '') + cls(o, o.tabular ? ['qti-match-tabular'] : []) + msgs(o) + '>\n' + prompt(o, ind) + set(o.src) + '\n' + set(o.tgt) + '\n' + ind + '</' + t + '>';
   }
   if (o.type === 'gap') {
-    var txt = o.html.replace(/<span data-gap="([^"]+)"><\/span>/g, function (m, g) { return '<qti-gap identifier="' + g + '"' + (o.gaps[g].required ? ' required="true"' : '') + '/>'; }).replace(/<b>|<\/b>/g, '').replace(/&nbsp;/g, ' ').replace(/<br>/g, '');
-    return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-associations="' + o.max + '"' + msgs(o) + '>\n' + prompt(o, ind) + o.words.map(function (w) { return ind + '  <qti-gap-text identifier="' + w.id + '" match-max="' + w.matchMax + '">' + x(w.text) + '</qti-gap-text>'; }).join('\n') + '\n' + ind + '  <p>' + txt + '</p>\n' + ind + '</' + t + '>';
+    var txt = cleanInline(o.html).replace(/<span data-gap="([^"]+)"><\/span>/g, function (m, g) { return '<qti-gap identifier="' + g + '"' + (o.gaps[g] && o.gaps[g].required ? ' required="true"' : '') + '/>'; });
+    return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-associations="' + o.max + '"' + (o.min ? ' min-associations="' + o.min + '"' : '') + msgs(o) + '>\n' + prompt(o, ind) + o.words.map(function (w) { return ind + '  <qti-gap-text identifier="' + w.id + '" match-max="' + w.matchMax + '">' + x(w.text) + '</qti-gap-text>'; }).join('\n') + '\n' + ind + '  <p>' + txt + '</p>\n' + ind + '</' + t + '>';
   }
-  if (o.type === 'assoc') return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-associations="' + o.max + '">\n' + prompt(o, ind) + o.choices.map(function (c) { return ind + '  <qti-simple-associable-choice identifier="' + c.id + '" match-max="1">' + x(c.text) + '</qti-simple-associable-choice>'; }).join('\n') + '\n' + ind + '</' + t + '>';
-  if (o.type === 'hot') return ind + '<' + t + ' response-identifier="' + o.rid + '" max-choices="' + o.max + '">\n' + prompt(o, ind) + ind + '  <p>' + o.html.replace(/<span data-hot="([^"]+)">([^<]*)<\/span>/g, '<qti-hottext identifier="$1">$2</qti-hottext>') + '</p>\n' + ind + '</' + t + '>';
-  if (o.type === 'ext') return ind + '<' + t + ' response-identifier="' + o.rid + '" expected-lines="' + o.lines + '"' + (o.placeholder ? ' placeholder-text="' + x(o.placeholder) + '"' : '') + (o.format !== 'plain' ? ' format="' + o.format + '"' : '') + (o.maxStr > 1 ? ' max-strings="' + o.maxStr + '"' : '') + cls(o, o.counter ? ['qti-counter-' + o.counter] : []) + '>\n' + prompt(o, ind) + ind + '</' + t + '>';
+  if (o.type === 'assoc') return ind + '<' + t + ' response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '" max-associations="' + o.max + '"' + (o.min ? ' min-associations="' + o.min + '"' : '') + msgs(o) + '>\n' + prompt(o, ind) + o.choices.map(function (c) { return ind + '  <qti-simple-associable-choice identifier="' + c.id + '"' + assocAttrs(c) + '>' + x(c.text) + '</qti-simple-associable-choice>'; }).join('\n') + '\n' + ind + '</' + t + '>';
+  if (o.type === 'hot') return ind + '<' + t + ' response-identifier="' + o.rid + '" max-choices="' + o.max + '"' + (o.min ? ' min-choices="' + o.min + '"' : '') + cls(o, (o.ctlHidden ? ['qti-input-control-hidden'] : []).concat(o.unselHidden ? ['qti-unselected-hidden'] : [])) + msgs(o) + '>\n' + prompt(o, ind) + ind + '  <p>' + cleanInline(o.html).replace(/<span data-hot="([^"]+)">([^<]*)<\/span>/g, '<qti-hottext identifier="$1">$2</qti-hottext>') + '</p>\n' + ind + '</' + t + '>';
+  if (o.type === 'ext') return ind + '<' + t + ' response-identifier="' + o.rid + '" expected-lines="' + o.lines + '"' + (o.expLen ? ' expected-length="' + o.expLen + '"' : '') + (o.pattern ? ' pattern-mask="' + x(o.pattern) + '"' : '') + (o.placeholder ? ' placeholder-text="' + x(o.placeholder) + '"' : '') + (o.format !== 'plain' ? ' format="' + o.format + '"' : '') + (o.maxStr > 1 ? ' max-strings="' + o.maxStr + '"' : '') + cls(o, o.counter ? ['qti-counter-' + o.counter] : []) + '>\n' + prompt(o, ind) + ind + '</' + t + '>';
   return '';
 }
 function inlineXml(o) {
   if (!o) return '';
-  if (o.type === 'inline') return '<qti-inline-choice-interaction response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '"' + (o.required ? ' required="true"' : '') + (o.dataPrompt ? ' data-prompt="' + x(o.dataPrompt) + '"' : '') + '>' + o.options.map(function (c) { return '<qti-inline-choice identifier="' + c.id + '">' + x(c.text) + '</qti-inline-choice>'; }).join('') + '</qti-inline-choice-interaction>';
+  // ADR 0020 §1: Answer required writes required="true" and min-choices="1"
+  if (o.type === 'inline') return '<qti-inline-choice-interaction response-identifier="' + o.rid + '" shuffle="' + o.shuffle + '"' + (o.required ? ' required="true" min-choices="1"' : '') + (o.dataPrompt ? ' data-prompt="' + x(o.dataPrompt) + '"' : '') + (o.msgMin ? ' data-min-selections-message="' + x(o.msgMin) + '"' : '') + '>' + (o.label ? '<qti-label>' + x(o.label) + '</qti-label>' : '') + o.options.map(function (c) { return '<qti-inline-choice identifier="' + c.id + '"' + (c.fixed ? ' fixed="true"' : '') + '>' + x(c.text) + '</qti-inline-choice>'; }).join('') + '</qti-inline-choice-interaction>';
   if (o.type === 'text') return '<qti-text-entry-interaction response-identifier="' + o.rid + '"' + (o.expLen ? ' expected-length="' + o.expLen + '"' : '') + (o.pattern ? ' pattern-mask="' + x(o.pattern) + '"' : '') + (o.placeholder ? ' placeholder-text="' + x(o.placeholder) + '"' : '') + '/>';
   return '';
 }
@@ -1224,7 +1597,12 @@ function dialog(title, body, okLabel, onOk, returnTo) {
   ($('select, input', scrim) || $('#dlg-ok')).focus();
 }
 document.addEventListener('keydown', function (e) {
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && S.undo) { e.preventDefault(); M = JSON.parse(S.undo); S.undo = null; render(); say('Undone.'); status('Undone.'); }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && S.undo && !e.target.closest('#pb-p, #pb-a, .pop')) {
+    e.preventDefault(); M = JSON.parse(S.undo); S.undo = null; S.tries = {}; var fid = S.undoFocus; S.sel = fid && M.objs[fid] ? fid : null; S.row = null; closePop(false); render();
+    // focus goes back to the restored object, never to body
+    var el = fid && (objEl(fid) || page.querySelector('[data-obj="' + fid + '"]')); if (!el) el = page.querySelector('[data-b]'); el.focus();
+    say('Undone.' + (fid && M.objs[fid] ? ' ' + TYPES[M.objs[fid].type].name + ' restored.' : '')); status('Undone.');
+  }
 });
 
 render();

@@ -62,6 +62,6 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     normal-maximum/-minimum weegt (de tekst noemt alleen variabelewaarden), en of een item zonder
     responsvariabelen meetelt in `qti-number-correct` (letterlijk wel, voor nul variabelen).
     Op `track` botst de QTI-betekenis van `label` (authoring-label, met de eis van `tool-name`)
-    met de HTML-betekenis (zichtbare naam van de ondertitelspoor); letterlijk schendt
+    met de HTML-betekenis (zichtbare naam van het ondertitelspoor); besloten in ADR 0024, blijft op de 1EdTech-lijst. Letterlijk schond
     `audio-video.xml` daardoor LABEL-01.
     Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018/0021.
