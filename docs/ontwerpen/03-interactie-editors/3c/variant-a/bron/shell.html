@@ -328,6 +328,10 @@ pre.xmlbox { margin: 0; max-height: 160px; overflow: auto; font: 11px/1.4 var(--
 .tbl th { color: var(--qe-text-muted); font-weight: 600; }
 .ta.code { height: 120px; font: 11px/1.4 var(--qe-font-mono); }
 .offer.err { border-left-color: var(--qe-error); }
+.field.wide { grid-template-columns: minmax(0, 1fr); }
+.field.wide > * { grid-column: 1; }
+.field.wide .kv { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; }
+.field.wide .tbl .inp { min-width: 9em; }
 </style>
 </head>
 <body>
