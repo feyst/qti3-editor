@@ -5,7 +5,7 @@ import { repoRoot } from './examples';
 
 export interface ValidationResult {
   valid: boolean;
-  schema: 'asi-3.0.0' | 'asi-3.0.1';
+  schema: SchemaId;
   errors: string[];
 }
 
@@ -17,7 +17,7 @@ export interface ValidationResult {
  */
 const xsdDir = join(repoRoot, 'spec/xsd');
 
-type SchemaId = ValidationResult['schema'];
+export type SchemaId = 'asi-3.0.0' | 'asi-3.0.1' | 'cp-3.0.0' | 'cp-3.0.1';
 const roots = JSON.parse(readFileSync(join(xsdDir, 'roots.json'), 'utf8')) as Record<
   string,
   string
@@ -80,9 +80,15 @@ function loadSchemaSet(id: SchemaId): SchemaSet {
   return set;
 }
 
-/** The ASI schema a document asks for through `xsi:schemaLocation`; 3.0.1 when it names none. */
+/**
+ * The schema a document asks for through `xsi:schemaLocation` (its own ASI or CP version); 3.0.1
+ * when it names none. Manifests (CP namespace) get a `cp-` schema, everything else `asi-`.
+ */
 export function schemaOf(xml: string): SchemaId {
   const hint = /schemaLocation\s*=\s*["']([^"']+)["']/.exec(xml)?.[1] ?? '';
+  if (/<(?:[\w.-]+:)?manifest\b[^>]*imscp_v1p1/.test(xml.replace(/<\?[\s\S]*?\?>|<!--[\s\S]*?-->/g, ''))) {
+    return /imsqtiv3p0_imscpv1p2_v1p0\.xsd/.test(hint) ? 'cp-3.0.0' : 'cp-3.0.1';
+  }
   return /imsqti_asiv3p0_v1p0\.xsd/.test(hint) ? 'asi-3.0.0' : 'asi-3.0.1';
 }
 
@@ -109,7 +115,7 @@ export async function validateXsd(
     else unique.set(ident, { id, keys: [key] });
   }
   const result: Record<string, ValidationResult> = {};
-  for (const id of ['asi-3.0.0', 'asi-3.0.1'] as const) {
+  for (const id of ['asi-3.0.0', 'asi-3.0.1', 'cp-3.0.0', 'cp-3.0.1'] as const) {
     const todo = [...unique].filter(([, v]) => v.id === id);
     const { schema: main, preload } = loadSchemaSet(id);
     for (let i = 0; i < todo.length; i += BATCH) {

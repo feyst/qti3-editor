@@ -136,7 +136,15 @@ export const LABEL_01 = defineRule({
   scopes: ['item'],
   messages: ['missing-tool-name', 'missing-tool-version'],
   check(ctx, report) {
-    if (!ctx.elements.some((el) => attr(el, 'label') !== undefined)) return;
+    // Only @label inside the item body counts (not on the item itself, a digital material or a
+    // printed variable: those have their own definitions without a tool-name requirement).
+    const labelled = ctx.elements.some(
+      (el) =>
+        attr(el, 'label') !== undefined &&
+        !isQ(el, 'qti-printed-variable') &&
+        ctx.ancestors(el).some((a) => isQ(a, 'qti-item-body')),
+    );
+    if (!labelled) return;
     for (const a of ['tool-name', 'tool-version'] as const) {
       if (attr(ctx.root, a) === undefined) {
         report(

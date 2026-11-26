@@ -205,6 +205,17 @@ export const contentCases: RuleCase[] = [
     ),
     expect: ['needs-description'],
   },
+  {
+    rule: 'LABEL-01',
+    polarity: 'positive',
+    name: 'label on the item, on a printed variable and on a digital material needs no tool-name',
+    xml: item(
+      outc() +
+        body('<p><qti-printed-variable identifier="SCORE" label="tip"/></p>') +
+        '<qti-companion-materials-info><qti-digital-material label="Table" mime-type="text/html"><qti-file-href>t.html</qti-file-href></qti-digital-material></qti-companion-materials-info>',
+      'label="Readable name"',
+    ),
+  },
   // LANG-01
   {
     rule: 'LANG-01',

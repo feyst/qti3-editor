@@ -75,6 +75,11 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.69.2#DataCharacteristic_Img.Attr_alt | info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension] ALT-01 negative: image inside a gap image', () => {
     runCase('ALT-01 negative: image inside a gap image');
   });
+  it('[info§5.20.5#DataCharacteristic_BaseSequenceXBase.Attr_label] LABEL-01 positive: label on the item, on a printed variable and on a digital material needs no tool-name', () => {
+    runCase(
+      'LABEL-01 positive: label on the item, on a printed variable and on a digital material needs no tool-name',
+    );
+  });
   it('[info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang | info§5.20.4#DataCharacteristic_BaseSequenceXBase.Attr_language] LANG-01 positive: lang equal to xml:lang (case-insensitive)', () => {
     runCase('LANG-01 positive: lang equal to xml:lang (case-insensitive)');
   });
