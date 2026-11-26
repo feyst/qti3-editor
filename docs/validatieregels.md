@@ -86,6 +86,7 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 | [LANG-01](#lang-01) | lang en xml:lang spreken elkaar niet tegen | de 117 elementen met zowel lang als xml:lang | warning | – |
 | [EXPR-04](#expr-04) | Verboden attribuutwaarden in expressies | qti-round-to, qti-equal-rounded, qti-index, qti-repeat, qti-pattern-match/@pa… | error | – |
 | [INLINE-01](#inline-01) | required en min-choices bij inline choice | qti-inline-choice-interaction | error | – |
+| [ALT-01](#alt-01) | Afbeelding nog niet beschreven | img (ook in picture, qti-gap-img en als achtergrond van grafische interacties) | error | – |
 
 ## EXT-01
 
@@ -823,6 +824,16 @@ Ernst: **error**: Het document schendt een normatieve eis; de editor mag het nie
 - Ernst: error
 - specRef: `info§5.74.2#DataCharacteristic_InlineChoiceInteraction.Attr_required`, `info§5.74.3#DataCharacteristic_InlineChoiceInteraction.Attr_min-choices`
 - Bron: info-model
+
+## ALT-01
+
+**Afbeelding nog niet beschreven.** Een afbeelding met data-qte-needs-description="true" heeft nog geen beschrijving: de editor bewaart haar als alt="" met dit markeerattribuut (ADR 0013, 0019). alt="" betekent voor hulpmiddelen 'decoratief', dus zo'n item mag niet naar een player. Fout, blokkeert export; opslaan gaat door. Zodra de auteur een beschrijving geeft of 'decoratief' kiest, verdwijnt het attribuut. Het attribuut zelf is geldig (img staat data-* toe, EXT-01) en hoort tot het editor-voorvoegsel data-qte-.
+
+- Context: img (ook in picture, qti-gap-img en als achtergrond van grafische interacties)
+- Controle: `@data-qte-needs-description = 'true' ⇒ error; bij export mag geen data-qte-needs-description in de uitvoer staan.`
+- Ernst: error
+- specRef: `info§5.69.2#DataCharacteristic_Img.Attr_alt`, `info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension`
+- Bron: editor (ADR 0013, 0019)
 
 ## Weggelaten bronregels
 

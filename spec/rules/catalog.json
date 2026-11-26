@@ -1390,6 +1390,22 @@
         "info-model"
       ],
       "correction": null
+    },
+    {
+      "id": "ALT-01",
+      "title": "Afbeelding nog niet beschreven",
+      "requirement": "Een afbeelding met data-qte-needs-description=\"true\" heeft nog geen beschrijving: de editor bewaart haar als alt=\"\" met dit markeerattribuut (ADR 0013, 0019). alt=\"\" betekent voor hulpmiddelen 'decoratief', dus zo'n item mag niet naar een player. Fout, blokkeert export; opslaan gaat door. Zodra de auteur een beschrijving geeft of 'decoratief' kiest, verdwijnt het attribuut. Het attribuut zelf is geldig (img staat data-* toe, EXT-01) en hoort tot het editor-voorvoegsel data-qte-.",
+      "context": "img (ook in picture, qti-gap-img en als achtergrond van grafische interacties)",
+      "check": "@data-qte-needs-description = 'true' ⇒ error; bij export mag geen data-qte-needs-description in de uitvoer staan.",
+      "severity": "error",
+      "specRef": [
+        "info§5.69.2#DataCharacteristic_Img.Attr_alt",
+        "info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension"
+      ],
+      "source": [
+        "editor (ADR 0013, 0019)"
+      ],
+      "correction": null
     }
   ],
   "removed": [

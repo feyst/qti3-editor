@@ -20,7 +20,7 @@ Enter = nieuw antwoord / cursor naar prompt, klassenlijst met QTI-namen, "Insert
 als actie bij de reden.
 Herstellen in A: ADR 0016 (strong/em), `track/@label` niet als zichtbare naam, geen `abbr title`,
 vel niet als één role=textbox, Show-wissel aankondigen, afgesneden eigenschappenpaneel, plakken via
-de schema-parser, en "nog niet beschreven" ≠ decoratief: opslaan als `alt=""` met een waarschuwing
+de schema-parser, en "nog niet beschreven" ≠ decoratief: opslaan als `alt=""` met een error (ALT-01)
 die export blokkeert (ADR 0013).
 
 ## Beslispunten
