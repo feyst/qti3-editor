@@ -2,7 +2,7 @@
 
 ## Opdracht
 De validatielaag in `packages/qti-model/src/validation/`: een regel-engine die elke regel uit
-`spec/rules/catalog.json` implementeert (81 regels). Niet committen; `src/cp/` en `src/rp/` zijn van
+`spec/rules/catalog.json` implementeert (82 regels). Niet committen; `src/cp/` en `src/rp/` zijn van
 model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 
 ## Klaar
@@ -11,8 +11,9 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - LABEL-01 sluit `track` uit (ADR 0024).
 - ADR 0025: PKG-01 meldt `referenced-file-missing`; PKG-03 meldt alleen bestanden in het pakket;
   AUTH-08 telt interacties en `qti-printed-variable` mee; STIM-01 heeft `wrong-resource-type`.
-- AUTH-09 (gebied zonder label) en AUTH-10 (documentvolgorde is het antwoord).
-- Stand: tsc, eslint en de volledige qti-model-suite groen (1215 tests).
+- AUTH-09 (gebied zonder label) en AUTH-10 (documentvolgorde is het antwoord; ook bij shuffle met alleen fixed keuzes).
+- AUTH-11 (sleutel buiten de grenzen, error; ADR 0026): min/max-choices, min/max-associations, match-max, gap dubbel gebruikt.
+- Stand: tsc, eslint en de volledige qti-model-suite groen (1222 tests).
 
 ## Werkwijze
 - Catalogus wijzigt: `pnpm generate:rules`, dan `pnpm generate:rule-tests` (vanuit `packages/qti-model`).
@@ -23,9 +24,10 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 
 ## Aandachtspunten
 - Standaard-RP-templates lezen we niet uit; AUTH-06 gaat uit van de bekende uitgangen (SCORE, MAXSCORE, FEEDBACK, FEEDBACKBASIC).
+- `numAttr` past de XSD-default toe; gebruik `attr(...)` om te weten of een attribuut er staat (AUTH-11 hangt daarvan af).
 - Vitest gaf eenmalig een SIGSEGV in `test/xsd.test.ts`; herhalen was groen. Waarschijnlijk een flaky worker.
 - `test/helpers/validate.ts` voldoet niet aan prettier (niet van ons).
 
 ## Open
 - De corpusbaseline in `packages/conformance` moet ververst (conformance-tester): AUTH-09 geeft ongeveer 21 meldingen
-  op het corpus (status authoring-expected).
+  op het corpus (status authoring-expected). AUTH-11 hoort op het corpus 0 treffers te geven; conformance-tester bevestigt dat.
