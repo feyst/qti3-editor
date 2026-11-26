@@ -520,6 +520,18 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     specRef: [
       'info§5.61#Data_GraphicOrderInteraction',
       'info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle',
+      'info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed',
+    ],
+  },
+  'AUTH-11': {
+    severity: 'error',
+    category: 'authoring',
+    specRef: [
+      'info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response',
+      'info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices',
+      'info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations',
+      'info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max',
+      'info§5.57#Data_GapMatchInteraction',
     ],
   },
 };

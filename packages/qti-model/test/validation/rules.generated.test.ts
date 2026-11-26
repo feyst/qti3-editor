@@ -735,18 +735,38 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.67.6#DataCharacteristic_HotspotChoice.Attr_hotspot-label | info§5.7.7#DataCharacteristic_AssociableHotspot.Attr_hotspot-label] AUTH-09 negative: hotspot-choice and associable-hotspot without a label', () => {
     runCase('AUTH-09 negative: hotspot-choice and associable-hotspot without a label');
   });
-  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle] AUTH-10 positive: correct order differs from document order, or the order is shuffled', () => {
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle | info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed] AUTH-10 positive: correct order differs from document order, or the order is shuffled', () => {
     runCase(
       'AUTH-10 positive: correct order differs from document order, or the order is shuffled',
     );
   });
-  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle] AUTH-10 positive: document order equals the answer, but shuffle is true', () => {
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle | info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed] AUTH-10 positive: document order equals the answer, but shuffle is true', () => {
     runCase('AUTH-10 positive: document order equals the answer, but shuffle is true');
   });
-  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle] AUTH-10 negative: order without shuffle whose answer is the document order', () => {
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle | info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed] AUTH-10 negative: order without shuffle whose answer is the document order', () => {
     runCase('AUTH-10 negative: order without shuffle whose answer is the document order');
   });
-  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle] AUTH-10 negative: graphic order whose answer is the document order (prefix of two)', () => {
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle | info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed] AUTH-10 negative: graphic order whose answer is the document order (prefix of two)', () => {
     runCase('AUTH-10 negative: graphic order whose answer is the document order (prefix of two)');
+  });
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle | info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed] AUTH-10 negative: shuffle true but every choice fixed shuffles nothing', () => {
+    runCase('AUTH-10 negative: shuffle true but every choice fixed shuffles nothing');
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction] AUTH-11 positive: correct response within max-choices, and gap match without max-associations', () => {
+    runCase(
+      'AUTH-11 positive: correct response within max-choices, and gap match without max-associations',
+    );
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction] AUTH-11 negative: more values than max-choices (default 1), fewer than min-choices', () => {
+    runCase('AUTH-11 negative: more values than max-choices (default 1), fewer than min-choices');
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction] AUTH-11 negative: more pairs than max-associations', () => {
+    runCase('AUTH-11 negative: more pairs than max-associations');
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction] AUTH-11 negative: a choice is used in more pairs than its match-max', () => {
+    runCase('AUTH-11 negative: a choice is used in more pairs than its match-max');
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction] AUTH-11 negative: one gap with two choices', () => {
+    runCase('AUTH-11 negative: one gap with two choices');
   });
 });

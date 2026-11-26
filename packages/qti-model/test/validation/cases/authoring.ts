@@ -45,6 +45,8 @@ const graphicOrder = (n: number): string =>
         ).join('')}</qti-graphic-order-interaction>`,
       ),
   );
+const gapMatch =
+  '<qti-gap-match-interaction response-identifier="G"><qti-gap-text identifier="W1" match-max="1">a</qti-gap-text><qti-gap-text identifier="W2" match-max="1">b</qti-gap-text><blockquote><p>x <qti-gap identifier="G1"/> y <qti-gap identifier="G2"/></p></blockquote></qti-gap-match-interaction>';
 const printed = (id: string): string => `<p>Score: <qti-printed-variable identifier="${id}"/></p>`;
 
 export const authoringCases: RuleCase[] = [
@@ -374,5 +376,77 @@ export const authoringCases: RuleCase[] = [
     ),
     expect: ['document-order-is-answer'],
     severities: ['warning'],
+  },
+  {
+    rule: 'AUTH-10',
+    polarity: 'negative',
+    name: 'shuffle true but every choice fixed shuffles nothing',
+    xml: item(
+      resp('RESPONSE', 'ordered', 'identifier', correct('A', 'B')) +
+        body(
+          '<qti-order-interaction response-identifier="RESPONSE" shuffle="true"><qti-simple-choice identifier="A" fixed="true">A</qti-simple-choice><qti-simple-choice identifier="B" fixed="true">B</qti-simple-choice></qti-order-interaction>',
+        ),
+    ),
+    expect: ['document-order-is-answer'],
+    severities: ['warning'],
+  },
+  // AUTH-11
+  {
+    rule: 'AUTH-11',
+    polarity: 'positive',
+    name: 'correct response within max-choices, and gap match without max-associations',
+    xml: item(
+      resp('RESPONSE', 'multiple', 'identifier', correct('A', 'B')) +
+        resp('G', 'multiple', 'directedPair', correct('W1 G1', 'W2 G2')) +
+        body(
+          `<qti-choice-interaction response-identifier="RESPONSE" max-choices="2">${ch3}</qti-choice-interaction>` +
+            gapMatch,
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-11',
+    polarity: 'negative',
+    name: 'more values than max-choices (default 1), fewer than min-choices',
+    xml: item(
+      resp('RESPONSE', 'multiple', 'identifier', correct('A', 'B')) +
+        resp('R2', 'multiple', 'identifier', correct('A')) +
+        body(
+          `<qti-choice-interaction response-identifier="RESPONSE">${ch3}</qti-choice-interaction><qti-choice-interaction response-identifier="R2" min-choices="2" max-choices="3">${ch3}</qti-choice-interaction>`,
+        ),
+    ),
+    expect: ['too-many-values', 'too-few-values'],
+    severities: ['error', 'error'],
+  },
+  {
+    rule: 'AUTH-11',
+    polarity: 'negative',
+    name: 'more pairs than max-associations',
+    xml: item(
+      resp('RESPONSE', 'multiple', 'pair', correct('A B', 'A C')) +
+        body(
+          '<qti-associate-interaction response-identifier="RESPONSE" max-associations="1"><qti-simple-associable-choice identifier="A" match-max="2">A</qti-simple-associable-choice><qti-simple-associable-choice identifier="B" match-max="1">B</qti-simple-associable-choice><qti-simple-associable-choice identifier="C" match-max="1">C</qti-simple-associable-choice></qti-associate-interaction>',
+        ),
+    ),
+    expect: ['too-many-values'],
+  },
+  {
+    rule: 'AUTH-11',
+    polarity: 'negative',
+    name: 'a choice is used in more pairs than its match-max',
+    xml: item(
+      resp('RESPONSE', 'multiple', 'pair', correct('A B', 'A C')) +
+        body(
+          '<qti-associate-interaction response-identifier="RESPONSE" max-associations="2"><qti-simple-associable-choice identifier="A" match-max="1">A</qti-simple-associable-choice><qti-simple-associable-choice identifier="B" match-max="1">B</qti-simple-associable-choice><qti-simple-associable-choice identifier="C" match-max="1">C</qti-simple-associable-choice></qti-associate-interaction>',
+        ),
+    ),
+    expect: ['match-max-exceeded'],
+  },
+  {
+    rule: 'AUTH-11',
+    polarity: 'negative',
+    name: 'one gap with two choices',
+    xml: item(resp('G', 'multiple', 'directedPair', correct('W1 G1', 'W2 G1')) + body(gapMatch)),
+    expect: ['gap-reused'],
   },
 ];

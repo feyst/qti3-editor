@@ -284,6 +284,13 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-08.empty-feedback': 'This feedback is empty.',
   'validation.AUTH-09.no-label':
     'This area has no description for screen readers: add a hotspot label.',
+  'validation.AUTH-11.too-many-values':
+    'The correct response has {count} values, but a candidate can give at most {max}.',
+  'validation.AUTH-11.too-few-values':
+    'The correct response has {count} values, but a candidate must give at least {min}.',
+  'validation.AUTH-11.match-max-exceeded':
+    'The correct response uses "{identifier}" more than the {max} times it can be used.',
+  'validation.AUTH-11.gap-reused': 'The correct response puts more than one choice in gap "{gap}".',
   'validation.AUTH-10.document-order-is-answer':
     'The correct order is the same as the order of the choices in the document, so a screen reader reads out the answer.',
 

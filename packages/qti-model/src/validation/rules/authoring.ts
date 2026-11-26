@@ -4,7 +4,7 @@
  */
 import { XINCLUDE_NAMESPACE } from '../../namespaces';
 import type { XmlElement } from '../../xml/nodes';
-import { attr, isQ, kids, qDescendants, textOf } from '../context';
+import { attr, isQ, kids, numAttr, qDescendants, textOf } from '../context';
 import type { RuleContext } from '../types';
 import { defineRule } from './define';
 import { interactionsOf, responseOf } from './interactions';
@@ -251,7 +251,13 @@ export const AUTH_10 = defineRule({
       'qti-graphic-order-interaction',
     )) {
       // Order without shuffle="true" keeps its document order; graphic order has no shuffle.
-      if (el.name === 'qti-order-interaction' && attr(el, 'shuffle') === 'true') continue;
+      // Shuffle with every choice fixed shuffles nothing (info 5.132.2).
+      if (
+        el.name === 'qti-order-interaction' &&
+        attr(el, 'shuffle') === 'true' &&
+        qDescendants(el, 'qti-simple-choice').some((c) => attr(c, 'fixed') !== 'true')
+      )
+        continue;
       const decl = responseOf(ctx, el);
       const holder = decl && kids(decl.el, 'qti-correct-response')[0];
       if (!holder) continue;
@@ -259,6 +265,91 @@ export const AUTH_10 = defineRule({
       const ids = qDescendants(el, CHOICE_OF[el.name] ?? '').map((c) => attr(c, 'identifier'));
       if (values.length >= 2 && values.every((v, i) => ids[i] === v)) {
         report(el, 'document-order-is-answer', { interaction: el.name });
+      }
+    }
+  },
+});
+
+const CHOICE_DEFAULT_MAX = new Map<string, number | undefined>([
+  ['qti-choice-interaction', 1],
+  ['qti-hottext-interaction', 1],
+  ['qti-hotspot-interaction', 1],
+  ['qti-order-interaction', undefined],
+  ['qti-graphic-order-interaction', undefined],
+]);
+const GAP_MATCH: Readonly<Record<string, string>> = {
+  'qti-gap-match-interaction': 'qti-gap',
+  'qti-graphic-gap-match-interaction': 'qti-associable-hotspot',
+};
+const PAIRS = [
+  'qti-associate-interaction',
+  'qti-match-interaction',
+  'qti-gap-match-interaction',
+  'qti-graphic-associate-interaction',
+  'qti-graphic-gap-match-interaction',
+];
+
+export const AUTH_11 = defineRule({
+  id: 'AUTH-11',
+  scopes: ITEM,
+  messages: ['too-many-values', 'too-few-values', 'match-max-exceeded', 'gap-reused'],
+  check(ctx, report) {
+    for (const el of interactionsOf(ctx, ...CHOICE_DEFAULT_MAX.keys(), ...PAIRS)) {
+      const decl = responseOf(ctx, el);
+      const holder = decl && kids(decl.el, 'qti-correct-response')[0];
+      if (!holder) continue;
+      const values = kids(holder, 'qti-value').map((v) => textOf(v).trim());
+      const count = values.length;
+      const isPairs = PAIRS.includes(el.name);
+      const minAttr = isPairs ? 'min-associations' : 'min-choices';
+      const maxAttr = isPairs ? 'max-associations' : 'max-choices';
+      const min = numAttr(el, minAttr) ?? 0;
+      // numAttr applies the XSD default; the rule needs to know whether the attribute is written.
+      let max = attr(el, maxAttr) === undefined ? undefined : numAttr(el, maxAttr);
+      if (max === undefined) {
+        const gapName = GAP_MATCH[el.name];
+        max = gapName
+          ? qDescendants(el, gapName).length
+          : isPairs
+            ? 1
+            : CHOICE_DEFAULT_MAX.get(el.name);
+      }
+      const p = { interaction: el.name, count, min, max: max ?? 0 };
+      if (max !== undefined && max !== 0 && count > max) {
+        report(el, 'too-many-values', p, { attribute: maxAttr });
+      } else if (count < min) {
+        report(el, 'too-few-values', p, { attribute: minAttr });
+      }
+      if (!isPairs) continue;
+      const used = new Map<string, number>();
+      const gapSide = GAP_MATCH[el.name] !== undefined;
+      const reportedGaps = new Set<string>();
+      for (const v of values) {
+        const [first, second] = v.split(/\s+/);
+        if (first !== undefined) used.set(first, (used.get(first) ?? 0) + 1);
+        if (second === undefined) continue;
+        if (!gapSide) used.set(second, (used.get(second) ?? 0) + 1);
+      }
+      if (gapSide) {
+        const seen = new Set<string>();
+        for (const v of values) {
+          const gap = v.split(/\s+/)[1];
+          if (gap === undefined) continue;
+          if (seen.has(gap) && !reportedGaps.has(gap)) {
+            reportedGaps.add(gap);
+            report(el, 'gap-reused', { interaction: el.name, gap });
+          }
+          seen.add(gap);
+        }
+      }
+      for (const [id, n] of used) {
+        const choice = qDescendants(el).find(
+          (c) => attr(c, 'identifier') === id && attr(c, 'match-max') !== undefined,
+        );
+        const mm = choice ? numAttr(choice, 'match-max') : undefined;
+        if (mm !== undefined && mm !== 0 && n > mm) {
+          report(el, 'match-max-exceeded', { interaction: el.name, identifier: id, max: mm });
+        }
       }
     }
   },
