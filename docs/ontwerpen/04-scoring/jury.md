@@ -183,7 +183,8 @@ Uit **Ontwerp 3**:
 ### Herstellen in Ontwerp 2
 
 1. **Adaptief in de standaardstand**: zet de auteur `adaptive` aan zonder hintknop, dan wordt het
-   "eigen regels", met een melding (ADR 0029 §1). Met hintknop wordt het de §2a-vorm.
+   "eigen regels", met een melding. Zo staat het inmiddels in ADR 0029 §1; ADAPT-01 waarschuwt. Met
+   hintknop wordt het de §2a-vorm.
 2. **Live regions**: één `role=status` voor meldingen (R6). Het resultaat van *Try scoring* wordt
    een gewone tabel die alleen op verzoek of bij *Check* meldt.
 3. **`1` → `1.0` bij bewerken**: behoud de lexicale vorm van ongewijzigde literalen.
