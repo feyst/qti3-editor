@@ -77,7 +77,8 @@ function standardRules() {
 }
 const strip = (x) => JSON.stringify(x, (k, v) => (k === 'id' ? undefined : v));
 const isStandardEquivalent = () => strip(S.rules) === strip(standardRules());
-const activeRules = () => (S.mode === 'standard' ? standardRules() : S.rules);
+// In the standard layer the rules are generated; keep one copy with stable ids while nothing changes.
+function activeRules() { if (S.mode !== 'standard') return S.rules; const fresh = standardRules(); if (!S.stdCache || strip(S.stdCache) !== strip(fresh)) S.stdCache = fresh; return S.stdCache; }
 
 function qMax(q) {
   if (q.sc.mode === 'match' || q.sc.mode === 'tol') return q.sc.pts;

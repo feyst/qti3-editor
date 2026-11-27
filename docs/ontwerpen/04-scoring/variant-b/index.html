@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoring B</title>
+<!-- Style = ADR 0031: the app's own tokens and shell CSS, plus the final 0b overrides. -->
+<link rel="stylesheet" href="../../../../packages/ui/src/tokens/tokens.css">
+<link rel="stylesheet" href="../../../../packages/ui/src/styles/shell.css">
+<link rel="stylesheet" href="../../00b-visuele-herziening/definitief/overrides.css">
+<style>
+/* Step 4, variant B "The score as a readable list". Colours only from --qe-* tokens (ADR 0031). */
+html, body { height: auto; }
+body { background: var(--qe-panel); }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--qe-text-muted); }
+.qn { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); display: none; }
+.show-qn .qn { display: inline; }
+kbd { font: var(--qe-fs-xs) var(--qe-font-mono); border: 1px solid var(--qe-rule-strong); border-radius: 3px; padding: 0 3px; background: var(--qe-surface); }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+
+/* demo header */
+.demo { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 16px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); }
+.demo h1 { margin: 0; font-size: var(--qe-fs-l); }
+.demo .grow { flex: 1; }
+.path { list-style: none; margin: 0; padding: 6px 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--qe-fs-m); color: var(--qe-text-muted); border-bottom: 1px solid var(--qe-rule); }
+.path li::before { content: "○ "; } .path li.done { color: var(--qe-ok); } .path li.done::before { content: "✓ "; }
+.stagew { padding: 12px 16px 24px; overflow-x: auto; }
+.note { font-size: var(--qe-fs-m); color: var(--qe-text-muted); max-width: 120ch; margin: 8px 0 0; }
+
+/* window */
+.window { min-width: 1240px; height: 860px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--qe-chrome); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); overflow: hidden; position: relative; }
+.tb { display: flex; align-items: center; gap: 4px; padding: 4px 8px; }
+.tb .grow { flex: 1; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 330px; min-height: 0; }
+.desk { overflow: auto; background: var(--qe-canvas); min-height: 0; }
+.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-strong); overflow: auto; min-height: 0; }
+.props .qe-panelhead { position: sticky; top: 0; z-index: 2; }
+.pbody { padding: 8px 12px 16px; display: grid; gap: 10px; font-size: var(--qe-fs-ui); }
+.pbody h3 { font-size: var(--qe-fs-m); font-weight: var(--qe-weight-semibold, 600); margin: 6px 0 0; }
+.pfield { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 8px; align-items: center; }
+.pfield > .help, .pfield > .qn, .pfield > .err { grid-column: 2; }
+.help { color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.err { color: var(--qe-error); font-size: var(--qe-fs-s); }
+.qe-input.num { width: 84px; }
+.explain { background: var(--qe-surface); border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); padding: 6px 8px; font-size: var(--qe-fs-m); }
+.explain b { font-weight: 600; }
+.statusbar { display: flex; align-items: center; gap: 12px; padding: 2px 12px; min-height: 26px; border-top: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-s); background: var(--qe-chrome); }
+.statusbar .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* page view */
+.paper { max-width: 720px; margin: 24px auto; background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); padding: 32px 48px 48px; font: 1rem/1.5 var(--qe-font-page); font-size: 16px; border-radius: 2px; }
+.paper h2 { font-size: 1.3em; margin: 0 0 12px; }
+.paper p { margin: 0 0 12px; }
+.pobj { position: relative; margin: 26px 0 16px; padding: 12px 14px 8px; border: 1px dashed var(--qe-page-object-rule); border-radius: var(--qe-radius); }
+.pobj .otab { position: absolute; top: -11px; left: 10px; padding: 0 6px; background: var(--qe-page-bg); color: var(--qe-page-muted); font: var(--qe-fs-s)/1.6 var(--qe-font-ui); border-radius: 4px; }
+.pobj ol { margin: 4px 0; padding-left: 0; list-style: none; }
+.pobj li { display: flex; gap: 8px; align-items: center; padding: 1px 4px; border-radius: 4px; }
+.pobj li.ok { background: var(--qe-page-ok-weak); }
+.pobj .ctl { width: 14px; height: 14px; border: 1.5px solid var(--qe-page-control); border-radius: 3px; flex: none; }
+.pobj .box { display: inline-block; min-width: 7em; border: 1px solid var(--qe-page-control); border-radius: 4px; padding: 0 6px; font: var(--qe-fs-m)/1.6 var(--qe-font-ui); color: var(--qe-page-muted); }
+.pfoot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dotted var(--qe-page-rule); font: var(--qe-fs-m)/1.4 var(--qe-font-ui); color: var(--qe-page-muted); }
+.pfoot .grow { flex: 1; }
+.ok-t { color: var(--qe-ok); } .paper .ok-t { color: var(--qe-page-ok); } .warn-t { color: var(--qe-warn); } .err-t { color: var(--qe-error); }
+
+/* scoring view */
+.sv { max-width: 980px; margin: 0 auto; padding: 14px 18px 40px; font-size: var(--qe-fs-ui); }
+.mode { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 12px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); }
+.mode .sum { flex: 1; min-width: 260px; }
+.mode .sum b { font-weight: 600; }
+.formula { font-family: var(--qe-font-mono); font-size: var(--qe-fs-m); color: var(--qe-text-muted); }
+.layer { margin-top: 18px; }
+.layer > h2 { display: flex; align-items: baseline; gap: 8px; font-size: var(--qe-fs-l); font-weight: 600; margin: 0 0 6px; }
+.layer > h2 .step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 10px; background: var(--qe-pressed); font-size: var(--qe-fs-s); }
+.layer > h2 .active { color: var(--qe-sel-text); background: var(--qe-accent-weak); border-radius: 999px; padding: 0 8px; font-size: var(--qe-fs-s); font-weight: 600; }
+.layer > p.sub { margin: 0 0 8px; color: var(--qe-text-muted); max-width: 90ch; }
+.card { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); overflow: hidden; }
+table.grid { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-ui); }
+table.grid th, table.grid td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--qe-rule); vertical-align: middle; }
+table.grid thead th { font-size: var(--qe-fs-m); color: var(--qe-text-muted); font-weight: 600; background: var(--qe-panel); }
+table.grid tr.sel > * { background: var(--qe-accent-weak); }
+table.grid tr.sel > *:first-child { box-shadow: inset var(--qe-bar, 3px) 0 0 var(--qe-accent); }
+table.grid tfoot td { background: var(--qe-panel); font-weight: 600; }
+table.grid td.n { font-variant-numeric: tabular-nums; text-align: right; }
+.sub-editor { padding: 10px 14px 12px 36px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule); display: grid; gap: 8px; }
+.sub-editor table.grid { width: auto; min-width: 380px; background: var(--qe-surface); border: 1px solid var(--qe-rule); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.locked { padding: 10px 12px; color: var(--qe-text-muted); }
+
+/* rule tree */
+.rulesbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--qe-rule); background: var(--qe-panel); }
+.rulesbar .grow { flex: 1; }
+.tree { list-style: none; margin: 0; padding: 4px 0; }
+.tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 30px; padding: 2px 10px 2px calc(10px + var(--lvl) * 22px); border-left: 3px solid transparent; cursor: default; }
+.tr:hover { background: var(--qe-hover); }
+.tr[aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-left-color: var(--qe-accent); }
+.tr.insel { background: var(--qe-accent-weak); }
+.tr:focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: -2px; border-radius: var(--qe-radius); }
+.tw { width: 16px; height: 16px; display: grid; place-items: center; color: var(--qe-text-muted); }
+.tw.open svg { transform: rotate(90deg); }
+.sent { min-width: 0; overflow-wrap: anywhere; }
+.sent .kw { font-weight: 600; }
+.sent .v { font-weight: 600; }
+.sent .slot { display: inline-block; padding: 0 6px; border: 1px dashed var(--qe-warn); color: var(--qe-warn); border-radius: 4px; font-size: var(--qe-fs-m); }
+.tr.rule-row .sent { font-weight: 500; }
+.tr.dim { color: var(--qe-text-muted); }
+.ty { font-size: var(--qe-fs-s); color: var(--qe-text-muted); border: 1px solid var(--qe-rule-strong); border-radius: 999px; padding: 0 7px; white-space: nowrap; }
+.ty.bad { color: var(--qe-error); border-color: var(--qe-error); background: var(--qe-error-weak); }
+.tv { font-size: var(--qe-fs-s); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 7px; border-radius: 999px; }
+.tv.on { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.tv.true { background: var(--qe-ok); color: var(--qe-on-accent); }
+.tv.false, .tv.null, .tv.skip { background: var(--qe-hover); color: var(--qe-text); }
+.tv.ran { background: var(--qe-accent-weak); color: var(--qe-sel-text); font-weight: 600; }
+.rsum { padding: 6px 12px 8px; border-top: 1px solid var(--qe-rule); color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+
+/* tester */
+.tester { padding: 10px 12px; border-bottom: 1px solid var(--qe-rule); background: var(--qe-panel); display: grid; gap: 8px; }
+.tester .row label { display: inline-flex; gap: 4px; align-items: center; }
+.tester .outs { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: var(--qe-fs-ui); }
+.tester .outs b { font-variant-numeric: tabular-nums; }
+.engine { font-size: var(--qe-fs-s); }
+
+/* picker */
+.picker { position: absolute; z-index: 90; width: 460px; max-height: 470px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); box-shadow: var(--qe-menu-shadow); }
+.picker .ph { padding: 8px 10px 4px; font-size: var(--qe-fs-m); font-weight: 600; }
+.picker .ps { padding: 0 10px 6px; }
+.picker ul[role="listbox"] { list-style: none; margin: 0; padding: 4px; overflow: auto; }
+.picker .grp { padding: 6px 8px 2px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); font-weight: 600; }
+.picker [role="option"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding: 4px 8px; border-radius: var(--qe-radius); }
+.picker [role="option"] small { grid-column: 1 / -1; color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.picker [role="option"] code { font-size: var(--qe-fs-xs); color: var(--qe-text-muted); }
+.picker [role="option"][aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset var(--qe-bar, 3px) 0 0 var(--qe-accent); }
+.picker [role="option"][aria-disabled="true"] { color: var(--qe-text-muted); }
+.picker .pf { padding: 6px 10px; border-top: 1px solid var(--qe-rule); font-size: var(--qe-fs-s); color: var(--qe-text-muted); display: flex; gap: 8px; align-items: center; }
+
+/* menus, dialogs, problems */
+.ctxmenu { position: absolute; z-index: 95; min-width: 260px; }
+.scrim { position: absolute; inset: 0; z-index: 100; background: rgba(15, 20, 30, .32); display: grid; place-items: center; }
+.qe-dialog { position: static; }
+.carry { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); }
+.carry th, .carry td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--qe-rule); vertical-align: top; }
+.carry th { color: var(--qe-text-muted); }
+.dock { border-top: 1px solid var(--qe-rule-strong); max-height: 150px; overflow: auto; background: var(--qe-panel); }
+.desk-wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.paper .qe-btn { background: var(--qe-page-bg); color: var(--qe-page-text); border-color: var(--qe-page-control); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5L6 12.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 3l8.5 5-8.5 5z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z"/><path d="M8 4.75v4M8 10.75v.5"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 16 16"><path d="M2.5 6v4h2.5l3.5 3V3L5 6z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 4 · Scoring · variant B — “The score as a readable list”</h1>
+  <span class="note" style="margin:0">One <b>Scoring</b> view per item, with three layers under each other: points per question (no rules), results (outcomes and tables), and own rules as a list of sentences you can read aloud. The score tester runs the <b>real response-processing engine</b> of the app.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" class="qe-input" style="width:auto" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="qe-btn" type="button" id="fillone">Do it for me</button>
+  <button class="qe-btn" type="button" id="fillall">Fill in all six</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 Multiple choice, 2 points, points per answer</li><li data-s="p2">2 Number answer with a margin of ± 0.5</li><li data-s="p3">3 Two questions: SCORE = sum, MAXSCORE calculated, then own rules</li><li data-s="p4">4 Own rule: both right → 3 points, otherwise the sum</li><li data-s="p5">5 Lookup table: SCORE → grade</li><li data-s="p6">6 Score tester on path 4</li>
+</ol>
+
+<div class="stagew">
+<div class="window" id="win">
+  <div class="qe-commands">
+    <div class="tb"><div class="qe-menubar" role="menubar" aria-label="Main menu"><span class="qe-menutitle" role="menuitem" tabindex="0">File</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Edit</span><span class="qe-menutitle" role="menuitem" tabindex="-1">View</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Insert</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Item</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Help</span></div><span class="grow"></span><button class="qe-btn" type="button" id="qnbtn" aria-pressed="false">QTI names</button></div>
+  </div>
+  <div class="qe-doctabs" role="tablist" aria-label="Open documents"><div class="qe-doctab-wrap"><span class="qe-doctab" role="tab" aria-selected="true" tabindex="0">Leaves and light •</span></div></div>
+  <div class="work">
+    <div class="desk-wrap">
+      <main class="desk" id="desk" aria-label="Document"></main>
+      <section class="dock" aria-label="Problems"><h2 class="sr">Problems</h2><ul class="qe-problems" id="problems"></ul></section>
+    </div>
+    <aside class="props" aria-labelledby="props-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="props-t">Properties</h2></div><div class="pbody" id="pbody"></div></aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar"><span id="sb-probs"></span><span class="grow" id="sb-msg"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="scoring" aria-pressed="false">Scoring</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span></footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard: <kbd>Ctrl+Shift+4</kbd> Scoring view · in the rules (a tree): <kbd>↑</kbd><kbd>↓</kbd> move, <kbd>→</kbd>/<kbd>←</kbd> open/close or go in/out, <kbd>Enter</kbd> choose or change what is in this place, <kbd>Insert</kbd> add a rule (or an operand) after, <kbd>Delete</kbd> empty or remove, <kbd>Alt+Shift+↑/↓</kbd> move a rule, <kbd>Shift+↓</kbd> select more rules, <kbd>Ctrl+Shift+I</kbd> put the selected rules inside “If … otherwise”, <kbd>Ctrl+Shift+W</kbd> wrap a value (e.g. in “as a decimal number”), <kbd>Shift+F10</kbd> actions, <kbd>Ctrl+Shift+R</kbd> read the rule aloud · <kbd>Ctrl+Enter</kbd> in the score tester runs it.</p>
+</div>
+<script>
+var QtiEngine=(function(e){Object.defineProperty(e,Symbol.toStringTag,{value:`Module`});var t=`http://www.w3.org/XML/1998/namespace`,n=`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`,r=class extends Error{code;params;line;column;constructor(e,t={},n){let r=n?` at ${String(n.line)}:${String(n.column)}`:``;super(`${e}${r} ${JSON.stringify(t)}`),this.name=`QtiParseError`,this.code=e,this.params=t,this.line=n?.line,this.column=n?.column}},i=[`qti-associate-interaction`,`qti-choice-interaction`,`qti-custom-interaction`,`qti-drawing-interaction`,`qti-end-attempt-interaction`,`qti-extended-text-interaction`,`qti-gap-match-interaction`,`qti-graphic-associate-interaction`,`qti-graphic-gap-match-interaction`,`qti-graphic-order-interaction`,`qti-hotspot-interaction`,`qti-hottext-interaction`,`qti-inline-choice-interaction`,`qti-match-interaction`,`qti-media-interaction`,`qti-order-interaction`,`qti-portable-custom-interaction`,`qti-position-object-interaction`,`qti-select-point-interaction`,`qti-slider-interaction`,`qti-text-entry-interaction`,`qti-upload-interaction`];function a(e){return e.kind===`text`?e.value:e.kind===`element`?e.children.map(a).join(``):``}function o(e){return new ee(e).parseDocument()}var s=/[\p{L}_:][\p{L}\p{N}_:.\-·]*/uy,c=/[ \t\n\r]*/y,l={lt:`<`,gt:`>`,amp:`&`,quot:`"`,apos:`'`},ee=class{src;pos=0;constructor(e){let t=e.charCodeAt(0)===65279?e.slice(1):e;this.src=t.includes(`\r`)?t.replace(/\r\n?/g,`
+`):t}fail(e,t={},n=this.pos){let i=1,a=-1;for(let e=this.src.indexOf(`
+`);e!==-1&&e<n;e=this.src.indexOf(`
+`,e+1))i++,a=e;throw new r(e,t,{line:i,column:n-a})}skipWs(){c.lastIndex=this.pos,c.exec(this.src),this.pos=c.lastIndex}startsWith(e){return this.src.startsWith(e,this.pos)}readName(e){s.lastIndex=this.pos;let t=s.exec(this.src);return t||this.fail(`xml.expected-name`,{what:e}),this.pos=s.lastIndex,t[0]}readUntil(e,t){let n=this.src.indexOf(e,this.pos);n===-1&&this.fail(`xml.unterminated`,{what:t});let r=this.src.slice(this.pos,n);return this.pos=n+e.length,r}parseDocument(){let e=null;this.startsWith(`<?xml`)&&/[ \t\n]/.test(this.src.charAt(5))&&(e=this.parseDeclaration());let t=[],n=null,r=[];for(;this.skipWs(),!(this.pos>=this.src.length);)if(this.startsWith(`<!--`)){let e=this.parseComment();(n?r:t).push(e)}else if(this.startsWith(`<?`)){let e=this.parseProcessingInstruction();(n?r:t).push(e)}else this.startsWith(`<!DOCTYPE`)?((n||t.some(e=>e.kind===`doctype`))&&this.fail(`xml.misplaced-doctype`),t.push(this.parseDoctype())):this.startsWith(`<`)?(n&&this.fail(`xml.multiple-roots`),n=this.parseElementTree()):this.fail(`xml.text-outside-root`);return n||this.fail(`xml.no-root`),{declaration:e,prologue:t,root:n,epilogue:r}}parseDeclaration(){let e=this.pos;this.pos+=5;let t=this.readUntil(`?>`,`xml-declaration`),n=new Map,r=/\s+([A-Za-z]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y,i=` `+t;for(;;){r.lastIndex=0;let e=r.exec(i);if(!e)break;n.set(e[1]??``,e[2]??e[3]??``),i=i.slice(r.lastIndex)}i.trim()===``&&n.has(`version`)||this.fail(`xml.bad-declaration`,{},e);let a=n.get(`standalone`);a!==void 0&&a!==`yes`&&a!==`no`&&this.fail(`xml.bad-declaration`,{},e);let o={version:n.get(`version`)??`1.0`},s=n.get(`encoding`);return s!==void 0&&(o.encoding=s),a!==void 0&&(o.standalone=a),o}parseComment(){this.pos+=4;let e=this.readUntil(`-->`,`comment`);return e.includes(`--`)&&this.fail(`xml.bad-comment`),{kind:`comment`,value:e}}parseProcessingInstruction(){this.pos+=2;let e=this.readName(`pi-target`);return e.toLowerCase()===`xml`&&this.fail(`xml.misplaced-declaration`),{kind:`pi`,target:e,data:this.readUntil(`?>`,`processing-instruction`).replace(/^[ \t\n]+/,``)}}parseDoctype(){let e=this.pos,t=0,n=``;for(;this.pos<this.src.length;this.pos++){let r=this.src.charAt(this.pos);if(n)r===n&&(n=``);else if(r===`"`||r===`'`)n=r;else if(r===`[`)t++;else if(r===`]`)t--;else if(r===`>`&&t===0){let t=this.src.slice(e+9,this.pos).trim();return this.pos++,{kind:`doctype`,value:t}}}return this.fail(`xml.unterminated`,{what:`doctype`},e)}decode(e,t){return e.includes(`&`)?e.replace(/&(#x[0-9A-Fa-f]+|#[0-9]+|[^;&\s]*);?/g,(e,n,r)=>{if(e.endsWith(`;`)||this.fail(`xml.bad-reference`,{reference:e},t+r),n.startsWith(`#`)){let i=n.startsWith(`#x`)?parseInt(n.slice(2),16):parseInt(n.slice(1),10);return i===9||i===10||i===13||i>=32&&i<=55295||i>=57344&&i<=65533&&i!==65534||i>=65536&&i<=1114111||this.fail(`xml.bad-character-reference`,{reference:e},t+r),String.fromCodePoint(i)}let i=l[n];return i===void 0&&this.fail(`xml.undefined-entity`,{entity:n},t+r),i}):e}parseAttributeValue(){let e=this.src.charAt(this.pos);e!==`"`&&e!==`'`&&this.fail(`xml.expected-quote`),this.pos++;let t=this.pos,n=this.src.indexOf(e,t);n===-1&&this.fail(`xml.unterminated`,{what:`attribute-value`},t);let r=this.src.slice(t,n),i=r.indexOf(`<`);return i!==-1&&this.fail(`xml.lt-in-attribute`,{},t+i),this.pos=n+1,this.decode(r.replace(/[\t\n]/g,` `),t)}parseElementTree(){let e=[],n=new Map([[`xml`,t]]);for(;;){let t=e[e.length-1];if(t&&this.pos>=this.src.length&&this.fail(`xml.unterminated`,{what:`element`,name:t.qname}),this.startsWith(`</`)){let n=this.pos;this.pos+=2;let r=this.readName(`end-tag`);if(this.skipWs(),this.src.charAt(this.pos)!==`>`&&this.fail(`xml.expected-end-of-tag`),this.pos++,t&&t.qname===r||this.fail(`xml.mismatched-end-tag`,{expected:t?.qname??``,found:r},n),e.pop(),e.length===0)return t.el;continue}if(this.startsWith(`<!--`)){let e=this.parseComment();t||this.fail(`xml.internal`),t.el.children.push(e);continue}if(this.startsWith(`<![CDATA[`)){this.pos+=9;let e=this.readUntil(`]]>`,`cdata`);t||this.fail(`xml.internal`),t.el.children.push({kind:`text`,value:e,cdata:!0});continue}if(this.startsWith(`<?`)){let e=this.parseProcessingInstruction();t||this.fail(`xml.internal`),t.el.children.push(e);continue}if(this.startsWith(`<!`)&&this.fail(`xml.unexpected-markup`),this.startsWith(`<`)){let r=this.parseStartTag(t?.scope??n);if(t&&t.el.children.push(r.el),!r.selfClosing)e.push(r.open);else if(e.length===0)return r.el;continue}t||this.fail(`xml.internal`);let r=this.pos,i=this.src.indexOf(`<`,r);i===-1&&(i=this.src.length);let a=this.src.slice(r,i),o=a.indexOf(`]]>`);o!==-1&&this.fail(`xml.cdata-end-in-text`,{},r+o),this.pos=i,t.el.children.push({kind:`text`,value:this.decode(a,r)})}}parseStartTag(e){let t=this.pos;this.pos++;let n=this.readName(`element`),r=[],i=!1;for(;;){let e=this.pos;this.skipWs();let a=this.src.charAt(this.pos);if(a===`>`){this.pos++;break}if(a===`/`&&this.src.charAt(this.pos+1)===`>`){this.pos+=2,i=!0;break}this.pos===e&&this.fail(`xml.expected-whitespace`),this.pos>=this.src.length&&this.fail(`xml.unterminated`,{what:`start-tag`,name:n},t);let o=this.readName(`attribute`);this.skipWs(),this.src.charAt(this.pos)!==`=`&&this.fail(`xml.expected-equals`,{attribute:o}),this.pos++,this.skipWs(),r.some(([e])=>e===o)&&this.fail(`xml.duplicate-attribute`,{attribute:o}),r.push([o,this.parseAttributeValue()])}let a={},o={},s=e;for(let[t,n]of r)if(t===`xmlns`||t.startsWith(`xmlns:`)){s===e&&(s=new Map(e));let r=t===`xmlns`?``:t.slice(6);a[r]=n,s.set(r,n)}else o[t]=n;for(let e of Object.keys(o)){let n=e.indexOf(`:`);n>0&&!s.has(e.slice(0,n))&&this.fail(`xml.unbound-prefix`,{prefix:e.slice(0,n)},t)}let c=n.indexOf(`:`),l=c>0?n.slice(0,c):null,ee=c>0?n.slice(c+1):n,u;if(l===null)u=s.get(``)||null;else{let e=s.get(l);e===void 0&&this.fail(`xml.unbound-prefix`,{prefix:l},t),u=e}let d={kind:`element`,name:ee,prefix:l,ns:u,namespaces:a,attributes:o,children:[]};return{el:d,open:{el:d,qname:n,scope:s},selfClosing:i}}};function u(e,t){let n=o(e);if(n.root.ns!==`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`||n.root.name!==t)throw new r(`qti.unexpected-root`,{expected:t,found:n.root.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`?n.root.name:`{${n.root.ns??``}}${n.root.name}`});return n}function d(e){return u(e,`qti-assessment-item`)}new Set(i);var te={orderedContains:`contiguous`,durationWindow:0,integerRange:`safe`,mapBounds:`containers`,mapNullResponse:`null`,lookupNullSource:`default`,roundInfinity:`inf`,floatToInteger:`reject`,maxTemplateAttempts:100};function f(e,t,n={}){e.messages.push({code:t,params:n})}var p=class extends Error{code;params;constructor(e,t={}){super(`${e} ${JSON.stringify(t)}`),this.name=`QtiProcessingError`,this.code=e,this.params=t}},ne=[`identifier`,`boolean`,`integer`,`float`,`string`,`point`,`pair`,`directedPair`,`duration`,`uri`,`file`],m=e=>e!==void 0&&ne.includes(e),h=e=>e===`integer`||e===`float`;function g(e,t){return{cardinality:`single`,baseType:e,value:t}}var _=e=>g(`boolean`,e),v=e=>g(`integer`,e),y=e=>g(`float`,e);function b(e,t,n){return n.length===0?null:{cardinality:e,baseType:t,value:n}}function re(e){return Object.keys(e).length===0?null:{cardinality:`record`,value:e}}function ie(e){return e===null?!0:e.cardinality===`single`?e.baseType===`string`&&e.value===``:e.cardinality===`record`?Object.keys(e.value).length===0:e.value.length===0}function x(e){return e===null||e.cardinality===`record`?[]:e.cardinality===`single`?[e.value]:e.value}function ae(e){return Array.isArray(e)}function S(e,t,n){if(ae(t)&&ae(n)){let[r,i]=t,[a,o]=n;return e===`pair`?r===a&&i===o||r===o&&i===a:r===a&&i===o}return t===n}function oe(e,t){if(e===null||t===null)return e===t;if(e.cardinality!==t.cardinality)return!1;if(e.cardinality===`record`&&t.cardinality===`record`){let n=Object.keys(e.value);return n.length===Object.keys(t.value).length&&n.every(n=>{let r=e.value[n],i=t.value[n];return r!==void 0&&i!==void 0&&r.baseType===i.baseType&&S(r.baseType,r.value,i.value)})}if(e.cardinality===`record`||t.cardinality===`record`||e.baseType!==t.baseType)return!1;let n=x(e),r=x(t);if(n.length!==r.length)return!1;if(e.cardinality===`ordered`||e.cardinality===`single`)return n.every((t,n)=>S(e.baseType,t,r[n]));let i=[...r];for(let t of n){let n=i.findIndex(n=>S(e.baseType,t,n));if(n<0)return!1;i.splice(n,1)}return!0}function C(e,t){let n=t.trim(),r=()=>{throw new p(`rp.invalid-value`,{baseType:e,text:t})};switch(e){case`integer`:return/^[+-]?\d+$/.test(n)?Number(n):r();case`float`:case`duration`:return n===`INF`||n===`+INF`?1/0:n===`-INF`?-1/0:n===`NaN`?NaN:/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(n)?Number(n):r();case`boolean`:return n===`true`||n===`1`?!0:n===`false`||n===`0`?!1:r();case`point`:{let e=/^([+-]?\d+)\s+([+-]?\d+)$/.exec(n);return e?[Number(e[1]),Number(e[2])]:r()}case`pair`:case`directedPair`:{let e=/^(\S+)\s+(\S+)$/.exec(n);return e?[e[1]??``,e[2]??``]:r()}case`string`:return t;default:return n}}var w=(e,t)=>e.children.filter(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`&&e.name===t),T=(e,t)=>{let n=e.attributes[t];if(n===void 0||n.trim()===``)return;let r=n.trim();if(r===`INF`)return 1/0;if(r===`-INF`)return-1/0;let i=Number(r);return Number.isNaN(i)?void 0:i};function se(e,t,n){if(!e)return null;let r=w(e,`qti-value`);if(t===`record`){let e={};for(let t of r){let n=t.attributes[`field-identifier`],r=t.attributes[`base-type`];n!==void 0&&m(r)&&(e[n]={baseType:r,value:C(r,a(t))})}return re(e)}if(!n)return null;let i=r.map(e=>C(n,a(e)));if(t===`single`){let e=i[0];return e===void 0?null:g(n,e)}return b(t,n,i)}function ce(e){if(e)return{lowerBound:T(e,`lower-bound`),upperBound:T(e,`upper-bound`),defaultValue:T(e,`default-value`)??0,entries:w(e,`qti-map-entry`).map(e=>({key:e.attributes[`map-key`]??``,mappedValue:T(e,`mapped-value`)??0,caseSensitive:e.attributes[`case-sensitive`]?.trim()===`true`||e.attributes[`case-sensitive`]?.trim()===`1`}))}}function le(e){return e.split(/[\s,]+/).filter(Boolean).map(e=>({value:Number(e.replace(`%`,``)),percent:e.includes(`%`)}))}function ue(e){if(e)return{lowerBound:T(e,`lower-bound`),upperBound:T(e,`upper-bound`),defaultValue:T(e,`default-value`)??0,entries:w(e,`qti-area-map-entry`).map(e=>({shape:e.attributes.shape??`default`,coords:le(e.attributes.coords??``),mappedValue:T(e,`mapped-value`)??0}))}}function de(e){let t=w(e,`qti-match-table`)[0];if(t)return{kind:`match`,defaultValue:t.attributes[`default-value`],entries:w(t,`qti-match-table-entry`).map(e=>({source:T(e,`source-value`)??NaN,target:e.attributes[`target-value`]??``}))};let n=w(e,`qti-interpolation-table`)[0];if(n)return{kind:`interpolation`,defaultValue:n.attributes[`default-value`],entries:w(n,`qti-interpolation-table-entry`).map(e=>({source:T(e,`source-value`)??NaN,includeBoundary:![`false`,`0`].includes(e.attributes[`include-boundary`]?.trim()??``),target:e.attributes[`target-value`]??``}))}}var fe=[[`qti-response-declaration`,`response`],[`qti-outcome-declaration`,`outcome`],[`qti-template-declaration`,`template`],[`qti-context-declaration`,`context`]];function pe(e,t){let n=new Map;for(let[r,i]of fe)for(let a of w(e,r)){let e=a.attributes.identifier,o=a.attributes.cardinality,s=a.attributes[`base-type`];if(!e||!o){t.push({code:`rp.declaration-incomplete`,params:{element:r}});continue}if(o!==`record`&&!m(s)){t.push({code:`rp.declaration-without-base-type`,params:{identifier:e}});continue}let c=m(s)?s:void 0;try{n.set(e,{identifier:e,kind:i,cardinality:o,baseType:c,defaultValue:se(w(a,`qti-default-value`)[0],o,c),correctResponse:se(w(a,`qti-correct-response`)[0],o,c),mapping:ce(w(a,`qti-mapping`)[0]),areaMapping:ue(w(a,`qti-area-mapping`)[0]),lookup:de(a)})}catch(n){t.push({code:`rp.declaration-invalid-value`,params:{identifier:e,detail:n instanceof Error?n.message:String(n)}})}}return n}function me(e,t){return e===`circle`&&t===2?`min`:e===`ellipse`&&t>=2?t===2?`x`:`y`:t%2==0?`x`:`y`}function he(e,t,n){let r=[];for(let[i,a]of t.entries()){if(!a.percent){r.push(a.value);continue}if(!n)return;let t=me(e,i),o=t===`x`?n.width:t===`y`?n.height:Math.min(n.width,n.height);r.push(a.value*o/100)}return r}function ge(e,t,n){return(n[0]-t[0])*(e[1]-t[1])-(n[1]-t[1])*(e[0]-t[0])===0&&e[0]>=Math.min(t[0],n[0])&&e[0]<=Math.max(t[0],n[0])&&e[1]>=Math.min(t[1],n[1])&&e[1]<=Math.max(t[1],n[1])}function _e(e,t){let n=[];for(let e=0;e+1<t.length;e+=2)n.push([t[e],t[e+1]]);if(n.length<3)return!1;let r=!1;for(let t=0,i=n.length-1;t<n.length;i=t++){let a=n[t],o=n[i];if(ge(e,a,o))return!0;a[1]>e[1]!=o[1]>e[1]&&e[0]<(o[0]-a[0])*(e[1]-a[1])/(o[1]-a[1])+a[0]&&(r=!r)}return r}function ve(e,t,n){switch(e){case`default`:return!0;case`rect`:{let[e=NaN,r=NaN,i=NaN,a=NaN]=t;return n[0]>=Math.min(e,i)&&n[0]<=Math.max(e,i)&&n[1]>=Math.min(r,a)&&n[1]<=Math.max(r,a)}case`circle`:{let[e=NaN,r=NaN,i=NaN]=t;return(n[0]-e)**2+(n[1]-r)**2<=i*i}case`ellipse`:{let[e=NaN,r=NaN,i=NaN,a=NaN]=t;return i===0||a===0?n[0]===e&&n[1]===r&&i===0&&a===0:((n[0]-e)/i)**2+((n[1]-r)/a)**2<=1}case`poly`:return _e(n,t);default:return!1}}function ye(e,t,n,r){let i=he(e,le(t),r);return i===void 0?void 0:ve(e,i,n)}function be(e,t,n){if(t===`string`)return e.caseSensitive?e.key===n:e.key.toLowerCase().toUpperCase().toLowerCase()===String(n).toLowerCase().toUpperCase().toLowerCase();if(t===`identifier`||t===`uri`)return e.key.trim()===n;try{return S(t,C(t,e.key),n)}catch{return!1}}function xe(e,t,n,r){if(n&&r.policy.mapBounds===`containers`)return e;let i=e;return t.upperBound!==void 0&&i>t.upperBound&&(i=t.upperBound),t.lowerBound!==void 0&&i<t.lowerBound&&(i=t.lowerBound),i}function Se(e,t){let n=e.attributes.identifier??``,r=t.values.get(n);return r===void 0||!t.declarations.has(n)?(f(t,`rp.undeclared-variable`,{identifier:n,element:e.name}),null):{id:n,value:r}}function Ce(e,t){let n=Se(e,t);if(!n)return null;let r=t.declarations.get(n.id)?.mapping;if(!r)return f(t,`rp.missing-mapping`,{identifier:n.id}),null;let i=n.value;if(i===null)return t.policy.mapNullResponse===`zero`?y(r.defaultValue):null;if(i.cardinality===`record`)return f(t,`rp.type-mismatch`,{element:e.name,expected:`not record`}),null;let a=new Set,o=[],s=0;for(let e of x(i)){let t=r.entries.findIndex(t=>be(t,i.baseType,e));t>=0?a.has(t)||(a.add(t),s+=r.entries[t]?.mappedValue??0):o.some(t=>S(i.baseType,t,e))||(o.push(e),s+=r.defaultValue)}return y(xe(s,r,i.cardinality===`single`,t))}function we(e,t){let n=Se(e,t);if(!n)return null;let r=t.declarations.get(n.id)?.areaMapping;if(!r)return f(t,`rp.missing-mapping`,{identifier:n.id}),null;let i=n.value;if(i===null)return t.policy.mapNullResponse===`zero`?y(r.defaultValue):null;if(i.cardinality===`record`||i.baseType!==`point`)return f(t,`rp.type-mismatch`,{element:e.name,expected:`point`}),null;let a=new Set,o=0,s=t.imageSizes.get(n.id),c=r.entries.map((e,r)=>{let i=he(e.shape,e.coords,s);return i===void 0&&f(t,`rp.coords-percent-no-size`,{element:`qti-area-map-entry`,response:n.id,entry:r+1}),i});for(let e of x(i)){let t=e,n=r.entries.findIndex((e,n)=>{let r=c[n];return r!==void 0&&ve(e.shape,r,t)});n>=0?a.has(n)||(a.add(n),o+=r.entries[n]?.mappedValue??0):o+=r.defaultValue}return y(xe(o,r,i.cardinality===`single`,t))}function Te(e,t){let[n=`0`,r=`0`]=String(e).split(`e`);return Number(`${n}e${String(Number(r)+t)}`)}function Ee(e,t){let n=Math.round(Te(Math.abs(e),t));return(e<0?-1:1)*Te(n,-t)+0}function E(e,t,n){if(!Number.isInteger(n)||(t===`significantFigures`?n<1:n<0))return;if(!Number.isFinite(e)||e===0)return e;if(t===`decimalPlaces`)return Ee(e,n);let r=Number(Math.abs(e).toExponential().split(`e`)[1]);return Ee(e,n-1-r)}function De(e){for(let t of e.children){if(t.kind!==`element`)continue;if(t.name===`qti-variable`)return t.attributes.identifier;let e=De(t);if(e!==void 0)return e}}function Oe(e){return e.children.filter(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`)}function D(e,t){let n=e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`?Le[e.name]:void 0;if(!n)return f(t,`rp.unknown-expression`,{element:e.name}),null;let r=()=>Oe(e).map(e=>D(e,t));try{let i=n.lazy?[]:r();return n.run({el:e,ctx:t,args:i},r)}catch(n){if(n instanceof p)return f(t,n.code,{...n.params,element:e.name}),null;throw n}}function O(e,t){return f(e.ctx,`rp.type-mismatch`,{element:e.el.name,expected:t}),null}function k(e,t){return t==null?null:t.cardinality!==`single`||!h(t.baseType)?O(e,`single integer|float`):t.value}function A(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`boolean`?O(e,`single boolean`):t.value}function j(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`string`?O(e,`single string`):t.value===``?null:t.value}function M(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`duration`?O(e,`single duration`):t.value}function N(e,t=!1){let n=[],r=!0;for(let i of e.args){if(i===null)return null;if(i.cardinality===`record`||!h(i.baseType)||t&&i.baseType!==`integer`)return O(e,t?`integer`:`integer|float`);i.baseType!==`integer`&&(r=!1);for(let e of x(i))n.push(e)}return n.length===0||n.some(Number.isNaN)?null:{nums:n,allInt:r}}function P(e,t,n){if(Number.isNaN(n))return null;if(!t)return y(n);let r=e.policy.integerRange===`int32`?2147483648:2**53-1+1;return n>=r||n<=-r?null:v(n)}var ke=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;function F(e,t,n){let r=e.el.attributes[t]?.trim();if(r===void 0||r===``)return null;if(n===`integer`?/^[+-]?\d+$/.test(r):ke.test(r)||/^[+-]?INF$/.test(r))return r.endsWith(`INF`)?r.startsWith(`-`)?-1/0:1/0:Number(r);let i=e.ctx.values.get(r);return i===void 0?(f(e.ctx,`rp.undeclared-variable`,{identifier:r,element:e.el.name}),null):i===null?null:i.cardinality!==`single`||!h(i.baseType)?O(e,`variable of base type ${n}`):i.value}function Ae(e,t){let n=e.el.attributes[t];if(n===void 0)return null;let r=/^\{(.+)\}$/.exec(n)?.[1];if(r!==void 0){let t=e.ctx.values.get(r);if(t!==void 0)return t===null?null:t.cardinality===`single`&&t.baseType===`string`?t.value:O(e,`variable of base type string`)}return n}var I=(e,t,n)=>[e,{specRef:t,run(e){let t=k(e,e.args[0]),r=k(e,e.args[1]);return t===null||r===null||Number.isNaN(t)||Number.isNaN(r)?null:_(n(t,r))}}];function je(e,t){return{specRef:t,run(t){let n=!1;for(let r of t.args){let i=A(t,r);if(i===null)n=!0;else if(i!==e)return _(!e)}return n?null:_(e)}}}function L(e,t,n){return t===null||n===null||t.cardinality===`record`||n.cardinality===`record`?null:t.baseType===n.baseType?t.baseType:O(e,`same base type`)}var Me=(e,t)=>{let n=Math.abs(e),r=Math.abs(t);for(;r!==0;)[n,r]=[r,n%r];return n};function Ne(e,t,n,r){if(t.length===0)return!0;if(!r){let r=0;for(let i of e)r<t.length&&S(n,i,t[r])&&r++;return r===t.length}for(let r=0;r+t.length<=e.length;r++)if(t.every((t,i)=>S(n,e[r+i],t)))return!0;return!1}var R=e=>e.normalize(`NFC`).toLowerCase().toUpperCase().toLowerCase();function Pe(e){let t=`A-Za-z_:\\u00C0-\\u02FF\\u0370-\\u1FFF\\u2C00-\\uD7FF`,n=`${t}0-9.\\-\\u00B7`,r=``,i=0,a=0;for(let o=0;o<e.length;o++){let s=e.charAt(o);if(s===`\\`){let a=e.charAt(o+1);o++,r+=a===`i`?i?t:`[${t}]`:a===`c`?i?n:`[${n}]`:a===`I`&&!i?`[^${t}]`:a===`C`&&!i?`[^${n}]`:s+a}else i?s===`[`?(i++,r+=`[`):s===`]`?(i--,r+=`]`):s===`-`&&e.charAt(o+1)===`[`&&i===1?r=`${r.slice(0,a)}[${r.slice(a)}]--`:r+=s:s===`[`?(i=1,r+=`[`,a=r.length):r+=s===`^`||s===`$`?`\\${s}`:s}for(let e of[`v`,`u`])try{return RegExp(`^(?:${r})$`,e)}catch{}return null}var z=e=>Number.isFinite(e)?y(e):null;function B(e){return Number.isNaN(e)||e===0?null:Number.isFinite(e)?z(1/e):y(0)}var Fe={sin:e=>z(Math.sin(e)),cos:e=>z(Math.cos(e)),tan:e=>z(Math.tan(e)),sec:e=>B(Math.cos(e)),csc:e=>B(Math.sin(e)),cot:e=>B(Math.tan(e)),asin:e=>z(Math.asin(e)),acos:e=>z(Math.acos(e)),atan:e=>z(Math.atan(e)),asec:e=>z(Math.acos(1/e)),acsc:e=>z(Math.asin(1/e)),acot:e=>z(Math.atan(1/e)),sinh:e=>z(Math.sinh(e)),cosh:e=>z(Math.cosh(e)),tanh:e=>z(Math.tanh(e)),sech:e=>B(Math.cosh(e)),csch:e=>B(Math.sinh(e)),coth:e=>B(Math.tanh(e)),log:e=>z(Math.log10(e)),ln:e=>z(Math.log(e)),exp:e=>z(Math.exp(e)),abs:e=>z(Math.abs(e)),signum:e=>v(Math.sign(e)+0),floor:e=>v(Math.floor(e)),ceil:e=>v(Math.ceil(e)+0),toDegrees:e=>z(e*180/Math.PI),toRadians:e=>z(e*Math.PI/180),atan2:(e,t)=>t===void 0?null:z(Math.atan2(e,t))},Ie=[[`qti-base-value`,{specRef:`info§2.11.1.1`,run({el:e,ctx:t}){let n=e.attributes[`base-type`];if(!m(n))return f(t,`rp.invalid-base-type`,{element:e.name}),null;let r=a(e);return n===`string`&&r===``?null:g(n,C(n,r))}}],[`qti-variable`,{specRef:`info§2.11.1.2`,run({el:e,ctx:t}){let n=e.attributes.identifier??``,r=t.values.get(n);if(r!==void 0)return r;let i=n.indexOf(`.`);if(i>0&&t.environment?.itemVariable){let r=t.environment.itemVariable(n.slice(0,i),n.slice(i+1));if(r!==void 0){let a=e.attributes[`weight-identifier`];if(a!==void 0){let e=t.environment.weight?.(n.slice(0,i),a);if(e!==void 0&&r!==null&&r.cardinality===`single`&&h(r.baseType))return y(r.value*e)}return r}}return f(t,`rp.undeclared-variable`,{identifier:n}),null}}],[`qti-default`,{specRef:`info§2.11.1.3`,run({el:e,ctx:t}){let n=e.attributes.identifier??``,r=t.declarations.get(n);return r?t.defaults.get(n)??r.defaultValue:(f(t,`rp.undeclared-variable`,{identifier:n}),null)}}],[`qti-correct`,{specRef:`info§2.11.1.4`,run({el:e,ctx:t}){let n=e.attributes.identifier??``,r=t.declarations.get(n);return r?t.correctResponses.get(n)??r.correctResponse:(f(t,`rp.undeclared-variable`,{identifier:n}),null)}}],[`qti-map-response`,{specRef:`info§2.11.1.5`,run:({el:e,ctx:t})=>Ce(e,t)}],[`qti-map-response-point`,{specRef:`info§2.11.1.6`,run:({el:e,ctx:t})=>we(e,t)}],[`qti-math-constant`,{specRef:`info§2.11.1.7`,run({el:e,ctx:t}){let n=e.attributes.name;return n===`pi`?y(Math.PI):n===`e`?y(Math.E):(f(t,`rp.unknown-constant`,{name:n??``}),null)}}],[`qti-null`,{specRef:`info§6.9.19`,run:()=>null}],[`qti-any-n`,{specRef:`info§2.11.3.1`,run(e){let t=F(e,`min`,`integer`),n=F(e,`max`,`integer`);if(t===null||n===null)return null;let r=0,i=0;for(let t of e.args){let n=A(e,t);n===null?i++:n&&r++}return r>n||r+i<t?_(!1):r>=t&&r+i<=n?_(!0):null}}],[`qti-multiple`,{specRef:`info§2.11.3.8`,run(e){let t,n=[];for(let r of e.args)if(r!==null){if(r.cardinality===`record`||r.cardinality===`ordered`)return O(e,`single|multiple`);if(t!==void 0&&t!==r.baseType)return O(e,`same base type`);t=r.baseType,n.push(...x(r))}return t===void 0?null:b(`multiple`,t,n)}}],[`qti-ordered`,{specRef:`info§2.11.3.9`,run(e){let t,n=[];for(let r of e.args)if(r!==null){if(r.cardinality===`record`||r.cardinality===`multiple`)return O(e,`single|ordered`);if(t!==void 0&&t!==r.baseType)return O(e,`same base type`);t=r.baseType,n.push(...x(r))}return t===void 0?null:b(`ordered`,t,n)}}],[`qti-and`,je(!0,`info§2.11.3.10`)],[`qti-or`,je(!1,`info§2.11.3.15`)],[`qti-not`,{specRef:`info§2.11.3.35`,run(e){let t=A(e,e.args[0]);return t===null?null:_(!t)}}],[`qti-is-null`,{specRef:`info§2.11.3.34`,run:e=>_(ie(e.args[0]??null))}],[`qti-match`,{specRef:`info§2.11.3.28`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];return t===null||n===null?null:t.cardinality===n.cardinality?t.cardinality!==`record`&&n.cardinality!==`record`&&t.baseType!==n.baseType?O(e,`same base type`):_(oe(t,n)):O(e,`same cardinality`)}}],[`qti-member`,{specRef:`info§2.11.3.29`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];if(t===null||n===null)return null;if(t.cardinality!==`single`||n.cardinality===`single`||n.cardinality===`record`)return O(e,`single, multiple|ordered`);let r=L(e,t,n);return r===null?null:_(x(n).some(e=>S(r,e,t.value)))}}],[`qti-contains`,{specRef:`info§2.11.3.17`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];if(t===null||n===null)return null;if(t.cardinality!==n.cardinality||t.cardinality!==`multiple`&&t.cardinality!==`ordered`)return O(e,`both multiple or both ordered`);let r=L(e,t,n);if(r===null)return null;let i=x(t),a=x(n);if(t.cardinality===`ordered`)return _(Ne(i,a,r,e.ctx.policy.orderedContains===`contiguous`));let o=[...i];for(let e of a){let t=o.findIndex(t=>S(r,t,e));if(t<0)return _(!1);o.splice(t,1)}return _(!0)}}],[`qti-delete`,{specRef:`info§2.11.3.18`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];if(t===null||n===null)return null;if(t.cardinality!==`single`||n.cardinality===`single`||n.cardinality===`record`)return O(e,`single, multiple|ordered`);let r=L(e,t,n);return r===null?null:b(n.cardinality,r,x(n).filter(e=>!S(r,e,t.value)))}}],[`qti-index`,{specRef:`info§2.11.3.6`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`ordered`)return O(e,`ordered`);let n=F(e,`n`,`integer`);return n===null||n<1||n>t.value.length?null:g(t.baseType,t.value[n-1])}}],[`qti-container-size`,{specRef:`info§2.11.3.32`,run(e){let t=e.args[0]??null;return t===null?v(0):t.cardinality!==`multiple`&&t.cardinality!==`ordered`?O(e,`multiple|ordered`):v(t.value.length)}}],[`qti-field-value`,{specRef:`info§2.11.3.5`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`record`)return O(e,`record`);let n=e.el.attributes[`field-identifier`]??``,r=Object.hasOwn(t.value,n)?t.value[n]:void 0;return r?g(r.baseType,r.value):null}}],[`qti-random`,{specRef:`info§2.11.3.36`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`multiple`&&t.cardinality!==`ordered`)return O(e,`multiple|ordered`);let n=Math.min(t.value.length-1,Math.floor(e.ctx.random()*t.value.length));return g(t.baseType,t.value[n])}}],[`qti-repeat`,{specRef:`info§2.11.3.42`,lazy:!0,run(e,t){let n=F(e,`number-repeats`,`integer`);if(n===null||n<1)return null;let r,i=[];for(let a=0;a<n;a++)for(let n of t())if(n!==null){if(n.cardinality!==`single`&&n.cardinality!==`ordered`)return O(e,`single|ordered`);if(r!==void 0&&r!==n.baseType)return O(e,`same base type`);r=n.baseType,i.push(...x(n))}return r===void 0?null:b(`ordered`,r,i)}}],[`qti-sum`,{specRef:`info§2.11.3.40`,run(e){let t=N(e);return t?P(e.ctx,t.allInt,t.nums.reduce((e,t)=>e+t,0)):null}}],[`qti-product`,{specRef:`info§2.11.3.16`,run(e){let t=N(e);return t?P(e.ctx,t.allInt,t.nums.reduce((e,t)=>e*t,1)):null}}],[`qti-subtract`,{specRef:`info§2.11.3.31`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null],r=k(e,t),i=k(e,n);if(r===null||i===null)return null;let a=t?.cardinality===`single`&&n?.cardinality===`single`&&t.baseType===`integer`&&n.baseType===`integer`;return P(e.ctx,a,r-i)}}],[`qti-divide`,{specRef:`info§2.11.3.19`,run(e){let t=k(e,e.args[0]),n=k(e,e.args[1]);return t===null||n===null||n===0?null:z(t/n)}}],[`qti-integer-divide`,{specRef:`info§2.11.3.24`,run(e){let t=V(e,e.args[0]),n=V(e,e.args[1]);return t===null||n===null||n===0?null:P(e.ctx,!0,Math.floor(t/n))}}],[`qti-integer-modulus`,{specRef:`info§2.11.3.25`,run(e){let t=V(e,e.args[0]),n=V(e,e.args[1]);return t===null||n===null||n===0?null:P(e.ctx,!0,t-Math.floor(t/n)*n)}}],[`qti-power`,{specRef:`info§2.11.3.30`,run(e){let t=k(e,e.args[0]),n=k(e,e.args[1]);return t===null||n===null?null:z(t**+n)}}],[`qti-gcd`,{specRef:`info§2.11.3.11`,run(e){let t=N(e,!0);return t?P(e.ctx,!0,t.nums.reduce(Me,0)):null}}],[`qti-lcm`,{specRef:`info§2.11.3.12`,run(e){let t=N(e,!0);return t?t.nums.some(e=>e===0)?P(e.ctx,!0,0):P(e.ctx,!0,t.nums.reduce((e,t)=>Math.abs(e/Me(e,t)*t),1)):null}}],[`qti-min`,{specRef:`info§2.11.3.13`,run(e){let t=N(e);return!t||t.nums.some(Number.isNaN)?null:P(e.ctx,t.allInt,Math.min(...t.nums))}}],[`qti-max`,{specRef:`info§2.11.3.14`,run(e){let t=N(e);return!t||t.nums.some(Number.isNaN)?null:P(e.ctx,t.allInt,Math.max(...t.nums))}}],[`qti-round`,{specRef:`info§2.11.3.37`,run(e){let t=k(e,e.args[0]);return t===null||Number.isNaN(t)?null:Number.isFinite(t)?P(e.ctx,!0,Math.floor(t+.5)+0):e.ctx.policy.roundInfinity===`inf`?v(t):null}}],[`qti-truncate`,{specRef:`info§2.11.3.38`,run(e){let t=k(e,e.args[0]);return t===null||Number.isNaN(t)?null:Number.isFinite(t)?P(e.ctx,!0,Math.trunc(t)+0):e.ctx.policy.roundInfinity===`inf`?v(t):null}}],[`qti-round-to`,{specRef:`info§2.11.3.43`,run(e){let t=k(e,e.args[0]),n=F(e,`figures`,`integer`);if(t===null||n===null||Number.isNaN(t))return null;let r=E(t,e.el.attributes[`rounding-mode`]===`decimalPlaces`?`decimalPlaces`:`significantFigures`,n);return r===void 0?(f(e.ctx,`rp.invalid-figures`,{figures:n}),null):y(r)}}],[`qti-integer-to-float`,{specRef:`info§2.11.3.33`,run(e){let t=e.args[0]??null;return t===null?null:t.cardinality!==`single`||t.baseType!==`integer`?O(e,`single integer`):y(t.value)}}],[`qti-math-operator`,{specRef:`info§2.11.3.39`,run(e){let t=e.el.attributes.name??``,n=Object.hasOwn(Fe,t)?Fe[t]:void 0;if(!n)return f(e.ctx,`rp.unknown-function`,{name:t}),null;let r=e.args.map(t=>k(e,t)),i=t===`atan2`?2:1;return r.length===i?r.some(e=>e===null||Number.isNaN(e))?null:n(r[0],r[1]??void 0):(f(e.ctx,`rp.wrong-argument-count`,{name:t,expected:i,found:r.length}),null)}}],[`qti-stats-operator`,{specRef:`info§2.11.3.44`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`multiple`&&t.cardinality!==`ordered`||!h(t.baseType))return O(e,`numeric multiple|ordered`);let n=t.value,r=n.length,i=n.reduce((e,t)=>e+t,0)/r,a=n.reduce((e,t)=>e+(t-i)**2,0);switch(e.el.attributes.name){case`mean`:return z(i);case`popVariance`:return z(a/r);case`popSD`:return z(Math.sqrt(a/r));case`sampleVariance`:return r<2?null:z(a/(r-1));case`sampleSD`:return r<2?null:z(Math.sqrt(a/(r-1)));default:return f(e.ctx,`rp.unknown-function`,{name:e.el.attributes.name??``}),null}}}],[`qti-equal`,{specRef:`info§2.11.3.3`,run(e){let t=k(e,e.args[0]),n=k(e,e.args[1]);if(t===null||n===null||Number.isNaN(t)||Number.isNaN(n))return null;let r=e.el.attributes[`tolerance-mode`]??`exact`;if(r===`exact`)return _(t===n);let i=(e.el.attributes.tolerance??``).trim().split(/[\s,]+/).filter(Boolean).map(t=>{if(ke.test(t))return Number(t);let n=e.ctx.values.get(t);return n&&n.cardinality===`single`&&h(n.baseType)?n.value:NaN}),a=i[0],o=i[1]??a;if(a===void 0||Number.isNaN(a)||o===void 0||Number.isNaN(o))return f(e.ctx,`rp.missing-tolerance`,{mode:r}),null;let s=r===`relative`?t*(1-a/100):t-a,c=r===`relative`?t*(1+o/100):t+o;s>c&&([s,c]=[c,s]);let l=![`false`,`0`].includes(e.el.attributes[`include-lower-bound`]?.trim()??``),ee=![`false`,`0`].includes(e.el.attributes[`include-upper-bound`]?.trim()??``);return _((l?n>=s:n>s)&&(ee?n<=c:n<c))}}],[`qti-equal-rounded`,{specRef:`info§2.11.3.4`,run(e){let t=k(e,e.args[0]),n=k(e,e.args[1]),r=F(e,`figures`,`integer`);if(t===null||n===null||r===null||Number.isNaN(t)||Number.isNaN(n))return null;let i=e.el.attributes[`rounding-mode`]===`decimalPlaces`?`decimalPlaces`:`significantFigures`,a=E(t,i,r),o=E(n,i,r);return a===void 0||o===void 0?(f(e.ctx,`rp.invalid-figures`,{figures:r}),null):_(a===o)}}],I(`qti-gt`,`info§2.11.3.22`,(e,t)=>e>t),I(`qti-gte`,`info§2.11.3.23`,(e,t)=>e>=t),I(`qti-lt`,`info§2.11.3.26`,(e,t)=>e<t),I(`qti-lte`,`info§2.11.3.27`,(e,t)=>e<=t),[`qti-duration-lt`,{specRef:`info§2.11.3.21`,run(e){let t=M(e,e.args[0]),n=M(e,e.args[1]);return t===null||n===null?null:_(t<n-e.ctx.policy.durationWindow)}}],[`qti-duration-gte`,{specRef:`info§2.11.3.20`,run(e){let t=M(e,e.args[0]),n=M(e,e.args[1]);return t===null||n===null?null:_(t>=n-e.ctx.policy.durationWindow)}}],[`qti-string-match`,{specRef:`info§2.11.3.45`,run(e){let t=j(e,e.args[0]),n=j(e,e.args[1]);if(t===null||n===null)return null;let r=[`true`,`1`].includes(e.el.attributes[`case-sensitive`]?.trim()??``),i=r?t:R(t),a=r?n:R(n);return[`true`,`1`].includes(e.el.attributes.substring?.trim()??``)?_(i.includes(a)):_(i===a)}}],[`qti-substring`,{specRef:`info§2.11.3.46`,run(e){let t=j(e,e.args[0]),n=j(e,e.args[1]);if(t===null||n===null)return null;let r=[`true`,`1`].includes(e.el.attributes[`case-sensitive`]?.trim()??``);return _((r?n:R(n)).includes(r?t:R(t)))}}],[`qti-pattern-match`,{specRef:`info§2.11.3.41`,run(e){let t=j(e,e.args[0]);if(t===null)return null;let n=Ae(e,`pattern`);if(n===null)return null;let r=Pe(n);return r?_(r.test(t)):(f(e.ctx,`rp.invalid-pattern`,{pattern:n}),null)}}],[`qti-inside`,{specRef:`info§2.11.3.7`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality===`record`||t.baseType!==`point`)return O(e,`point`);let n=e.el.attributes.shape??`default`,r=e.el.attributes.coords??``,i=De(e.el),a=i===void 0?void 0:e.ctx.imageSizes.get(i),o=x(t).map(e=>ye(n,r,e,a)),s=o.includes(!0);return!s&&o.includes(void 0)?(f(e.ctx,`rp.coords-percent-no-size`,{element:`qti-inside`,response:i??``,entry:1}),null):_(s)}}],[`qti-random-integer`,{specRef:`info§7.34`,run(e){let t=e.el.attributes.min===void 0?0:F(e,`min`,`integer`),n=F(e,`max`,`integer`),r=e.el.attributes.step===void 0?1:F(e,`step`,`integer`);if(t===null||n===null||r===null||r<1||n<t)return null;let i=Math.floor((n-t)/r);return v(t+r*Math.min(i,Math.floor(e.ctx.random()*(i+1))))}}],[`qti-random-float`,{specRef:`info§7.33`,run(e){let t=e.el.attributes.min===void 0?0:F(e,`min`,`float`),n=F(e,`max`,`float`);return t===null||n===null||n<t?null:y(t+e.ctx.random()*(n-t))}}],[`qti-custom-operator`,{specRef:`info§2.11.3.2`,run({el:e,ctx:t}){return f(t,`rp.custom-operator-unsupported`,{definition:e.attributes.definition??``}),null}}]];for(let[e,t]of[[`qti-number-correct`,`info§2.11.2.1`],[`qti-number-incorrect`,`info§2.11.2.2`],[`qti-number-presented`,`info§2.11.2.3`],[`qti-number-responded`,`info§2.11.2.4`],[`qti-number-selected`,`info§2.11.2.5`],[`qti-outcome-minimum`,`info§2.11.2.6`],[`qti-outcome-maximum`,`info§2.11.2.7`],[`qti-test-variables`,`info§2.11.2.8`]])Ie.push([e,{specRef:t,run({el:e,ctx:t}){let n=t.environment?.evaluate?.(e,t);return n===void 0?(f(t,`rp.no-test-context`,{element:e.name}),null):n}}]);var Le=Object.fromEntries(Ie);function V(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`integer`?O(e,`single integer`):t.value}var Re=class extends Error{constructor(){super(`template constraint not met`),this.name=`TemplateRestart`}},H=e=>e.children.filter(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`),ze=/^qti-(response|outcome|template)-(if|else-if)$/,Be=/^qti-(response|outcome|template)-else$/,Ve=/^qti-(response|outcome|template)-condition$/,He=/^qti-(response|outcome)-processing-fragment$/;function Ue(e,t){for(let n of H(e))if(U(n,t)===`exit`)return`exit`;return`continue`}function U(e,t){let n=e.name;try{if(Ve.test(n))return We(e,t);if(He.test(n))return Ue(e,t);switch(n){case`qti-set-outcome-value`:return Ge(e,t,`outcome`),`continue`;case`qti-set-template-value`:return Ge(e,t,`template`),`continue`;case`qti-set-correct-response`:return Ke(e,t),`continue`;case`qti-set-default-value`:return qe(e,t),`continue`;case`qti-lookup-outcome-value`:return Je(e,t),`continue`;case`qti-exit-response`:case`qti-exit-test`:case`qti-exit-template`:return`exit`;case`qti-template-constraint`:{let n=W(e,t);if(n?.cardinality!==`single`||n.baseType!==`boolean`||n.value!==!0){if(t.state.restarts+1<t.policy.maxTemplateAttempts)throw t.state.restarts++,new Re;t.state.exhausted=!0,f(t,`rp.template-constraint-exhausted`,{attempts:t.policy.maxTemplateAttempts});for(let e of t.declarations.values())e.kind===`template`&&t.values.set(e.identifier,e.defaultValue)}return`continue`}default:return f(t,`rp.unsupported-rule`,{element:n}),`continue`}}catch(e){if(e instanceof p)return f(t,e.code,{...e.params,element:n}),`continue`;throw e}}function W(e,t){let n=H(e)[0];return n?D(n,t):void 0}function We(e,t){for(let n of H(e)){let e=H(n);if(ze.test(n.name)){let[n,...r]=e;if(!n)continue;let i=D(n,t);if(i?.cardinality===`single`&&i.baseType===`boolean`&&i.value===!0){for(let e of r)if(U(e,t)===`exit`)return`exit`;return`continue`}}else if(Be.test(n.name)){for(let n of e)if(U(n,t)===`exit`)return`exit`;return`continue`}}return`continue`}function G(e,t,n){if(e===null)return null;if(e.cardinality!==t.cardinality)return;if(e.cardinality===`record`||e.baseType===t.baseType)return e;let r=t.baseType;if(r===`float`&&e.baseType===`integer`)return e.cardinality===`single`?y(e.value):b(e.cardinality,`float`,e.value);if(r===`integer`&&e.baseType===`float`&&n.policy.floatToInteger===`truncate`){let t=e=>Math.trunc(e)+0;return e.cardinality===`single`?g(`integer`,t(e.value)):b(e.cardinality,`integer`,e.value.map(t))}}function K(e,t,n){let r=e.attributes.identifier??``,i=t.declarations.get(r);if(!i)f(t,`rp.undeclared-variable`,{identifier:r,element:e.name});else if(!n.includes(i.kind))f(t,`rp.wrong-variable-kind`,{identifier:r,element:e.name,kind:i.kind});else return i}function Ge(e,t,n){let r=K(e,t,[n,`builtin`]);if(!r)return;let i=W(e,t);if(i===void 0)return;let a=G(i,r,t);a===void 0?f(t,`rp.assignment-type-mismatch`,{identifier:r.identifier}):t.values.set(r.identifier,a)}function Ke(e,t){let n=K(e,t,[`response`]);if(!n)return;let r=W(e,t);if(r===void 0)return;let i=G(r,n,t);i===void 0?f(t,`rp.assignment-type-mismatch`,{identifier:n.identifier}):t.correctResponses.set(n.identifier,i)}function qe(e,t){let n=K(e,t,[`response`,`outcome`,`template`,`context`]);if(!n)return;let r=W(e,t);if(r===void 0)return;let i=G(r,n,t);i===void 0?f(t,`rp.assignment-type-mismatch`,{identifier:n.identifier}):t.defaults.set(n.identifier,i)}function Je(e,t){let n=K(e,t,[`outcome`]);if(!n)return;let r=n.lookup;if(!r||!n.baseType||n.cardinality!==`single`){f(t,`rp.missing-lookup-table`,{identifier:n.identifier});return}let i=n.baseType,a=e=>e===void 0?null:g(i,C(i,e)),o=W(e,t);if(o===void 0)return;if(o===null){t.values.set(n.identifier,t.policy.lookupNullSource==="default"?a(r.defaultValue):null);return}if(o.cardinality!==`single`||!h(o.baseType)||r.kind===`match`&&o.baseType!==`integer`){f(t,`rp.type-mismatch`,{element:e.name,expected:r.kind===`match`?`single integer`:`single integer|float`});return}let s=o.value,c=r.kind===`match`?r.entries.find(e=>e.source===s):r.entries.find(e=>e.includeBoundary?s>=e.source:s>e.source);t.values.set(n.identifier,a(c?c.target:r.defaultValue))}var Ye=new Set([`object`,`img`,`picture`]),q=e=>e.children.filter(e=>e.kind===`element`);function Xe(e){let t=/^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/.exec(e??``),n=t?Number(t[1]):void 0;return n!==void 0&&n>0?n:void 0}function Ze(e){let t=e.name===`picture`?q(e).find(e=>e.name===`img`):e;if(!t)return;let n=Xe(t.attributes.width),r=Xe(t.attributes.height);return n!==void 0&&r!==void 0?{width:n,height:r}:void 0}function Qe(e){let t=q(e).find(e=>Ye.has(e.name));if(t)return t;for(let t of q(e)){let e=Qe(t);if(e)return e}}function $e(e){let t=new Map,n=(e,r)=>{let i=e.attributes[`response-identifier`];if(i!==void 0&&e.name.endsWith(`-interaction`)&&!t.has(i)){let n=e.name===`qti-position-object-interaction`?r:e,a=n?Qe(n):void 0,o=a?Ze(a):void 0;o&&t.set(i,o)}for(let t of q(e))n(t,e)};return n(e,void 0),t}var J=e=>`<qti-response-processing xmlns="${n}">${e}</qti-response-processing>`,Y=(e,t)=>`<qti-set-outcome-value identifier="${e}">${t}</qti-set-outcome-value>`,X=(e,t)=>`<qti-base-value base-type="${e}">${t}</qti-base-value>`,Z=e=>`<qti-variable identifier="${e}"/>`,Q=(e,t,n)=>`<qti-response-condition><qti-response-if>${e}${t}</qti-response-if><qti-response-else>${n}</qti-response-else></qti-response-condition>`,et=`<qti-match>${Z(`RESPONSE`)}<qti-correct identifier="RESPONSE"/></qti-match>`,tt=`<qti-is-null>${Z(`RESPONSE`)}</qti-is-null>`,nt={match_correct:{specRef:`info§2.5.1`,xml:J(Q(et,Y(`SCORE`,X(`float`,`1`)),Y(`SCORE`,X(`float`,`0`))))},CC2_match:{specRef:`info§2.5.1`,xml:J(Q(et,Y(`SCORE`,X(`float`,`1`)),Y(`SCORE`,X(`float`,`0`))))},CC2_match_basic:{specRef:`info§2.5.1`,xml:J(Q(et,Y(`SCORE`,Z(`MAXSCORE`))+Y(`FEEDBACKBASIC`,X(`identifier`,`correct`)),Y(`FEEDBACKBASIC`,X(`identifier`,`incorrect`))))},map_response:{specRef:`info§2.5.1`,xml:J(Q(tt,Y(`SCORE`,X(`float`,`0.0`)),Y(`SCORE`,`<qti-map-response identifier="RESPONSE"/>`)))},CC2_map_response:{specRef:`info§2.5.1`,xml:J(Q(tt,Y(`SCORE`,X(`float`,`0.0`)),Y(`SCORE`,`<qti-map-response identifier="RESPONSE"/>`))+Q(`<qti-equal tolerance-mode="exact">${Z(`MAXSCORE`)}${Z(`SCORE`)}</qti-equal>`,Y(`FEEDBACK`,X(`identifier`,`correct`)),Y(`FEEDBACK`,X(`identifier`,`incorrect`))))},map_response_point:{specRef:`info§2.5.1`,xml:J(Q(tt,Y(`SCORE`,X(`float`,`0`)),Y(`SCORE`,`<qti-map-response-point identifier="RESPONSE"/>`)))}},rt=/(?:^|\/)(match_correct|map_response_point|map_response|CC2_match_basic|CC2_match|CC2_map_response)(?:\.xml)?$/;function it(e){return rt.exec(e.trim())?.[1]}Object.keys(nt);function at(e){let t=it(e),n=t===void 0?void 0:nt[t];return n?o(n.xml).root:void 0}var ot=(e,t)=>({identifier:e,kind:`builtin`,cardinality:`single`,baseType:t,defaultValue:null,correctResponse:null,mapping:void 0,areaMapping:void 0,lookup:void 0});function st(e,t={}){let n=[],r=pe(e,n);for(let e of[ot(`numAttempts`,`integer`),ot(`duration`,`float`),ot(`completionStatus`,`identifier`)])r.has(e.identifier)||r.set(e.identifier,e);let i={declarations:r,values:new Map,correctResponses:new Map(Object.entries(t.correctResponses??{})),defaults:new Map(Object.entries(t.defaults??{})),random:t.random??Math.random,policy:{...te,...t.policy},messages:n,environment:t.environment,imageSizes:new Map([...$e(e),...Object.entries(t.imageSizes??{})]),state:{restarts:0,exhausted:!1}};return lt(i,t),i}function ct(e){return e===null?null:e.cardinality===`single`?e.baseType===`string`&&e.value===``?null:e:e.cardinality===`record`?Object.keys(e.value).length===0?null:e:e.value.length===0?null:e}var $=e=>Object.fromEntries(Object.entries(e??{}).map(([e,t])=>[e,ct(t)]));function lt(e,t){let n=$(t.responses),r=$(t.templateValues),i=$(t.variables);for(let t of e.declarations.values()){let a=e.defaults.get(t.identifier)??t.defaultValue,o;switch(t.kind){case`response`:o=Object.hasOwn(n,t.identifier)?n[t.identifier]??null:a;break;case`template`:o=Object.hasOwn(r,t.identifier)?r[t.identifier]??null:a;break;case`context`:o=Object.hasOwn(i,t.identifier)?i[t.identifier]??null:a;break;case`builtin`:o=Object.hasOwn(i,t.identifier)?i[t.identifier]??null:t.identifier===`numAttempts`?v(1):t.identifier===`duration`?y(0):g(`identifier`,`unknown`);break;default:o=e.defaults.get(t.identifier)??t.defaultValue??(t.cardinality===`single`&&t.baseType!==void 0&&h(t.baseType)?g(t.baseType,0):null)}e.values.set(t.identifier,o)}e.values.has(`QTI_CONTEXT`)||e.values.set(`QTI_CONTEXT`,i.QTI_CONTEXT??null)}function ut(e,t){let n={};for(let t of e.declarations.values())(t.kind===`outcome`||t.identifier===`completionStatus`)&&(n[t.identifier]=e.values.get(t.identifier)??null);return{outcomes:n,messages:e.messages,exited:t,values:e.values}}var dt=(e,t)=>e.children.find(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`&&e.name===t);function ft(e,t,n){if(e.children.some(e=>e.kind===`element`))return e;let r=e.attributes.template;if(r===void 0)return e;let i=at(r);if(i)return i;if(!n.resolveTemplate)f(t,`rp.template-unavailable`,{template:r});else try{return o(n.resolveTemplate(r)).root}catch(e){f(t,`rp.template-unavailable`,{template:r,detail:e instanceof Error?e.message:String(e)});return}}function pt(e,t={}){let n=st(e,t),r=dt(e,`qti-response-processing`),i=r?ft(r,n,t):void 0;return ut(n,(i?Ue(i,n):`continue`)===`exit`)}return e.parseItem=d,e.runResponseProcessing=pt,e})({});
+</script>
+<script>
+// The expression language for the rule editor: all 64 expressions of spec-brief §4 (groups A–G),
+// with a plain name, the operand slots and the result type. Kinds: bool, int, float, num (int or
+// float), str, id, point, dur, pair, dpair, file, uri, any, rec. Cardinality: s single, c container,
+// a any. `numx`: integer if every operand is integer, else float ("num→" in the spec-brief).
+const NUM = { k: 'num', c: 'a' }, NUMS = { k: 'num', c: 's' }, BOOL = { k: 'bool', c: 's' }, INT = { k: 'int', c: 's' };
+const CAT = [
+  // A. Values
+  { q: 'qti-variable', g: 'A', name: 'the value of a variable', res: 'decl', leaf: 'var', attrs: [{ n: 'identifier', req: 1 }] },
+  { q: 'qti-correct', g: 'A', name: 'the correct answer to', res: 'decl', leaf: 'resp', attrs: [{ n: 'identifier', req: 1 }], nul: 'NULL when the question has no correct answer.' },
+  { q: 'qti-default', g: 'A', name: 'the starting value of', res: 'decl', leaf: 'var', attrs: [{ n: 'identifier', req: 1 }] },
+  { q: 'qti-base-value', g: 'A', name: 'a fixed value (number, text, yes/no …)', res: 'const', leaf: 'const', attrs: [{ n: 'base-type', req: 1 }] },
+  { q: 'qti-null', g: 'A', name: 'nothing (NULL)', res: 'any', leaf: 'null' },
+  { q: 'qti-math-constant', g: 'A', name: 'π or e', res: 'float', attrs: [{ n: 'name', req: 1, en: ['pi', 'e'] }] },
+  { q: 'qti-random-integer', g: 'A', name: 'a random whole number', res: 'int', attrs: [{ n: 'min', def: '0', v: 1 }, { n: 'max', req: 1, v: 1 }, { n: 'step', def: '1', v: 1 }] },
+  { q: 'qti-random-float', g: 'A', name: 'a random number', res: 'float', attrs: [{ n: 'min', def: '0', v: 1 }, { n: 'max', req: 1, v: 1 }] },
+  { q: 'qti-map-response', g: 'A', name: 'points for the answer to', res: 'float', leaf: 'mapped', attrs: [{ n: 'identifier', req: 1 }], nul: 'NULL when there is no answer; each different answer counts once.' },
+  { q: 'qti-map-response-point', g: 'A', name: 'points for the point(s) on', res: 'float', leaf: 'areamapped', attrs: [{ n: 'identifier', req: 1 }], nul: 'Each area counts once, however many points are in it.' },
+  // B. Logic
+  { q: 'qti-and', g: 'B', name: 'all of these are true', res: 'bool', ops: { min: 1, ...BOOL }, nul: 'NULL when one is NULL and the others are true.' },
+  { q: 'qti-or', g: 'B', name: 'at least one of these is true', res: 'bool', ops: { min: 1, ...BOOL }, nul: 'NULL when one is NULL and the others are false.' },
+  { q: 'qti-not', g: 'B', name: 'not', res: 'bool', ops: { min: 1, max: 1, ...BOOL } },
+  { q: 'qti-any-n', g: 'B', name: 'between … and … of these are true', res: 'bool', ops: { min: 1, ...BOOL }, attrs: [{ n: 'min', req: 1, v: 1 }, { n: 'max', req: 1, v: 1 }] },
+  // C. Compare
+  { q: 'qti-match', g: 'C', name: 'is the same as', res: 'bool', args: [{ k: 'any', c: 'a' }, { k: 'same', c: 'same' }], nul: 'NULL when either side is NULL (no answer), which counts as not true.' },
+  { q: 'qti-equal', g: 'C', name: 'equals (with a margin)', res: 'bool', args: [NUMS, NUMS], attrs: [{ n: 'tolerance-mode', def: 'exact', en: ['exact', 'absolute', 'relative'] }, { n: 'tolerance' }, { n: 'include-lower-bound', def: 'true', en: ['true', 'false'] }, { n: 'include-upper-bound', def: 'true', en: ['true', 'false'] }], nul: 'The margin lies around the FIRST value.' },
+  { q: 'qti-equal-rounded', g: 'C', name: 'equals after rounding', res: 'bool', args: [NUMS, NUMS], attrs: [{ n: 'rounding-mode', def: 'significantFigures', en: ['significantFigures', 'decimalPlaces'] }, { n: 'figures', req: 1, v: 1 }] },
+  { q: 'qti-lt', g: 'C', name: 'is less than', res: 'bool', args: [NUMS, NUMS] },
+  { q: 'qti-lte', g: 'C', name: 'is at most', res: 'bool', args: [NUMS, NUMS] },
+  { q: 'qti-gt', g: 'C', name: 'is more than', res: 'bool', args: [NUMS, NUMS] },
+  { q: 'qti-gte', g: 'C', name: 'is at least', res: 'bool', args: [NUMS, NUMS] },
+  { q: 'qti-duration-lt', g: 'C', name: 'time is shorter than', res: 'bool', args: [{ k: 'dur', c: 's' }, { k: 'dur', c: 's' }] },
+  { q: 'qti-duration-gte', g: 'C', name: 'time is at least', res: 'bool', args: [{ k: 'dur', c: 's' }, { k: 'dur', c: 's' }] },
+  { q: 'qti-string-match', g: 'C', name: 'text is the same as text', res: 'bool', args: [{ k: 'str', c: 's' }, { k: 'str', c: 's' }], attrs: [{ n: 'case-sensitive', req: 1, en: ['false', 'true'] }, { n: 'substring', en: ['false', 'true'], old: 1 }] },
+  { q: 'qti-substring', g: 'C', name: 'text appears in text', res: 'bool', args: [{ k: 'str', c: 's' }, { k: 'str', c: 's' }], attrs: [{ n: 'case-sensitive', req: 1, en: ['false', 'true'] }], nul: 'True when the FIRST text appears in the second.' },
+  { q: 'qti-pattern-match', g: 'C', name: 'text fits a pattern', res: 'bool', args: [{ k: 'str', c: 's' }], attrs: [{ n: 'pattern', req: 1 }], nul: 'XML Schema pattern: the whole text must fit; ^ and $ are ordinary characters.' },
+  { q: 'qti-is-null', g: 'C', name: 'has no answer (is empty)', res: 'bool', args: [{ k: 'any', c: 'a' }], nul: 'Never NULL itself; an empty list and empty text count as empty.' },
+  { q: 'qti-inside', g: 'C', name: 'a point lies inside an area', res: 'bool', args: [{ k: 'point', c: 'a' }], attrs: [{ n: 'shape', req: 1, en: ['rect', 'circle', 'poly', 'ellipse', 'default'] }, { n: 'coords', req: 1 }] },
+  // D. Arithmetic
+  { q: 'qti-sum', g: 'D', name: 'the sum of', res: 'numx', ops: { min: 1, ...NUM } },
+  { q: 'qti-product', g: 'D', name: 'the product of', res: 'numx', ops: { min: 1, ...NUM } },
+  { q: 'qti-subtract', g: 'D', name: 'minus', res: 'numx', args: [NUMS, NUMS] },
+  { q: 'qti-divide', g: 'D', name: 'divided by', res: 'float', args: [NUMS, NUMS], nul: 'NULL when dividing by 0.' },
+  { q: 'qti-power', g: 'D', name: 'to the power of', res: 'float', args: [NUMS, NUMS] },
+  { q: 'qti-integer-divide', g: 'D', name: 'whole-number division', res: 'int', args: [INT, INT], nul: 'NULL when dividing by 0.' },
+  { q: 'qti-integer-modulus', g: 'D', name: 'the remainder of', res: 'int', args: [INT, INT] },
+  { q: 'qti-integer-to-float', g: 'D', name: 'as a decimal number', res: 'float', args: [INT] },
+  { q: 'qti-round', g: 'D', name: 'rounded to a whole number', res: 'int', args: [NUMS], nul: 'x.5 goes up, also below 0: −6.5 → −6.' },
+  { q: 'qti-round-to', g: 'D', name: 'rounded to … places or figures', res: 'float', args: [NUMS], attrs: [{ n: 'rounding-mode', req: 1, en: ['significantFigures', 'decimalPlaces'] }, { n: 'figures', req: 1, v: 1 }] },
+  { q: 'qti-truncate', g: 'D', name: 'without the decimals', res: 'int', args: [NUMS] },
+  { q: 'qti-min', g: 'D', name: 'the smallest of', res: 'numx', ops: { min: 1, ...NUM } },
+  { q: 'qti-max', g: 'D', name: 'the largest of', res: 'numx', ops: { min: 1, ...NUM } },
+  { q: 'qti-gcd', g: 'D', name: 'the greatest common divisor of', res: 'int', ops: { min: 1, k: 'int', c: 'a' } },
+  { q: 'qti-lcm', g: 'D', name: 'the least common multiple of', res: 'int', ops: { min: 1, k: 'int', c: 'a' } },
+  { q: 'qti-math-operator', g: 'D', name: 'a maths function (sin, log, abs …)', res: 'float', ops: { min: 1, ...NUMS }, attrs: [{ n: 'name', req: 1, en: ['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'asin', 'acos', 'atan', 'atan2', 'asec', 'acsc', 'acot', 'sinh', 'cosh', 'tanh', 'sech', 'csch', 'coth', 'log', 'ln', 'exp', 'abs', 'signum', 'floor', 'ceil', 'toDegrees', 'toRadians'] }], nul: 'NULL outside the domain (e.g. log of 0).' },
+  { q: 'qti-stats-operator', g: 'D', name: 'a statistic (mean, SD …)', res: 'float', args: [{ k: 'num', c: 'c' }], attrs: [{ n: 'name', req: 1, en: ['mean', 'sampleVariance', 'sampleSD', 'popVariance', 'popSD'] }] },
+  // E. Containers
+  { q: 'qti-multiple', g: 'E', name: 'a set of', res: 'set', ops: { min: 0, k: 'any', c: 'a' } },
+  { q: 'qti-ordered', g: 'E', name: 'a list in order of', res: 'list', ops: { min: 0, k: 'any', c: 'a' } },
+  { q: 'qti-container-size', g: 'E', name: 'how many values are in', res: 'int', args: [{ k: 'any', c: 'c' }], nul: 'No answer gives 0, not NULL.' },
+  { q: 'qti-member', g: 'E', name: 'is one of', res: 'bool', args: [{ k: 'any', c: 's' }, { k: 'any', c: 'c' }] },
+  { q: 'qti-contains', g: 'E', name: 'contains all of', res: 'bool', args: [{ k: 'any', c: 'c' }, { k: 'any', c: 'c' }] },
+  { q: 'qti-delete', g: 'E', name: 'without', res: 'arg2', args: [{ k: 'any', c: 's' }, { k: 'any', c: 'c' }] },
+  { q: 'qti-index', g: 'E', name: 'the n-th value of', res: 'arg1s', args: [{ k: 'any', c: 'c' }], attrs: [{ n: 'n', req: 1, v: 1 }] },
+  { q: 'qti-random', g: 'E', name: 'a random value from', res: 'arg1s', args: [{ k: 'any', c: 'c' }] },
+  { q: 'qti-repeat', g: 'E', name: 'repeated … times', res: 'list', ops: { min: 0, k: 'any', c: 'a' }, attrs: [{ n: 'number-repeats', req: 1, v: 1 }] },
+  { q: 'qti-field-value', g: 'E', name: 'a field of a record', res: 'any', args: [{ k: 'rec', c: 'a' }], attrs: [{ n: 'field-identifier', req: 1 }] },
+  // F. Test level only (step 8)
+  ...['correct', 'incorrect', 'presented', 'responded', 'selected'].map((w) => ({ q: 'qti-number-' + w, g: 'F', name: `number of ${w} items`, res: 'int', test: 1 })),
+  { q: 'qti-outcome-minimum', g: 'F', name: 'lowest possible outcome of the items', res: 'float', test: 1 },
+  { q: 'qti-outcome-maximum', g: 'F', name: 'highest possible outcome of the items', res: 'float', test: 1 },
+  { q: 'qti-test-variables', g: 'F', name: 'a variable from all items', res: 'float', test: 1 },
+  // G. Extension
+  { q: 'qti-custom-operator', g: 'G', name: 'custom operator (kept, cannot run here)', res: 'any', keep: 1 },
+];
+const CATBY = Object.fromEntries(CAT.map((c) => [c.q, c]));
+const GROUPS = { A: 'Values', B: 'Logic', C: 'Compare', D: 'Arithmetic', E: 'Lists and sets', F: 'Test scoring only (step 8)', G: 'Extension' };
+const RULES = [
+  { q: 'qti-set-outcome-value', name: 'Set a result to a value', k: 'set' },
+  { q: 'qti-response-condition', name: 'If … then … otherwise …', k: 'cond' },
+  { q: 'qti-lookup-outcome-value', name: 'Look up a result in its table', k: 'lookup' },
+  { q: 'qti-exit-response', name: 'Stop scoring here', k: 'exit' },
+  { q: 'qti-response-processing-fragment', name: 'A named group of rules', k: 'frag' },
+];
+const KINDNAME = { bool: 'yes/no', int: 'whole number', float: 'number', num: 'number', str: 'text', id: 'choice', point: 'point', dur: 'time', pair: 'pair', dpair: 'pair (directed)', file: 'file', uri: 'link', any: 'any value', rec: 'record' };
+// ---------- model: item, standard rules (ADR 0029), typing, sentences, trace evaluator, XML ----------
+let NID = 0;
+const nid = () => 'n' + (++NID);
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const escX = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fmt = (n) => { if (n == null || Number.isNaN(n)) return '—'; const r = Math.round(n * 1000) / 1000; return String(r); };
+
+function initItem() {
+  return {
+    title: 'Leaves and light', ident: 'leaves-and-light',
+    qs: [
+      { rid: 'RESPONSE_1', n: 1, type: 'choice', prompt: 'Which two gases does a leaf take in or give off in the light?', choices: [['A', 'Nitrogen'], ['B', 'Carbon dioxide'], ['C', 'Oxygen'], ['D', 'Helium']], correct: ['B', 'C'], max: 2, bt: 'identifier', card: 'multiple', sc: { mode: 'match', pts: 1, map: null, tol: null } },
+      { rid: 'RESPONSE_2', n: 2, type: 'text', prompt: 'At what temperature (°C) did the plant in the experiment grow best?', bt: 'float', card: 'single', correct: '21.5', sc: { mode: 'match', pts: 1, map: null, tol: null } },
+    ],
+    outs: [
+      { id: 'SCORE', bt: 'float', card: 'single', def: '0', views: [], interp: '', longi: '', nmin: '', nmax: 'auto', mastery: '', ext: '', vref: '', table: null, fixed: 1 },
+      { id: 'MAXSCORE', bt: 'float', card: 'single', def: 'auto', views: [], interp: '', longi: '', nmin: '', nmax: '', mastery: '', ext: '', vref: '', table: null, fixed: 1 },
+    ],
+    tmpl: [], ctx: [],
+  };
+}
+const Q = (rid) => S.item.qs.find((q) => q.rid === rid);
+const OUT = (id) => S.item.outs.find((o) => o.id === id);
+const BUILTIN = { numAttempts: { bt: 'integer', card: 'single' }, duration: { bt: 'duration', card: 'single' }, completionStatus: { bt: 'identifier', card: 'single' } };
+function declOf(id) { const q = Q(id); if (q) return { bt: q.bt, card: q.card, kind: 'response' }; const o = OUT(id); if (o) return { bt: o.bt, card: o.card, kind: 'outcome' }; if (BUILTIN[id]) return { ...BUILTIN[id], kind: 'builtin' }; return null; }
+const BT2K = { identifier: 'id', boolean: 'bool', integer: 'int', float: 'float', string: 'str', point: 'point', pair: 'pair', directedPair: 'dpair', duration: 'dur', file: 'file', uri: 'uri' };
+const vname = (id) => { const q = Q(id); return q ? `Question ${q.n}` : id; };
+
+// ---- expression constructors ----
+const E = {
+  slot: () => ({ id: nid(), op: 'slot' }),
+  v: (id) => ({ id: nid(), op: 'qti-variable', at: { identifier: id } }),
+  cor: (id) => ({ id: nid(), op: 'qti-correct', at: { identifier: id } }),
+  map: (id) => ({ id: nid(), op: 'qti-map-response', at: { identifier: id } }),
+  num: (v, bt = 'float') => ({ id: nid(), op: 'qti-base-value', at: { 'base-type': bt }, v: String(v) }),
+  op: (q, args, at = {}) => ({ id: nid(), op: q, a: args, at }),
+};
+const R = {
+  set: (out, e) => ({ id: nid(), k: 'set', out, e }),
+  look: (out, e) => ({ id: nid(), k: 'lookup', out, e }),
+  cond: (test, body, els) => ({ id: nid(), k: 'cond', br: [{ id: nid(), test, body }], els: els ? { id: nid(), body: els } : null }),
+};
+function newExpr(q) {
+  const c = CATBY[q]; const at = {};
+  (c.attrs || []).forEach((a) => { if (a.def != null && a.req) at[a.n] = a.def; if (a.req && a.en && a.def == null) at[a.n] = a.en[0]; });
+  const n = c.args ? c.args.length : c.ops ? Math.max(c.ops.min, c.ops.min === 0 ? 0 : 2) : 0;
+  const nn = c.ops && c.ops.max === 1 ? 1 : n;
+  return { id: nid(), op: q, a: Array.from({ length: nn }, E.slot), at };
+}
+// Quick values offered first in the picker (they are ordinary expressions).
+function quickValues() {
+  const out = [];
+  S.item.qs.forEach((q) => {
+    out.push({ label: `Question ${q.n} is correct`, make: () => E.op('qti-match', [E.v(q.rid), E.cor(q.rid)]), q: 'qti-match' });
+    if (q.sc.mode === 'tol') out.push({ label: `Question ${q.n} is correct within ± ${q.sc.tol.v}`, make: () => tolEq(q), q: 'qti-equal' });
+    out.push({ label: `Question ${q.n} is answered`, make: () => E.op('qti-not', [E.op('qti-is-null', [E.v(q.rid)])]), q: 'qti-not' });
+    out.push({ label: `the answer to Question ${q.n}`, make: () => E.v(q.rid), q: 'qti-variable' });
+    out.push({ label: `the correct answer to Question ${q.n}`, make: () => E.cor(q.rid), q: 'qti-correct' });
+    if (q.sc.mode === 'map') out.push({ label: `the points for Question ${q.n}`, make: () => E.map(q.rid), q: 'qti-map-response' });
+  });
+  S.item.outs.forEach((o) => out.push({ label: o.id, make: () => E.v(o.id), q: 'qti-variable', sub: 'result' }));
+  Object.keys(BUILTIN).forEach((b) => out.push({ label: b, make: () => E.v(b), q: 'qti-variable', sub: 'built in' }));
+  return out;
+}
+const tolEq = (q) => E.op('qti-equal', [E.cor(q.rid), E.v(q.rid)], { 'tolerance-mode': q.sc.tol.mode, tolerance: String(q.sc.tol.v), ...(q.sc.tol.lo === false ? { 'include-lower-bound': 'false' } : {}), ...(q.sc.tol.hi === false ? { 'include-upper-bound': 'false' } : {}) });
+
+// ---- the standard form (ADR 0029 + proposals: points n, margin) ----
+function standardRules() {
+  const rs = [R.set('SCORE', E.num(0))];
+  S.item.qs.forEach((q) => {
+    const add = (e) => R.set('SCORE', E.op('qti-sum', [E.v('SCORE'), e]));
+    if (q.sc.mode === 'map') rs.push(R.cond(E.op('qti-not', [E.op('qti-is-null', [E.v(q.rid)])]), [add(E.map(q.rid))]));
+    else if (q.sc.mode === 'match') rs.push(R.cond(E.op('qti-match', [E.v(q.rid), E.cor(q.rid)]), [add(E.num(q.sc.pts))]));
+    else if (q.sc.mode === 'tol') rs.push(R.cond(tolEq(q), [add(E.num(q.sc.pts))]));
+  });
+  return rs;
+}
+const strip = (x) => JSON.stringify(x, (k, v) => (k === 'id' ? undefined : v));
+const isStandardEquivalent = () => strip(S.rules) === strip(standardRules());
+// In the standard layer the rules are generated; keep one copy with stable ids while nothing changes.
+function activeRules() { if (S.mode !== 'standard') return S.rules; const fresh = standardRules(); if (!S.stdCache || strip(S.stdCache) !== strip(fresh)) S.stdCache = fresh; return S.stdCache; }
+
+function qMax(q) {
+  if (q.sc.mode === 'match' || q.sc.mode === 'tol') return q.sc.pts;
+  if (q.sc.mode === 'map') {
+    const m = q.sc.map; if (m.upper !== '' && m.upper != null) return +m.upper;
+    const vals = q.choices ? q.choices.map((c) => +(m.entries[c[0]] ?? 0)) : Object.values(m.entries).map(Number);
+    if (+m.def > 0) return Infinity;
+    if (q.card === 'single') return Math.max(0, +m.def, ...vals);
+    return vals.filter((v) => v > 0).sort((a, b) => b - a).slice(0, q.max || vals.length).reduce((s, v) => s + v, 0);
+  }
+  return 0;
+}
+function maxScore() { if (S.mode !== 'standard') return OUT('MAXSCORE').manual ?? null; const t = S.item.qs.reduce((s, q) => s + qMax(q), 0); return Number.isFinite(t) ? t : null; }
+
+// ---- typing ----
+function typeOf(e) {
+  if (!e || e.op === 'slot') return null;
+  const c = CATBY[e.op];
+  if (e.op === 'qti-variable' || e.op === 'qti-default' || e.op === 'qti-correct') { const d = declOf(e.at.identifier); return d ? { k: BT2K[d.bt], c: d.card === 'single' ? 's' : 'c' } : { k: 'any', c: 'a' }; }
+  if (e.op === 'qti-base-value') return { k: BT2K[e.at['base-type']] || 'any', c: 's' };
+  if (c.res === 'numx') { const ts = (e.a || []).map(typeOf); if (ts.some((t) => t && t.k === 'float')) return { k: 'float', c: 's' }; if (ts.length && ts.every((t) => t && t.k === 'int')) return { k: 'int', c: 's' }; return { k: 'num', c: 's' }; }
+  if (c.res === 'set' || c.res === 'list') { const t = typeOf((e.a || [])[0]); return { k: t ? t.k : 'any', c: 'c' }; }
+  if (c.res === 'arg2') return typeOf((e.a || [])[1]) || { k: 'any', c: 'c' };
+  if (c.res === 'arg1s') { const t = typeOf((e.a || [])[0]); return { k: t ? t.k : 'any', c: 's' }; }
+  return { k: c.res === 'decl' || c.res === 'const' ? 'any' : c.res, c: 's' };
+}
+function wantOf(parentOp, i, siblings) {
+  const c = CATBY[parentOp]; if (!c) return { k: 'any', c: 'a' };
+  let w = c.args ? c.args[i] : c.ops;
+  if (!w) return { k: 'any', c: 'a' };
+  if (w.k === 'same') { const t = typeOf(siblings[0]); return t ? { k: t.k, c: t.c } : { k: 'any', c: 'a' }; }
+  return w;
+}
+function fits(want, got) {
+  if (!got) return true;
+  const kOk = want.k === 'any' || got.k === 'any' || want.k === got.k || (want.k === 'num' && ['int', 'float', 'num'].includes(got.k)) || (want.k === 'float' && got.k === 'num') || (want.k === 'int' && got.k === 'num');
+  const cOk = want.c === 'a' || got.c === 'a' || want.c === got.c;
+  return kOk && cOk;
+}
+const kindText = (t) => t ? (t.c === 'c' ? `a list of ${KINDNAME[t.k] || t.k}s` : KINDNAME[t.k] || t.k) : 'something';
+const outWant = (out) => { const d = declOf(out); return d ? { k: BT2K[d.bt], c: d.card === 'single' ? 's' : 'c' } : { k: 'any', c: 'a' }; };
+
+// ---- walking the tree: rows with their expected type ----
+function walk(rules, fn, ctx = { level: 0, parent: null, list: rules }) {
+  rules.forEach((r, i) => {
+    fn({ node: r, kind: 'rule', level: ctx.level, list: rules, index: i, parent: ctx.parent });
+    const L = ctx.level + 1;
+    if (r.k === 'set' || r.k === 'lookup') walkE(r.e, r.k === 'set' ? outWant(r.out) : { k: 'num', c: 's' }, L, fn, { rule: r, field: 'e' });
+    if (r.k === 'cond') {
+      r.br.forEach((b, bi) => { fn({ node: b, kind: 'branch', level: L, rule: r, bi, parent: r }); walkE(b.test, { k: 'bool', c: 's' }, L + 1, fn, { branch: b, field: 'test' }); walk(b.body, fn, { level: L + 1, parent: b, list: b.body }); });
+      if (r.els) { fn({ node: r.els, kind: 'else', level: L, rule: r, parent: r }); walk(r.els.body, fn, { level: L + 1, parent: r.els, list: r.els.body }); }
+    }
+    if (r.k === 'frag') walk(r.body, fn, { level: L, parent: r, list: r.body });
+  });
+}
+function walkE(e, want, level, fn, holder) {
+  fn({ node: e, kind: e.op === 'slot' ? 'slot' : 'expr', level, want, holder });
+  (e.a || []).forEach((x, i) => walkE(x, wantOf(e.op, i, e.a), level + 1, fn, { expr: e, index: i }));
+}
+function findPath(id, rules = S.rules) { let hit = null; walk(rules, (r) => { if (r.node.id === id) hit = r; }); return hit; }
+function problemsOfRules(rules) {
+  const out = [];
+  walk(rules, (r) => {
+    if (r.kind === 'slot') out.push({ sev: 'e', rule: 'RP-03 / EXPR-01', id: r.node.id, text: `Empty place: choose ${kindText(r.want)}.` });
+    if (r.kind === 'expr') {
+      const t = typeOf(r.node); if (!fits(r.want, t)) out.push({ sev: 'e', rule: r.want.k === 'float' && t.k === 'int' ? 'RP-02' : 'EXPR-01', id: r.node.id, text: `“${plainSay(r.node)}” gives ${kindText(t)}; this place needs ${kindText(r.want)}.` });
+      const c = CATBY[r.node.op];
+      (c.attrs || []).forEach((a) => { if (a.req && (r.node.at[a.n] == null || r.node.at[a.n] === '')) out.push({ sev: 'e', rule: 'EXPR-01', id: r.node.id, text: `“${c.name}” needs ${a.n}.` }); });
+      if (r.node.op === 'qti-equal' && r.node.at['tolerance-mode'] && r.node.at['tolerance-mode'] !== 'exact' && !r.node.at.tolerance) out.push({ sev: 'e', rule: 'EXPR-01', id: r.node.id, text: 'A margin needs a tolerance.' });
+      if (c.test) out.push({ sev: 'e', rule: 'EXPR-02', id: r.node.id, text: `“${c.name}” only works in test scoring (step 8).` });
+      if (r.node.op === 'qti-match' && r.node.a && r.node.a.some((x) => (typeOf(x) || {}).k === 'float')) out.push({ sev: 'w', rule: 'EXPR-03', id: r.node.id, text: 'Comparing decimal numbers exactly rarely works; use “equals (with a margin)”.' });
+    }
+    if (r.kind === 'rule' && (r.node.k === 'set' || r.node.k === 'lookup') && !r.node.out) out.push({ sev: 'e', rule: 'RP-02', id: r.node.id, text: 'Choose which result to set.' });
+    if (r.kind === 'rule' && r.node.k === 'lookup' && r.node.out && !(OUT(r.node.out) || {}).table) out.push({ sev: 'e', rule: 'RP-02', id: r.node.id, text: `${r.node.out} has no lookup table.` });
+  });
+  return out;
+}
+const complete = (rules) => !problemsOfRules(rules).some((p) => p.sev === 'e');
+
+// ---- sentences (what a screen reader reads, and what the row shows) ----
+function plainSay(e) {
+  if (!e || e.op === 'slot') return '…';
+  const a = (e.a || []).map(plainSay), A = e.a || [];
+  const same = (x, y) => x && y && x.at && y.at && x.at.identifier === y.at.identifier;
+  switch (e.op) {
+    case 'qti-variable': { const q = Q(e.at.identifier); return q ? `the answer to Question ${q.n}` : e.at.identifier; }
+    case 'qti-correct': return `the correct answer to ${vname(e.at.identifier)}`;
+    case 'qti-default': return `the starting value of ${vname(e.at.identifier)}`;
+    case 'qti-map-response': return `the points for ${vname(e.at.identifier)}`;
+    case 'qti-map-response-point': return `the points for the point on ${vname(e.at.identifier)}`;
+    case 'qti-base-value': return e.at['base-type'] === 'boolean' ? (e.v === 'true' ? 'yes' : 'no') : e.at['base-type'] === 'string' ? `“${e.v}”` : e.v;
+    case 'qti-null': return 'nothing';
+    case 'qti-and': return A.length === 2 ? `${a[0]} and ${a[1]}` : `all of: ${a.join('; ')}`;
+    case 'qti-or': return A.length === 2 ? `${a[0]} or ${a[1]}` : `at least one of: ${a.join('; ')}`;
+    case 'qti-not': if (A[0] && A[0].op === 'qti-is-null' && A[0].a[0] && Q(A[0].a[0].at?.identifier)) return `Question ${Q(A[0].a[0].at.identifier).n} is answered`; return `not (${a[0]})`;
+    case 'qti-is-null': return `${a[0]} is empty`;
+    case 'qti-match': if (A[0] && A[1] && A[0].op === 'qti-variable' && A[1].op === 'qti-correct' && same(A[0], A[1]) && Q(A[0].at.identifier)) return `Question ${Q(A[0].at.identifier).n} is correct`; return `${a[0]} is the same as ${a[1]}`;
+    case 'qti-equal': { const tol = e.at['tolerance-mode'] && e.at['tolerance-mode'] !== 'exact' ? ` within ± ${e.at.tolerance}${e.at['tolerance-mode'] === 'relative' ? ' %' : ''}` : ''; if (A[0] && A[1] && A[0].op === 'qti-correct' && A[1].op === 'qti-variable' && same(A[0], A[1]) && Q(A[0].at.identifier)) return `Question ${Q(A[0].at.identifier).n} is correct${tol}`; return `${a[0]} equals ${a[1]}${tol}`; }
+    case 'qti-sum': if (A.length === 2 && A[0].op === 'qti-variable' && A[0].at.identifier === 'SCORE') return `SCORE + ${a[1]}`; return A.length === 2 ? `${a[0]} + ${a[1]}` : `the sum of ${a.join(', ')}`;
+    case 'qti-subtract': return `${a[0]} − ${a[1]}`;
+    case 'qti-product': return A.length === 2 ? `${a[0]} × ${a[1]}` : `the product of ${a.join(', ')}`;
+    case 'qti-divide': return `${a[0]} ÷ ${a[1]}`;
+    case 'qti-lt': return `${a[0]} is less than ${a[1]}`;
+    case 'qti-lte': return `${a[0]} is at most ${a[1]}`;
+    case 'qti-gt': return `${a[0]} is more than ${a[1]}`;
+    case 'qti-gte': return `${a[0]} is at least ${a[1]}`;
+    case 'qti-integer-to-float': return `${a[0]} (as a decimal number)`;
+  }
+  const c = CATBY[e.op]; return `${c.name} (${a.join(', ')})`;
+}
+function ruleSay(r) {
+  if (r.k === 'set') { const e = r.e; if (e && e.op === 'qti-sum' && e.a.length === 2 && e.a[0].op === 'qti-variable' && e.a[0].at.identifier === r.out) return `Add ${plainSay(e.a[1])} to ${r.out}`; return `Set ${r.out || '…'} to ${plainSay(e)}`; }
+  if (r.k === 'lookup') return `Look up ${r.out || '…'} in its table, using ${plainSay(r.e)}`;
+  if (r.k === 'exit') return 'Stop scoring here';
+  if (r.k === 'frag') return `Group “${r.name}”`;
+  if (r.k === 'cond') return r.br.map((b, i) => `${i ? 'otherwise, if' : 'If'} ${plainSay(b.test)}: ${b.body.map(ruleSay).join('; ') || 'nothing'}`).join('; ') + (r.els ? `; otherwise: ${r.els.body.map(ruleSay).join('; ') || 'nothing'}` : '');
+  return '';
+}
+
+// ---- trace evaluator (the score tester shows these per row; the final score comes from the real engine) ----
+const V = (k, v, c = 's') => ({ k, c, v });
+function evalRules(rules, responses) {
+  const env = {}; const trace = {};
+  S.item.qs.forEach((q) => { env[q.rid] = responses[q.rid] ?? null; });
+  S.item.outs.forEach((o) => { const d = o.id === 'MAXSCORE' ? maxScore() : o.def; env[o.id] = d === '' || d == null || d === 'auto' ? (o.bt === 'float' || o.bt === 'integer' ? V(BT2K[o.bt], 0) : null) : V(BT2K[o.bt], +d); });
+  env.numAttempts = V('int', 1);
+  let stop = false;
+  const run = (list) => { for (const r of list) { if (stop) { trace[r.id] = 'skip'; continue; } exec(r); } };
+  const skipAll = (list) => walk(list, (x) => { trace[x.node.id] = 'skip'; });
+  function exec(r) {
+    if (r.k === 'set') { const v = ev(r.e); env[r.out] = v; trace[r.id] = { ran: true, v }; }
+    else if (r.k === 'lookup') { const v = ev(r.e); const o = OUT(r.out); let res = null; if (o && o.table) { const x = v ? v.v : null; res = x == null ? null : null; if (x != null) { for (const en of o.table.rows) { if (en.incl === false ? x > +en.src : x >= +en.src) { res = +en.tgt; break; } } } if (res == null && o.table.def !== '') res = +o.table.def; } env[r.out] = res == null ? null : V('float', res); trace[r.id] = { ran: true, v: env[r.out] }; }
+    else if (r.k === 'exit') { trace[r.id] = { ran: true }; stop = true; }
+    else if (r.k === 'frag') { trace[r.id] = { ran: true }; run(r.body); }
+    else if (r.k === 'cond') {
+      trace[r.id] = { ran: true }; let done = false;
+      r.br.forEach((b) => { if (done) { trace[b.id] = 'skip'; skipAll(b.body); trace[b.test.id] = trace[b.test.id] || 'skip'; return; } const t = ev(b.test); const yes = t && t.v === true; trace[b.id] = { ran: yes, v: t }; if (yes) { done = true; run(b.body); } else skipAll(b.body); });
+      if (r.els) { if (done) { trace[r.els.id] = 'skip'; skipAll(r.els.body); } else { trace[r.els.id] = { ran: true }; run(r.els.body); } }
+    }
+  }
+  function ev(e) { const v = ev0(e); trace[e.id] = { v }; return v; }
+  function ev0(e) {
+    const a = () => e.a.map(ev);
+    switch (e.op) {
+      case 'qti-variable': return env[e.at.identifier] ?? null;
+      case 'qti-correct': { const q = Q(e.at.identifier); if (!q) return null; return q.card === 'single' ? V(BT2K[q.bt], q.bt === 'float' ? +q.correct : q.correct) : V(BT2K[q.bt], q.correct, 'c'); }
+      case 'qti-base-value': { const bt = e.at['base-type']; return V(BT2K[bt], bt === 'float' || bt === 'integer' ? +e.v : bt === 'boolean' ? e.v === 'true' : e.v); }
+      case 'qti-null': return null;
+      case 'qti-map-response': { const q = Q(e.at.identifier); const r = env[q.rid]; if (!r || (r.c === 'c' && !r.v.length)) return null; const m = q.sc.map; if (!m) return null; const get = (x) => (m.entries[x] != null ? +m.entries[x] : +m.def); if (r.c === 's') return V('float', get(r.v)); let s = [...new Set(r.v)].reduce((t, x) => t + get(x), 0); if (m.lower !== '' && m.lower != null) s = Math.max(+m.lower, s); if (m.upper !== '' && m.upper != null) s = Math.min(+m.upper, s); return V('float', s); }
+      case 'qti-and': { const xs = a(); if (xs.some((x) => x && x.v === false)) return V('bool', false); if (xs.some((x) => x == null)) return null; return V('bool', true); }
+      case 'qti-or': { const xs = a(); if (xs.some((x) => x && x.v === true)) return V('bool', true); if (xs.some((x) => x == null)) return null; return V('bool', false); }
+      case 'qti-not': { const [x] = a(); return x == null ? null : V('bool', !x.v); }
+      case 'qti-is-null': { const [x] = a(); return V('bool', x == null || (x.c === 'c' && !x.v.length) || x.v === ''); }
+      case 'qti-match': { const [x, y] = a(); if (x == null || y == null) return null; if (x.c === 'c') { const p = [...new Set(x.v)].sort().join('|'), q2 = [...new Set(y.v)].sort().join('|'); return V('bool', p === q2); } return V('bool', x.v === y.v); }
+      case 'qti-equal': { const [x, y] = a(); if (x == null || y == null) return null; const m = e.at['tolerance-mode'] || 'exact'; if (m === 'exact') return V('bool', x.v === y.v); const t = String(e.at.tolerance || '0').trim().split(/[\s,]+/).map(Number); const t0 = t[0], t1 = t[1] ?? t[0]; const lo = m === 'absolute' ? x.v - t0 : x.v * (1 - t0 / 100), hi = m === 'absolute' ? x.v + t1 : x.v * (1 + t1 / 100); const L = Math.min(lo, hi), H = Math.max(lo, hi); const incL = e.at['include-lower-bound'] !== 'false', incH = e.at['include-upper-bound'] !== 'false'; return V('bool', (incL ? y.v >= L : y.v > L) && (incH ? y.v <= H : y.v < H)); }
+      case 'qti-lt': case 'qti-lte': case 'qti-gt': case 'qti-gte': { const [x, y] = a(); if (x == null || y == null) return null; const f = { 'qti-lt': x.v < y.v, 'qti-lte': x.v <= y.v, 'qti-gt': x.v > y.v, 'qti-gte': x.v >= y.v }[e.op]; return V('bool', f); }
+      case 'qti-sum': case 'qti-product': case 'qti-min': case 'qti-max': { const xs = a(); if (xs.some((x) => x == null)) return null; const nums = xs.flatMap((x) => (x.c === 'c' ? x.v : [x.v])); const k = xs.every((x) => x.k === 'int') ? 'int' : 'float'; const r = e.op === 'qti-sum' ? nums.reduce((s, v) => s + v, 0) : e.op === 'qti-product' ? nums.reduce((s, v) => s * v, 1) : e.op === 'qti-min' ? Math.min(...nums) : Math.max(...nums); return V(k, r); }
+      case 'qti-subtract': { const [x, y] = a(); if (x == null || y == null) return null; return V(x.k === 'int' && y.k === 'int' ? 'int' : 'float', x.v - y.v); }
+      case 'qti-divide': { const [x, y] = a(); if (x == null || y == null || y.v === 0) return null; return V('float', x.v / y.v); }
+      case 'qti-integer-to-float': { const [x] = a(); return x == null ? null : V('float', x.v); }
+      case 'qti-round': { const [x] = a(); return x == null ? null : V('int', Math.floor(x.v + 0.5)); }
+      case 'qti-truncate': { const [x] = a(); return x == null ? null : V('int', Math.trunc(x.v)); }
+      case 'qti-container-size': { const [x] = a(); return V('int', x == null ? 0 : x.v.length); }
+      case 'qti-member': { const [x, y] = a(); if (x == null || y == null) return null; return V('bool', y.v.includes(x.v)); }
+      default: (e.a || []).forEach(ev); return undefined; // not traced here; the engine still computes the final score
+    }
+  }
+  run(rules);
+  return { env, trace };
+}
+
+// ---- XML ----
+function exprXML(e, ind) {
+  if (e.op === 'qti-base-value') return `${ind}<qti-base-value base-type="${e.at['base-type']}">${escX(e.v)}</qti-base-value>`;
+  const at = Object.entries(e.at || {}).filter(([, v]) => v !== '' && v != null).map(([k, v]) => ` ${k}="${escX(v)}"`).join('');
+  if (!e.a || !e.a.length) return `${ind}<${e.op}${at}/>`;
+  return `${ind}<${e.op}${at}>\n${e.a.map((x) => exprXML(x, ind + '  ')).join('\n')}\n${ind}</${e.op}>`;
+}
+function ruleXML(r, ind) {
+  if (r.k === 'set') return `${ind}<qti-set-outcome-value identifier="${r.out}">\n${exprXML(r.e, ind + '  ')}\n${ind}</qti-set-outcome-value>`;
+  if (r.k === 'lookup') return `${ind}<qti-lookup-outcome-value identifier="${r.out}">\n${exprXML(r.e, ind + '  ')}\n${ind}</qti-lookup-outcome-value>`;
+  if (r.k === 'exit') return `${ind}<qti-exit-response/>`;
+  if (r.k === 'frag') return `${ind}<qti-response-processing-fragment>\n${r.body.map((x) => ruleXML(x, ind + '  ')).join('\n')}\n${ind}</qti-response-processing-fragment>`;
+  const br = r.br.map((b, i) => { const t = i ? 'qti-response-else-if' : 'qti-response-if'; return `${ind}  <${t}>\n${exprXML(b.test, ind + '    ')}${b.body.length ? '\n' + b.body.map((x) => ruleXML(x, ind + '    ')).join('\n') : ''}\n${ind}  </${t}>`; }).join('\n');
+  const el = r.els ? `\n${ind}  <qti-response-else>${r.els.body.length ? '\n' + r.els.body.map((x) => ruleXML(x, ind + '    ')).join('\n') + `\n${ind}  ` : ''}</qti-response-else>` : '';
+  return `${ind}<qti-response-condition>\n${br}${el}\n${ind}</qti-response-condition>`;
+}
+function itemXML() {
+  const I = '  ';
+  const rules = S.mode === 'standard' ? standardRules() : complete(S.rules) ? S.rules : S.lastGood || standardRules();
+  const decl = S.item.qs.map((q) => {
+    let s = `${I}<qti-response-declaration identifier="${q.rid}" cardinality="${q.card}" base-type="${q.bt}">\n${I}  <qti-correct-response>${(q.card === 'single' ? [q.correct] : q.correct).map((v) => `<qti-value>${escX(v)}</qti-value>`).join('')}</qti-correct-response>`;
+    if (q.sc.mode === 'map') { const m = q.sc.map; s += `\n${I}  <qti-mapping default-value="${m.def}"${m.lower !== '' ? ` lower-bound="${m.lower}"` : ''}${m.upper !== '' ? ` upper-bound="${m.upper}"` : ''}>\n${Object.entries(m.entries).map(([k, v]) => `${I}    <qti-map-entry map-key="${escX(k)}" mapped-value="${v}"${q.bt === 'string' ? ` case-sensitive="${!!m.cs}"` : ''}/>`).join('\n')}\n${I}  </qti-mapping>`; }
+    return s + `\n${I}</qti-response-declaration>`;
+  }).join('\n');
+  const ms = maxScore();
+  const outs = S.item.outs.map((o) => {
+    let at = ` identifier="${o.id}" cardinality="${o.card}" base-type="${o.bt}"`;
+    if (o.views.length) at += ` view="${o.views.join(' ')}"`;
+    if (o.interp) at += ` interpretation="${escX(o.interp)}"`;
+    if (o.longi) at += ` long-interpretation="${escX(o.longi)}"`;
+    if (o.nmin !== '') at += ` normal-minimum="${o.nmin}"`;
+    const nmax = o.nmax === 'auto' ? (ms != null ? fmt(ms) : '') : o.nmax; if (nmax !== '') at += ` normal-maximum="${nmax}"`;
+    if (o.mastery !== '') at += ` mastery-value="${o.mastery}"`;
+    if (o.ext) at += ` external-scored="${o.ext}"`;
+    const def = o.id === 'MAXSCORE' ? (ms != null ? fmt(ms) : '') : o.def;
+    let inner = def !== '' ? `\n${I}  <qti-default-value><qti-value>${escX(def)}</qti-value></qti-default-value>` : '';
+    if (o.table) inner += `\n${I}  <qti-interpolation-table${o.table.def !== '' ? ` default-value="${o.table.def}"` : ''}>\n${o.table.rows.map((r) => `${I}    <qti-interpolation-table-entry source-value="${r.src}"${r.incl === false ? ' include-boundary="false"' : ''} target-value="${r.tgt}"/>`).join('\n')}\n${I}  </qti-interpolation-table>`;
+    if (o.id === 'MAXSCORE' && ms == null && S.mode !== 'standard') return null;
+    return `${I}<qti-outcome-declaration${at}${inner ? `>${inner}\n${I}</qti-outcome-declaration>` : '/>'}`;
+  }).filter(Boolean).join('\n');
+  const q1 = S.item.qs[0], q2 = S.item.qs[1];
+  const body = `${I}<qti-item-body>
+${I}  <h2>${escX(S.item.title)}</h2>
+${I}  <qti-choice-interaction response-identifier="${q1.rid}" max-choices="${q1.max}">
+${I}    <qti-prompt>${escX(q1.prompt)}</qti-prompt>
+${q1.choices.map(([id, t]) => `${I}    <qti-simple-choice identifier="${id}">${escX(t)}</qti-simple-choice>`).join('\n')}
+${I}  </qti-choice-interaction>
+${I}  <p>${escX(q2.prompt)} <qti-text-entry-interaction response-identifier="${q2.rid}" expected-length="6"/> °C</p>
+${I}</qti-item-body>`;
+  const rp = rules.length ? `\n${I}<qti-response-processing>\n${rules.map((r) => ruleXML(r, I + '  ')).join('\n')}\n${I}</qti-response-processing>` : '';
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd" identifier="${S.item.ident}" title="${escX(S.item.title)}" adaptive="false" time-dependent="false" xml:lang="en">
+${decl}
+${outs}
+${body}${rp}
+</qti-assessment-item>
+`;
+}
+// ---- the real engine ----
+function engineRun(responses) {
+  try {
+    const doc = QtiEngine.parseItem(itemXML());
+    const rs = {}; S.item.qs.forEach((q) => { const r = responses[q.rid]; rs[q.rid] = r == null ? null : r.c === 'c' ? { cardinality: q.card, baseType: q.bt, value: r.v } : { cardinality: 'single', baseType: q.bt, value: r.v }; });
+    const res = QtiEngine.runResponseProcessing(doc.root, { responses: rs });
+    return { outcomes: res.outcomes, messages: res.messages };
+  } catch (err) { return { error: String(err.message || err) }; }
+}
+// ---------- UI ----------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = escX;
+const ico = (id) => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+let liveT;
+function say(msg) { const l = $('#live'); l.textContent = ''; clearTimeout(liveT); liveT = setTimeout(() => { l.textContent = msg; }, 30); $('#sb-msg').textContent = msg; }
+
+let S, UNDO = [];
+function init() {
+  NID = 0;
+  S = { item: initItem(), mode: 'standard', rules: [], lastGood: null, view: 'page', sel: null, open: { RESPONSE_1: false, RESPONSE_2: false }, closed: new Set(), openE: new Set(), focus: null, range: [],
+    tester: { RESPONSE_1: [], RESPONSE_2: '', on: false, res: null, trace: null }, done: {}, qn: false, pick: null };
+  UNDO = [];
+}
+function snap() { UNDO.push(JSON.stringify({ item: S.item, mode: S.mode, rules: S.rules, lastGood: S.lastGood })); if (UNDO.length > 100) UNDO.shift(); }
+function undo() { const u = UNDO.pop(); if (!u) { say('Nothing to undo.'); return; } Object.assign(S, JSON.parse(u)); render(); say('Undone.'); }
+function changedRules() { if (complete(S.rules)) S.lastGood = clone(S.rules); }
+
+// ---------- page view ----------
+function pageHTML() {
+  const [q1, q2] = S.item.qs;
+  const foot = (q) => `<div class="pfoot"><span class="grow">${scoreLine(q)}</span><button class="qe-btn" type="button" data-door="${q.rid}">Scoring…</button></div>`;
+  return `<article class="paper" aria-label="Item text"><h2>${esc(S.item.title)}</h2>
+    <div class="pobj" role="group" aria-label="Multiple choice question 1"><span class="otab">Multiple choice · students pick up to ${q1.max}</span><p style="font-weight:600;margin:0 0 4px">${esc(q1.prompt)}</p><ol>${q1.choices.map(([id, t]) => `<li class="${q1.correct.includes(id) ? 'ok' : ''}"><span class="ctl" aria-hidden="true"></span>${esc(t)}${q1.correct.includes(id) ? ' <span class="ok-t" style="font:600 12px var(--qe-font-ui)">✓ Correct</span>' : ''}</li>`).join('')}</ol>${foot(q1)}</div>
+    <div class="pobj" role="group" aria-label="Answer box question 2"><span class="otab">Answer box · a number</span><p style="margin:0">${esc(q2.prompt)} <span class="box">${esc(q2.correct)}</span> °C</p>${foot(q2)}</div>
+  </article>`;
+}
+function scoreLine(q) {
+  if (S.mode === 'custom') return `Scored by your own rules · <a href="#" data-door="${q.rid}">see Scoring</a>`;
+  const m = q.sc.mode;
+  if (m === 'match') return `${q.sc.pts} point${q.sc.pts === 1 ? '' : 's'} when the answer is correct`;
+  if (m === 'map') return `points per answer · up to ${fmt(qMax(q))}`;
+  if (m === 'tol') return `${q.sc.pts} point${q.sc.pts === 1 ? '' : 's'} for ${q.correct} ± ${q.sc.tol.v}`;
+  return 'not scored';
+}
+
+// ---------- scoring view ----------
+function scoringHTML() {
+  const ms = maxScore();
+  const std = S.mode === 'standard';
+  const eq = std || isStandardEquivalent();
+  const mode = `<div class="mode" role="group" aria-label="How this item scores">
+    <span class="sum"><b>How this item scores:</b> ${std ? 'SCORE = the sum of the questions' : `your own rules${S.rules.length ? ` (${S.rules.length} rule${S.rules.length === 1 ? '' : 's'})` : ''}`} · MAXSCORE ${ms != null ? `<b>${fmt(ms)}</b>${std ? ' (calculated)' : ' (set by you)'}` : '<b>unknown</b>'}<br><span class="formula">${std ? `SCORE = ${S.item.qs.map((q) => `Q${q.n}`).join(' + ')}` : 'SCORE = see rule list below'}</span></span>
+    <span class="qe-segment" role="group" aria-label="Scoring layer"><button type="button" id="mode-std" aria-pressed="${std}">Points per question</button><button type="button" id="mode-cus" aria-pressed="${!std}">Own rules</button></span></div>`;
+  // layer 1
+  const rows = S.item.qs.map((q) => {
+    const sel = S.sel && S.sel.kind === 'q' && S.sel.id === q.rid;
+    const how = `<select class="qe-input" style="width:auto" id="how-${q.rid}" data-how="${q.rid}" aria-label="How Question ${q.n} scores" ${std ? '' : 'disabled'}>${[['match', 'Correct answer gives points'], ['map', 'Points per answer'], ...(q.bt === 'float' || q.bt === 'integer' ? [['tol', 'Correct number with a margin']] : []), ['none', 'Not scored']].map(([v, t]) => `<option value="${v}" ${q.sc.mode === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+    const pts = q.sc.mode === 'match' || q.sc.mode === 'tol' ? `<input class="qe-input num" type="number" min="0" step="0.5" id="pts-${q.rid}" data-pts="${q.rid}" value="${q.sc.pts}" aria-label="Points for Question ${q.n}" ${std ? '' : 'disabled'}>` : `<span>${fmt(qMax(q))}</span>`;
+    const open = S.open[q.rid] && (q.sc.mode === 'map' || q.sc.mode === 'tol');
+    return `<tr class="${sel ? 'sel' : ''}" data-qrow="${q.rid}"><td><button class="qe-btn" type="button" data-qsel="${q.rid}" aria-expanded="${!!open}" aria-controls="sub-${q.rid}" style="border:0;background:none;padding:0;font-weight:600">${ico('i-chev')} Question ${q.n}</button><div class="muted" style="font-size:var(--qe-fs-s);max-width:42ch">${esc(q.prompt)}</div></td><td>${q.type === 'choice' ? 'Multiple choice' : 'Answer box (number)'}</td><td>${how}</td><td class="n">${pts}</td></tr>${open ? `<tr id="sub-${q.rid}"><td colspan="4" style="padding:0">${subEditor(q, std)}</td></tr>` : ''}`;
+  }).join('');
+  const layer1 = `<section class="layer" aria-labelledby="l1"><h2 id="l1"><span class="step">1</span>Points per question ${std ? '<span class="active">● in use</span>' : ''}</h2>
+    <p class="sub">${std ? 'Each question adds its points to SCORE. No rules needed.' : 'Your own rules decide the score now. The answer keys and point tables below are still used by them.'}</p>
+    <div class="card"><table class="grid" aria-label="Points per question"><thead><tr><th scope="col">Question</th><th scope="col">Type</th><th scope="col">How it scores</th><th scope="col" style="text-align:right">Points</th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="3">Maximum (MAXSCORE)</td><td class="n" id="maxcell">${ms != null ? fmt(ms) : 'unknown'}</td></tr></tfoot></table></div></section>`;
+  // layer 2
+  const orow = S.item.outs.map((o) => { const sel = S.sel && S.sel.kind === 'out' && S.sel.id === o.id; const def = o.id === 'MAXSCORE' ? (ms != null ? fmt(ms) : '—') : o.def || '—'; return `<tr class="${sel ? 'sel' : ''}"><td><button class="qe-btn" type="button" data-osel="${o.id}" style="border:0;background:none;padding:0;font-weight:600">${o.id}</button> <span class="qn">qti-outcome-declaration</span></td><td>${kindText({ k: BT2K[o.bt], c: 's' })}</td><td>${esc(def)}${o.id === 'MAXSCORE' && std ? ' <span class="muted">(calculated)</span>' : ''}</td><td>${o.views.length ? o.views.join(', ') : '<span class="muted">everyone</span>'}</td><td>${o.table ? `${o.table.rows.length} rows · <button class="qe-btn" type="button" data-otab="${o.id}">Table…</button>` : '<span class="muted">—</span>'}</td></tr>${S.open['T_' + o.id] && o.table ? `<tr><td colspan="5" style="padding:0">${tableEditor(o)}</td></tr>` : ''}`; }).join('');
+  const layer2 = `<section class="layer" aria-labelledby="l2"><h2 id="l2"><span class="step">2</span>Results</h2>
+    <p class="sub">What the item reports: SCORE and MAXSCORE, and your own results such as a grade. Select one for all its settings.</p>
+    <div class="card"><table class="grid" aria-label="Results"><thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Starts at</th><th scope="col">Shown to</th><th scope="col">Lookup table</th></tr></thead><tbody>${orow}</tbody></table>
+    <div class="rulesbar" style="border-bottom:0;border-top:1px solid var(--qe-rule)"><button class="qe-btn" type="button" id="addout">${ico('i-plus')} Add a result…</button><span class="muted" style="font-size:var(--qe-fs-s)">Template variables: none (step 6) · Context: QTI_CONTEXT is built in${S.item.ctx.length ? ' · ' + S.item.ctx.map((c) => c.id).join(', ') : ''}</span><span class="grow"></span><button class="qe-btn" type="button" id="addctx">Add a context variable…</button></div></div></section>`;
+  // layer 3
+  const ps = std ? [] : problemsOfRules(S.rules).filter((p) => p.sev === 'e');
+  const layer3 = `<section class="layer" aria-labelledby="l3"><h2 id="l3"><span class="step">3</span>Rules ${!std ? '<span class="active">● in use</span>' : '<span class="muted" style="font-size:var(--qe-fs-s);font-weight:400">written for you, read-only</span>'}</h2>
+    <p class="sub">${std ? 'These are the rules the standard writes. To change them, switch to Own rules: you start from exactly these.' : `${ps.length ? `<span class="err-t">Draft: ${ps.length} place${ps.length === 1 ? '' : 's'} to fill. The item keeps the last complete rules until then.</span>` : 'Complete.'} ${eq ? '<span class="ok-t">Same as the standard</span>: you can go back without losing anything.' : ''}`}</p>
+    <div class="card">${testerHTML()}
+    <div class="rulesbar">${std ? `<button class="qe-btn" type="button" id="tocustom">Edit as own rules…</button>` : `<button class="qe-btn" type="button" id="addrule">${ico('i-plus')} Add a rule</button><button class="qe-btn" type="button" id="wrapif" title="Ctrl+Shift+I">Put in “If … otherwise”</button><button class="qe-btn" type="button" id="readrule" title="Ctrl+Shift+R">${ico('i-speak')} Read aloud</button>`}<span class="grow"></span><button class="qe-btn" type="button" id="collapseall">Collapse all</button><button class="qe-btn" type="button" id="expandall">Expand all</button></div>
+    <ul class="tree" role="tree" aria-label="Rules${std ? ' (read-only)' : ''}" aria-multiselectable="true" id="tree">${treeHTML()}</ul>
+    <div class="rsum">In short: ${activeRules().map((r, i) => `${i + 1}. ${esc(ruleSay(r))}`).join(' · ')}</div></div></section>`;
+  return `<div class="sv">${mode}${layer1}${layer2}${layer3}</div>`;
+}
+function subEditor(q, std) {
+  if (q.sc.mode === 'map') {
+    const m = q.sc.map;
+    return `<div class="sub-editor" role="group" aria-label="Points per answer, Question ${q.n}"><table class="grid" aria-label="Points per answer"><thead><tr><th scope="col">Answer</th><th scope="col">Points</th></tr></thead><tbody>${q.choices.map(([id, t]) => `<tr><td>${id}. ${esc(t)} ${q.correct.includes(id) ? '<span class="ok-t">✓</span>' : ''} <span class="qn">map-key="${id}"</span></td><td><input class="qe-input num" type="number" step="0.5" id="me-${q.rid}-${id}" data-me="${q.rid}" data-key="${id}" value="${m.entries[id] ?? ''}" aria-label="Points for ${esc(t)}"></td></tr>`).join('')}</tbody></table>
+      <div class="row"><label>Any other answer <input class="qe-input num" type="number" step="0.5" id="md-${q.rid}" data-mdef="${q.rid}" value="${m.def}"></label><label>Total at least <input class="qe-input num" type="number" step="0.5" id="ml-${q.rid}" data-mlo="${q.rid}" value="${m.lower}" placeholder="—"></label><label>at most <input class="qe-input num" type="number" step="0.5" id="mu-${q.rid}" data-mup="${q.rid}" value="${m.upper}" placeholder="—"></label><button class="qe-btn" type="button" data-mfill="${q.rid}">Fill from the correct answer</button></div>
+      <p class="help" style="margin:0">Each different answer counts once. “At least / at most” limit the total of several answers, so a wrong pick cannot make it negative. <span class="qn">qti-mapping default-value · lower-bound · upper-bound</span></p></div>`;
+  }
+  const t = q.sc.tol; const lo = t.mode === 'absolute' ? +q.correct - t.v : +q.correct * (1 - t.v / 100), hi = t.mode === 'absolute' ? +q.correct + t.v : +q.correct * (1 + t.v / 100);
+  return `<div class="sub-editor" role="group" aria-label="Margin, Question ${q.n}"><div class="row"><label>Correct number <input class="qe-input num" id="tc-${q.rid}" data-tcor="${q.rid}" value="${esc(q.correct)}"></label><label>Margin ± <input class="qe-input num" type="number" min="0" step="0.1" id="tv-${q.rid}" data-tval="${q.rid}" value="${t.v}"></label><select class="qe-input" style="width:auto" id="tm-${q.rid}" data-tmode="${q.rid}" aria-label="Margin as"><option value="absolute" ${t.mode === 'absolute' ? 'selected' : ''}>units</option><option value="relative" ${t.mode === 'relative' ? 'selected' : ''}>percent</option></select><label><input type="checkbox" class="qe-checkbox" id="tb-${q.rid}" data-tbound="${q.rid}" ${t.lo !== false ? 'checked' : ''}> include the edges</label></div>
+    <p class="help" style="margin:0">Counts as correct: <b>${fmt(lo)} to ${fmt(hi)}</b>${t.lo !== false ? ', edges included' : ', edges not included'}. Written as “equals (with a margin)” around the correct number. <span class="qn">qti-equal tolerance-mode="${t.mode}" tolerance="${t.v}"</span></p></div>`;
+}
+function tableEditor(o) {
+  const t = o.table;
+  return `<div class="sub-editor" role="group" aria-label="Lookup table of ${o.id}"><table class="grid" aria-label="Lookup table rows"><thead><tr><th scope="col">When the value is at least</th><th scope="col">${o.id} becomes</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody>${t.rows.map((r, i) => `<tr><td><input class="qe-input num" id="ts-${i}" data-tsrc="${i}" value="${r.src}" aria-label="Row ${i + 1}: at least"></td><td><input class="qe-input num" id="tt-${i}" data-ttgt="${i}" value="${r.tgt}" aria-label="Row ${i + 1}: becomes"></td><td><button class="qe-btn" type="button" data-tdel="${i}" aria-label="Remove row ${i + 1}">×</button></td></tr>`).join('')}</tbody></table>
+    <div class="row"><button class="qe-btn" type="button" id="trow">${ico('i-plus')} Add a row</button><label>Otherwise <input class="qe-input num" id="tdef" value="${t.def}"></label></div>
+    <p class="help" style="margin:0">Read from the top: the first row that fits wins. <span class="qn">qti-interpolation-table · source-value · target-value · default-value</span> Text grades (A, B …) are not possible: a QTI match table cannot hold text (spec error, ADR 0014).</p></div>`;
+}
+
+// ---------- tree ----------
+function flatRows() {
+  const rules = activeRules(); const rows = [];
+  const addExpr = (e, want, lvl, pid, holder) => { const kids = e.a || []; rows.push({ id: e.id, pid, lvl, kind: e.op === 'slot' ? 'slot' : 'expr', node: e, want, holder, hasKids: kids.length > 0 }); kids.forEach((x, i) => addExpr(x, wantOf(e.op, i, kids), lvl + 1, e.id, { expr: e, index: i })); };
+  const addRules = (list, lvl, pid) => list.forEach((r, i) => {
+    const hasKids = r.k === 'set' || r.k === 'lookup' || r.k === 'cond' || (r.k === 'frag' && r.body.length);
+    rows.push({ id: r.id, pid, lvl, kind: 'rule', node: r, list, index: i, hasKids });
+    if (r.k === 'set' || r.k === 'lookup') addExpr(r.e, r.k === 'set' ? outWant(r.out) : { k: 'num', c: 's' }, lvl + 1, r.id, { rule: r });
+    if (r.k === 'cond') {
+      r.br.forEach((b, bi) => { rows.push({ id: b.id, pid: r.id, lvl: lvl + 1, kind: 'branch', node: b, rule: r, bi, hasKids: true }); addExpr(b.test, { k: 'bool', c: 's' }, lvl + 2, b.id, { branch: b }); addRules(b.body, lvl + 2, b.id); });
+      if (r.els) { rows.push({ id: r.els.id, pid: r.id, lvl: lvl + 1, kind: 'else', node: r.els, rule: r, hasKids: r.els.body.length > 0 }); addRules(r.els.body, lvl + 2, r.els.id); }
+    }
+    if (r.k === 'frag') addRules(r.body, lvl + 1, r.id);
+  });
+  addRules(rules, 0, null);
+  const by = Object.fromEntries(rows.map((r) => [r.id, r]));
+  const isOpen = (r) => (r.kind === 'expr' ? S.openE.has(r.id) : !S.closed.has(r.id));
+  rows.forEach((r) => { let p = r.pid ? by[r.pid] : null, vis = true; while (p) { if (!isOpen(p)) { vis = false; break; } p = p.pid ? by[p.pid] : null; } r.vis = vis; r.open = isOpen(r); });
+  return rows;
+}
+function rowLabel(r) {
+  if (r.kind === 'rule') { const n = r.node; if (n.k === 'cond' && r.open) { const nb = n.br.length + (n.els ? 1 : 0); return `<span class="sr">${esc(ruleSay(n))}</span><span aria-hidden="true"><span class="kw">If</span> …${n.els ? ' <span class="kw">otherwise</span> …' : ''} <span class="muted">(${nb} branch${nb === 1 ? '' : 'es'})</span></span>`; } return esc(ruleSay(n)).replace(/^(Set|Add|Look up|If|Stop scoring here|Group)/, '<span class="kw">$1</span>'); }
+  if (r.kind === 'branch') return `<span class="kw">${r.bi ? 'Otherwise, if' : 'If'}</span> ${esc(plainSay(r.node.test))}`;
+  if (r.kind === 'else') return '<span class="kw">Otherwise</span>';
+  if (r.kind === 'slot') return `<span class="sr">Empty: </span><span class="slot">choose ${esc(kindText(r.want))}</span>`;
+  const t = esc(plainSay(r.node)); return t;
+}
+function rowSpeech(r) {
+  if (r.kind === 'rule') return ruleSay(r.node);
+  if (r.kind === 'branch') return `${r.bi ? 'Otherwise, if' : 'If'} ${plainSay(r.node.test)}`;
+  if (r.kind === 'else') return 'Otherwise';
+  if (r.kind === 'slot') return `Empty: choose ${kindText(r.want)}`;
+  const t = typeOf(r.node); return `${plainSay(r.node)}, gives ${kindText(t)}${fits(r.want, t) ? '' : `, but this place needs ${kindText(r.want)}`}`;
+}
+function traceBadge(r) {
+  const tr = S.tester.on && S.tester.trace ? S.tester.trace[r.id] : undefined;
+  if (tr === undefined) return '';
+  if (tr === 'skip') return '<span class="tv skip">skipped</span>';
+  const v = tr.v; const vs = v === undefined ? (tr.ran ? 'ran' : '') : v == null ? 'NULL' : v.c === 'c' ? `{${v.v.join(', ')}}` : v.k === 'bool' ? (v.v ? 'true' : 'false') : typeof v.v === 'number' ? fmt(v.v) : v.v;
+  if (r.kind === 'branch' || r.kind === 'else') return `<span class="tv ${tr.ran ? 'ran' : 'skip'}">${tr.ran ? 'taken' : 'not taken'}${v != null && v !== undefined ? ` · ${vs}` : ''}</span>`;
+  if (r.kind === 'rule' && r.node.k === 'cond') return '';
+  const cls = v == null ? (v === undefined ? 'on' : 'null') : v.k === 'bool' ? String(v.v) : 'on';
+  return `<span class="tv ${cls}">${r.kind === 'rule' ? '→ ' : '= '}${esc(vs)}</span>`;
+}
+function treeHTML() {
+  const rows = flatRows().filter((r) => r.vis);
+  if (!rows.length) return '<li class="muted" style="padding:8px 12px">No rules. Add a rule.</li>';
+  const foc = S.focus && rows.some((r) => r.id === S.focus) ? S.focus : rows[0].id;
+  return rows.map((r) => {
+    const t = r.kind === 'expr' ? typeOf(r.node) : null; const bad = r.kind === 'expr' && !fits(r.want, t);
+    const ty = r.kind === 'expr' ? `<span class="ty${bad ? ' bad' : ''}"><span class="sr">, ${bad ? 'gives ' + esc(kindText(t)) + ', but this place ' : 'gives '}</span>${bad ? `needs ${esc(kindText(r.want))}` : esc(kindText(t))}</span>` : r.kind === 'slot' ? `<span class="ty">${esc(kindText(r.want))}</span>` : '';
+    const qn = r.kind === 'expr' || r.kind === 'slot' ? (r.kind === 'slot' ? '' : r.node.op) : r.kind === 'rule' ? ({ set: 'qti-set-outcome-value', lookup: 'qti-lookup-outcome-value', cond: 'qti-response-condition', exit: 'qti-exit-response', frag: 'qti-response-processing-fragment' })[r.node.k] : r.kind === 'branch' ? (r.bi ? 'qti-response-else-if' : 'qti-response-if') : 'qti-response-else';
+    const sel = r.id === S.focus || S.range.includes(r.id);
+    return `<li class="tr ${r.kind === 'rule' ? 'rule-row' : ''}${S.range.includes(r.id) ? ' insel' : ''}" role="treeitem" id="row-${r.id}" data-row="${r.id}" aria-level="${r.lvl + 1}" ${r.hasKids ? `aria-expanded="${r.open}"` : ''} aria-selected="${sel}" tabindex="${r.id === foc ? 0 : -1}" style="--lvl:${r.lvl}">
+      <span class="tw${r.open ? ' open' : ''}" aria-hidden="true">${r.hasKids ? '<svg class="i"><use href="#i-chev"/></svg>' : ''}</span><span class="sent">${rowLabel(r)} <span class="qn">${qn}</span></span>${ty}${traceBadge(r)}</li>`;
+  }).join('');
+}
+
+// ---------- tester ----------
+function testerHTML() {
+  const [q1, q2] = S.item.qs; const t = S.tester;
+  let res = '';
+  if (t.res) {
+    if (t.res.error) res = `<span class="err-t">Engine: ${esc(t.res.error)}</span>`;
+    else {
+      const out = t.res.outcomes; const names = S.item.outs.map((o) => o.id);
+      const agree = names.every((n) => { const a = out[n] ? out[n].value : null, b = t.env[n] ? t.env[n].v : null; return (a == null && b == null) || Math.abs((a ?? NaN) - (b ?? NaN)) < 1e-9 || a === b; });
+      res = `<span class="outs" role="status" id="tres">${names.map((n) => `${n} <b>${out[n] && out[n].value != null ? fmt(out[n].value) : 'NULL'}</b>`).join(' · ')}</span> <span class="engine ${agree ? 'ok-t' : 'err-t'}">${ico(agree ? 'i-ok' : 'i-warn')} ${agree ? 'the app’s engine gives the same as the rule list' : 'engine and rule list differ'}</span>`;
+    }
+  }
+  return `<div class="tester" role="group" aria-labelledby="tst-t"><div class="row"><b id="tst-t">Try answers</b><span class="muted" style="font-size:var(--qe-fs-s)">Runs the rules with these answers, using the app’s scoring engine.</span></div>
+    <div class="row"><span>Question 1:</span>${q1.choices.map(([id, txt]) => `<label><input type="checkbox" class="qe-checkbox" id="t1-${id}" data-t1="${id}" ${t.RESPONSE_1.includes(id) ? 'checked' : ''}> ${esc(txt)}</label>`).join('')}</div>
+    <div class="row"><label>Question 2: <input class="qe-input num" id="t2" value="${esc(t.RESPONSE_2)}" placeholder="no answer"></label> °C <span class="muted">Quick:</span><button class="qe-btn" type="button" data-preset="all">both right</button><button class="qe-btn" type="button" data-preset="one">one gas right</button><button class="qe-btn" type="button" data-preset="none">no answers</button></div>
+    <div class="row"><button class="qe-btn qe-btn-default" type="button" id="trun">${ico('i-play')} Score these answers</button><label><input type="checkbox" class="qe-checkbox" id="tshow" ${t.on ? 'checked' : ''}> Show values in the rules</label>${res}</div></div>`;
+}
+function testerResponses() { const t = S.tester; return { RESPONSE_1: t.RESPONSE_1.length ? V('id', [...t.RESPONSE_1], 'c') : null, RESPONSE_2: String(t.RESPONSE_2).trim() === '' ? null : V('float', +String(t.RESPONSE_2).replace(',', '.')) }; }
+function runTester() {
+  const rs = testerResponses(); const rules = S.mode === 'standard' ? activeRules() : complete(S.rules) ? S.rules : null;
+  if (!rules) { say('The rules have empty places; the tester uses complete rules only. Fill them first (see Problems).'); return; }
+  const { env, trace } = evalRules(rules, rs);
+  S.tester.env = env; S.tester.trace = trace; S.tester.on = true; S.tester.res = engineRun(rs);
+  S.done.p6 = S.done.p6 || (S.mode === 'custom' && S.done.p4);
+  render();
+  const o = S.tester.res.outcomes || {}; say(`Scored: ${S.item.outs.map((x) => `${x.id} ${o[x.id] && o[x.id].value != null ? fmt(o[x.id].value) : 'NULL'}`).join(', ')}.`);
+}
+
+// ---------- properties ----------
+function propsHTML() {
+  const s = S.sel;
+  if (S.view === 'page' || !s) return `<p class="muted" style="margin:0">${S.view === 'page' ? 'Use “Scoring…” under a question, or the Scoring view (Ctrl+Shift+4).' : 'Select a question, a result or a rule.'}</p>`;
+  if (s.kind === 'q') { const q = Q(s.id); return `<h3>Question ${q.n}</h3><div class="explain">${esc(q.prompt)}</div><div class="pfield"><span>Answer stored as</span><span>${q.card === 'single' ? 'one' : 'several'} ${kindText({ k: BT2K[q.bt], c: 's' })}${q.card === 'single' ? '' : 's'}</span><span class="qn">${q.rid} · ${q.bt} · ${q.card}</span></div><div class="pfield"><span>Correct answer</span><span>${esc(q.card === 'single' ? q.correct : q.correct.join(', '))}</span><span class="qn">qti-correct-response</span></div><div class="pfield"><span>Maximum</span><span>${fmt(qMax(q))}</span><span class="help">ADR 0029: ${q.sc.mode === 'map' ? 'the best answers together, within “at most”' : 'its points'}.</span></div>`; }
+  if (s.kind === 'out') return outProps(OUT(s.id));
+  const r = flatRows().find((x) => x.id === s.id); if (!r) return '';
+  return nodeProps(r);
+}
+function outProps(o) {
+  const ro = S.mode === 'standard' && o.id === 'MAXSCORE';
+  const fld = (id, lab, ctl, help, qn) => `<div class="pfield"><label for="${id}">${lab}</label>${ctl}${help ? `<span class="help">${help}</span>` : ''}<span class="qn">${qn}</span></div>`;
+  return `<h3>Result ${o.id}</h3>
+    ${fld('o-kind', 'Kind', `<select class="qe-input" id="o-kind" ${o.fixed ? 'disabled' : ''}>${['float', 'integer', 'boolean', 'identifier', 'string'].map((b) => `<option value="${b}" ${o.bt === b ? 'selected' : ''}>${kindText({ k: BT2K[b], c: 's' })}</option>`).join('')}</select>`, o.fixed ? 'SCORE and MAXSCORE are always numbers with decimals (OUT-01).' : '', 'base-type · cardinality single')}
+    ${fld('o-def', 'Starts at', `<input class="qe-input" id="o-def" value="${esc(o.id === 'MAXSCORE' ? (maxScore() ?? '') : o.def)}" ${ro ? 'disabled' : ''}>`, ro ? 'Calculated from the questions (ADR 0029).' : o.id === 'MAXSCORE' ? 'Own rules: not calculated any more. Check it.' : 'Reset before every scoring.', 'qti-default-value')}
+    <div class="pfield"><span>Shown to</span><span>${['candidate', 'scorer', 'author', 'proctor', 'tutor', 'testConstructor'].map((v) => `<label style="display:inline-flex;gap:3px;margin-right:6px"><input type="checkbox" class="qe-checkbox" data-oview="${v}" ${o.views.includes(v) ? 'checked' : ''}> ${v}</label>`).join('')}</span><span class="help">None ticked: everyone.</span><span class="qn">view</span></div>
+    ${fld('o-int', 'Meaning', `<input class="qe-input" id="o-int" value="${esc(o.interp)}">`, '', 'interpretation')}
+    ${fld('o-li', 'More about it (link)', `<input class="qe-input" id="o-li" value="${esc(o.longi)}" placeholder="https://…">`, '', 'long-interpretation')}
+    <div class="pfield"><span>Normal range</span><span class="row"><input class="qe-input num" id="o-nmin" value="${esc(o.nmin)}" placeholder="0" aria-label="Normal minimum"> to <input class="qe-input num" id="o-nmax" value="${esc(o.nmax === 'auto' ? (maxScore() ?? '') : o.nmax)}" ${o.nmax === 'auto' ? 'disabled' : ''} aria-label="Normal maximum"></span>${o.nmax === 'auto' ? '<span class="help">SCORE’s maximum follows MAXSCORE.</span>' : ''}<span class="qn">normal-minimum · normal-maximum</span></div>
+    ${fld('o-mas', 'Pass mark', `<input class="qe-input num" id="o-mas" value="${esc(o.mastery)}">`, 'Between the normal minimum and maximum (OUTCOME-01).', 'mastery-value')}
+    ${fld('o-ext', 'Scored outside', `<select class="qe-input" id="o-ext"><option value="">No: these rules set it</option><option value="human" ${o.ext === 'human' ? 'selected' : ''}>By a person</option><option value="externalMachine" ${o.ext === 'externalMachine' ? 'selected' : ''}>By another system</option></select>`, 'Never on a result the rules set (ADR 0032).', 'external-scored')}
+    ${fld('o-vref', 'Linked variable', `<input class="qe-input" id="o-vref" value="${esc(o.vref)}">`, 'Free field; the spec does not say what it points to (ADR 0014).', 'variable-identifier-ref')}
+    <div class="pfield"><span>Lookup table</span><span>${o.table ? `<button class="qe-btn" type="button" data-otab="${o.id}">Edit the table…</button>` : `<button class="qe-btn" type="button" id="o-addtab">Add a table from number ranges…</button>`}</span><span class="help">Match tables cannot hold real values in QTI (ADR 0014): not offered.</span><span class="qn">qti-interpolation-table</span></div>`;
+}
+function nodeProps(r) {
+  const ro = S.mode === 'standard';
+  let h = `<h3>${r.kind === 'rule' ? 'Rule' : r.kind === 'branch' ? 'Branch' : r.kind === 'else' ? 'Otherwise' : r.kind === 'slot' ? 'Empty place' : 'Value'}</h3><div class="explain" id="np-say">${esc(rowSpeech(r))}</div>`;
+  if (ro) h += `<p class="help" style="margin:0">Written for you by the standard. <button class="qe-btn" type="button" id="np-tocustom">Edit as own rules…</button></p>`;
+  if (r.kind === 'rule' && (r.node.k === 'set' || r.node.k === 'lookup')) h += `<div class="pfield"><label for="np-out">Result</label><select class="qe-input" id="np-out" ${ro ? 'disabled' : ''}>${S.item.outs.filter((o) => r.node.k === 'set' || o.table).map((o) => `<option ${o.id === r.node.out ? 'selected' : ''}>${o.id}</option>`).join('')}</select><span class="qn">identifier</span></div>`;
+  if (r.kind === 'rule' && r.node.k === 'cond' && !ro) h += `<div class="row"><button class="qe-btn" type="button" id="np-elif">Add “otherwise, if”</button>${r.node.els ? '' : '<button class="qe-btn" type="button" id="np-else">Add “otherwise”</button>'}</div>`;
+  if (r.kind === 'slot') h += `<p class="help" style="margin:0">Needs ${esc(kindText(r.want))}. Press Enter to choose.</p><button class="qe-btn" type="button" id="np-pick" ${ro ? 'disabled' : ''}>Choose…</button>`;
+  if (r.kind === 'expr') {
+    const c = CATBY[r.node.op]; const t = typeOf(r.node);
+    h += `<div class="pfield"><span>Kind</span><span>${esc(c.name)}</span><span class="qn">${r.node.op} · group ${c.g}</span></div><div class="pfield"><span>Gives</span><span>${esc(kindText(t))}</span></div><div class="pfield"><span>Needs here</span><span class="${fits(r.want, t) ? '' : 'err-t'}">${esc(kindText(r.want))}</span></div>`;
+    if (!fits(r.want, t) && r.want.k === 'float' && t && t.k === 'int') h += `<button class="qe-btn" type="button" id="np-tofloat">Make it a decimal number (wrap in “as a decimal number”)</button>`;
+    if (r.node.op === 'qti-base-value') h += `<div class="pfield"><label for="np-bv">Value</label><input class="qe-input" id="np-bv" value="${esc(r.node.v)}" ${ro ? 'disabled' : ''}></div><div class="pfield"><label for="np-bt">Type</label><select class="qe-input" id="np-bt" ${ro ? 'disabled' : ''}>${Object.keys(BT2K).map((b) => `<option ${r.node.at['base-type'] === b ? 'selected' : ''}>${b}</option>`).join('')}</select><span class="qn">base-type</span></div>`;
+    (c.attrs || []).forEach((a) => { if (r.node.op === 'qti-base-value') return; const v = r.node.at[a.n] ?? ''; h += `<div class="pfield"><label for="np-at-${a.n}">${a.n}${a.req ? ' *' : ''}</label>${a.n === 'identifier' ? `<select class="qe-input" id="np-at-${a.n}" data-at="${a.n}" ${ro ? 'disabled' : ''}>${[...S.item.qs.map((q) => q.rid), ...S.item.outs.map((o) => o.id), ...Object.keys(BUILTIN)].map((id) => `<option value="${id}" ${id === v ? 'selected' : ''}>${esc(vname(id))}${Q(id) ? ` (${id})` : ''}</option>`).join('')}</select>` : a.en ? `<select class="qe-input" id="np-at-${a.n}" data-at="${a.n}" ${ro ? 'disabled' : ''}>${a.req ? '' : '<option value="">(default)</option>'}${a.en.map((x) => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('')}</select>` : `<input class="qe-input" id="np-at-${a.n}" data-at="${a.n}" value="${esc(v)}" ${ro ? 'disabled' : ''}>`}${a.v ? '<span class="help">A number, or the name of a variable.</span>' : ''}${a.old ? '<span class="help">Old: use “text appears in text”.</span>' : ''}</div>`; });
+    if (c.nul) h += `<div class="explain"><b>Good to know.</b> ${esc(c.nul)}</div>`;
+    h += `<div class="explain"><b>No answer?</b> Most values become NULL when there is no answer, and a condition that is NULL counts as <i>not true</i>: its branch is skipped.</div>`;
+  }
+  return h;
+}
+
+// ---------- problems ----------
+function allProblems() {
+  const ps = [];
+  if (S.mode === 'standard') S.item.qs.forEach((q) => { if (q.bt === 'float' && q.sc.mode === 'match') ps.push({ sev: 'w', rule: 'EXPR-03', text: `Question ${q.n} compares a decimal number exactly (21.5 ≠ 21.50000001). Choose “Correct number with a margin”.`, q: q.rid }); });
+  if (S.mode === 'custom') { problemsOfRules(S.rules).forEach((p) => ps.push(p)); if (maxScore() == null) ps.push({ sev: 'w', rule: 'ADR 0029', text: 'MAXSCORE is unknown with own rules: set it under Results.' }); else ps.push({ sev: 'n', rule: 'ADR 0029', text: `Own rules: MAXSCORE (${fmt(maxScore())}) is not calculated any more. Check it when you change the rules.`, out: 'MAXSCORE' }); }
+  S.item.outs.forEach((o) => { if (o.table && !(S.mode === 'custom' ? S.rules : []).some(function f(r) { return (r.k === 'lookup' && r.out === o.id) || (r.br && r.br.some((b) => b.body.some(f))) || (r.els && r.els.body.some(f)); })) ps.push({ sev: 'w', rule: 'RP-02', text: `${o.id} has a lookup table, but no rule looks it up.`, out: o.id }); });
+  return ps;
+}
+function renderProblems() {
+  const ps = allProblems(); const e = ps.filter((p) => p.sev === 'e').length, w = ps.filter((p) => p.sev === 'w').length;
+  $('#sb-probs').innerHTML = !e && !w ? `<span class="ok-t">${ico('i-ok')} No problems</span>` : `${e ? `<span class="err-t">${ico('i-error')} ${e} error${e === 1 ? '' : 's'}</span>` : ''} ${w ? `<span class="warn-t">${ico('i-warn')} ${w} warning${w === 1 ? '' : 's'}</span>` : ''}`;
+  $('#problems').innerHTML = ps.map((p, k) => `<li><button type="button" class="qe-problem qe-sev-${p.sev === 'e' ? 'error' : p.sev === 'w' ? 'warning' : 'note'}" data-prob="${k}"><span class="qe-problem-sev">${p.sev === 'e' ? ico('i-error') + ' Error' : p.sev === 'w' ? ico('i-warn') + ' Warning' : '○ Note'}</span><span class="qe-problem-msg">${esc(p.text)}</span><span class="qe-problem-place">${esc(p.rule)}</span></button></li>`).join('') || '<li class="muted" style="padding:6px 12px">No problems in this item.</li>';
+  $$('#problems [data-prob]').forEach((b) => b.onclick = () => { const p = ps[+b.dataset.prob]; S.view = 'scoring'; if (p.id) { revealRow(p.id); S.focus = p.id; S.sel = { kind: 'node', id: p.id }; } else if (p.out) S.sel = { kind: 'out', id: p.out }; else if (p.q) { S.sel = { kind: 'q', id: p.q }; } render(); const el = p.id ? $(`#row-${p.id}`) : p.q ? $(`#how-${p.q}`) : $(`[data-osel="${p.out}"]`); el && el.focus(); });
+}
+function revealRow(id) { const rows = flatRows(); const by = Object.fromEntries(rows.map((r) => [r.id, r])); let p = by[id] && by[id].pid ? by[by[id].pid] : null; while (p) { if (p.kind === 'expr') S.openE.add(p.id); else S.closed.delete(p.id); p = p.pid ? by[p.pid] : null; } }
+
+// ---------- render ----------
+function renderPath() {
+  const d = S.done; const [q1, q2] = S.item.qs;
+  d.p1 = d.p1 || (q1.sc.mode === 'map' && qMax(q1) === 2 && Object.values(q1.sc.map.entries).some((v) => +v > 0 && +v < 2));
+  d.p2 = d.p2 || (q2.sc.mode === 'tol' && +q2.sc.tol.v === 0.5 && q2.sc.tol.mode === 'absolute');
+  d.p3 = d.p3 || (d.p1 && d.p2 && S.mode === 'custom' && S.convertedEqual);
+  d.p4 = d.p4 || (S.mode === 'custom' && complete(S.rules) && S.rules.some((r) => r.k === 'cond' && r.els && r.br[0].test.op === 'qti-and' && r.br[0].body.some((b) => b.k === 'set' && b.e.op === 'qti-base-value' && +b.e.v === 3)));
+  d.p5 = d.p5 || S.item.outs.some((o) => o.table && o.table.rows.length >= 2) && S.rules.some((r) => r.k === 'lookup');
+  $$('#path li').forEach((li) => li.classList.toggle('done', !!d[li.dataset.s]));
+}
+function render() {
+  const a = document.activeElement; const fid = a && a.id; const ss = a && a.selectionStart;
+  const desk = $('#desk');
+  desk.innerHTML = S.view === 'page' ? pageHTML() : S.view === 'scoring' ? scoringHTML() : `<pre style="margin:16px;padding:12px;background:var(--qe-surface);border:1px solid var(--qe-rule);border-radius:var(--qe-radius);font:11.5px/1.45 var(--qe-font-mono);white-space:pre-wrap" id="xmlpre" tabindex="0" aria-label="XML of the item">${esc(itemXML())}</pre>`;
+  $$('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
+  $('#pbody').innerHTML = propsHTML();
+  renderProblems(); renderPath(); bind();
+  if (fid && document.activeElement === document.body) { const n = document.getElementById(fid); if (n) { n.focus(); try { if (ss != null) n.setSelectionRange(ss, ss); } catch (e) { } } }
+}
+function setView(v, focus) { closePicker(); S.view = v; render(); if (focus) { const f = $(focus); f && f.focus(); } else desk().focus(); }
+const desk = () => { const d = $('#desk'); d.tabIndex = -1; return d; };
+
+// ---------- binding ----------
+function bind() {
+  $$('[data-door]').forEach((b) => b.onclick = (e) => { e.preventDefault(); const rid = b.dataset.door; S.sel = { kind: 'q', id: rid }; S.open[rid] = true; setView('scoring', `#how-${rid}`); say(`Scoring of Question ${Q(rid).n}. ${scoreLine(Q(rid)).replace(/<[^>]+>/g, '')}.`); });
+  if (S.view !== 'scoring') return;
+  const on = (id, ev, fn) => { const e = $('#' + id); if (e) e[ev] = fn; };
+  on('mode-std', 'onclick', () => toStandard());
+  on('mode-cus', 'onclick', () => toCustom());
+  on('tocustom', 'onclick', () => toCustom());
+  $$('[data-qsel]').forEach((b) => b.onclick = () => { const rid = b.dataset.qsel; S.open[rid] = !S.open[rid]; S.sel = { kind: 'q', id: rid }; render(); $(`[data-qsel="${rid}"]`).focus(); });
+  $$('[data-how]').forEach((s) => s.onchange = () => { const q = Q(s.dataset.how); snap(); q.sc.mode = s.value; if (s.value === 'map' && !q.sc.map) fillMap(q); if (s.value === 'tol' && !q.sc.tol) q.sc.tol = { mode: 'absolute', v: 0.5, lo: true, hi: true }; S.open[q.rid] = true; S.sel = { kind: 'q', id: q.rid }; render(); $(`#how-${q.rid}`).focus(); say(`Question ${q.n}: ${s.selectedOptions[0].text}. Maximum ${fmt(qMax(q))}; MAXSCORE ${fmt(maxScore())}.`); });
+  $$('[data-pts]').forEach((i) => i.onchange = () => { snap(); Q(i.dataset.pts).sc.pts = Math.max(0, +i.value || 0); render(); say(`MAXSCORE is now ${fmt(maxScore())}.`); });
+  $$('[data-me]').forEach((i) => i.onchange = () => { snap(); Q(i.dataset.me).sc.map.entries[i.dataset.key] = i.value === '' ? 0 : +i.value; render(); say(`Points for answer ${i.dataset.key}: ${i.value}. Maximum for the question ${fmt(qMax(Q(i.dataset.me)))}.`); });
+  $$('[data-mdef]').forEach((i) => i.onchange = () => { snap(); Q(i.dataset.mdef).sc.map.def = +i.value || 0; render(); });
+  $$('[data-mlo]').forEach((i) => i.onchange = () => { snap(); Q(i.dataset.mlo).sc.map.lower = i.value; render(); });
+  $$('[data-mup]').forEach((i) => i.onchange = () => { snap(); Q(i.dataset.mup).sc.map.upper = i.value; render(); say(`The question gives at most ${i.value || 'the sum of its best answers'}.`); });
+  $$('[data-mfill]').forEach((b) => b.onclick = () => { snap(); fillMap(Q(b.dataset.mfill)); render(); });
+  $$('[data-tval]').forEach((i) => i.onchange = () => { snap(); Q(i.dataset.tval).sc.tol.v = Math.max(0, +i.value || 0); render(); say(`Margin ± ${i.value}.`); });
+  $$('[data-tmode]').forEach((i) => i.onchange = () => { snap(); Q(i.dataset.tmode).sc.tol.mode = i.value; render(); });
+  $$('[data-tcor]').forEach((i) => i.onchange = () => { snap(); Q(i.dataset.tcor).correct = i.value.replace(',', '.'); render(); });
+  $$('[data-tbound]').forEach((i) => i.onchange = () => { snap(); const t = Q(i.dataset.tbound).sc.tol; t.lo = t.hi = i.checked; render(); });
+  $$('[data-osel]').forEach((b) => b.onclick = () => { S.sel = { kind: 'out', id: b.dataset.osel }; render(); $(`[data-osel="${b.dataset.osel}"]`).focus(); });
+  $$('[data-otab]').forEach((b) => b.onclick = () => { S.open['T_' + b.dataset.otab] = !S.open['T_' + b.dataset.otab]; render(); const f = $('#ts-0'); f && f.focus(); });
+  on('addout', 'onclick', () => addOutcomeDialog());
+  on('addctx', 'onclick', () => { const id = 'TEST_FORM'; if (!S.item.ctx.some((c) => c.id === id)) { snap(); S.item.ctx.push({ id, bt: 'identifier' }); render(); say('Context variable TEST_FORM added (filled in by the delivery system).'); } });
+  // table editor
+  const tabOut = S.item.outs.find((o) => S.open['T_' + o.id] && o.table);
+  if (tabOut) {
+    $$('[data-tsrc]').forEach((i) => i.onchange = () => { snap(); tabOut.table.rows[+i.dataset.tsrc].src = i.value; renderLight(); });
+    $$('[data-ttgt]').forEach((i) => i.onchange = () => { snap(); tabOut.table.rows[+i.dataset.ttgt].tgt = i.value; renderLight(); });
+    $$('[data-tdel]').forEach((b) => b.onclick = () => { snap(); tabOut.table.rows.splice(+b.dataset.tdel, 1); render(); });
+    on('trow', 'onclick', () => { snap(); tabOut.table.rows.push({ src: '0', tgt: '0' }); render(); $(`#ts-${tabOut.table.rows.length - 1}`).focus(); });
+    on('tdef', 'onchange', (e) => { snap(); tabOut.table.def = e.target.value; renderLight(); });
+  }
+  // outcome props
+  if (S.sel && S.sel.kind === 'out') bindOutProps(OUT(S.sel.id));
+  // tester
+  $$('[data-t1]').forEach((c) => c.onchange = () => { const t = S.tester.RESPONSE_1; const id = c.dataset.t1; if (c.checked && !t.includes(id)) t.push(id); if (!c.checked) t.splice(t.indexOf(id), 1); });
+  on('t2', 'oninput', (e) => { S.tester.RESPONSE_2 = e.target.value; });
+  $$('[data-preset]').forEach((b) => b.onclick = () => { const p = b.dataset.preset; S.tester.RESPONSE_1 = p === 'all' ? ['B', 'C'] : p === 'one' ? ['B'] : []; S.tester.RESPONSE_2 = p === 'none' ? '' : '21.7'; runTester(); $(`[data-preset="${p}"]`).focus(); });
+  on('trun', 'onclick', () => { runTester(); $('#trun').focus(); });
+  on('tshow', 'onchange', (e) => { S.tester.on = e.target.checked; render(); $('#tshow').focus(); });
+  $$('.tester input').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runTester(); } }));
+  // rules bar
+  on('addrule', 'onclick', () => { const r = flatRows().find((x) => x.id === S.focus && x.kind === 'rule'); openPicker(r || null, 'addrule', $('#addrule')); });
+  on('wrapif', 'onclick', () => wrapInIf());
+  on('readrule', 'onclick', () => readRule());
+  on('collapseall', 'onclick', () => { flatRows().forEach((r) => { if (r.kind === 'rule' && r.node.k === 'cond') S.closed.add(r.id); }); S.openE.clear(); render(); });
+  on('expandall', 'onclick', () => { S.closed.clear(); flatRows().forEach((r) => { if (r.kind === 'expr' && r.hasKids) S.openE.add(r.id); }); render(); });
+  // tree
+  $$('#tree [role="treeitem"]').forEach((li) => {
+    li.onclick = (e) => { setFocusRow(li.dataset.row, e.shiftKey); if (e.target.closest('.tw')) toggle(li.dataset.row); };
+    li.ondblclick = () => activate(li.dataset.row);
+    li.onkeydown = treeKey;
+  });
+  // node props
+  bindNodeProps();
+}
+function renderLight() { const a = document.activeElement && document.activeElement.id; renderProblems(); renderPath(); const mc = $('#maxcell'); if (mc) mc.textContent = maxScore() != null ? fmt(maxScore()) : 'unknown'; }
+function fillMap(q) { q.sc.map = { entries: Object.fromEntries(q.choices.map(([id]) => [id, q.correct.includes(id) ? 1 : 0])), def: 0, lower: '0', upper: '', cs: false }; }
+
+function bindOutProps(o) {
+  const on = (id, fn) => { const e = $('#' + id); if (e) e.onchange = fn; };
+  on('o-kind', (e) => { snap(); o.bt = e.target.value; render(); });
+  on('o-def', (e) => { snap(); if (o.id === 'MAXSCORE') OUT('MAXSCORE').manual = e.target.value === '' ? null : +e.target.value; else o.def = e.target.value; render(); $('#o-def').focus(); say(`${o.id} starts at ${e.target.value || 'nothing'}.`); });
+  on('o-int', (e) => { o.interp = e.target.value; });
+  on('o-li', (e) => { o.longi = e.target.value; });
+  on('o-nmin', (e) => { o.nmin = e.target.value; renderLight(); });
+  on('o-nmax', (e) => { o.nmax = e.target.value; renderLight(); });
+  on('o-mas', (e) => { o.mastery = e.target.value; renderLight(); });
+  on('o-ext', (e) => { if (e.target.value && (S.mode === 'standard' ? ['SCORE'] : setsOf(S.rules)).includes(o.id)) { e.target.value = ''; say(`Not possible: the rules set ${o.id}, so it cannot be scored outside (ADR 0032).`); return; } o.ext = e.target.value; });
+  on('o-vref', (e) => { o.vref = e.target.value; });
+  $$('[data-oview]').forEach((c) => c.onchange = () => { o.views = $$('[data-oview]').filter((x) => x.checked).map((x) => x.dataset.oview); });
+  const at = $('#o-addtab'); if (at) at.onclick = () => { snap(); o.table = { rows: [{ src: '1', tgt: '1' }], def: '' }; S.open['T_' + o.id] = true; render(); $('#ts-0').focus(); };
+}
+function setsOf(rules) { const out = []; walk(rules, (r) => { if (r.kind === 'rule' && (r.node.k === 'set' || r.node.k === 'lookup')) out.push(r.node.out); }); return out; }
+
+// ---------- layer switching ----------
+function toCustom() {
+  if (S.mode === 'custom') return;
+  openDialog(`<div class="qe-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="width:560px"><div class="qe-dialog-title" id="dlg-t">Score with your own rules</div><div class="qe-dialog-body">
+    <table class="carry"><thead><tr><th>What</th><th>After the change</th><th>Why</th></tr></thead><tbody>
+    <tr><td>The score</td><td>exactly the same: your rules start as a copy of the standard</td><td>Nothing is lost.</td></tr>
+    <tr><td>New questions</td><td>not added to the score automatically</td><td>You decide the rules now (ADR 0029 §4).</td></tr>
+    <tr><td>MAXSCORE</td><td>stays at ${fmt(maxScore())}, no longer calculated</td><td>Own rules can give any maximum.</td></tr>
+    <tr><td>Going back</td><td>one click, as long as the rules are still the standard</td><td>Otherwise you see what would be lost first.</td></tr></tbody></table></div>
+    <div class="qe-dialog-buttons"><button class="qe-btn qe-btn-default" type="button" id="dlg-ok">Use own rules</button><button class="qe-btn" type="button" id="dlg-cancel">Cancel</button></div></div>`);
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#dlg-ok').onclick = () => {
+    snap(); const before = itemXML(); const ms = maxScore();
+    S.rules = standardRules(); S.lastGood = clone(S.rules); S.mode = 'custom'; OUT('MAXSCORE').manual = ms;
+    S.convertedEqual = rpPart(itemXML()) === rpPart(before);
+    closeDialog(document.body); S.view = 'scoring'; S.focus = S.rules[0].id; S.sel = { kind: 'node', id: S.focus }; render(); $(`#row-${S.focus}`).focus();
+    say(`Own rules: ${S.rules.length} rules, the same as the standard. The response processing in the XML is ${S.convertedEqual ? 'unchanged' : 'changed'}.`);
+  };
+  $('#dlg-ok').focus();
+}
+const rpPart = (x) => (x.match(/<qti-response-processing>[\s\S]*<\/qti-response-processing>/) || [''])[0];
+function toStandard() {
+  if (S.mode === 'standard') return;
+  if (isStandardEquivalent()) { snap(); S.mode = 'standard'; S.rules = []; OUT('MAXSCORE').manual = undefined; render(); $('#mode-std').focus(); say('Back to points per question. Nothing was lost: your rules were the standard.'); return; }
+  const extra = S.rules.map(ruleSay);
+  openDialog(`<div class="qe-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="width:560px"><div class="qe-dialog-title" id="dlg-t">Back to points per question?</div><div class="qe-dialog-body"><p style="margin:0">Your rules do more than the standard. Going back <b>replaces</b> them with the sum of the questions. These rules would be gone:</p><ol style="margin:0">${extra.map((t) => `<li>${esc(t)}</li>`).join('')}</ol><p class="help" style="margin:0">Ctrl+Z brings them back.</p></div>
+    <div class="qe-dialog-buttons"><button class="qe-btn" type="button" id="dlg-ok">Replace my rules</button><button class="qe-btn qe-btn-default" type="button" id="dlg-cancel">Keep my rules</button></div></div>`);
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#dlg-ok').onclick = () => { snap(); S.mode = 'standard'; S.rules = []; OUT('MAXSCORE').manual = undefined; closeDialog(document.body); render(); $('#mode-std').focus(); say('Back to points per question. Ctrl+Z restores your rules.'); };
+  $('#dlg-cancel').focus();
+}
+
+// ---------- tree interaction ----------
+function setFocusRow(id, extend) {
+  const rows = flatRows(); const r = rows.find((x) => x.id === id);
+  if (extend && r && r.kind === 'rule') { const cur = rows.find((x) => x.id === S.focus); if (cur && cur.kind === 'rule' && cur.list === r.list) { const a = Math.min(cur.index, r.index), b = Math.max(cur.index, r.index); S.range = r.list.slice(a, b + 1).map((x) => x.id); } }
+  else S.range = [];
+  S.focus = id; S.sel = { kind: 'node', id };
+  $$('#tree [role="treeitem"]').forEach((li) => { const on = li.dataset.row === id || S.range.includes(li.dataset.row); li.setAttribute('aria-selected', String(on)); li.classList.toggle('insel', S.range.includes(li.dataset.row)); li.tabIndex = li.dataset.row === id ? 0 : -1; });
+  const li = $(`#row-${id}`); li && li.focus();
+  $('#pbody').innerHTML = propsHTML(); bindNodeProps();
+}
+function toggle(id) { const r = flatRows().find((x) => x.id === id); if (!r || !r.hasKids) return; if (r.kind === 'expr') { S.openE.has(id) ? S.openE.delete(id) : S.openE.add(id); } else { S.closed.has(id) ? S.closed.delete(id) : S.closed.add(id); } rerenderTree(id); }
+function rerenderTree(focusId) { const t = $('#tree'); if (!t) { render(); return; } t.innerHTML = treeHTML(); $$('#tree [role="treeitem"]').forEach((li) => { li.onclick = (e) => { setFocusRow(li.dataset.row, e.shiftKey); if (e.target.closest('.tw')) toggle(li.dataset.row); }; li.ondblclick = () => activate(li.dataset.row); li.onkeydown = treeKey; }); const f = $(`#row-${focusId}`); f && f.focus(); }
+function treeKey(e) {
+  const id = e.currentTarget.dataset.row; const rows = flatRows(); const vis = rows.filter((r) => r.vis); const i = vis.findIndex((r) => r.id === id); const r = vis[i]; const ro = S.mode === 'standard';
+  const k = e.key, ctrl = e.ctrlKey || e.metaKey;
+  const go = (j) => { const n = vis[Math.max(0, Math.min(vis.length - 1, j))]; setFocusRow(n.id, false); };
+  if (k === 'ArrowDown' && e.shiftKey && !e.altKey) { e.preventDefault(); const sib = r.kind === 'rule' && r.list[r.index + 1]; if (sib) { const start = S.range.length ? S.range[0] : id; const list = r.list; const a = list.findIndex((x) => x.id === start); const b = r.index + 1; S.range = list.slice(Math.min(a, b), Math.max(a, b) + 1).map((x) => x.id); S.focus = sib.id; rerenderTree(sib.id); $('#pbody').innerHTML = propsHTML(); say(`${S.range.length} rules selected.`); } return; }
+  if (k === 'ArrowDown' && !e.altKey) { e.preventDefault(); go(i + 1); return; }
+  if (k === 'ArrowUp' && !e.altKey) { e.preventDefault(); go(i - 1); return; }
+  if (k === 'Home') { e.preventDefault(); go(0); return; }
+  if (k === 'End') { e.preventDefault(); go(vis.length - 1); return; }
+  if (k === 'ArrowRight') { e.preventDefault(); if (r.hasKids && !r.open) toggle(id); else if (r.hasKids) go(i + 1); return; }
+  if (k === 'ArrowLeft') { e.preventDefault(); if (r.hasKids && r.open) toggle(id); else if (r.pid) setFocusRow(r.pid); return; }
+  if (ctrl && e.shiftKey && (k === 'R' || k === 'r')) { e.preventDefault(); readRule(); return; }
+  if (ctrl && !e.shiftKey && (k === 'z' || k === 'Z')) { e.preventDefault(); undo(); return; }
+  if (ro && ['Enter', 'Insert', 'Delete', 'Backspace'].includes(k) || ro && ctrl && e.shiftKey && ['I', 'i', 'W', 'w'].includes(k)) { e.preventDefault(); say('These rules are written for you. Switch to Own rules to change them (the button “Edit as own rules”).'); return; }
+  if (k === 'Enter') { e.preventDefault(); activate(id); return; }
+  if (k === 'F10' && e.shiftKey || k === 'ContextMenu') { e.preventDefault(); rowMenu(r); return; }
+  if (k === 'Insert') { e.preventDefault(); insertAfter(r); return; }
+  if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); removeRow(r); return; }
+  if (e.altKey && e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); moveRule(r, k === 'ArrowUp' ? -1 : 1); return; }
+  if (ctrl && e.shiftKey && (k === 'I' || k === 'i')) { e.preventDefault(); wrapInIf(); return; }
+  if (ctrl && e.shiftKey && (k === 'W' || k === 'w')) { e.preventDefault(); if (r.kind === 'expr') openPicker(r, 'wrap'); return; }
+}
+function activate(id) {
+  const r = flatRows().find((x) => x.id === id); if (!r) return;
+  if (S.mode === 'standard') { say('Written for you. Use “Edit as own rules” to change it.'); return; }
+  if (r.kind === 'slot' || r.kind === 'expr') { openPicker(r, 'replace'); return; }
+  if (r.kind === 'rule' && (r.node.k === 'set' || r.node.k === 'lookup')) { const f = $('#np-out'); f && f.focus(); say('Choose which result this rule sets (in Properties).'); return; }
+  if (r.kind === 'branch') { setFocusRow(r.node.test.id); return; }
+  toggle(id);
+}
+function nodeRef(r) { // returns {get, set} to replace the expression in its holder
+  const h = r.holder;
+  if (h.rule) return (e) => { h.rule.e = e; };
+  if (h.branch) return (e) => { h.branch.test = e; };
+  if (h.expr) return (e) => { h.expr.a[h.index] = e; };
+}
+function afterEdit(focusId, msg) { changedRules(); render(); revealRow(focusId); rerenderTree(focusId); setFocusRow(focusId); if (msg) say(msg); }
+function placeExpr(r, e) {
+  snap(); nodeRef(r)(e);
+  const firstSlot = (x) => { if (x.op === 'slot') return x; for (const c of x.a || []) { const s = firstSlot(c); if (s) return s; } return null; };
+  const s = firstSlot(e); if (s && e.a && e.a.length) S.openE.add(e.id); // open only what still needs filling
+  afterEdit(s ? s.id : e.id, `${plainSay(e)}.${s ? ' Next: choose ' + kindText(flatRows().find((x) => x.id === s.id)?.want) + '.' : ''}`);
+}
+function insertAfter(r) {
+  if (r.kind === 'expr' || r.kind === 'slot') {
+    const h = r.holder; if (h && h.expr) { const c = CATBY[h.expr.op]; if (c.ops && (c.ops.max == null || h.expr.a.length < c.ops.max)) { snap(); const s = E.slot(); h.expr.a.splice(h.index + 1, 0, s); afterEdit(s.id, `Added a place for one more ${kindText(wantOf(h.expr.op, h.index + 1, h.expr.a))}.`); return; } }
+    say('Here you can only replace the value (Enter).'); return;
+  }
+  openPicker(r, 'addrule');
+}
+function addRule(after, k) {
+  snap(); const out = S.item.outs[0].id;
+  const n = k === 'set' ? R.set(out, E.slot()) : k === 'cond' ? R.cond(E.slot(), [], null) : k === 'lookup' ? R.look((S.item.outs.find((o) => o.table) || {}).id || '', E.slot()) : k === 'exit' ? { id: nid(), k: 'exit' } : { id: nid(), k: 'frag', name: 'Group', body: [] };
+  let list = S.rules, idx = list.length;
+  if (after) { if (after.kind === 'rule') { list = after.list; idx = after.index + 1; } else if (after.kind === 'branch') { list = after.node.body; idx = list.length; } else if (after.kind === 'else') { list = after.node.body; idx = list.length; } }
+  list.splice(idx, 0, n);
+  const focus = n.k === 'set' || n.k === 'lookup' ? n.e.id : n.k === 'cond' ? n.br[0].test.id : n.id;
+  afterEdit(focus, `Rule added: ${ruleSay(n)}.`);
+}
+function removeRow(r) {
+  if (r.kind === 'expr') { snap(); const s = E.slot(); nodeRef(r)(s); afterEdit(s.id, 'Emptied. Choose a new value, or Ctrl+Z.'); return; }
+  if (r.kind === 'slot') { const h = r.holder; if (h && h.expr) { const c = CATBY[h.expr.op]; if (c.ops && h.expr.a.length > Math.max(1, c.ops.min)) { snap(); h.expr.a.splice(h.index, 1); afterEdit(h.expr.id, 'Place removed.'); return; } } say('This place is needed. Choose a value (Enter).'); return; }
+  if (r.kind === 'rule') { snap(); const ids = S.range.length ? S.range : [r.node.id]; const list = r.list; for (const id of ids) { const j = list.findIndex((x) => x.id === id); if (j >= 0) list.splice(j, 1); } S.range = []; const next = list[Math.min(r.index, list.length - 1)]; afterEdit(next ? next.id : (r.pid || (S.rules[0] || {}).id), `Removed ${ids.length} rule${ids.length === 1 ? '' : 's'}. Ctrl+Z brings ${ids.length === 1 ? 'it' : 'them'} back.`); return; }
+  if (r.kind === 'branch' && r.bi > 0) { snap(); r.rule.br.splice(r.bi, 1); afterEdit(r.rule.id, 'Branch removed.'); return; }
+  if (r.kind === 'else') { snap(); r.rule.els = null; afterEdit(r.rule.id, '“Otherwise” removed.'); return; }
+  say('Remove the whole rule instead (select the rule row).');
+}
+function moveRule(r, d) {
+  if (r.kind !== 'rule') { say('Only whole rules move. Select the rule row.'); return; }
+  const j = r.index + d; if (j < 0 || j >= r.list.length) { say(d < 0 ? 'Already the first rule here.' : 'Already the last rule here.'); return; }
+  snap(); const [x] = r.list.splice(r.index, 1); r.list.splice(j, 0, x); afterEdit(x.id, `Moved to place ${j + 1} of ${r.list.length}. Rules run from top to bottom.`);
+}
+function wrapInIf() {
+  const rows = flatRows(); const cur = rows.find((x) => x.id === S.focus);
+  if (!cur || cur.kind !== 'rule') { say('Select one or more rules first (Shift+↓ selects more).'); return; }
+  const ids = S.range.length ? S.range : [cur.id]; const list = cur.list;
+  const idxs = ids.map((id) => list.findIndex((x) => x.id === id)).sort((a, b) => a - b);
+  snap(); const picked = idxs.map((j) => list[j]);
+  const n = R.cond(E.slot(), [R.set('SCORE', E.slot())], picked);
+  list.splice(idxs[0], idxs.length, n); S.range = [];
+  afterEdit(n.br[0].test.id, `Put ${picked.length} rule${picked.length === 1 ? '' : 's'} under “Otherwise”. Now choose the condition (Enter).`);
+}
+function readRule() {
+  const rows = flatRows(); let r = rows.find((x) => x.id === S.focus); const by = Object.fromEntries(rows.map((x) => [x.id, x]));
+  while (r && !(r.kind === 'rule' && r.lvl === 0)) r = r.pid ? by[r.pid] : null;
+  if (!r) { say('Select a rule.'); return; } const txt = ruleSay(r.node) + '.'; say(txt); const np = $('#np-say'); if (np) np.textContent = txt;
+}
+function rowMenu(r) {
+  const items = [];
+  if (r.kind === 'expr' || r.kind === 'slot') { items.push(['Change… (Enter)', () => openPicker(r, 'replace')]); if (r.kind === 'expr') items.push(['Wrap in… (Ctrl+Shift+W)', () => openPicker(r, 'wrap')]); items.push(['Empty it (Delete)', () => removeRow(r)]); items.push(['Add one more here (Insert)', () => insertAfter(r)]); }
+  if (r.kind === 'rule') { items.push(['Add a rule after (Insert)', () => openPicker(r, 'addrule')], ['Put in “If … otherwise” (Ctrl+Shift+I)', wrapInIf], ['Move up (Alt+Shift+↑)', () => moveRule(r, -1)], ['Move down (Alt+Shift+↓)', () => moveRule(r, 1)], ['Read aloud (Ctrl+Shift+R)', readRule], ['Remove (Delete)', () => removeRow(r)]); }
+  if (r.kind === 'branch' || r.kind === 'else') items.push(['Add a rule inside', () => openPicker(r, 'addrule')], ['Remove', () => removeRow(r)]);
+  const li = $(`#row-${r.id}`); const host = $('#win'); const rr = li.getBoundingClientRect(), w = host.getBoundingClientRect();
+  const m = document.createElement('ul'); m.className = 'qe-menu ctxmenu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Actions'); m.style.left = (rr.left - w.left + 40) + 'px'; m.style.top = (rr.bottom - w.top) + 'px';
+  m.innerHTML = items.map(([t], i) => `<li class="qe-menuitem" role="menuitem" tabindex="-1" data-i="${i}">${esc(t)}</li>`).join(''); host.appendChild(m);
+  const its = $$('[role="menuitem"]', m); its[0].focus();
+  const close = (back) => { m.remove(); if (back) li.focus(); };
+  m.onkeydown = (e) => { const j = its.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); its[(j + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length].focus(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } if (e.key === 'Enter') { e.preventDefault(); const f = items[j][1]; close(false); f(); } };
+  its.forEach((x, j) => x.onclick = () => { close(false); items[j][1](); });
+}
+function bindNodeProps() {
+  const r = S.sel && S.sel.kind === 'node' && flatRows().find((x) => x.id === S.sel.id); if (!r) return;
+  const on = (id, ev, fn) => { const e = $('#' + id); if (e) e[ev] = fn; };
+  on('np-tocustom', 'onclick', toCustom);
+  on('np-pick', 'onclick', () => openPicker(r, 'replace'));
+  on('np-out', 'onchange', (e) => { snap(); r.node.out = e.target.value; afterEdit(r.id, ruleSay(r.node)); });
+  on('np-elif', 'onclick', () => { snap(); const b = { id: nid(), test: E.slot(), body: [] }; r.node.br.push(b); afterEdit(b.test.id, 'Added “otherwise, if”. Choose its condition.'); });
+  on('np-else', 'onclick', () => { snap(); r.node.els = { id: nid(), body: [] }; afterEdit(r.node.els.id, 'Added “otherwise”. Insert adds a rule inside.'); });
+  on('np-tofloat', 'onclick', () => { snap(); const w = E.op('qti-integer-to-float', [r.node]); nodeRef(r)(w); afterEdit(w.id, 'Wrapped in “as a decimal number”.'); });
+  on('np-bv', 'onchange', (e) => { snap(); r.node.v = e.target.value; afterEdit(r.id); $('#np-bv').focus(); });
+  on('np-bt', 'onchange', (e) => { snap(); r.node.at['base-type'] = e.target.value; afterEdit(r.id); });
+  $$('[data-at]').forEach((i) => i.onchange = () => { snap(); if (i.value === '') delete r.node.at[i.dataset.at]; else r.node.at[i.dataset.at] = i.value; afterEdit(r.id); const n = $(`[data-at="${i.dataset.at}"]`); n && n.focus(); });
+}
+
+// ---------- the picker (typed: only what fits this place) ----------
+function closePicker() { const p = $('#picker'); if (p) p.remove(); S.pick = null; }
+function openPicker(r, mode, anchor) {
+  closePicker();
+  const want = r && (r.kind === 'slot' || r.kind === 'expr') ? r.want : null;
+  const cur = r && r.kind === 'expr' ? typeOf(r.node) : null;
+  const host = $('#win'); const a = anchor || (r ? $(`#row-${r.id}`) : $('#addrule')); const ar = a.getBoundingClientRect(), w = host.getBoundingClientRect();
+  const p = document.createElement('div'); p.className = 'picker'; p.id = 'picker'; p.setAttribute('role', 'dialog');
+  const title = mode === 'addrule' ? 'Add a rule' : mode === 'wrap' ? `Wrap “${plainSay(r.node)}” in …` : `Choose ${kindText(want)}`;
+  p.setAttribute('aria-label', title);
+  p.style.left = Math.max(8, Math.min(ar.left - w.left + 40, w.width - 480)) + 'px'; p.style.top = Math.min(ar.bottom - w.top + 2, w.height - 480) + 'px';
+  p.innerHTML = `<div class="ph">${esc(title)}</div><div class="ps"><input class="qe-input" id="pk-q" role="combobox" aria-expanded="true" aria-controls="pk-list" aria-autocomplete="list" aria-label="Search by name or QTI name" placeholder="Search: “sum”, “correct”, “qti-equal”, or type a number"></div><ul role="listbox" id="pk-list" aria-label="${esc(title)}"></ul><div class="pf"><label><input type="checkbox" class="qe-checkbox" id="pk-all"> Show what does not fit here</label><span style="margin-left:auto">↑↓ Enter · Esc</span></div>`;
+  host.appendChild(p); S.pick = { r, mode, act: 0 };
+  const input = $('#pk-q');
+  const build = () => {
+    const q = input.value.trim().toLowerCase(); const all = $('#pk-all').checked; let opts = [];
+    if (mode === 'addrule') opts = RULES.map((x) => ({ label: x.name, qn: x.q, ok: true, run: () => addRule(r, x.k) }));
+    else {
+      const num = /^-?\d+([.,]\d+)?$/.test(q);
+      if (num && mode === 'replace') { const v = q.replace(',', '.'); const bt = want && want.k === 'int' ? 'integer' : 'float'; opts.push({ label: `the number ${v}`, qn: `qti-base-value base-type="${bt}"`, ok: true, grp: 'Typed', run: () => placeExpr(r, E.num(v, bt)) }); }
+      if (mode === 'replace' && (q === 'yes' || q === 'no' || q === 'true' || q === 'false')) opts.push({ label: q === 'yes' || q === 'true' ? 'yes (true)' : 'no (false)', qn: 'qti-base-value base-type="boolean"', ok: true, grp: 'Typed', run: () => placeExpr(r, { id: nid(), op: 'qti-base-value', at: { 'base-type': 'boolean' }, v: String(q === 'yes' || q === 'true') }) });
+      if (mode === 'replace') quickValues().forEach((v) => { const e = v.make(); const t = typeOf(e); opts.push({ label: v.label, qn: v.q, ok: fits(want, t), why: `gives ${kindText(t)}`, grp: 'Values in this item', run: () => placeExpr(r, v.make()), sub: v.sub }); });
+      CAT.filter((c) => !c.leaf || c.leaf === 'const').forEach((c) => {
+        let ok, why = '';
+        if (c.test) { ok = false; why = 'test scoring only (step 8, EXPR-02)'; }
+        else if (c.keep) { ok = false; why = 'kept when imported; cannot be made here'; }
+        else if (mode === 'wrap') { const w0 = c.args ? c.args[0] : c.ops; const res = typeOf({ op: c.q, a: [r.node], at: {} }); ok = !!w0 && fits(w0, cur) && fits(want, res); why = !w0 ? 'has no operand' : !fits(w0, cur) ? `takes ${kindText(w0)}` : `gives ${kindText(res)}`; }
+        else { const res = c.leaf === 'const' ? { k: 'any', c: 's' } : typeOf({ op: c.q, a: [], at: {} }); ok = fits(want, res); why = `gives ${kindText(res)}`; }
+        opts.push({ label: c.name, qn: c.q, ok, why, grp: GROUPS[c.g], run: () => { if (mode === 'wrap') { snap(); const n = newExpr(c.q); if (n.a.length) n.a[0] = r.node; else n.a = [r.node]; nodeRef(r)(n); S.openE.add(n.id); afterEdit(n.id, `Wrapped: ${plainSay(n)}.`); } else if (c.q === 'qti-base-value') { placeExpr(r, E.num(want && want.k === 'int' ? '0' : '0', want && want.k === 'int' ? 'integer' : 'float')); } else placeExpr(r, newExpr(c.q)); } });
+      });
+    }
+    if (q && !/^-?\d/.test(q)) opts = opts.filter((o) => (o.label + ' ' + o.qn + ' ' + (o.grp || '')).toLowerCase().includes(q));
+    const hidden = opts.filter((o) => !o.ok).length; if (!all) opts = opts.filter((o) => o.ok);
+    S.pick.opts = opts; S.pick.act = Math.min(S.pick.act, Math.max(0, opts.length - 1));
+    let g = null; const L = $('#pk-list');
+    L.innerHTML = opts.map((o, i) => { const head = o.grp !== g ? (g = o.grp, `<li role="presentation" class="grp">${esc(o.grp || '')}</li>`) : ''; return `${head}<li role="option" id="pk-o-${i}" aria-selected="${i === S.pick.act}" ${o.ok ? '' : 'aria-disabled="true"'} data-i="${i}"><span>${esc(o.label)}${o.sub ? ` <span class="muted">· ${esc(o.sub)}</span>` : ''}</span><code>${esc(o.qn)}</code>${o.ok ? '' : `<small>Does not fit: ${esc(o.why)}; this place needs ${esc(kindText(want))}.</small>`}</li>`; }).join('') || `<li class="grp">Nothing found${hidden ? ` that fits (${hidden} hidden)` : ''}.</li>`;
+    $('#pk-all').nextSibling.textContent = ` Show what does not fit here (${hidden})`;
+    input.setAttribute('aria-activedescendant', opts.length ? `pk-o-${S.pick.act}` : '');
+    $$('[role="option"]', L).forEach((li) => li.onclick = () => choose(+li.dataset.i));
+  };
+  const choose = (i) => { const o = S.pick.opts[i]; if (!o) return; if (!o.ok) { say(`Does not fit: ${o.why}.`); return; } closePicker(); o.run(); };
+  input.oninput = () => { S.pick.act = 0; build(); };
+  $('#pk-all').onchange = build;
+  p.onkeydown = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = S.pick.opts.length; if (!n) return; S.pick.act = (S.pick.act + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; $$('#pk-list [role="option"]').forEach((li) => li.setAttribute('aria-selected', String(+li.dataset.i === S.pick.act))); input.setAttribute('aria-activedescendant', `pk-o-${S.pick.act}`); const a2 = $(`#pk-o-${S.pick.act}`); a2 && a2.scrollIntoView({ block: 'nearest' }); }
+    if (e.key === 'Enter') { e.preventDefault(); choose(S.pick.act); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePicker(); const back = r ? $(`#row-${r.id}`) : $('#addrule'); back && back.focus(); }
+    if (e.key === 'Tab') { e.preventDefault(); const f = [input, $('#pk-all')]; f[(f.indexOf(document.activeElement) + 1) % 2].focus(); }
+  };
+  build(); input.focus();
+}
+
+// ---------- dialogs ----------
+let dlgBack = null;
+function openDialog(html) { dlgBack = document.activeElement; const sc = $('#scrim'); sc.innerHTML = html; sc.hidden = false; const d = $('[role="dialog"]', sc); d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDialog(); } if (e.key === 'Tab') { const f = $$('button, input, select', d).filter((x) => !x.disabled); const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } } }); return d; }
+function closeDialog(target) { const sc = $('#scrim'); sc.hidden = true; sc.innerHTML = ''; const t = target || dlgBack; if (t && t !== document.body && document.body.contains(t)) t.focus(); }
+function addOutcomeDialog() {
+  openDialog(`<div class="qe-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="width:520px"><div class="qe-dialog-title" id="dlg-t">Add a result</div><div class="qe-dialog-body">
+    <label class="qe-field"><span>Name</span><input class="qe-input" id="ao-id" value="GRADE" aria-describedby="ao-err"><span class="err" id="ao-err"></span></label>
+    <label class="qe-field"><span>Kind</span><select class="qe-input" id="ao-kind"><option value="float">number</option><option value="integer">whole number</option><option value="boolean">yes/no</option><option value="identifier">choice</option></select></label>
+    <label class="qe-field"><span>Shown to</span><select class="qe-input" id="ao-view"><option value="">everyone</option><option value="candidate" selected>the student</option><option value="scorer">scorers</option><option value="author">authors only</option></select></label>
+    <fieldset class="qe-fieldset" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:var(--qe-fs-m)">How it gets its value</legend>
+      <label class="qe-choice"><input type="radio" name="ao-how" value="table" checked><span>From SCORE, with a table of ranges (e.g. a grade)</span><small>A lookup table plus one rule after the scoring.${S.mode === 'standard' ? ' The scoring then becomes “own rules” (same score; MAXSCORE stays as it is).' : ''}</small></label>
+      <label class="qe-choice"><input type="radio" name="ao-how" value="rule"><span>From my own rules</span></label>
+      <label class="qe-choice"><input type="radio" name="ao-how" value="ext"><span>Scored outside the item (person or other system)</span></label></fieldset></div>
+    <div class="qe-dialog-buttons"><button class="qe-btn qe-btn-default" type="button" id="dlg-ok">Add</button><button class="qe-btn" type="button" id="dlg-cancel">Cancel</button></div></div>`);
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#dlg-ok').onclick = () => {
+    const id = $('#ao-id').value.trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_.-]*$/.test(id) || declOf(id) || ['completionStatus', 'numAttempts', 'duration', 'QTI_CONTEXT'].includes(id)) { $('#ao-err').textContent = 'Use a new name that starts with a letter (DECL-01).'; $('#ao-id').setAttribute('aria-invalid', 'true'); $('#ao-id').focus(); return; }
+    const how = $('input[name="ao-how"]:checked').value;
+    snap(); const o = { id, bt: $('#ao-kind').value, card: 'single', def: '', views: $('#ao-view').value ? [$('#ao-view').value] : [], interp: how === 'table' ? 'Grade from 1 to 10' : '', longi: '', nmin: '', nmax: '', mastery: '', ext: how === 'ext' ? 'human' : '', vref: '', table: null };
+    if (how === 'table') { o.table = { rows: [{ src: '3', tgt: '10' }, { src: '2', tgt: '7.5' }, { src: '1', tgt: '5.5' }], def: '1' }; S.open['T_' + id] = true; }
+    S.item.outs.push(o);
+    if (how === 'table') { if (S.mode === 'standard') { S.rules = standardRules(); OUT('MAXSCORE').manual = maxScore(); S.mode = 'custom'; } S.rules.push(R.look(id, E.v('SCORE'))); changedRules(); }
+    closeDialog(document.body); S.sel = { kind: 'out', id }; render(); const f = $('#ts-0') || $(`[data-osel="${id}"]`); f && f.focus();
+    say(how === 'table' ? `${id} added, with a table from SCORE and a rule at the end: “Look up ${id} in its table, using SCORE”. Edit the ranges now.` : `${id} added.`);
+  };
+  $('#ao-id').focus();
+}
+
+// ---------- global ----------
+function wire() {
+  $$('[data-view]').forEach((b) => b.onclick = () => { setView(b.dataset.view); b.focus(); });
+  $('#qnbtn').onclick = (e) => { S.qn = !S.qn; $('#win').classList.toggle('show-qn', S.qn); e.currentTarget.setAttribute('aria-pressed', String(S.qn)); };
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === '4' || e.key === '$' || e.code === 'Digit4')) { e.preventDefault(); setView('scoring', '#mode-std'); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && $('#scrim').hidden && !e.target.closest('input, textarea, [role="treeitem"]')) { e.preventDefault(); undo(); }
+  });
+  document.addEventListener('pointerdown', (e) => { if (S.pick && !e.target.closest('#picker')) closePicker(); const m = $('.ctxmenu'); if (m && !m.contains(e.target)) m.remove(); });
+  $('#fillone').onclick = () => FILL[$('#fillsel').value]();
+  $('#fillall').onclick = () => { ['1', '2', '3', '4', '5', '6'].forEach((k) => FILL[k]()); say('All six paths filled in.'); };
+}
+const FILL = {
+  1() { const q = Q('RESPONSE_1'); snap(); q.sc.mode = 'map'; fillMap(q); q.sc.map.entries.A = -1; q.sc.map.upper = '2'; S.view = 'scoring'; S.open.RESPONSE_1 = true; render(); },
+  2() { const q = Q('RESPONSE_2'); snap(); q.sc.mode = 'tol'; q.sc.tol = { mode: 'absolute', v: 0.5, lo: true, hi: true }; S.view = 'scoring'; S.open.RESPONSE_2 = true; render(); },
+  3() { if (S.mode === 'custom') return; const before = itemXML(); const ms = maxScore(); snap(); S.rules = standardRules(); S.lastGood = clone(S.rules); S.mode = 'custom'; OUT('MAXSCORE').manual = ms; S.convertedEqual = rpPart(itemXML()) === rpPart(before); S.view = 'scoring'; render(); },
+  4() {
+    if (S.mode !== 'custom') FILL[3]();
+    if (S.rules.some((r) => r.k === 'cond' && r.els)) return;
+    snap(); const scoreRules = S.rules.slice(1, 3);
+    const both = E.op('qti-and', [E.op('qti-match', [E.v('RESPONSE_1'), E.cor('RESPONSE_1')]), tolEq(Q('RESPONSE_2'))]);
+    S.rules.splice(1, 2, R.cond(both, [R.set('SCORE', E.num(3))], scoreRules)); OUT('MAXSCORE').manual = 3; changedRules(); S.view = 'scoring'; render();
+  },
+  5() { if (!S.item.outs.some((o) => o.id === 'GRADE')) { snap(); S.item.outs.push({ id: 'GRADE', bt: 'float', card: 'single', def: '', views: ['candidate'], interp: 'Grade from 1 to 10', longi: '', nmin: '', nmax: '', mastery: '', ext: '', vref: '', table: { rows: [{ src: '3', tgt: '10' }, { src: '2', tgt: '7.5' }, { src: '1', tgt: '5.5' }], def: '1' } }); if (S.mode === 'standard') FILL[3](); S.rules.push(R.look('GRADE', E.v('SCORE'))); changedRules(); } S.view = 'scoring'; render(); },
+  6() { if (!S.done.p4) FILL[4](); S.view = 'scoring'; S.tester.RESPONSE_1 = ['B', 'C']; S.tester.RESPONSE_2 = '21.7'; runTester(); },
+};
+init(); wire(); render();
+</script>
+</body>
+</html>

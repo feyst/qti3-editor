@@ -51,7 +51,7 @@ kbd { font: var(--qe-fs-xs) var(--qe-font-mono); border: 1px solid var(--qe-rule
 .pobj .box { display: inline-block; min-width: 7em; border: 1px solid var(--qe-page-control); border-radius: 4px; padding: 0 6px; font: var(--qe-fs-m)/1.6 var(--qe-font-ui); color: var(--qe-page-muted); }
 .pfoot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dotted var(--qe-page-rule); font: var(--qe-fs-m)/1.4 var(--qe-font-ui); color: var(--qe-page-muted); }
 .pfoot .grow { flex: 1; }
-.ok-t { color: var(--qe-ok); } .warn-t { color: var(--qe-warn); } .err-t { color: var(--qe-error); }
+.ok-t { color: var(--qe-ok); } .paper .ok-t { color: var(--qe-page-ok); } .warn-t { color: var(--qe-warn); } .err-t { color: var(--qe-error); }
 
 /* scoring view */
 .sv { max-width: 980px; margin: 0 auto; padding: 14px 18px 40px; font-size: var(--qe-fs-ui); }
@@ -62,7 +62,7 @@ kbd { font: var(--qe-fs-xs) var(--qe-font-mono); border: 1px solid var(--qe-rule
 .layer { margin-top: 18px; }
 .layer > h2 { display: flex; align-items: baseline; gap: 8px; font-size: var(--qe-fs-l); font-weight: 600; margin: 0 0 6px; }
 .layer > h2 .step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 10px; background: var(--qe-pressed); font-size: var(--qe-fs-s); }
-.layer > h2 .active { color: var(--qe-accent); font-size: var(--qe-fs-s); font-weight: 600; }
+.layer > h2 .active { color: var(--qe-sel-text); background: var(--qe-accent-weak); border-radius: 999px; padding: 0 8px; font-size: var(--qe-fs-s); font-weight: 600; }
 .layer > p.sub { margin: 0 0 8px; color: var(--qe-text-muted); max-width: 90ch; }
 .card { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); overflow: hidden; }
 table.grid { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-ui); }
@@ -132,3 +132,4 @@ table.grid td.n { font-variant-numeric: tabular-nums; text-align: right; }
 .carry th { color: var(--qe-text-muted); }
 .dock { border-top: 1px solid var(--qe-rule-strong); max-height: 150px; overflow: auto; background: var(--qe-panel); }
 .desk-wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.paper .qe-btn { background: var(--qe-page-bg); color: var(--qe-page-text); border-color: var(--qe-page-control); }

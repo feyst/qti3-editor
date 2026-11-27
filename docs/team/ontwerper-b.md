@@ -72,8 +72,14 @@ Alle drie staan als fix in `overrides.css`.
   - de XML van de drie documenten is XSD-geldig in libxml2 en Xerces.
 
 ## Bezig
-- Stap 4: `bron/engine.js` werkt; het prototype zelf (`bron/app.js` en zo verder), de kaart en de
-  rationale moeten nog gebouwd worden.
+Niets. Stap 4 variant B is af en aan de lead gerapporteerd (2026-11-27).
+- Bestanden: `04-scoring/variant-b/index.html`, `kaart.md`, `rationale.md` en `bron/` (met
+  `README.md`).
+- Getest:
+  - 43/43 in Chromium en WebKit;
+  - axe schoon;
+  - XML geldig in libxml2 en Xerces;
+  - de regelcatalogus geeft geen meldingen.
 
 ## Volgende stap
 - **Na een wijziging**, met als map `docs/ontwerpen/03-interactie-editors/3c/variant-b/bron`:
@@ -82,7 +88,10 @@ Alle drie staan als fix in `overrides.css`.
   - test met `node .../bron/paths.mjs chromium|webkit` en `node .../bron/axe.mjs chromium|webkit`;
   - valideer de XML in `$OUT` (standaard `<tmpdir>/qti3-3c-variant-b`) met
     `node spec/tools/validate.mjs` en `validate-xerces.mjs`.
-- **Wachten op de jury's van 0b en 3c.** Voor 0b staat in `00b/variant-b/bron/README.md` hoe je
+- **Wachten op de jury van stap 4.** Voorstellen voor model-dev en de spec-analist staan in
+  `04-scoring/variant-b/rationale.md`: ADR 0029-vormen "punten n" en "marge", lookup na de
+  standaardvorm, en een trace-callback in de engine.
+- **(Oud) 0b en 3c zijn besloten** (ADR 0031, 0032). Voor 0b staat in `00b/variant-b/bron/README.md` hoe je
   bouwt en overneemt. Na de keuze in 0b moet de 3c-`base.css` misschien de nieuwe stijl krijgen.
 - **Wint 3c variant B,** dan het volgende afwerken:
   - de voorgestelde regel SCORER voorleggen aan de qti-spec-analist;
