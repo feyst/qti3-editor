@@ -498,4 +498,42 @@ export const interactionCases: RuleCase[] = [
     name: 'outcome declarations do not matter',
     xml: item(resp('RESPONSE', 'single', 'identifier', correct('A')) + outc() + body(choiceInt())),
   },
+  // VOCAB-01
+  {
+    rule: 'VOCAB-01',
+    polarity: 'positive',
+    name: 'valid media player attributes: a list, none alone, decimals',
+    xml: item(
+      resp('RESPONSE', 'single', 'integer') +
+        body(
+          '<qti-media-interaction response-identifier="RESPONSE" autostart="false" data-qti-media-player-controls="play rewind captions" data-qti-media-player-pause-delay="0" data-qti-media-player-pause-duration="1.5" data-qti-media-player-pause-count="2"><video src="a.mp4"/></qti-media-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'VOCAB-01',
+    polarity: 'positive',
+    name: 'none and default each stand alone',
+    xml: item(
+      resp('RESPONSE', 'single', 'integer') +
+        resp('R2', 'single', 'integer') +
+        body(
+          '<qti-media-interaction response-identifier="RESPONSE" autostart="false" data-qti-media-player-controls="none"><video src="a.mp4"/></qti-media-interaction><qti-media-interaction response-identifier="R2" autostart="false" data-qti-media-player-controls="default"><video src="a.mp4"/></qti-media-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'VOCAB-01',
+    polarity: 'negative',
+    name: 'unknown or combined controls, negative delay, zero duration, zero count',
+    xml: item(
+      resp('RESPONSE', 'single', 'integer') +
+        resp('R2', 'single', 'integer') +
+        body(
+          '<qti-media-interaction response-identifier="RESPONSE" autostart="false" data-qti-media-player-controls="none play" data-qti-media-player-pause-delay="-1" data-qti-media-player-pause-duration="0" data-qti-media-player-pause-count="0"><video src="a.mp4"/></qti-media-interaction><qti-media-interaction response-identifier="R2" autostart="false" data-qti-media-player-controls="Play"><video src="a.mp4"/></qti-media-interaction>',
+        ),
+    ),
+    expect: ['invalid-value', 'invalid-value', 'invalid-value', 'invalid-value', 'invalid-value'],
+    severities: ['warning', 'warning', 'warning', 'warning', 'warning'],
+  },
 ];

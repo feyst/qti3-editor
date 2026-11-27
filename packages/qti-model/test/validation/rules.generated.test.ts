@@ -326,6 +326,17 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.15.7#DataCharacteristic_BasePromptInteraction.Attr_response-identifier] BIND-01 positive: outcome declarations do not matter', () => {
     runCase('BIND-01 positive: outcome declarations do not matter');
   });
+  it('[vocab§1.2.11.1#data-attribute-data-qti-media-player-controls | vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay | vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration | vocab§1.2.11.4#data-attribute-qti-media-player-pause-count] VOCAB-01 positive: valid media player attributes: a list, none alone, decimals', () => {
+    runCase('VOCAB-01 positive: valid media player attributes: a list, none alone, decimals');
+  });
+  it('[vocab§1.2.11.1#data-attribute-data-qti-media-player-controls | vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay | vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration | vocab§1.2.11.4#data-attribute-qti-media-player-pause-count] VOCAB-01 positive: none and default each stand alone', () => {
+    runCase('VOCAB-01 positive: none and default each stand alone');
+  });
+  it('[vocab§1.2.11.1#data-attribute-data-qti-media-player-controls | vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay | vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration | vocab§1.2.11.4#data-attribute-qti-media-player-pause-count] VOCAB-01 negative: unknown or combined controls, negative delay, zero duration, zero count', () => {
+    runCase(
+      'VOCAB-01 negative: unknown or combined controls, negative delay, zero duration, zero count',
+    );
+  });
   it('[info§5.115.1#DataCharacteristic_ResponseDeclaration.Attr_identifier | info§5.34#Data_ContextDeclaration] DECL-01 positive: unique, unreserved identifiers', () => {
     runCase('DECL-01 positive: unique, unreserved identifiers');
   });

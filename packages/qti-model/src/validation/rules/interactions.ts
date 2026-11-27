@@ -707,3 +707,66 @@ export const INLINE_01 = defineRule({
     }
   },
 });
+
+// ---- VOCAB-01 -----------------------------------------------------------------------------------
+
+const CONTROL_TOKENS = new Set([
+  'none',
+  'default',
+  'play',
+  'rewind',
+  'captions',
+  'audioDescription',
+]);
+const DECIMAL = /^\d+(?:\.\d+)?$/;
+const INTEGER = /^\d+$/;
+
+/** The vocabulary attributes of `qti-media-interaction` and what each may hold (vocab 1.2.11). */
+const MEDIA_PLAYER: ReadonlyArray<{
+  attribute: string;
+  expected: string;
+  ok: (value: string) => boolean;
+}> = [
+  {
+    attribute: 'data-qti-media-player-controls',
+    expected: 'one or more of none, default, play, rewind, captions, audioDescription',
+    ok: (v) => {
+      const tokens = v.trim().split(/\s+/);
+      if (tokens.length === 0 || tokens[0] === '') return false;
+      if (!tokens.every((t) => CONTROL_TOKENS.has(t))) return false;
+      // none and default stand alone.
+      return tokens.length === 1 || !tokens.some((t) => t === 'none' || t === 'default');
+    },
+  },
+  {
+    attribute: 'data-qti-media-player-pause-delay',
+    expected: 'a number of seconds, 0 or more',
+    ok: (v) => DECIMAL.test(v.trim()),
+  },
+  {
+    attribute: 'data-qti-media-player-pause-duration',
+    expected: 'a number of seconds greater than 0',
+    ok: (v) => DECIMAL.test(v.trim()) && Number(v) > 0,
+  },
+  {
+    attribute: 'data-qti-media-player-pause-count',
+    expected: 'a whole number of 1 or more',
+    ok: (v) => INTEGER.test(v.trim()) && Number(v) >= 1,
+  },
+];
+
+export const VOCAB_01 = defineRule({
+  id: 'VOCAB-01',
+  scopes: ITEM,
+  messages: ['invalid-value'],
+  check(ctx, report) {
+    for (const el of interactionsOf(ctx, 'qti-media-interaction')) {
+      for (const { attribute, expected, ok } of MEDIA_PLAYER) {
+        const value = attr(el, attribute);
+        if (value !== undefined && !ok(value)) {
+          report(el, 'invalid-value', { attribute, value, expected }, { attribute });
+        }
+      }
+    }
+  },
+});

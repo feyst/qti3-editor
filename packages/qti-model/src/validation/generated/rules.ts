@@ -571,6 +571,16 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.55.5#DataCharacteristic_Gap.Attr_required',
     ],
   },
+  'VOCAB-01': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: [
+      'vocab§1.2.11.1#data-attribute-data-qti-media-player-controls',
+      'vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay',
+      'vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration',
+      'vocab§1.2.11.4#data-attribute-qti-media-player-pause-count',
+    ],
+  },
 };
 
 /** BIND-02: base types and cardinalities allowed for the response declaration of an interaction. */

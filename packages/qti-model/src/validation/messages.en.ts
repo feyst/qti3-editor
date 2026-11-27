@@ -54,6 +54,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.HOT-01.default-not-last': 'A hotspot with shape "default" must be the last hotspot.',
   'validation.HOT-01.default-in-graphic-gap-match':
     'A graphic gap match cannot have a hotspot with shape "default".',
+  'validation.VOCAB-01.invalid-value':
+    'The value "{value}" of {attribute} is not valid: expected {expected}.',
   'validation.COORDS-01.bad-value':
     'The coordinate "{value}" is not a whole number or a percentage.',
   'validation.COORDS-01.wrong-count':
