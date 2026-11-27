@@ -1,28 +1,31 @@
 # Overdracht ontwerper B
 
-## Opdracht (nu): ontwerpstap 4 — scoring, variant B
-Brief: `docs/ontwerpen/04-scoring/brief.md`; leidend is `spec-brief.md` in dezelfde map.
-Stijl volgens ADR 0031: tokens uit `packages/ui/src/tokens/tokens.css` (de app gebruikt ze al),
-plus `00b-visuele-herziening/definitief/overrides.css`.
+## Opdracht (nu): ontwerpstap 5 — feedback, variant B
+Brief: `docs/ontwerpen/05-feedback/brief.md`; leidend is `spec-brief.md` in dezelfde map. Lees ook
+ADR 0014, 0029 (§2a hints, §4 volgorde), 0033 (item-sessie), 0034 (scoring-werkmap) en 0031 (stijl).
 
-Opleveren in `docs/ontwerpen/04-scoring/variant-b/`:
-- `index.html` met de zes paden uit de brief;
+Opleveren in `05-feedback/variant-b/`:
+- `index.html` met de zes paden;
 - `kaart.md`;
 - `rationale.md`;
-- `bron/` met de bouw- en testscripts.
+- `bron/`.
 
 Niet committen. Rapporteer aan de lead de richting in drie zinnen.
 
-Gekozen richting "De score als leesbare lijst":
-- een eigen weergave **Scoring** met drie lagen onder elkaar:
-  1. *Points per question* (de standaardvorm van ADR 0029, met mapping, marge en gebieden);
-  2. *Results* (outcomes, lookup tables, template- en context-declaraties);
-  3. *Rules*: een boom volgens het APG tree-patroon, waarin elke regel en elke expressie een rij is
-     met een zin in gewone taal en een getypeerd "gat";
-- een kiezer die per gat alleen expressies toont die passen, zoekbaar op gewone naam én QTI-naam;
-- een score-tester die per rij de waarde toont (trace) en de eindscore laat berekenen door de
-  **echte engine**: `bron/engine.js` is gebundeld uit `packages/qti-model` via
-  `bron/build-engine.mjs`.
+Gekozen richting "Feedback met een wanneer-zin":
+- **Waar feedback staat.** Elk feedbackobject staat waar het verschijnt. Het tabje is een kiesbare
+  zin: "Shown when [the answer to question 1 is wrong]". De opties zijn goed, fout (incl. leeg),
+  dit antwoord, score ≥ n, na de hint, en eigen.
+- **Wat de editor maakt.** Per keuze maakt de editor outcome, regel en blok in één keer:
+  - FEEDBACK `multiple`: `Q1_RIGHT`, `Q1_WRONG`, `SCORE_AT_LEAST_n`, `HINT_<H>`;
+  - `FB_<rid>` = de gekozen keuze, voor feedback per antwoord.
+- **Modal feedback.** Staat onderaan het vel in de sectie "After submitting", als eindnoten in Word.
+- **Rules-tab.** Toont een groep *Feedback*. Bij eigen regels blijft die groep beheerd zolang hij
+  herkenbaar is.
+- **Adaptief.** Feedback alleen bij een echte inzending, en eerst "forget last attempt's feedback
+  (hints stay)", omdat FEEDBACK niet wordt teruggezet. Bijdrage aan de herkenningsvorm van stap 5.
+- **Voorbeeld.** Show-standen en Try it draaien de echte item-sessie (`createItemSession`) en tonen
+  wat zichtbaar is. Er komt een lijst *All feedback* met springen.
 
 ## 0b visuele herziening, variant B (ADR 0028): opgeleverd en gerapporteerd
 Brief: `docs/ontwerpen/00b-visuele-herziening/brief.md`. Map: `00b-visuele-herziening/variant-b/`.
@@ -72,12 +75,12 @@ Alle drie staan als fix in `overrides.css`.
   - de XML van de drie documenten is XSD-geldig in libxml2 en Xerces.
 
 ## Bezig
-Niets. Stap 4 variant B is af en aan de lead gerapporteerd (2026-11-27).
-- Bestanden: `04-scoring/variant-b/index.html`, `kaart.md`, `rationale.md` en `bron/` (met
+Niets. Stap 5 variant B is af en aan de lead gerapporteerd (2026-11-27).
+- Bestanden: `05-feedback/variant-b/index.html`, `kaart.md`, `rationale.md` en `bron/` (met
   `README.md`).
 - Getest:
-  - 43/43 in Chromium en WebKit;
-  - axe schoon;
+  - 32/32 in Chromium en WebKit;
+  - axe schoon in 9 toestanden;
   - XML geldig in libxml2 en Xerces;
   - de regelcatalogus geeft geen meldingen.
 
@@ -88,7 +91,9 @@ Niets. Stap 4 variant B is af en aan de lead gerapporteerd (2026-11-27).
   - test met `node .../bron/paths.mjs chromium|webkit` en `node .../bron/axe.mjs chromium|webkit`;
   - valideer de XML in `$OUT` (standaard `<tmpdir>/qti3-3c-variant-b`) met
     `node spec/tools/validate.mjs` en `validate-xerces.mjs`.
-- **Wachten op de jury van stap 4.** Voorstellen voor model-dev en de spec-analist staan in
+- **Wachten op de jury van stap 5.** Voorstel: de herkenningsvorm van de feedbackgroep (zie de
+  kaart, tabel *When*) als invulling van ADR 0029 §4 "feedbackherkenning".
+- (Oud) **Stap 4 is besloten** (ADR 0034). Voorstellen voor model-dev en de spec-analist staan in
   `04-scoring/variant-b/rationale.md`: ADR 0029-vormen "punten n" en "marge", lookup na de
   standaardvorm, en een trace-callback in de engine.
 - **(Oud) 0b en 3c zijn besloten** (ADR 0031, 0032). Voor 0b staat in `00b/variant-b/bron/README.md` hoe je

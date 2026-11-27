@@ -1,0 +1,41 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z"/><path d="M8 4.75v4M8 10.75v.5"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 16 16"><path d="M2.25 3.25h11.5v7.5H7l-3 2.5v-2.5H2.25z"/></symbol>
+  <symbol id="i-btn" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5H1.75z"/><path d="M5 8h6"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 5 · Feedback · variant B — “Feedback with a when-sentence”</h1>
+  <span class="note" style="margin:0">Feedback sits where the student sees it. Its label is a sentence you choose from: “shown when <b>the answer to question 1 is wrong</b>”. The editor writes the result, the rule and the block together. Pop-up feedback lives in <b>After submitting</b> at the end of the page, like endnotes. <b>Show as</b> runs the app’s real item session.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" class="qe-input" style="width:auto" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="qe-btn" type="button" id="fillone">Do it for me</button>
+  <button class="qe-btn" type="button" id="fillall">Fill in all six</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 Feedback when right and when wrong (pop-up)</li><li data-s="p2">2 Feedback per answer, next to three choices</li><li data-s="p3">3 Feedback when the score is at least 2</li><li data-s="p4">4 Hint, and feedback after the hint (adaptive)</li><li data-s="p5">5 Own rules: a feedback rule added in Rules</li><li data-s="p6">6 Show as / Try it shows the right feedback</li>
+</ol>
+
+<div class="stagew">
+<div class="window" id="win">
+  <div class="qe-commands">
+    <div class="tb"><div class="qe-menubar" role="menubar" aria-label="Main menu"><span class="qe-menutitle" role="menuitem" tabindex="0">File</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Edit</span><span class="qe-menutitle" role="menuitem" tabindex="-1">View</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Insert</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Item</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Help</span></div><span class="grow"></span><button class="qe-btn" type="button" id="qnbtn" aria-pressed="false">QTI names</button></div>
+  </div>
+  <div class="qe-doctabs" role="tablist" aria-label="Open documents"><div class="qe-doctab-wrap"><span class="qe-doctab" role="tab" aria-selected="true" tabindex="0">Leaves and light •</span></div></div>
+  <div class="work">
+    <div class="desk-wrap">
+      <div id="showhost"></div>
+      <main class="desk" id="desk" aria-label="Document"></main>
+      <section class="dock" aria-label="Problems"><h2 class="sr">Problems</h2><ul class="qe-problems" id="problems"></ul></section>
+    </div>
+    <aside class="props" aria-label="Side panel" id="side"></aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar"><span id="sb-probs"></span><span class="grow" id="sb-msg"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="rules" aria-pressed="false">Rules</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span></footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard: Tab reaches each feedback object; <kbd>Enter</kbd> types in it, <kbd>Esc</kbd> back to the object, <kbd>Delete</kbd> removes it (and its rule when nothing else needs it) · the when-sentence on its label is a button: <kbd>Enter</kbd> opens the choices · <kbd>Ctrl+Z</kbd> undo · the side panel tab <b>All feedback</b> lists everything; <kbd>Enter</kbd> jumps.</p>
+</div>
