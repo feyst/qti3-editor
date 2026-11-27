@@ -5,6 +5,7 @@ import { useShell, useShellState } from './context';
 import type { PackageFormat } from '@qti3-editor/platform';
 import { downloadName, FLAG_SKIP_DOWNLOAD_EXPLAIN } from './controller';
 import { flags } from './flags';
+import { PciSaveDialog } from './PciSaveDialog';
 import { activeDoc } from './store';
 
 /** All dialogs of the shell. Each one is mounted while open, so its fields start fresh. */
@@ -15,6 +16,9 @@ export function Dialogs() {
       return <SaveDialog />;
     case 'download':
       return <DownloadDialog />;
+    // ---- 3c pci ----
+    case 'pciSave':
+      return <PciSaveDialog docId={dialog.docId} />;
     case 'closeConfirm':
       return <CloseDialog docId={dialog.docId} />;
     case 'shortcuts':

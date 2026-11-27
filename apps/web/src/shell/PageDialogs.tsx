@@ -10,6 +10,9 @@ import { useRef, useState } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
 import { ChangeTypeDialog } from './ChangeTypeDialog';
+import { GraphicImageDialog } from './GraphicImageDialog';
+import { PciInsertDialog } from './PciInsertDialog';
+import { InteractionFileDialog } from './InteractionFileDialog';
 import type { Doc } from './store';
 
 type FormulaRequest = Extract<DialogRequest, { kind: 'formula' }>;
@@ -20,6 +23,12 @@ export function PageDialogs({ doc }: { doc: Doc }) {
   const request = doc.page.dialog;
   if (!request) return null;
   if (request.kind === 'changeType') return <ChangeTypeDialog doc={doc} request={request} />;
+  if (request.kind === 'graphicImage') return <GraphicImageDialog doc={doc} request={request} />;
+  // ---- 3c pci ----
+  if (request.kind === 'pciInsert') return <PciInsertDialog doc={doc} />;
+  // ---- 3c media ----
+  if (request.kind === 'interactionFile')
+    return <InteractionFileDialog doc={doc} request={request} />;
   return request.kind === 'formula' ? (
     <FormulaDialog doc={doc} request={request} />
   ) : (

@@ -1,0 +1,124 @@
+/* Custom question (PCI), overige.md 2.6 and 6. Tokens only (ADR 0031). */
+.qe-pci-card {
+  display: grid;
+  gap: var(--qe-space-1);
+  margin: var(--qe-space-2) 0;
+  padding: var(--qe-space-3);
+  border: 1px solid var(--qe-page-object-rule);
+  border-radius: var(--qe-radius);
+  color: var(--qe-page-text);
+  font: var(--qe-fs-m) var(--qe-font-ui);
+}
+.qe-pci-name {
+  font-weight: var(--qe-weight-semibold);
+  text-transform: capitalize;
+}
+.qe-pci-type code,
+.qe-pci-module code {
+  font-family: var(--qe-font-mono);
+}
+.qe-pci-modules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qe-pci-status {
+  font-weight: var(--qe-weight-medium);
+}
+.qe-pci-status-package {
+  color: var(--qe-page-ok);
+}
+.qe-pci-status-internet {
+  color: var(--qe-page-warn);
+}
+.qe-pci-status-missing {
+  color: var(--qe-page-error);
+}
+.qe-pci-status-unknown,
+.qe-pci-fallback,
+.qe-pci-hint,
+.qe-pci-note,
+.qe-pci-caption {
+  color: var(--qe-page-muted);
+}
+.qe-pci-note,
+.qe-pci-check,
+.qe-pci-caption {
+  margin: 0;
+}
+.qe-pci-preview {
+  margin: var(--qe-space-2) 0;
+  padding: var(--qe-space-2);
+  border: 1px dashed var(--qe-page-object-rule);
+  border-radius: var(--qe-radius);
+}
+.qe-pci-markup {
+  pointer-events: none;
+  user-select: none;
+}
+.qe-pci-rows {
+  display: grid;
+  gap: var(--qe-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qe-pci-row {
+  display: grid;
+  grid-template-columns: minmax(8em, 1fr) minmax(8em, 2fr) auto auto;
+  gap: var(--qe-space-2);
+  align-items: center;
+}
+.qe-pci-setting-name,
+.qe-pci-setting-value {
+  font: var(--qe-fs-m) var(--qe-font-mono);
+  min-height: 24px;
+  padding: 0 var(--qe-space-1);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-pci-setting-name[aria-invalid='true'] {
+  border-color: var(--qe-page-error);
+}
+.qe-pci-hint {
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+}
+.qe-pci-try-list dt {
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-pci-try-list dd {
+  margin: 0 0 var(--qe-space-2);
+}
+.qe-pci-warn {
+  padding: var(--qe-space-2);
+  border-left: 3px solid var(--qe-warn);
+  background: var(--qe-warn-weak);
+}
+.qe-pci-markup-source {
+  font-family: var(--qe-font-mono);
+}
+.qe-pci-diff {
+  max-height: 14em;
+  overflow: auto;
+  margin: 0;
+  padding: var(--qe-space-2);
+  border: 1px solid var(--qe-rule);
+  border-radius: var(--qe-radius);
+  font: var(--qe-fs-s) var(--qe-font-mono);
+  white-space: pre-wrap;
+}
+.qe-pci-diff-old {
+  display: block;
+  color: var(--qe-error);
+  background: var(--qe-error-weak);
+}
+.qe-pci-diff-new {
+  display: block;
+  color: var(--qe-ok);
+}
+.qe-pci-changes {
+  margin: 0;
+  padding-left: var(--qe-space-4);
+}

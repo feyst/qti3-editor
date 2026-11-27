@@ -3,6 +3,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import type { PageProblem } from '../../page/problems';
 import type { ScoringInfo } from '../scoring';
 import { PLACEHOLDER_AFTER as GAP_AFTER, PLACEHOLDER_BEFORE as GAP_BEFORE } from './gapMatch';
+import { isOutside, modelOf, SLIDER_ELEMENT } from './sliderModel';
 import { PLACEHOLDER_AFTER as HOT_AFTER, PLACEHOLDER_BEFORE as HOT_BEFORE } from './hottext';
 
 /**
@@ -79,6 +80,31 @@ export function editorProblems(doc: PMNode): PageProblem[] {
         });
       return false;
     }
+    // ---- 3c endattempt ----
+    if (type === 'interaction_inline') {
+      const el = node.attrs['xml'] as { name?: string } | null;
+      const state = node.attrs['editor'] as Record<string, unknown> | undefined;
+      if (el?.name === 'qti-end-attempt-interaction' && state?.['adaptive'] === false)
+        out.push({
+          problem: problem(
+            'EDITOR-HINT-NOT-ADAPTIVE',
+            'qti-end-attempt-interaction',
+            'editor.interaction.problem.hintNotAdaptive',
+          ),
+          pos,
+        });
+      if (el?.name === 'qti-custom-interaction')
+        out.push({
+          problem: problem(
+            'EDITOR-CUSTOM-OLD',
+            'qti-custom-interaction',
+            'editor.interaction.problem.customOld',
+            {},
+            'note',
+          ),
+          pos,
+        });
+    }
     if (
       type === 'interaction' &&
       (node.attrs['editor'] as Record<string, unknown> | undefined)?.['checkOrder'] === true
@@ -87,6 +113,26 @@ export function editorProblems(doc: PMNode): PageProblem[] {
         problem: problem('EDITOR-CHECK-ORDER', type, 'editor.interaction.problem.checkOrder'),
         pos,
       });
+    }
+    // ---- 3c slider ----
+    if (type === 'interaction') {
+      const xml = node.attrs['xml'] as { name?: string } | null;
+      if (xml?.name === SLIDER_ELEMENT) {
+        const m = modelOf(
+          node.attrs['xml'] as never,
+          (node.attrs['key'] as string[] | null) ?? [],
+          (node.attrs['editor'] as Record<string, unknown> | undefined) ?? {},
+        );
+        if (isOutside(m))
+          out.push({
+            problem: problem(
+              'EDITOR-RANGE-KEY',
+              SLIDER_ELEMENT,
+              'editor.interaction.problem.sliderKey',
+            ),
+            pos,
+          });
+      }
     }
     return true;
   });

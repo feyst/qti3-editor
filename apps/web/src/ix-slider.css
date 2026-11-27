@@ -1,0 +1,161 @@
+/* Slider (overige.md 2.1). Tokens only (ADR 0031). */
+.qe-ix-slider .qe-slider {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-3);
+  margin: var(--qe-space-3) 0;
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-m) var(--qe-font-ui);
+}
+.qe-ix-slider .qe-slider[data-orientation='vertical'] {
+  flex-direction: column-reverse;
+  align-items: center;
+}
+.qe-slider-end {
+  min-width: 2ch;
+  text-align: center;
+}
+.qe-slider-track {
+  position: relative;
+  flex: 1;
+  height: var(--qe-icon);
+  touch-action: none;
+  cursor: pointer;
+}
+.qe-slider-track[data-orientation='vertical'] {
+  flex: none;
+  width: var(--qe-icon);
+  height: calc(var(--qe-h-ctrl) * 5);
+}
+.qe-slider-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: var(--qe-bar);
+  transform: translateY(-50%);
+  background: var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-slider-track[data-orientation='vertical'] .qe-slider-line {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  right: auto;
+  width: var(--qe-bar);
+  height: auto;
+  transform: translateX(-50%);
+}
+.qe-slider-band {
+  position: absolute;
+  top: 50%;
+  left: var(--from);
+  right: calc(100% - var(--to));
+  height: var(--qe-space-2);
+  transform: translateY(-50%);
+  background: var(--qe-page-ok-weak);
+  border: 1px solid var(--qe-page-ok);
+  border-radius: var(--qe-radius);
+}
+.qe-slider-band[hidden] {
+  display: none;
+}
+.qe-slider-track[data-orientation='vertical'] .qe-slider-band {
+  top: auto;
+  left: 50%;
+  right: auto;
+  bottom: var(--from);
+  width: var(--qe-space-2);
+  height: calc(var(--to) - var(--from));
+  transform: translateX(-50%);
+}
+.qe-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--p, 0%);
+  width: var(--qe-icon);
+  height: var(--qe-icon);
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  background: var(--qe-page-accent);
+  border: 2px solid var(--qe-page-bg);
+  border-radius: 50%;
+  box-shadow: var(--qe-page-shadow);
+  cursor: grab;
+}
+.qe-slider-track[data-orientation='vertical'] .qe-slider-thumb {
+  top: auto;
+  left: 50%;
+  bottom: var(--p, 0%);
+  transform: translate(-50%, 50%);
+}
+.qe-slider-thumb[hidden] {
+  display: none;
+}
+.qe-slider-thumb-from,
+.qe-slider-thumb-to {
+  width: var(--qe-space-4);
+  height: var(--qe-space-4);
+  background: var(--qe-page-ok);
+}
+.qe-slider-thumb.is-empty {
+  background: var(--qe-page-bg);
+  border-color: var(--qe-page-control);
+}
+.qe-slider-thumb.is-outside {
+  background: var(--qe-page-warn);
+}
+.qe-slider-thumb:focus-visible {
+  outline: var(--qe-focus-width) solid var(--qe-page-focus);
+  outline-offset: var(--qe-focus-offset);
+}
+.qe-slider-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.qe-slider-tick {
+  position: absolute;
+  top: 100%;
+  left: var(--p, 0%);
+  transform: translateX(-50%);
+  font-size: var(--qe-fs-xs);
+}
+.qe-slider-track[data-orientation='vertical'] .qe-slider-tick {
+  top: auto;
+  left: 100%;
+  bottom: var(--p, 0%);
+  transform: translateY(50%);
+  padding-left: var(--qe-space-1);
+}
+/* Try it: the student slider. */
+.qe-ix-try-slider {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-3);
+  margin: var(--qe-space-2) 0;
+  font: var(--qe-fs-m) var(--qe-font-ui);
+}
+.qe-ix-try-slider .qe-ix-try-prompt {
+  margin: 0;
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-ix-try-slider input[type='range'] {
+  flex: 1;
+  accent-color: var(--qe-page-accent);
+}
+.qe-ix-try-slider input[type='range'].is-reverse {
+  direction: rtl;
+}
+.qe-ix-try-slider input[type='range'].is-vertical {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  flex: none;
+  height: calc(var(--qe-h-ctrl) * 5);
+}
+.qe-ix-try-slider input[type='range'].is-vertical.is-reverse {
+  direction: ltr;
+}
+.qe-ix-try-slider[data-orientation='vertical'] {
+  flex-direction: column;
+}

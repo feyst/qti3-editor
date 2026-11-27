@@ -1,7 +1,9 @@
 import type { ItemDocument, XmlElement } from '@qti3-editor/qti-model';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import type { Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import type { CommandEnv } from '../commands';
-import type { CommandResult, Translate } from '../types';
+import type { CommandResult, DialogRequest, Translate } from '../types';
 
 /**
  * An interaction kind: everything the page knows about one `qti-*-interaction`. A kind is a
@@ -55,6 +57,16 @@ export interface RenderContext {
   uid: string;
   /** The item as Save would write it now (the score of Try it comes from it). */
   item?: () => ItemDocument;
+  // ---- 3c endattempt ----
+  /** The page document (inline kinds): for what lives outside the object, such as its hint block. */
+  doc?: () => PMNode;
+  /**
+   * Changes the document around the object in one transaction (one undo step with `step`): `fn`
+   * gets the transaction and the position of the object.
+   */
+  transact?: (fn: (tr: Transaction, pos: number) => void) => void;
+  /** Puts the focus into the page (after a popover closed without taking it back). */
+  focusPage?: () => void;
 }
 
 /**
@@ -107,7 +119,13 @@ export interface InteractionKind {
   id: string;
   inline: boolean;
   /** A fresh interaction for insertion, with its (empty) key. */
-  create(responseIdentifier: string): { xml: XmlElement; key: string[] };
+  create(
+    responseIdentifier: string,
+    /** Arguments of the insert command (3c: the file of a media or drawing question). */
+    args?: Record<string, unknown>,
+  ): { xml: XmlElement; key: string[] };
+  /** 3c: a dialog the insert command opens first when `args` lack what the object needs. */
+  dialog?(args: Record<string, unknown>): DialogRequest | null;
   declare(
     xml: XmlElement,
     key: readonly string[],
@@ -129,7 +147,13 @@ export interface InteractionKind {
     state: Readonly<Record<string, unknown>>,
   ): XmlElement;
   /** One sentence for the frame label and the footer ("Multiple choice, 1 correct · pick one"). */
-  summary(t: Translate, xml: XmlElement, key: readonly string[]): string;
+  summary(
+    t: Translate,
+    xml: XmlElement,
+    key: readonly string[],
+    /** Editor state of the object (scoring choice, 3c); not every caller has it. */
+    state?: Readonly<Record<string, unknown>>,
+  ): string;
   /** Draws the object inside `host`; called again after every change, so it must reuse elements. */
   render(host: HTMLElement, ctx: RenderContext): void;
   /**
@@ -152,8 +176,19 @@ export interface InteractionKind {
   menu?(ctx: RenderContext, anchor: Element | null): MenuEntry[];
   /** Try it: the student view and its score. Kinds without one use the default of `tryIt.ts`. */
   tryIt?: TryItSpec;
+  /**
+   * 3b: the frame holds a panel of its own controls (a picture with a pen, rows, a grid): the page
+   * leaves every event inside the frame to it (R4).
+   */
+  ownEvents?: boolean;
   /** CSS selector of the control that gets the focus after insertion and after Enter on the selected object. */
   firstControl: string;
+  // ---- 3c endattempt ----
+  /**
+   * Inline kinds: more to do when the object is deleted, in the same transaction (the hint block
+   * of a hint button). `tr` still holds the object; return what to announce, if different.
+   */
+  remove?(tr: Transaction, pos: number, node: PMNode, t: Translate): string | void;
   /**
    * Custom insertion (inline kinds, kinds made from selected text). Without it the page inserts
    * a block object made by `create`. `responseIdentifier` is free in the item.

@@ -5,6 +5,7 @@ import {
   PropertySection,
   type FieldA11y,
 } from '@qti3-editor/ui';
+import { hasHintButton, setAdaptiveOnButtons } from '@qti3-editor/editor';
 import { useTranslation } from 'react-i18next';
 import { CONTROLS, qtiName, type ControlId } from './controls';
 import { useShell, useShellState } from './context';
@@ -79,7 +80,7 @@ function useQtiNames() {
 /** Item attributes (`qti-assessment-item`): title, label, language, adaptive, time-dependent, tool. */
 export function ItemProperties({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
-  const { store } = useShell();
+  const { store, controller } = useShell();
   const show = useQtiNames();
   const set = <K extends keyof ItemAttributes>(key: K, value: ItemAttributes[K]) => {
     store.getState().update(
@@ -161,7 +162,11 @@ export function ItemProperties({ doc }: { doc: Doc }) {
             className="qe-checkbox"
             checked={doc.attrs.adaptive}
             onChange={(e) => {
-              set('adaptive', e.target.checked);
+              // ---- 3c endattempt ---- hint buttons decide it; they say it for the whole item
+              const view = controller.page.editor(doc.id)?.view;
+              if (view && hasHintButton(view.state.doc))
+                setAdaptiveOnButtons(view, e.target.checked);
+              else set('adaptive', e.target.checked);
             }}
           />
         ))}

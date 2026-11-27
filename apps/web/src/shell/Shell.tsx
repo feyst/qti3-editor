@@ -422,6 +422,15 @@ export function Shell() {
     galleryItem('insert.associate', t('menu.insert.question.associate')),
     galleryItem('insert.gapMatch', t('menu.insert.question.gapMatch')),
     galleryItem('insert.hottext', t('menu.insert.question.hottext')),
+    // ---- 3b graphic ----
+    galleryItem('insert.hotspot', t('menu.insert.question.hotspot')),
+    // ---- 3c pci ----
+    galleryItem('insert.pci', t('menu.insert.question.pci')),
+    // ---- 3c media ----
+    galleryItem('insert.drawing', t('menu.insert.question.drawing')),
+    galleryItem('insert.upload', t('menu.insert.question.upload')),
+    galleryItem('insert.slider', t('menu.insert.question.slider')), // ---- 3c slider ----
+    galleryItem('insert.hintButton', t('menu.insert.question.hintButton')), // ---- 3c endattempt ----
     planned('insert.allQuestions', t('menu.insert.question.all')),
   ];
   const drawerOpen = state.drawer;

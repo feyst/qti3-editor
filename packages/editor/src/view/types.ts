@@ -34,7 +34,23 @@ export interface PageSelectionInfo {
 }
 
 export type DialogRequest =
+  /** 3b: the picture (and its description, never "decorative") a graphic object needs first. */
+  | {
+      kind: 'graphicImage';
+      /** Kind id of the question to insert (`hotspot`, ...), or `change` for an object that has one. */
+      interaction: string;
+      mode: 'insert' | 'change';
+      pos: number | null;
+      src: string;
+      alt: string;
+      width: number;
+      height: number;
+    }
   | { kind: 'changeType'; pos: number }
+  // ---- 3c pci ----
+  | { kind: 'pciInsert' }
+  // ---- 3c media ----
+  | { kind: 'interactionFile'; which: 'media' | 'drawing' }
   | { kind: 'formula'; mode: 'insert' | 'edit'; pos: number | null; mathml: string; spoken: string }
   | {
       kind: 'image';
@@ -88,6 +104,9 @@ export interface PageEditorOptions {
   situation?: Situation;
   /** Restore an earlier state, e.g. after switching tabs; defaults to a state made from `item`. */
   state?: EditorState;
+  // ---- 3c pci ----
+  /** Result of the check on opening (overige.md 6.2); put in the state of every PCI. */
+  pciCheck?: import('./pciCheck').PciOpenCheck;
 }
 
 /** Commands the app can run; each returns the check that explains a refusal. */
@@ -116,6 +135,7 @@ export type PageCommandId =
   | 'block.select'
   | 'block.enter'
   | 'interaction.tryIt'
+  | 'graphic.setPicture'
   | 'make.gap'
   | 'make.hottext'
   | 'make.dropdown'

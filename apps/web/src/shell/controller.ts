@@ -14,12 +14,13 @@ import type { CommandSearchHandle, MenuBarHandle, ShellServices } from '@qti3-ed
 import type { RefObject } from 'react';
 import type { ShellEnvironment } from './env';
 import { controlEl, docPanel, focusSoon } from './focus';
-import type { PageCommandId } from '@qti3-editor/editor';
+import { setPackageContext, type KnownModule, type PageCommandId } from '@qti3-editor/editor';
 import { redo, undo } from '@tiptap/pm/history';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { ITEM_FILE, attrsFromItem, itemToXml, newItemDocument, tryParseItem } from './itemModel';
 import { createPageHost } from './pageHost';
 import { i18n } from '../i18n';
+import { editorT } from './editorTexts';
 import { flags } from './flags';
 import { computeProblems, countBySeverity, type Problem } from './problems';
 import {
@@ -324,10 +325,45 @@ export function createController(deps: ControllerDeps) {
     }
   }
 
+  // ---- 3c pci ----
+  /** Modules and question types the items of the open package use (for the insert dialog). */
+  let knownModules: KnownModule[] = [];
+  function scanModules(data: PackageData): KnownModule[] {
+    const found = new Map<string, KnownModule>();
+    const decoder = new TextDecoder();
+    for (const file of data.files) {
+      if (!file.path.endsWith('.xml')) continue;
+      const text = decoder.decode(file.bytes);
+      for (const tag of text.matchAll(/<qti-portable-custom-interaction\b[^>]*>/g)) {
+        const attr = (name: string) =>
+          new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(tag[0]);
+        const module = attr('module');
+        const type = attr('custom-interaction-type-identifier');
+        const id = module?.[1] ?? module?.[2] ?? '';
+        const uri = type?.[1] ?? type?.[2] ?? '';
+        if (id && uri) found.set(`${id}|${uri}`, { id, type: uri });
+      }
+    }
+    return [...found.values()];
+  }
+  function refreshPackageContext(): void {
+    const active = state().activeId;
+    setPackageContext({
+      files: pkgData ? pkgData.files.map((f) => f.path) : null,
+      itemPath: pkgData?.files.some((f) => f.path === active) ? active : null,
+      modules: knownModules,
+    });
+  }
+  store.subscribe((s, before) => {
+    if (s.activeId !== before.activeId) refreshPackageContext();
+  });
+
   let pkgStorage: StorageDocument | null = null;
   function showPackage(opened: OpenedPackage): void {
     pkgStorage = opened.document;
     pkgData = opened.data;
+    knownModules = scanModules(opened.data); // ---- 3c pci ----
+    refreshPackageContext();
     state().setPackage({
       name: opened.document.name,
       where: opened.document.location ?? '',
@@ -343,12 +379,18 @@ export function createController(deps: ControllerDeps) {
     const existed = state().docs.some((d) => d.id === item.id);
     if (!existed) {
       const file = pkgData?.files.find((f) => f.path === item.id);
-      const parsed = file ? tryParseItem(new TextDecoder().decode(file.bytes)) : null;
+      const source = file ? new TextDecoder().decode(file.bytes) : null;
+      const parsed = source ? tryParseItem(source) : null;
       const base = emptyAttrs();
       const attrs = { ...base, ...(parsed ? attrsFromItem(parsed) : { title: item.title }) };
       itemCounter += 1;
       state().openSummary(item, attrs);
-      page.register(item.id, parsed ?? newItemDocument(`item-${String(itemCounter)}`, attrs));
+      page.register(
+        item.id,
+        parsed ?? newItemDocument(`item-${String(itemCounter)}`, attrs),
+        null,
+        parsed ? source : null, // ---- 3c pci ----
+      );
       if (pkgStorage) attach(item.id, pkgStorage);
     } else state().openSummary(item);
     focusView('page', item.id);
@@ -364,13 +406,14 @@ export function createController(deps: ControllerDeps) {
         showPackage(restored);
         return;
       }
-      const parsed = tryParseItem(new TextDecoder().decode(file.bytes));
+      const source = new TextDecoder().decode(file.bytes);
+      const parsed = tryParseItem(source);
       if (!parsed) {
         showPackage(restored);
         return;
       }
       const id = state().openFromAttrs(attrsFromItem(parsed));
-      page.register(id, parsed);
+      page.register(id, parsed, null, source); // ---- 3c pci ----
       attach(id, restored.document);
       focusView('page', id);
     } catch (error) {
@@ -449,7 +492,31 @@ export function createController(deps: ControllerDeps) {
       state().setDialog({ kind: 'download' });
       return;
     }
-    if (await runSave(current.id)) focusDocument();
+    // ---- 3c pci ---- a file with a custom question: show what changes first (overige.md 6.3).
+    const diff = page.pciDiff(current.id);
+    if (diff) {
+      if (diff.identical) {
+        announce(editorT('page.props.pci.saveNothing', { name: suggestedName(current) }));
+        return;
+      }
+      state().setDialog({ kind: 'pciSave', docId: current.id });
+      return;
+    }
+    if (await runSave(current.id)) {
+      page.markSaved(current.id);
+      focusDocument();
+    }
+  }
+
+  /** The Save button of the difference dialog (overige.md 6.3). */
+  async function confirmPciSave(docId: string): Promise<boolean> {
+    const diff = page.pciDiff(docId);
+    const ok = await runSave(docId);
+    if (ok) {
+      page.markSaved(docId);
+      focusDocument();
+    }
+    return ok && diff !== null;
   }
 
   function saveAs(): void {
@@ -643,6 +710,8 @@ export function createController(deps: ControllerDeps) {
     openRecovered,
     discardRecovered,
     runSave,
+    confirmPciSave,
+    pciDiff: (docId: string) => page.pciDiff(docId),
     performSaveAs,
     attach,
     showPackage,

@@ -180,7 +180,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(
 };
 
 const isControl = (target: EventTarget | null): boolean =>
-  target instanceof Element && target.closest('button, input, select, textarea, a[href]') !== null;
+  target instanceof Element && target.closest('button, input, select, textarea, a[href], [role="slider"]') !== null;
 
 /** R4: events from controls inside a node view never reach the editor. */
 const stopControlEvents = (event: Event): boolean => isControl(event.target);
@@ -281,7 +281,9 @@ function interactionView(env: NodeViewEnv): NodeViewConstructor {
         'interaction',
         'group',
         t('editor.page.object.roledescription.interaction'),
-        kind && el ? `${label}. ${kind.summary(t, el, context(node).key)}` : label,
+        kind && el
+          ? `${label}. ${kind.summary(t, el, context(node).key, context(node).state)}`
+          : label,
       );
       tab.textContent = label;
       if (!el) return;
@@ -329,7 +331,12 @@ function interactionView(env: NodeViewEnv): NodeViewConstructor {
         }
         return true;
       },
-      stopEvent: stopControlEvents,
+      // A kind with a panel of its own (3b) keeps every event inside its frame (R4).
+      stopEvent: (e) =>
+        stopControlEvents(e) ||
+        (e.target instanceof Node &&
+          body.contains(e.target) &&
+          kindOf(xmlOf(shown)?.name ?? '')?.ownEvents === true),
       ignoreMutation: () => true,
       selectNode() {
         dom.classList.add('qe-selected');

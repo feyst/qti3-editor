@@ -1,5 +1,12 @@
 import { createElement, rp, text, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
 import { elementsOf } from './interactions/model';
+import {
+  appendHintRules,
+  hasHintRules,
+  isHintRule,
+  stripHintRules,
+  type HintButton,
+} from './scoringHints';
 
 /**
  * The scoring of the item follows its interactions (ADR 0029): one question gets the standard
@@ -33,6 +40,9 @@ export interface ScoringInfo {
 export interface ScoredInteraction {
   id: string;
   xml: XmlElement;
+  // ---- 3c endattempt ----
+  /** An end attempt button: a feedback block `HINT_<id>` follows it ("shows a hint"). */
+  hint?: boolean;
 }
 
 const RULE_SCORE = 'SCORE';
@@ -299,7 +309,10 @@ export function recognise(children: readonly XmlNode[], ids: readonly string[]):
     const template = templateOf(rpEl);
     return template ? { ...none, form: 'template', template } : custom;
   }
-  const [first, ...rest] = meaningful(rpEl);
+  // ---- 3c endattempt ---- only hint and completion rules: nothing scores automatically
+  const all = meaningful(rpEl);
+  if (all.length > 0 && all.every(isHintRule)) return { ...none, tail: all };
+  const [first, ...rest] = all;
   if (!first || sig(first) !== sig(zeroing())) return custom;
   const rules: Known[] = [];
   const lookups: XmlNode[] = [];
@@ -414,6 +427,11 @@ export interface SyncOptions {
   previousExternal?: number;
   /** The interactions or their response declarations differ from the opened item. */
   changed: boolean;
+  // ---- 3c endattempt ----
+  /** The hint buttons, their purpose or their count-attempt, or `adaptive` differ from the opened item. */
+  hintsChanged?: boolean;
+  /** Never write a response processing template (used when the hint rules follow the standard form). */
+  noTemplate?: boolean;
 }
 
 const textOf0 = (el: XmlElement | undefined): string => {
@@ -530,7 +548,11 @@ export function formOf(children: readonly XmlNode[], ids: readonly string[]): Sc
  * on `children` in place. Never touches an adaptive item or a response processing it does not
  * recognise (ADR 0029 section 4).
  */
-export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringInfo {
+export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): ScoringInfo {
+  // ---- 3c endattempt ---- a change of the hint buttons counts as a change of the interactions
+  const options: SyncOptions = inputOptions.hintsChanged
+    ? { ...inputOptions, changed: true }
+    : inputOptions;
   const { interactions } = options;
   const ids = interactions.map((i) => i.id);
   const before = recognise(children, [...new Set([...ids, ...(options.previousIds ?? [])])]);
@@ -583,8 +605,13 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
   if (options.adaptive) {
     // Adaptive items keep their response processing; only a hint rule without its guard is mended.
     if (options.changed) upgradeHints(children, info);
+    // ---- 3c endattempt ---- hint buttons added, removed or changed: the hint rules follow (2a).
+    if (options.hintsChanged) syncHintRules(children, options, info);
     return finish();
   }
+  // ---- 3c endattempt ---- not adaptive any more: the hint rules of the adaptive form go.
+  if (options.hintsChanged && hasHintRules(children) && stripHintRules(children))
+    info.notices.push('editor.scoring.notice.hintsRemoved');
   if (before.form === 'custom' || !options.changed) return finish();
   const priorMismatch = (() => {
     const total = ruleTotal(children, before.rules, interactions);
@@ -731,6 +758,7 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
 
   // ---- automatic scoring ----
   const single =
+    !options.noTemplate &&
     interactions.length === 1 &&
     interactions[0]?.id === 'RESPONSE' &&
     external.length === 0 &&
@@ -811,4 +839,50 @@ function ensureMaxScoreOff(children: XmlNode[]): void {
     const i = children.indexOf(score);
     children[i] = withAttr(score, 'normal-maximum', null);
   }
+}
+
+// ---- 3c endattempt ----
+
+const isHintButton = (i: ScoredInteraction): boolean =>
+  i.xml.name === 'qti-end-attempt-interaction';
+
+/**
+ * Adaptive-safe form (ADR 0029 section 2a): the standard form of the questions that are not hint
+ * buttons, then one hint rule per button with a hint block, then the completion rule. A response
+ * processing of the author's own (not the standard form) is left alone.
+ */
+function syncHintRules(children: XmlNode[], options: SyncOptions, info: ScoringInfo): void {
+  const hadRules = hasHintRules(children);
+  const rpBefore = children.find((c) => isEl(c, 'qti-response-processing'));
+  const stripped = children.slice();
+  const ok = stripHintRules(stripped);
+  const template = rpBefore !== undefined && isEl(rpBefore) && rpBefore.attributes['template'];
+  const own = rpBefore !== undefined && !ok && !template && !hadRules;
+  // An own response processing (not starting with the zeroing of SCORE) is never rewritten.
+  if (
+    own &&
+    recognise(
+      children,
+      options.interactions.map((i) => i.id),
+    ).form === 'custom'
+  )
+    return;
+  if (ok) {
+    children.splice(0, children.length, ...stripped);
+  } else if (hadRules) return;
+  const buttons = options.interactions.filter(isHintButton);
+  if (buttons.length === 0 && hadRules) info.notices.push('editor.scoring.notice.hintsLastGone');
+  const questions = options.interactions.filter((i) => !isHintButton(i));
+  const inner = syncScoring(children, {
+    ...options,
+    adaptive: false,
+    hintsChanged: false,
+    changed: true,
+    noTemplate: true,
+    interactions: questions,
+  });
+  info.notices.push(...inner.notices);
+  info.split = info.split ?? inner.split;
+  const list: HintButton[] = buttons.map((b) => ({ id: b.id, hint: b.hint === true }));
+  appendHintRules(children, list);
 }

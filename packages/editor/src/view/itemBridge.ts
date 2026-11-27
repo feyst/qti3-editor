@@ -16,6 +16,16 @@ import { editorProblems, scoringProblems } from './interactions/problems';
 import { kindOf } from './interactions/registry';
 import { elementsOf, sameList, textOf } from './interactions/model';
 import './interactions';
+import { pciProblems } from './interactions/pciProblems';
+import type { PciOpenCheck } from './pciCheck';
+import {
+  END_ATTEMPT,
+  feedbackIdsOfBody,
+  feedbackIdsOfDoc,
+  hintAdaptive,
+  hintSignature,
+} from './interactions/endAttempt';
+import { hasHintRules, hintBlockId } from './scoringHints';
 import {
   isExternalInteraction,
   type ScoredInteraction,
@@ -24,20 +34,27 @@ import {
 } from './scoring';
 
 /** The document of the item body, or one empty paragraph when the item has none. */
-export function initialDoc(item: ItemDocument): PMNode {
+export function initialDoc(item: ItemDocument, extra: { pciCheck?: PciOpenCheck } = {}): PMNode {
   const doc = itemToDoc(item, { keyOf: (el) => declaredKey(item.root, el) });
   return doc
-    ? withReadState(doc, item.root)
+    ? withReadState(doc, item.root, extra)
     : nodeType('doc').create(null, nodeType('paragraph').create());
 }
 
 /** Gives interaction objects the editor state their kind reads from the declaration. */
-function withReadState(doc: PMNode, root: XmlElement): PMNode {
+function withReadState(
+  doc: PMNode,
+  root: XmlElement,
+  extra: { pciCheck?: PciOpenCheck } = {},
+): PMNode {
   const tr = new Transform(doc);
   doc.descendants((n, pos) => {
     if (n.type.name !== 'interaction' && n.type.name !== 'interaction_inline') return true;
     const xml = n.attrs['xml'] as XmlElement | null;
-    const state = xml ? kindOf(xml.name)?.readState?.(root, xml) : null;
+    let state = xml ? kindOf(xml.name)?.readState?.(root, xml) : null;
+    // ---- 3c pci ----
+    if (state && xml?.name === 'qti-portable-custom-interaction' && extra.pciCheck)
+      state = { ...state, openCheck: extra.pciCheck };
     if (state)
       tr.setNodeMarkup(pos, undefined, {
         ...n.attrs,
@@ -273,10 +290,11 @@ function syncStringDeclarations(
  * (see `scoring.ts`).
  */
 function syncDeclarations(
-  written: ItemDocument,
+  writtenInput: ItemDocument,
   original: ItemDocument,
   doc: PMNode,
 ): { item: ItemDocument; scoring: ScoringInfo } {
+  let written = writtenInput;
   const inDoc = interactionsIn(doc);
   const originalBody = bodyOf(original);
   const before = new Set(originalBody ? interactionIdentifiers(originalBody) : []);
@@ -344,9 +362,39 @@ function syncDeclarations(
   });
   if (syncStringDeclarations(children, originals, inDoc)) changed = true;
   // Scoring follows the interactions (ADR 0029); only when they or their declarations changed.
-  const ordered: ScoredInteraction[] = [...inDoc].map(([id, { xml }]) => ({ id, xml }));
+  // ---- 3c endattempt ---- hint buttons decide `adaptive`, and which of them have a hint block
+  const feedbackNow = feedbackIdsOfDoc(doc);
+  const ordered: ScoredInteraction[] = [...inDoc].map(([id, { xml }]) => ({
+    id,
+    xml,
+    ...(xml.name === END_ATTEMPT ? { hint: feedbackNow.has(hintBlockId(id)) } : {}),
+  }));
+  const adaptiveBefore = original.root.attributes['adaptive'] === 'true';
+  const adaptive = hintAdaptive(doc) ?? written.root.attributes['adaptive'] === 'true';
+  const hintsChanged =
+    hintSignature(ordered.map((i) => [i.id, i.xml, i.hint === true])) !==
+      hintSignature(
+        [...originals].map(([id, xml]) => [
+          id,
+          xml,
+          feedbackIdsOfBody(originalBody).has(hintBlockId(id)),
+        ]),
+      ) ||
+    (adaptive !== adaptiveBefore &&
+      (ordered.some((i) => i.xml.name === END_ATTEMPT) || hasHintRules(children)));
+  if (adaptive !== (written.root.attributes['adaptive'] === 'true') && inDoc.size > 0) {
+    written = {
+      ...written,
+      root: {
+        ...written.root,
+        attributes: { ...written.root.attributes, adaptive: adaptive ? 'true' : 'false' },
+      },
+    };
+    changed = true;
+  }
   const scoring = syncScoring(children, {
-    adaptive: written.root.attributes['adaptive'] === 'true',
+    adaptive,
+    hintsChanged,
     interactions: ordered,
     previousIds: [...originals.keys()],
     previousExternal: [...originals.values()].filter((x) => isExternalInteraction(x.name)).length,
@@ -409,5 +457,10 @@ export function scoringStatus(item: ItemDocument, doc: PMNode): ScoringInfo {
  */
 export function pageProblemsFor(item: ItemDocument, doc: PMNode): PageProblem[] {
   const { item: written, scoring } = syncDeclarations(applyDocToItem(item, doc), item, doc);
-  return [...pageProblems(written, doc), ...editorProblems(doc), ...scoringProblems(scoring)];
+  return [
+    ...pageProblems(written, doc),
+    ...editorProblems(doc),
+    ...pciProblems(doc),
+    ...scoringProblems(scoring),
+  ];
 }

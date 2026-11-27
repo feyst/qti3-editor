@@ -1,0 +1,40 @@
+/* The sentence with fields (overige.md section 1). Tokens only. */
+.qe-ix-sentence {
+  margin: var(--qe-space-2) 0;
+  font: var(--qe-fs-m) var(--qe-font-ui);
+  color: var(--qe-page-text);
+  line-height: 2;
+}
+.qe-ix-sentence-input,
+.qe-ix-sentence-select {
+  font: inherit;
+  min-height: 24px;
+  padding: 0 var(--qe-space-1);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-ix-sentence-input[type='number'] {
+  width: 6ch;
+}
+.qe-ix-sentence-input[aria-invalid='true'] {
+  border-color: var(--qe-error);
+}
+.qe-ix-fixed {
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-ix-fieldlist {
+  display: grid;
+  gap: var(--qe-space-1);
+  margin: 0;
+}
+.qe-ix-fieldrow {
+  display: grid;
+  grid-template-columns: 14em 1fr;
+  gap: var(--qe-space-2);
+}
+.qe-ix-fieldrow dt,
+.qe-ix-fieldrow dd {
+  margin: 0;
+}

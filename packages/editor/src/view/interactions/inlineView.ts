@@ -68,6 +68,20 @@ export function inlineKindView(env: NodeViewEnv): NodeViewConstructor {
         const pos = getPos();
         if (pos !== undefined) env.openMenu?.(pos, anchor);
       },
+      // ---- 3c endattempt ----
+      doc: () => view.state.doc,
+      transact: (fn) => {
+        const pos = getPos();
+        if (pos === undefined) return;
+        const tr = closeHistory(view.state.tr);
+        fn(tr, pos);
+        view.dispatch(tr);
+        const again = view.state.doc.nodeAt(tr.mapping.map(pos));
+        if (again) render(again);
+      },
+      focusPage: () => {
+        view.focus();
+      },
     });
 
     const edit = (change: EditChange) => {
@@ -128,12 +142,17 @@ export function inlineKindView(env: NodeViewEnv): NodeViewConstructor {
       if (pos === undefined) return;
       const xml = shown.attrs['xml'] as XmlElement | null;
       popover?.close(false);
-      view.dispatch(closeHistory(view.state.tr.delete(pos, pos + shown.nodeSize)));
+      const tr = closeHistory(view.state.tr);
+      // ---- 3c endattempt ---- a kind may take more with it (the hint block of a hint button)
+      const said = xml ? kindOf(xml.name)?.remove?.(tr, pos, shown, t) : undefined;
+      tr.delete(pos, pos + shown.nodeSize);
+      view.dispatch(tr);
       view.dom.focus();
       env.announce?.(
-        t('editor.interaction.object.deleted', {
-          name: xml?.attributes['response-identifier'] ?? '',
-        }),
+        said ??
+          t('editor.interaction.object.deleted', {
+            name: xml?.attributes['response-identifier'] ?? '',
+          }),
       );
     };
 

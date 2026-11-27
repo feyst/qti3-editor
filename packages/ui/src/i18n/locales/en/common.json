@@ -124,6 +124,12 @@
         "associate": "Connect pairs",
         "gapMatch": "Drag words into gaps",
         "hottext": "Select words in a text",
+        "hotspot": "Click areas on a picture",
+        "pci": "Custom question (PCI)",
+        "drawing": "Drawing on a picture",
+        "upload": "File upload",
+        "slider": "Slider",
+        "hintButton": "Hint button",
         "all": "All question types…"
       },
       "feedbackMenu": {

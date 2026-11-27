@@ -10,7 +10,7 @@ export interface ControlInfo {
   /** XSD path in `spec/coverage`, e.g. `qti-assessment-item/@title`. */
   readonly xsdPath: string;
   /** A key of the shell's own texts, or (page controls) of the page's `editor` namespace. */
-  readonly labelKey: I18nKey | AppTextKey;
+  readonly labelKey: I18nKey | AppTextKey | `editor.${string}`;
   /** Where it lives in the UI. */
   readonly where: 'properties' | 'item' | 'page' | 'accessibility';
 }
@@ -427,10 +427,481 @@ export const CONTROLS = {
     labelKey: 'page.props.choice.correctHelp',
     where: 'properties',
   },
+  // ---- 3c media ----
+  'media.minPlays': {
+    xsdPath: 'qti-media-interaction/@min-plays',
+    labelKey: 'page.props.media.atLeast',
+    where: 'properties',
+  },
+  'media.maxPlays': {
+    xsdPath: 'qti-media-interaction/@max-plays',
+    labelKey: 'page.props.media.atMost',
+    where: 'properties',
+  },
+  'media.autostart': {
+    xsdPath: 'qti-media-interaction/@autostart',
+    labelKey: 'page.props.media.autostart',
+    where: 'properties',
+  },
+  'media.loop': {
+    xsdPath: 'qti-media-interaction/@loop',
+    labelKey: 'page.props.media.loop',
+    where: 'properties',
+  },
+  'media.shownAs': {
+    xsdPath: 'qti-media-interaction/video',
+    labelKey: 'page.props.media.shownAs',
+    where: 'properties',
+  },
+  'media.width': {
+    xsdPath: 'video/@width',
+    labelKey: 'page.props.media.width',
+    where: 'properties',
+  },
+  'media.height': {
+    xsdPath: 'video/@height',
+    labelKey: 'page.props.media.height',
+    where: 'properties',
+  },
+  'media.controls': {
+    xsdPath: 'video/@controls',
+    labelKey: 'page.props.media.controls',
+    where: 'properties',
+  },
+  'media.coords': {
+    xsdPath: 'qti-media-interaction/@coords',
+    labelKey: 'page.props.media.coords',
+    where: 'properties',
+  },
+  'media.playerControls': {
+    xsdPath: 'qti-media-interaction/@data-qti-media-player-controls',
+    labelKey: 'page.props.media.playerControls',
+    where: 'properties',
+  },
+  'media.playerPauseCount': {
+    xsdPath: 'qti-media-interaction/@data-qti-media-player-pause-count',
+    labelKey: 'page.props.media.pauseCount',
+    where: 'properties',
+  },
+  'media.playerPauseDelay': {
+    xsdPath: 'qti-media-interaction/@data-qti-media-player-pause-delay',
+    labelKey: 'page.props.media.pauseDelay',
+    where: 'properties',
+  },
+  'media.playerPauseDuration': {
+    xsdPath: 'qti-media-interaction/@data-qti-media-player-pause-duration',
+    labelKey: 'page.props.media.pauseDuration',
+    where: 'properties',
+  },
+  'media.objectFile': {
+    xsdPath: 'object/@data',
+    labelKey: 'page.props.media.fileSrc',
+    where: 'properties',
+  },
+  'media.fileSrc': {
+    xsdPath: 'source/@src',
+    labelKey: 'page.props.media.fileSrc',
+    where: 'properties',
+  },
+  'media.fileType': {
+    xsdPath: 'source/@type',
+    labelKey: 'page.props.media.fileType',
+    where: 'properties',
+  },
+  'media.trackLabel': {
+    xsdPath: 'track/@label',
+    labelKey: 'page.props.media.trackName',
+    where: 'properties',
+  },
+  'media.trackKind': {
+    xsdPath: 'track/@kind',
+    labelKey: 'page.props.media.trackKind',
+    where: 'properties',
+  },
+  'media.trackLang': {
+    xsdPath: 'track/@srclang',
+    labelKey: 'page.props.media.trackLang',
+    where: 'properties',
+  },
+  'media.trackSrc': {
+    xsdPath: 'track/@src',
+    labelKey: 'page.props.media.fileSrc',
+    where: 'properties',
+  },
+  'media.trackDefault': {
+    xsdPath: 'track/@default',
+    labelKey: 'page.props.media.trackDefault',
+    where: 'properties',
+  },
+  'drawing.picture': {
+    xsdPath: 'img/@src',
+    labelKey: 'page.props.drawing.picture',
+    where: 'properties',
+  },
+  'drawing.description': {
+    xsdPath: 'img/@alt',
+    labelKey: 'page.props.description',
+    where: 'properties',
+  },
+  'drawing.storedAs': {
+    xsdPath: 'qti-drawing-interaction/picture',
+    labelKey: 'page.props.drawing.storedAs',
+    where: 'properties',
+  },
+  'drawing.width': {
+    xsdPath: 'img/@width',
+    labelKey: 'page.props.media.width',
+    where: 'properties',
+  },
+  'drawing.height': {
+    xsdPath: 'img/@height',
+    labelKey: 'page.props.media.height',
+    where: 'properties',
+  },
+  // ---- end 3c media ----
+  // ---- 3c slider ----
+  'slider.lower': {
+    xsdPath: 'qti-slider-interaction/@lower-bound',
+    labelKey: 'page.props.slider.lower',
+    where: 'properties',
+  },
+  'slider.upper': {
+    xsdPath: 'qti-slider-interaction/@upper-bound',
+    labelKey: 'page.props.slider.upper',
+    where: 'properties',
+  },
+  'slider.step': {
+    xsdPath: 'qti-slider-interaction/@step',
+    labelKey: 'page.props.slider.step',
+    where: 'properties',
+  },
+  'slider.answerIs': {
+    xsdPath: 'qti-response-declaration/@base-type',
+    labelKey: 'page.props.slider.answerIs',
+    where: 'properties',
+  },
+  'slider.start': {
+    xsdPath: 'qti-default-value/qti-value',
+    labelKey: 'page.props.slider.start',
+    where: 'properties',
+  },
+  'slider.correct': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'page.props.slider.correct',
+    where: 'properties',
+  },
+  'slider.counts': {
+    xsdPath: 'qti-response-processing/qti-and',
+    labelKey: 'page.props.slider.counts',
+    where: 'properties',
+  },
+  'slider.rangeFrom': {
+    xsdPath: 'qti-gte/qti-base-value',
+    labelKey: 'page.props.slider.rangeFrom',
+    where: 'properties',
+  },
+  'slider.rangeTo': {
+    xsdPath: 'qti-lte/qti-base-value',
+    labelKey: 'page.props.slider.rangeTo',
+    where: 'properties',
+  },
+  'slider.direction': {
+    xsdPath: 'qti-slider-interaction/@orientation',
+    labelKey: 'page.props.slider.direction',
+    where: 'properties',
+  },
+  'slider.reverse': {
+    xsdPath: 'qti-slider-interaction/@reverse',
+    labelKey: 'page.props.slider.reverse',
+    where: 'properties',
+  },
+  'slider.stepLabel': {
+    xsdPath: 'qti-slider-interaction/@step-label',
+    labelKey: 'page.props.slider.stepLabel',
+    where: 'properties',
+  },
+  // ---- 3c pci ----
+  'pci.type': {
+    xsdPath: 'qti-portable-custom-interaction/@custom-interaction-type-identifier',
+    labelKey: 'page.props.pci.type',
+    where: 'properties',
+  },
+  'pci.module': {
+    xsdPath: 'qti-portable-custom-interaction/@module',
+    labelKey: 'page.props.pci.module',
+    where: 'properties',
+  },
+  'pci.settingValue': {
+    xsdPath: 'qti-portable-custom-interaction/@data-*',
+    labelKey: 'page.props.pci.settingValue',
+    where: 'properties',
+  },
+  'pci.classes': {
+    xsdPath: 'qti-portable-custom-interaction/@class',
+    labelKey: 'page.props.pci.classes',
+    where: 'properties',
+  },
+  'pci.primaryConfig': {
+    xsdPath: 'qti-interaction-modules/@primary-configuration',
+    labelKey: 'page.props.pci.primaryConfig',
+    where: 'properties',
+  },
+  'pci.secondaryConfig': {
+    xsdPath: 'qti-interaction-modules/@secondary-configuration',
+    labelKey: 'page.props.pci.secondaryConfig',
+    where: 'properties',
+  },
+  'pci.fallbackConvert': {
+    xsdPath: 'qti-interaction-modules/@fallback-configuration',
+    labelKey: 'page.props.pci.fallbackConvert',
+    where: 'properties',
+  },
+  'pci.moduleId': {
+    xsdPath: 'qti-interaction-module/@id',
+    labelKey: 'page.props.pci.moduleId',
+    where: 'properties',
+  },
+  'pci.modulePrimary': {
+    xsdPath: 'qti-interaction-module/@primary-path',
+    labelKey: 'page.props.pci.modulePrimary',
+    where: 'properties',
+  },
+  'pci.moduleFallback': {
+    xsdPath: 'qti-interaction-module/@fallback-path',
+    labelKey: 'page.props.pci.moduleFallback',
+    where: 'properties',
+  },
+  'pci.moduleAdd': {
+    xsdPath: 'qti-interaction-modules/qti-interaction-module',
+    labelKey: 'page.props.pci.moduleAdd',
+    where: 'properties',
+  },
+  'pci.moduleRemove': {
+    xsdPath: 'qti-interaction-modules/qti-interaction-module',
+    labelKey: 'page.props.pci.moduleRemove',
+    where: 'properties',
+  },
+  'pci.markup': {
+    xsdPath: 'qti-interaction-markup',
+    labelKey: 'page.props.pci.markup',
+    where: 'properties',
+  },
+  'pci.templateVariable': {
+    xsdPath: 'qti-template-variable/@template-identifier',
+    labelKey: 'page.props.pci.templateVariables',
+    where: 'properties',
+  },
+  'pci.contextVariable': {
+    xsdPath: 'qti-context-variable/@identifier',
+    labelKey: 'page.props.pci.contextVariables',
+    where: 'properties',
+  },
+  'pci.baseType': {
+    xsdPath: 'qti-response-declaration/@base-type',
+    labelKey: 'page.props.pci.handsBack',
+    where: 'properties',
+  },
+  'pci.cardinality': {
+    xsdPath: 'qti-response-declaration/@cardinality',
+    labelKey: 'page.props.pci.howMany',
+    where: 'properties',
+  },
+  // ---- 3c endattempt ----
+  'endAttempt.title': {
+    xsdPath: 'qti-end-attempt-interaction/@title',
+    labelKey: 'page.props.endAttempt.title',
+    where: 'properties',
+  },
+  'endAttempt.purpose': {
+    xsdPath: 'qti-feedback-block/@identifier',
+    labelKey: 'page.props.endAttempt.button',
+    where: 'properties',
+  },
+  'endAttempt.countAttempt': {
+    xsdPath: 'qti-end-attempt-interaction/@count-attempt',
+    labelKey: 'page.props.endAttempt.counts',
+    where: 'properties',
+  },
+  'endAttempt.adaptive': {
+    xsdPath: 'qti-assessment-item/@adaptive',
+    labelKey: 'page.props.endAttempt.adaptive',
+    where: 'properties',
+  },
   'page.changeType': {
     xsdPath: 'qti-choice-interaction',
     labelKey: 'page.props.changeType',
     where: 'page',
+  },
+  // ---- 3b graphic ----
+  'graphic.hotspot.pick': {
+    xsdPath: 'qti-hotspot-interaction/@max-choices',
+    labelKey: 'editor.graphic.props.click',
+    where: 'properties',
+  },
+  'graphic.hotspot.maxChoices': {
+    xsdPath: 'qti-hotspot-interaction/@max-choices',
+    labelKey: 'page.props.choice.atMost',
+    where: 'properties',
+  },
+  'graphic.hotspot.minChoices': {
+    xsdPath: 'qti-hotspot-interaction/@min-choices',
+    labelKey: 'page.props.choice.atLeast',
+    where: 'properties',
+  },
+  'graphic.hotspot.required': {
+    xsdPath: 'qti-hotspot-interaction/@min-choices',
+    labelKey: 'editor.graphic.props.required',
+    where: 'properties',
+  },
+  'graphic.hotspot.correct': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'editor.graphic.props.correct',
+    where: 'properties',
+  },
+  'graphic.area.name': {
+    xsdPath: 'qti-hotspot-choice/@hotspot-label',
+    labelKey: 'editor.graphic.props.name',
+    where: 'properties',
+  },
+  'graphic.area.shape': {
+    xsdPath: 'qti-hotspot-choice/@shape',
+    labelKey: 'editor.graphic.props.shape',
+    where: 'properties',
+  },
+  'graphic.area.unit': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.measured',
+    where: 'properties',
+  },
+  'graphic.area.left': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.left',
+    where: 'properties',
+  },
+  'graphic.area.top': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.top',
+    where: 'properties',
+  },
+  'graphic.area.right': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.right',
+    where: 'properties',
+  },
+  'graphic.area.bottom': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.bottom',
+    where: 'properties',
+  },
+  'graphic.area.cx': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.centreX',
+    where: 'properties',
+  },
+  'graphic.area.cy': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.centreY',
+    where: 'properties',
+  },
+  'graphic.area.r': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.radius',
+    where: 'properties',
+  },
+  'graphic.area.rx': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.halfWidth',
+    where: 'properties',
+  },
+  'graphic.area.ry': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.halfHeight',
+    where: 'properties',
+  },
+  'graphic.area.points': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.points',
+    where: 'properties',
+  },
+  'graphic.area.showWhen': {
+    xsdPath: 'qti-hotspot-choice/@show-hide',
+    labelKey: 'editor.graphic.props.showOnlyWhen',
+    where: 'properties',
+  },
+  'graphic.area.variable': {
+    xsdPath: 'qti-hotspot-choice/@template-identifier',
+    labelKey: 'editor.graphic.props.variable',
+    where: 'properties',
+  },
+  'graphic.picture.src': {
+    xsdPath: 'img/@src',
+    labelKey: 'editor.graphic.props.source',
+    where: 'properties',
+  },
+  'graphic.picture.alt': {
+    xsdPath: 'img/@alt',
+    labelKey: 'editor.graphic.props.description',
+    where: 'properties',
+  },
+  'graphic.picture.width': {
+    xsdPath: 'img/@width',
+    labelKey: 'editor.graphic.props.width',
+    where: 'properties',
+  },
+  'graphic.picture.height': {
+    xsdPath: 'img/@height',
+    labelKey: 'editor.graphic.props.height',
+    where: 'properties',
+  },
+  'graphic.picture.keepProportions': {
+    xsdPath: 'img/@height',
+    labelKey: 'editor.graphic.props.keepProportions',
+    where: 'properties',
+  },
+  'graphic.picture.scaleAreas': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'editor.graphic.props.scaleAreas',
+    where: 'properties',
+  },
+  'graphic.picture.change': {
+    xsdPath: 'img/@src',
+    labelKey: 'editor.graphic.props.changePicture',
+    where: 'properties',
+  },
+  'graphic.look.selectionsDark': {
+    xsdPath: 'qti-hotspot-interaction/@class',
+    labelKey: 'editor.graphic.props.selectionsDark',
+    where: 'properties',
+  },
+  'graphic.look.selectionsLight': {
+    xsdPath: 'qti-hotspot-interaction/@class',
+    labelKey: 'editor.graphic.props.selectionsLight',
+    where: 'properties',
+  },
+  'graphic.look.unselectedHidden': {
+    xsdPath: 'qti-hotspot-interaction/@class',
+    labelKey: 'editor.graphic.props.unselectedHidden',
+    where: 'properties',
+  },
+  'graphic.authorLabel': {
+    xsdPath: 'qti-hotspot-interaction/@label',
+    labelKey: 'editor.graphic.props.authorLabel',
+    where: 'properties',
+  },
+  'graphic.messageFew': {
+    xsdPath: 'qti-hotspot-interaction/@data-min-selections-message',
+    labelKey: 'editor.graphic.props.messageFew',
+    where: 'properties',
+  },
+  'graphic.messageMany': {
+    xsdPath: 'qti-hotspot-interaction/@data-max-selections-message',
+    labelKey: 'editor.graphic.props.messageMany',
+    where: 'properties',
+  },
+  'graphic.readingOrder': {
+    xsdPath: 'qti-hotspot-choice/@identifier',
+    labelKey: 'editor.graphic.props.readingOrder',
+    where: 'properties',
   },
 } as const satisfies Record<string, ControlInfo>;
 
@@ -442,5 +913,5 @@ export const qtiName = (id: ControlId): string =>
 
 /** The visible name of a control; page controls use the `editor` namespace. */
 export function controlLabel(info: ControlInfo, t: (key: I18nKey) => string): string {
-  return info.labelKey.startsWith('page.') ? editorT(info.labelKey) : t(info.labelKey as I18nKey);
+  return info.labelKey.startsWith('page.') || info.labelKey.startsWith('editor.') ? editorT(info.labelKey) : t(info.labelKey as I18nKey);
 }

@@ -1293,3 +1293,165 @@ span.qe-flagged.qe-flag-error {
   flex: none;
   margin: 0;
 }
+
+/* graphic canvas */
+.qe-canvas {
+  display: grid;
+  gap: var(--qe-space-2);
+}
+.qe-canvas-stage {
+  max-width: 100%;
+  border: 1px solid var(--qe-page-rule);
+  border-radius: var(--qe-radius);
+  background: var(--qe-page-bg);
+}
+.qe-canvas-stage:focus-visible {
+  outline: 2px solid var(--qe-page-focus);
+  outline-offset: 2px;
+}
+.qe-canvas-scroll {
+  max-width: 100%;
+  max-height: 32rem;
+  overflow: auto;
+}
+.qe-canvas-svg {
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+.qe-canvas-gridline {
+  stroke: var(--qe-page-rule);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.qe-canvas-area {
+  fill: var(--qe-page-accent);
+  fill-opacity: 0.12;
+  stroke: var(--qe-page-accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: move;
+}
+.qe-canvas-area-correct {
+  fill: var(--qe-page-ok);
+  fill-opacity: 0.25;
+  stroke: var(--qe-page-ok);
+}
+.qe-canvas-area-scoring {
+  fill: var(--qe-page-ok);
+  fill-opacity: 0.12;
+  stroke: var(--qe-page-ok);
+  stroke-dasharray: 6 4;
+}
+.qe-canvas-area-selected {
+  stroke-width: 4;
+  fill-opacity: 0.2;
+}
+.qe-canvas-area-placeholder {
+  fill: none;
+  stroke: var(--qe-page-muted);
+  stroke-dasharray: 6 4;
+  cursor: crosshair;
+}
+.qe-canvas-placeholder-text {
+  fill: var(--qe-page-muted);
+  font: var(--qe-fs-m) var(--qe-font-ui);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.qe-canvas-rubber {
+  fill: var(--qe-page-accent);
+  fill-opacity: 0.08;
+  stroke: var(--qe-page-accent);
+  stroke-dasharray: 4 3;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.qe-canvas-pending {
+  fill: var(--qe-page-accent);
+}
+.qe-canvas-cross {
+  stroke: var(--qe-page-text);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.6;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.qe-canvas-pen {
+  fill: var(--qe-page-text);
+  pointer-events: none;
+}
+.qe-canvas-handle {
+  fill: var(--qe-page-bg);
+  stroke: var(--qe-page-accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+.qe-canvas-handle-chosen {
+  fill: var(--qe-page-accent);
+}
+.qe-canvas-handle-correct {
+  stroke: var(--qe-page-ok);
+}
+.qe-canvas-handle-correct.qe-canvas-handle-chosen {
+  fill: var(--qe-page-ok);
+}
+.qe-canvas-insert {
+  fill: none;
+  stroke: var(--qe-page-accent);
+  stroke-dasharray: 2 2;
+  vector-effect: non-scaling-stroke;
+  cursor: copy;
+}
+.qe-canvas-correct-point line {
+  stroke: var(--qe-page-ok);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.qe-canvas-pair {
+  stroke: var(--qe-page-ok);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.qe-canvas-number,
+.qe-canvas-piece {
+  fill: var(--qe-page-text);
+  font: var(--qe-weight-semibold) var(--qe-fs-l) var(--qe-font-ui);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+.qe-canvas-penline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-2) var(--qe-space-3);
+  font: var(--qe-fs-s) var(--qe-font-ui);
+  color: var(--qe-page-muted);
+}
+.qe-canvas-hint {
+  flex: 1 1 16rem;
+}
+.qe-canvas-step,
+.qe-canvas-zoom {
+  width: auto;
+}
+@media (forced-colors: active) {
+  .qe-canvas-area,
+  .qe-canvas-handle,
+  .qe-canvas-pen,
+  .qe-canvas-pending {
+    stroke: CanvasText;
+  }
+  .qe-canvas-handle {
+    fill: Canvas;
+  }
+  .qe-canvas-area-selected {
+    stroke: Highlight;
+  }
+}

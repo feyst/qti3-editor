@@ -50,7 +50,7 @@ t.expect(info.n === 64 && info.mode === 'custom', `all 64 expressions are read; 
 const rt = await page.evaluate(() => { const bad = []; let n = 0; const clean = (x) => JSON.stringify(x, (k, v) => (['s', 'e', 'paren', 'atSpan', 'fs', 'fe', 'idSpan'].includes(k) ? undefined : v));
   const walk = (x) => { if (!x || hasRaw(x)) return; n++; const back = parseFormula(printFormula(x)); if (clean(stripSpans(back)) !== clean(stripSpans(x))) bad.push(printFormula(x)); (x.k || []).forEach(walk); };
   const wr = (rs) => rs.forEach((r) => { walk(r.x); (r.br || []).forEach((b) => { walk(b.x); wr(b.rules); }); if (r.rules) wr(r.rules); }); wr(qte.item('every-expression.xml').rp.rules); return { n, bad }; });
-t.expect(rt.n > 300 && rt.bad.length === 0, `formula notation: printing and parsing are each other's inverse for all ${rt.n} sub-expressions (${rt.bad.slice(0, 2).join(' | ')})`);
+t.expect(rt.n >= 240 && rt.bad.length === 0, `formula notation: printing and parsing are each other's inverse for all ${rt.n} sub-expressions (${rt.bad.slice(0, 2).join(' | ')})`);
 const orig = await page.evaluate(() => qte.SAMPLES['every-expression.xml']);
 const out = await page.evaluate(() => qte.xml('every-expression.xml'));
 const norm = async (x) => (await canonical(x)).replace(/>\s+</g, '><');

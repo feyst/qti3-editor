@@ -6,12 +6,19 @@ import { extendedTextKind } from './extendedText';
 import { inlineChoiceKind } from './inlineChoice';
 import { insertInline } from './makeFromText';
 import { gapMatchKind } from './gapMatch';
+import { sliderKind } from './slider';
 import { hottextKind } from './hottext';
 import './menus';
+import './graphic/hotspot';
+import './graphic/commands';
 import { registerKind } from './registry';
+// ---- 3c endattempt ----
+import { customKind } from './custom';
+import { endAttemptKind } from './endAttempt';
 import './textNodeViews';
 import { textEntryKind } from './textEntry';
 import './tryIt';
+import { pciKind } from './pci';
 
 registerKind(choiceKind);
 registerKind(orderKind);
@@ -22,6 +29,13 @@ registerKind(matchKind);
 registerKind(associateKind);
 registerKind(gapMatchKind);
 registerKind(hottextKind);
+// ---- 3c pci ----
+registerKind({ ...pciKind, dialog: (args) => (args['module'] === undefined && args['type'] === undefined ? { kind: 'pciInsert' } : null) });
+// ---- 3c endattempt ----
+registerKind(endAttemptKind);
+registerKind(customKind);
+// ---- 3c slider ----
+registerKind(sliderKind);
 
 export * from './choice';
 export * as pairs from './grid';
@@ -50,3 +64,48 @@ export { TRY_TEXTS } from './texts-try';
 export * from './tryIt';
 export { CONVERT_TEXTS } from './texts-convert';
 export * from './convert';
+
+// ---- 3c ----
+export * from './sentence';
+export * from './slider';
+export { OVERIGE_TEXTS } from './texts-overige';
+export * from './scoringModel';
+import { mediaKind } from './media';
+import { drawingKind } from './drawing';
+import { uploadKind } from './upload';
+registerKind(mediaKind);
+registerKind(drawingKind);
+registerKind(uploadKind);
+export * from './media';
+export {
+  backgroundOf,
+  createDrawing,
+  pictureOf,
+  setPicture,
+  setStoredAs,
+  storedAs,
+  type StoredAs,
+} from './drawing';
+export {
+  COMMON_TYPES,
+  addType,
+  createUpload,
+  isMimeType,
+  removeType,
+  setTypes,
+  typesOf,
+} from './upload';
+export { MEDIA_TEXTS } from './texts-media';
+// ---- end 3c media ----
+export * from './endAttempt';
+export { customKind, xmlSource } from './custom';
+export * from './pci';
+export * from './pciModel';
+export * from './pciEnv';
+export * from './pciInert';
+export { pciProblems } from './pciProblems';
+
+// ---- 3b graphic ----
+export * as graphic from './graphic';
+export { GRAPHIC_TEXTS } from './graphic/texts-graphic';
+export { GRAPHIC_CANVAS_TEXTS } from './graphic/texts-canvas';

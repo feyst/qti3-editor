@@ -60,8 +60,9 @@ export function openPopover(anchor: HTMLElement, label: string, onClose: () => v
     }
   });
   // `Done` inside the body asks for the close without knowing the popover.
-  el.addEventListener(CLOSE_POPOVER, () => {
-    close();
+  el.addEventListener(CLOSE_POPOVER, (e) => {
+    // ---- 3c endattempt ---- `detail.keep`: the focus goes somewhere else (into the page)
+    close((e as CustomEvent<{ keep?: boolean } | null>).detail?.keep !== true);
   });
   window.addEventListener('resize', place);
   return {

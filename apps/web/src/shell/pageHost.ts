@@ -1,9 +1,14 @@
 import {
+  hintAdaptive,
   createPageEditor,
   deriveSituations,
   pageProblemsFor,
   situationLabelKey,
   writeItem,
+  checkOpenedPci,
+  hasPci,
+  initialDoc,
+  pciSaveDiff,
   type CommandResult,
   type DialogRequest,
   type PageCommandId,
@@ -11,12 +16,14 @@ import {
   type PageEditorCallbacks,
   type PageProblem,
   type PageSelectionInfo,
+  type PciOpenCheck,
+  type PciSaveDiff,
   type Situation,
 } from '@qti3-editor/editor';
 import type { ItemDocument } from '@qti3-editor/qti-model';
 import { undoDepth } from '@tiptap/pm/history';
 import type { EditorState } from '@tiptap/pm/state';
-import { applyAttrs } from './itemModel';
+import { applyAttrs, itemToXml } from './itemModel';
 import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
 import type { ShellStore } from './store';
@@ -30,6 +37,11 @@ interface PageSession {
   state: EditorState | null;
   /** A command to run as soon as the page is mounted (a new item that starts with a question). */
   pending: { id: PageCommandId; args?: Record<string, unknown> } | null;
+  // ---- 3c pci ----
+  /** The file as opened or last saved (as the editor writes it), for the difference on saving. */
+  baseline: { text: string; item: ItemDocument; layoutDiffers: boolean } | null;
+  /** Result of the check on opening of the PCIs in the file (overige.md 6.2). */
+  pciCheck: PciOpenCheck | null;
 }
 
 export interface PageHostDeps {
@@ -65,8 +77,27 @@ export function createPageHost(deps: PageHostDeps) {
     docId: string,
     item: ItemDocument,
     pending: PageSession['pending'] = null,
+    /** The text the item was read from: needed for the PCI check and the difference on saving. */
+    source: string | null = null,
   ): void {
-    sessions.set(docId, { item, editor: null, state: null, pending });
+    // ---- 3c pci ----
+    // The baseline is the file as the editor writes it unchanged, so the difference shows only what
+    // the author changes (the page does not keep every space between blocks).
+    const attrs = attrsOf(docId);
+    const unchanged = source === null ? null : writeItem(item, initialDoc(item));
+    const written = unchanged && attrs ? applyAttrs(unchanged, attrs) : unchanged;
+    const text = written === null ? null : itemToXml(written);
+    sessions.set(docId, {
+      item,
+      editor: null,
+      state: null,
+      pending,
+      baseline:
+        text === null || written === null
+          ? null
+          : { text, item: written, layoutDiffers: text !== source },
+      pciCheck: source === null ? null : checkOpenedPci(source),
+    });
   }
 
   function has(docId: string): boolean {
@@ -143,6 +174,42 @@ export function createPageHost(deps: PageHostDeps) {
     );
   }
 
+  // ---- 3c endattempt ---- hint buttons decide `adaptive`; the Item tab shows what they say.
+  // `flipped` remembers what it was before a hint button changed it, so undoing the insertion
+  // (the button is gone again) puts it back; deleting the last button leaves it as it is.
+  const flipped = new Map<string, boolean>();
+  function mirrorAdaptive(
+    docId: string,
+    pmDoc: Parameters<typeof hintAdaptive>[0],
+    undone: boolean,
+  ) {
+    const attrs = attrsOf(docId);
+    if (!attrs) return;
+    const want = hintAdaptive(pmDoc);
+    if (want !== null) {
+      if (attrs.adaptive === want) return;
+      if (!flipped.has(docId)) flipped.set(docId, attrs.adaptive);
+      store.getState().update(
+        docId,
+        (d) => {
+          d.attrs.adaptive = want;
+        },
+        'attr-adaptive',
+      );
+    } else if (flipped.has(docId)) {
+      const before = flipped.get(docId) as boolean;
+      flipped.delete(docId);
+      if (undone && attrs.adaptive !== before)
+        store.getState().update(
+          docId,
+          (d) => {
+            d.attrs.adaptive = before;
+          },
+          'attr-adaptive',
+        );
+    }
+  }
+
   function callbacksFor(docId: string): PageEditorCallbacks {
     return {
       announce: (text) => {
@@ -151,7 +218,8 @@ export function createPageHost(deps: PageHostDeps) {
       status: (text) => {
         deps.announce(text);
       },
-      onChange: () => {
+      onChange: (pmDoc, tr) => {
+        mirrorAdaptive(docId, pmDoc, tr.getMeta('history$') !== undefined);
         const session = sessions.get(docId);
         const depth: number = session?.editor
           ? (undoDepth as (s: EditorState) => number)(session.editor.view.state)
@@ -205,6 +273,8 @@ export function createPageHost(deps: PageHostDeps) {
       margin: doc.page.margin,
       situation: doc.page.situation,
       ...(session.state ? { state: session.state } : {}),
+      // ---- 3c pci ----
+      ...(session.pciCheck ? { pciCheck: session.pciCheck } : {}),
     });
     session.editor = editor;
     if (session.pending) {
@@ -262,6 +332,28 @@ export function createPageHost(deps: PageHostDeps) {
     });
   }
 
+  // ---- 3c pci ----
+  /**
+   * What Save would change in a file that has a custom question, against the file as it was opened
+   * or last saved (overige.md 6.3). `null` when there is nothing to compare or no PCI is involved.
+   */
+  function pciDiff(docId: string): (PciSaveDiff & { layoutDiffers: boolean }) | null {
+    const session = sessions.get(docId);
+    const item = currentItem(docId);
+    if (!session?.baseline || !item) return null;
+    if (!hasPci(item) && !hasPci(session.baseline.item)) return null;
+    const diff = pciSaveDiff(session.baseline, { text: itemToXml(item), item });
+    return { ...diff, layoutDiffers: session.baseline.layoutDiffers };
+  }
+
+  /** After a successful save the file as written is the new base of the comparison. */
+  function markSaved(docId: string): void {
+    const session = sessions.get(docId);
+    const item = currentItem(docId);
+    if (session && item && session.baseline)
+      session.baseline = { text: itemToXml(item), item, layoutDiffers: false };
+  }
+
   function closeDialog(docId: string): void {
     store.getState().update(docId, (d) => {
       d.page.dialog = null;
@@ -273,6 +365,8 @@ export function createPageHost(deps: PageHostDeps) {
     has,
     currentItem,
     rebase,
+    pciDiff,
+    markSaved,
     refresh,
     mount,
     unmount,

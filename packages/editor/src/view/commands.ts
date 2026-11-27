@@ -53,7 +53,8 @@ const MARK_OF: Record<string, string> = {
   'mark.link': 'link',
 };
 
-const INLINE_KINDS = new Set(['inline-choice', 'text-entry']);
+// ---- 3c endattempt ----
+const INLINE_KINDS = new Set(['inline-choice', 'text-entry', 'end-attempt']);
 const FROM_TEXT_KINDS = new Set(['gap-match', 'hottext']);
 
 const refused = (reasonKey: string): CommandResult => ({ ok: false, reasonKey });
@@ -213,7 +214,13 @@ function insertCommand(
       });
       if (made.insert) return made.insert(view, env, freeResponseIdentifier(taken), args);
       if (made.inline) return OK;
-      const { xml, key } = made.create(freeResponseIdentifier(taken));
+      // ---- 3c media ----
+      const ask = made.dialog?.(args);
+      if (ask) {
+        env.callbacks.requestDialog(ask);
+        return OK;
+      }
+      const { xml, key } = made.create(freeResponseIdentifier(taken), args);
       const at = placeBlock(tr, nodeType('interaction').create({ xml, key }), after);
       if (at === null) return OK;
       tr.setSelection(NodeSelection.create(tr.doc, at));

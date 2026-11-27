@@ -8,14 +8,19 @@ import {
   MENU_TEXTS,
   PROBLEM_TEXTS,
   MATCH_TEXTS,
+  GRAPHIC_CANVAS_TEXTS,
+  GRAPHIC_TEXTS,
   TEXT_TEXTS,
   INSERT_REASONS,
+  OVERIGE_TEXTS,
   PASTE_TEXTS_EN,
   SHOW_TEXTS,
   VIEW_TEXTS,
 } from '@qti3-editor/editor';
 import { validationMessagesEn } from '@qti3-editor/qti-model';
 import { i18n } from '../i18n';
+import { PCI_PROPS_TEXTS } from './interactionProps/pciTexts';
+import { ENDATTEMPT_PROPS_TEXTS } from './interactionProps/endAttemptTexts';
 
 /**
  * The texts of the page: the engine's own keys (`editor.page.*`, `editor.paste.*`), the
@@ -24,6 +29,10 @@ import { i18n } from '../i18n';
  * `keySeparator: false`. English is the source language (ADR 0002).
  */
 export const APP_TEXTS = {
+  // ---- 3c pci ----
+  ...PCI_PROPS_TEXTS,
+  // ---- 3c endattempt ----
+  ...ENDATTEMPT_PROPS_TEXTS,
   'page.label': 'Item text',
   'page.style.heading1': 'Heading 1',
   'page.style.heading2': 'Heading 2',
@@ -172,7 +181,84 @@ export const APP_TEXTS = {
   'page.props.order.students': 'Students order',
   'page.props.order.all': 'All answers',
   'page.props.order.some': 'Only some…',
+  // ---- 3c media ----
+  'page.props.media.atLeast': 'Play at least (times)',
+  'page.props.media.atMost': 'Play at most (times)',
+  'page.props.media.atMostHint': '0 means as often as students like.',
+  'page.props.media.autostart': 'Starts by itself',
+  'page.props.media.loop': 'Starts again at the end',
+  'page.props.media.gives':
+    'What it gives: how often the media was played, as a whole number. Scoring on the number of plays comes with step 4.',
+  'page.props.media.shownAs': 'Shown as',
+  'page.props.media.width': 'Width (pixels)',
+  'page.props.media.height': 'Height (pixels)',
+  'page.props.media.controls': 'Show play, pause and volume',
+  'page.props.media.coords': 'Clickable part',
+  'page.props.media.coordsHint': 'Coordinates as left, top, right, bottom.',
+  'page.props.media.player': 'Player of the test',
+  'page.props.media.playerHint':
+    'Shared vocabulary, not in the schema: the value goes through as typed, and the player of the test decides what it does.',
+  'page.props.media.playerControls': 'Player buttons',
+  'page.props.media.pauseCount': 'Pauses allowed',
+  'page.props.media.pauseDelay': 'Pause possible after (seconds)',
+  'page.props.media.pauseDuration': 'A pause lasts at most (seconds)',
+  'page.props.media.warn.controls':
+    'Not in the vocabulary: use none, default, or a list of play, rewind, captions and audioDescription.',
+  'page.props.media.warn.number':
+    'Not in the vocabulary: use a number (pauses: a whole number above 0; seconds: 0 or more, a pause above 0).',
+  'page.props.media.controlsHint':
+    'Empty: as the player shows them. One or more of none, default, play, rewind, captions, audioDescription.',
+  'page.props.media.secondsHint': 'Empty: not written.',
+  'page.props.media.file': 'File {{n}}',
+  'page.props.media.fileSrc': 'File (path)',
+  'page.props.media.fileType': 'File type',
+  'page.props.media.noTracks': 'No text tracks yet. Add one on the page.',
+  'page.props.media.trackName': 'Name',
+  'page.props.media.trackKind': 'Kind',
+  'page.props.media.trackLang': 'Language (code)',
+  'page.props.media.trackDefault': 'Shown by default',
+  'page.props.media.kind.subtitles': 'Subtitles',
+  'page.props.media.kind.captions': 'Captions',
+  'page.props.media.kind.descriptions': 'Descriptions',
+  'page.props.media.kind.chapters': 'Chapters',
+  'page.props.media.kind.metadata': 'Metadata',
+  'page.props.media.storage': 'Answer storage: a whole number, one value.',
+  'page.props.drawing.tools': 'The player of the test decides which drawing tools students get.',
+  'page.props.drawing.gives': 'What it gives: the drawing as a picture file.',
+  'page.props.drawing.picture': 'Picture (file or address)',
+  'page.props.drawing.storedAs': 'Stored as',
+  'page.props.drawing.as.img': 'A picture (img)',
+  'page.props.drawing.as.picture': 'A picture with alternatives (picture)',
+  'page.props.drawing.as.object': 'An object',
+  'page.props.drawing.storage': 'Answer storage: one file.',
+  'page.props.upload.rowsHint': 'Change the list on the page, under the question.',
+  'page.props.upload.gives': 'What it gives: the file the student hands in.',
+  'page.props.upload.storage': 'Answer storage: one file.',
+  // ---- end 3c media ----
   'page.props.id': 'Identifier',
+  // ---- 3c slider ----
+  'page.props.slider.lower': 'Runs from',
+  'page.props.slider.upper': 'Runs to',
+  'page.props.slider.step': 'Step',
+  'page.props.slider.answerIs': 'Answer is',
+  'page.props.slider.answerInteger': 'A whole number',
+  'page.props.slider.answerFloat': 'A number with decimals',
+  'page.props.slider.answerFloatForced':
+    'The step or a limit has decimals, so the answer is a number with decimals.',
+  'page.props.slider.start': 'Starts at',
+  'page.props.slider.startHint': 'Leave empty to start without a value.',
+  'page.props.slider.correct': 'Correct value',
+  'page.props.slider.counts': 'Counts as correct',
+  'page.props.slider.rangeFrom': 'Range from',
+  'page.props.slider.rangeTo': 'Range up to',
+  'page.props.slider.direction': 'Direction',
+  'page.props.slider.dirPlayer': 'As the player shows it',
+  'page.props.slider.dirHorizontal': 'Horizontal',
+  'page.props.slider.dirVertical': 'Vertical',
+  'page.props.slider.reverse': 'Turn it round',
+  'page.props.slider.stepLabel': 'Write the value at each step',
+  'page.props.slider.rangeHint':
+    'The range is written in the scoring rule; the correct value is the middle when it lies outside the range.',
   'page.props.topHeading': 'Top heading level',
   'page.preview.page': 'Page',
   'page.menu.moveUp': 'Move up',
@@ -238,6 +324,9 @@ export const EDITOR_RESOURCES: Record<string, string> = {
   ...CONVERT_TEXTS,
   ...MATCH_TEXTS,
   ...TEXT_TEXTS,
+  ...GRAPHIC_CANVAS_TEXTS,
+  ...GRAPHIC_TEXTS,
+  ...OVERIGE_TEXTS,
   ...COMMAND_TEXTS,
   ...APP_TEXTS,
   ...validation,

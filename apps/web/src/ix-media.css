@@ -1,0 +1,84 @@
+/* Media, drawing and upload (overige.md 2.2-2.4). Tokens only (ADR 0031). */
+.qe-ix-other .qe-ix-stage {
+  margin: var(--qe-space-2) 0;
+}
+.qe-ix-media-preview,
+.qe-ix-drawing,
+.qe-ix-upload {
+  padding: var(--qe-space-2);
+  border: 1px solid var(--qe-page-object-rule);
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+}
+.qe-ix-drawing-img {
+  display: block;
+  max-width: 100%;
+  max-height: 200px;
+}
+.qe-ix-drawing-alt {
+  margin: var(--qe-space-1) 0 0;
+}
+.qe-ix-upload-button {
+  display: inline-block;
+  padding: 0 var(--qe-space-2);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+  color: var(--qe-page-text);
+}
+.qe-ix-section {
+  margin: var(--qe-space-2) 0;
+}
+.qe-ix-section-title {
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+  font-weight: var(--qe-weight-semibold);
+  color: var(--qe-page-text);
+}
+.qe-ix-other .qe-ix-rows {
+  display: grid;
+  gap: var(--qe-space-1);
+  margin: var(--qe-space-1) 0;
+}
+.qe-ix-other .qe-ix-row {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+}
+.qe-ix-other .qe-ix-text {
+  flex: 1;
+  font: var(--qe-fs-m) var(--qe-font-ui);
+  min-height: 24px;
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-ix-other span.qe-ix-text {
+  border: 0;
+  background: transparent;
+}
+.qe-ix-other .qe-ix-mark[aria-pressed='true'] {
+  border-color: var(--qe-page-text);
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-ix-other .qe-ix-remove,
+.qe-ix-other .qe-ix-select {
+  font: var(--qe-fs-m) var(--qe-font-ui);
+  min-height: 24px;
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-ix-other .qe-ix-remove:disabled {
+  color: var(--qe-page-muted);
+}
+.qe-ix-hint {
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+}
+.qe-try-canvas {
+  display: block;
+  border: 1px solid var(--qe-page-control);
+  background: var(--qe-page-bg);
+  touch-action: none;
+}

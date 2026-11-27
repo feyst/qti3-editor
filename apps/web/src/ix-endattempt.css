@@ -1,0 +1,29 @@
+/* The hint button and the old custom interaction (overige.md 2.5, 2.7). Tokens only (ADR 0031). */
+.qe-ix-hintpop .qe-ix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+  margin-top: var(--qe-space-2);
+}
+.qe-ix-hintpop .qe-ix-check {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+  margin-top: var(--qe-space-2);
+}
+.qe-ix-hintpop .qe-ix-try {
+  margin-top: var(--qe-space-2);
+  padding-top: var(--qe-space-2);
+  border-top: 1px solid var(--qe-page-rule);
+}
+.qe-ix-source {
+  max-height: 16em;
+  overflow: auto;
+  margin: var(--qe-space-2) 0;
+  padding: var(--qe-space-2);
+  font: var(--qe-fs-ui) var(--qe-font-mono, monospace);
+  color: var(--qe-page-text);
+  background: var(--qe-page-bg);
+  border: 1px solid var(--qe-page-object-rule);
+  white-space: pre-wrap;
+}

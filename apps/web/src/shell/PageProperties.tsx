@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { editorT, type AppTextKey } from './editorTexts';
 import { Row, setAttrs, TextRow, type Selected } from './propsParts';
-import { InteractionProperties } from './interactionProps';
+import { InteractionAccessibility, InteractionProperties } from './interactionProps';
 import type { Doc } from './store';
 
 /** Page controls of vlak.md sections 9, 11, 12 and 13 (the selected node on the page). */
@@ -627,6 +627,10 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
     return <p className="qe-empty">{editorT('page.props.accessibilityNone')}</p>;
   }
   const { node, pos, editor } = sel;
+  if (node.type.name === 'interaction') {
+    const own = InteractionAccessibility({ sel });
+    if (own) return own;
+  }
   const { aria, data } = common(node);
   const role = attrString(node, 'role');
   const heading = node.type.name === 'heading';

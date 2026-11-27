@@ -99,6 +99,8 @@ export interface Doc {
 export type DialogState =
   | { kind: 'save' }
   | { kind: 'download' }
+  // ---- 3c pci ----
+  | { kind: 'pciSave'; docId: string }
   | { kind: 'closeConfirm'; docId: string }
   | { kind: 'shortcuts' }
   | { kind: 'settings' }

@@ -62,7 +62,10 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
 
   const base = options.state
     ? options.state.reconfigure({ plugins })
-    : EditorState.create({ doc: initialDoc(item), plugins });
+    : EditorState.create({
+        doc: initialDoc(item, options.pciCheck ? { pciCheck: options.pciCheck } : {}),
+        plugins,
+      });
 
   const view = new EditorView(mount, {
     state: base,

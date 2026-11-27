@@ -58,7 +58,7 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.7% (673/7705)*
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1731; linked to at least one matrix row: 1678.
+- Tests that name a spec reference: 1732; linked to at least one matrix row: 1679.
 - References to a section without a matrix row, in tests that link to no row at all: 21.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 14.
 - References that match no matrix row (typo or stale anchor): 0.

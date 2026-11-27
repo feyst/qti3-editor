@@ -21,9 +21,19 @@ export const GALLERY: Readonly<Record<string, GalleryEntry>> = {
   'insert.associate': insert('associate'),
   'insert.gapMatch': insert('gap-match'),
   'insert.hottext': insert('hottext'),
+  // ---- 3b graphic ----
+  'insert.hotspot': insert('hotspot'),
+  // ---- 3c pci ----
+  'insert.pci': insert('pci'),
   'insert.shortAnswer': insert('text-entry'),
   'insert.dropdown': insert('inline-choice'),
   'insert.longAnswer': insert('extended-text'),
+  'insert.slider': insert('slider'), // ---- 3c slider ----
+  'insert.hintButton': insert('end-attempt'), // ---- 3c endattempt ----
+  // ---- 3c media ----
+  'insert.media': insert('media'),
+  'insert.drawing': insert('drawing'),
+  'insert.upload': insert('upload'),
   'format.makeGap': { command: 'make.gap' },
   'format.makeDropdown': { command: 'make.dropdown' },
   'format.makeAnswerBox': { command: 'make.answerBox' },

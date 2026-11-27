@@ -128,6 +128,15 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('insert.associate', 'menu.insert.question.associate'),
       item('insert.gapMatch', 'menu.insert.question.gapMatch'),
       item('insert.hottext', 'menu.insert.question.hottext'),
+      // ---- 3b graphic ----
+      item('insert.hotspot', 'menu.insert.question.hotspot'),
+      // ---- 3c pci ----
+      item('insert.pci', 'menu.insert.question.pci'),
+      // ---- 3c media ----
+      item('insert.drawing', 'menu.insert.question.drawing'),
+      item('insert.upload', 'menu.insert.question.upload'),
+      item('insert.slider', 'menu.insert.question.slider'), // ---- 3c slider ----
+      item('insert.hintButton', 'menu.insert.question.hintButton'), // ---- 3c endattempt ----
       sep(),
       item('insert.allQuestions', 'menu.insert.question.all'),
     ]),
@@ -232,8 +241,18 @@ export const COMMAND_QTI_NAMES: Readonly<Record<string, readonly string[]>> = {
   'insert.associate': ['qti-associate-interaction'],
   'insert.gapMatch': ['qti-gap-match-interaction', 'qti-gap-text'],
   'insert.hottext': ['qti-hottext-interaction'],
+  // ---- 3b graphic ----
+  'insert.hotspot': ['qti-hotspot-interaction', 'qti-hotspot-choice'],
+  // ---- 3c pci ----
+  'insert.pci': ['qti-portable-custom-interaction'],
+  // ---- 3c media ----
+  'insert.media': ['qti-media-interaction', 'audio', 'video'],
+  'insert.drawing': ['qti-drawing-interaction'],
+  'insert.upload': ['qti-upload-interaction'],
   'insert.shortAnswer': ['qti-text-entry-interaction'],
   'insert.longAnswer': ['qti-extended-text-interaction'],
+  'insert.slider': ['qti-slider-interaction'], // ---- 3c slider ----
+  'insert.hintButton': ['qti-end-attempt-interaction'], // ---- 3c endattempt ----
   'insert.dropdown': ['qti-inline-choice-interaction'],
   'format.makeGap': ['qti-gap'],
   'format.makeDropdown': ['qti-inline-choice-interaction'],
