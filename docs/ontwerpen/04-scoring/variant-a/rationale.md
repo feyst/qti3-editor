@@ -89,5 +89,5 @@ hoeft te doen, en laag 1 dekt marge, bereik, deelpunten, gebieden en extern scor
 
 `node bron/test.mjs`: vier scripts in Chromium en WebKit, alle zes paden met het toetsenbord, plus
 verliesvrij lezen/schrijven (C14N) van vijf items, de 64 expressies, overstappen tussen lagen, de dialogen,
-donker thema en forced colors. Elke run eindigt met focus nooit op body, axe schoon (23 staten per engine)
+donker thema en forced colors. Elke run eindigt met focus nooit op body, axe schoon (29 staten per engine, 102 controles)
 en alle geschreven QTI geldig in libxml2 en Xerces. Details in `bron/README.md`.
