@@ -94,8 +94,16 @@ noodzakelijk; dankzij die nulzetting kunnen de optelregels niet over pogingen he
 
 1. De standaardvorm van §2, ongewijzigd: nulzetting, scoring, eventuele lookups en feedback.
 2. **Per hintknop H** (een `qti-end-attempt-interaction` met `count-attempt="false"`, zodat een
-   hint geen poging kost): if `qti-variable H`: FEEDBACK := `qti-multiple(qti-variable FEEDBACK,
-   qti-base-value identifier HINT_<H>)`.
+   hint geen poging kost):
+   - voorwaarde: `qti-and(qti-variable H, qti-or(qti-is-null(qti-variable FEEDBACK),
+     qti-not(qti-member(qti-base-value identifier HINT_<H>, qti-variable FEEDBACK))))`;
+   - dan: FEEDBACK := `qti-multiple(qti-variable FEEDBACK, qti-base-value identifier HINT_<H>)`.
+
+   - **Waarom de guard** (gecorrigeerd 2026-11-27): FEEDBACK gaat bij adaptieve items mee naar
+     de volgende poging. Zonder de guard voegt elke nieuwe hintpoging HINT_<H> opnieuw toe, want
+     een multiple-container mag dubbele waarden bevatten. Model-dev vond dit met de item-sessie.
+   - **Waarom de `qti-is-null`-tak**: zolang FEEDBACK nog NULL is, geeft `qti-member` NULL. Zonder
+     die tak zou de eerste hint nooit verschijnen.
    - FEEDBACK is een outcome `multiple identifier` zonder default.
    - Bij de knop staat een `qti-feedback-block outcome-identifier="FEEDBACK" identifier="HINT_<H>"
      show-hide="show"`.
@@ -251,6 +259,13 @@ RP-engine, per poging:
 | bereikgrens 80 + fout antwoord | SCORE 1 |
 | 95 (buiten bereik) + goed antwoord, knop NULL | SCORE 1, completed (de NULL-tak werkt) |
 
-De engine bewaart geen outcomes over pogingen heen. Dat FEEDBACK blijft staan en dat SCORE niet
-oploopt, volgt uit de spec (info §2.2.2.3) en de nulzetting, maar is niet in één sessie
-nagerekend.
+Over een hele sessie (`rp.sessionEngine`, item-sessie volgens ADR 0033):
+
+| Poging | Resultaat |
+|---|---|
+| 1. hint (slider 50) | SCORE 0, FEEDBACK = [HINT_HINT_1], status unknown, niet geteld, `numAttempts` 1 |
+| 2. hint opnieuw (slider 60) | SCORE 0, FEEDBACK = [HINT_HINT_1] (één keer), niet geteld, `numAttempts` 1 |
+| 3. inzending (85, GREEN, tekst) | SCORE 2, FEEDBACK = [HINT_HINT_1] (blijft zichtbaar), completed, geteld, `numAttempts` 1 |
+
+Gerapporteerd wordt de laatste set: SCORE 2. SCORE loopt dus niet op over pogingen, de hint
+staat er één keer in, en hintpogingen kosten geen poging.

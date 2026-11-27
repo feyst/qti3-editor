@@ -94,7 +94,20 @@
     </qti-response-condition>
     <qti-response-condition>
       <qti-response-if>
-        <qti-variable identifier="HINT_1"/>
+        <qti-and>
+          <qti-variable identifier="HINT_1"/>
+          <qti-or>
+            <qti-is-null>
+              <qti-variable identifier="FEEDBACK"/>
+            </qti-is-null>
+            <qti-not>
+              <qti-member>
+                <qti-base-value base-type="identifier">HINT_HINT_1</qti-base-value>
+                <qti-variable identifier="FEEDBACK"/>
+              </qti-member>
+            </qti-not>
+          </qti-or>
+        </qti-and>
         <qti-set-outcome-value identifier="FEEDBACK">
           <qti-multiple>
             <qti-variable identifier="FEEDBACK"/>
