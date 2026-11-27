@@ -21,7 +21,7 @@ van `@qti3-editor/qti-model` (ADR 0017), nooit andersom. Niet committen; de lead
 - Procent-coördinaten (ADR 0030 §2): `rp-cases/coords-percent.json`, 26 gevallen voor area mapping, template
   `map_response_point` en `qti-inside`. Daarvoor heeft `RpCase` een optioneel veld `itemBody` (de afbeelding waartegen
   het percentage telt).
-- Item-sessies met meerdere pogingen: `session-cases/` (21 gevallen), `runSessionCases(engine)` met
+- Item-sessies met meerdere pogingen: `session-cases/` (24 gevallen), `runSessionCases(engine)` met
   `rp.sessionEngine`, types en loader in `src/rp/session-*.ts`. De dekkingsscan telt ze mee zodra de runner met een
   engine is aangeroepen; hetzelfde geldt nu voor de template-, outcome- en validatiegevallen (`runTemplateCases`,
   `runOutcomeCases`, `runValidationCases`). De open lezingen (count-attempt, responsen tussen pogingen, rapporteren bij een limiet)

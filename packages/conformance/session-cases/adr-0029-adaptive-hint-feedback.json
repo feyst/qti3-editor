@@ -1,0 +1,236 @@
+{
+  "subject": "the hint and feedback example of ADR 0029 section 2b (item with HINT_HINT_1, RIGHT, WRONG)",
+  "specRef": ["info§2.2.2.3", "info§5.45#Data_EndAttemptInteraction"],
+  "context": "session",
+  "cases": [
+    {
+      "id": "feedback-hint-then-right-answer",
+      "title": "hint without an answer gives no wrong feedback; the right answer then adds RIGHT and completes",
+      "specRef": [
+        "info§2.2.2.3",
+        "info§2.11",
+        "info§5.45#Data_EndAttemptInteraction",
+        "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
+      ],
+      "note": "Attempt 1 presses the hint with RESPONSE_1 empty: SCORE 0, FEEDBACK only HINT_HINT_1 (no RESPONSE_1_WRONG). Attempt 2 answers MARS without the hint: SCORE 1, FEEDBACK holds HINT_HINT_1 and RESPONSE_1_RIGHT, completed. Source: docs/besluiten/voorbeelden/0029-adaptief-hint-feedback.xml (ADR 0029 section 2b: the feedback group sits inside the guard 'no hint button used'; 'wrong' means wrong or empty). info§5.45: a hint button ends the attempt and response processing runs; info§2.2.2.3: the outcomes of an adaptive item stay and completed closes the session; info§2.11: NULL in qti-match gives NULL, hence the qti-is-null branch of the wrong-answer rule. count-attempt='false' (ADR 0033 point 1) makes the hint attempts not count.",
+      "ambiguity": {
+        "question": "Does a submission by an end-attempt-interaction with count-attempt='false' count as an attempt (numAttempts +1)? Spec info§5.45.3 only says the attribute 'defines the number of attempts that a user can make using the endAttemptInteraction mechanism (this can be used to limit the number of hints, etc.)'. And what is the default without the attribute?",
+        "decision": "Yes, read it that way (ADR 0033 point 1, ADR 0011): an attempt that ends with a button with count-attempt='false' does not count. numAttempts is raised at the start of an attempt, so during that attempt's response processing it includes the attempt itself; the next attempt does not raise it again, and the attempt does not count towards max-attempts. A button without count-attempt, or with true, counts as usual.",
+        "decidedBy": "ADR 0033"
+      },
+      "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-hint-feedback.xml",
+      "attempts": [
+        {
+          "responses": {
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "MARS"
+            },
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": false
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 0.0
+              },
+              "FEEDBACK": {
+                "cardinality": "multiple",
+                "baseType": "identifier",
+                "value": ["HINT_HINT_1"]
+              }
+            },
+            "completionStatus": "unknown",
+            "counted": false,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1.0
+              },
+              "FEEDBACK": {
+                "cardinality": "multiple",
+                "baseType": "identifier",
+                "value": ["HINT_HINT_1", "RESPONSE_1_RIGHT"]
+              }
+            },
+            "completionStatus": "completed",
+            "counted": true,
+            "state": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feedback-hint-with-wrong-answer-then-wrong-submission",
+      "title": "a wrong answer with the hint gives no wrong feedback; the same answer submitted gives WRONG and completes",
+      "specRef": [
+        "info§2.2.2.3",
+        "info§2.11",
+        "info§5.45#Data_EndAttemptInteraction",
+        "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
+      ],
+      "note": "Attempt 1 presses the hint with VENUS selected: SCORE 0, FEEDBACK only HINT_HINT_1. Attempt 2 submits VENUS without the hint: SCORE 0, FEEDBACK holds HINT_HINT_1 and RESPONSE_1_WRONG, completed. Source: docs/besluiten/voorbeelden/0029-adaptief-hint-feedback.xml (ADR 0029 section 2b: the feedback group sits inside the guard 'no hint button used'; 'wrong' means wrong or empty). info§5.45: a hint button ends the attempt and response processing runs; info§2.2.2.3: the outcomes of an adaptive item stay and completed closes the session; info§2.11: NULL in qti-match gives NULL, hence the qti-is-null branch of the wrong-answer rule. count-attempt='false' (ADR 0033 point 1) makes the hint attempts not count.",
+      "ambiguity": {
+        "question": "Does a submission by an end-attempt-interaction with count-attempt='false' count as an attempt (numAttempts +1)? Spec info§5.45.3 only says the attribute 'defines the number of attempts that a user can make using the endAttemptInteraction mechanism (this can be used to limit the number of hints, etc.)'. And what is the default without the attribute?",
+        "decision": "Yes, read it that way (ADR 0033 point 1, ADR 0011): an attempt that ends with a button with count-attempt='false' does not count. numAttempts is raised at the start of an attempt, so during that attempt's response processing it includes the attempt itself; the next attempt does not raise it again, and the attempt does not count towards max-attempts. A button without count-attempt, or with true, counts as usual.",
+        "decidedBy": "ADR 0033"
+      },
+      "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-hint-feedback.xml",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "VENUS"
+            },
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "VENUS"
+            },
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": false
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 0.0
+              },
+              "FEEDBACK": {
+                "cardinality": "multiple",
+                "baseType": "identifier",
+                "value": ["HINT_HINT_1"]
+              }
+            },
+            "completionStatus": "unknown",
+            "counted": false,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 0.0
+              },
+              "FEEDBACK": {
+                "cardinality": "multiple",
+                "baseType": "identifier",
+                "value": ["HINT_HINT_1", "RESPONSE_1_WRONG"]
+              }
+            },
+            "completionStatus": "completed",
+            "counted": true,
+            "state": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feedback-empty-submission-is-wrong",
+      "title": "an empty submission counts as wrong: WRONG feedback and the item completes",
+      "specRef": [
+        "info§2.2.2.3",
+        "info§2.11",
+        "info§5.45#Data_EndAttemptInteraction",
+        "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
+      ],
+      "note": "The only attempt submits no answer and no hint (HINT_1 false): RESPONSE_1 is NULL, qti-match gives NULL, and the wrong-answer rule's qti-is-null branch fires: SCORE 0, FEEDBACK holds RESPONSE_1_WRONG, completed. Source: docs/besluiten/voorbeelden/0029-adaptief-hint-feedback.xml (ADR 0029 section 2b: the feedback group sits inside the guard 'no hint button used'; 'wrong' means wrong or empty). info§5.45: a hint button ends the attempt and response processing runs; info§2.2.2.3: the outcomes of an adaptive item stay and completed closes the session; info§2.11: NULL in qti-match gives NULL, hence the qti-is-null branch of the wrong-answer rule. count-attempt='false' (ADR 0033 point 1) makes the hint attempts not count.",
+      "ambiguity": {
+        "question": "Does a submission by an end-attempt-interaction with count-attempt='false' count as an attempt (numAttempts +1)? Spec info§5.45.3 only says the attribute 'defines the number of attempts that a user can make using the endAttemptInteraction mechanism (this can be used to limit the number of hints, etc.)'. And what is the default without the attribute?",
+        "decision": "Yes, read it that way (ADR 0033 point 1, ADR 0011): an attempt that ends with a button with count-attempt='false' does not count. numAttempts is raised at the start of an attempt, so during that attempt's response processing it includes the attempt itself; the next attempt does not raise it again, and the attempt does not count towards max-attempts. A button without count-attempt, or with true, counts as usual.",
+        "decidedBy": "ADR 0033"
+      },
+      "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-hint-feedback.xml",
+      "attempts": [
+        {
+          "responses": {
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": false
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 0.0
+              },
+              "FEEDBACK": {
+                "cardinality": "multiple",
+                "baseType": "identifier",
+                "value": ["RESPONSE_1_WRONG"]
+              }
+            },
+            "completionStatus": "completed",
+            "counted": true,
+            "state": "closed"
+          }
+        ]
+      }
+    }
+  ]
+}
