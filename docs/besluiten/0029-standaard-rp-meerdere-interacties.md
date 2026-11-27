@@ -102,6 +102,23 @@ editorkeuze binnen de spec.
    - Het bereik zelf staat alleen in de regel. Het model van de editor bewaart lo en hi, en
      herkent ze bij openen uit de regel.
 
+   Een else-tak is niet nodig. SCORE begint op 0, en de templates zetten in de else 0. Bij een
+   NULL-respons geeft `qti-match` NULL, wat als onwaar telt. De score is dus gelijk aan die van
+   de templates per interactie, opgeteld.
+3. **Daarna eventueel lookup-regels** die de eindscore omzetten, bijvoorbeeld naar een cijfer:
+   `qti-lookup-outcome-value identifier="O"` met precies één kind, `qti-variable SCORE`
+   (info §5.87).
+   - O is een andere outcome dan SCORE en MAXSCORE, heeft geen `external-scored` en heeft in zijn
+     declaratie een `qti-interpolation-table` (info §5.78).
+   - Een `qti-match-table` wordt niet herkend. Die zet "a source integer" om (info §5.90), terwijl
+     SCORE float is. Bovendien biedt de editor match tables niet aan (ADR 0014).
+   - Zonder treffer krijgt O de `default-value` van de tabel, anders NULL (ADR 0018, nr. 30–31).
+   - Lookup-regels tellen niet mee voor MAXSCORE.
+   - Bij herschrijven van het scoringsdeel blijven ze staan, net als feedbackregels.
+4. **Daarna eventueel de feedbackregels** in de herkenbare vorm van stap 5 (ADR 0014) en §2b.
+   Die staan altijd ná de scoringsregels en lookups, zodat feedback op de eindwaarde van SCORE of
+   op het cijfer kan reageren.
+
 ### 2a. Adaptief-veilige variant (hintknoppen, ADR 0032 punt 3)
 Voor een item met `adaptive="true"` waarvan het enige adaptieve gedrag een of meer hintknoppen
 zijn. Het is de standaardvorm van §2 met twee extra blokken achteraan. Omdat outcomes bij
@@ -137,22 +154,55 @@ noodzakelijk; dankzij die nulzetting kunnen de optelregels niet over pogingen he
 Haalt de auteur de laatste hintknop weg, dan biedt de editor aan om terug te gaan naar
 `adaptive="false"` en de gewone standaardvorm (met melding; Ctrl+Z draait terug).
 
-   Een else-tak is niet nodig. SCORE begint op 0, en de templates zetten in de else 0. Bij een
-   NULL-respons geeft `qti-match` NULL, wat als onwaar telt. De score is dus gelijk aan die van
-   de templates per interactie, opgeteld.
-3. **Daarna eventueel lookup-regels** die de eindscore omzetten, bijvoorbeeld naar een cijfer:
-   `qti-lookup-outcome-value identifier="O"` met precies één kind, `qti-variable SCORE`
-   (info §5.87).
-   - O is een andere outcome dan SCORE en MAXSCORE, heeft geen `external-scored` en heeft in zijn
-     declaratie een `qti-interpolation-table` (info §5.78).
-   - Een `qti-match-table` wordt niet herkend. Die zet "a source integer" om (info §5.90), terwijl
-     SCORE float is. Bovendien biedt de editor match tables niet aan (ADR 0014).
-   - Zonder treffer krijgt O de `default-value` van de tabel, anders NULL (ADR 0018, nr. 30–31).
-   - Lookup-regels tellen niet mee voor MAXSCORE.
-   - Bij herschrijven van het scoringsdeel blijven ze staan, net als feedbackregels.
-4. **Daarna eventueel de feedbackregels** in de herkenbare vorm van stap 5 (ADR 0014). Die staan
-   altijd ná de scoringsregels en lookups, zodat feedback op de eindwaarde van SCORE of op het
-   cijfer kan reageren.
+### 2b. Feedback over antwoorden, en de hintpoging (2026-11-27)
+**Probleem.** Een hintverzoek beëindigt een poging, en de RP loopt dan helemaal (info §5.45).
+Zonder extra voorwaarde zetten de feedbackregels bij een hintpoging al "fout" (of "leeg") voor
+wat de kandidaat op dat moment heeft ingevuld. Ontwerpers B en C van stap 5 vonden dit los van
+elkaar. Hun voorstellen zijn inhoudelijk gelijk; dit is de gekozen vorm.
+
+**Markeringen.** FEEDBACK is `multiple identifier`. Per vraag R en per gekozen moment komt er één
+regel `if <voorwaarde>: FEEDBACK := qti-multiple(qti-variable FEEDBACK, base identifier <mark>)`.
+- **Goed**, mark `<R>_RIGHT`: dezelfde toets als de scoringsregel van R. Dat is `qti-match`
+  (correct), `qti-equal` (marge) of `qti-and(gte, lte)` (bereik). Bij mapping en area mapping
+  bestaat geen goed/fout per vraag; daar werkt "score at least" op SCORE.
+- **Fout**, mark `<R>_WRONG`: standaard "fout of leeg", dus
+  `qti-or(qti-is-null(R), qti-not(<toets>))`.
+  - De `qti-is-null`-tak is nodig, omdat de toets bij een lege respons NULL geeft (info §2.11);
+    `qti-not(NULL)` is NULL, en dan zou een lege respons nooit "fout" opleveren.
+  - Dit is de vorm van B.
+- **Leeg**, mark `<R>_EMPTY`: `qti-is-null(R)`. Alleen als de auteur er aparte feedback voor
+  kiest.
+  - Bestaat er voor R ook een EMPTY-regel, dan schrijft de editor de WRONG-voorwaarde als
+    `qti-and(qti-not(qti-is-null(R)), qti-not(<toets>))`, de vorm van C.
+  - Zo krijgt een lege respons alleen "leeg" en niet ook "fout". Beide vormen worden herkend.
+- **Per gekozen antwoord**: outcome `FEEDBACK_<R>` met de cardinality van R, en de regel
+  `FEEDBACK_<R> := qti-variable R` (C, punt 3).
+- **Op de score**: `SCORE_AT_LEAST_<n>` / `SCORE_BELOW_<n>` met `qti-gte`/`qti-lt` op SCORE. Een
+  punt in n wordt `_`.
+
+**Guard bij hintknoppen.** In een adaptief item met hintknoppen (§2a) staan alle feedbackregels
+van dit hoofdstuk samen in één `qti-response-condition`.
+- De voorwaarde is exact die van de afrondingsregel: "geen hintknop gebruikt". Dat is
+  `qti-or(qti-is-null(H), qti-not(H))` per knop, en bij meer knoppen een `qti-and` daarvan. De
+  voorwaarde is dus hetzelfde als die van C, gelijk aan B's `IF OR(IS_NULL(H), NOT(H))`.
+- Binnen die tak staan de feedbackregels ongewijzigd, als geneste `qti-response-condition`'s.
+- Bij een hintpoging verschijnt dus alleen de hint, en bij de echte inzending de feedback over
+  de antwoorden.
+- De hintregels zelf (§2a) en de feedback "after the hint" staan buiten deze guard.
+- Een guard tegen dubbele marks is voor deze regels niet nodig. Ze lopen alleen bij de inzending
+  die het item afrondt, en daarna is de sessie gesloten (info §2.2.2.3).
+- Zonder hintknoppen (niet-adaptief) staan de feedbackregels zonder deze guard.
+
+**Volgorde in de RP** (vast, en zo herkend):
+1. nulzetting;
+2. scoring;
+3. lookups;
+4. feedback (bij hintknoppen binnen de guard);
+5. hintregels;
+6. afronding.
+
+**Herkennen.** Alleen deze vormen, met deze marks. Een FEEDBACK-regel met een andere mark of
+voorwaarde is een eigen moment en maakt de RP "eigen regels" (C, punt 5).
 
 ### 3. Declaraties
 - `SCORE`: float, single, `qti-default-value` 0, en `normal-maximum` = MAXSCORE. Dat laatste is
@@ -186,7 +236,8 @@ Haalt de auteur de laatste hintknop weg, dan biedt de editor aan om terug te gaa
     staan en R single integer/float is met één sleutelwaarde;
   - de punten n moeten > 0 zijn;
   - daarna alleen lookup-regels volgens §2.3;
-  - daarna alleen regels die de feedbackherkenning (stap 5) accepteert;
+  - daarna alleen feedbackregels volgens §2b. Bij hintknoppen staan ze samen binnen precies één
+    guard met de afrondingsvoorwaarde;
   - bij `adaptive="true"`: als allerlaatste alleen hintregels en precies één afrondingsregel
     volgens §2a, elk voor een bestaande end-attempt-respons. De vaste volgorde is dus:
     nulzetting, scoring, lookups, feedback, hints, afronding.
@@ -285,3 +336,15 @@ Over een hele sessie (`rp.sessionEngine`, item-sessie volgens ADR 0033):
 
 Gerapporteerd wordt de laatste set: SCORE 2. SCORE loopt dus niet op over pogingen, de hint
 staat er één keer in, en hintpogingen kosten geen poging.
+
+`docs/besluiten/voorbeelden/0029-adaptief-hint-feedback.xml` (§2b): een choice met RIGHT/WRONG-
+feedback en een hintknop. Geldig volgens libxml2 en Xerces, en de regelcatalogus meldt niets.
+Nagerekend met `rp.sessionEngine`:
+
+| Sessie | Poging | Resultaat |
+|---|---|---|
+| A | 1. hint, niets ingevuld | FEEDBACK = [HINT_HINT_1], geen WRONG, status unknown, niet geteld |
+| A | 2. inzending MARS | SCORE 1, FEEDBACK = [HINT_HINT_1, RESPONSE_1_RIGHT], completed |
+| B | 1. hint, VENUS ingevuld | FEEDBACK = [HINT_HINT_1], geen WRONG |
+| B | 2. inzending VENUS | SCORE 0, FEEDBACK = [HINT_HINT_1, RESPONSE_1_WRONG], completed |
+| C | 1. lege inzending | SCORE 0, FEEDBACK = [RESPONSE_1_WRONG] (fout of leeg), completed |
