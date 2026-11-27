@@ -101,7 +101,7 @@ export const AUTH_02 = defineRule({
           'qti-gap-text',
           'qti-hottext',
         ) &&
-        !hasContent(ctx, el)
+        !hasVisibleContent(ctx, el)
       ) {
         report(el, 'empty-choice', { choice: el.name });
       }

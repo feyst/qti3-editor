@@ -510,7 +510,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'AUTH-02': {
     severity: 'warning',
     category: 'authoring',
-    specRef: ['info§5.132#Data_SimpleChoice', 'info§5.131#Data_SimpleAssociableChoice'],
+    specRef: [
+      'info§5.132#Data_SimpleChoice',
+      'info§5.131#Data_SimpleAssociableChoice',
+      'info§7.30#Derived_PrintedVariable',
+    ],
   },
   'AUTH-03': {
     severity: 'warning',

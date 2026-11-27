@@ -91,3 +91,11 @@ export {
   type SessionState,
   type SubmitOptions,
 } from './item-session';
+export {
+  formatPrintedVariable,
+  printedVariableOptions,
+  renderPrintedVariable,
+  type PrintedPart,
+  type PrintedVariableOptions,
+  type PrintedVariableResult,
+} from './printed-variable';

@@ -672,11 +672,19 @@ describe('validation rules (catalog cases)', () => {
       'AUTH-01 deviation: with a standard template the missing correct response is RPT-01, not this rule',
     );
   });
-  it('[info§5.132#Data_SimpleChoice | info§5.131#Data_SimpleAssociableChoice] AUTH-02 positive: choices with text or a picture', () => {
+  it('[info§5.132#Data_SimpleChoice | info§5.131#Data_SimpleAssociableChoice | info§7.30#Derived_PrintedVariable] AUTH-02 positive: choices with text or a picture', () => {
     runCase('AUTH-02 positive: choices with text or a picture');
   });
-  it('[info§5.132#Data_SimpleChoice | info§5.131#Data_SimpleAssociableChoice] AUTH-02 negative: empty choice', () => {
+  it('[info§5.132#Data_SimpleChoice | info§5.131#Data_SimpleAssociableChoice | info§7.30#Derived_PrintedVariable] AUTH-02 negative: empty choice', () => {
     runCase('AUTH-02 negative: empty choice');
+  });
+  it('[info§5.132#Data_SimpleChoice | info§5.131#Data_SimpleAssociableChoice | info§7.30#Derived_PrintedVariable] AUTH-02 positive: a choice with only a printed variable, directly or inside a template element', () => {
+    runCase(
+      'AUTH-02 positive: a choice with only a printed variable, directly or inside a template element',
+    );
+  });
+  it('[info§5.132#Data_SimpleChoice | info§5.131#Data_SimpleAssociableChoice | info§7.30#Derived_PrintedVariable] AUTH-02 negative: a choice with only an empty template element is empty', () => {
+    runCase('AUTH-02 negative: a choice with only an empty template element is empty');
   });
   it('[info§5.97#Data_OrderInteraction] AUTH-03 positive: order with two choices', () => {
     runCase('AUTH-03 positive: order with two choices');

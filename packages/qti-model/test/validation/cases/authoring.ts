@@ -109,6 +109,31 @@ export const authoringCases: RuleCase[] = [
     expect: ['empty-choice'],
     severities: ['warning'],
   },
+  {
+    rule: 'AUTH-02',
+    polarity: 'positive',
+    name: 'a choice with only a printed variable, directly or inside a template element',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc('PRODUCT', 'integer') +
+        resp('R2', 'single', 'identifier', correct('X')) +
+        body(
+          '<qti-choice-interaction response-identifier="RESPONSE"><qti-simple-choice identifier="A"><qti-printed-variable identifier="PRODUCT"/></qti-simple-choice><qti-simple-choice identifier="B">b</qti-simple-choice></qti-choice-interaction><p><qti-inline-choice-interaction response-identifier="R2"><qti-inline-choice identifier="X"><qti-template-inline template-identifier="T" identifier="i" show-hide="show"><qti-printed-variable identifier="PRODUCT"/></qti-template-inline></qti-inline-choice><qti-inline-choice identifier="Y">y</qti-inline-choice></qti-inline-choice-interaction></p>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-02',
+    polarity: 'negative',
+    name: 'a choice with only an empty template element is empty',
+    xml: ci(
+      '<qti-simple-choice identifier="A"><qti-template-inline template-identifier="T" identifier="i" show-hide="show"> </qti-template-inline></qti-simple-choice>' +
+        choice('B'),
+      correct('B'),
+    ),
+    expect: ['empty-choice'],
+    severities: ['warning'],
+  },
   // AUTH-03
   {
     rule: 'AUTH-03',
