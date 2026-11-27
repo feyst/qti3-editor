@@ -416,6 +416,162 @@
         "decision": "Yes, read it that way (ADR 0033 point 1, ADR 0011): an attempt that ends with a button with count-attempt='false' does not count. numAttempts is raised at the start of an attempt, so during that attempt's response processing it includes the attempt itself; the next attempt does not raise it again, and the attempt does not count towards max-attempts. A button without count-attempt, or with true, counts as usual. Yes, responses stay (ADR 0033 point 2): info§2.5 lets the candidate 'revise and submit their responses' and nothing resets them. Exception: the response of an end-attempt-interaction is true during the attempt it ends and false in every other response processing (info§5.45), never NULL.",
         "decidedBy": "ADR 0033"
       }
+    },
+    {
+      "id": "example-hint-guard-feedback-once",
+      "title": "the hint rule is guarded: pressing the hint twice leaves FEEDBACK with one HINT_HINT_1; the final submission completes with score 2",
+      "specRef": [
+        "info§2.2.2",
+        "info§2.2.2.3",
+        "info§5.45#Data_EndAttemptInteraction",
+        "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
+      ],
+      "note": "Source: docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml with the hint guard of ADR 0029 section 2a (spec-analist). Attempts 1 and 2 press the hint (count-attempt='false', ADR 0033 point 1): they do not count, numAttempts is 1 during them and stays 1, SCORE is 0 (50 and 60 are outside 80 to 90), FEEDBACK holds HINT_HINT_1 exactly once because the rule checks qti-member first. info§2.2.2.3: the outcomes of an adaptive item are not reset, and completed closes the session. info§5.45: the end-attempt response is true for the button that ends the attempt and false otherwise (attempt 3 submits HINT_1 false). The final attempt gives 2 points, completes and closes. SCORE_RESPONSE_3 is external-scored without default and so reports 0 (info§2.2.2.3: numeric outcomes start at 0).",
+      "ambiguity": {
+        "question": "Does a submission by an end-attempt-interaction with count-attempt='false' count as an attempt (numAttempts +1)? Spec info§5.45.3 only says the attribute 'defines the number of attempts that a user can make using the endAttemptInteraction mechanism (this can be used to limit the number of hints, etc.)'. And what is the default without the attribute?",
+        "decision": "Yes, read it that way (ADR 0033 point 1, ADR 0011): an attempt that ends with a button with count-attempt='false' does not count. numAttempts is raised at the start of an attempt, so during that attempt's response processing it includes the attempt itself; the next attempt does not raise it again, and the attempt does not count towards max-attempts. A button without count-attempt, or with true, counts as usual.",
+        "decidedBy": "ADR 0033"
+      },
+      "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 50
+            },
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 60
+            },
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 85
+            },
+            "RESPONSE_2": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "GREEN"
+            },
+            "RESPONSE_3": {
+              "cardinality": "single",
+              "baseType": "string",
+              "value": "x"
+            },
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": false
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 0.0
+              },
+              "FEEDBACK": {
+                "cardinality": "multiple",
+                "baseType": "identifier",
+                "value": ["HINT_HINT_1"]
+              }
+            },
+            "completionStatus": "unknown",
+            "counted": false,
+            "numAttempts": 1,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 0.0
+              },
+              "FEEDBACK": {
+                "cardinality": "multiple",
+                "baseType": "identifier",
+                "value": ["HINT_HINT_1"]
+              }
+            },
+            "completionStatus": "unknown",
+            "counted": false,
+            "numAttempts": 1,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.0
+              },
+              "FEEDBACK": {
+                "cardinality": "multiple",
+                "baseType": "identifier",
+                "value": ["HINT_HINT_1"]
+              }
+            },
+            "completionStatus": "completed",
+            "counted": true,
+            "numAttempts": 1,
+            "state": "closed"
+          }
+        ],
+        "reportedOutcomes": {
+          "SCORE": {
+            "cardinality": "single",
+            "baseType": "float",
+            "value": 2.0
+          },
+          "MAXSCORE": {
+            "cardinality": "single",
+            "baseType": "float",
+            "value": 2.0
+          },
+          "SCORE_RESPONSE_3": {
+            "cardinality": "single",
+            "baseType": "float",
+            "value": 0.0
+          },
+          "FEEDBACK": {
+            "cardinality": "multiple",
+            "baseType": "identifier",
+            "value": ["HINT_HINT_1"]
+          }
+        }
+      }
     }
   ]
 }
