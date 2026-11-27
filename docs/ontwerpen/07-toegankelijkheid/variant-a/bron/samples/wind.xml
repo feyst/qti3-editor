@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ssml="http://www.w3.org/2001/10/synthesis"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="wind-speed" title="Wind speed"
+    adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+    <qti-correct-response>
+      <qti-value>B</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-item-body>
+    <h2>Wind speed</h2>
+    <p id="p1">A storm is a very strong wind. Weather services measure the wind speed in km/h and give it a number on the Beaufort scale.</p>
+    <div><img src="media/wave.svg" alt="" width="480" height="40" data-qte-needs-description="true"/></div>
+    <p id="p2">The wind gets its energy from the sun. Warm air rises and the evaporation of seawater adds energy to the air.</p>
+    <p id="p3">Speed is distance divided by time: <span id="f1"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi><mo>=</mo><mfrac><mi>d</mi><mi>t</mi></mfrac></math></span>. The <ssml:sub alias="Royal Netherlands Meteorological Institute">KNMI</ssml:sub> uses the same scale.</p>
+    <div><img id="chart" src="media/beaufort.svg" alt="Bar chart of the wind speed for each Beaufort number; numbers 11 and 12 are coloured red." width="420" height="200" data-catalog-idref="cat-chart"/></div>
+    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+      <qti-prompt>From which wind speed is it a storm (Beaufort 10)?</qti-prompt>
+      <qti-simple-choice identifier="A">75 km/h</qti-simple-choice>
+      <qti-simple-choice identifier="B">89 km/h</qti-simple-choice>
+      <qti-simple-choice identifier="C">118 km/h</qti-simple-choice>
+    </qti-choice-interaction>
+  </qti-item-body>
+  <qti-catalog-info>
+    <qti-catalog id="cat-chart">
+      <qti-card support="long-description">
+        <qti-html-content><p>The bars rise from about 1 km/h at Beaufort 1 to more than 117 km/h at Beaufort 12. A storm starts at Beaufort 10, at 89 km/h.</p></qti-html-content>
+      </qti-card>
+    </qti-catalog>
+  </qti-catalog-info>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>
