@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="light-and-leaves" title="Light and leaves"
+    adaptive="true" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE_1" cardinality="single" base-type="integer">
+    <qti-correct-response>
+      <qti-value>85</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_2" cardinality="single" base-type="identifier">
+    <qti-correct-response>
+      <qti-value>GREEN</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_3" cardinality="single" base-type="string"/>
+  <qti-response-declaration identifier="HINT_1" cardinality="single" base-type="boolean"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="2">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>2</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="SCORE_RESPONSE_3" cardinality="single" base-type="float"
+      external-scored="human" normal-maximum="3"/>
+  <qti-outcome-declaration identifier="FEEDBACK" cardinality="multiple" base-type="identifier"/>
+  <qti-item-body>
+    <qti-slider-interaction response-identifier="RESPONSE_1" lower-bound="0" upper-bound="100" step="5">
+      <qti-prompt>How many percent of the light does a green leaf take in?</qti-prompt>
+    </qti-slider-interaction>
+    <p>Not sure? <qti-end-attempt-interaction response-identifier="HINT_1" title="Show hint" count-attempt="false"/></p>
+    <qti-feedback-block outcome-identifier="FEEDBACK" identifier="HINT_HINT_1" show-hide="show">
+      <qti-content-body>
+        <p>Think of the colour a leaf reflects.</p>
+      </qti-content-body>
+    </qti-feedback-block>
+    <qti-choice-interaction response-identifier="RESPONSE_2" max-choices="1">
+      <qti-prompt>Which colour of light does a leaf reflect most?</qti-prompt>
+      <qti-simple-choice identifier="RED">Red</qti-simple-choice>
+      <qti-simple-choice identifier="GREEN">Green</qti-simple-choice>
+      <qti-simple-choice identifier="BLUE">Blue</qti-simple-choice>
+    </qti-choice-interaction>
+    <qti-extended-text-interaction response-identifier="RESPONSE_3" expected-lines="5">
+      <qti-prompt>Explain why plants in a dark room grow towards the window.</qti-prompt>
+    </qti-extended-text-interaction>
+    <qti-rubric-block use="scoring" view="scorer">
+      <qti-content-body>
+        <p>1 point for light, 1 for growth towards it, 1 for a correct reason (phototropism or more light for photosynthesis).</p>
+      </qti-content-body>
+    </qti-rubric-block>
+  </qti-item-body>
+  <qti-response-processing>
+    <qti-set-outcome-value identifier="SCORE">
+      <qti-base-value base-type="float">0</qti-base-value>
+    </qti-set-outcome-value>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-and>
+          <qti-gte>
+            <qti-variable identifier="RESPONSE_1"/>
+            <qti-base-value base-type="integer">80</qti-base-value>
+          </qti-gte>
+          <qti-lte>
+            <qti-variable identifier="RESPONSE_1"/>
+            <qti-base-value base-type="integer">90</qti-base-value>
+          </qti-lte>
+        </qti-and>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-base-value base-type="float">1</qti-base-value>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-match>
+          <qti-variable identifier="RESPONSE_2"/>
+          <qti-correct identifier="RESPONSE_2"/>
+        </qti-match>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-base-value base-type="float">1</qti-base-value>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-variable identifier="HINT_1"/>
+        <qti-set-outcome-value identifier="FEEDBACK">
+          <qti-multiple>
+            <qti-variable identifier="FEEDBACK"/>
+            <qti-base-value base-type="identifier">HINT_HINT_1</qti-base-value>
+          </qti-multiple>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-or>
+          <qti-is-null>
+            <qti-variable identifier="HINT_1"/>
+          </qti-is-null>
+          <qti-not>
+            <qti-variable identifier="HINT_1"/>
+          </qti-not>
+        </qti-or>
+        <qti-set-outcome-value identifier="completionStatus">
+          <qti-base-value base-type="identifier">completed</qti-base-value>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+  </qti-response-processing>
+</qti-assessment-item>

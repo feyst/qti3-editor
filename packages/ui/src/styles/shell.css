@@ -1,19 +1,24 @@
 /* QTI 3 Editor shell components. All colours come from tokens.css (--qe-*); nothing here
    defines a colour of its own (visual guideline, ADR 0005). */
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
+
 [hidden] {
   display: none !important;
 }
+
 /* 1rem = 13px at Interface size 100% (schil.md section 14). */
+
 html {
   -webkit-text-size-adjust: 100%;
   height: 100%;
   font-size: calc(13px * var(--qe-interface-scale, 1));
 }
+
 body {
   margin: 0;
   height: 100%;
@@ -21,9 +26,11 @@ body {
   color: var(--qe-text);
   font: var(--qe-fs-ui)/1.45 var(--qe-font-ui);
 }
+
 #root {
   height: 100%;
 }
+
 button,
 input,
 select,
@@ -31,18 +38,22 @@ textarea {
   font: inherit;
   color: inherit;
 }
+
 code {
   font-family: var(--qe-font-mono);
   font-size: var(--qe-fs-xs);
 }
+
 h1,
 h2,
 h3 {
   margin: 0;
 }
+
 p {
   margin: 0;
 }
+
 ul {
   margin: 0;
   padding: 0;
@@ -50,13 +61,17 @@ ul {
 }
 
 /* Focus: a ring with a gap, never a fill (richtlijn section 6). */
+
 :focus {
   outline: none;
 }
+
 :focus-visible {
   outline: var(--qe-focus-width) solid var(--qe-focus);
   outline-offset: var(--qe-focus-offset);
+  border-radius: var(--qe-radius);
 }
+
 [role='tab']:focus-visible,
 .qe-input:focus-visible,
 .qe-problem:focus-visible,
@@ -65,10 +80,12 @@ ul {
 .qe-section-toggle:focus-visible {
   outline-offset: calc(var(--qe-focus-width) * -1);
 }
+
 .qe-menuitem:focus-visible,
 .qe-menutitle:focus-visible {
   outline: none;
 }
+
 main:focus-visible,
 nav:focus-visible,
 aside:focus-visible,
@@ -85,19 +102,23 @@ footer:focus-visible {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
 .qe-muted {
   color: var(--qe-text-muted);
 }
+
 .qe-icon {
   flex: none;
   width: var(--qe-icon);
   height: var(--qe-icon);
 }
+
 .qe-qtiname {
   color: var(--qe-text-muted);
 }
 
 /* ---------- Shell layout ---------- */
+
 .qe-shell {
   /* A column: the bars take their height, the body takes the rest. A grid with fixed rows broke
      whenever an optional bar (the info bar) was absent. */
@@ -107,10 +128,12 @@ footer:focus-visible {
   min-width: 0;
   background: var(--qe-chrome);
 }
+
 .qe-shell > .qe-body {
   flex: 1 1 0;
   min-height: 0;
 }
+
 .qe-topbar {
   display: flex;
   flex-wrap: wrap;
@@ -119,30 +142,37 @@ footer:focus-visible {
   border-bottom: 1px solid var(--qe-rule-strong);
   min-height: var(--qe-h-bar);
 }
+
 .qe-body {
   display: grid;
   grid-template-columns: var(--qe-w-package, 20.3077rem) minmax(0, 1fr) var(--qe-w-props, 24rem);
   min-height: 0;
   background: var(--qe-canvas);
 }
+
 .qe-body[data-package='closed'] {
   grid-template-columns: minmax(0, 1fr) var(--qe-w-props, 24rem);
 }
+
 .qe-body[data-props='closed'] {
   grid-template-columns: var(--qe-w-package, 20.3077rem) minmax(0, 1fr);
 }
+
 .qe-body[data-package='closed'][data-props='closed'] {
   grid-template-columns: minmax(0, 1fr);
 }
+
 .qe-center {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
 }
+
 .qe-center[data-problems='closed'] {
   grid-template-rows: minmax(0, 1fr);
 }
+
 .qe-side {
   background: var(--qe-panel);
   display: flex;
@@ -150,80 +180,102 @@ footer:focus-visible {
   min-height: 0;
   min-width: 0;
 }
+
 .qe-side-left {
   border-right: 1px solid var(--qe-rule-strong);
 }
+
 .qe-side-right {
   border-left: 1px solid var(--qe-rule-strong);
 }
+
 .qe-side-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
+
 .qe-doc {
   background: var(--qe-canvas);
   overflow: auto;
   min-width: 0;
   min-height: 0;
 }
+
 .qe-doc-panel {
   min-height: 100%;
 }
 
 /* ---------- Menu bar ---------- */
+
 .qe-menubar {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
 }
+
 .qe-menubar-slot {
   position: relative;
   display: flex;
 }
+
 .qe-menutitle {
   display: flex;
   align-items: center;
-  height: var(--qe-h-bar);
+  height: calc(var(--qe-h-bar) - 6px);
   padding: 0 0.7692rem;
   cursor: default;
   user-select: none;
   background: transparent;
+  margin: 3px 1px;
+  border-radius: var(--qe-radius);
+  font-weight: var(--qe-weight-medium);
 }
+
 .qe-menutitle:hover {
   background: var(--qe-hover);
 }
+
 .qe-menutitle[aria-expanded='true'] {
   background: var(--qe-pressed);
 }
+
 .qe-menutitle:focus-visible {
   outline: var(--qe-focus-width) solid var(--qe-focus);
   outline-offset: -2px;
 }
+
 .qe-mnemonic {
   text-decoration: none;
 }
+
 .qe-menubar[data-mnemonics='true'] .qe-mnemonic {
   text-decoration: underline;
 }
+
 .qe-menu {
   position: absolute;
   top: 100%;
   left: 0;
   z-index: 30;
   min-width: 17.8462rem;
-  padding: 2px 0;
+  padding: 4px;
   background: var(--qe-surface);
   border: 1px solid var(--qe-ctrl-border);
   box-shadow: var(--qe-menu-shadow);
+  border-color: var(--qe-rule-strong);
+  border-radius: var(--qe-radius-l);
 }
+
 .qe-menu .qe-menu {
-  top: -3px;
+  top: -5px;
   left: 100%;
 }
+
 .qe-menu-li {
   position: relative;
 }
+
 .qe-menuitem {
   display: flex;
   align-items: center;
@@ -232,16 +284,20 @@ footer:focus-visible {
   padding: 0 0.9231rem 0 0.3077rem;
   white-space: nowrap;
   cursor: default;
-  border-left: var(--qe-bar) solid transparent;
+  border-left: 0;
+  border-radius: var(--qe-radius);
 }
+
 .qe-menuitem-check {
   width: 1.0769rem;
   text-align: center;
   flex: none;
 }
+
 .qe-menuitem-label {
   flex: 1;
 }
+
 .qe-menuitem-reason {
   display: block;
   white-space: normal;
@@ -249,16 +305,19 @@ footer:focus-visible {
   color: var(--qe-text-muted);
   font-size: var(--qe-fs-s);
 }
+
 .qe-menuitem:has(.qe-menuitem-reason) {
   padding-top: var(--qe-space-1);
   padding-bottom: var(--qe-space-1);
 }
+
 .qe-menuitem-shortcut {
   color: var(--qe-text-muted);
   font-size: var(--qe-fs-m);
   margin-left: 1.8462rem;
   font-variant-numeric: tabular-nums;
 }
+
 .qe-menuitem-tag {
   color: var(--qe-text-muted);
   font-size: var(--qe-fs-s);
@@ -266,9 +325,11 @@ footer:focus-visible {
   padding: 0 0.3077rem;
   border-radius: var(--qe-radius);
 }
+
 .qe-menuitem-arrow {
   margin-left: 1.2308rem;
 }
+
 .qe-menuitem:hover,
 .qe-menuitem:focus-visible,
 .qe-menuitem[aria-expanded='true'] {
@@ -276,21 +337,26 @@ footer:focus-visible {
   color: var(--qe-sel-text);
   border-left-color: var(--qe-accent);
   outline: none;
+  box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
 }
+
 .qe-menuitem:hover .qe-menuitem-shortcut,
 .qe-menuitem:focus-visible .qe-menuitem-shortcut {
   color: var(--qe-sel-text);
 }
+
 .qe-menuitem[aria-disabled='true'] {
   color: var(--qe-text-muted);
 }
+
 .qe-menu-sep {
   height: 1px;
-  margin: 0.2308rem 0;
-  background: var(--qe-rule-strong);
+  margin: 4px -4px;
+  background: var(--qe-rule);
 }
 
 /* ---------- Search ---------- */
+
 .qe-search {
   position: relative;
   margin-left: auto;
@@ -298,12 +364,14 @@ footer:focus-visible {
   align-items: center;
   padding: 0 var(--qe-space-2);
 }
+
 .qe-search-icon {
   position: absolute;
   left: 1.0769rem;
   pointer-events: none;
   color: var(--qe-text-muted);
 }
+
 .qe-search-input {
   width: min(18.4615rem, calc(100vw - 5rem));
   height: var(--qe-h-ctrl);
@@ -311,11 +379,15 @@ footer:focus-visible {
   background: var(--qe-surface);
   border: 1px solid var(--qe-ctrl-border);
   border-radius: var(--qe-radius);
+  border-color: var(--qe-rule-strong);
+  border-bottom-color: var(--qe-ctrl-border);
 }
+
 .qe-search-input::placeholder {
   color: var(--qe-text-muted);
   opacity: 1;
 }
+
 .qe-search-list {
   position: absolute;
   right: var(--qe-space-2);
@@ -328,39 +400,51 @@ footer:focus-visible {
   background: var(--qe-surface);
   border: 1px solid var(--qe-ctrl-border);
   box-shadow: var(--qe-menu-shadow);
+  padding: 4px;
+  border-color: var(--qe-rule-strong);
+  border-radius: var(--qe-radius-l);
 }
+
 .qe-search-opt {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 0.6154rem;
   padding: 0.2308rem 0.6154rem 0.2308rem 0.4615rem;
-  border-left: var(--qe-bar) solid transparent;
+  border-left: 0;
   cursor: default;
+  border-radius: var(--qe-radius);
 }
+
 .qe-search-opt[aria-selected='true'] {
   background: var(--qe-accent-weak);
   color: var(--qe-sel-text);
   border-left-color: var(--qe-accent);
+  box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
 }
+
 .qe-search-opt-label {
   font-weight: var(--qe-weight-semibold);
 }
+
 .qe-search-opt-detail {
   color: var(--qe-text-muted);
   font-size: var(--qe-fs-s);
   flex: 1;
 }
+
 .qe-search-opt[aria-selected='true'] .qe-search-opt-detail,
 .qe-search-opt[aria-selected='true'] .qe-qtiname {
   color: var(--qe-sel-text);
 }
+
 .qe-search-empty {
   padding: 0.4615rem 0.6154rem;
   color: var(--qe-text-muted);
 }
 
 /* ---------- Toolbar ---------- */
+
 .qe-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -371,12 +455,14 @@ footer:focus-visible {
   background: var(--qe-chrome);
   border-bottom: 1px solid var(--qe-rule-strong);
 }
+
 .qe-toolbar-sep {
   width: 1px;
   align-self: stretch;
   margin: 0.4615rem 0.3077rem;
   background: var(--qe-rule-strong);
 }
+
 .qe-tbtn {
   display: inline-flex;
   align-items: center;
@@ -391,35 +477,51 @@ footer:focus-visible {
   cursor: default;
   white-space: nowrap;
 }
+
 .qe-tbtn-text {
-  padding: 0 0.6154rem;
+  padding: 0 0.7692rem;
   background: var(--qe-surface);
-  border-color: var(--qe-ctrl-border);
+  border-color: var(--qe-rule-strong);
+  border-bottom-color: var(--qe-ctrl-border);
+  font-weight: var(--qe-weight-medium);
 }
+
 .qe-tbtn:hover:not([data-disabled]) {
   background: var(--qe-hover);
+  border-color: var(--qe-rule-strong);
 }
+
 .qe-tbtn[data-pressed],
 .qe-tbtn[aria-pressed='true'] {
-  background: var(--qe-pressed);
-  border-color: var(--qe-ctrl-border);
+  background: var(--qe-accent-weak);
+  border-color: var(--qe-accent);
+  color: var(--qe-sel-text);
 }
+
 .qe-tbtn[data-disabled] {
   color: var(--qe-text-muted);
   border-style: dashed;
   border-color: var(--qe-rule-strong);
   background: transparent;
 }
+
 .qe-tbtn[data-focus-visible] {
   outline: var(--qe-focus-width) solid var(--qe-focus);
   outline-offset: var(--qe-focus-offset);
 }
+
+.qe-tbtn[data-disabled]:not(.qe-tbtn-text) {
+  border-color: transparent;
+}
+
 .qe-tbtn-caret {
   font-size: 0.7692rem;
 }
+
 .qe-toolbar-spacer {
   flex: 1;
 }
+
 .qe-contextgroup {
   display: flex;
   align-items: center;
@@ -431,24 +533,29 @@ footer:focus-visible {
   margin-left: 0.3077rem;
   border-left: 1px solid var(--qe-rule-strong);
 }
+
 .qe-contextgroup:not([data-empty='true']) {
   width: auto;
   flex-wrap: wrap;
   height: auto;
   min-height: var(--qe-h-tbtn);
 }
+
 .qe-contextgroup .qe-tbtn {
   flex: none;
 }
+
 .qe-contextgroup[data-empty='true'] {
   border-left-color: transparent;
 }
+
 .qe-contextgroup-name {
   font-size: var(--qe-fs-m);
   color: var(--qe-text-muted);
   margin-right: 0.3077rem;
   white-space: nowrap;
 }
+
 .qe-tooltip {
   background: var(--qe-surface);
   color: var(--qe-text);
@@ -457,9 +564,12 @@ footer:focus-visible {
   padding: 2px 0.4615rem;
   font-size: var(--qe-fs-m);
   z-index: 60;
+  border-radius: var(--qe-radius);
+  border-color: var(--qe-rule-strong);
 }
 
 /* ---------- Document tabs ---------- */
+
 .qe-doctabs {
   display: flex;
   flex-wrap: wrap;
@@ -470,40 +580,61 @@ footer:focus-visible {
   border-bottom: 1px solid var(--qe-rule-strong);
   overflow-x: auto;
 }
+
 .qe-doctab {
   display: flex;
   align-items: center;
   gap: 0.4615rem;
   height: var(--qe-h-bar);
   padding: 0 0.7692rem;
-  border-top: var(--qe-bar) solid transparent;
+  border-top: 0;
   cursor: default;
   white-space: nowrap;
+  font-weight: var(--qe-weight-medium);
 }
+
 .qe-doctab:hover {
   background: var(--qe-hover);
 }
+
 .qe-doctab[aria-selected='true'] {
-  background: var(--qe-panel);
+  background: transparent;
   border-top-color: var(--qe-accent);
   font-weight: var(--qe-weight-semibold);
 }
+
+.qe-doctab:not([aria-selected='true']) {
+  color: var(--qe-text-muted);
+}
+
 .qe-doctab-wrap {
   display: flex;
   align-items: center;
+  border-bottom: var(--qe-bar) solid transparent;
+  border-radius: var(--qe-radius) var(--qe-radius) 0 0;
 }
+
+.qe-doctab-wrap[data-selected='true'] {
+  background: var(--qe-panel);
+  border-bottom-color: var(--qe-accent);
+}
+
 .qe-doctab-close {
   padding: 0 0.3077rem;
   color: var(--qe-text-muted);
+  border-radius: var(--qe-radius);
 }
+
 .qe-doctab-close:hover {
   background: var(--qe-pressed);
 }
+
 .qe-doctab-dirty {
   color: var(--qe-text);
 }
 
 /* ---------- Panels ---------- */
+
 .qe-panelhead {
   display: flex;
   align-items: center;
@@ -511,17 +642,20 @@ footer:focus-visible {
   gap: 0.6154rem;
   min-height: var(--qe-h-bar);
   padding: 0 var(--qe-space-3);
-  background: var(--qe-chrome);
+  background: var(--qe-panel);
   border-bottom: 1px solid var(--qe-rule);
 }
+
 .qe-panelhead-title {
   font-size: var(--qe-fs-l);
   font-weight: var(--qe-weight-semibold);
 }
+
 .qe-panelhead-actions {
   display: flex;
   gap: 0.3077rem;
 }
+
 .qe-iconbtn {
   display: inline-flex;
   align-items: center;
@@ -534,47 +668,63 @@ footer:focus-visible {
   border-radius: var(--qe-radius);
   cursor: default;
 }
+
 .qe-iconbtn:hover {
   background: var(--qe-hover);
 }
+
 .qe-empty {
   padding: var(--qe-space-3);
   color: var(--qe-text-muted);
 }
+
 .qe-tabs {
   display: flex;
   flex-direction: column;
   min-height: 0;
   flex: 1;
 }
+
 .qe-tablist {
   display: flex;
-  background: var(--qe-chrome);
+  background: var(--qe-panel);
   border-bottom: 1px solid var(--qe-rule-strong);
+  border-bottom-color: var(--qe-rule);
 }
+
 .qe-tab {
   height: var(--qe-h-bar);
   padding: 0 var(--qe-space-3);
-  border-top: var(--qe-bar) solid transparent;
+  border-top: 0;
   cursor: default;
+  border-bottom: var(--qe-bar) solid transparent;
+  color: var(--qe-text-muted);
+  font-weight: var(--qe-weight-medium);
 }
+
 .qe-tab[data-selected] {
-  background: var(--qe-panel);
+  background: transparent;
   border-top-color: var(--qe-accent);
   font-weight: var(--qe-weight-semibold);
+  color: var(--qe-text);
+  border-bottom-color: var(--qe-accent);
 }
+
 .qe-tab[data-hovered]:not([data-selected]) {
   background: var(--qe-hover);
 }
+
 .qe-tab[data-focus-visible] {
   outline: var(--qe-focus-width) solid var(--qe-focus);
   outline-offset: -2px;
 }
+
 .qe-tabpanel {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
+
 .qe-breadcrumb {
   padding: var(--qe-space-1) var(--qe-space-3);
   font-size: var(--qe-fs-s);
@@ -583,13 +733,16 @@ footer:focus-visible {
 }
 
 /* ---------- Property form ---------- */
+
 .qe-section {
   border-bottom: 1px solid var(--qe-rule);
 }
+
 .qe-section-head {
   font-size: var(--qe-fs-m);
   font-weight: var(--qe-weight-semibold);
 }
+
 .qe-section-toggle {
   display: flex;
   align-items: center;
@@ -604,42 +757,56 @@ footer:focus-visible {
   font-size: var(--qe-fs-m);
   cursor: default;
 }
+
 .qe-section-title {
   flex: 1;
 }
+
 .qe-section-count {
   color: var(--qe-text-muted);
   font-variant-numeric: tabular-nums;
   font-weight: 400;
+  min-width: 1.5385rem;
+  text-align: center;
+  border-radius: 999px;
+  background: var(--qe-pressed);
+  font-size: var(--qe-fs-s);
 }
+
 .qe-section-body {
   padding: 0 var(--qe-space-3) var(--qe-space-3);
   display: grid;
   gap: var(--qe-space-2);
 }
+
 .qe-prop {
   display: grid;
   grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
   gap: var(--qe-space-2);
   align-items: start;
 }
+
 .qe-prop-label {
   font-size: var(--qe-fs-m);
   padding-top: 0.2308rem;
   display: grid;
 }
+
 .qe-prop-hint,
 .qe-prop-error {
   grid-column: 2;
   font-size: var(--qe-fs-s);
   margin-top: 2px;
 }
+
 .qe-prop-hint {
   color: var(--qe-text-muted);
 }
+
 .qe-prop-error {
   color: var(--qe-error);
 }
+
 .qe-input {
   width: 100%;
   min-height: var(--qe-h-ctrl);
@@ -648,28 +815,39 @@ footer:focus-visible {
   border: 1px solid var(--qe-ctrl-border);
   border-radius: var(--qe-radius);
   accent-color: var(--qe-accent);
+  border-color: var(--qe-rule-strong);
+  border-bottom-color: var(--qe-ctrl-border);
 }
+
 .qe-input:focus-visible {
   outline-offset: -2px;
+  box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-accent);
 }
+
 .qe-input[aria-invalid='true'] {
   border: 2px solid var(--qe-error);
+  border-width: 1px;
+  box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-error);
 }
+
 .qe-input:disabled {
   border-style: dashed;
   color: var(--qe-text-muted);
 }
+
 .qe-checkbox {
   width: 1.2308rem;
   height: 1.2308rem;
   margin: 0.3077rem 0;
   accent-color: var(--qe-accent);
 }
+
 .qe-readonly {
   padding-top: 0.2308rem;
 }
 
 /* ---------- Buttons ---------- */
+
 .qe-btn {
   min-height: var(--qe-h-ctrl);
   padding: 0 0.9231rem;
@@ -677,99 +855,139 @@ footer:focus-visible {
   border: 1px solid var(--qe-ctrl-border);
   border-radius: var(--qe-radius);
   cursor: default;
+  border-color: var(--qe-rule-strong);
+  border-bottom-color: var(--qe-ctrl-border);
+  font-weight: var(--qe-weight-medium);
 }
+
 .qe-btn:hover {
   background: var(--qe-hover);
 }
+
 .qe-btn[aria-pressed='true'] {
-  background: var(--qe-pressed);
+  background: var(--qe-accent-weak);
+  color: var(--qe-sel-text);
+  border-color: var(--qe-accent);
 }
+
 .qe-btn:disabled {
   border-style: dashed;
   color: var(--qe-text-muted);
 }
+
 .qe-btn-default {
   background: var(--qe-accent);
   color: var(--qe-on-accent);
   border-color: var(--qe-accent);
 }
+
 .qe-btn-default:hover:not(:disabled) {
   background: var(--qe-accent);
 }
+
 .qe-btn-default:disabled {
   background: var(--qe-surface);
   border-color: var(--qe-ctrl-border);
 }
 
+.qe-btn-default:hover {
+  background: var(--qe-accent-hover);
+  border-color: var(--qe-accent-hover);
+  filter: none;
+}
+
+.qe-btn-default:active {
+  background: var(--qe-accent-pressed);
+  border-color: var(--qe-accent-pressed);
+}
+
 /* ---------- Package tree ---------- */
+
 .qe-pkg-title {
   font-size: var(--qe-fs-l);
   font-weight: var(--qe-weight-semibold);
 }
+
 .qe-pkg-where {
   padding: 0 var(--qe-space-3) var(--qe-space-1);
   font-size: var(--qe-fs-s);
   color: var(--qe-text-muted);
 }
+
 .qe-filter {
   display: grid;
   gap: 2px;
   padding: var(--qe-space-2) var(--qe-space-3);
 }
+
 .qe-filter-count {
   font-size: var(--qe-fs-s);
   color: var(--qe-text-muted);
   font-variant-numeric: tabular-nums;
 }
+
 .qe-tree {
   padding-bottom: var(--qe-space-2);
 }
+
 .qe-treeitem {
   display: flex;
   align-items: center;
   gap: 0.4615rem;
   min-height: var(--qe-h-ctrl);
   padding-right: 0.6154rem;
-  border-left: var(--qe-bar) solid transparent;
+  border-left: 0;
   cursor: default;
+  border-radius: var(--qe-radius);
+  margin: 0 var(--qe-space-1);
 }
+
 .qe-treeitem[data-hovered] {
   background: var(--qe-hover);
 }
+
 .qe-treeitem[data-selected] {
   background: var(--qe-accent-weak);
   color: var(--qe-sel-text);
   border-left-color: var(--qe-accent);
+  box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
 }
+
 .qe-treeitem[data-focus-visible] {
   outline: var(--qe-focus-width) solid var(--qe-focus);
   outline-offset: -2px;
 }
+
 .qe-treeitem mark {
   background: var(--qe-pressed);
   color: inherit;
   text-decoration: underline;
 }
+
 .qe-treeitem-count {
   margin-left: auto;
   color: var(--qe-text-muted);
   font-variant-numeric: tabular-nums;
   font-size: var(--qe-fs-s);
 }
+
 .qe-treeitem-tag {
   font-size: var(--qe-fs-s);
   color: var(--qe-text-muted);
 }
+
 .qe-treeitem-chevron {
   width: 1.2308rem;
   display: inline-flex;
 }
+
 .qe-treeitem-chevron button {
   all: unset;
   display: inline-flex;
 }
 
 /* ---------- Status bar ---------- */
+
 .qe-statusbar {
   display: flex;
   align-items: center;
@@ -782,17 +1000,20 @@ footer:focus-visible {
   font-variant-numeric: tabular-nums;
   flex-wrap: wrap;
 }
+
 .qe-status-seg {
   display: flex;
   align-items: center;
   gap: var(--qe-space-2);
   white-space: nowrap;
 }
+
 .qe-status-grow {
   flex: 1;
   min-width: 12rem;
   white-space: normal;
 }
+
 .qe-problem-counter {
   display: inline-flex;
   align-items: center;
@@ -804,28 +1025,37 @@ footer:focus-visible {
   border-radius: var(--qe-radius);
   cursor: default;
 }
+
 .qe-problem-counter:hover {
   background: var(--qe-hover);
 }
+
 .qe-sev-error {
   color: var(--qe-error);
 }
+
 .qe-sev-warning {
   color: var(--qe-warn);
 }
+
 .qe-sev-note {
   color: var(--qe-note);
 }
+
 .qe-sev-none {
   color: var(--qe-ok);
 }
+
 .qe-segment {
   display: inline-flex;
   gap: 0;
   border: 1px solid var(--qe-ctrl-border);
   border-radius: var(--qe-radius);
   background: var(--qe-surface);
+  border-color: var(--qe-rule-strong);
+  overflow: hidden;
 }
+
 .qe-segment button {
   min-height: var(--qe-h-ctrl);
   padding: 0 0.6154rem;
@@ -834,28 +1064,35 @@ footer:focus-visible {
   font-size: var(--qe-fs-s);
   cursor: default;
 }
+
 .qe-segment button + button {
   border-left: 1px solid var(--qe-ctrl-border);
 }
+
 .qe-segment button[aria-pressed='true'] {
-  background: var(--qe-pressed);
+  background: var(--qe-accent-weak);
   font-weight: var(--qe-weight-semibold);
-  box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-ctrl-border);
+  box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-accent);
+  color: var(--qe-sel-text);
 }
+
 .qe-segment button:focus-visible {
   outline-offset: -2px;
 }
 
 /* ---------- Problems ---------- */
+
 .qe-problems-panel {
   background: var(--qe-panel);
   border-top: 1px solid var(--qe-rule-strong);
   max-height: 16.9231rem;
   overflow: auto;
 }
+
 .qe-problems {
   display: grid;
 }
+
 .qe-problem {
   display: grid;
   grid-template-columns: 8.4615rem minmax(0, 1fr) auto;
@@ -868,25 +1105,39 @@ footer:focus-visible {
   border-bottom: 1px solid var(--qe-rule);
   text-align: left;
   cursor: default;
+  border-left: 3px solid transparent;
 }
+
 .qe-problem:hover {
   background: var(--qe-hover);
 }
+
+.qe-problem.qe-sev-error {
+  border-left-color: var(--qe-error);
+}
+
+.qe-problem.qe-sev-warning {
+  border-left-color: var(--qe-warn);
+}
+
 .qe-problem-sev {
   display: inline-flex;
   align-items: center;
   gap: 0.3077rem;
   font-weight: var(--qe-weight-semibold);
 }
+
 .qe-problem-msg {
   color: var(--qe-text);
 }
+
 .qe-problem-place {
   color: var(--qe-text-muted);
   font-size: var(--qe-fs-s);
 }
 
 /* ---------- Dialog ---------- */
+
 .qe-overlay {
   position: fixed;
   inset: 0;
@@ -896,64 +1147,80 @@ footer:focus-visible {
   justify-content: center;
   background: var(--qe-scrim);
 }
+
 .qe-dialog {
   width: min(36.9231rem, calc(100vw - 2.4615rem));
   background: var(--qe-surface);
   border: 1px solid var(--qe-ctrl-border);
-  box-shadow: var(--qe-menu-shadow);
+  box-shadow: var(--qe-dialog-shadow);
   max-height: calc(100vh - 2.4615rem);
   overflow: auto;
+  border-color: var(--qe-rule-strong);
+  border-radius: var(--qe-radius-l);
 }
+
 .qe-dialog-inner {
   outline: none;
 }
+
 .qe-dialog-title {
   font-size: var(--qe-fs-l);
   font-weight: var(--qe-weight-semibold);
   padding: var(--qe-space-3) var(--qe-space-4);
-  background: var(--qe-chrome);
-  border-bottom: 1px solid var(--qe-rule);
+  background: transparent;
+  border-bottom: 0;
+  padding-bottom: var(--qe-space-1);
 }
+
 .qe-dialog-body {
   padding: var(--qe-space-4);
   display: grid;
   gap: var(--qe-space-3);
 }
+
 .qe-dialog-buttons {
   display: flex;
   justify-content: flex-end;
   gap: var(--qe-space-2);
   padding: var(--qe-space-3) var(--qe-space-4);
-  border-top: 1px solid var(--qe-rule);
-  background: var(--qe-panel);
+  border-top: 0;
+  background: transparent;
+  padding-top: 0;
 }
+
 .qe-dialog-note {
   color: var(--qe-text-muted);
   font-size: var(--qe-fs-m);
 }
+
 .qe-field {
   display: grid;
   gap: 2px;
 }
+
 .qe-field-label {
   font-size: var(--qe-fs-m);
   font-weight: var(--qe-weight-semibold);
 }
+
 .qe-choice {
   display: grid;
   grid-template-columns: 1.2308rem 1fr;
   gap: 0 0.6154rem;
   align-items: start;
 }
+
 .qe-choice small {
   grid-column: 2;
   color: var(--qe-text-muted);
   font-size: var(--qe-fs-s);
 }
+
 .qe-shortcuts {
   border-collapse: collapse;
   width: 100%;
 }
+
 .qe-shortcuts th,
 .qe-shortcuts td {
   text-align: left;
@@ -961,12 +1228,14 @@ footer:focus-visible {
   border-bottom: 1px solid var(--qe-rule);
   font-weight: 400;
 }
+
 .qe-shortcuts td:last-child {
   color: var(--qe-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Info bar ---------- */
+
 .qe-infobar {
   display: flex;
   align-items: center;
@@ -975,11 +1244,13 @@ footer:focus-visible {
   background: var(--qe-panel);
   border-bottom: 1px solid var(--qe-rule-strong);
 }
+
 .qe-infobar p {
   flex: 1;
 }
 
 /* ---------- Forced colours (richtlijn section 10) ---------- */
+
 @media (forced-colors: active) {
   .qe-menuitem:hover,
   .qe-menuitem:focus-visible,
@@ -1009,366 +1280,6 @@ footer:focus-visible {
   .qe-btn-default {
     border: 2px solid Highlight;
   }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .qe-menu,
-  .qe-tooltip,
-  .qe-search-list {
-    animation: qe-fade var(--qe-motion-menu) linear;
-  }
-}
-@keyframes qe-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.qe-commands {
-  display: block;
-}
-.qe-skip {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 200;
-  padding: var(--qe-space-2) var(--qe-space-3);
-  background: var(--qe-surface);
-  border: 2px solid var(--qe-focus);
-  transform: translateY(-120%);
-}
-.qe-skip:focus {
-  transform: none;
-}
-.qe-skiplinks {
-  position: relative;
-}
-.qe-side {
-  position: relative;
-}
-.qe-splitter-left {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: -3px;
-  z-index: 5;
-}
-.qe-splitter-right {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -3px;
-  z-index: 5;
-}
-.qe-splitter {
-  width: 6px;
-  cursor: col-resize;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  flex: none;
-}
-.qe-splitter:hover {
-  background: var(--qe-ctrl-border);
-}
-.qe-splitter:focus-visible {
-  outline: var(--qe-focus-width) solid var(--qe-focus);
-  outline-offset: -2px;
-  background: var(--qe-focus);
-}
-.qe-narrow-only,
-.qe-more {
-  display: none !important;
-}
-.qe-pagezoom {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-/* Reflow (schil.md section 12): three columns from 1100 px, drawers below, one column and a
-   More menu below 700 px. The widths are of the *effective* viewport (window width divided by
-   the Interface size), so 200% on a 1280 px window behaves like a 640 px window. The shell sets
-   data-narrow and data-compact. Nothing has a fixed height or a minimum width. */
-.qe-shell[data-narrow='true'] .qe-body {
-  grid-template-columns: minmax(0, 1fr);
-  position: relative;
-}
-.qe-shell[data-narrow='true'] .qe-side {
-  display: none;
-}
-.qe-shell[data-narrow='true'] .qe-side[data-drawer-open='true'] {
-  display: flex;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 25;
-  width: min(24rem, 92%);
-  box-shadow: var(--qe-menu-shadow);
-}
-.qe-shell[data-narrow='true'] .qe-side-left {
-  left: 0;
-}
-.qe-shell[data-narrow='true'] .qe-side-right {
-  right: 0;
-}
-.qe-shell[data-narrow='true'] .qe-narrow-only {
-  display: inline-flex !important;
-}
-.qe-shell[data-narrow='true'] .qe-splitter {
-  display: none;
-}
-.qe-shell[data-compact='true'] .qe-tb-secondary {
-  display: none !important;
-}
-.qe-shell[data-compact='true'] .qe-more {
-  display: inline-flex !important;
-}
-
-/* Target size (WCAG 2.5.8): a checkbox's label is its target and is at least 24 px high. */
-.qe-prop-label label {
-  display: block;
-  min-height: var(--qe-h-ctrl);
-  padding-top: 0.2308rem;
-}
-.qe-choice {
-  min-height: var(--qe-h-ctrl);
-  align-items: center;
-}
-
-/* ===== Visual revision, ADR 0031 (Office family; tokens in tokens.json). Each block refines the rule named in its comment. ===== */
-
-/* → ":focus-visible" (top of file): rounded ring that follows the control */
-:focus-visible {
-  border-radius: var(--qe-radius);
-}
-
-/* → ".qe-menutitle": inset pill, weight 500 */
-.qe-menutitle {
-  margin: 3px 1px;
-  height: calc(var(--qe-h-bar) - 6px);
-  border-radius: var(--qe-radius);
-  font-weight: var(--qe-weight-medium);
-}
-
-/* → ".qe-menu" and ".qe-menu .qe-menu": what floats gets radius-l and a hairline, not ctrl-border */
-.qe-menu {
-  padding: 4px;
-  border-color: var(--qe-rule-strong);
-  border-radius: var(--qe-radius-l);
-}
-.qe-menu .qe-menu {
-  top: -5px;
-}
-/* → ".qe-menuitem" and its :hover/:focus-visible/[aria-expanded] rule: no left border, an inset bar */
-.qe-menuitem {
-  border-left: 0;
-  border-radius: var(--qe-radius);
-}
-.qe-menuitem:hover,
-.qe-menuitem:focus-visible,
-.qe-menuitem[aria-expanded='true'] {
-  box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
-}
-/* → ".qe-menu-sep": full width inside the padding */
-.qe-menu-sep {
-  margin: 4px -4px;
-  background: var(--qe-rule);
-}
-
-/* → ".qe-search-input": Fluent field (sides rule-strong, bottom ≥ 3:1) */
-.qe-search-input {
-  border-color: var(--qe-rule-strong);
-  border-bottom-color: var(--qe-ctrl-border);
-}
-/* → ".qe-search-list" and ".qe-search-opt" (+ [aria-selected]): as .qe-menu / .qe-menuitem */
-.qe-search-list {
-  padding: 4px;
-  border-color: var(--qe-rule-strong);
-  border-radius: var(--qe-radius-l);
-}
-.qe-search-opt {
-  border-left: 0;
-  border-radius: var(--qe-radius);
-}
-.qe-search-opt[aria-selected='true'] {
-  box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
-}
-
-/* → ".qe-tbtn" / ".qe-tbtn-text" / ".qe-tbtn[data-pressed]" / ".qe-tbtn[data-disabled]" (ADR 0031 from C):
-   icon buttons are borderless until hover, pressed or focus; text buttons keep a ≥ 3:1 bottom edge;
-   a disabled icon button is only muted, a disabled text button keeps its dashed edge */
-.qe-tbtn:hover:not([data-disabled]) {
-  border-color: var(--qe-rule-strong);
-}
-.qe-tbtn-text {
-  padding: 0 0.7692rem;
-  border-color: var(--qe-rule-strong);
-  border-bottom-color: var(--qe-ctrl-border);
-  font-weight: var(--qe-weight-medium);
-}
-.qe-tbtn[data-pressed],
-.qe-tbtn[aria-pressed='true'] {
-  background: var(--qe-accent-weak);
-  color: var(--qe-sel-text);
-  border-color: var(--qe-accent);
-}
-.qe-tbtn[data-disabled]:not(.qe-tbtn-text) {
-  border-color: transparent;
-}
-
-/* → ".qe-doctab" / ".qe-doctab[aria-selected]" / ".qe-doctab-wrap": underline tab, bar on the wrap */
-.qe-doctab-wrap {
-  border-bottom: var(--qe-bar) solid transparent;
-  border-radius: var(--qe-radius) var(--qe-radius) 0 0;
-}
-.qe-doctab-wrap[data-selected='true'] {
-  background: var(--qe-panel);
-  border-bottom-color: var(--qe-accent);
-}
-.qe-doctab {
-  border-top: 0;
-  font-weight: var(--qe-weight-medium);
-}
-.qe-doctab[aria-selected='true'] {
-  background: transparent;
-  font-weight: var(--qe-weight-semibold);
-}
-.qe-doctab:not([aria-selected='true']) {
-  color: var(--qe-text-muted);
-}
-.qe-doctab-close {
-  border-radius: var(--qe-radius);
-}
-/* → ".qe-tablist" / ".qe-tab" / ".qe-tab[data-selected]": the same underline tabs in Properties */
-.qe-tablist {
-  background: var(--qe-panel);
-  border-bottom-color: var(--qe-rule);
-}
-.qe-tab {
-  border-top: 0;
-  border-bottom: var(--qe-bar) solid transparent;
-  color: var(--qe-text-muted);
-  font-weight: var(--qe-weight-medium);
-}
-.qe-tab[data-selected] {
-  background: transparent;
-  color: var(--qe-text);
-  border-bottom-color: var(--qe-accent);
-}
-
-/* → ".qe-panelhead": panel colour, not chrome */
-.qe-panelhead {
-  background: var(--qe-panel);
-}
-/* → ".qe-section-count": a count badge */
-.qe-section-count {
-  min-width: 1.5385rem;
-  text-align: center;
-  border-radius: 999px;
-  background: var(--qe-pressed);
-  font-size: var(--qe-fs-s);
-}
-
-/* → ".qe-input" (+ :focus-visible, [aria-invalid]): Fluent field — sides rule-strong, bottom ≥ 3:1, accent bar under focus */
-.qe-input {
-  border-color: var(--qe-rule-strong);
-  border-bottom-color: var(--qe-ctrl-border);
-}
-.qe-input:focus-visible {
-  box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-accent);
-}
-.qe-input[aria-invalid='true'] {
-  border-width: 1px;
-  box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-error);
-}
-
-/* → ".qe-btn" / ".qe-btn[aria-pressed]" / ".qe-btn-default:hover": weight 500, Fluent edge, real hover colour instead of a filter */
-.qe-btn {
-  border-color: var(--qe-rule-strong);
-  border-bottom-color: var(--qe-ctrl-border);
-  font-weight: var(--qe-weight-medium);
-}
-.qe-btn[aria-pressed='true'] {
-  background: var(--qe-accent-weak);
-  color: var(--qe-sel-text);
-  border-color: var(--qe-accent);
-}
-.qe-btn-default {
-  border-color: var(--qe-accent);
-}
-.qe-btn-default:hover {
-  background: var(--qe-accent-hover);
-  border-color: var(--qe-accent-hover);
-  filter: none;
-}
-.qe-btn-default:active {
-  background: var(--qe-accent-pressed);
-  border-color: var(--qe-accent-pressed);
-}
-
-/* → ".qe-treeitem" / ".qe-treeitem[data-selected]": inset bar, rounded row */
-.qe-treeitem {
-  border-left: 0;
-  border-radius: var(--qe-radius);
-  margin: 0 var(--qe-space-1);
-}
-.qe-treeitem[data-selected] {
-  box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
-}
-
-/* → ".qe-segment" / ".qe-segment button[aria-pressed]" */
-.qe-segment {
-  border-color: var(--qe-rule-strong);
-  overflow: hidden;
-}
-.qe-segment button[aria-pressed='true'] {
-  background: var(--qe-accent-weak);
-  color: var(--qe-sel-text);
-  box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-accent);
-}
-
-/* → ".qe-problem": severity bar (shape + word stay the main signal) */
-.qe-problem {
-  border-left: 3px solid transparent;
-}
-.qe-problem.qe-sev-error {
-  border-left-color: var(--qe-error);
-}
-.qe-problem.qe-sev-warning {
-  border-left-color: var(--qe-warn);
-}
-
-/* → ".qe-overlay" / ".qe-dialog" / ".qe-dialog-title" / ".qe-dialog-buttons": no grey bands, radius-l, shadow64 */
-.qe-overlay {
-  background: var(--qe-scrim);
-}
-.qe-dialog {
-  border-color: var(--qe-rule-strong);
-  border-radius: var(--qe-radius-l);
-  box-shadow: var(--qe-dialog-shadow);
-}
-.qe-dialog-title {
-  background: transparent;
-  border-bottom: 0;
-  padding-bottom: var(--qe-space-1);
-}
-.qe-dialog-buttons {
-  background: transparent;
-  border-top: 0;
-  padding-top: 0;
-}
-/* → ".qe-tooltip" */
-.qe-tooltip {
-  border-radius: var(--qe-radius);
-  border-color: var(--qe-rule-strong);
-}
-
-/* → @media (forced-colors: active) block at the end of shell.css: bars become borders */
-@media (forced-colors: active) {
   .qe-doctab-wrap[data-selected='true'],
   .qe-tab[data-selected] {
     border-bottom-color: Highlight;
@@ -1400,4 +1311,164 @@ footer:focus-visible {
     background: ButtonFace;
     color: ButtonText;
   }
+  .qe-menuitem:hover,
+  .qe-menuitem:focus-visible,
+  .qe-menuitem[aria-expanded='true'],
+  .qe-search-opt[aria-selected='true'] {
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .qe-menu,
+  .qe-tooltip,
+  .qe-search-list {
+    animation: qe-fade var(--qe-motion-menu) linear;
+  }
+}
+
+@keyframes qe-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.qe-commands {
+  display: block;
+}
+
+.qe-skip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  padding: var(--qe-space-2) var(--qe-space-3);
+  background: var(--qe-surface);
+  border: 2px solid var(--qe-focus);
+  transform: translateY(-120%);
+}
+
+.qe-skip:focus {
+  transform: none;
+}
+
+.qe-skiplinks {
+  position: relative;
+}
+
+.qe-side {
+  position: relative;
+}
+
+.qe-splitter-left {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -3px;
+  z-index: 5;
+}
+
+.qe-splitter-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  z-index: 5;
+}
+
+.qe-splitter {
+  width: 6px;
+  cursor: col-resize;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  flex: none;
+}
+
+.qe-splitter:hover {
+  background: var(--qe-ctrl-border);
+}
+
+.qe-splitter:focus-visible {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: -2px;
+  background: var(--qe-focus);
+}
+
+.qe-narrow-only,
+.qe-more {
+  display: none !important;
+}
+
+.qe-pagezoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Reflow (schil.md section 12): three columns from 1100 px, drawers below, one column and a
+   More menu below 700 px. The widths are of the *effective* viewport (window width divided by
+   the Interface size), so 200% on a 1280 px window behaves like a 640 px window. The shell sets
+   data-narrow and data-compact. Nothing has a fixed height or a minimum width. */
+
+.qe-shell[data-narrow='true'] .qe-body {
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+}
+
+.qe-shell[data-narrow='true'] .qe-side {
+  display: none;
+}
+
+.qe-shell[data-narrow='true'] .qe-side[data-drawer-open='true'] {
+  display: flex;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 25;
+  width: min(24rem, 92%);
+  box-shadow: var(--qe-menu-shadow);
+}
+
+.qe-shell[data-narrow='true'] .qe-side-left {
+  left: 0;
+}
+
+.qe-shell[data-narrow='true'] .qe-side-right {
+  right: 0;
+}
+
+.qe-shell[data-narrow='true'] .qe-narrow-only {
+  display: inline-flex !important;
+}
+
+.qe-shell[data-narrow='true'] .qe-splitter {
+  display: none;
+}
+
+.qe-shell[data-compact='true'] .qe-tb-secondary {
+  display: none !important;
+}
+
+.qe-shell[data-compact='true'] .qe-more {
+  display: inline-flex !important;
+}
+
+/* Target size (WCAG 2.5.8): a checkbox's label is its target and is at least 24 px high. */
+
+.qe-prop-label label {
+  display: block;
+  min-height: var(--qe-h-ctrl);
+  padding-top: 0.2308rem;
+}
+
+.qe-choice {
+  min-height: var(--qe-h-ctrl);
+  align-items: center;
 }

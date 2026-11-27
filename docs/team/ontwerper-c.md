@@ -28,12 +28,24 @@ Drie opdrachten van de lead, in deze volgorde; na elke opdracht apart rapportere
   Gerapporteerd aan de lead.
 
 ## Bezig
-Niets onaf.
+- **3c definitief** (variant C won; ADR 0032, `3c/jury.md`) in
+  `docs/ontwerpen/03-interactie-editors/3c/definitief/`. Opleveren: `index.html`, `kaart.md`,
+  `overige.md` (bouwspec), `bron/`. Nieuwe stijl: tokens uit `00b-visuele-herziening/definitief/`.
+  Stand: **begonnen**; `definitief/bron/` wordt een kopie van `variant-c/bron/` die wordt aangepast.
+- Te verwerken (ADR 0032 + jury "Overnemen"/"Herstellen"/"Beslispunten"):
+  1. vel niet meer herbouwen maar ter plekke bijwerken (Tab-focus uit een zinsveld);
+  2. ADR 0029-vorm: nulzetting, MAXSCORE/`normal-maximum`, template bij één interactie `RESPONSE`;
+     regelvorm "bereik" (`qti-and(gte, lte)` + correct-response binnen het bereik);
+  3. hint-RP adaptief-veilig (`completionStatus`, SCORE eerst 0); hintknop inline in de tekst met
+     popover; maakt het item in één stap adaptief (vinkje, melding, Ctrl+Z);
+  4. één scoringskeuze met vier woorden bij alle soorten; melding als een externe score verhuist;
+  5. slider: bereik met twee duimen op de slider; hoogstens zes velden per zin;
+  6. media: alle `data-qti-media-player-*` (ook `pause-*`);
+  7. PCI: controle bij openen, diff-dialoog bij opslaan, status van modulebestanden, instellingen
+     met "was …", markup als inerte voorvertoning, ADR 0010-omzetting met bevestiging;
+  8. nieuwe stijl (ADR 0031).
+- Daarna: tests bijwerken (Chromium + WebKit, alleen toetsenbord), XML in beide validators,
+  `kaart.md`, `overige.md`, rapporteren.
 
 ## Volgende stap
-Wachten op de jury's van 0b en 3c.
-- 0b gewonnen: overname met frontend afstemmen (`00b-visuele-herziening/variant-c/rationale.md`,
-  "Overnemen vraagt drie dingen").
-- 3c gewonnen: afwerken in `3c/definitief/` met de overnames, en een bouwspec zoals
-  `3b/definitief/grafisch.md`.
-- Open beslispunten van 3c staan in `3c/variant-c/rationale.md` ("Waar het afwijkt", punt 3 en 4).
+Zie de lijst onder Bezig; wat af is, wordt hier afgevinkt.

@@ -57,9 +57,6 @@ function isPlaceholder(
   return sentences.some((s) => before.text === s.before && after.text === s.after);
 }
 
-const pairs = (node: PMNode): string[][] =>
-  ((node.attrs['key'] as string[] | null) ?? []).map((v) => v.split(' '));
-
 /** The editor-level problems of the document, mapped to the object they belong to. */
 export function editorProblems(doc: PMNode): PageProblem[] {
   const out: PageProblem[] = [];
@@ -68,12 +65,9 @@ export function editorProblems(doc: PMNode): PageProblem[] {
     if (type === 'gap_match_interaction' || type === 'hottext_interaction') {
       const paragraph = type === 'gap_match_interaction' ? 'gm_paragraph' : 'ht_paragraph';
       const seen = { placeholder: false };
-      const gaps: string[] = [];
       node.descendants((child) => {
         if (child.type.name === paragraph && isPlaceholder(child, PLACEHOLDER_SENTENCES[type]))
           seen.placeholder = true;
-        if (child.type.name === 'gap')
-          gaps.push((child.attrs['xmlAttrs'] as Record<string, string>)['identifier'] ?? '');
         return true;
       });
       if (seen.placeholder)
@@ -81,18 +75,6 @@ export function editorProblems(doc: PMNode): PageProblem[] {
           problem: problem('EDITOR-PLACEHOLDER', type, 'editor.interaction.problem.placeholder'),
           pos,
         });
-      if (type === 'gap_match_interaction') {
-        const filled = new Set(pairs(node).map((p) => p[1]));
-        gaps.forEach((id, i) => {
-          if (!filled.has(id))
-            out.push({
-              problem: problem('EDITOR-GAP-NO-WORD', type, 'editor.interaction.problem.gapNoWord', {
-                gap: i + 1,
-              }),
-              pos,
-            });
-        });
-      }
       return false;
     }
     if (

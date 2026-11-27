@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="lab-report" title="Lab report"
+    adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE_1" cardinality="single" base-type="string"/>
+  <qti-response-declaration identifier="RESPONSE_2" cardinality="single" base-type="file"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"
+      external-scored="human" normal-maximum="8"/>
+  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>8</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-item-body>
+    <qti-extended-text-interaction response-identifier="RESPONSE_1" expected-lines="8">
+      <qti-prompt>Describe your experiment in your own words.</qti-prompt>
+    </qti-extended-text-interaction>
+    <qti-upload-interaction response-identifier="RESPONSE_2" type="application/pdf">
+      <qti-prompt>Hand in your lab report as a PDF.</qti-prompt>
+    </qti-upload-interaction>
+    <qti-rubric-block use="scoring" view="scorer">
+      <qti-content-body>
+        <p>Description: up to 3 points. Report: up to 5 points.</p>
+      </qti-content-body>
+    </qti-rubric-block>
+  </qti-item-body>
+</qti-assessment-item>

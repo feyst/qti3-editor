@@ -63,11 +63,13 @@ describe('the placeholder sentence is a problem derived from the text', () => {
     page.view.dispatch(
       page.view.state.tr.setNodeMarkup(0, undefined, { ...doc.child(0).attrs, key: ['GT1 G1'] }),
     );
-    const found = editorProblems(page.view.state.doc).filter(
-      (p) => p.problem.ruleId === 'EDITOR-GAP-NO-WORD',
-    );
+    // The validation layer reports it (AUTH-15); the editor has no rule of its own for it.
+    const found = page.problems().filter((p) => p.problem.ruleId === 'AUTH-15');
     expect(found).toHaveLength(1);
-    expect(found[0]?.problem.params['gap']).toBe(1);
+    expect(found[0]?.problem.params['gap']).toBe('G2');
+    expect(editorProblems(page.view.state.doc).map((p) => p.problem.ruleId)).not.toContain(
+      'EDITOR-GAP-NO-WORD',
+    );
 
     const order = editor();
     order.page.run('insert.interaction', { kind: 'order' });
