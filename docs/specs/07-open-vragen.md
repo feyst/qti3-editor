@@ -75,4 +75,7 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     de namen zonder `data-` noemen.
     Printed variable (ADR 0035): de opmaak van een float zonder `format` is niet vastgelegd (`%g`
     verliest cijfers; wij schrijven de kortste exacte vorm).
+    Toetsexpressies (ADR 0036): of een item dat door een pre-condition of branch rule is overgeslagen
+    (wel geselecteerd, nooit getoond) meetelt in `qti-outcome-maximum`/`-minimum` en `qti-number-selected`;
+    wij lezen letterlijk: ja, waardoor het maximum hoger is dan wat de kandidaat kon halen.
     Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018/0021.

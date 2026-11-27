@@ -85,6 +85,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [PKG-04](#pkg-04) | Identifier in metadata en item stemmen overeen | lom:general/lom:identifier, lom:general/lom:title in de resource-metadata | spec | error | – |
 | [PKG-05](#pkg-05) | Veilig importeren | import van elk XML-bestand en elk zip-bestand | spec | error | opmerking |
 | [TEST-08](#test-08) | Geen lege secties | qti-assessment-section | spec | error | – |
+| [TEST-09](#test-09) | Sprong op punten in een simultaan test part | qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-asses… | spec | warning | – |
 | [LANG-01](#lang-01) | lang en xml:lang spreken elkaar niet tegen | de 117 elementen met zowel lang als xml:lang | spec | warning | – |
 | [EXPR-04](#expr-04) | Verboden attribuutwaarden in expressies | qti-round-to, qti-equal-rounded, qti-index, qti-repeat, qti-pattern-match/@pa… | spec | error | – |
 | [INLINE-01](#inline-01) | required en min-choices bij inline choice | qti-inline-choice-interaction | spec | error | – |
@@ -878,6 +879,17 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Categorie: spec
 - Ernst: error
 - specRef: `info§2.8#Main2p8`, `info§4.2#Root_AssessmentSection`, `info§5.6#Data_AssessmentItemRef`, `info§7.5#Derived_AssessmentSectionRef`
+- Bron: info-model
+
+## TEST-09
+
+**Sprong op punten in een simultaan test part.** In een test part met submission-mode simultaneous lopen response en outcome processing pas als het part is ingeleverd (info §2.8.2, §2.9). Een qti-pre-condition of qti-branch-rule op een qti-assessment-item-ref of qti-assessment-section binnen dat part die een uitkomst leest (qti-variable, qti-test-variables, qti-number-*, qti-outcome-minimum/-maximum), ziet dus nog de defaults of waarden uit een eerder part, niet de punten van dit part. Warning: een variabele die alleen uit een eerder part komt, klopt wel. Pre-conditions en branch rules op het test part zelf vallen erbuiten; die zien de punten wel. In nonlinear parts geldt TEST-01 (ADR 0036).
+
+- Context: qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-assessment-section in qti-test-part[@submission-mode='simultaneous']
+- Controle: `expressie bevat qti-variable, qti-test-variables, qti-number-correct/-incorrect/-presented/-responded/-selected, qti-outcome-minimum of qti-outcome-maximum ⇒ warning.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `info§2.8.2#Main2p8p2`, `info§2.8.3#Main2p8p3`, `info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode`, `info§5.23#Data_BranchRule`, `info§5.86#Data_LogicSingle`
 - Bron: info-model
 
 ## LANG-01

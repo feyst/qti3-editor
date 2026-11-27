@@ -1444,6 +1444,26 @@
       "category": "spec"
     },
     {
+      "id": "TEST-09",
+      "title": "Sprong op punten in een simultaan test part",
+      "requirement": "In een test part met submission-mode simultaneous lopen response en outcome processing pas als het part is ingeleverd (info §2.8.2, §2.9). Een qti-pre-condition of qti-branch-rule op een qti-assessment-item-ref of qti-assessment-section binnen dat part die een uitkomst leest (qti-variable, qti-test-variables, qti-number-*, qti-outcome-minimum/-maximum), ziet dus nog de defaults of waarden uit een eerder part, niet de punten van dit part. Warning: een variabele die alleen uit een eerder part komt, klopt wel. Pre-conditions en branch rules op het test part zelf vallen erbuiten; die zien de punten wel. In nonlinear parts geldt TEST-01 (ADR 0036).",
+      "context": "qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-assessment-section in qti-test-part[@submission-mode='simultaneous']",
+      "check": "expressie bevat qti-variable, qti-test-variables, qti-number-correct/-incorrect/-presented/-responded/-selected, qti-outcome-minimum of qti-outcome-maximum ⇒ warning.",
+      "severity": "warning",
+      "specRef": [
+        "info§2.8.2#Main2p8p2",
+        "info§2.8.3#Main2p8p3",
+        "info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode",
+        "info§5.23#Data_BranchRule",
+        "info§5.86#Data_LogicSingle"
+      ],
+      "source": [
+        "info-model"
+      ],
+      "correction": null,
+      "category": "spec"
+    },
+    {
       "id": "LANG-01",
       "title": "lang en xml:lang spreken elkaar niet tegen",
       "requirement": "Heeft een element zowel lang als xml:lang, dan horen ze dezelfde waarde te hebben. De spec zegt niet welke wint; de editor gebruikt lang (ADR 0016).",
