@@ -56,7 +56,7 @@ try {
   await tabTo(id('/^add-tool$/'), true); await K('Enter', 'Enter'); const m5 = await live();
   ok('Tool › a basic calculator: it stands in the line above the text', (await act()) === 'tool-0' && /may use a basic calculator/.test(m5) && /a basic calculator/.test(await p.textContent('#toolsline')), m5);
   x = await xml(); ok('XML: companion materials with the calculator, its kind and the required description', /<qti-companion-materials-info>\s*<qti-calculator>\s*<qti-calculator-type>basic<\/qti-calculator-type>\s*<qti-description>Basic calculator<\/qti-description>\s*<\/qti-calculator>/.test(x));
-  ok('the file is still valid for the model (XSD check included)', (await rules()) === '');
+  ok('the model still reports nothing', (await rules()) === '');
   writeFileSync(OUT + '/paths-' + eng + '.xml', x);
   console.log('  paths: ' + await done());
 
