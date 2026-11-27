@@ -2,6 +2,8 @@
 
 Datum: 2026-11-26 · Status: besloten (spec-analist, op vraag van de lead). Aangevuld 2026-11-27
 volgens ADR 0032: regelvorm "bereik" (§2), adaptief-veilige variant (§2a), externe scoring (§5).
+Aangevuld 2026-11-27 op vraag van stap 4: punten n, regelvorm "marge" (§2) en lookup-regels
+(§2.3).
 
 ## Context
 De standaardtemplates (`match_correct`, `map_response`, `map_response_point`) kennen alleen de
@@ -13,8 +15,10 @@ editorkeuze binnen de spec.
 ## Besluit
 
 ### 1. Wanneer welke vorm
-- **Template**: precies één interactie, met responsvariabele `RESPONSE`, `adaptive="false"` en
-  geen feedbackregels. Dat blijft zoals in ADR 0014 en ADR 0020 §3: de templates werken in elke
+- **Template**: precies één interactie, met responsvariabele `RESPONSE`, `adaptive="false"`, geen
+  feedback- of lookup-regels, en een regel die een template exact nadoet: match met n = 1,
+  mapping of area mapping. Bereik, marge en match met n ≠ 1 hebben geen template en gebruiken
+  altijd de standaardvorm, ook bij één interactie. Dat blijft zoals in ADR 0014 en ADR 0020 §3: de templates werken in elke
   conforme player.
 - **Standaardvorm (dit ADR)**: alle andere niet-adaptieve items. Dat zijn items met twee of meer
   interacties, met een andere response-identifier, of met feedback (ADR 0014: zodra er feedback
@@ -40,9 +44,32 @@ editorkeuze binnen de spec.
    |---|---|---|
    | `qti-area-mapping` (alleen base-type point) | if `not(isNull(R))`: SCORE := sum(SCORE, `qti-map-response-point` R) | `map_response_point` |
    | anders `qti-mapping` | if `not(isNull(R))`: SCORE := sum(SCORE, `qti-map-response` R) | `map_response` |
-   | **bereik** (slider; de auteur koos "A range", ADR 0032 punt 2) | if `and(gte(R, lo), lte(R, hi))`: SCORE := sum(SCORE, float 1) | — (eigen vorm) |
-   | anders `qti-correct-response` | if `match(R, correct(R))`: SCORE := sum(SCORE, float 1) | `match_correct` |
-   | geen van vier | geen regel (AUTH-01 meldt het) | — |
+   | **bereik** (slider; de auteur koos "A range", ADR 0032 punt 2) | if `and(gte(R, lo), lte(R, hi))`: SCORE := sum(SCORE, float n) | — (eigen vorm) |
+   | **marge** (integer/float met `qti-correct-response`; de auteur koos "± t" of "± t %") | if `equal[tolerance](correct(R), R)`: SCORE := sum(SCORE, float n) | — (eigen vorm) |
+   | anders `qti-correct-response` | if `match(R, correct(R))`: SCORE := sum(SCORE, float n) | `match_correct` (bij n = 1) |
+   | geen van vijf | geen regel (AUTH-01 meldt het) | — |
+
+   **Punten n** bij match, bereik en marge: de `qti-base-value` in de `qti-sum` is een float n > 0
+   (de punten die de auteur koos; standaard 1). Ook een integer-base-value met n > 0 wordt herkend;
+   de editor schrijft altijd float. n ≤ 0 is geen herkende vorm. Bij mapping en area mapping
+   bestaat geen n: de punten zitten in de `mapped-value`'s, en "2 punten" schaalt die.
+
+   **De regelvorm "marge"**, exact:
+   `qti-response-if` → `qti-equal` met `tolerance-mode` `absolute` of `relative` en een
+   `tolerance`. Zijn operanden zijn, in deze volgorde, `qti-correct R` en `qti-variable R`.
+   Daarna komt dezelfde `qti-set-outcome-value SCORE` als bij match.
+   - **Volgorde.** Info §5.46.2 bepaalt het interval rond de eerste operand x en toetst de tweede
+     operand y. De sleutel staat dus eerst.
+   - **Interval.** Absolute: [x − t0, x + t1]. Relative: t0 en t1 zijn procenten. Bij een negatieve
+     x loopt het interval van de kleinste naar de grootste grens (ADR 0018, nr. 11).
+   - **`tolerance`.** Eén of twee niet-negatieve getallen, gescheiden door witruimte (ADR 0018,
+     nr. 7–10). De editor schrijft één waarde bij een symmetrische marge.
+   - **Grensvlaggen.** `include-lower-bound` en `include-upper-bound` (default true) worden herkend
+     en bewaard. De editor schrijft ze alleen als ze false zijn.
+   - **Respons.** R is single met base-type integer of float, en de declaratie heeft precies één
+     correct-response-waarde. Een NULL-respons geeft NULL, dus geen punten.
+   - **Niet herkend.** `tolerance-mode="exact"` (of geen mode) is geen marge. Dat is gewoon match,
+     en de editor schrijft dan de match-regel.
 
    **De regelvorm "bereik"**, exact:
    `qti-response-if` → `qti-and` met precies twee operanden, in deze volgorde:
@@ -65,7 +92,7 @@ zijn. Het is de standaardvorm van §2 met twee extra blokken achteraan. Omdat ou
 adaptieve items niet per poging worden teruggezet (info §2.2.2.3), is de nulzetting hier
 noodzakelijk; dankzij die nulzetting kunnen de optelregels niet over pogingen heen oplopen.
 
-1. Nulzetting (§2.1) en de scoringsregels (§2.2), ongewijzigd.
+1. De standaardvorm van §2, ongewijzigd: nulzetting, scoring, eventuele lookups en feedback.
 2. **Per hintknop H** (een `qti-end-attempt-interaction` met `count-attempt="false"`, zodat een
    hint geen poging kost): if `qti-variable H`: FEEDBACK := `qti-multiple(qti-variable FEEDBACK,
    qti-base-value identifier HINT_<H>)`.
@@ -89,8 +116,19 @@ Haalt de auteur de laatste hintknop weg, dan biedt de editor aan om terug te gaa
    Een else-tak is niet nodig. SCORE begint op 0, en de templates zetten in de else 0. Bij een
    NULL-respons geeft `qti-match` NULL, wat als onwaar telt. De score is dus gelijk aan die van
    de templates per interactie, opgeteld.
-3. **Daarna eventueel de feedbackregels** in de herkenbare vorm van stap 5 (ADR 0014). Die staan
-   altijd ná de scoringsregels, zodat feedback op de eindwaarde van SCORE kan reageren.
+3. **Daarna eventueel lookup-regels** die de eindscore omzetten, bijvoorbeeld naar een cijfer:
+   `qti-lookup-outcome-value identifier="O"` met precies één kind, `qti-variable SCORE`
+   (info §5.87).
+   - O is een andere outcome dan SCORE en MAXSCORE, heeft geen `external-scored` en heeft in zijn
+     declaratie een `qti-interpolation-table` (info §5.78).
+   - Een `qti-match-table` wordt niet herkend. Die zet "a source integer" om (info §5.90), terwijl
+     SCORE float is. Bovendien biedt de editor match tables niet aan (ADR 0014).
+   - Zonder treffer krijgt O de `default-value` van de tabel, anders NULL (ADR 0018, nr. 30–31).
+   - Lookup-regels tellen niet mee voor MAXSCORE.
+   - Bij herschrijven van het scoringsdeel blijven ze staan, net als feedbackregels.
+4. **Daarna eventueel de feedbackregels** in de herkenbare vorm van stap 5 (ADR 0014). Die staan
+   altijd ná de scoringsregels en lookups, zodat feedback op de eindwaarde van SCORE of op het
+   cijfer kan reageren.
 
 ### 3. Declaraties
 - `SCORE`: float, single, `qti-default-value` 0, en `normal-maximum` = MAXSCORE. Dat laatste is
@@ -99,8 +137,7 @@ Haalt de auteur de laatste hintknop weg, dan biedt de editor aan om terug te gaa
   in de RP gezet. Na de terugzetting houdt hij zijn default, dus AUTH-06 meldt niets bij een
   printed variable.
 - **Maximum per responsvariabele**:
-  - match: 1;
-  - bereik: 1;
+  - match, bereik en marge: n (de punten in de regel; standaard 1);
   - mapping of area mapping met `upper-bound`: die `upper-bound`;
   - mapping of area mapping zonder `upper-bound`, single: het grootste van de `mapped-value`'s en
     `default-value`, minstens 0;
@@ -120,9 +157,15 @@ Haalt de auteur de laatste hintknop weg, dan biedt de editor aan om terug te gaa
     Een bereikregel geldt alleen als herkend als zijn vorm exact is, de base-types kloppen en
     lo ≤ hi. Ligt de correct-response buiten [lo, hi], dan blijft de vorm herkend, maar de
     editor meldt het en zet de waarde bij bewerken binnen het bereik;
-  - bij `adaptive="true"`: daarna alleen hintregels en precies één afrondingsregel volgens §2a,
-    elk voor een bestaande end-attempt-respons;
-  - daarna alleen regels die de feedbackherkenning (stap 5) accepteert.
+  - een marge-regel geldt alleen als herkend als de mode `absolute` of `relative` is, de
+    tolerantie geldig is (één of twee getallen ≥ 0), de operanden in de volgorde correct, variable
+    staan en R single integer/float is met één sleutelwaarde;
+  - de punten n moeten > 0 zijn;
+  - daarna alleen lookup-regels volgens §2.3;
+  - daarna alleen regels die de feedbackherkenning (stap 5) accepteert;
+  - bij `adaptive="true"`: als allerlaatste alleen hintregels en precies één afrondingsregel
+    volgens §2a, elk voor een bestaande end-attempt-respons. De vaste volgorde is dus:
+    nulzetting, scoring, lookups, feedback, hints, afronding.
 
   Outcomes met `external-scored` horen niet in de RP voor te komen; doen ze dat wel, dan is de
   vorm niet herkend (§5).
@@ -186,7 +229,18 @@ entry (mapping, 2 punten) en select point (area mapping), MAXSCORE 4.
 `docs/besluiten/voorbeelden/0029-alleen-extern.xml` (§5, niets automatisch): extended text en
 upload, SCORE `external-scored="human"` met `normal-maximum` 8, en geen RP.
 
-Alle drie zijn geldig volgens libxml2 en Xerces, en de regelcatalogus meldt niets.
+`docs/besluiten/voorbeelden/0029-punten-marge-lookup.xml` (punten n, marge, lookup): MAXSCORE 6,
+plus GRADE via een interpolation table (≥ 5 is A, ≥ 3 is B, anders C).
+- Text entry float met marge absolute 0,5 rond 12,5: 2 punten.
+- Text entry integer met marge relative 10 % rond 400: 1 punt.
+- Choice: 3 punten.
+- RP-engine:
+  - alles goed (12,0 / 440 / KMH): 6, A;
+  - op beide grenzen (13,0 / 360) en de choice fout: 3, B, dus de grenzen tellen mee;
+  - net erbuiten (13,01 / 441) en de choice goed: 3, B;
+  - niets ingevuld: 0, C.
+
+Alle vier zijn geldig volgens libxml2 en Xerces, en de regelcatalogus meldt niets.
 
 RP-engine, per poging:
 
