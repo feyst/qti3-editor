@@ -1,0 +1,42 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z"/><path d="M8 4.75v4M8 10.75v.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><path d="M3.75 7.25h8.5v6.5h-8.5z"/><path d="M5.5 7.25V5a2.5 2.5 0 0 1 5 0v2.25"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 16 16"><path d="M3.75 7.25h8.5v6.5h-8.5z"/><path d="M5.5 7.25V5a2.5 2.5 0 0 1 4.9-.7"/></symbol>
+  <symbol id="i-field" viewBox="0 0 16 16"><path d="M2.25 4.25h11.5v7.5H2.25z"/><path d="M5 8h1M7.5 8h1M10 8h1"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 6 · Template items · variant B — “Fields, as in Word”</h1>
+  <span class="note" style="margin:0">Select a word and press <b>Ctrl+F9</b>: it becomes a <b>variable field</b>, like a Word field. <b>Alt+F9</b> shows names or values, <b>F9</b> draws again. The <b>Variables</b> sheet says each variable in plain words; formulas are typed as <code>a × b</code>. Five draws side by side come from the app’s real template processing.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" class="qe-input" style="width:auto" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="qe-btn" type="button" id="fillone">Do it for me</button>
+  <button class="qe-btn" type="button" id="fillall">Fill in all six</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 “What is a × b?”, a and b random 2–9, answer as a formula</li><li data-s="p2">2 Condition a ≠ b</li><li data-s="p3">3 A field with 2 decimals in the text</li><li data-s="p4">4 An answer shown only when a is even</li><li data-s="p5">5 Five draws side by side, one locked</li><li data-s="p6">6 Try it on a draw, with the score</li>
+</ol>
+
+<div class="stagew">
+<div class="window" id="win">
+  <div class="qe-commands">
+    <div class="tb"><div class="qe-menubar" role="menubar" aria-label="Main menu"><span class="qe-menutitle" role="menuitem" tabindex="0">File</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Edit</span><span class="qe-menutitle" role="menuitem" tabindex="-1">View</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Insert</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Item</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Help</span></div><span class="grow"></span><button class="qe-btn" type="button" id="mkvar" title="Ctrl+F9"><svg class="i" aria-hidden="true"><use href="#i-field"/></svg> Make it a variable</button><button class="qe-btn" type="button" id="qnbtn" aria-pressed="false">QTI names</button></div>
+  </div>
+  <div class="qe-doctabs" role="tablist" aria-label="Open documents"><div class="qe-doctab-wrap"><span class="qe-doctab" role="tab" aria-selected="true" tabindex="0">Times tables •</span></div></div>
+  <div class="work">
+    <div class="desk-wrap">
+      <div id="drawhost"></div>
+      <main class="desk" id="desk" aria-label="Document"></main>
+      <section class="dock" aria-label="Problems"><h2 class="sr">Problems</h2><ul class="qe-problems" id="problems"></ul></section>
+    </div>
+    <aside class="props" aria-labelledby="props-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="props-t">Properties</h2></div><div class="pbody" id="pbody"></div></aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar"><span id="sb-probs"></span><span class="grow" id="sb-msg"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="vars" aria-pressed="false">Variables</button><button type="button" data-view="rules" aria-pressed="false">Rules</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span></footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard (Word’s field keys): <kbd>Ctrl+F9</kbd> make the selected word a variable · <kbd>Alt+F9</kbd> names ↔ values · <kbd>F9</kbd> draw again (locked draws stay) · a field is a tab stop: <kbd>Enter</kbd> opens its format in Properties · <kbd>Ctrl+Z</kbd> undo.</p>
+</div>
