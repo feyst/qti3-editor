@@ -18,6 +18,15 @@ van `@qti3-editor/qti-model` (ADR 0017), nooit andersom. Niet committen; de lead
   `blocksExport`, XSD-geldige output, regels blijven na heropenen gelijk.
 - Round-trip schrijft alle 27 manifesten, geüpgraded naar CP 3.0.1, naar `out/roundtrip/cp/`.
 
+- Procent-coördinaten (ADR 0030 §2): `rp-cases/coords-percent.json`, 26 gevallen voor area mapping, template
+  `map_response_point` en `qti-inside`. Daarvoor heeft `RpCase` een optioneel veld `itemBody` (de afbeelding waartegen
+  het percentage telt).
+- Item-sessies met meerdere pogingen: `session-cases/` (20 gevallen), `runSessionCases(engine)` met
+  `rp.sessionEngine`, types en loader in `src/rp/session-*.ts`. De dekkingsscan telt ze mee zodra de runner met een
+  engine is aangeroepen. De open lezingen (count-attempt, responsen tussen pogingen, rapporteren bij een limiet)
+  zijn door ADR 0033 beslist en staan met `decision` in `ambiguity`; er is geen open vraag meer. Let op: de default
+  van `max-attempts` is 1 bij non-adaptief (info §7.19.1); gevallen met meer pogingen zetten `maxAttempts` expliciet.
+
 ## SIGSEGV in xmllint-wasm (november 2026)
 **Symptoom.** Eén worker van vitest sterft met `signal SIGSEGV`; de rest van die testfile gaat mee.
 Eerder ook gezien in `packages/qti-model/test/xsd.test.ts`. Ongeveer 1 op 12 volledige runs onder belasting.
@@ -60,6 +69,8 @@ Java en valt er niet onder.
   qti-model/test/helpers.
 - Spec-twijfel gaat naar de qti-spec-analist; ik beslis niet over interpretaties.
 - Tests die spec-gedrag vastleggen noemen een spec-paragraaf (`specTest`).
+- Een geval aanpassen of terugzetten: genereer niet met `cp`, hier is `cp` een alias met bevestiging. De gevallen
+  van `coords-percent.json` en `session-cases/` zijn met een eenmalig Python-script gemaakt; pas het JSON direct aan.
 - De suite duurt ongeveer 2 minuten; bij veel parallelle vitest-processen kan dat vier keer zo lang zijn.
 - `rm` vraagt in deze omgeving om bevestiging; gebruik `rm -f`.
 

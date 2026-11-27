@@ -264,10 +264,33 @@ Same principles, own directories and engine interfaces (`src/rp/extra-types.ts`)
 Wiring for all three is in `src/rp/rp.test.ts` (`null` until the engine exists). The RP engine of
 `qti-model` is wired through `src/rp/qti-model-adapter.ts`.
 
+### Item sessions over several attempts
+
+`session-cases/*.json` (`runSessionCases(engine)`) pins down what the spec says about an item
+session with more than one attempt: outcomes between attempts (non-adaptive reset, adaptive carry
+over, which set is reported), `numAttempts`, `duration`, `completionStatus`, the closed state,
+`max-attempts`, end-attempt interactions and responses that stay (info§2.2.1, §2.2.2, §2.5,
+§5.45, §7.19.1). The format is in `src/rp/session-types.ts`.
+
+- A case is an item (built from `adaptive`, `timeDependent`, `itemBody`, declarations and
+  `responseProcessing`, or a complete file named by `itemFile`, used for the ADR examples), the
+  `attempts` (`responses` and `duration` per attempt) and per attempt what must hold afterwards:
+  `outcomes`, `numAttempts`, `duration`, `completionStatus`, `counted` (does it count towards
+  `max-attempts`) and `state` (`initial`, `interacting`, `closed`). Only listed fields are checked.
+  `expected.reportedOutcomes` is what the session reports at the end. `maxAttempts` is the limit
+  of info§7.19.1; without it a non-adaptive session is limited to one attempt, as the spec says.
+- Readings the spec leaves open sit in `ambiguity` like in the other families; the decisions of
+  ADR 0033 (count-attempt, responses between attempts, reporting with a limit) are in them.
+- Engine interface: `SessionEngine.runItemSession({ itemXml, attempts, seed, maxAttempts,
+resolveTemplate })` returns the state after every attempt. Wired in `src/rp/rp.test.ts` with
+  `rp.sessionEngine` of `qti-model`; `null` registers one skipped test.
+- The coverage test counts these cases as spec-bound tests once `runSessionCases` is called with an
+  engine (same rule as `runRpCases`; skipped cases and open questions never count).
+
 ### Scope
 
-`rp-cases` is item-level response processing; test-level expressions and template processing have
-their own directories (above). Not covered: `qti-custom-operator` (engine-defined, not testable
+`rp-cases` is item-level response processing of one attempt; test-level expressions, template
+processing and item sessions over several attempts have their own directories (above). Not covered: `qti-custom-operator` (engine-defined, not testable
 against the spec). Known limit of the format: a response that was submitted as NULL cannot be told
 apart from one that was never submitted.
 
@@ -280,4 +303,5 @@ apart from one that was never submitted.
 | `src/corpus.ts`    | corpus classification, `KNOWN_INVALID`, `selectExamples`     |
 | `src/spec-test.ts` | `specTest`                                                   |
 | `src/coverage.ts`  | matrix loading, test discovery, counting, report, thresholds |
+| `src/rp/session-*` | item-session cases: types, loader and item builder, runner   |
 | `src/*.test.ts`    | self-tests of the harness, plus the corpus and coverage runs |

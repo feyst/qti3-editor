@@ -1,0 +1,298 @@
+{
+  "subject": "end-attempt interactions and responses between attempts",
+  "specRef": [
+    "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
+    "info§2.2.2"
+  ],
+  "context": "session",
+  "cases": [
+    {
+      "id": "count-attempt-false-does-not-count",
+      "title": "an attempt that ends with count-attempt='false' does not count: the next attempt does not raise numAttempts",
+      "specRef": [
+        "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
+        "info§2.2.2"
+      ],
+      "note": "Attempt 1 presses the hint (count-attempt false) and chooses A: numAttempts is 1 during it and it does not count (counted false). Attempt 2 is an ordinary submission: it counts and numAttempts stays 1. Attempt 3 raises it to 2.",
+      "ambiguity": {
+        "question": "Does a submission by an end-attempt-interaction with count-attempt='false' count as an attempt (numAttempts +1)? Spec info§5.45.3 only says the attribute 'defines the number of attempts that a user can make using the endAttemptInteraction mechanism (this can be used to limit the number of hints, etc.)'. And what is the default without the attribute?",
+        "decision": "Yes, read it that way (ADR 0033 point 1, ADR 0011): an attempt that ends with a button with count-attempt='false' does not count. numAttempts is raised at the start of an attempt, so during that attempt's response processing it includes the attempt itself; the next attempt does not raise it again, and the attempt does not count towards max-attempts. A button without count-attempt, or with true, counts as usual.",
+        "decidedBy": "ADR 0033"
+      },
+      "adaptive": true,
+      "itemBody": "<qti-item-body><p><qti-end-attempt-interaction response-identifier='HINT' title='Hint' count-attempt='false'/></p><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='HINT' cardinality='single' base-type='boolean'/>"
+      ],
+      "attempts": [
+        {
+          "responses": {
+            "HINT": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            },
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {}
+        },
+        {
+          "responses": {}
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "counted": false,
+            "numAttempts": 1,
+            "completionStatus": "unknown",
+            "state": "interacting"
+          },
+          {
+            "counted": true,
+            "numAttempts": 1,
+            "state": "interacting"
+          },
+          {
+            "counted": true,
+            "numAttempts": 2,
+            "state": "interacting"
+          }
+        ]
+      }
+    },
+    {
+      "id": "end-attempt-without-count-attempt-counts",
+      "title": "an attempt that ends with an end-attempt button without count-attempt counts",
+      "specRef": [
+        "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
+        "info§2.2.2"
+      ],
+      "note": "The end-attempt button has no count-attempt attribute: the attempt counts like any other.",
+      "ambiguity": {
+        "question": "Does a submission by an end-attempt-interaction with count-attempt='false' count as an attempt (numAttempts +1)? Spec info§5.45.3 only says the attribute 'defines the number of attempts that a user can make using the endAttemptInteraction mechanism (this can be used to limit the number of hints, etc.)'. And what is the default without the attribute?",
+        "decision": "Yes, read it that way (ADR 0033 point 1, ADR 0011): an attempt that ends with a button with count-attempt='false' does not count. numAttempts is raised at the start of an attempt, so during that attempt's response processing it includes the attempt itself; the next attempt does not raise it again, and the attempt does not count towards max-attempts. A button without count-attempt, or with true, counts as usual.",
+        "decidedBy": "ADR 0033"
+      },
+      "adaptive": true,
+      "itemBody": "<qti-item-body><p><qti-end-attempt-interaction response-identifier='HINT' title='Hint'/></p><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='HINT' cardinality='single' base-type='boolean'/>"
+      ],
+      "attempts": [
+        {
+          "responses": {
+            "HINT": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "responses": {
+            "HINT": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "counted": true,
+            "numAttempts": 1,
+            "state": "interacting"
+          },
+          {
+            "counted": true,
+            "numAttempts": 2,
+            "state": "interacting"
+          }
+        ]
+      }
+    },
+    {
+      "id": "count-attempt-false-does-not-count-towards-max-attempts",
+      "title": "a non-counting attempt does not use up max-attempts",
+      "specRef": [
+        "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
+        "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts"
+      ],
+      "note": "Non-adaptive, max-attempts 1. Attempt 1 ends with a hint (count-attempt false): the session stays open. Attempt 2 is an ordinary submission, counts, and closes the session (ADR 0033 point 1: the limit only counts attempts that count).",
+      "ambiguity": {
+        "question": "Does a submission by an end-attempt-interaction with count-attempt='false' count as an attempt (numAttempts +1)? Spec info§5.45.3 only says the attribute 'defines the number of attempts that a user can make using the endAttemptInteraction mechanism (this can be used to limit the number of hints, etc.)'. And what is the default without the attribute?",
+        "decision": "Yes, read it that way (ADR 0033 point 1, ADR 0011): an attempt that ends with a button with count-attempt='false' does not count. numAttempts is raised at the start of an attempt, so during that attempt's response processing it includes the attempt itself; the next attempt does not raise it again, and the attempt does not count towards max-attempts. A button without count-attempt, or with true, counts as usual.",
+        "decidedBy": "ADR 0033"
+      },
+      "adaptive": false,
+      "maxAttempts": 1,
+      "itemBody": "<qti-item-body><p><qti-end-attempt-interaction response-identifier='HINT' title='Hint' count-attempt='false'/></p><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='HINT' cardinality='single' base-type='boolean'/>"
+      ],
+      "attempts": [
+        {
+          "responses": {
+            "HINT": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            },
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "counted": false,
+            "state": "interacting"
+          },
+          {
+            "counted": true,
+            "state": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "end-attempt-response-true-when-pressed-false-otherwise",
+      "title": "the response of an end-attempt button is true when it ends the attempt and false in every other response processing",
+      "specRef": ["info§5.45#Data_EndAttemptInteraction", "info§2.2.2"],
+      "note": "info§5.45: 'If the candidate invokes response processing using an endAttemptInteraction then the associated response variable is set to true. If response processing is invoked in any other way ... then the associated response variable is set to false.' PRESSED copies HINT: attempt 1 presses the button, attempt 2 is an ordinary submission (false, not NULL).",
+      "adaptive": true,
+      "itemBody": "<qti-item-body><p><qti-end-attempt-interaction response-identifier='HINT' title='Hint'/></p><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='HINT' cardinality='single' base-type='boolean'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='PRESSED' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='PRESSED'><qti-variable identifier='HINT'/></qti-set-outcome-value></qti-response-processing>",
+      "attempts": [
+        {
+          "responses": {
+            "HINT": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "PRESSED": {
+                "cardinality": "single",
+                "baseType": "boolean",
+                "value": true
+              }
+            }
+          },
+          {
+            "outcomes": {
+              "PRESSED": {
+                "cardinality": "single",
+                "baseType": "boolean",
+                "value": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "responses-stay-between-attempts",
+      "title": "a response that is not submitted again keeps its value in the next attempt",
+      "specRef": ["info§2.2.2"],
+      "note": "Adaptive item: SEEN copies the response X. Attempt 1 submits X=5; attempt 2 submits nothing: X is still 5 (ADR 0033 point 2).",
+      "ambiguity": {
+        "question": "Does a response value submitted in an earlier attempt stay in place in a later attempt of the same item session when the candidate does not submit it again (a slider left at 85)? The spec says the closed state fixes the response variables (info§2.1) but not what happens between two attempts.",
+        "decision": "Yes, responses stay (ADR 0033 point 2): info§2.5 lets the candidate 'revise and submit their responses' and nothing resets them. Exception: the response of an end-attempt-interaction is true during the attempt it ends and false in every other response processing (info§5.45), never NULL.",
+        "decidedBy": "ADR 0033"
+      },
+      "adaptive": true,
+      "itemBody": "<qti-item-body><p>X</p></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='X' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SEEN' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SEEN'><qti-variable identifier='X'/></qti-set-outcome-value></qti-response-processing>",
+      "attempts": [
+        {
+          "responses": {
+            "X": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 5
+            }
+          }
+        },
+        {
+          "responses": {}
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SEEN": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 5
+              }
+            }
+          },
+          {
+            "outcomes": {
+              "SEEN": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 5
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

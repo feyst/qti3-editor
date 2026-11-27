@@ -1,0 +1,491 @@
+{
+  "subject": "outcome variables over several attempts",
+  "specRef": ["info§2.2.2", "info§2.5"],
+  "context": "session",
+  "cases": [
+    {
+      "id": "non-adaptive-outcomes-reset",
+      "title": "non-adaptive (no limit): outcomes go back to their default before each response processing; the first set is reported",
+      "specRef": ["info§2.2.2", "info§2.5"],
+      "note": "info§2.2.2: 'For Non-adaptive Items, the values of the outcome variables are reset to their default values prior to each invocation of response processing.' info§2.5: a Delivery Engine 'must only report the first set of outcomes produced'. N has default 10 and response processing adds 1.",
+      "adaptive": false,
+      "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'><qti-default-value><qti-value>10</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='N'><qti-sum><qti-variable identifier='N'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 11
+              }
+            },
+            "numAttempts": 1,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 11
+              }
+            },
+            "numAttempts": 2,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 11
+              }
+            },
+            "numAttempts": 3,
+            "state": "interacting"
+          }
+        ],
+        "reportedOutcomes": {
+          "N": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 11
+          }
+        }
+      },
+      "maxAttempts": 0
+    },
+    {
+      "id": "adaptive-outcomes-carry-over",
+      "title": "adaptive: outcomes keep the value of the previous response processing; the last set is reported",
+      "specRef": ["info§2.2.2", "info§2.5"],
+      "note": "info§2.2.2: 'For Adaptive Items the outcome variables retain the values that were assigned to them during the previous invocation of response processing.' info§2.5: the Delivery Engine 'must only report the last set of outcomes'. Same item, adaptive.",
+      "adaptive": true,
+      "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'><qti-default-value><qti-value>10</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='N'><qti-sum><qti-variable identifier='N'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 11
+              }
+            },
+            "numAttempts": 1,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 12
+              }
+            },
+            "numAttempts": 2,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 13
+              }
+            },
+            "numAttempts": 3,
+            "state": "interacting"
+          }
+        ],
+        "reportedOutcomes": {
+          "N": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 13
+          }
+        }
+      }
+    },
+    {
+      "id": "non-adaptive-reports-first-set-when-later-ones-differ",
+      "title": "non-adaptive: the first set stays the reported one when later sets differ",
+      "specRef": ["info§2.2.2", "info§2.5"],
+      "note": "N = default + numAttempts: 11 after the first attempt, 12 after the second (reset to 10 first). Only the first set (11) is reported (info§2.5).",
+      "adaptive": false,
+      "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'><qti-default-value><qti-value>10</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='N'><qti-sum><qti-variable identifier='N'/><qti-variable identifier='numAttempts'/></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 11
+              }
+            },
+            "numAttempts": 1,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 12
+              }
+            },
+            "numAttempts": 2,
+            "state": "interacting"
+          }
+        ],
+        "reportedOutcomes": {
+          "N": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 11
+          }
+        }
+      },
+      "maxAttempts": 0
+    },
+    {
+      "id": "adaptive-uses-numAttempts-and-carry-over",
+      "title": "adaptive: N = N + numAttempts adds up over the attempts; the last set is reported",
+      "specRef": ["info§2.2.2", "info§2.5"],
+      "note": "N starts at 10: 10+1, then 11+2, then 13+3. numAttempts is 1, 2, 3 (info§2.2.2). Reported: the last set (info§2.5).",
+      "adaptive": true,
+      "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'><qti-default-value><qti-value>10</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='N'><qti-sum><qti-variable identifier='N'/><qti-variable identifier='numAttempts'/></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 11
+              }
+            },
+            "numAttempts": 1,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 13
+              }
+            },
+            "numAttempts": 2,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 16
+              }
+            },
+            "numAttempts": 3,
+            "state": "interacting"
+          }
+        ],
+        "reportedOutcomes": {
+          "N": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 16
+          }
+        }
+      }
+    },
+    {
+      "id": "non-adaptive-default-is-one-attempt",
+      "title": "non-adaptive without max-attempts: one attempt, then the session is closed and reports that set",
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts"
+      ],
+      "note": "info§7.19.1: for a non-adaptive item max-attempts 'If it is unspecified it is treated as 1' (ADR 0033 point 4, info§2.1: no more attempts allowed means closed). The second submit is ignored: N stays 11 and numAttempts stays 1.",
+      "adaptive": false,
+      "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'><qti-default-value><qti-value>10</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='N'><qti-sum><qti-variable identifier='N'/><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 11
+              }
+            },
+            "numAttempts": 1,
+            "state": "closed"
+          }
+        ],
+        "reportedOutcomes": {
+          "N": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 11
+          }
+        }
+      }
+    },
+    {
+      "id": "non-adaptive-limit-reports-last-set",
+      "title": "non-adaptive with max-attempts above 1: each attempt starts from the default; the last set is reported",
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts"
+      ],
+      "note": "N = default + numAttempts over three attempts (11, 12, 13), the third closes the session. With a limit the spec names the limit as an alternative to reporting the first set and does not say which set then counts; our reading is the last (ADR 0033 point 3).",
+      "adaptive": false,
+      "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'><qti-default-value><qti-value>10</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='N'><qti-sum><qti-variable identifier='N'/><qti-variable identifier='numAttempts'/></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 11
+              }
+            },
+            "numAttempts": 1,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 12
+              }
+            },
+            "numAttempts": 2,
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "N": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 13
+              }
+            },
+            "numAttempts": 3,
+            "state": "closed"
+          }
+        ],
+        "reportedOutcomes": {
+          "N": {
+            "cardinality": "single",
+            "baseType": "integer",
+            "value": 13
+          }
+        }
+      },
+      "maxAttempts": 3,
+      "ambiguity": {
+        "question": "Which set of outcomes does a Delivery Engine report for a non-adaptive item when it limits the attempts (max-attempts above 1)? info§2.5: it 'must only report the first set of outcomes produced or limit the number of attempts to some predefined limit'.",
+        "decision": "The last set (ADR 0033 point 3, our reading; on the 1EdTech list).",
+        "decidedBy": "ADR 0033"
+      }
+    }
+  ]
+}

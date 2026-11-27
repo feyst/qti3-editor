@@ -51,6 +51,11 @@ export interface ProcessingOptions {
    * item body (`width`/`height` of its object, img or picture) are used for the rest.
    */
   imageSizes?: Readonly<Record<string, ImageSize>>;
+  /**
+   * Values the outcome variables start from, instead of their defaults: what an adaptive item
+   * carries from the previous attempt (info§2.5; see `createItemSession`).
+   */
+  outcomes?: Readonly<Record<string, Value>>;
 }
 
 export interface ProcessingResult {
@@ -124,6 +129,7 @@ function initialiseValues(ctx: RpContext, options: ProcessingOptions): void {
   const responses = normaliseAll(options.responses);
   const templateValues = normaliseAll(options.templateValues);
   const variables = normaliseAll(options.variables);
+  const carried = normaliseAll(options.outcomes);
   for (const d of ctx.declarations.values()) {
     const dflt = ctx.defaults.get(d.identifier) ?? d.defaultValue;
     let v: Value;
@@ -147,12 +153,13 @@ function initialiseValues(ctx: RpContext, options: ProcessingOptions): void {
         break;
       default:
         // outcome: default, else 0 for numeric types (info§2.2.2.3), else NULL
-        v =
-          ctx.defaults.get(d.identifier) ??
-          d.defaultValue ??
-          (d.cardinality === 'single' && d.baseType !== undefined && isNumericType(d.baseType)
-            ? single(d.baseType, 0)
-            : null);
+        v = Object.hasOwn(carried, d.identifier)
+          ? (carried[d.identifier] ?? null)
+          : (ctx.defaults.get(d.identifier) ??
+            d.defaultValue ??
+            (d.cardinality === 'single' && d.baseType !== undefined && isNumericType(d.baseType)
+              ? single(d.baseType, 0)
+              : null));
     }
     ctx.values.set(d.identifier, v);
   }

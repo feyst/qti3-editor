@@ -16,6 +16,9 @@ import {
   loadOutcomeCaseFiles,
   runTemplateCases,
   runOutcomeCases,
+  runSessionCases,
+  loadSessionCaseFiles,
+  buildSessionItemXml,
   buildTemplateItemXml,
   buildTestXml,
   buildOutcomeItems,
@@ -26,6 +29,7 @@ import {
   type OutcomeEngine,
   type RpEngine,
   type RpValue,
+  type SessionEngine,
   type TemplateEngine,
 } from '../index';
 
@@ -209,6 +213,47 @@ describe('validation-cases files', () => {
 // Template processing and outcome processing: the same wiring pattern, engines not built yet.
 runTemplateCases(rp.templateEngine as unknown as TemplateEngine);
 runOutcomeCases(rp.outcomeEngine as unknown as OutcomeEngine);
+
+// Item sessions over several attempts (info§2.2.1, §2.2.2, §2.5): rp.sessionEngine of qti-model.
+runSessionCases(rp.sessionEngine as unknown as SessionEngine);
+
+describe('session-cases files', () => {
+  const specRefs = new Set(loadMatrix().rows.flatMap((r) => (r.specRef ? [r.specRef] : [])));
+  const files = loadSessionCaseFiles();
+  it('have unique ids, matrix specRefs, one expectation per attempt and a decision or question', () => {
+    const problems: string[] = [];
+    const seen = new Set<string>();
+    for (const f of files) {
+      if ((f.context as string) !== 'session') problems.push(`${f.file}: context must be session`);
+      for (const c of f.cases) {
+        if (seen.has(c.id)) problems.push(`${f.file}#${c.id}: duplicate id`);
+        seen.add(c.id);
+        for (const r of ([] as string[]).concat(c.specRef ?? f.specRef))
+          if (r.includes('#') && !specRefs.has(r)) problems.push(`${f.file}#${c.id}: unknown ${r}`);
+        if (c.expected.attempts.length !== c.attempts.length)
+          problems.push(`${f.file}#${c.id}: expected.attempts must match attempts`);
+        if (c.ambiguity && c.ambiguity.question.length < 10)
+          problems.push(`${f.file}#${c.id}: empty ambiguity`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+  it.skipIf(skipWithoutSpec('xsd'))(
+    'build items that are valid ASI 3.0.1',
+    async () => {
+      const all = files.flatMap((f) =>
+        f.cases.map((c) => ({ id: `${f.file}#${c.id}`, xml: buildSessionItemXml(c) })),
+      );
+      const results = await validateQtiAll(all.map((x) => x.xml));
+      expect(
+        results.flatMap((r, i) =>
+          r.valid ? [] : [`${all[i]?.id ?? '?'}: ${r.errors[0]?.message ?? ''}`],
+        ),
+      ).toEqual([]);
+    },
+    300_000,
+  );
+});
 
 describe('checkTemplateValue', () => {
   const int = (n: number): RpValue => ({ cardinality: 'single', baseType: 'integer', value: n });

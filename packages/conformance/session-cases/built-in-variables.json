@@ -1,0 +1,156 @@
+{
+  "subject": "built-in variables and the item session",
+  "specRef": ["info§2.2.2"],
+  "context": "session",
+  "cases": [
+    {
+      "id": "numAttempts-duration-completionStatus",
+      "title": "numAttempts goes up by one per attempt, duration accumulates, completionStatus becomes unknown",
+      "specRef": ["info§2.2.2", "info§4.1.8#RootCharacteristic_AssessmentItem.Attr_time-dependent"],
+      "note": "info§2.2.2: numAttempts 'defaults to 0 initially and then increases by 1 at the start of each attempt'; duration is 'the accumulated time (in seconds) of all Candidate Sessions for all Attempts' (time-dependent items); completionStatus 'starts with not_attempted. At the start of the first attempt it changes to unknown. It remains with this value ... unless set ... by a setOutcomeValue rule'. ATTEMPTS and TIME copy the built-ins in response processing.",
+      "adaptive": true,
+      "timeDependent": true,
+      "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='ATTEMPTS' cardinality='single' base-type='integer'/>",
+        "<qti-outcome-declaration identifier='TIME' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='ATTEMPTS'><qti-variable identifier='numAttempts'/></qti-set-outcome-value><qti-set-outcome-value identifier='TIME'><qti-variable identifier='duration'/></qti-set-outcome-value></qti-response-processing>",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "duration": 2.5
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "duration": 1
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "ATTEMPTS": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 1
+              },
+              "TIME": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.5
+              },
+              "completionStatus": {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "unknown"
+              }
+            },
+            "numAttempts": 1,
+            "duration": 2.5,
+            "completionStatus": "unknown",
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "ATTEMPTS": {
+                "cardinality": "single",
+                "baseType": "integer",
+                "value": 2
+              },
+              "TIME": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 3.5
+              },
+              "completionStatus": {
+                "cardinality": "single",
+                "baseType": "identifier",
+                "value": "unknown"
+              }
+            },
+            "numAttempts": 2,
+            "duration": 3.5,
+            "completionStatus": "unknown",
+            "state": "interacting"
+          }
+        ]
+      }
+    },
+    {
+      "id": "adaptive-completed-closes-the-session",
+      "title": "an adaptive item that sets completionStatus to completed closes the session; later submits change nothing",
+      "specRef": ["info§2.2.2", "info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive"],
+      "note": "info§2.2.2: 'If an Adaptive Item sets completionStatus to completed then the session must be placed into the closed state.' info§2.1: 'Once in the closed state the values of the response variables are fixed.' Response processing sets completed when RESPONSE is A; the third submit comes after the close and must not change the session.",
+      "adaptive": true,
+      "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier='RESPONSE'/><qti-base-value base-type='identifier'>A</qti-base-value></qti-match><qti-set-outcome-value identifier='completionStatus'><qti-base-value base-type='identifier'>completed</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "B"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "B"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "numAttempts": 1,
+            "completionStatus": "unknown",
+            "state": "interacting"
+          },
+          {
+            "numAttempts": 2,
+            "completionStatus": "completed",
+            "state": "closed"
+          },
+          {
+            "numAttempts": 2,
+            "completionStatus": "completed",
+            "state": "closed"
+          }
+        ]
+      }
+    }
+  ]
+}

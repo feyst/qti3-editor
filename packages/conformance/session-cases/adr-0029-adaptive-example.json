@@ -1,0 +1,367 @@
+{
+  "subject": "the adaptive example of ADR 0029 (item light-and-leaves)",
+  "specRef": ["info§2.2.2", "info§2.5"],
+  "context": "session",
+  "cases": [
+    {
+      "id": "example-submission-completes",
+      "title": "one submission with the right answers: score 2, the item completes and closes",
+      "specRef": ["info§2.2.2", "info§2.5"],
+      "note": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml. The slider answer 85 is within 80 to 90 (1 point), GREEN is the correct choice (1 point); HINT_1 is NULL, so response processing sets completionStatus to completed and an adaptive item then closes (info§2.2.2).",
+      "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 85
+            },
+            "RESPONSE_2": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "GREEN"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.0
+              },
+              "MAXSCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.0
+              }
+            },
+            "numAttempts": 1,
+            "completionStatus": "completed",
+            "state": "closed"
+          }
+        ],
+        "reportedOutcomes": {
+          "SCORE": {
+            "cardinality": "single",
+            "baseType": "float",
+            "value": 2.0
+          }
+        }
+      }
+    },
+    {
+      "id": "example-slider-upper-bound-counts",
+      "title": "slider 90 is inside the range (bound included), a wrong choice scores 1; the item still completes",
+      "specRef": ["info§2.2.2", "info§2.5"],
+      "note": "Response processing: 80 <= RESPONSE_1 <= 90 gives 1 point; RED is wrong. The item completes whatever was answered (the hint was not used).",
+      "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 90
+            },
+            "RESPONSE_2": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "RED"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1.0
+              },
+              "MAXSCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.0
+              }
+            },
+            "numAttempts": 1,
+            "completionStatus": "completed",
+            "state": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "example-slider-lower-bound-counts",
+      "title": "slider 80 is inside the range (bound included): with GREEN the score is 2",
+      "specRef": ["info§2.2.2", "info§2.5"],
+      "note": "Response processing: 80 <= RESPONSE_1 <= 90.",
+      "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 80
+            },
+            "RESPONSE_2": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "GREEN"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.0
+              },
+              "MAXSCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.0
+              }
+            },
+            "numAttempts": 1,
+            "completionStatus": "completed",
+            "state": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "example-slider-outside-the-range",
+      "title": "slider 95 is outside the range, a wrong choice scores 0; the item still completes",
+      "specRef": ["info§2.2.2", "info§2.5"],
+      "note": "Response processing: 95 is above 90, RED is wrong.",
+      "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 95
+            },
+            "RESPONSE_2": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "RED"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 0.0
+              },
+              "MAXSCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.0
+              }
+            },
+            "numAttempts": 1,
+            "completionStatus": "completed",
+            "state": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "example-hint-score-does-not-add-up",
+      "title": "pressing the hint again and again: SCORE is recomputed per attempt and does not add up; the item stays open",
+      "specRef": ["info§2.2.2", "info§2.5"],
+      "note": "Each attempt submits slider 85 and presses the hint button (HINT_1 true). Response processing sets SCORE to 0 first and then adds 1 for the slider, so SCORE is 1 after every attempt, whatever the outcome carry-over of an adaptive item (info§2.2.2). The hint does not set completionStatus: the session stays interacting.",
+      "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 85
+            },
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 85
+            },
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 85
+            },
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1.0
+              }
+            },
+            "completionStatus": "unknown",
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1.0
+              }
+            },
+            "completionStatus": "unknown",
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1.0
+              }
+            },
+            "completionStatus": "unknown",
+            "state": "interacting"
+          }
+        ]
+      }
+    },
+    {
+      "id": "example-hint-then-submission",
+      "title": "hint first, then the submission: SCORE does not add up, FEEDBACK stays, the item completes",
+      "specRef": ["info§2.2.2", "info§2.5"],
+      "note": "Attempt 1: slider 85 and the hint button (count-attempt='false'): SCORE 1, FEEDBACK holds HINT_HINT_1; numAttempts is 1 during this attempt and the attempt does not count (ADR 0033 point 1). Attempt 2: only the choice GREEN is submitted: the slider value 85 is still there, so SCORE is 2 (not 3); FEEDBACK keeps HINT_HINT_1 because the item is adaptive and outcomes carry over (info§2.2.2); completionStatus becomes completed and the session closes; numAttempts stays 1 because the attempt after a non-counting one does not raise it. Decided in ADR 0033 (count-attempt, responses between attempts).",
+      "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
+      "attempts": [
+        {
+          "responses": {
+            "RESPONSE_1": {
+              "cardinality": "single",
+              "baseType": "integer",
+              "value": 85
+            },
+            "HINT_1": {
+              "cardinality": "single",
+              "baseType": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "responses": {
+            "RESPONSE_2": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "GREEN"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "attempts": [
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1.0
+              },
+              "FEEDBACK": {
+                "cardinality": "multiple",
+                "baseType": "identifier",
+                "value": ["HINT_HINT_1"]
+              }
+            },
+            "counted": false,
+            "numAttempts": 1,
+            "completionStatus": "unknown",
+            "state": "interacting"
+          },
+          {
+            "outcomes": {
+              "SCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.0
+              },
+              "MAXSCORE": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2.0
+              },
+              "FEEDBACK": {
+                "cardinality": "multiple",
+                "baseType": "identifier",
+                "value": ["HINT_HINT_1"]
+              }
+            },
+            "counted": true,
+            "numAttempts": 1,
+            "completionStatus": "completed",
+            "state": "closed"
+          }
+        ],
+        "reportedOutcomes": {
+          "SCORE": {
+            "cardinality": "single",
+            "baseType": "float",
+            "value": 2.0
+          }
+        }
+      },
+      "ambiguity": {
+        "question": "Two points. (1) Does a submission by an end-attempt-interaction with count-attempt='false' count as an attempt (numAttempts +1)? Spec info§5.45.3 only says the attribute 'defines the number of attempts that a user can make using the endAttemptInteraction mechanism (this can be used to limit the number of hints, etc.)'. And what is the default without the attribute? (2) Does a response value submitted in an earlier attempt stay in place in a later attempt of the same item session when the candidate does not submit it again (a slider left at 85)? The spec says the closed state fixes the response variables (info§2.1) but not what happens between two attempts.",
+        "decision": "Yes, read it that way (ADR 0033 point 1, ADR 0011): an attempt that ends with a button with count-attempt='false' does not count. numAttempts is raised at the start of an attempt, so during that attempt's response processing it includes the attempt itself; the next attempt does not raise it again, and the attempt does not count towards max-attempts. A button without count-attempt, or with true, counts as usual. Yes, responses stay (ADR 0033 point 2): info§2.5 lets the candidate 'revise and submit their responses' and nothing resets them. Exception: the response of an end-attempt-interaction is true during the attempt it ends and false in every other response processing (info§5.45), never NULL.",
+        "decidedBy": "ADR 0033"
+      }
+    }
+  ]
+}

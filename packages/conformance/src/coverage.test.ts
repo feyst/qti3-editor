@@ -208,6 +208,25 @@ describe('RP case discovery', () => {
   });
 });
 
+describe('item session case discovery', () => {
+  it('counts session cases as spec tests only once an engine is wired into runSessionCases', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'qti3-conformance-session-'));
+    try {
+      const run = 'runSession' + 'Cases';
+      writeFileSync(join(dir, 'unwired.test.ts'), `${run}(null);`);
+      expect(discoverSpecTests([dir], [])).toEqual([]);
+      writeFileSync(join(dir, 'wired.test.ts'), `${run}(engine);`);
+      const found = discoverSpecTests([dir], []);
+      expect(found.length).toBeGreaterThan(10);
+      expect(found.every((f) => f.testId.startsWith('packages/conformance/session-cases/'))).toBe(
+        true,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('coverage of the QTI 3.0 matrix', () => {
   it('reports coverage per category and writes spec/coverage/report.md', () => {
     const matrix = loadMatrix();

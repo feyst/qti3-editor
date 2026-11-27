@@ -12,6 +12,10 @@ export interface ItemParts {
    * Cases that need an interaction (the image size of percent coordinates, ADR 0030) set it.
    */
   readonly itemBody?: string;
+  /** `adaptive` attribute of the item; absent = not written. */
+  readonly adaptive?: boolean;
+  /** `time-dependent` attribute of the item (default false). */
+  readonly timeDependent?: boolean;
   /** Default: no response processing element. */
   readonly responseProcessing?: RpCase['responseProcessing'];
   /** The `qti-template-processing` element as an XML string (template cases). */
@@ -39,7 +43,7 @@ export function buildItemXml(c: ItemParts): string {
     ...rp,
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
-<qti-assessment-item xmlns="${ASI}" identifier="rp-${c.id}" title="${c.id}" time-dependent="false" xml:lang="en">
+<qti-assessment-item xmlns="${ASI}" identifier="rp-${c.id}" title="${c.id}"${c.adaptive === undefined ? '' : ` adaptive="${String(c.adaptive)}"`} time-dependent="${String(c.timeDependent ?? false)}" xml:lang="en">
 ${parts.map((p) => `  ${p}`).join('\n')}
 </qti-assessment-item>
 `;

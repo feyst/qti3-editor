@@ -7,6 +7,7 @@
  */
 import { parseItem } from '../item';
 import { parseXml } from '../xml/parse';
+import { createItemSession } from './item-session';
 import { runOutcomeProcessing, runResponseProcessing, runTemplateProcessing } from './processing';
 import { createTestEnvironment, type ItemSession } from './test-environment';
 import type { BaseType, Value } from './value';
@@ -170,5 +171,62 @@ export const outcomeEngine = {
       random: seededRandom(input.seed),
     });
     return { outcomes: encodeAll(r.outcomes) };
+  },
+};
+
+export interface SessionEngineInputLike {
+  readonly itemXml: string;
+  /** One entry per attempt, in order: the responses submitted when the attempt ended. */
+  readonly attempts: ReadonlyArray<{
+    readonly responses: Readonly<Record<string, JsonValue>>;
+    /** Seconds this attempt took (default 0). */
+    readonly duration?: number;
+  }>;
+  readonly seed?: number;
+  readonly maxAttempts?: number;
+  readonly resolveTemplate?: (uri: string) => string;
+}
+
+export interface SessionEngineResultLike {
+  /** State after each submit, in the order of `attempts`. */
+  readonly attempts: ReadonlyArray<{
+    /** Outcomes after this attempt, `completionStatus` included. */
+    readonly outcomes: Record<string, JsonValue>;
+    readonly numAttempts: number;
+    readonly duration: number;
+    readonly completionStatus: string;
+    readonly counted: boolean;
+    readonly state: 'initial' | 'interacting' | 'closed';
+    readonly messages: readonly string[];
+  }>;
+  /** What the session reports at the end (first outcomes if non-adaptive, last if adaptive). */
+  readonly reportedOutcomes: Record<string, JsonValue>;
+}
+
+/**
+ * Structurally a `SessionEngine` for multi-attempt cases of the conformance harness: runs the
+ * attempts of an item session (info§2.2.1, §2.2.2.3, §2.5) and returns the state after each.
+ */
+export const sessionEngine = {
+  name: '@qti3-editor/qti-model',
+  runItemSession(input: SessionEngineInputLike): SessionEngineResultLike {
+    const session = createItemSession(parseItem(input.itemXml).root, {
+      random: seededRandom(input.seed ?? 0),
+      ...(input.maxAttempts === undefined ? {} : { maxAttempts: input.maxAttempts }),
+      ...(input.resolveTemplate ? { resolveTemplate: input.resolveTemplate } : {}),
+    });
+    const attempts = input.attempts.map((a) => {
+      const r = session.submit(decodeAll(a.responses), { duration: a.duration ?? 0 });
+      return {
+        outcomes: encodeAll(r.outcomes),
+        numAttempts: session.numAttempts,
+        duration: session.duration,
+        completionStatus: session.completionStatus,
+        counted: r.counted,
+        state: session.state,
+        messages: r.messages.map((m) => m.code),
+      };
+    });
+    return { attempts, reportedOutcomes: encodeAll(session.reportedOutcomes) };
   },
 };

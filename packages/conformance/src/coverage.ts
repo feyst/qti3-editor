@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { COVERAGE_DIR, REPO_ROOT } from './paths';
 import { loadRpCaseFiles, refsOf } from './rp/load';
+import { loadSessionCaseFiles, sessionRefsOf } from './rp/session-load';
 
 /** The subset of a matrix row (spec/coverage, 04-qti3-scope) the coverage test needs. */
 export interface MatrixRow {
@@ -146,6 +147,7 @@ export function discoverSpecTests(
 ): SpecTestRef[] {
   const excluded = exclude.map((e) => resolve(REPO_ROOT, e));
   let wiresRpCases = false;
+  let wiresSessionCases = false;
   const found: SpecTestRef[] = [];
   for (const root of roots) {
     const abs = resolve(REPO_ROOT, root);
@@ -156,6 +158,7 @@ export function discoverSpecTests(
       // The engine is wired into runRpCases from a test in packages/conformance itself (ADR
       // 0017), so this check also looks at the excluded self-test directory.
       if (/\brunRpCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text)) wiresRpCases = true;
+      if (/\brunSessionCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text)) wiresSessionCases = true;
       if (excluded.some((e) => file.startsWith(e + sep))) continue;
       for (const m of text.matchAll(SPEC_TEST_CALL)) {
         const first = m[1] ?? '';
@@ -181,6 +184,17 @@ export function discoverSpecTests(
         if (c.skip ?? (c.ambiguity && !c.ambiguity.decision)) continue;
         for (const ref of refsOf(file, c)) {
           found.push({ ref, testId: `packages/conformance/rp-cases/${file.file}#${c.id}` });
+        }
+      }
+    }
+  }
+  // The same for runSessionCases (item sessions over several attempts).
+  if (wiresSessionCases) {
+    for (const file of loadSessionCaseFiles()) {
+      for (const c of file.cases) {
+        if (c.skip ?? (c.ambiguity && !c.ambiguity.decision)) continue;
+        for (const ref of sessionRefsOf(file, c)) {
+          found.push({ ref, testId: `packages/conformance/session-cases/${file.file}#${c.id}` });
         }
       }
     }

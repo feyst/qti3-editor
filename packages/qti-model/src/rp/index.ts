@@ -65,6 +65,9 @@ export {
   rpEngine,
   templateEngine,
   outcomeEngine,
+  sessionEngine,
+  type SessionEngineInputLike,
+  type SessionEngineResultLike,
   seededRandom,
   type OutcomeEngineItemLike,
   type JsonScalar,
@@ -72,3 +75,11 @@ export {
   type RpEngineInputLike,
 } from './engine-adapter';
 export { createTestEnvironment, type ItemSession } from './test-environment';
+export {
+  createItemSession,
+  type AttemptResult,
+  type ItemAttemptSession,
+  type ItemSessionOptions,
+  type SessionState,
+  type SubmitOptions,
+} from './item-session';

@@ -17,19 +17,19 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
   `rp.coords-percent-no-size`. Tests: `describe('percentages in coords')` in `test/rp.test.ts`.
 
 - Item-sessie over meerdere pogingen (`src/rp/item-session.ts`, `createItemSession(item, options)`
-  met `submit(responses, { duration })`): info§2.2.1, §2.2.2.3, §2.5. Non-adaptief: outcomes terug
-  naar default per poging, eerste set gerapporteerd; adaptief: outcomes mee, laatste set,
-  `completionStatus` completed sluit. `numAttempts` 0 -> +1 per poging, `duration` loopt op,
-  `completionStatus` not_attempted -> unknown. `count-attempt="false"` (info§5.45.3): een poging
-  waarin alleen zulke end-attempt-knoppen zijn ingedrukt telt niet. Templatewaarden eenmalig.
-  Responses blijven staan, de indruk van een end-attempt-knop niet. `maxAttempts` optie.
+  met `submit(responses, { duration })`), volgens info§2.2.1, §2.2.2.3, §2.5 en ADR 0033.
+  Non-adaptief: outcomes terug naar default per poging (`completionStatus` niet), `maxAttempts`
+  default 1 (0 = onbeperkt, genegeerd bij adaptief), gerapporteerd: eerste set bij limiet 0/1,
+  laatste bij > 1. Adaptief: outcomes mee, laatste set, `completionStatus` completed sluit.
+  `numAttempts` 0 -> +1 aan het begin van elke poging, behalve na een poging die eindigde met
+  `count-attempt="false"` (telt ook niet voor `maxAttempts`). `duration` loopt op, `completionStatus`
+  not_attempted -> unknown. End-attempt-respons: in elke RP `true` voor de gebruikte knop, `false`
+  voor de andere. Andere responses blijven staan. Templatewaarden eenmalig.
   `ProcessingOptions.outcomes` zet beginwaarden voor outcomes. Adapter `rp.sessionEngine`
-  (`runItemSession({ itemXml, attempts: [{ responses, duration? }], seed?, maxAttempts? })`) in
-  `engine-adapter.ts`. Tests: `test/item-session.test.ts` (voorbeeld ADR 0029).
+  (`runItemSession({ itemXml, attempts: [{ responses, duration? }], seed?, maxAttempts? })`).
+  Tests: `test/item-session.test.ts` (voorbeeld ADR 0029).
 
 ## Open
-- Interpretaties ter bevestiging door spec-analist: count-attempt (spec formuleert het los), responses
-  blijven staan tussen pogingen, end-attempt-respons niet, gerapporteerde set bij non-adaptief.
 - Voorbeeld 0029: `FEEDBACK` is `multiple`, dus twee hint-pogingen geven `HINT_HINT_1` twee keer
   in de container (adaptief neemt outcomes mee). Een speler toont dat eenmalig; de RP-regel kan
   dit voorkomen met `qti-contains`. Niet in het voorbeeld aangepast.
