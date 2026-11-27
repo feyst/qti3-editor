@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="utrecht" title="Utrecht"
+    adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE_1" cardinality="single" base-type="point">
+    <qti-correct-response>
+      <qti-value>168 132</qti-value>
+    </qti-correct-response>
+    <qti-area-mapping default-value="0" upper-bound="1">
+      <qti-area-map-entry shape="circle" coords="168,132,16" mapped-value="1"/>
+      <qti-area-map-entry shape="rect" coords="130,110,220,170" mapped-value="0.5"/>
+    </qti-area-mapping>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_2" cardinality="single" base-type="integer">
+    <qti-correct-response>
+      <qti-value>40</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="2">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>2</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-item-body>
+    <qti-select-point-interaction response-identifier="RESPONSE_1" max-choices="1">
+      <qti-prompt>Click on Utrecht.</qti-prompt>
+      <img src="media/map.svg" alt="Outline map of the Netherlands with dots for five cities, without names" width="320" height="240"/>
+    </qti-select-point-interaction>
+    <qti-slider-interaction response-identifier="RESPONSE_2" lower-bound="0" upper-bound="100" step="1">
+      <qti-prompt>About how many kilometres is it from Utrecht to Amsterdam?</qti-prompt>
+    </qti-slider-interaction>
+  </qti-item-body>
+  <qti-response-processing>
+    <qti-set-outcome-value identifier="SCORE">
+      <qti-base-value base-type="float">0</qti-base-value>
+    </qti-set-outcome-value>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-not>
+          <qti-is-null>
+            <qti-variable identifier="RESPONSE_1"/>
+          </qti-is-null>
+        </qti-not>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-map-response-point identifier="RESPONSE_1"/>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-and>
+          <qti-gte>
+            <qti-variable identifier="RESPONSE_2"/>
+            <qti-base-value base-type="integer">35</qti-base-value>
+          </qti-gte>
+          <qti-lte>
+            <qti-variable identifier="RESPONSE_2"/>
+            <qti-base-value base-type="integer">45</qti-base-value>
+          </qti-lte>
+        </qti-and>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-base-value base-type="float">1</qti-base-value>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+  </qti-response-processing>
+</qti-assessment-item>

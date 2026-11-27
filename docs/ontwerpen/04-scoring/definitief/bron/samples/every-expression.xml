@@ -1,0 +1,547 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="every-expression" title="Every expression (reference)"
+    adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-context-declaration identifier="CTX_SCHOOL" cardinality="single" base-type="string">
+    <qti-default-value>
+      <qti-value>Unknown school</qti-value>
+    </qti-default-value>
+  </qti-context-declaration>
+  <qti-response-declaration identifier="RESPONSE_1" cardinality="multiple" base-type="identifier">
+    <qti-default-value interpretation="Mars is ticked when the item opens">
+      <qti-value>MARS</qti-value>
+    </qti-default-value>
+    <qti-correct-response interpretation="The two planets">
+      <qti-value>MARS</qti-value>
+      <qti-value>VENUS</qti-value>
+    </qti-correct-response>
+    <qti-mapping default-value="0" lower-bound="0" upper-bound="2">
+      <qti-map-entry map-key="MARS" mapped-value="1"/>
+      <qti-map-entry map-key="VENUS" mapped-value="1"/>
+      <qti-map-entry map-key="MOON" mapped-value="-1"/>
+    </qti-mapping>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_2" cardinality="single" base-type="string">
+    <qti-correct-response>
+      <qti-value>Paris</qti-value>
+    </qti-correct-response>
+    <qti-mapping default-value="0">
+      <qti-map-entry map-key="Paris" mapped-value="1" case-sensitive="true"/>
+      <qti-map-entry map-key="paris" mapped-value="0.5" case-sensitive="true"/>
+    </qti-mapping>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_3" cardinality="single" base-type="float">
+    <qti-correct-response>
+      <qti-value>3.5</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_4" cardinality="single" base-type="point">
+    <qti-correct-response>
+      <qti-value>168 132</qti-value>
+    </qti-correct-response>
+    <qti-area-mapping default-value="0" lower-bound="0" upper-bound="1">
+      <qti-area-map-entry shape="circle" coords="168,132,16" mapped-value="1"/>
+      <qti-area-map-entry shape="poly" coords="130,110,220,110,220,170,130,170" mapped-value="0.5"/>
+      <qti-area-map-entry shape="ellipse" coords="104,140,20,12" mapped-value="0"/>
+      <qti-area-map-entry shape="default" coords="0,0,100%,100%" mapped-value="0"/>
+    </qti-area-mapping>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-minimum="0" normal-maximum="3">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>3</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="GRADE" cardinality="single" base-type="float" view="candidate tutor" interpretation="Grade from 1 to 10" long-interpretation="https://example.org/grading-scale" normal-minimum="1" normal-maximum="10" mastery-value="5.5">
+    <qti-default-value interpretation="No grade yet">
+      <qti-value>1</qti-value>
+    </qti-default-value>
+    <qti-interpolation-table default-value="1">
+      <qti-interpolation-table-entry source-value="3" target-value="10"/>
+      <qti-interpolation-table-entry source-value="2" target-value="7"/>
+      <qti-interpolation-table-entry source-value="1" include-boundary="false" target-value="4"/>
+    </qti-interpolation-table>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="LEVEL" cardinality="single" base-type="float">
+    <qti-match-table default-value="0">
+      <qti-match-table-entry source-value="1" target-value="float"/>
+    </qti-match-table>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="ESSAY_SCORE" cardinality="single" base-type="float" view="scorer" external-scored="human" normal-maximum="2" variable-identifier-ref="RESPONSE_2"/>
+  <qti-outcome-declaration identifier="OUT_BOOL" cardinality="single" base-type="boolean" view="author"/>
+  <qti-outcome-declaration identifier="OUT_INT" cardinality="single" base-type="integer" view="author"/>
+  <qti-outcome-declaration identifier="OUT_FLOAT" cardinality="single" base-type="float" view="author"/>
+  <qti-outcome-declaration identifier="OUT_TRIG" cardinality="single" base-type="float" view="author"/>
+  <qti-outcome-declaration identifier="OUT_STR" cardinality="single" base-type="string" view="author"/>
+  <qti-outcome-declaration identifier="OUT_ID" cardinality="single" base-type="identifier" view="author"/>
+  <qti-outcome-declaration identifier="OUT_LIST" cardinality="multiple" base-type="identifier" view="author">
+    <qti-default-value>
+      <qti-value>MARS</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="OUT_ORD" cardinality="ordered" base-type="integer" view="author"/>
+  <qti-outcome-declaration identifier="OUT_FLOATS" cardinality="multiple" base-type="float" view="author"/>
+  <qti-outcome-declaration identifier="OUT_REC" cardinality="record" view="author"/>
+  <qti-template-declaration identifier="T_N" cardinality="single" base-type="integer" param-variable="true">
+    <qti-default-value>
+      <qti-value>6</qti-value>
+    </qti-default-value>
+  </qti-template-declaration>
+  <qti-template-declaration identifier="T_X" cardinality="single" base-type="float" math-variable="true">
+    <qti-default-value>
+      <qti-value>1.5</qti-value>
+    </qti-default-value>
+  </qti-template-declaration>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE_1" max-choices="0">
+      <qti-prompt>Which of these are planets?</qti-prompt>
+      <qti-simple-choice identifier="MARS">Mars</qti-simple-choice>
+      <qti-simple-choice identifier="MOON">The Moon</qti-simple-choice>
+      <qti-simple-choice identifier="VENUS">Venus</qti-simple-choice>
+    </qti-choice-interaction>
+    <p>The capital of France is <qti-text-entry-interaction response-identifier="RESPONSE_2" expected-length="10"/>.</p>
+    <p>Half of 7 is <qti-text-entry-interaction response-identifier="RESPONSE_3" expected-length="4"/>.</p>
+    <qti-select-point-interaction response-identifier="RESPONSE_4" max-choices="1">
+      <qti-prompt>Click on Utrecht.</qti-prompt>
+      <img src="media/map.svg" alt="Outline map of the Netherlands with dots for five cities, without names" width="320" height="240"/>
+    </qti-select-point-interaction>
+  </qti-item-body>
+  <qti-response-processing>
+    <qti-response-processing-fragment>
+      <qti-set-outcome-value identifier="SCORE">
+        <qti-map-response identifier="RESPONSE_1"/>
+      </qti-set-outcome-value>
+      <qti-response-condition>
+        <qti-response-if>
+          <qti-not>
+            <qti-is-null>
+              <qti-variable identifier="RESPONSE_4"/>
+            </qti-is-null>
+          </qti-not>
+          <qti-set-outcome-value identifier="SCORE">
+            <qti-sum>
+              <qti-variable identifier="SCORE"/>
+              <qti-map-response-point identifier="RESPONSE_4"/>
+            </qti-sum>
+          </qti-set-outcome-value>
+        </qti-response-if>
+      </qti-response-condition>
+      <qti-set-outcome-value identifier="OUT_FLOAT">
+        <qti-sum>
+          <qti-random-float min="0" max="T_X"/>
+          <qti-product>
+            <qti-math-constant name="pi"/>
+            <qti-math-constant name="e"/>
+          </qti-product>
+        </qti-sum>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_INT">
+        <qti-random-integer min="1" max="T_N" step="1"/>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_LIST">
+        <qti-multiple>
+          <qti-correct identifier="RESPONSE_1"/>
+          <qti-default identifier="OUT_LIST"/>
+        </qti-multiple>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_BOOL">
+        <qti-and>
+          <qti-is-null>
+            <qti-null/>
+          </qti-is-null>
+          <qti-match>
+            <qti-base-value base-type="pair">A B</qti-base-value>
+            <qti-base-value base-type="pair">B A</qti-base-value>
+          </qti-match>
+        </qti-and>
+      </qti-set-outcome-value>
+    </qti-response-processing-fragment>
+    <qti-response-processing-fragment>
+      <qti-response-condition>
+        <qti-response-if>
+          <qti-and>
+            <qti-or>
+              <qti-variable identifier="OUT_BOOL"/>
+              <qti-not>
+                <qti-variable identifier="OUT_BOOL"/>
+              </qti-not>
+            </qti-or>
+            <qti-any-n min="1" max="2">
+              <qti-base-value base-type="boolean">true</qti-base-value>
+              <qti-base-value base-type="boolean">false</qti-base-value>
+              <qti-variable identifier="OUT_BOOL"/>
+            </qti-any-n>
+          </qti-and>
+          <qti-set-outcome-value identifier="OUT_STR">
+            <qti-base-value base-type="string">logic</qti-base-value>
+          </qti-set-outcome-value>
+        </qti-response-if>
+        <qti-response-else-if>
+          <qti-variable identifier="OUT_BOOL"/>
+          <qti-set-outcome-value identifier="OUT_STR">
+            <qti-base-value base-type="string">else-if</qti-base-value>
+          </qti-set-outcome-value>
+        </qti-response-else-if>
+        <qti-response-else>
+          <qti-set-outcome-value identifier="OUT_STR">
+            <qti-base-value base-type="string"></qti-base-value>
+          </qti-set-outcome-value>
+        </qti-response-else>
+      </qti-response-condition>
+    </qti-response-processing-fragment>
+    <qti-response-processing-fragment>
+      <qti-set-outcome-value identifier="OUT_BOOL">
+        <qti-and>
+          <qti-equal tolerance-mode="absolute" tolerance="0.5">
+            <qti-correct identifier="RESPONSE_3"/>
+            <qti-variable identifier="RESPONSE_3"/>
+          </qti-equal>
+          <qti-equal-rounded rounding-mode="decimalPlaces" figures="1">
+            <qti-variable identifier="RESPONSE_3"/>
+            <qti-base-value base-type="float">3.5</qti-base-value>
+          </qti-equal-rounded>
+          <qti-lt>
+            <qti-variable identifier="RESPONSE_3"/>
+            <qti-base-value base-type="float">4.0</qti-base-value>
+          </qti-lt>
+          <qti-lte>
+            <qti-variable identifier="RESPONSE_3"/>
+            <qti-base-value base-type="float">4.0</qti-base-value>
+          </qti-lte>
+          <qti-gt>
+            <qti-variable identifier="RESPONSE_3"/>
+            <qti-base-value base-type="float">1.0</qti-base-value>
+          </qti-gt>
+          <qti-gte>
+            <qti-variable identifier="RESPONSE_3"/>
+            <qti-base-value base-type="float">1.0</qti-base-value>
+          </qti-gte>
+          <qti-duration-lt>
+            <qti-variable identifier="duration"/>
+            <qti-base-value base-type="duration">600</qti-base-value>
+          </qti-duration-lt>
+          <qti-duration-gte>
+            <qti-variable identifier="duration"/>
+            <qti-base-value base-type="duration">0</qti-base-value>
+          </qti-duration-gte>
+          <qti-string-match case-sensitive="false">
+            <qti-variable identifier="RESPONSE_2"/>
+            <qti-base-value base-type="string">Paris</qti-base-value>
+          </qti-string-match>
+          <qti-substring case-sensitive="false">
+            <qti-base-value base-type="string">ar</qti-base-value>
+            <qti-variable identifier="RESPONSE_2"/>
+          </qti-substring>
+          <qti-pattern-match pattern="[A-Z][a-z]+">
+            <qti-variable identifier="RESPONSE_2"/>
+          </qti-pattern-match>
+          <qti-inside shape="circle" coords="100,80,30">
+            <qti-variable identifier="RESPONSE_4"/>
+          </qti-inside>
+          <qti-match>
+            <qti-variable identifier="RESPONSE_1"/>
+            <qti-correct identifier="RESPONSE_1"/>
+          </qti-match>
+        </qti-and>
+      </qti-set-outcome-value>
+    </qti-response-processing-fragment>
+    <qti-response-processing-fragment>
+      <qti-set-outcome-value identifier="OUT_INT">
+        <qti-sum>
+          <qti-integer-divide>
+            <qti-base-value base-type="integer">7</qti-base-value>
+            <qti-base-value base-type="integer">2</qti-base-value>
+          </qti-integer-divide>
+          <qti-integer-modulus>
+            <qti-base-value base-type="integer">7</qti-base-value>
+            <qti-base-value base-type="integer">2</qti-base-value>
+          </qti-integer-modulus>
+          <qti-round>
+            <qti-base-value base-type="float">2.5</qti-base-value>
+          </qti-round>
+          <qti-truncate>
+            <qti-base-value base-type="float">-2.7</qti-base-value>
+          </qti-truncate>
+          <qti-gcd>
+            <qti-base-value base-type="integer">12</qti-base-value>
+            <qti-base-value base-type="integer">18</qti-base-value>
+          </qti-gcd>
+          <qti-lcm>
+            <qti-base-value base-type="integer">4</qti-base-value>
+            <qti-base-value base-type="integer">6</qti-base-value>
+          </qti-lcm>
+          <qti-math-operator name="signum">
+            <qti-base-value base-type="float">-3.0</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="floor">
+            <qti-base-value base-type="float">2.7</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="ceil">
+            <qti-base-value base-type="float">2.1</qti-base-value>
+          </qti-math-operator>
+        </qti-sum>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_FLOAT">
+        <qti-sum>
+          <qti-subtract>
+            <qti-product>
+              <qti-integer-to-float>
+                <qti-variable identifier="OUT_INT"/>
+              </qti-integer-to-float>
+              <qti-base-value base-type="float">2.0</qti-base-value>
+            </qti-product>
+            <qti-divide>
+              <qti-base-value base-type="float">1.0</qti-base-value>
+              <qti-base-value base-type="float">4.0</qti-base-value>
+            </qti-divide>
+          </qti-subtract>
+          <qti-power>
+            <qti-base-value base-type="float">2.0</qti-base-value>
+            <qti-base-value base-type="float">3.0</qti-base-value>
+          </qti-power>
+        </qti-sum>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_TRIG">
+        <qti-sum>
+          <qti-math-operator name="sin">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="cos">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="tan">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="sec">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="csc">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="cot">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="asin">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="acos">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="atan">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="atan2">
+            <qti-base-value base-type="float">1.0</qti-base-value>
+            <qti-base-value base-type="float">2.0</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="asec">
+            <qti-base-value base-type="float">2.0</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="acsc">
+            <qti-base-value base-type="float">2.0</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="acot">
+            <qti-base-value base-type="float">2.0</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="sinh">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="cosh">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="tanh">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="sech">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="csch">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="coth">
+            <qti-base-value base-type="float">0.5</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="log">
+            <qti-base-value base-type="float">100.0</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="ln">
+            <qti-math-constant name="e"/>
+          </qti-math-operator>
+          <qti-math-operator name="exp">
+            <qti-base-value base-type="float">1.0</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="abs">
+            <qti-base-value base-type="float">-2.0</qti-base-value>
+          </qti-math-operator>
+          <qti-math-operator name="toDegrees">
+            <qti-math-constant name="pi"/>
+          </qti-math-operator>
+          <qti-math-operator name="toRadians">
+            <qti-base-value base-type="float">180.0</qti-base-value>
+          </qti-math-operator>
+        </qti-sum>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_FLOAT">
+        <qti-sum>
+          <qti-stats-operator name="mean">
+            <qti-multiple>
+              <qti-base-value base-type="float">1.0</qti-base-value>
+              <qti-base-value base-type="float">2.0</qti-base-value>
+              <qti-base-value base-type="float">3.0</qti-base-value>
+            </qti-multiple>
+          </qti-stats-operator>
+          <qti-stats-operator name="sampleVariance">
+            <qti-multiple>
+              <qti-base-value base-type="float">1.0</qti-base-value>
+              <qti-base-value base-type="float">2.0</qti-base-value>
+              <qti-base-value base-type="float">3.0</qti-base-value>
+            </qti-multiple>
+          </qti-stats-operator>
+          <qti-stats-operator name="sampleSD">
+            <qti-multiple>
+              <qti-base-value base-type="float">1.0</qti-base-value>
+              <qti-base-value base-type="float">2.0</qti-base-value>
+              <qti-base-value base-type="float">3.0</qti-base-value>
+            </qti-multiple>
+          </qti-stats-operator>
+          <qti-stats-operator name="popVariance">
+            <qti-multiple>
+              <qti-base-value base-type="float">1.0</qti-base-value>
+              <qti-base-value base-type="float">2.0</qti-base-value>
+              <qti-base-value base-type="float">3.0</qti-base-value>
+            </qti-multiple>
+          </qti-stats-operator>
+          <qti-stats-operator name="popSD">
+            <qti-multiple>
+              <qti-base-value base-type="float">1.0</qti-base-value>
+              <qti-base-value base-type="float">2.0</qti-base-value>
+              <qti-base-value base-type="float">3.0</qti-base-value>
+            </qti-multiple>
+          </qti-stats-operator>
+        </qti-sum>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_FLOAT">
+        <qti-round-to rounding-mode="significantFigures" figures="3">
+          <qti-sum>
+            <qti-min>
+              <qti-variable identifier="OUT_FLOAT"/>
+              <qti-base-value base-type="float">10.0</qti-base-value>
+            </qti-min>
+            <qti-max>
+              <qti-base-value base-type="float">0.0</qti-base-value>
+              <qti-variable identifier="OUT_FLOAT"/>
+            </qti-max>
+          </qti-sum>
+        </qti-round-to>
+      </qti-set-outcome-value>
+    </qti-response-processing-fragment>
+    <qti-response-processing-fragment>
+      <qti-set-outcome-value identifier="OUT_ORD">
+        <qti-ordered>
+          <qti-base-value base-type="integer">3</qti-base-value>
+          <qti-base-value base-type="integer">1</qti-base-value>
+          <qti-base-value base-type="integer">2</qti-base-value>
+        </qti-ordered>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_ORD">
+        <qti-repeat number-repeats="2">
+          <qti-index n="1">
+            <qti-variable identifier="OUT_ORD"/>
+          </qti-index>
+          <qti-base-value base-type="integer">4</qti-base-value>
+        </qti-repeat>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_INT">
+        <qti-sum>
+          <qti-container-size>
+            <qti-variable identifier="OUT_LIST"/>
+          </qti-container-size>
+          <qti-container-size>
+            <qti-variable identifier="OUT_ORD"/>
+          </qti-container-size>
+        </qti-sum>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_BOOL">
+        <qti-and>
+          <qti-member>
+            <qti-base-value base-type="identifier">MARS</qti-base-value>
+            <qti-variable identifier="OUT_LIST"/>
+          </qti-member>
+          <qti-contains>
+            <qti-variable identifier="OUT_LIST"/>
+            <qti-multiple>
+              <qti-base-value base-type="identifier">MARS</qti-base-value>
+            </qti-multiple>
+          </qti-contains>
+          <qti-is-null>
+            <qti-delete>
+              <qti-base-value base-type="identifier">MARS</qti-base-value>
+              <qti-multiple>
+                <qti-base-value base-type="identifier">MARS</qti-base-value>
+              </qti-multiple>
+            </qti-delete>
+          </qti-is-null>
+        </qti-and>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_ID">
+        <qti-random>
+          <qti-variable identifier="OUT_LIST"/>
+        </qti-random>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_STR">
+        <qti-field-value field-identifier="candidateIdentifier">
+          <qti-variable identifier="QTI_CONTEXT"/>
+        </qti-field-value>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_STR">
+        <qti-variable identifier="CTX_SCHOOL"/>
+      </qti-set-outcome-value>
+    </qti-response-processing-fragment>
+    <qti-response-processing-fragment>
+      <qti-set-outcome-value identifier="OUT_INT">
+        <qti-sum>
+          <qti-number-correct/>
+          <qti-number-incorrect section-identifier="S1"/>
+          <qti-number-presented include-category="core"/>
+          <qti-number-responded exclude-category="extra"/>
+          <qti-number-selected/>
+        </qti-sum>
+      </qti-set-outcome-value>
+      <qti-set-outcome-value identifier="OUT_FLOATS">
+        <qti-multiple>
+          <qti-outcome-maximum outcome-identifier="SCORE"/>
+          <qti-outcome-minimum outcome-identifier="SCORE" weight-identifier="W"/>
+          <qti-test-variables variable-identifier="SCORE" base-type="float"/>
+          <qti-variable identifier="SCORE" weight-identifier="W"/>
+        </qti-multiple>
+      </qti-set-outcome-value>
+    </qti-response-processing-fragment>
+    <qti-response-processing-fragment>
+      <qti-set-outcome-value identifier="OUT_FLOAT">
+        <qti-custom-operator xmlns:ex="https://example.org/qti-ext" class="org.example.Bonus" ex:mode="generous"><qti-variable identifier="OUT_FLOAT"/></qti-custom-operator>
+      </qti-set-outcome-value>
+    </qti-response-processing-fragment>
+    <qti-lookup-outcome-value identifier="GRADE">
+      <qti-variable identifier="SCORE"/>
+    </qti-lookup-outcome-value>
+    <qti-lookup-outcome-value identifier="LEVEL">
+      <qti-variable identifier="OUT_INT"/>
+    </qti-lookup-outcome-value>
+    <xi:include href="rules/shared-feedback.xml"/>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-variable identifier="OUT_BOOL"/>
+        <qti-exit-response/>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-set-outcome-value identifier="OUT_STR">
+      <qti-base-value base-type="string">not reached when OUT_BOOL is true</qti-base-value>
+    </qti-set-outcome-value>
+  </qti-response-processing>
+</qti-assessment-item>
