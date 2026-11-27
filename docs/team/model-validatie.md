@@ -21,6 +21,7 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - VOCAB-01 (warning, category spec): waarden van de vier mediaspeler-`data-qti-media-player-*`-attributen op `qti-media-interaction` (in `rules/interactions.ts`).
 - AUTH-02 telt `qti-printed-variable` mee als inhoud, op elke diepte (`hasVisibleContent`).
 - TEST-09 (warning, ADR 0036 §2): pre-condition/branch rule op item-ref of sectie in een simultaan, niet-nonlinear part die een uitkomst leest (`rules/tests.ts`).
+- TEST-02 uitgebreid (ADR 0037 §1): `exit-section-at-top` (warning) bij EXIT_SECTION op een sectie direct in een test part.
 - AUTH-12 (note): menselijk gescoord zonder `qti-rubric-block` met view `scorer`; één melding per item.
 - AUTH-11 (sleutel buiten de grenzen, error; ADR 0026): min/max-choices, min/max-associations, match-max, gap dubbel gebruikt (alleen gap match; bij graphic gap match begrenst alleen match-max, info §5.60). Clausule (c): `unknown-or-reversed` voor onbekende of omgekeerde identifiers in sleutelwaarden.
 - Stand: tsc, eslint en de volledige qti-model-suite groen (1226 tests).

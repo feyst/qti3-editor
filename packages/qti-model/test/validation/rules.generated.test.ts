@@ -505,6 +505,14 @@ describe('validation rules (catalog cases)', () => {
   it('[info§2.2.1#Lifecycle | info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive] ADAPT-01 negative: adaptive item that never completes', () => {
     runCase('ADAPT-01 negative: adaptive item that never completes');
   });
+  it('[info§5.23#Data_BranchRule] TEST-02 positive: EXIT_SECTION on a nested section and on an item ref', () => {
+    runCase('TEST-02 positive: EXIT_SECTION on a nested section and on an item ref');
+  });
+  it('[info§5.23#Data_BranchRule] TEST-02 negative: EXIT_SECTION on a section directly in a test part is a warning (ADR 0037)', () => {
+    runCase(
+      'TEST-02 negative: EXIT_SECTION on a section directly in a test part is a warning (ADR 0037)',
+    );
+  });
   it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: individual part: a branch rule on a section may read an outcome', () => {
     runCase('TEST-09 positive: individual part: a branch rule on a section may read an outcome');
   });

@@ -208,6 +208,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The response "{identifier}" is not used by any interaction or rule.',
   'validation.TIME-01.duration-needs-time-dependent':
     'The duration can only be used in a time-dependent item.',
+  'validation.TEST-02.exit-section-at-top':
+    'EXIT_SECTION on a section directly in a test part has no enclosing section to leave.',
   'validation.TEST-09.reads-outcome-before-submission':
     'The {kind} of "{element}" reads an outcome, but a simultaneous test part computes outcomes only after submission, so it sees defaults or values from an earlier part.',
   'validation.TEST-01.nonlinear-ignored':

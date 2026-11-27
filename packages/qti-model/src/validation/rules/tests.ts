@@ -82,13 +82,20 @@ export const TEST_09 = defineRule({
 export const TEST_02 = defineRule({
   id: 'TEST-02',
   scopes: TEST_DOCS,
-  messages: ['unknown-target', 'not-forward'],
+  messages: ['unknown-target', 'not-forward', 'exit-section-at-top'],
   check(ctx, report) {
     const exits = ['EXIT_SECTION', 'EXIT_TESTPART', 'EXIT_TEST'];
     for (const rule of ctx.elements) {
       if (!isQ(rule, 'qti-branch-rule')) continue;
       const target = attr(rule, 'target')?.trim();
       const owner = ctx.parent(rule);
+      // EXIT_SECTION on a top-level section has no enclosing section to leave (ADR 0037).
+      if (target === 'EXIT_SECTION' && owner && isQ(owner, 'qti-assessment-section')) {
+        const up = ctx.parent(owner);
+        if (up && isQ(up, 'qti-test-part')) {
+          report(rule, 'exit-section-at-top', {}, { attribute: 'target', severity: 'warning' });
+        }
+      }
       if (target === undefined || exits.includes(target) || !owner) continue;
       const isPart = isQ(owner, 'qti-test-part');
       const scope = isPart ? ctx.root : (testPartOf(ctx, owner) ?? ctx.root);

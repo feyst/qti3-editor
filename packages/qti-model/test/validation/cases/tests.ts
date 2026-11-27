@@ -16,6 +16,25 @@ const branchOnScore = (target: string): string =>
 
 export const testCases: RuleCase[] = [
   {
+    rule: 'TEST-02',
+    polarity: 'positive',
+    name: 'EXIT_SECTION on a nested section and on an item ref',
+    xml: t1(
+      sec(
+        sec(branch('EXIT_SECTION') + itemRef('a', 'a.xml'), 's2') +
+          itemRef('b', 'b.xml', branch('EXIT_SECTION')),
+      ),
+    ),
+  },
+  {
+    rule: 'TEST-02',
+    polarity: 'negative',
+    name: 'EXIT_SECTION on a section directly in a test part is a warning (ADR 0037)',
+    xml: t1(sec(branch('EXIT_SECTION') + itemRef('a', 'a.xml'))),
+    expect: ['exit-section-at-top'],
+    severities: ['warning'],
+  },
+  {
     rule: 'TEST-09',
     polarity: 'positive',
     name: 'individual part: a branch rule on a section may read an outcome',
