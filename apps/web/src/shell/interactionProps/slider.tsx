@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
+import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
 
 /**
@@ -173,7 +174,7 @@ export function SliderProperties({ ctx }: { ctx: InteractionPropsContext }) {
             />
           </>
         ) : null}
-        {/* TODO(frontend-overig): <ScoringChoice ctx={ctx} /> comes here (overige.md section 3). */}
+        <ScoringChoice ctx={ctx} />
       </PropertySection>
       <PropertySection title={editorT('page.props.inline.look')} count={3} defaultOpen={false}>
         <Row id="slider.direction" label={editorT('page.props.slider.direction')}>

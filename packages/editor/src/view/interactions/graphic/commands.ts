@@ -52,8 +52,20 @@ registerCommand('graphic.setPicture', (view, env, args) => {
   const height = typeof args['height'] === 'number' ? args['height'] : (model?.image.height ?? 0);
   const scaler = scalers.get(xml.name);
   let attrs: Record<string, unknown> = {};
-  if (model && width > 0 && height > 0 && (width !== model.image.width || height !== model.image.height)) {
-    const out = resizePicture(model, width, height, scale, scaler ? scaler.points(node) : [], order);
+  if (
+    model &&
+    width > 0 &&
+    height > 0 &&
+    (width !== model.image.width || height !== model.image.height)
+  ) {
+    const out = resizePicture(
+      model,
+      width,
+      height,
+      scale,
+      scaler ? scaler.points(node) : [],
+      order,
+    );
     next = out.model.xml;
     if (scaler && scale) attrs = scaler.apply(node, out.points);
     say = scale

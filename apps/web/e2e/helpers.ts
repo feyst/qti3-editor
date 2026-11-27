@@ -60,11 +60,20 @@ export const regionName = (page: Page) =>
   });
 
 /** Runs a command through the Alt+Q search (the web build has no shortcut for most commands). */
-export async function runCommand(page: Page, query: string): Promise<void> {
+export async function runCommand(
+  page: Page,
+  query: string,
+  /** The option to take when the first hit is not the one (a name or a pattern). */
+  option?: string | RegExp,
+): Promise<void> {
   await press(page, 'Alt+q');
   await page.keyboard.type(query);
-  await expect(page.getByRole('option').first()).toBeVisible();
-  await press(page, 'Enter');
+  const hit = option
+    ? page.getByRole('option', { name: option }).first()
+    : page.getByRole('option').first();
+  await expect(hit).toBeVisible();
+  if (option) await hit.click();
+  else await press(page, 'Enter');
 }
 
 /** Inserts a multiple choice question at the cursor and waits for the object frame. */
@@ -103,7 +112,7 @@ export async function insertPicture(
   page: Page,
   options: { alt: string; decorative?: boolean },
 ): Promise<void> {
-  await runCommand(page, 'Picture');
+  await runCommand(page, 'Picture', /^Picture/);
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.locator('[data-control-id="page.image.src"]').fill('media/leaf.png');
   if (options.decorative) await page.locator('[data-control-id="page.image.decorative"]').check();

@@ -54,8 +54,9 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const cursorInFirstParagraph = (page: Page) =>
+const cursorInFirstParagraph = (page: Page) => {
   page.view.dispatch(page.view.state.tr.setSelection(TextSelection.create(page.view.state.doc, 4)));
+};
 
 const els = (el: XmlElement, name: string): XmlElement[] =>
   el.children.filter((c): c is XmlElement => c.kind === 'element' && c.name === name);

@@ -13,10 +13,8 @@ import {
   pictureElement,
   readModel,
   removeRow,
-  writeModel,
 } from './areas';
 import { orderOf, type GraphicSpec, renderGraphic } from './panel';
-import { elementsOf } from '../model';
 
 /**
  * Hotspot, "Click areas on a picture" (grafisch.md 4.1, 4.2, 7.2): the rows are the areas
@@ -26,10 +24,11 @@ import { elementsOf } from '../model';
 
 const HOTSPOT = 'qti-hotspot-interaction' as const;
 
-const idOf = (el: XmlElement): string => el.attributes['identifier'] ?? '';
-
 /** The dialog that has to come first: a picture and its description (ALT-01), never decorative. */
-export const pictureDialog = (interaction: string, args: Record<string, unknown>): DialogRequest | null => {
+export const pictureDialog = (
+  interaction: string,
+  args: Record<string, unknown>,
+): DialogRequest | null => {
   const src = typeof args['src'] === 'string' ? args['src'] : '';
   const alt = typeof args['alt'] === 'string' ? args['alt'] : '';
   if (src.trim() !== '' && alt.trim() !== '') return null;
@@ -47,8 +46,8 @@ export const pictureDialog = (interaction: string, args: Record<string, unknown>
 
 /** The arguments of the insert command as a picture. */
 export const pictureArgs = (args: Record<string, unknown>) => ({
-  src: String(args['src'] ?? ''),
-  alt: String(args['alt'] ?? ''),
+  src: typeof args['src'] === 'string' ? args['src'] : '',
+  alt: typeof args['alt'] === 'string' ? args['alt'] : '',
   width: Number(args['width'] ?? 600) || 600,
   height: Number(args['height'] ?? 400) || 400,
 });
@@ -61,10 +60,9 @@ export function createHotspot(
   const base = createElement(
     HOTSPOT,
     { 'response-identifier': responseIdentifier, 'max-choices': '1' },
-    [
-      createElement('qti-prompt', {}, []),
-      pictureElement(pictureArgs(args)),
-    ] as unknown as QtiChild<typeof HOTSPOT>[],
+    [createElement('qti-prompt', {}, []), pictureElement(pictureArgs(args))] as unknown as QtiChild<
+      typeof HOTSPOT
+    >[],
   );
   const model = readModel(base, 'qti-hotspot-choice');
   return { xml: addRow(model).model.xml, key: [] };
@@ -97,11 +95,17 @@ const spec: GraphicSpec = {
     toggle(api, row) {
       const { ctx } = api;
       const result = toggleCorrect(ctx.xml, ctx.key, row.id, ctx.state['maxSource']);
-      const focus = `.qe-gx-row[data-id="${CSS.escape(row.id)}"] [data-gx="mark"]`;
+      // By key the focus stays where it was (the name); by click it stays on the button (3a, R8).
+      const at = document.activeElement;
+      const control = at instanceof HTMLElement ? (at.dataset['gx'] ?? '') : '';
+      const focus =
+        control === 'name' || control === 'mark'
+          ? `.qe-gx-row[data-id="${CSS.escape(row.id)}"] [data-gx="${control}"]`
+          : undefined;
       if (result.kind === 'changed') {
         ctx.edit({
           ...result.change,
-          focus,
+          ...(focus ? { focus } : {}),
           announce: ctx.t(
             result.on ? 'editor.interaction.markCorrect.on' : 'editor.interaction.markCorrect.off',
             { name: api.rowName(row), count: result.change.key?.length ?? 0 },
@@ -148,9 +152,16 @@ const tryIt: TryItSpec = {
     const { t, xml } = ctx;
     const model = readModel(xml, 'qti-hotspot-choice');
     const single = maxChoices(xml) === 1;
-    const group = h('div', 'qe-try-set', { role: 'group', 'aria-label': t('editor.graphic.try.label') });
+    const group = h('div', 'qe-try-set', {
+      role: 'group',
+      'aria-label': t('editor.graphic.try.label'),
+    });
     const buttons = model.rows.map((row, i) => {
-      const b = h('button', 'qe-try-area', { type: 'button', 'data-id': row.id, 'aria-pressed': 'false' });
+      const b = h('button', 'qe-try-area', {
+        type: 'button',
+        'data-id': row.id,
+        'aria-pressed': 'false',
+      });
       b.textContent = row.name.trim() || t('editor.graphic.row.placeholderName', { n: i + 1 });
       b.addEventListener('click', () => {
         const on = b.getAttribute('aria-pressed') !== 'true';
@@ -162,10 +173,16 @@ const tryIt: TryItSpec = {
     });
     host.append(group);
     return {
-      given: () => buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset['id'] ?? ''),
+      given: () =>
+        buttons
+          .filter((b) => b.getAttribute('aria-pressed') === 'true')
+          .map((b) => b.dataset['id'] ?? ''),
       fill: () => {
         for (const b of buttons)
-          b.setAttribute('aria-pressed', ctx.key.includes(b.dataset['id'] ?? '') ? 'true' : 'false');
+          b.setAttribute(
+            'aria-pressed',
+            ctx.key.includes(b.dataset['id'] ?? '') ? 'true' : 'false',
+          );
       },
     };
   },
@@ -234,7 +251,15 @@ export function areaMenu(choice: GraphicSpec['choice'], withKey: boolean) {
         'moveUp',
         'editor.menu.moveUp',
         () => {
-          ctx.edit({ xml: up.model.xml, step: true, announce: ctx.t('editor.graphic.row.moved', { name: row.name, i: model.rows.findIndex((r) => r.id === id), n: model.rows.length }) });
+          ctx.edit({
+            xml: up.model.xml,
+            step: true,
+            announce: ctx.t('editor.graphic.row.moved', {
+              name: row.name,
+              i: model.rows.findIndex((r) => r.id === id),
+              n: model.rows.length,
+            }),
+          });
         },
         up.moved ? {} : { disabled: true, reasonKey: up.reasonKey ?? 'editor.menu.reason.top' },
       ),
@@ -244,7 +269,9 @@ export function areaMenu(choice: GraphicSpec['choice'], withKey: boolean) {
         () => {
           ctx.edit({ xml: down.model.xml, step: true });
         },
-        down.moved ? {} : { disabled: true, reasonKey: down.reasonKey ?? 'editor.menu.reason.bottom' },
+        down.moved
+          ? {}
+          : { disabled: true, reasonKey: down.reasonKey ?? 'editor.menu.reason.bottom' },
       ),
       entry(
         'duplicate',
@@ -274,7 +301,3 @@ export function areaMenu(choice: GraphicSpec['choice'], withKey: boolean) {
 
 attachMenu('hotspot', areaMenu('qti-hotspot-choice', true));
 registerKind(hotspotKind);
-
-void writeModel;
-void elementsOf;
-void idOf;

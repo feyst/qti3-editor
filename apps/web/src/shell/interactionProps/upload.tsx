@@ -2,6 +2,7 @@ import { COMMON_TYPES, typesOf } from '@qti3-editor/editor';
 import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
+import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
 
 /** Properties of the file upload question (overige.md 2.4). The list is a mirror of the rows. */
@@ -30,7 +31,7 @@ export function UploadProperties({ ctx }: { ctx: InteractionPropsContext }) {
       </PropertySection>
       <PropertySection title={editorT('page.props.choice.correct')} count={1} defaultOpen={false}>
         <p className="qe-hint">{editorT('page.props.upload.gives')}</p>
-        {/* 3c scoring: <ScoringChoice ctx={ctx} /> comes with frontend-overig. */}
+        <ScoringChoice ctx={ctx} />
       </PropertySection>
       <PropertySection
         title={editorT('page.props.choice.answerVariable')}

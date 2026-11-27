@@ -9,6 +9,7 @@ import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
+import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
 
 const digits = (v: string) => v.replaceAll(/\D/g, '');
@@ -98,6 +99,9 @@ export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }
             />
           )}
         </Row>
+      </PropertySection>
+      <PropertySection title={editorT('page.props.choice.correct')} count={1} defaultOpen={false}>
+        <ScoringChoice ctx={ctx} />
       </PropertySection>
       <PropertySection title={editorT('page.props.inline.look')} count={2} defaultOpen={false}>
         <Row id="extendedText.counter" label={editorT('page.props.inline.counter')}>

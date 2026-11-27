@@ -95,6 +95,13 @@ export function hintSignature(list: readonly (readonly [string, XmlElement, bool
     .join(';');
 }
 
+/** `setNodeMarkup` on an atom turns its node selection into a text selection; select it again (Properties keeps it). */
+function keepSelected(view: EditorView, tr: Transaction, positions: readonly number[]): void {
+  const sel = view.state.selection;
+  if (sel instanceof NodeSelection && positions.includes(sel.from))
+    tr.setSelection(NodeSelection.create(tr.doc, tr.mapping.map(sel.from)));
+}
+
 /** Sets "students can answer again" on every hint button (one transaction); false when unchanged. */
 export function setAdaptiveOnButtons(view: EditorView, on: boolean): boolean {
   const { tr } = view.state;
@@ -105,7 +112,14 @@ export function setAdaptiveOnButtons(view: EditorView, on: boolean): boolean {
     tr.setNodeMarkup(pos, undefined, { ...node.attrs, editor: { ...state, adaptive: on } });
     changed = true;
   }
-  if (changed) view.dispatch(closeHistory(tr));
+  if (changed) {
+    keepSelected(
+      view,
+      tr,
+      buttonsIn(view.state.doc).map((b) => b.pos),
+    );
+    view.dispatch(closeHistory(tr));
+  }
   return changed;
 }
 
@@ -209,6 +223,7 @@ export function setHintPurpose(view: EditorView, pos: number, hint: boolean): vo
   applyPurpose(tr, pos, idOf(node.attrs['xml'] as XmlElement), hint);
   // The button keeps the selection; a new node object makes its popover and Properties redraw.
   tr.setNodeMarkup(pos, undefined, { ...node.attrs });
+  keepSelected(view, tr, [pos]);
   view.dispatch(tr);
 }
 
@@ -246,11 +261,7 @@ const refuse = (env: CommandEnv, reasonKey: string): CommandResult => {
  * One step, one undo point: the button at the cursor, the feedback block under its paragraph, and
  * (through `state.adaptive`) the adaptive item with the adaptive-safe scoring.
  */
-export function insertHintButton(
-  view: EditorView,
-  env: CommandEnv,
-  _responseIdentifier: string,
-): CommandResult {
+export function insertHintButton(view: EditorView, env: CommandEnv): CommandResult {
   const { state } = view;
   const sel = state.selection;
   const check = canInsert('inlineInteraction', sel.$from);
@@ -421,10 +432,11 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   const root = host.querySelector<HTMLElement>(':scope > .qe-ix') ?? build(host);
   live.set(root, ctx);
   const { t, xml } = ctx;
-  const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
+  const q = (sel: string) => root.querySelector<HTMLElement>(sel);
   const title = q('.qe-ix-title');
   const sentence = q('[data-ix="sentence"]');
-  const adaptive = q<HTMLInputElement>('[data-ix="adaptive"]');
+  const adaptiveEl = q('[data-ix="adaptive"]');
+  const adaptive = adaptiveEl instanceof HTMLInputElement ? adaptiveEl : null;
   const adaptiveText = q('.qe-ix-check span');
   const note = q('[data-ix="note"]');
   const go = q('[data-ix="go-hint"]');
@@ -550,5 +562,5 @@ export const endAttemptKind: InteractionKind = {
   render,
   remove: removeBlock,
   firstControl: '[data-ix="buttonText"]',
-  insert: (view, env, rid) => insertHintButton(view, env, rid),
+  insert: (view, env) => insertHintButton(view, env),
 };

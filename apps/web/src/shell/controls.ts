@@ -559,6 +559,23 @@ export const CONTROLS = {
     where: 'properties',
   },
   // ---- end 3c media ----
+  // ---- 3c scoring ----
+  'scoring.mode': {
+    xsdPath: 'qti-outcome-declaration/@external-scored',
+    labelKey: 'page.props.scoring.mode',
+    where: 'properties',
+  },
+  'scoring.points': {
+    xsdPath: 'qti-outcome-declaration/@normal-maximum',
+    labelKey: 'page.props.scoring.points',
+    where: 'properties',
+  },
+  'scoring.rubric': {
+    xsdPath: 'qti-rubric-block/@view',
+    labelKey: 'page.props.scoring.rubric',
+    where: 'properties',
+  },
+  // ---- end 3c scoring ----
   // ---- 3c slider ----
   'slider.lower': {
     xsdPath: 'qti-slider-interaction/@lower-bound',
@@ -913,5 +930,7 @@ export const qtiName = (id: ControlId): string =>
 
 /** The visible name of a control; page controls use the `editor` namespace. */
 export function controlLabel(info: ControlInfo, t: (key: I18nKey) => string): string {
-  return info.labelKey.startsWith('page.') || info.labelKey.startsWith('editor.') ? editorT(info.labelKey) : t(info.labelKey as I18nKey);
+  return info.labelKey.startsWith('page.') || info.labelKey.startsWith('editor.')
+    ? editorT(info.labelKey)
+    : t(info.labelKey as I18nKey);
 }

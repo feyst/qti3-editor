@@ -43,3 +43,16 @@ Added with the review of ADR 0029:
 A hint rule of an adaptive item without its guard is rewritten with the guard (notice
 `editor.scoring.notice.hintGuard`) only when the author changes something; an untouched item is
 byte for byte as it was.
+
+### PCI notes (overige.md 2.6 and 6, ADR 0010, ADR 0032 point 4; `interactions/pciProblems.ts`)
+
+Added to the page problems by `pageProblemsFor`, located on the custom question.
+
+| Id                           | Severity       | Goes off when                                                                                                                      | Why it is not in the catalog                                                                |
+| ---------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `EDITOR-PCI-OPEN`            | warning        | the check on opening (`checkOpenedPci`, independent `DOMParser`) found places where the written PCI differs from the file on disk  | It reports a limit of the editor, not a property of the QTI.                                |
+| `EDITOR-PCI-FALLBACK-CONFIG` | error          | `qti-interaction-modules` has `fallback-configuration` (ADR 0010); Properties offers the conversion into `secondary-configuration` | The attribute is not in the XSD; the spec text (Implementation Guide) and the XSD disagree. |
+| `EDITOR-PCI-MODULE-MISSING`  | error          | a module's `primary-path` is not in the open package and there is no `fallback-path` in the package (ADR 0025)                     | Depends on the package around the item (`pciEnv.ts`), not on the item.                      |
+| `EDITOR-PCI-MODULE-INTERNET` | warning / note | the primary path (warning) or fallback path (note) is an `http(s)` URL: needs a connection during the test                         | Same.                                                                                       |
+
+With no package open the status of a file is `unknown` and nothing is reported.

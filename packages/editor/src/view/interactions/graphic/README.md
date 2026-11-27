@@ -64,3 +64,64 @@ yet; only a single placeholder is shown), `correct?` (hotspot, green), `number?`
 Pen states (`stage.dataset.mode`): `free`, `draw`, `area`, `point`. Texts go through `options.t` with keys
 `editor.graphic.canvas.*` and `editor.graphic.shape.*`. Mouse: pointer events on the svg; a click on the stage always
 focuses it (R8). A preview of a running gesture is drawn, but the host only hears the end of it.
+
+## Panel framework (3b, `panel.ts`, `areas.ts`, `hotspot.ts`)
+
+Everything the six graphic kinds share. A kind is a `GraphicSpec` plus a kind object; `hotspot.ts` is the
+worked example (copy its structure). The frame is the generic `interaction` node (block atom, `xml`, `key`,
+`editor`) with `ownEvents: true` on the kind: the page leaves every event inside the frame to the panel.
+
+### What a new kind does
+
+1. `registerKind({ element, id, inline: false, ownEvents: true, create, dialog, declare, summary, render, tryIt?, firstControl: '.qe-gx-prompt' })`;
+   `render: (host, ctx) => renderGraphic(spec, host, ctx)`. Add `import './graphic/<kind>'` to `interactions/index.ts`
+   and `attachMenu('<id>', areaMenu(choice, withKey))` (the row menu, `hotspot.ts`).
+2. `create(responseIdentifier, args)`: build the interaction with `pictureElement(pictureArgs(args))` and one
+   placeholder row (`addRow(readModel(base, choice))`). `dialog(args)` returns `pictureDialog(kindId, args)` while
+   `args` lack `src` or `alt`: the insert command then opens the picture dialog (`DialogRequest` kind
+   `graphicImage`, `apps/web/src/shell/GraphicImageDialog.tsx`) and repeats the command with the picture. Nothing is
+   inserted before.
+3. `GraphicSpec` (`panel.ts`):
+   - `choice`: `qti-hotspot-choice` or `qti-associable-hotspot` (`CHOICE_OF` maps interaction to area element);
+   - `canvasKind`: `areas` | `select-point` | `position-object`; `canvasArea(api,row,i)` and `canvasExtra(api)` add
+     what the picture shows (green when correct, numbers of the key, pairs, pieces);
+   - `rowKey`: the key button of a row (`label`, `text`, `pressed`, `toggle`, `answerOffer`); without it rows have none;
+   - `keyAfter(after, key, before)`: what the key becomes when areas are added, removed or moved;
+   - `section(host, api)`: a part under the rows (the grid of graphic associate and graphic gap match); it is drawn on
+     every render, so reuse its DOM; `footer(host, api)` adds footer items;
+   - `noWholePicture`: graphic gap match (HOT-01); `defaultOrder`: the write order when the author did not choose
+     (`listed` for hotspot, `position` for graphic order; `editor.order` holds the choice).
+4. `PanelApi` (what hooks get): `ctx`, `model` (`GraphicModel`: `xml`, `rows`, `image`), `order`, `selected`,
+   `commit(model, extra?)` (one transaction; `extra` is an `EditChange` for key, state, announce, focus),
+   `select(id)`, `say(text)`, `offer(id, wanted)`, `rowName(row)` (names in messages, E2), `focusRow(id, control?)`.
+5. The XML of a kind is only touched through `areas.ts` (below), so every gesture keeps areas, order and
+   `data-qte-not-drawn` in step. Declaration and key go through the generic `declare` / `declaredKey` /
+   `syncDeclaration` of `itemBridge.ts` (the key lives in the node, like 3a).
+
+### `areas.ts` (pure, tested in `test/graphic/areas.test.ts`)
+
+`readModel(xml, choice)` · `writeModel(model, order)` · `addRow` · `removeRow` (null for the last) · `moveRow`
+(`whole picture` stays last) · `duplicateRow` · `setName` · `setArea` · `setShape` · `setUnit` ·
+`placeDrawing(model, area, targetId)` (grafisch.md 2.5: chosen row, else first not drawn, else a new row) ·
+`resizePicture(model, width, height, scale, extraPoints)` (2.8; returns `circlesToPoly`, `outside`, scaled
+`points`) · `withImage` / `readImage` (`img`, `picture` and `object`) · `freeAreaId` · `unnamed` / `notDrawn`
+(AUTH-09, AUTH-14). Rows keep every attribute they do not own (`match-max`, `template-identifier`, ...) and
+coordinates that do not fit their shape (`row.raw`) until the author draws again.
+
+`graphic.setPicture` (`commands.ts`, a page command) changes the picture or its size of the object at `pos`;
+`registerPictureScaler(element, { points(node), apply(node, points) })` lets a kind scale what lives outside the
+areas (select point: its correct points; position object: the place of the object).
+
+### Selection, Properties, tests
+
+- The chosen area is UI state in `selection.ts` (`selectedArea(frame)`, `subscribeSelectedArea`): it never makes the
+  item changed. Properties' `This area` reads it.
+- Properties: `apps/web/src/shell/interactionProps/graphicShared.tsx` has `useGraphic`, `AreaSection`,
+  `PictureSection`, `LookSection`, `MoreSection`, `ReadingOrderSection`; `graphicHotspot.tsx` composes them.
+  Register the panel in `PANELS` and `ACCESSIBILITY` of `interactionProps/index.tsx`. Every control has an id in
+  `controls.ts` (`graphic.*`) and a UI-to-XML test (`graphicHotspot.test.tsx` is the pattern).
+- Insert: one line in `gallery.ts` (`insert('<kind id>')`), the menu item in `menus.ts` and `Shell.tsx`,
+  the key `menu.insert.question.<id>` in `packages/ui` `common.json`.
+- Try it: `kind.tryIt` (`TryItSpec`, see `hotspot.ts`); the score is `scoreItem` (RP engine), never your own.
+- e2e: `apps/web/e2e/graphic-hotspot.spec.ts` is the pattern (picture dialog, pen with keys and mouse, rows, Esc
+  levels, shape menu, Try it, axe, ariaSnapshot). Run with `E2E_PORT=<free port> E2E_OUT=<own dir>`.

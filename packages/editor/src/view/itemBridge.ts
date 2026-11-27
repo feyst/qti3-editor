@@ -14,6 +14,7 @@ import { type PageProblem, pageProblems } from '../page/problems';
 import { bodyOf, interactionIdentifiers } from './choice';
 import { editorProblems, scoringProblems } from './interactions/problems';
 import { kindOf } from './interactions/registry';
+import { defaultScoring } from './interactions/scoringModel';
 import { elementsOf, sameList, textOf } from './interactions/model';
 import './interactions';
 import { pciProblems } from './interactions/pciProblems';
@@ -28,6 +29,7 @@ import {
 import { hasHintRules, hintBlockId } from './scoringHints';
 import {
   isExternalInteraction,
+  readScoringState,
   type ScoredInteraction,
   type ScoringInfo,
   syncScoring,
@@ -48,10 +50,18 @@ function withReadState(
   extra: { pciCheck?: PciOpenCheck } = {},
 ): PMNode {
   const tr = new Transform(doc);
+  let questions = 0;
+  doc.descendants((n) => {
+    if (n.type.name === 'interaction' || n.type.name === 'interaction_inline') questions += 1;
+    return true;
+  });
   doc.descendants((n, pos) => {
     if (n.type.name !== 'interaction' && n.type.name !== 'interaction_inline') return true;
     const xml = n.attrs['xml'] as XmlElement | null;
     let state = xml ? kindOf(xml.name)?.readState?.(root, xml) : null;
+    // ---- 3c scoring ---- who scores this question, from `external-scored` of the opened item
+    const read = xml ? readScoringState(root, xml, questions) : null;
+    if (read) state = { ...state, ...read };
     // ---- 3c pci ----
     if (state && xml?.name === 'qti-portable-custom-interaction' && extra.pciCheck)
       state = { ...state, openCheck: extra.pciCheck };
@@ -63,6 +73,22 @@ function withReadState(
     return true;
   });
   return tr.doc;
+}
+
+/** The scoring choice, its points or a slider range differ from what the opened item says (3c). */
+function scoringStateChanged(
+  root: XmlElement,
+  old: XmlElement,
+  questions: number,
+  state: Readonly<Record<string, unknown>>,
+): boolean {
+  if (state['fixKey'] === true) return true;
+  const read = readScoringState(root, old, questions);
+  const chosen = state['scoring'];
+  if (typeof chosen === 'string' && chosen !== (read?.scoring ?? defaultScoring(old.name)))
+    return true;
+  const points = state['points'];
+  return typeof points === 'number' && points !== read?.points;
 }
 
 const declarationOf = (root: XmlElement, id: string): XmlElement | undefined =>
@@ -364,9 +390,10 @@ function syncDeclarations(
   // Scoring follows the interactions (ADR 0029); only when they or their declarations changed.
   // ---- 3c endattempt ---- hint buttons decide `adaptive`, and which of them have a hint block
   const feedbackNow = feedbackIdsOfDoc(doc);
-  const ordered: ScoredInteraction[] = [...inDoc].map(([id, { xml }]) => ({
+  const ordered: ScoredInteraction[] = [...inDoc].map(([id, { xml, state }]) => ({
     id,
     xml,
+    state,
     ...(xml.name === END_ATTEMPT ? { hint: feedbackNow.has(hintBlockId(id)) } : {}),
   }));
   const adaptiveBefore = original.root.attributes['adaptive'] === 'true';
@@ -394,6 +421,7 @@ function syncDeclarations(
   }
   const scoring = syncScoring(children, {
     adaptive,
+    adaptiveBefore,
     hintsChanged,
     interactions: ordered,
     previousIds: [...originals.keys()],
@@ -422,10 +450,12 @@ function interactionsChanged(
     )
   )
     return true;
-  for (const { id, xml } of now) {
+  for (const { id, xml, state } of now) {
     const old = originals.get(id);
     if (!old || JSON.stringify(withoutBlanks(old)) !== JSON.stringify(withoutBlanks(xml)))
       return true;
+    // ---- 3c scoring ---- who scores, the points and the slider range are editor state
+    if (state && scoringStateChanged(original.root, old, originals.size, state)) return true;
     const before = declarationOf(original.root, id);
     const after = children.find(
       (c): c is XmlElement =>

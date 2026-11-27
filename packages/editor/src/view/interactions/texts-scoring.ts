@@ -1,2 +1,24 @@
-/** English source texts of the scoring editor (`editor.ix.*`, `editor.interaction.*`). */
-export const SCORING_TEXTS = {} as Record<string, string>;
+/** English source texts of the scoring choice (overige.md section 3), shared by every kind. */
+export const SCORING_TEXTS: Record<string, string> = {
+  // The four words as they stand in a sentence.
+  'editor.ix.scoring.auto': 'scored automatically',
+  'editor.ix.scoring.human': 'scored by a person',
+  'editor.ix.scoring.externalMachine': 'scored by another system',
+  'editor.ix.scoring.none': 'not scored',
+  'editor.ix.scoring.label': 'Who scores this answer',
+  'editor.ix.scoring.pointsLabel': 'Highest score, in points',
+  'editor.ix.scoring.storedIn': 'Score stored in',
+  'editor.ix.scoring.chosen': 'This answer is now {{how}}.',
+  // The four words as they stand in Properties.
+  'editor.ix.scoring.p.auto': 'Scored automatically',
+  'editor.ix.scoring.p.human': 'Scored by a person',
+  'editor.ix.scoring.p.externalMachine': 'Scored by another system',
+  'editor.ix.scoring.p.none': 'Not scored',
+  'editor.ix.scoring.reason.cannotCheck': 'A drawing or a file cannot be checked by a rule.',
+  'editor.ix.scoring.reason.media':
+    'Needs a rule on the number of plays: Scoring (step 4).',
+  'editor.ix.scoring.reason.pci': 'Needs a correct answer: Scoring (step 4).',
+  'editor.ix.scoring.reason.button': 'A button has no answer to score.',
+  'editor.ix.scoring.storedHelp':
+    'SCORE is the score of the item. When something in the item is scored automatically, a question scored by a person gets a score of its own (SCORE_…).',
+};

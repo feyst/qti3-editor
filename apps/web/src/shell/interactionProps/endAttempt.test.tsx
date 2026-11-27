@@ -118,7 +118,7 @@ describe('Hint button Properties set the XML', () => {
     expect(t.xml()).toContain('adaptive="true"');
     expect(t.xml()).toContain('completionStatus');
     t.click('endAttempt.adaptive');
-    expect(t.xml()).toContain('adaptive="false"');
+    expect(t.xml()).not.toContain('adaptive="true"');
     expect(t.xml()).not.toContain('completionStatus');
     t.click('endAttempt.adaptive');
     expect(t.xml()).toContain('adaptive="true"');

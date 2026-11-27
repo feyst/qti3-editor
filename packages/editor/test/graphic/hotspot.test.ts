@@ -2,11 +2,7 @@
 import { createItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { createPageEditor } from '../../src/view/createPageEditor';
-import {
-  placeDrawing,
-  readModel,
-  setArea,
-} from '../../src/view/interactions/graphic/areas';
+import { placeDrawing, readModel, setArea } from '../../src/view/interactions/graphic/areas';
 import { rectArea } from '../../src/view/interactions/graphic/geometry';
 import type { DialogRequest, PageEditorCallbacks } from '../../src/view/types';
 import { validateXsd } from '../helpers';
@@ -71,7 +67,11 @@ describe('inserting a hotspot', () => {
     const { page, dialogs } = editor();
     page.run('insert.interaction', { kind: 'hotspot' });
     expect(dialogs).toHaveLength(1);
-    expect(dialogs[0]).toMatchObject({ kind: 'graphicImage', interaction: 'hotspot', mode: 'insert' });
+    expect(dialogs[0]).toMatchObject({
+      kind: 'graphicImage',
+      interaction: 'hotspot',
+      mode: 'insert',
+    });
     expect(page.view.state.doc.textContent).toBe('');
     let objects = 0;
     page.view.state.doc.descendants((n) => {

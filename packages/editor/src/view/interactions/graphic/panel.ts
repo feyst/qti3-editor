@@ -20,7 +20,12 @@ import {
   notDrawn,
   unnamed,
 } from './areas';
-import { type AreaCanvasHandle, type CanvasArea, type CanvasKind, createAreaCanvas } from './canvas';
+import {
+  type AreaCanvasHandle,
+  type CanvasArea,
+  type CanvasKind,
+  createAreaCanvas,
+} from './canvas';
 import { describeShape, type Shape } from './geometry';
 import { setSelectedArea } from './selection';
 
@@ -83,7 +88,12 @@ export interface GraphicSpec {
   /** A section under the rows (the grid of graphic associate and graphic gap match). */
   section?(host: HTMLElement, api: PanelApi): void;
   /** One sentence for the footer and the frame label. */
-  summary(t: Translate, model: GraphicModel, key: readonly string[], state: Record<string, unknown>): string;
+  summary(
+    t: Translate,
+    model: GraphicModel,
+    key: readonly string[],
+    state: Record<string, unknown>,
+  ): string;
   /** Extra footer items after "Add area". */
   footer?(host: HTMLElement, api: PanelApi): void;
 }
@@ -100,7 +110,10 @@ interface Live {
 const live = new WeakMap<HTMLElement, Live>();
 
 /** The order the areas are written in (`editor.order`); a kind has its own default. */
-export const orderOf = (state: Readonly<Record<string, unknown>>, fallback: OrderMode): OrderMode => {
+export const orderOf = (
+  state: Readonly<Record<string, unknown>>,
+  fallback: OrderMode,
+): OrderMode => {
   const v = state['order'];
   return v === 'position' || v === 'listed' || v === 'custom' ? v : fallback;
 };
@@ -163,7 +176,11 @@ export function popupMenu(
     menu.append(li);
     return li;
   });
+  let closed = false;
   const close = (focusBack: boolean) => {
+    // Removing the menu blurs it, and the blur handler would remove it again.
+    if (closed) return;
+    closed = true;
     menu.remove();
     if (focusBack) anchor.focus();
   };
@@ -206,7 +223,7 @@ export function popupMenu(
     onChoose(item.id);
   });
   menu.addEventListener('focusout', (e) => {
-    if (!menu.contains(e.relatedTarget as Node | null)) menu.remove();
+    if (!menu.contains(e.relatedTarget as Node | null)) close(false);
   });
   anchor.insertAdjacentElement('afterend', menu);
   (nodes.find((n) => n.getAttribute('aria-checked') === 'true') ?? nodes[0])?.focus();
@@ -336,7 +353,8 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
       if (command === 'to-atom') api.ctx.selectObject();
       else if (command === 'to-row' && row) api.focusRow(row.id);
       else if (command === 'mark-correct' && row && spec.rowKey) spec.rowKey.toggle(api, row);
-      else if ((command === 'row-up' || command === 'row-down') && row) move(api, row, command === 'row-up' ? -1 : 1);
+      else if ((command === 'row-up' || command === 'row-down') && row)
+        move(api, row, command === 'row-up' ? -1 : 1);
       else if (command === 'row-menu' && row)
         api.ctx.openMenu(
           root.querySelector<HTMLElement>(
@@ -440,7 +458,9 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
     if (!api || !id) return;
     const row = api.model.rows.find((r) => r.id === id);
     if (!row) return;
-    const names = Array.from(root.querySelectorAll<HTMLInputElement>('.qe-gx-row [data-gx="name"]'));
+    const names = Array.from(
+      root.querySelectorAll<HTMLInputElement>('.qe-gx-row [data-gx="name"]'),
+    );
     const inName = target instanceof HTMLInputElement && target.dataset['gx'] === 'name';
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -451,7 +471,7 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
       startPen(api, row);
     } else if (e.key === 'F10' && e.shiftKey) {
       e.preventDefault();
-      api.ctx.openMenu(rowEl?.querySelector<HTMLElement>('[data-gx="menu"]') ?? target);
+      api.ctx.openMenu(rowEl.querySelector<HTMLElement>('[data-gx="menu"]') ?? target);
     } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && spec.rowKey) {
       e.preventDefault();
       spec.rowKey.toggle(api, row);
@@ -478,7 +498,11 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
         const near = names[at - 1] ?? names[at + 1];
         api.commit(removed.model, {
           announce: api.ctx.t('editor.graphic.row.removed'),
-          ...(near ? { focus: `.qe-gx-row[data-id="${CSS.escape(near.closest<HTMLElement>('.qe-gx-row')?.dataset['id'] ?? '')}"] [data-gx="name"]` } : {}),
+          ...(near
+            ? {
+                focus: `.qe-gx-row[data-id="${CSS.escape(near.closest<HTMLElement>('.qe-gx-row')?.dataset['id'] ?? '')}"] [data-gx="name"]`,
+              }
+            : {}),
         });
       }
     }
@@ -508,14 +532,22 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
   // R8: a click on a control keeps the focus in the page.
   root.addEventListener('click', (e) => {
     const target = e.target;
-    if (target instanceof HTMLElement && (document.activeElement === document.body || !document.activeElement))
+    if (
+      target instanceof HTMLElement &&
+      (document.activeElement === document.body || !document.activeElement)
+    )
       target.closest<HTMLElement>('button, input, select, textarea')?.focus();
   });
   return root;
 }
 
 function move(api: PanelApi, row: AreaRow, direction: -1 | 1): void {
-  const moved = moveRow(api.model, row.id, direction, api.order === 'position' ? 'listed' : api.order);
+  const moved = moveRow(
+    api.model,
+    row.id,
+    direction,
+    api.order === 'position' ? 'listed' : api.order,
+  );
   if (!moved.moved) {
     api.say(
       api.ctx.t(
@@ -572,7 +604,11 @@ function openShapeMenu(api: PanelApi, row: AreaRow, button: HTMLElement): void {
         ...(noWhole
           ? {
               disabled: true,
-              reason: t(api.spec.noWholePicture ? 'editor.graphic.row.noWhole' : 'editor.graphic.row.oneWhole'),
+              reason: t(
+                api.spec.noWholePicture
+                  ? 'editor.graphic.row.noWhole'
+                  : 'editor.graphic.row.oneWhole',
+              ),
             }
           : {}),
       };
@@ -697,7 +733,11 @@ export function renderGraphic(spec: GraphicSpec, host: HTMLElement, ctx: RenderC
       const menu = li.querySelector<HTMLElement>('[data-gx="menu"]');
       if (!n || !shape || !name || !pen || !menu) return;
       setText(n, String(i + 1));
-      setAttr(shape, 'aria-label', t('editor.graphic.row.shapeButton', { name: label, shape: shapeName }));
+      setAttr(
+        shape,
+        'aria-label',
+        t('editor.graphic.row.shapeButton', { name: label, shape: shapeName }),
+      );
       setText(shape, t(`editor.graphic.shape.icon.${row.area.shape}`));
       setValue(name, row.name);
       setAttr(name, 'aria-label', t('editor.graphic.row.nameLabel', { n: i + 1 }));

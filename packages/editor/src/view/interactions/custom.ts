@@ -13,10 +13,13 @@ export const CUSTOM_INTERACTION = 'qti-custom-interaction';
 
 /** The XML of the element as written, for display only. */
 export function xmlSource(xml: XmlElement): string {
-  return serializeXml({ declaration: null, prologue: [], root: xml, epilogue: [] } as never, {
-    declaration: false,
-    pretty: true,
-  }).trimEnd();
+  return serializeXml(
+    { declaration: null, prologue: [], root: xml, epilogue: [] },
+    {
+      declaration: false,
+      pretty: true,
+    },
+  ).trimEnd();
 }
 
 const live = new WeakMap<HTMLElement, RenderContext>();
@@ -25,7 +28,10 @@ function build(host: HTMLElement): HTMLElement {
   const root = h('div', 'qe-ix qe-ix-pop qe-ix-custom');
   const title = h('p', 'qe-ix-title');
   const card = h('p', 'qe-ix-hint', { 'data-ix': 'card' });
-  const label = h('p', 'qe-ix-title', { 'data-ix': 'xml-label', id: `${String(Math.random()).slice(2, 8)}-xml` });
+  const label = h('p', 'qe-ix-title', {
+    'data-ix': 'xml-label',
+    id: `${String(Math.random()).slice(2, 8)}-xml`,
+  });
   const source = h('pre', 'qe-ix-source', {
     'data-ix': 'xml',
     tabindex: '0',
@@ -44,7 +50,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   const root = host.querySelector<HTMLElement>(':scope > .qe-ix') ?? build(host);
   live.set(root, ctx);
   const { t, xml } = ctx;
-  const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
+  const q = (sel: string) => root.querySelector<HTMLElement>(sel);
   const title = q('.qe-ix-title');
   const card = q('[data-ix="card"]');
   const label = q('[data-ix="xml-label"]');

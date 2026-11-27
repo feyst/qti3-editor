@@ -188,7 +188,7 @@ export interface InteractionKind {
    * Inline kinds: more to do when the object is deleted, in the same transaction (the hint block
    * of a hint button). `tr` still holds the object; return what to announce, if different.
    */
-  remove?(tr: Transaction, pos: number, node: PMNode, t: Translate): string | void;
+  remove?(tr: Transaction, pos: number, node: PMNode, t: Translate): string | undefined;
   /**
    * Custom insertion (inline kinds, kinds made from selected text). Without it the page inserts
    * a block object made by `create`. `responseIdentifier` is free in the item.

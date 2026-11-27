@@ -1,8 +1,4 @@
-import {
-  graphic,
-  type EditChange,
-  withAttr,
-} from '@qti3-editor/editor';
+import { graphic, type EditChange, withAttr } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
 import { useState, useSyncExternalStore } from 'react';
@@ -28,7 +24,7 @@ export interface GraphicProps {
   /** The chosen row of the page, if any. */
   row: graphic.AreaRow | null;
   /** Writes a changed model (one transaction); `extra` adds key and editor state. */
-  commit(model: graphic.GraphicModel, extra?: EditChange): void;
+  commit: (model: graphic.GraphicModel, extra?: EditChange) => void;
 }
 
 /** The model of the object and the chosen area, kept in step with the page. */
@@ -39,9 +35,8 @@ export function useGraphic(
 ): GraphicProps {
   const { editor, pos } = ctx.sel;
   const frame = editor.view.nodeDOM(pos);
-  const chosen = useSyncExternalStore(
-    graphic.subscribeSelectedArea,
-    () => graphic.selectedArea(frame instanceof Element ? frame : null),
+  const chosen = useSyncExternalStore(graphic.subscribeSelectedArea, () =>
+    graphic.selectedArea(frame instanceof Element ? frame : null),
   );
   const model = graphic.readModel(ctx.xml, choice);
   const order = graphic.orderOf(ctx.state, defaultOrder);
@@ -104,7 +99,8 @@ function NumberRow({
 
 /** This area: name, shape, unit, exact coordinates, show only when. */
 export function AreaSection({ g }: { g: GraphicProps }) {
-  const { row, model, order, commit, ctx } = g;
+  const { row, model, order, commit } = g;
+  const { editor: pageEditor } = g.ctx.sel;
   if (!row) {
     return (
       <PropertySection title={editorT('editor.graphic.props.thisArea')} count={0}>
@@ -118,7 +114,8 @@ export function AreaSection({ g }: { g: GraphicProps }) {
   };
   const point = (i: number) => area.points[i] ?? { x: 0, y: 0 };
   const hide = row.el.attributes['template-identifier'];
-  const when = hide === undefined ? 'always' : row.el.attributes['show-hide'] === 'hide' ? 'hide' : 'show';
+  const when =
+    hide === undefined ? 'always' : row.el.attributes['show-hide'] === 'hide' ? 'hide' : 'show';
   return (
     <PropertySection title={editorT('editor.graphic.props.thisArea')} count={4}>
       <TextRow
@@ -138,7 +135,7 @@ export function AreaSection({ g }: { g: GraphicProps }) {
             onChange={(e) => {
               const result = graphic.setShape(model, row.id, e.target.value as Shape, order);
               if (result.reasonKey) {
-                ctx.sel.editor.announce(editorT(result.reasonKey));
+                pageEditor.announce(editorT(result.reasonKey));
                 return;
               }
               commit(result.model);
@@ -408,9 +405,10 @@ function PolyPoints({ area, set }: { area: Area; set: (a: Area, announce?: strin
 
 /** This picture: description (never empty), size with the scaling of 2.8, Change picture. */
 export function PictureSection({ g }: { g: GraphicProps }) {
-  const { model, commit, ctx, order } = g;
+  const { model, commit, order } = g;
   const { image } = model;
-  const { editor, pos } = ctx.sel;
+  const { xml: interactionXml } = g.ctx;
+  const { editor, pos } = g.ctx.sel;
   const { store } = useShell();
   const docId = useShellState((st) => st.activeId);
   const [keep, setKeep] = useState(true);
@@ -481,7 +479,10 @@ export function PictureSection({ g }: { g: GraphicProps }) {
           resize(keep ? Math.max(1, Math.round(h * ratio)) : image.width, h);
         }}
       />
-      <Row id="graphic.picture.keepProportions" label={editorT('editor.graphic.props.keepProportions')}>
+      <Row
+        id="graphic.picture.keepProportions"
+        label={editorT('editor.graphic.props.keepProportions')}
+      >
         {(f) => (
           <input
             {...f}
@@ -517,7 +518,7 @@ export function PictureSection({ g }: { g: GraphicProps }) {
               store.getState().update(docId, (d) => {
                 d.page.dialog = {
                   kind: 'graphicImage',
-                  interaction: ctx.xml.name,
+                  interaction: interactionXml.name,
                   mode: 'change',
                   pos,
                   src: image.src,
@@ -539,7 +540,11 @@ export function PictureSection({ g }: { g: GraphicProps }) {
 const LOOK = [
   ['graphic.look.selectionsDark', 'qti-selections-dark', 'editor.graphic.props.selectionsDark'],
   ['graphic.look.selectionsLight', 'qti-selections-light', 'editor.graphic.props.selectionsLight'],
-  ['graphic.look.unselectedHidden', 'qti-unselected-hidden', 'editor.graphic.props.unselectedHidden'],
+  [
+    'graphic.look.unselectedHidden',
+    'qti-unselected-hidden',
+    'editor.graphic.props.unselectedHidden',
+  ],
 ] as const;
 
 const classesOf = (xml: XmlElement): string[] =>
@@ -551,7 +556,11 @@ export function LookSection({ g }: { g: GraphicProps }) {
   const { xml, apply } = ctx;
   const tokens = classesOf(xml);
   return (
-    <PropertySection title={editorT('editor.graphic.props.look')} count={LOOK.length} defaultOpen={false}>
+    <PropertySection
+      title={editorT('editor.graphic.props.look')}
+      count={LOOK.length}
+      defaultOpen={false}
+    >
       {LOOK.map(([id, token, label]) => (
         <Row key={id} id={id} label={editorT(label)}>
           {(f) => (
@@ -564,7 +573,10 @@ export function LookSection({ g }: { g: GraphicProps }) {
                 const next = e.target.checked
                   ? [...tokens, token]
                   : tokens.filter((x) => x !== token);
-                apply({ xml: withAttr(xml, 'class', next.length ? next.join(' ') : null), step: true });
+                apply({
+                  xml: withAttr(xml, 'class', next.length ? next.join(' ') : null),
+                  step: true,
+                });
               }}
             />
           )}
@@ -619,7 +631,13 @@ export function MoreSection({ g, messages = true }: { g: GraphicProps; messages?
 }
 
 /** Accessibility › Reading order, with the count of described areas (AUTH-09). */
-export function ReadingOrderSection({ g, offerCustom = false }: { g: GraphicProps; offerCustom?: boolean }) {
+export function ReadingOrderSection({
+  g,
+  offerCustom = false,
+}: {
+  g: GraphicProps;
+  offerCustom?: boolean;
+}) {
   const { model, order, ctx } = g;
   const described = model.rows.length - graphic.unnamed(model).length;
   return (
@@ -627,7 +645,11 @@ export function ReadingOrderSection({ g, offerCustom = false }: { g: GraphicProp
       <p className="qe-hint" role="status">
         {editorT('editor.graphic.props.described', { n: described, total: model.rows.length })}
       </p>
-      <Row id="graphic.readingOrder" label={editorT('editor.graphic.props.readingOrder')} extra={{ hint: editorT('editor.graphic.props.orderHelp') }}>
+      <Row
+        id="graphic.readingOrder"
+        label={editorT('editor.graphic.props.readingOrder')}
+        extra={{ hint: editorT('editor.graphic.props.orderHelp') }}
+      >
         {(f) => (
           <select
             {...f}

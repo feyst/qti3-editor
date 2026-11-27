@@ -13,6 +13,8 @@ export const PROBLEM_TEXTS = {
   'editor.scoring.split':
     'The {{total}} points scored by a person are kept on question {{rid}}. Divide them over the questions.',
   'editor.scoring.notice.maxUpdated': 'The maximum score was out of step and is now updated.',
+  'editor.scoring.notice.adaptiveCustom':
+    'This item is now adaptive: scoring becomes custom. Add a hint button instead if you only want hints.',
   'editor.scoring.notice.hintGuard': 'A hint rule was rewritten so that a hint is added only once.',
   'editor.scoring.maxUnknown': 'The maximum score is unknown.',
   'editor.scoring.notice.templateToStandard':

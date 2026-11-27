@@ -236,6 +236,12 @@ export const APP_TEXTS = {
   'page.props.upload.storage': 'Answer storage: one file.',
   // ---- end 3c media ----
   'page.props.id': 'Identifier',
+  'page.props.scoring.mode': 'Scoring',
+  'page.props.scoring.points': 'Highest score',
+  'page.props.scoring.storedIn': 'Stored in',
+  'page.props.scoring.rubric': 'For the scorer',
+  'page.props.scoring.rubricHelp':
+    'Adds a block with instructions for the scorer after this question.',
   // ---- 3c slider ----
   'page.props.slider.lower': 'Runs from',
   'page.props.slider.upper': 'Runs to',

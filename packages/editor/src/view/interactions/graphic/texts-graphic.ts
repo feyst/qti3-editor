@@ -23,10 +23,11 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.row.shapeMenu': 'Shape',
   'editor.graphic.row.shapeOnPicture': 'Shape it on the picture (F2)',
   'editor.graphic.row.exactCoordinates': 'Exact coordinates…',
-  'editor.graphic.row.coordinatesInProperties': 'The exact coordinates are in Properties, under This area.',
+  'editor.graphic.row.coordinatesInProperties':
+    'The exact coordinates are in Properties, under This area.',
   'editor.graphic.row.shapeChanged': 'The shape of {{name}} is now {{shape}}.',
   'editor.graphic.row.penButton': 'Shape {{name}} on the picture (F2)',
-  'editor.graphic.row.pen': 'Draw',
+  'editor.graphic.row.pen': 'Shape',
   'editor.graphic.row.menuButton': 'Actions for {{name}}',
   'editor.graphic.row.markLabel': 'Mark correct, {{name}}',
   'editor.graphic.row.notDrawn': 'not drawn yet',
@@ -50,7 +51,8 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.shape.icon.ellipse': '⬭',
   'editor.graphic.shape.icon.default': '⛶',
   // ---- offer, Try it, menu
-  'editor.graphic.offer.text': 'Students can click only one area now. Let them click up to {{count}}?',
+  'editor.graphic.offer.text':
+    'Students can click only one area now. Let them click up to {{count}}?',
   'editor.graphic.offer.yes': 'Let students click up to {{count}}',
   'editor.graphic.offer.no': 'No, replace the correct area',
   'editor.graphic.try.label': 'Areas of the picture',

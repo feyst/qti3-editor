@@ -109,3 +109,5 @@ export { pciProblems } from './pciProblems';
 export * as graphic from './graphic';
 export { GRAPHIC_TEXTS } from './graphic/texts-graphic';
 export { GRAPHIC_CANVAS_TEXTS } from './graphic/texts-canvas';
+export * from './scorerRubric';
+export { scoreNameOf } from './ixCommon';

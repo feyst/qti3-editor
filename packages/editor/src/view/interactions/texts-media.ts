@@ -3,16 +3,6 @@
  * Every sentence is one key with named placeholders; `_one`/`_other` are plural forms.
  */
 export const MEDIA_TEXTS: Record<string, string> = {
-  // The scoring choice as it stands in a sentence (also the names of the four words).
-  'editor.ix.scoring.auto': 'scored automatically',
-  'editor.ix.scoring.human': 'scored by a person',
-  'editor.ix.scoring.externalMachine': 'scored by another system',
-  'editor.ix.scoring.none': 'not scored',
-  'editor.ix.scoring.label': 'Who scores this answer',
-  'editor.ix.scoring.pointsLabel': 'Highest score, in points',
-  'editor.ix.scoring.storedIn': 'Score stored in',
-  'editor.ix.scoring.chosen': 'This answer is now {{how}}.',
-
   // ---- media ----
   'editor.ix.media.sentence.unlimited':
     'Students can play this {{howOften}} and must play it at least {{minPlays}} times. It starts {{start}} and at the end it {{atEnd}}. The item records how often it was played ({{answerName}}).',

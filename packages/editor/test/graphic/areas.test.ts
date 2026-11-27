@@ -22,6 +22,11 @@ const picture = { src: 'images/plant.png', alt: 'A plant', width: 600, height: 3
 
 const fresh = () => readModel(createHotspot('RESPONSE', picture).xml, CHOICE);
 
+const only = <T>(value: T | undefined): T => {
+  if (value === undefined) throw new Error('expected a value');
+  return value;
+};
+
 const xmlOfRows = (xml: XmlElement) =>
   xml.children.filter((c): c is XmlElement => c.kind === 'element' && c.name === CHOICE);
 
@@ -87,8 +92,12 @@ describe('rows', () => {
   it('moves and duplicates, keeping other attributes', () => {
     let m = addRow(fresh()).model;
     const withAttr: XmlElement = {
-      ...xmlOfRows(m.xml)[0]!,
-      attributes: { ...xmlOfRows(m.xml)[0]!.attributes, 'template-identifier': 'X', 'show-hide': 'show' },
+      ...only(xmlOfRows(m.xml)[0]),
+      attributes: {
+        ...only(xmlOfRows(m.xml)[0]).attributes,
+        'template-identifier': 'X',
+        'show-hide': 'show',
+      },
     };
     m = readModel(
       { ...m.xml, children: m.xml.children.map((c) => (c === xmlOfRows(m.xml)[0] ? withAttr : c)) },
@@ -96,7 +105,7 @@ describe('rows', () => {
     );
     const copy = duplicateRow(m, 'A1');
     expect(copy?.model.rows.map((r) => r.id)).toEqual(['A1', 'A3', 'A2']);
-    expect(xmlOfRows(copy!.model.xml)[1]?.attributes['template-identifier']).toBe('X');
+    expect(xmlOfRows(only(copy ?? undefined).model.xml)[1]?.attributes['template-identifier']).toBe('X');
     const moved = moveRow(m, 'A1', 1);
     expect(moved.model.rows.map((r) => r.id)).toEqual(['A2', 'A1']);
   });

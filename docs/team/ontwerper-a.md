@@ -30,4 +30,4 @@ Niets onaf.
 
 ## Volgende stap
 Wachten op de jury van stap 4. Wint A: afwerken in `04-scoring/definitief/` met de overnames, plus een
-bouwspec. De ADR 0029-voorstellen laten toetsen door de spec-analist.
+bouwspec. De drie ADR 0029-voorstellen zijn besloten (commit 58def18); daar is niets meer voor nodig.

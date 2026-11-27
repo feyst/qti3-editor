@@ -72,7 +72,11 @@ export function HotspotProperties({ ctx }: { ctx: InteractionPropsContext }) {
                   value={min}
                   onChange={(e) => {
                     apply({
-                      xml: setPick(xml, max, Math.max(0, Number.parseInt(e.target.value || '0', 10))),
+                      xml: setPick(
+                        xml,
+                        max,
+                        Math.max(0, Number.parseInt(e.target.value || '0', 10)),
+                      ),
                       step: true,
                     });
                   }}
@@ -90,7 +94,10 @@ export function HotspotProperties({ ctx }: { ctx: InteractionPropsContext }) {
                 checked={min >= 1}
                 onChange={(e) => {
                   // POS-01/MINMAX: 0 is never written; an answer is required means 1.
-                  apply({ xml: withAttr(xml, 'min-choices', e.target.checked ? '1' : null), step: true });
+                  apply({
+                    xml: withAttr(xml, 'min-choices', e.target.checked ? '1' : null),
+                    step: true,
+                  });
                 }}
               />
             )}
@@ -112,7 +119,9 @@ export function HotspotProperties({ ctx }: { ctx: InteractionPropsContext }) {
                       checked={key.includes(row.id)}
                       onChange={(e) => {
                         apply({
-                          key: e.target.checked ? [...key, row.id] : key.filter((k) => k !== row.id),
+                          key: e.target.checked
+                            ? [...key, row.id]
+                            : key.filter((k) => k !== row.id),
                           step: true,
                         });
                       }}

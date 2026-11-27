@@ -1,8 +1,4 @@
-import {
-  QTI_ASI_NAMESPACE,
-  type XmlElement,
-  type XmlNode,
-} from '@qti3-editor/qti-model';
+import { QTI_ASI_NAMESPACE, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
 import { elementsOf, textOf, withAttr, withChildren } from '../model';
 import {
   type Area,
@@ -148,9 +144,7 @@ export function withImage(
     if (pic.name === 'picture') {
       return withChildren(
         pic,
-        pic.children.map((c) =>
-          c.kind === 'element' && c.name === 'img' ? edit(c, false) : c,
-        ),
+        pic.children.map((c) => (c.kind === 'element' && c.name === 'img' ? edit(c, false) : c)),
       );
     }
     return edit(pic, pic.name === 'object');
@@ -168,7 +162,7 @@ export function withImage(
       c.kind === 'element' && c.name === 'qti-position-object-stage'
         ? withChildren(
             c,
-            c.children.map((s) => (isPictureEl(s) && s.kind === 'element' ? apply(s) : s)),
+            c.children.map((s) => (isPictureEl(s) ? apply(s) : s)),
           )
         : c,
     ),
@@ -187,7 +181,9 @@ export const blankChoice = (name: ChoiceName): XmlElement => ({
 });
 
 /** The picture as an element for a new interaction (grafisch.md 7.1: `img` with width and height). */
-export function pictureElement(info: Pick<ImageInfo, 'src' | 'alt' | 'width' | 'height'>): XmlElement {
+export function pictureElement(
+  info: Pick<ImageInfo, 'src' | 'alt' | 'width' | 'height'>,
+): XmlElement {
   const attributes: Record<string, string> = {
     src: info.src,
     alt: info.alt,
@@ -232,7 +228,7 @@ export function readModel(xml: XmlElement, choice: ChoiceName): GraphicModel {
 // ---- writing --------------------------------------------------------------------------------------
 
 function rowElement(m: GraphicModel, row: AreaRow): XmlElement {
-  let attributes: Record<string, string> = {};
+  const attributes: Record<string, string> = {};
   for (const [k, v] of Object.entries(row.el.attributes))
     if (v !== undefined && !OWNED.has(k)) attributes[k] = v;
   attributes['identifier'] = row.id;
@@ -245,7 +241,7 @@ function rowElement(m: GraphicModel, row: AreaRow): XmlElement {
   }
   if (row.name !== '') attributes['hotspot-label'] = row.name;
   if (!row.placed) attributes[NOT_DRAWN] = 'true';
-  return { ...row.el, attributes: attributes as XmlElement['attributes'] };
+  return { ...row.el, attributes };
 }
 
 /** HOT-01: "Whole picture" is always written last. */
@@ -263,24 +259,24 @@ export function writeOrder(rows: readonly AreaRow[], order: OrderMode): AreaRow[
 export function writeModel(m: GraphicModel, order: OrderMode = 'listed'): XmlElement {
   const written = writeOrder(m.rows, order).map((row) => rowElement(m, row));
   const children: XmlNode[] = [];
-  let placed = false;
   const afterPicture = m.xml.children.findIndex(isPictureEl);
+  const hadAreas = m.xml.children.some((x) => x.kind === 'element' && x.name === m.choice);
+  const state = { placed: false };
   m.xml.children.forEach((c, i) => {
     if (c.kind === 'element' && c.name === m.choice) {
-      if (!placed) {
+      if (!state.placed) {
         children.push(...written);
-        placed = true;
+        state.placed = true;
       }
       return;
     }
     children.push(c);
-    if (!placed && i === afterPicture && !m.xml.children.some((x) => x.kind === 'element' && x.name === m.choice)) {
+    if (!state.placed && !hadAreas && i === afterPicture) {
       children.push(...written);
-      placed = true;
+      state.placed = true;
     }
   });
-  if (!placed) children.push(...written);
-  return withChildren(m.xml, children);
+  return withChildren(m.xml, state.placed ? children : [...children, ...written]);
 }
 
 /** The model after `change` has been written into its XML (so `xml` and `rows` stay in step). */
@@ -334,7 +330,14 @@ export function addRow(m: GraphicModel, order: OrderMode = 'listed', row?: AreaR
 /** Removing the last area is refused (the object is never empty). */
 export function removeRow(m: GraphicModel, id: string, order: OrderMode = 'listed'): Edited | null {
   if (m.rows.length <= 1) return null;
-  return { model: rebuild(m, m.rows.filter((r) => r.id !== id), order), id: null };
+  return {
+    model: rebuild(
+      m,
+      m.rows.filter((r) => r.id !== id),
+      order,
+    ),
+    id: null,
+  };
 }
 
 export const canRemove = (m: GraphicModel): boolean => m.rows.length > 1;
@@ -361,7 +364,11 @@ export function moveRow(
   return { model: rebuild(m, rows, order), moved: true };
 }
 
-export function duplicateRow(m: GraphicModel, id: string, order: OrderMode = 'listed'): Edited | null {
+export function duplicateRow(
+  m: GraphicModel,
+  id: string,
+  order: OrderMode = 'listed',
+): Edited | null {
   const row = m.rows.find((r) => r.id === id);
   if (!row || row.area.shape === 'default') return null;
   const copy: AreaRow = {
@@ -378,7 +385,12 @@ export function duplicateRow(m: GraphicModel, id: string, order: OrderMode = 'li
   return { model: rebuild(m, defaultsLast(rows), order), id: copy.id };
 }
 
-export function setName(m: GraphicModel, id: string, name: string, order: OrderMode = 'listed'): GraphicModel {
+export function setName(
+  m: GraphicModel,
+  id: string,
+  name: string,
+  order: OrderMode = 'listed',
+): GraphicModel {
   return rebuild(
     m,
     m.rows.map((r) => (r.id === id ? { ...r, name } : r)),
@@ -416,8 +428,7 @@ export function setShape(
   if (!row) return { model: m };
   if (shape === 'default' && m.rows.some((r) => r.id !== id && r.area.shape === 'default'))
     return { model: m, reasonKey: 'editor.graphic.row.oneWhole' };
-  const area =
-    shape === 'default' ? defaultArea() : convertShape(row.area, shape, m.image);
+  const area = shape === 'default' ? defaultArea() : convertShape(row.area, shape, m.image);
   return { model: setArea(m, id, area, order) };
 }
 

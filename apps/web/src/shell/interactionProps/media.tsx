@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
+import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
 
 const PLAYER_CONTROL: Record<PlayerAttr, ControlId> = {
@@ -125,7 +126,7 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
       </PropertySection>
       <PropertySection title={editorT('page.props.choice.correct')} count={1} defaultOpen={false}>
         <p className="qe-hint">{editorT('page.props.media.gives')}</p>
-        {/* 3c scoring: <ScoringChoice ctx={ctx} /> comes with frontend-overig. */}
+        <ScoringChoice ctx={ctx} />
       </PropertySection>
       <PropertySection title={editorT('page.props.pairs.look')} count={7} defaultOpen={false}>
         <Row id="media.shownAs" label={editorT('page.props.media.shownAs')}>

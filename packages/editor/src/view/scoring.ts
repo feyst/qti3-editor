@@ -1,5 +1,6 @@
 import { createElement, rp, text, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
 import { elementsOf } from './interactions/model';
+import { defaultScoring, SCORING_MODES, type ScoringMode } from './interactions/scoringModel';
 import {
   appendHintRules,
   hasHintRules,
@@ -40,6 +41,8 @@ export interface ScoringInfo {
 export interface ScoredInteraction {
   id: string;
   xml: XmlElement;
+  /** Editor state of the object: `scoring`, `points`, `range` (see `interactions/scoringModel.ts`). */
+  state?: Readonly<Record<string, unknown>>;
   // ---- 3c endattempt ----
   /** An end attempt button: a feedback block `HINT_<id>` follows it ("shows a hint"). */
   hint?: boolean;
@@ -108,6 +111,79 @@ function rule(kind: RuleKind, id: string): XmlElement {
     q('qti-not', {}, [q('qti-is-null', {}, [variable(id)])]),
     sumScore(q(map, { identifier: id })),
   );
+}
+
+// ---- 3c scoring choice (overige.md section 3, 5.2, 5.4) ------------------------------------------
+
+/** The scoring of a question: the author's choice, else the kind's default (a rule that exists wins over "none"). */
+function modeOf(i: ScoredInteraction, children: readonly XmlNode[]): ScoringMode {
+  const chosen = i.state?.['scoring'];
+  const picked = SCORING_MODES.find((m) => m === chosen);
+  if (picked) return picked;
+  const fallback = defaultScoring(i.xml.name);
+  return fallback === 'none' && ruleKindOf(responseDecl(children, i.id)) !== null
+    ? 'auto'
+    : fallback;
+}
+
+const isExternalMode = (m: ScoringMode | undefined): boolean =>
+  m === 'human' || m === 'externalMachine';
+
+/** Points the author set for a question that a person or another system scores. */
+const explicitPoints = (i: ScoredInteraction): number | null => {
+  const n = i.state?.['points'];
+  return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+/** `[lo, hi]` of the slider range the author chose, or `null`. */
+function rangeOfState(i: ScoredInteraction): [number, number] | null {
+  const r = i.state?.['range'];
+  return Array.isArray(r) &&
+    r.length === 2 &&
+    typeof r[0] === 'number' &&
+    typeof r[1] === 'number' &&
+    r[0] <= r[1]
+    ? [r[0], r[1]]
+    : null;
+}
+
+/** The range rule of ADR 0029 section 2: `and(gte(R, lo), lte(R, hi))` adds `n` points. */
+function rangeRule(id: string, lo: number, hi: number, baseType: string, n: number): XmlElement {
+  const bound = (v: number) =>
+    q('qti-base-value', { 'base-type': baseType }, [textNode(String(v))]);
+  return condition(
+    q('qti-and', {}, [
+      q('qti-gte', {}, [variable(id), bound(lo)]),
+      q('qti-lte', {}, [variable(id), bound(hi)]),
+    ]),
+    sumScore(float(fmt(n))),
+  );
+}
+
+/**
+ * What the opened item says about who scores this question: `external-scored` on `SCORE_<rid>`, or
+ * on `SCORE` when the item has one question (its points). `null` when nothing is external.
+ */
+export function readScoringState(
+  root: XmlElement,
+  xml: XmlElement,
+  questions: number,
+): { scoring: ScoringMode; points?: number } | null {
+  const id = xml.attributes['response-identifier'] ?? '';
+  const outcomes = elementsOf(root, 'qti-outcome-declaration').filter(
+    (o) => o.attributes['external-scored'] !== undefined,
+  );
+  const own = outcomes.find((o) => {
+    const name = o.attributes['identifier'] ?? '';
+    return name === `SCORE_${id}` || name.startsWith(`SCORE_${id}_`);
+  });
+  const total = outcomes.find((o) => o.attributes['identifier'] === RULE_SCORE);
+  const decl = own ?? (defaultScoring(xml.name) === 'auto' ? undefined : total);
+  if (!decl) return null;
+  const scoring = decl.attributes['external-scored'] === 'human' ? 'human' : 'externalMachine';
+  const n = Number(decl.attributes['normal-maximum']);
+  const known = decl.attributes['normal-maximum'] !== undefined && Number.isFinite(n);
+  return { scoring, ...(known && (own || questions === 1) ? { points: n } : {}) };
 }
 
 // ---- reading the declarations -------------------------------------------------------------------
@@ -427,6 +503,8 @@ export interface SyncOptions {
   previousExternal?: number;
   /** The interactions or their response declarations differ from the opened item. */
   changed: boolean;
+  /** `adaptive` of the opened item (a switch to adaptive without hint buttons makes the scoring custom). */
+  adaptiveBefore?: boolean;
   // ---- 3c endattempt ----
   /** The hint buttons, their purpose or their count-attempt, or `adaptive` differ from the opened item. */
   hintsChanged?: boolean;
@@ -607,6 +685,14 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
     if (options.changed) upgradeHints(children, info);
     // ---- 3c endattempt ---- hint buttons added, removed or changed: the hint rules follow (2a).
     if (options.hintsChanged) syncHintRules(children, options, info);
+    // ADR 0029 section 1: an adaptive item without hint buttons has rules of its own.
+    if (!interactions.some((i) => i.xml.name === 'qti-end-attempt-interaction')) {
+      if (options.adaptiveBefore === false)
+        info.notices.push('editor.scoring.notice.adaptiveCustom');
+      const done = finish();
+      done.form = 'custom';
+      return done;
+    }
     return finish();
   }
   // ---- 3c endattempt ---- not adaptive any more: the hint rules of the adaptive form go.
@@ -624,8 +710,9 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
     );
   })();
 
-  const external = interactions.filter((i) => EXTERNAL.has(i.xml.name));
-  const automatic = interactions.filter((i) => !EXTERNAL.has(i.xml.name));
+  const modes = new Map(interactions.map((i) => [i.id, modeOf(i, children)]));
+  const external = interactions.filter((i) => isExternalMode(modes.get(i.id)));
+  const automatic = interactions.filter((i) => modes.get(i.id) === 'auto');
   // Rules the editor cannot make itself (a range, a margin, other points than 1) are kept as read.
   const keptRules = new Map(
     before.rules
@@ -636,9 +723,14 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
     (i): { i: ScoredInteraction; kind: RuleKind | 'range' | 'margin'; n: number }[] => {
       const kept = keptRules.get(i.id);
       const kind = ruleKindOf(responseDecl(children, i.id));
-      if (kept && (kept.kind === 'range' || kind === 'correct'))
+      const chosenRange = rangeOfState(i);
+      if (chosenRange && kind === 'correct')
+        return [{ i, kind: 'range', n: kept?.kind === 'range' ? kept.n : 1 }];
+      if (kept?.kind === 'range' && i.state?.['range'] !== null && !chosenRange)
+        return [{ i, kind: 'range', n: kept.n }];
+      if (kept && kept.kind !== 'range' && kind === 'correct')
         return [{ i, kind: kept.kind, n: kept.n }];
-      return kind ? [{ i, kind, n: 1 }] : [];
+      return kind ? [{ i, kind, n: kept?.kind === 'range' ? kept.n : 1 }] : [];
     },
   );
 
@@ -708,6 +800,26 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
       () => outcome(name, {}, null),
     );
   }
+  // Who scores each question and its points, as the author chose (overige.md section 3).
+  if (mixed) {
+    for (const e of external) {
+      const name = wanted.get(e.id);
+      if (!name) continue;
+      const pts = explicitPoints(e);
+      const by = modes.get(e.id) === 'externalMachine' ? 'externalMachine' : 'human';
+      putOutcome(
+        children,
+        name,
+        (d) =>
+          withAttr(
+            pts === null ? d : withAttr(d, 'normal-maximum', fmt(pts)),
+            'external-scored',
+            by,
+          ),
+        () => outcome(name, {}, null),
+      );
+    }
+  }
   // The first automatically scored question moves `external-scored` from SCORE to SCORE_<rid>.
   if (mixed && externalBefore) info.notices.push('editor.scoring.notice.externalMoved');
   // The last one gone: the SCORE_<rid> outcomes go back into SCORE.
@@ -732,15 +844,27 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
           ? external.length
           : oldTotal + Math.max(0, external.length - previous);
     } else total = external.length;
+    if (external.some((e) => explicitPoints(e) !== null)) {
+      // The author's points per question; for the others what the opened item says, else 1 (new).
+      const parts = external.map((e): number | null => {
+        const own = explicitPoints(e);
+        if (own !== null) return own;
+        if (splitBefore.length > 0)
+          return points(
+            splitBefore.find((o) => (o.attributes['identifier'] ?? '').startsWith(`SCORE_${e.id}`)),
+          );
+        if (externalBefore) return external.length === 1 ? oldTotal : null;
+        return 1;
+      });
+      total = parts.every((v): v is number => v !== null) ? parts.reduce((a, b) => a + b, 0) : null;
+    }
+    const by = external.some((e) => modes.get(e.id) === 'human') ? 'human' : 'externalMachine';
     const text = total === null ? null : fmt(total);
     putOutcome(
       children,
       RULE_SCORE,
       (d) =>
-        withDefault(
-          withAttr(withAttr(d, 'external-scored', 'human'), 'normal-maximum', text),
-          null,
-        ),
+        withDefault(withAttr(withAttr(d, 'external-scored', by), 'normal-maximum', text), null),
       () => outcome(RULE_SCORE, {}, null),
     );
     if (text === null) ensureMaxScoreOff(children);
@@ -761,6 +885,7 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
     !options.noTemplate &&
     interactions.length === 1 &&
     interactions[0]?.id === 'RESPONSE' &&
+    automatic.length === 1 &&
     external.length === 0 &&
     before.tail.length === 0 &&
     before.lookups.length === 0 &&
@@ -796,6 +921,20 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
   // The standard form: zeroing, one rule per keyed response in document order, then feedback.
   const rules = planned.map((p) => {
     const kept = keptRules.get(p.i.id);
+    if (p.kind === 'range') {
+      const chosen = rangeOfState(p.i);
+      const old = kept?.kind === 'range' ? rangeBounds(kept.element) : null;
+      if (kept && old && (!chosen || (old[0] === chosen[0] && old[1] === chosen[1])))
+        return kept.element;
+      if (chosen)
+        return rangeRule(
+          p.i.id,
+          chosen[0],
+          chosen[1],
+          responseDecl(children, p.i.id)?.attributes['base-type'] ?? 'integer',
+          p.n,
+        );
+    }
     return kept && p.kind === kept.kind ? kept.element : rule(p.kind as RuleKind, p.i.id);
   });
   if (rules.length === 0 && before.tail.length === 0 && before.lookups.length === 0) {
@@ -871,7 +1010,12 @@ function syncHintRules(children: XmlNode[], options: SyncOptions, info: ScoringI
     children.splice(0, children.length, ...stripped);
   } else if (hadRules) return;
   const buttons = options.interactions.filter(isHintButton);
-  if (buttons.length === 0 && hadRules) info.notices.push('editor.scoring.notice.hintsLastGone');
+  if (buttons.length === 0) {
+    // The last button is gone: its rules go, nothing new is written for an adaptive item; the
+    // author is offered adaptive=false (the plain form follows when it is turned off).
+    if (hadRules) info.notices.push('editor.scoring.notice.hintsLastGone');
+    return;
+  }
   const questions = options.interactions.filter((i) => !isHintButton(i));
   const inner = syncScoring(children, {
     ...options,

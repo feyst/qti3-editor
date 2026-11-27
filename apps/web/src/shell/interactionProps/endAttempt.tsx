@@ -8,6 +8,7 @@ import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
+import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
 
 /** Properties of the hint button (overige.md 2.5): the button, what it gives, what follows. */
@@ -76,7 +77,7 @@ export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) 
         </Row>
       </PropertySection>
       <PropertySection title={editorT('page.props.choice.correct')} count={2} defaultOpen={false}>
-        {/* TODO(frontend-overig): <ScoringChoice ctx={ctx} /> — only "not scored" is possible here. */}
+        <ScoringChoice ctx={ctx} />
         <p className="qe-hint">
           {editorT('page.props.endAttempt.whatItGives')}:{' '}
           {editorT('page.props.endAttempt.givesNothing')}

@@ -1,11 +1,5 @@
 // @vitest-environment jsdom
-import {
-  createItem,
-  parseItem,
-  serializeItem,
-  type ItemDocument,
-  type XmlElement,
-} from '@qti3-editor/qti-model';
+import { createItem, parseItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { createPageEditor } from '../../src/view/createPageEditor';
 import { initialDoc, pageProblemsFor, writeItem } from '../../src/view/itemBridge';
@@ -142,9 +136,7 @@ function replacePci<T extends XmlElement>(el: T, next: XmlElement): T {
   if (el.name === PCI) return next as T;
   return {
     ...el,
-    children: el.children.map((c) =>
-      c.kind === 'element' ? replacePci(c, next) : c,
-    ) as T['children'],
+    children: el.children.map((c) => (c.kind === 'element' ? replacePci(c, next) : c)),
   };
 }
 
@@ -417,7 +409,7 @@ describe('PCI: the difference on saving', () => {
       { text: serializeItem(after), item: after },
     );
     expect(diff.identical).toBe(false);
-    expect(diff.changes.map((c) => `${c.kind}:${c.name}`)).toEqual([
+    expect(diff.changes.map((c) => `${c.kind}:${c.name ?? ''}`)).toEqual([
       'setting:label-min',
       'settingAdded:extra',
     ]);

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
+import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
 
 const digits = (v: string) => v.replaceAll(/\D/g, '');
@@ -27,7 +28,7 @@ export function DrawingProperties({ ctx }: { ctx: InteractionPropsContext }) {
       </PropertySection>
       <PropertySection title={editorT('page.props.choice.correct')} count={1} defaultOpen={false}>
         <p className="qe-hint">{editorT('page.props.drawing.gives')}</p>
-        {/* 3c scoring: <ScoringChoice ctx={ctx} /> comes with frontend-overig. */}
+        <ScoringChoice ctx={ctx} />
       </PropertySection>
       <PropertySection title={editorT('page.props.pairs.look')} count={4} defaultOpen={false}>
         <TextRow

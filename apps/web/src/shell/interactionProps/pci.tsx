@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
+import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -161,7 +162,7 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
             ? editorT('page.props.pci.correctKept', { values: key.join(', ') })
             : editorT('page.props.pci.correctNone')}
         </p>
-        {/* TODO(frontend-overig): <ScoringChoice ctx={ctx} /> once the shared component exists. */}
+        <ScoringChoice ctx={ctx} />
         <p className="qe-hint">{editorT('page.props.pci.scoringLater')}</p>
       </PropertySection>
       <PropertySection title={editorT('page.props.inline.look')} count={2} defaultOpen={false}>
