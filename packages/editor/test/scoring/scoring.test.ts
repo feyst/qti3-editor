@@ -12,6 +12,7 @@ import { nodeType } from '../../src/page/schemaAccess';
 import { kindById } from '../../src/view/interactions';
 import { initialDoc, scoringStatus, writeItem } from '../../src/view/itemBridge';
 import { scoreItem } from '../../src/view/scoreItem';
+import { scoringProblems } from '../../src/view/interactions/problems';
 import { formOf, maxOf, recognise } from '../../src/view/scoring';
 import { validateXsd } from '../helpers';
 
@@ -512,4 +513,175 @@ describe('the other ADR 0029 examples are recognised and kept as read', () => {
     expect(scoringStatus(example, initialDoc(example)).form).toBe('external');
     expect(el(written, 'qti-response-processing')).toBeUndefined();
   });
+});
+
+describe('what is kept and what is reported (lead review)', () => {
+  const raw = (name: string) =>
+    readFileSync(
+      new URL(`../../../../docs/besluiten/voorbeelden/${name}`, import.meta.url),
+      'utf8',
+    );
+  const normalMax = (it: ItemDocument, id: string) =>
+    els(it, 'qti-outcome-declaration').find((o) => o.attributes['identifier'] === id)?.attributes[
+      'normal-maximum'
+    ];
+  const ruleIds = (it: ItemDocument, doc: PMNode) =>
+    scoringProblems(scoringStatus(it, doc)).map((p) => p.problem.ruleId);
+
+  it('only external to mixed: 1 point per question when the total is the number of questions', () => {
+    const example = parseItem(
+      raw('0029-alleen-extern.xml').replace('normal-maximum="8"', 'normal-maximum="2"'),
+    );
+    const doc = withNode(example, choiceNode('RESPONSE_3', ['A']));
+    const written = writeItem(example, doc);
+    expect(normalMax(written, 'SCORE_RESPONSE_1')).toBe('1');
+    expect(normalMax(written, 'SCORE_RESPONSE_2')).toBe('1');
+    expect(ruleIds(example, doc)).not.toContain('EDITOR-SCORING-SPLIT');
+  });
+
+  it('only external to mixed: another total is never divided silently; it is kept on the first question and reported', () => {
+    const example = parseItem(raw('0029-alleen-extern.xml'));
+    const doc = withNode(example, choiceNode('RESPONSE_3', ['A']));
+    const written = writeItem(example, doc);
+    expect(normalMax(written, 'SCORE_RESPONSE_1')).toBe('8');
+    expect(normalMax(written, 'SCORE_RESPONSE_2')).toBeUndefined();
+    const status = scoringStatus(example, doc);
+    expect(status.split).toEqual({ total: 8, question: 'RESPONSE_1' });
+    const problem = scoringProblems(status).find(
+      (p) => p.problem.ruleId === 'EDITOR-SCORING-SPLIT',
+    );
+    expect(problem?.problem.severity).toBe('warning');
+    expect(problem?.problem.params).toMatchObject({ total: 8, rid: 'RESPONSE_1' });
+  });
+
+  it('mixed to only external: the SCORE_<rid> points add up to the total; unknown points leave it unknown', async () => {
+    const example = parseItem(raw('0029-alleen-extern.xml'));
+    const mixedDoc = withNode(example, choiceNode('RESPONSE_3', ['A']));
+    const mixed = writeItem(example, mixedDoc);
+    // Give the second question its points: 3 and 5.
+    const give = (it: ItemDocument, id: string, value: string): ItemDocument => ({
+      ...it,
+      root: {
+        ...it.root,
+        children: it.root.children.map((c) =>
+          c.kind === 'element' && c.attributes['identifier'] === id
+            ? { ...c, attributes: { ...c.attributes, 'normal-maximum': value } }
+            : c,
+        ),
+      },
+    });
+    const known = give(give(mixed, 'SCORE_RESPONSE_1', '3'), 'SCORE_RESPONSE_2', '5');
+    const doc = initialDoc(known);
+    const kept: PMNode[] = [];
+    doc.forEach((n) => {
+      if (
+        (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'] !==
+        'RESPONSE_3'
+      )
+        kept.push(n);
+    });
+    const back = writeItem(known, doc.type.create(doc.attrs, Fragment.fromArray(kept)));
+    expect(normalMax(back, 'SCORE')).toBe('8');
+    expect(outcomeIds(back)).not.toContain('SCORE_RESPONSE_1');
+    await valid(back);
+    // With the second question's points unknown the total is unknown, not made up.
+    const doc2 = initialDoc(mixed);
+    const kept2: PMNode[] = [];
+    doc2.forEach((n) => {
+      if (
+        (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'] !==
+        'RESPONSE_3'
+      )
+        kept2.push(n);
+    });
+    const reduced = doc2.type.create(doc2.attrs, Fragment.fromArray(kept2));
+    const unknown = writeItem(mixed, reduced);
+    expect(normalMax(unknown, 'SCORE')).toBeUndefined();
+    expect(scoringStatus(mixed, reduced).maxKnown).toBe(false);
+  });
+
+  it('a range rule whose correct response lies outside [lo, hi] stays recognised and is reported', () => {
+    const fine = parseItem(raw('0029-adaptief-bereik-extern.xml'));
+    expect(scoringStatus(fine, initialDoc(fine)).rangeOutside).toEqual([]);
+    const outside = parseItem(
+      raw('0029-adaptief-bereik-extern.xml').replace(
+        '<qti-value>85</qti-value>',
+        '<qti-value>95</qti-value>',
+      ),
+    );
+    const status = scoringStatus(outside, initialDoc(outside));
+    expect(status.rangeOutside).toEqual(['RESPONSE_1']);
+    expect(status.form).toBe('standard');
+    expect(scoringProblems(status).map((p) => p.problem.ruleId)).toContain('EDITOR-RANGE-KEY');
+  });
+
+  it('a MAXSCORE that is out of step is reported, not changed on opening; a rewrite updates it with a notice', () => {
+    const xml = raw('0029-standaard-rp-meerdere-interacties.xml');
+    const off = parseItem(
+      xml.replace(
+        '<qti-value>4</qti-value>\n    </qti-default-value>\n  </qti-outcome-declaration>\n  <qti-item-body>',
+        '<qti-value>9</qti-value>\n    </qti-default-value>\n  </qti-outcome-declaration>\n  <qti-item-body>',
+      ),
+    );
+    const status = scoringStatus(off, initialDoc(off));
+    expect(status.maxMismatch).toEqual({ found: 9, computed: 4 });
+    expect(outsideBody(writeItem(off, initialDoc(off)))).toEqual(outsideBody(off));
+    expect(ruleIds(off, initialDoc(off))).toContain('EDITOR-MAX-MISMATCH');
+    const doc = withNode(off, choiceNode('RESPONSE_4', ['B']));
+    const written = writeItem(off, doc);
+    expect(
+      JSON.stringify(
+        els(written, 'qti-outcome-declaration').find(
+          (o) => o.attributes['identifier'] === 'MAXSCORE',
+        ),
+      ),
+    ).toContain('"5"');
+    expect(scoringStatus(off, doc).notices).toContain('editor.scoring.notice.maxUpdated');
+  });
+
+  it('the adaptive example: hints with their guard are recognised and kept; an old hint rule is mended only when something changes', () => {
+    const current = parseItem(raw('0029-adaptief-bereik-extern.xml'));
+    const keyChange = (it: ItemDocument) =>
+      writeItem(it, withKeyOf(it, 'RESPONSE_2', ['GREEN', 'x']));
+    expect(compact(el(keyChange(current), 'qti-response-processing'))).toBe(
+      compact(el(current, 'qti-response-processing')),
+    );
+
+    const guarded =
+      /<qti-and>\s*<qti-variable identifier="HINT_1"\/>[\s\S]*?<\/qti-and>(?=\s*<qti-set-outcome-value identifier="FEEDBACK")/;
+    const oldXml = raw('0029-adaptief-bereik-extern.xml').replace(
+      guarded,
+      '<qti-variable identifier="HINT_1"/>',
+    );
+    expect(oldXml).not.toBe(raw('0029-adaptief-bereik-extern.xml'));
+    const old = parseItem(oldXml);
+    // Untouched: byte for byte.
+    expect(outsideBody(writeItem(old, initialDoc(old)))).toEqual(outsideBody(old));
+    // Changed: the guard is back, with a notice.
+    const mended = keyChange(old);
+    expect(compact(el(mended, 'qti-response-processing'))).toBe(
+      compact(el(current, 'qti-response-processing')),
+    );
+    expect(scoringStatus(old, withKeyOf(old, 'RESPONSE_2', ['GREEN', 'x'])).notices).toContain(
+      'editor.scoring.notice.hintGuard',
+    );
+  });
+
+  /** The document with the key of one interaction replaced. */
+  function withKeyOf(original: ItemDocument, rid: string, key: string[]): PMNode {
+    const doc = initialDoc(original);
+    const kids: PMNode[] = [];
+    const patch = (n: PMNode): PMNode => {
+      const xml = n.attrs['xml'] as XmlElement | undefined;
+      if (xml?.attributes['response-identifier'] === rid)
+        return n.type.create({ ...n.attrs, key }, n.content, n.marks);
+      return n.isLeaf
+        ? n
+        : n.copy(
+            Fragment.fromArray(Array.from({ length: n.childCount }, (_, i) => patch(n.child(i)))),
+          );
+    };
+    doc.forEach((n) => kids.push(patch(n)));
+    return doc.type.create(doc.attrs, Fragment.fromArray(kids));
+  }
 });

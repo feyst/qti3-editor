@@ -16,7 +16,12 @@ import { editorProblems, scoringProblems } from './interactions/problems';
 import { kindOf } from './interactions/registry';
 import { elementsOf, sameList, textOf } from './interactions/model';
 import './interactions';
-import { type ScoredInteraction, type ScoringInfo, syncScoring } from './scoring';
+import {
+  isExternalInteraction,
+  type ScoredInteraction,
+  type ScoringInfo,
+  syncScoring,
+} from './scoring';
 
 /** The document of the item body, or one empty paragraph when the item has none. */
 export function initialDoc(item: ItemDocument): PMNode {
@@ -344,6 +349,7 @@ function syncDeclarations(
     adaptive: written.root.attributes['adaptive'] === 'true',
     interactions: ordered,
     previousIds: [...originals.keys()],
+    previousExternal: [...originals.values()].filter((x) => isExternalInteraction(x.name)).length,
     changed: interactionsChanged(original, children, ordered, originals),
   });
   if (JSON.stringify(children) !== JSON.stringify(written.root.children)) changed = true;

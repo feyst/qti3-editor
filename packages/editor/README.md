@@ -31,3 +31,15 @@ scoring was written for this item, which is editor behaviour and not a QTI fact.
 
 Scoring is only rewritten when the interactions or their response declarations differ from the
 opened item; adaptive items and unrecognised response processing are never touched.
+
+Added with the review of ADR 0029:
+
+| Id                     | Severity | Goes off when                                                                                                                                                                                                                  | Why it is not in the catalog                                                                 |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `EDITOR-SCORING-SPLIT` | warning  | the points scored by a person (the total of `SCORE`) could not be divided over the questions when an automatically scored question came in: the total is kept on the first external question and the others have no points yet | Dividing points is the author's decision, not a QTI fact.                                    |
+| `EDITOR-RANGE-KEY`     | warning  | the correct response of a range rule lies outside its `[lo, hi]` (the rule stays as it is)                                                                                                                                     | The rule is valid; the correct response only serves the shown solution (ADR 0029 section 2). |
+| `EDITOR-MAX-MISMATCH`  | note     | `MAXSCORE` differs from the sum of the rules when the item is opened; nothing is changed until the scoring is rewritten, which updates it (with `editor.scoring.notice.maxUpdated`)                                            | `MAXSCORE` is a free outcome; the sum is the editor's rule (ADR 0029 section 3).             |
+
+A hint rule of an adaptive item without its guard is rewritten with the guard (notice
+`editor.scoring.notice.hintGuard`) only when the author changes something; an untouched item is
+byte for byte as it was.

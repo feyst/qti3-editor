@@ -98,8 +98,13 @@ export function editorProblems(doc: PMNode): PageProblem[] {
  * unknown. They belong to the item, not to a place on the page (`pos: null`).
  */
 export function scoringProblems(info: ScoringInfo): PageProblem[] {
-  const note = (ruleId: string, key: string, params: Record<string, string | number> = {}) => ({
-    problem: problem(ruleId, 'qti-response-processing', key, params, 'note'),
+  const note = (
+    ruleId: string,
+    key: string,
+    params: Record<string, string | number> = {},
+    severity: Problem['severity'] = 'note',
+  ) => ({
+    problem: problem(ruleId, 'qti-response-processing', key, params, severity),
     pos: null,
   });
   const out: PageProblem[] = info.notices.map((key) => note('EDITOR-SCORING-CHANGED', key));
@@ -108,6 +113,24 @@ export function scoringProblems(info: ScoringInfo): PageProblem[] {
     for (const rid of info.unreferenced)
       out.push(note('EDITOR-SCORING-CUSTOM', 'editor.scoring.customHint', { rid }));
   }
+  for (const rid of info.rangeOutside)
+    out.push(note('EDITOR-RANGE-KEY', 'editor.scoring.rangeKey', { rid }, 'warning'));
+  if (info.maxMismatch)
+    out.push(
+      note('EDITOR-MAX-MISMATCH', 'editor.scoring.maxMismatch', {
+        found: info.maxMismatch.found,
+        computed: info.maxMismatch.computed,
+      }),
+    );
+  if (info.split)
+    out.push(
+      note(
+        'EDITOR-SCORING-SPLIT',
+        'editor.scoring.split',
+        { total: info.split.total, rid: info.split.question },
+        'warning',
+      ),
+    );
   if ((info.form === 'standard' || info.form === 'external') && !info.maxKnown)
     out.push(note('EDITOR-MAX-UNKNOWN', 'editor.scoring.maxUnknown'));
   return out;

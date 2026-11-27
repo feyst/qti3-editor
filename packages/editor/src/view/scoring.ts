@@ -22,6 +22,12 @@ export interface ScoringInfo {
   notices: string[];
   /** Response identifiers of interactions that no rule of a custom response processing mentions. */
   unreferenced: string[];
+  /** Range rules whose correct response lies outside [lo, hi] (the form stays recognised). */
+  rangeOutside: string[];
+  /** MAXSCORE differs from the sum of the rules; nothing is changed until the scoring is rewritten. */
+  maxMismatch: { found: number; computed: number } | null;
+  /** The points scored by a person could not be divided over the questions: kept on the first one. */
+  split: { total: number; question: string } | null;
 }
 
 export interface ScoredInteraction {
@@ -30,6 +36,7 @@ export interface ScoredInteraction {
 }
 
 const RULE_SCORE = 'SCORE';
+
 const TEMPLATES = ['match_correct', 'map_response', 'map_response_point'] as const;
 type TemplateName = (typeof TEMPLATES)[number];
 
@@ -39,6 +46,8 @@ const EXTERNAL = new Set([
   'qti-drawing-interaction',
   'qti-upload-interaction',
 ]);
+
+export const isExternalInteraction = (name: string): boolean => EXTERNAL.has(name);
 
 // ---- XML helpers --------------------------------------------------------------------------------
 
@@ -229,10 +238,7 @@ function knownRule(el: XmlElement, ids: readonly string[]): Known | null {
   }
   if (test.name === 'qti-not') {
     const inner = operands[0];
-    const id =
-      inner && isEl(inner, 'qti-is-null')
-        ? idOfVariable(meaningful(inner)[0])
-        : undefined;
+    const id = inner && isEl(inner, 'qti-is-null') ? idOfVariable(meaningful(inner)[0]) : undefined;
     for (const [mapName, kind] of [
       ['qti-map-response', 'mapping'],
       ['qti-map-response-point', 'area'],
@@ -404,8 +410,109 @@ export interface SyncOptions {
   interactions: readonly ScoredInteraction[];
   /** Response identifiers of the interactions of the opened item (rules of removed ones are dropped). */
   previousIds?: readonly string[];
+  /** How many interactions of the opened item were scored by a person. */
+  previousExternal?: number;
   /** The interactions or their response declarations differ from the opened item. */
   changed: boolean;
+}
+
+const textOf0 = (el: XmlElement | undefined): string => {
+  const value = el ? elementsOf(el, 'qti-default-value')[0] : undefined;
+  const v = value ? elementsOf(value, 'qti-value')[0] : undefined;
+  return v
+    ? v.children
+        .map((c) => (c.kind === 'text' ? c.value : ''))
+        .join('')
+        .trim()
+    : '';
+};
+
+/** lo and hi of a range rule (`and(gte(R, lo), lte(R, hi))`). */
+function rangeBounds(rule: XmlElement): [number | null, number | null] {
+  const test = rule.children
+    .filter((c): c is XmlElement => isEl(c, 'qti-response-if'))[0]
+    ?.children.filter((c): c is XmlElement => isEl(c))[0];
+  const [gte, lte] = (test?.children ?? []).filter((c): c is XmlElement => isEl(c));
+  const bound = (op: XmlElement | undefined): number | null => {
+    const base = op?.children.filter((c): c is XmlElement => isEl(c, 'qti-base-value'))[0];
+    const n = Number(
+      base?.children
+        .map((c) => (c.kind === 'text' ? c.value : ''))
+        .join('')
+        .trim(),
+    );
+    return base && Number.isFinite(n) ? n : null;
+  };
+  return [bound(gte), bound(lte)];
+}
+
+const declKeyNumber = (decl: XmlElement): number | null => {
+  const value = elementsOf(elementsOf(decl, 'qti-correct-response')[0] ?? decl, 'qti-value')[0];
+  const n = Number(
+    value?.children
+      .map((c) => (c.kind === 'text' ? c.value : ''))
+      .join('')
+      .trim(),
+  );
+  return value && Number.isFinite(n) ? n : null;
+};
+
+/** The sum of the maxima of the recognised rules (ADR 0029 section 3); `null` when unbounded. */
+function ruleTotal(
+  children: readonly XmlNode[],
+  rules: readonly Known[],
+  interactions: readonly ScoredInteraction[],
+): number | null {
+  let total = 0;
+  for (const r of rules) {
+    const interaction = interactions.find((i) => i.id === r.id);
+    const max = maxOf(
+      r.kind,
+      responseDecl(children, r.id),
+      interaction?.xml ?? ({} as XmlElement),
+      r.n,
+    );
+    if (max === null) return null;
+    total += max;
+  }
+  return total;
+}
+
+/**
+ * A hint rule without its guard (`if H: FEEDBACK := multiple(FEEDBACK, HINT_H)`) adds the hint
+ * again at every attempt; it is rewritten with the guard of ADR 0029 section 2a.
+ */
+function upgradeHints(children: XmlNode[], info: ScoringInfo): void {
+  const at = children.findIndex((c) => isEl(c, 'qti-response-processing'));
+  const rpEl = children[at];
+  if (!rpEl || !isEl(rpEl)) return;
+  const upgraded: boolean[] = [];
+  const next = rpEl.children.map((part) => {
+    if (!isEl(part, 'qti-response-condition')) return part;
+    const only = meaningful(part);
+    const branch = only[0];
+    if (only.length !== 1 || !branch || !isEl(branch, 'qti-response-if')) return part;
+    const [test, action] = meaningful(branch);
+    if (!test || !action || !isEl(test, 'qti-variable') || !isEl(action, 'qti-set-outcome-value'))
+      return part;
+    if (action.attributes['identifier'] !== 'FEEDBACK') return part;
+    const multiple = meaningful(action)[0];
+    const [self, hint] = multiple && isEl(multiple, 'qti-multiple') ? meaningful(multiple) : [];
+    if (!self || sig(self) !== sig(variable('FEEDBACK')) || !hint || !isEl(hint, 'qti-base-value'))
+      return part;
+    upgraded.push(true);
+    const guard = q('qti-and', {}, [
+      test,
+      q('qti-or', {}, [
+        q('qti-is-null', {}, [variable('FEEDBACK')]),
+        q('qti-not', {}, [q('qti-member', {}, [hint, variable('FEEDBACK')])]),
+      ]),
+    ]);
+    return q('qti-response-condition', {}, [q('qti-response-if', {}, [guard, action])]);
+  });
+  if (upgraded.length === 0) return;
+  children[at] = { ...rpEl, children: next };
+  info.notices.push('editor.scoring.notice.hintGuard');
 }
 
 /** The scoring form of the item as it stands. */
@@ -427,7 +534,15 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
   const { interactions } = options;
   const ids = interactions.map((i) => i.id);
   const before = recognise(children, [...new Set([...ids, ...(options.previousIds ?? [])])]);
-  const info: ScoringInfo = { form: 'none', maxKnown: true, notices: [], unreferenced: [] };
+  const info: ScoringInfo = {
+    form: 'none',
+    maxKnown: true,
+    notices: [],
+    unreferenced: [],
+    rangeOutside: [],
+    maxMismatch: null,
+    split: null,
+  };
   const finish = (): ScoringInfo => {
     info.form = formOf(children, ids);
     const scoreDecl = outcomeDecl(children, RULE_SCORE);
@@ -437,6 +552,24 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
         : info.form === 'external'
           ? scoreDecl?.attributes['normal-maximum'] !== undefined
           : true;
+    if (info.form === 'standard') {
+      const known = recognise(children, ids);
+      for (const r of known.rules) {
+        if (r.kind !== 'range') continue;
+        const [lo, hi] = rangeBounds(r.element);
+        const decl = responseDecl(children, r.id);
+        const key = decl ? declKeyNumber(decl) : null;
+        if (lo !== null && hi !== null && key !== null && (key < lo || key > hi))
+          info.rangeOutside.push(r.id);
+      }
+      const total = ruleTotal(children, known.rules, interactions);
+      const found = Number(
+        (outcomeDecl(children, 'MAXSCORE') ? textOf0(outcomeDecl(children, 'MAXSCORE')) : '') ||
+          NaN,
+      );
+      if (total !== null && Number.isFinite(found) && Math.abs(found - total) > 1e-9)
+        info.maxMismatch = { found, computed: total };
+    }
     if (info.form === 'custom') {
       const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
       const body = rpEl ? JSON.stringify(rpEl) : '';
@@ -447,7 +580,22 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
     return info;
   };
 
-  if (options.adaptive || before.form === 'custom' || !options.changed) return finish();
+  if (options.adaptive) {
+    // Adaptive items keep their response processing; only a hint rule without its guard is mended.
+    if (options.changed) upgradeHints(children, info);
+    return finish();
+  }
+  if (before.form === 'custom' || !options.changed) return finish();
+  const priorMismatch = (() => {
+    const total = ruleTotal(children, before.rules, interactions);
+    const found = Number(textOf0(outcomeDecl(children, 'MAXSCORE')) || NaN);
+    return (
+      before.form === 'standard' &&
+      total !== null &&
+      Number.isFinite(found) &&
+      Math.abs(found - total) > 1e-9
+    );
+  })();
 
   const external = interactions.filter((i) => EXTERNAL.has(i.xml.name));
   const automatic = interactions.filter((i) => !EXTERNAL.has(i.xml.name));
@@ -502,11 +650,34 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
     const at = children.indexOf(old);
     if (at >= 0) children.splice(at, 1);
   }
-  for (const name of wanted.values()) {
+  // Outcomes of questions that already had one stay as they are; new ones get 1 point, except the
+  // move from SCORE (one total for everything) to SCORE_<rid> (below).
+  const points = (o: XmlElement | undefined): number | null => {
+    const n = Number(o?.attributes['normal-maximum']);
+    return o?.attributes['normal-maximum'] !== undefined && Number.isFinite(n) ? n : null;
+  };
+  const oldTotal = points(scoreBefore);
+  const fresh = [...wanted].filter(
+    ([id]) => !splitBefore.some((o) => o.attributes['identifier'] === wanted.get(id)),
+  );
+  for (const [index, [id, name]] of fresh.entries()) {
+    let normal: string | null = '1';
+    if (externalBefore && splitBefore.length === 0 && oldTotal !== null) {
+      // From "everything is scored by a person" to a mix: keep the author's total (ADR 0029 section 5).
+      if (oldTotal === external.length) normal = '1';
+      else if (external.length === 1) normal = fmt(oldTotal);
+      else if (index === 0) {
+        normal = fmt(oldTotal);
+        info.split = { total: oldTotal, question: id };
+      } else normal = null;
+    }
     putOutcome(
       children,
       name,
-      (d) => withAttr(withAttr(d, 'external-scored', 'human'), 'normal-maximum', '1'),
+      (d) => {
+        const marked = withAttr(d, 'external-scored', 'human');
+        return withAttr(marked, 'normal-maximum', normal);
+      },
       () => outcome(name, {}, null),
     );
   }
@@ -517,23 +688,42 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
     info.notices.push('editor.scoring.notice.externalMerged');
 
   if (onlyExternal) {
-    const total = fmt(external.length);
+    // The total: the sum of the points of the questions (merged back), or what the author had,
+    // plus 1 for every question added; 1 per question for a new item.
+    let total: number | null;
+    if (splitBefore.length > 0) {
+      const found = external.map((e) =>
+        points(
+          splitBefore.find((o) => (o.attributes['identifier'] ?? '').startsWith(`SCORE_${e.id}`)),
+        ),
+      );
+      total = found.every((v): v is number => v !== null) ? found.reduce((a, b) => a + b, 0) : null;
+    } else if (externalBefore && oldTotal !== null) {
+      const previous = options.previousExternal ?? 0;
+      total =
+        oldTotal === previous
+          ? external.length
+          : oldTotal + Math.max(0, external.length - previous);
+    } else total = external.length;
+    const text = total === null ? null : fmt(total);
     putOutcome(
       children,
       RULE_SCORE,
       (d) =>
         withDefault(
-          withAttr(withAttr(d, 'external-scored', 'human'), 'normal-maximum', total),
+          withAttr(withAttr(d, 'external-scored', 'human'), 'normal-maximum', text),
           null,
         ),
       () => outcome(RULE_SCORE, {}, null),
     );
-    putOutcome(
-      children,
-      'MAXSCORE',
-      (d) => withDefault(d, total),
-      () => outcome('MAXSCORE', {}, total),
-    );
+    if (text === null) ensureMaxScoreOff(children);
+    else
+      putOutcome(
+        children,
+        'MAXSCORE',
+        (d) => withDefault(d, text),
+        () => outcome('MAXSCORE', {}, text),
+      );
     // Feedback rules after the scoring stay where they are; without any, no response processing.
     if (before.tail.length === 0) setRp(children, null);
     return finish();
@@ -599,6 +789,7 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
     next = elementsOf(next, 'qti-default-value').length > 0 ? next : withDefault(next, '0');
     return withAttr(next, 'normal-maximum', total);
   });
+  if (priorMismatch) info.notices.push('editor.scoring.notice.maxUpdated');
   if (total === null) ensureMaxScoreOff(children);
   else
     putOutcome(
