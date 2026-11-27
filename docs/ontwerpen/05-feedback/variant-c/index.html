@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback situations</title>
+<link rel="stylesheet" href="../../00b-visuele-herziening/definitief/bron/src/tokens/tokens.css">
+<style>
+/* Step 5, variant C (shell and base styles taken from 3b/definitief). Shell = ADR 0012, page = ADR 0019, interaction pattern = ADR 0023, tokens = ADR 0005. */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--qe-panel); color: var(--qe-text); font: var(--qe-fs-ui)/1.45 var(--qe-font-ui); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: 1px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; vertical-align: -3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--qe-text-muted); }
+.qn { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); display: none; }
+.show-qn .qn { display: inline; }
+kbd { font: var(--qe-fs-s) var(--qe-font-mono); border: 1px solid var(--qe-rule-strong); border-bottom-width: 2px; border-radius: 2px; padding: 0 3px; background: var(--qe-surface); }
+
+.demo { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 16px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); }
+.demo h1 { margin: 0; font-size: var(--qe-fs-l); }
+.path { list-style: none; margin: 0; padding: 6px 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--qe-fs-m); color: var(--qe-text-muted); border-bottom: 1px solid var(--qe-rule); }
+.path li::before { content: "○ "; } .path li.done { color: var(--qe-ok); } .path li.done::before { content: "✓ "; }
+.stage { padding: 12px 16px 28px; overflow-x: auto; }
+.note { font-size: var(--qe-fs-m); color: var(--qe-text-muted); max-width: 120ch; margin: 8px 0 0; }
+
+.window { min-width: 1240px; height: 900px; display: flex; flex-direction: column; background: var(--qe-chrome); border: 1px solid var(--qe-rule-strong); position: relative; overflow: hidden; }
+.titlebar { height: 32px; display: flex; align-items: center; gap: 8px; padding-left: 10px; border-bottom: 1px solid var(--qe-rule); font-size: var(--qe-fs-m); flex: none; }
+.titlebar .grow { flex: 1; }
+.commands { flex: none; }
+.menubar { height: 26px; display: flex; margin: 0; padding: 0 4px; list-style: none; }
+.menubar .top { border: 0; background: transparent; padding: 0 9px; border-radius: var(--qe-radius); height: 26px; }
+.menubar .top:hover { background: var(--qe-hover); }
+.toolbar { min-height: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--qe-rule-strong); }
+.tbtn { background: transparent; border: 1px solid transparent; border-radius: var(--qe-radius); height: 26px; min-width: 26px; padding: 0 6px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tbtn:hover { background: var(--qe-hover); border-color: var(--qe-rule-strong); }
+.tbtn[aria-pressed="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 0 -2px 0 var(--qe-accent); }
+.tbtn .g { font: 600 14px/1 var(--qe-font-page); }
+.tb-sep { width: 1px; height: 20px; background: var(--qe-rule-strong); margin: 0 5px; }
+.ctx { display: flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--qe-rule-strong); min-width: 250px; flex-wrap: wrap; }
+.ctx .nm { font-size: var(--qe-fs-s); color: var(--qe-text-muted); margin-right: 4px; }
+.toolbar .grow { flex: 1; }
+.work { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 348px; }
+main.doc { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.doctabs { height: 26px; display: flex; padding: 0 4px; border-bottom: 1px solid var(--qe-rule-strong); flex: none; }
+.doctab[aria-selected="false"] { box-shadow: none; background: transparent; font-weight: 400; }
+.doctab { cursor: default; }
+.doctab { display: flex; align-items: center; gap: 6px; padding: 0 10px; margin-top: 3px; border: 1px solid var(--qe-rule-strong); border-bottom: 0; background: var(--qe-canvas); font-size: var(--qe-fs-m); font-weight: 600; box-shadow: inset 0 2px 0 var(--qe-accent); }
+.desk { flex: 1; min-height: 0; overflow: auto; background: var(--qe-canvas); padding: 22px 16px 60px; }
+#altview { max-width: 900px; margin: 0 auto; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); }
+#altview pre { margin: 0; padding: 10px 12px; font: 11.5px/1.45 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+aside.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-strong); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.ptabs { height: 26px; display: flex; border-bottom: 1px solid var(--qe-rule); background: var(--qe-chrome); flex: none; }
+.ptab { border: 0; background: transparent; padding: 0 10px; font-size: var(--qe-fs-m); font-weight: 600; color: var(--qe-text-muted); }
+.ptab[aria-selected="true"] { color: var(--qe-text); background: var(--qe-panel); box-shadow: inset 0 2px 0 var(--qe-accent); }
+.ptab:focus-visible { outline-offset: -2px; }
+.pbody { flex: 1; overflow: auto; overflow-x: hidden; min-height: 0; }
+.statusbar { height: 22px; display: flex; align-items: stretch; border-top: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-s); flex: none; }
+.statusbar > * { display: flex; align-items: center; gap: 4px; padding: 0 10px; border: 0; border-right: 1px solid var(--qe-rule); background: transparent; white-space: nowrap; font-size: var(--qe-fs-s); }
+.statusbar .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.statusbar button:hover { background: var(--qe-hover); }
+.views button { border: 0; border-left: 1px solid var(--qe-rule); background: transparent; padding: 0 10px; font-size: var(--qe-fs-s); }
+.views { padding: 0 !important; }
+.views button[aria-pressed="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); font-weight: 600; box-shadow: inset 0 2px 0 var(--qe-accent); }
+
+/* ===== page ===== */
+.paper { background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); max-width: 720px; margin: 0 auto; padding: 36px 52px 60px; font: var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page); }
+.paper h2 { font-size: 1.3em; margin: 0 0 12px; }
+.paper p { margin: 0 0 12px; }
+.paper [contenteditable="true"] { outline: none; }
+.ph:empty::before { content: attr(data-ph); color: var(--qe-page-muted); font-style: italic; }
+.blk:focus-visible { box-shadow: -3px 0 0 var(--qe-page-accent); }
+
+/* interaction object: the anatomy of ADR 0023 — tab · picture · rows (gutter | name | key) · footer */
+.obj { position: relative; margin: 28px -14px 18px; padding: 10px 14px 8px; border: 1px dashed var(--qe-page-object-rule); font-size: 1rem; }
+.obj:hover { border-style: solid; }
+.obj.is-sel { border: 2px solid var(--qe-page-accent); padding: 9px 13px 7px; }
+.obj:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 4px; }
+.otab { position: absolute; left: -1px; top: -19px; height: 18px; padding: 0 6px; display: flex; align-items: center; gap: 4px; font: var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-muted); background: var(--qe-page-bg); border: 1px dashed var(--qe-page-object-rule); border-bottom: 0; white-space: nowrap; user-select: none; }
+.obj.is-sel > .otab { background: var(--qe-page-accent); color: var(--qe-page-on-accent); border: 1px solid var(--qe-page-accent); left: -2px; top: -20px; }
+.otab .i { width: 13px; height: 13px; }
+.flag { position: absolute; right: -1px; top: -19px; height: 18px; padding: 0 6px; display: flex; gap: 4px; align-items: center; font: var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-warn); background: var(--qe-page-warn-weak); border: 1px solid var(--qe-page-warn); border-bottom: 0; }
+.flag.err { color: var(--qe-page-error); background: var(--qe-page-error-weak); border-color: var(--qe-page-error); }
+.flag .i { width: 12px; height: 12px; }
+.prompt { margin: 0 0 6px; min-height: 1.5em; }
+
+/* the picture: one pen, no tools */
+.pic { position: relative; display: block; width: fit-content; max-width: 100%; line-height: 0; border: 1px solid var(--qe-page-object-rule); background: #F7F8FA; cursor: crosshair; touch-action: none; user-select: none; }
+.pic:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.pic > svg { display: block; max-width: 100%; height: auto; }
+.pic.zoomed { overflow: auto; max-height: 520px; }
+.pic.zoomed > svg { max-width: none; }
+.pic .art { pointer-events: none; }
+.ar { fill: rgba(28, 90, 97, .13); stroke: var(--qe-page-accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: move; }
+.ar.ok { fill: rgba(43, 102, 49, .2); stroke: var(--qe-page-ok); stroke-width: 2; }
+.ar.cur { stroke-width: 3; }
+.ar.unplaced { stroke: var(--qe-page-warn); stroke-dasharray: 5 4; fill: rgba(122, 80, 0, .07); pointer-events: none; }
+.phtxt { font: 12px var(--qe-font-ui); fill: var(--qe-page-warn); pointer-events: none; }
+.cpt circle { fill: var(--qe-page-ok); stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.cpt path { stroke: var(--qe-page-ok); stroke-width: 1.5; vector-effect: non-scaling-stroke; fill: none; }
+.cpt { pointer-events: none; }
+.hd.cph { fill: rgba(255, 255, 255, .6); stroke: var(--qe-page-ok); stroke-width: 2; }
+.hd.cph.on { fill: var(--qe-page-ok); }
+.ar.map { stroke-dasharray: 2 3; }
+.ar.whole { fill: none; stroke-dasharray: 8 4; pointer-events: stroke; }
+.bdg rect { fill: var(--qe-page-accent); }
+.bdg.ok rect { fill: var(--qe-page-ok); }
+.bdg.unplaced rect { fill: var(--qe-page-warn); }
+.bdg text { fill: #fff; font: 600 11px/1 var(--qe-font-ui); pointer-events: none; }
+.bdg { pointer-events: none; }
+.hd { fill: #fff; stroke: var(--qe-page-accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: grab; }
+.hd.on { fill: var(--qe-page-accent); }
+.mid { fill: #fff; stroke: var(--qe-page-accent); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 2 1; cursor: copy; }
+.pen line, .pen circle { stroke: var(--qe-page-error); stroke-width: 1.5; fill: none; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rub { fill: rgba(161, 40, 29, .07); stroke: var(--qe-page-error); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rubpt { fill: var(--qe-page-error); pointer-events: none; }
+.gridl { stroke: rgba(31, 30, 27, .13); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.pairl { stroke: var(--qe-page-ok); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.tol { fill: rgba(43, 102, 49, .14); stroke: var(--qe-page-ok); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.pobj { cursor: move; }
+.pobj.cur .pfr { stroke: var(--qe-page-accent); stroke-width: 2; }
+.pfr { fill: rgba(255, 255, 255, .01); stroke: var(--qe-page-object-rule); stroke-dasharray: 3 2; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.penbar { display: flex; gap: 4px 10px; align-items: center; flex-wrap: wrap; font: var(--qe-fs-s)/1.4 var(--qe-font-ui); color: var(--qe-page-muted); padding: 4px 0 6px; }
+.penbar .pos { font-family: var(--qe-font-mono); color: var(--qe-page-text); min-width: 9ch; }
+.penbar .hint { flex: 1; min-width: 240px; }
+.penbar select { height: 22px; font-size: var(--qe-fs-s); border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); color: var(--qe-page-text); border-radius: var(--qe-radius); }
+.penbar label { display: inline-flex; gap: 4px; align-items: center; }
+
+.setlabel { font: 600 var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-muted); margin: 8px 0 3px; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; min-height: 32px; gap: 6px; padding: 1px 4px; border-radius: 1px; }
+.row.correct { background: var(--qe-page-ok-weak); }
+.row.focus-row { box-shadow: inset 3px 0 0 var(--qe-page-accent); background: #F1F5F4; }
+.row.correct.focus-row { background: var(--qe-page-ok-weak); }
+.gut { display: flex; align-items: center; gap: 4px; font: 600 var(--qe-fs-m)/1 var(--qe-font-ui); color: var(--qe-page-muted); user-select: none; }
+.gut .pos { min-width: 20px; height: 18px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; background: var(--qe-page-accent); color: #fff; font-size: 11px; }
+.row.correct .gut .pos { background: var(--qe-page-ok); }
+.row.unplaced .gut .pos { background: var(--qe-page-warn); }
+.gut .thumb { width: 30px; height: 30px; border: 1px solid var(--qe-page-rule); background: #fff; }
+.lab { font: 1rem/1.4 var(--qe-font-page); height: 28px; width: 100%; min-width: 0; border: 1px solid transparent; border-bottom: 1px dotted var(--qe-page-rule); background: transparent; color: var(--qe-page-text); padding: 0 4px; }
+.lab:hover { border-bottom-color: var(--qe-page-control); }
+.lab:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: -1px; background: var(--qe-page-bg); }
+.lab::placeholder { color: var(--qe-page-warn); font-style: italic; opacity: 1; }
+.rowinfo { font: var(--qe-fs-m)/1.3 var(--qe-font-ui); color: var(--qe-page-text); padding: 0 4px; }
+.key { display: flex; gap: 4px; align-items: center; }
+.kbtn { font: var(--qe-fs-m) var(--qe-font-ui); height: 24px; padding: 0 8px; border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); color: var(--qe-page-text); border-radius: var(--qe-radius); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.kbtn:hover { background: #EEF0F3; }
+.kbtn[aria-pressed="true"].ok { border-color: var(--qe-page-ok); color: var(--qe-page-ok); font-weight: 600; }
+.kbtn[aria-disabled="true"] { color: var(--qe-page-muted); border-style: dashed; }
+.kbtn .i { width: 13px; height: 13px; }
+.kbtn.sq { padding: 0 5px; min-width: 26px; justify-content: center; }
+.kbtn.quiet { border-color: transparent; }
+.keytxt { font: var(--qe-fs-m)/1 var(--qe-font-ui); color: var(--qe-page-muted); white-space: nowrap; }
+.ofoot { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dotted var(--qe-page-rule); font: var(--qe-fs-m)/1.35 var(--qe-font-ui); color: var(--qe-page-muted); }
+.ofoot .sum { flex: 1; min-width: 220px; }
+.ofoot .sum b { color: var(--qe-page-text); font-weight: 600; }
+.ok-t { color: var(--qe-page-ok); } .warn-t { color: var(--qe-page-warn); } .err-t { color: var(--qe-page-error); }
+.offer { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; padding: 6px 8px; background: var(--qe-page-warn-weak); border-left: 3px solid var(--qe-page-warn); font: var(--qe-fs-m)/1.35 var(--qe-font-ui); color: var(--qe-page-text); }
+.grid { border-collapse: collapse; margin-top: 4px; font: var(--qe-fs-m) var(--qe-font-ui); }
+.grid th, .grid td { border: 1px solid var(--qe-page-rule); padding: 3px 8px; text-align: center; }
+.grid th { font-weight: 600; background: #F4F2ED; }
+.grid caption { text-align: left; font: 600 var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-muted); padding: 8px 0 3px; }
+.grid th[scope="row"] { text-align: left; }
+.grid td { min-width: 64px; }
+.grid td.na { background: #F4F2ED; }
+.grid td.on { background: var(--qe-page-ok-weak); }
+.grid input { accent-color: var(--qe-page-ok); width: 16px; height: 16px; margin: 0; vertical-align: middle; }
+.grid input:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 3px; }
+
+/* try it (object preview, in place) */
+.try { background: #F7F8FA; }
+.try .pic { cursor: pointer; }
+.hs { fill: rgba(255, 255, 255, .01); stroke: #6F6A60; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; cursor: pointer; }
+.hs:hover { fill: rgba(28, 90, 97, .1); }
+.hs.on { fill: rgba(28, 90, 97, .3); stroke: var(--qe-page-accent); stroke-width: 2.5; stroke-dasharray: none; }
+.hs:focus-visible { outline: none; stroke: var(--qe-page-focus); stroke-width: 3.5; stroke-dasharray: none; }
+.rpt { fill: var(--qe-page-accent); stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
+.trybar { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; font: var(--qe-fs-m)/1.35 var(--qe-font-ui); color: var(--qe-page-text); }
+.tryres { font: 600 var(--qe-fs-m)/1.35 var(--qe-font-ui); flex-basis: 100%; min-height: 1.4em; }
+.bank { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0; }
+.piece { border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); padding: 2px; line-height: 0; border-radius: var(--qe-radius); }
+.piece[aria-pressed="true"] { border: 2px solid var(--qe-page-accent); padding: 1px; background: #E3EEED; }
+.piece.used { opacity: .35; }
+.srlist { margin: 6px 0 0; padding: 6px 10px; border: 1px solid var(--qe-page-rule); background: var(--qe-page-bg); font: var(--qe-fs-m)/1.5 var(--qe-font-ui); }
+.srlist ol { margin: 2px 0 0; padding-left: 22px; }
+
+/* properties */
+.crumbs { padding: 6px 10px 0; font-size: var(--qe-fs-s); }
+.crumbs button { border: 0; background: none; padding: 0 2px; color: var(--qe-accent); text-decoration: underline; text-underline-offset: 2px; font-size: var(--qe-fs-s); }
+.ptitle { padding: 2px 10px 8px; border-bottom: 1px solid var(--qe-rule); }
+.ptitle b { display: block; font-size: var(--qe-fs-l); }
+details.sec { border-bottom: 1px solid var(--qe-rule); }
+details.sec > summary { list-style: none; min-height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 8px; font-weight: 600; font-size: var(--qe-fs-m); }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary:hover { background: var(--qe-hover); }
+details.sec > summary:focus-visible { outline-offset: -2px; }
+details.sec[open] > summary .chev { transform: rotate(90deg); }
+details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--qe-text-muted); max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fields { padding: 4px 10px 10px; display: grid; gap: 8px; font-size: var(--qe-fs-m); }
+.field { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 2px 8px; align-items: center; }
+.field.top { align-items: start; }
+.field > * { min-width: 0; }
+.field .help, .field .qn, .field .err { grid-column: 2; }
+.field .help { color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.field .err { color: var(--qe-error); font-size: var(--qe-fs-s); }
+.show-qn .field .qn { display: block; }
+.sub { font-weight: 600; font-size: var(--qe-fs-s); color: var(--qe-text-muted); border-top: 1px dotted var(--qe-rule-strong); padding-top: 6px; }
+.inp, .sel, .num, .ta { height: 24px; width: 100%; font-size: var(--qe-fs-m); background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 0 6px; min-width: 0; }
+.num { width: 62px; }
+.ta { height: 48px; padding: 3px 6px; resize: vertical; }
+.inp:focus-visible, .sel:focus-visible, .num:focus-visible, .ta:focus-visible { outline-offset: -1px; }
+.inp[aria-invalid="true"], .num[aria-invalid="true"], .ta[aria-invalid="true"] { border: 2px solid var(--qe-error); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); }
+.seg button { border: 0; background: var(--qe-surface); height: 24px; padding: 0 8px; font-size: var(--qe-fs-m); }
+.seg button + button { border-left: 1px solid var(--qe-rule-strong); }
+.seg button[aria-checked="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 0 -2px 0 var(--qe-accent); font-weight: 600; }
+.seg button:focus-visible { outline-offset: -3px; }
+.chkl { display: inline-flex; gap: 6px; align-items: flex-start; }
+.chkl input { margin: 2px 0 0; accent-color: var(--qe-accent); }
+.btn { font: var(--qe-fs-m) var(--qe-font-ui); background: var(--qe-surface); min-height: 24px; padding: 2px 10px; border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); display: inline-flex; align-items: center; gap: 4px; color: var(--qe-text); text-align: left; }
+.btn:hover { background: var(--qe-hover); }
+.btn.primary { background: var(--qe-accent); border-color: var(--qe-accent); color: var(--qe-on-accent); }
+.btn.link { border: 0; background: none; color: var(--qe-accent); text-decoration: underline; text-underline-offset: 2px; padding: 0 2px; }
+.btn.sq { padding: 2px 6px; }
+.range { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.declbox { font: var(--qe-fs-s)/1.45 var(--qe-font-ui); background: var(--qe-surface); border: 1px solid var(--qe-rule); padding: 6px 8px; }
+.declbox code, code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); }
+.ctab { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); }
+.ctab th { font-weight: 600; color: var(--qe-text-muted); text-align: left; padding: 0 4px 2px 0; }
+.ctab td { padding: 1px 4px 1px 0; }
+.ctab .num { width: 58px; }
+.klist { margin: 0; padding-left: 18px; }
+
+/* dialogs, menus, problems */
+.scrim { position: absolute; inset: 0; z-index: 80; background: rgba(30,28,24,.28); display: grid; place-items: center; }
+.dialog { background: var(--qe-panel); border: 1px solid var(--qe-ctrl-border); box-shadow: 0 8px 24px rgba(0,0,0,.25); width: 600px; max-width: calc(100% - 40px); }
+.dialog .dh { height: 30px; display: flex; align-items: center; padding: 0 12px; font-weight: 600; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule); }
+.dialog .db { padding: 12px 16px; display: grid; gap: 10px; font-size: var(--qe-fs-m); max-height: 600px; overflow: auto; }
+.dialog .df { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--qe-rule); }
+.dialog fieldset { border: 1px solid var(--qe-rule-strong); margin: 0; padding: 6px 10px 8px; }
+.dialog legend { font-weight: 600; padding: 0 4px; }
+.pk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pk label { display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; align-items: center; border: 1px solid var(--qe-rule); background: var(--qe-surface); padding: 4px 6px; }
+.pk label:has(input:checked) { border-color: var(--qe-accent); box-shadow: inset 0 0 0 1px var(--qe-accent); }
+.pk label:has(input:focus-visible) { outline: 2px solid var(--qe-focus); outline-offset: 1px; }
+.pk .th { grid-column: 1 / -1; height: 54px; background: #fff; border: 1px solid var(--qe-rule); line-height: 0; display: grid; place-items: center; }
+.pk small { grid-column: 2; color: var(--qe-text-muted); }
+.pk input { margin: 0; accent-color: var(--qe-accent); }
+.carry { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); }
+.carry th, .carry td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--qe-rule); vertical-align: top; }
+.carry th { color: var(--qe-text-muted); font-weight: 600; }
+.gallery { position: absolute; z-index: 60; width: 560px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+.gallery .gh { grid-column: 1 / -1; margin: 6px 4px 2px; font-size: var(--qe-fs-s); font-weight: 600; color: var(--qe-text-muted); }
+.gallery [role="menuitem"] { display: grid; grid-template-columns: 22px 1fr; align-items: center; padding: 3px 6px; cursor: default; }
+.gallery [role="menuitem"]:focus { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 2px 0 0 var(--qe-accent); outline: none; }
+.gallery [role="menuitem"] small { grid-column: 2; color: var(--qe-text-muted); }
+.gallery [aria-disabled="true"] { color: var(--qe-text-muted); }
+.rowmenu { position: absolute; z-index: 75; min-width: 250px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); padding: 4px 0; margin: 0; list-style: none; font: var(--qe-fs-ui) var(--qe-font-ui); color: var(--qe-text); }
+.rowmenu [role^="menuitem"] { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 3px 12px; cursor: default; }
+.rowmenu [role^="menuitem"]:focus { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 2px 0 0 var(--qe-accent); outline: none; }
+.rowmenu [aria-disabled="true"] { color: var(--qe-text-muted); }
+.rowmenu .sc { color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+.rowmenu .sep { height: 1px; background: var(--qe-rule); margin: 3px 0; }
+.dock { border-top: 1px solid var(--qe-rule-strong); max-height: 120px; overflow: auto; background: var(--qe-panel); flex: none; }
+.problems { list-style: none; margin: 0; padding: 0; font-size: var(--qe-fs-m); }
+.problems li { display: grid; grid-template-columns: 78px 1fr auto; align-items: baseline; gap: 6px; padding: 3px 10px; border-bottom: 1px solid var(--qe-rule); }
+.problems button { border: 0; background: none; padding: 0; text-align: left; color: var(--qe-text); }
+.problems button:hover { text-decoration: underline; }
+.sev { font-weight: 600; display: inline-flex; gap: 4px; align-items: center; }
+.sev-w { color: var(--qe-warn); } .sev-e { color: var(--qe-error); } .sev-ok { color: var(--qe-ok); }
+
+/* ===== step 3c ===== */
+.sentence { margin: 8px 0 0; padding: 7px 9px; background: #F5F7FA; border-left: 3px solid var(--qe-page-accent); font: var(--qe-fs-ui)/2.05 var(--qe-font-ui); color: var(--qe-page-text); }
+.sentence .sf { font: inherit; height: 24px; border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); background: var(--qe-page-bg); color: var(--qe-page-text); padding: 0 4px; vertical-align: baseline; }
+.sentence input.sf[type="number"] { width: 62px; }
+.sentence input.sf[type="text"] { width: 150px; }
+.sentence .sf:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 1px; }
+.sentence .fix { color: var(--qe-page-muted); }
+.sl { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin: 14px 4px 6px; font: var(--qe-fs-ui) var(--qe-font-ui); }
+.sl .end { min-width: 30px; text-align: center; color: var(--qe-page-text); }
+.track { position: relative; height: 34px; cursor: pointer; touch-action: none; }
+.track:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 3px; }
+.track .line { position: absolute; left: 0; right: 0; top: 15px; height: 4px; background: var(--qe-page-control); }
+.track .tick { position: absolute; top: 11px; width: 1px; height: 12px; background: var(--qe-page-control); }
+.track .tlab { position: absolute; top: 24px; transform: translateX(-50%); font-size: 10px; color: var(--qe-page-muted); }
+.track .band { position: absolute; top: 12px; height: 10px; background: rgba(43, 102, 49, .3); border: 1px solid var(--qe-page-ok); }
+.track .thumb { position: absolute; top: 5px; width: 14px; height: 24px; margin-left: -7px; background: var(--qe-page-ok); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--qe-page-ok); }
+.track .thumb.none { background: var(--qe-page-bg); box-shadow: 0 0 0 1px var(--qe-page-warn); border-color: var(--qe-page-warn); border-style: dashed; }
+.track .val { position: absolute; top: -12px; transform: translateX(-50%); font: 600 11px var(--qe-font-ui); color: var(--qe-page-ok); white-space: nowrap; }
+.player { display: flex; align-items: center; gap: 10px; border: 1px solid var(--qe-page-control); background: #F7F8FA; padding: 6px 10px; font: var(--qe-fs-m) var(--qe-font-ui); color: var(--qe-page-text); margin-top: 4px; }
+.player .bar { flex: 1; height: 4px; background: var(--qe-page-rule); position: relative; }
+.player .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--qe-page-accent); }
+.player .vid { width: 160px; height: 90px; background: #2b2a27; color: #fff; display: grid; place-items: center; font-size: 11px; }
+.dropzone { border: 1px dashed var(--qe-page-control); padding: 14px; text-align: center; font: var(--qe-fs-ui) var(--qe-font-ui); color: var(--qe-page-muted); margin-top: 4px; background: #F7F8FA; }
+.eabtn { font: var(--qe-fs-ui) var(--qe-font-ui); padding: 3px 12px; border: 1px solid var(--qe-page-control); background: #EEF0F3; color: var(--qe-page-text); border-radius: var(--qe-radius); }
+.pcicard { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; border: 1px solid var(--qe-page-control); background: #F7F8FA; padding: 10px 12px; font: var(--qe-fs-m)/1.45 var(--qe-font-ui); color: var(--qe-page-text); margin-top: 4px; }
+.pcicard .big { grid-row: span 4; width: 44px; height: 44px; border: 1px solid var(--qe-page-control); display: grid; place-items: center; background: var(--qe-page-bg); }
+.pcicard .big .i { width: 24px; height: 24px; }
+.pcicard code, .rowinfo code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); overflow-wrap: anywhere; }
+.lab.mono { font: 12px/1.4 var(--qe-font-mono); }
+.row.two { grid-template-columns: auto minmax(90px, 2fr) minmax(90px, 3fr) auto; }
+.fb { border-left: 3px solid var(--qe-page-control); }
+.fbtext { min-height: 1.5em; }
+.rawxml { margin: 4px 0 0; padding: 8px 10px; background: #F7F8FA; border: 1px solid var(--qe-page-rule); font: 11.5px/1.45 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }
+.tryline { font: var(--qe-fs-m)/1.5 var(--qe-font-ui); color: var(--qe-page-text); }
+canvas.draw { display: block; border: 1px solid var(--qe-page-control); touch-action: none; cursor: crosshair; max-width: 100%; }
+.ta.code { font: 11.5px/1.45 var(--qe-font-mono); height: 90px; white-space: pre; }
+
+/* ===== ADR 0032: what the final design adds ===== */
+/* the slider: thumbs are the focusable parts; a range has two more */
+.track .thumb { cursor: grab; z-index: 2; border-radius: 3px; }
+.track .thumb:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.track .rthumb { top: 9px; width: 10px; height: 16px; margin-left: -5px; background: var(--qe-page-bg); border: 2px solid var(--qe-page-ok); box-shadow: none; z-index: 1; }
+.track .band { background: var(--qe-page-ok-weak); }
+/* the hint button stands in the line of text; its fields open under the paragraph */
+.eachip { display: inline-block; font: var(--qe-fs-ui)/1.3 var(--qe-font-ui); padding: 1px 10px; margin: 0 2px; border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); background: #EEF0F3; color: var(--qe-page-text); cursor: default; user-select: none; }
+.eachip.is-sel { border-color: var(--qe-page-accent); box-shadow: 0 0 0 1px var(--qe-page-accent); }
+.eachip:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.obj.inpop { margin: 26px 0 14px 18px; background: var(--qe-page-bg); box-shadow: var(--qe-page-shadow); }
+.popline { margin: 6px 0 0; font: var(--qe-fs-m)/1.45 var(--qe-font-ui); color: var(--qe-page-text); }
+.popline.muted { color: var(--qe-page-muted); }
+/* PCI: the markup shown but not run, what changed since opening, where the module files are */
+.inertbox { border: 1px dashed var(--qe-page-control); border-radius: var(--qe-radius); padding: 6px 10px; background: #F7F8FA; font: var(--qe-fs-m)/1.45 var(--qe-font-ui); color: var(--qe-page-muted); pointer-events: none; max-height: 120px; overflow: hidden; }
+.inertbox p { margin: 0; }
+.row.changed { box-shadow: inset 3px 0 0 var(--qe-page-warn); }
+.pcicard .klist { font-size: var(--qe-fs-m); }
+.pcicard > * { grid-column: 2; }
+.pcicard > .big { grid-column: 1; grid-row: 1 / span 5; }
+.fstat { display: block; font-size: var(--qe-fs-xs); margin: 0 0 3px; }
+.fstat.pkg { color: var(--qe-ok); } .fstat.net { color: var(--qe-warn); } .fstat.missing { color: var(--qe-error); }
+.modtab td { vertical-align: top; }
+.difflines { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); background: var(--qe-surface); font: 11.5px/1.5 var(--qe-font-mono); max-height: 200px; overflow: auto; }
+.difflines .dl div { padding: 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.difflines .was { background: var(--qe-error-weak); color: var(--qe-error); }
+.difflines .now { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.dialog .offer, .props .offer { color: var(--qe-text); background: var(--qe-warn-weak); border-left-color: var(--qe-warn); }
+
+/* ===== ADR 0031: the modern style (tokens from 00b-visuele-herziening/definitief) ===== */
+html { font-size: 13px; }
+:focus-visible { border-radius: var(--qe-radius); }
+.titlebar { height: var(--qe-h-titlebar); }
+.menubar { height: var(--qe-h-bar); align-items: center; }
+.menubar .top { font-weight: var(--qe-weight-medium); }
+.toolbar { min-height: 38px; }
+.tbtn { height: 28px; min-width: 28px; font-weight: var(--qe-weight-medium); }
+.tbtn:hover { border-color: var(--qe-rule-strong); }
+.tbtn[aria-pressed="true"] { box-shadow: none; border-color: var(--qe-accent); }
+.statusbar { height: var(--qe-h-status); }
+/* underline tabs for documents and Properties */
+.doctabs { height: 30px; border-bottom-color: var(--qe-rule); }
+.doctab { margin-top: 0; border: 0; border-bottom: var(--qe-bar) solid transparent; border-radius: var(--qe-radius) var(--qe-radius) 0 0; background: transparent; box-shadow: none; font-weight: var(--qe-weight-semibold); }
+.doctab[aria-selected="true"] { background: var(--qe-panel); border-bottom-color: var(--qe-accent); }
+.doctab[aria-selected="false"] { color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.ptabs { height: 30px; background: var(--qe-panel); }
+.ptab { border-bottom: var(--qe-bar) solid transparent; font-weight: var(--qe-weight-medium); }
+.ptab[aria-selected="true"] { background: transparent; box-shadow: none; border-bottom-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+/* Fluent fields: quiet sides, a bottom edge of at least 3:1; controls 26px */
+.inp, .sel, .num, .ta { height: 26px; border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); }
+.ta { height: auto; }
+.btn { min-height: 26px; border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); font-weight: var(--qe-weight-medium); }
+.btn.primary { border-color: var(--qe-accent); }
+.btn.primary:hover { background: var(--qe-accent-hover); }
+.kbtn { height: 26px; font-weight: var(--qe-weight-medium); }
+.sentence { border-radius: 0 var(--qe-radius) var(--qe-radius) 0; }
+.sentence .sf { height: 26px; }
+.obj { border-radius: var(--qe-radius); }
+.otab { border-radius: var(--qe-radius) var(--qe-radius) 0 0; }
+.declbox, .pcicard, .rawxml, .player, .dropzone { border-radius: var(--qe-radius); }
+/* what floats gets the large radius, a hairline and the soft shadow; nothing else has a shadow */
+.rowmenu, .gallery { border-radius: var(--qe-radius-l); border-color: var(--qe-rule-strong); padding: 4px; box-shadow: var(--qe-menu-shadow); }
+.rowmenu [role^="menuitem"], .gallery [role="menuitem"] { border-radius: var(--qe-radius); }
+.rowmenu [role^="menuitem"]:focus, .gallery [role="menuitem"]:focus { box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.dialog { border-radius: var(--qe-radius-l); border-color: var(--qe-rule-strong); box-shadow: var(--qe-dialog-shadow); overflow: hidden; }
+.dialog .dh { background: var(--qe-panel); height: 36px; }
+.scrim { background: var(--qe-scrim); }
+
+/* ===== Step 4, variant C: the score sheet ===== */
+.desk { display: block; overflow: auto; padding: 14px 18px 24px; background: var(--qe-canvas); }
+#sheetview, #pageview { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 14px 16px 18px; max-width: 1040px; margin: 0 auto; box-shadow: var(--qe-page-shadow); }
+#pageview { max-width: 660px; font-family: var(--qe-font-page); } #pageview h2 { margin: 0 0 6px; font-size: var(--qe-fs-l); }
+.shead { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 10px; background: var(--qe-accent-weak); border-left: var(--qe-bar) solid var(--qe-accent); border-radius: 0 var(--qe-radius) var(--qe-radius) 0; }
+.shead .layer { flex: 1 1 380px; }
+.shead code, .vartab code, .line code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); }
+h2.sh { margin: 16px 0 4px; font-size: var(--qe-fs-ui); font-weight: var(--qe-weight-semibold); }
+.extab, .vartab { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); }
+.extab caption { text-align: left; font-weight: var(--qe-weight-semibold); padding: 0 0 4px; }
+.extab th, .extab td, .vartab th, .vartab td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--qe-rule); font-weight: 400; vertical-align: middle; }
+.extab thead th, .vartab thead th { color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.extab th[scope="row"] { max-width: 300px; }
+.extab .sf { width: 150px; } .extab thead .sf { width: 130px; font-weight: var(--qe-weight-semibold); }
+.vartab .vgroup th { padding-top: 10px; font-weight: var(--qe-weight-semibold); border-bottom-color: var(--qe-rule-strong); }
+.vartab tr.is-sel { background: var(--qe-accent-weak); box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.vname { border: 0; background: none; padding: 2px 4px; border-radius: var(--qe-radius); text-decoration: underline; text-underline-offset: 2px; color: var(--qe-accent); }
+.sf { font: inherit; height: 26px; border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); border-radius: var(--qe-radius); background: var(--qe-surface); color: var(--qe-text); padding: 0 5px; }
+input.sf[type="number"] { width: 64px; } input.sf.mono { font-family: var(--qe-font-mono); font-size: var(--qe-fs-s); width: 170px; }
+.sf.bad, .sf[aria-invalid="true"] { border: 2px solid var(--qe-error); }
+.fix { color: var(--qe-text-muted); }
+/* the sheet: lines on the left, one column per example student on the right */
+.sgrid { display: grid; grid-template-columns: 34px minmax(380px, 1fr) repeat(var(--cols), minmax(104px, 150px)); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); overflow: hidden; font-size: var(--qe-fs-ui); }
+.srow { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+.srow > span { padding: 5px 8px; border-bottom: 1px solid var(--qe-rule); min-height: 36px; line-height: 2; }
+.srow > .c-n { color: var(--qe-text-muted); text-align: right; font-variant-numeric: tabular-nums; background: var(--qe-panel); }
+.srow > .c-x { border-left: 1px solid var(--qe-rule); background: var(--qe-panel); font-variant-numeric: tabular-nums; line-height: 1.5; padding-top: 9px; }
+.srow.ghead > span { background: var(--qe-chrome); font-weight: var(--qe-weight-semibold); min-height: 0; line-height: 1.5; border-bottom-color: var(--qe-rule-strong); padding: 4px 8px; }
+.srow.sub > .c-w { background: var(--qe-panel); }
+.srow.total > span { background: var(--qe-chrome); border-bottom-color: var(--qe-rule); line-height: 1.5; min-height: 0; padding-top: 6px; }
+.srow.total:first-of-type > span { border-top: 2px solid var(--qe-rule-strong); }
+.srow.is-sel > .c-w { background: var(--qe-accent-weak); box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.srow.is-sel > .c-n { background: var(--qe-accent); color: var(--qe-on-accent); }
+.srow:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: -2px; border-radius: 0; }
+.srow.draft > .c-w { background-image: repeating-linear-gradient(135deg, transparent 0 8px, var(--qe-warn-weak) 8px 16px); }
+.fold { display: inline-block; width: 16px; color: var(--qe-text-muted); }
+.kw { font-weight: var(--qe-weight-semibold); }
+.flag { position: static; display: inline-block; font-size: var(--qe-fs-xs); color: var(--qe-warn); border: 1px solid var(--qe-warn); border-radius: var(--qe-radius); padding: 0 5px; line-height: 1.5; background: var(--qe-surface); }
+/* the parts of an expression */
+.tok { font: inherit; border: 1px solid transparent; border-radius: var(--qe-radius); background: none; color: var(--qe-text); padding: 1px 5px; line-height: 1.45; }
+.tok.leaf { background: var(--qe-surface); border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); }
+.tok.op { font-weight: var(--qe-weight-medium); color: var(--qe-sel-text); text-decoration: underline dotted; text-underline-offset: 3px; }
+.tok.hole { border: 1px dashed var(--qe-warn); color: var(--qe-warn); background: var(--qe-warn-weak); font-style: italic; }
+.tok.bad { border: 2px solid var(--qe-error); } .tok.warn { border-color: var(--qe-warn); }
+.tok.cur { background: var(--qe-accent-weak); border-color: var(--qe-accent); }
+.tok:hover { border-color: var(--qe-ctrl-border); }
+.grp { white-space: normal; } .tw { color: var(--qe-text); }
+.addbar { margin: 8px 0 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: var(--qe-fs-s); }
+.kbtn { border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); background: var(--qe-surface); color: var(--qe-text); }
+.kbtn:hover { background: var(--qe-hover); }
+.ok-t { color: var(--qe-ok); } .warn-t { color: var(--qe-warn); } .err-t, .err { color: var(--qe-error); }
+/* the picker */
+.picker { position: absolute; z-index: 80; width: 430px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); box-shadow: var(--qe-menu-shadow); padding: 8px; display: grid; gap: 6px; font-size: var(--qe-fs-m); }
+.picker .pk-h { color: var(--qe-text-muted); }
+.picker ul { list-style: none; margin: 0; padding: 0; max-height: 250px; overflow: auto; }
+.picker li[role="option"] { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 3px 8px; border-radius: var(--qe-radius); cursor: default; }
+.picker li[role="option"] small { color: var(--qe-text-muted); font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); }
+.picker li[aria-selected="true"] { background: var(--qe-accent-weak); box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.picker li[aria-disabled="true"] > span { color: var(--qe-text-muted); }
+.picker .pk-g { font-weight: var(--qe-weight-semibold); color: var(--qe-text-muted); font-size: var(--qe-fs-s); padding: 6px 8px 2px; }
+.picker .pk-f { min-height: 2.6em; color: var(--qe-text-muted); font-size: var(--qe-fs-s); border-top: 1px solid var(--qe-rule); padding-top: 5px; }
+.inp.num { width: 76px; }
+#altview pre { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 12px 14px; margin: 0 auto; max-width: 1040px; font: 12px/1.5 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ===== Step 5, variant C: write it where the student sees it ===== */
+#pagewrap { max-width: 760px; margin: 0 auto; }
+.sitbar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px 8px; margin-bottom: 10px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); position: sticky; top: -14px; z-index: 5; }
+.sitbar .sb-l { font-weight: var(--qe-weight-semibold); margin-right: 4px; }
+.chip { font: inherit; height: 26px; padding: 0 10px; border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); border-radius: 13px; background: var(--qe-surface); color: var(--qe-text); display: inline-flex; align-items: center; gap: 5px; }
+.chip:hover { background: var(--qe-hover); }
+.chip[aria-checked="true"] { background: var(--qe-accent); border-color: var(--qe-accent); color: var(--qe-on-accent); font-weight: var(--qe-weight-semibold); }
+.chip .cnt { font-size: var(--qe-fs-xs); min-width: 16px; text-align: center; border-radius: 8px; background: var(--qe-accent-weak); color: var(--qe-sel-text); padding: 0 4px; }
+.chip.add { border-style: dashed; color: var(--qe-text-muted); }
+.chip .i { width: 12px; height: 12px; }
+#page { background: var(--qe-page-bg); color: var(--qe-page-text); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-page-shadow); padding: 22px 34px 30px; font: var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page); min-height: 420px; }
+.ptitle2 { margin: 0 0 8px; font-size: var(--qe-fs-l); }
+.banner { font: var(--qe-fs-m)/1.45 var(--qe-font-ui); background: var(--qe-accent-weak); border-left: var(--qe-bar) solid var(--qe-accent); padding: 6px 10px; margin: -6px -14px 12px; border-radius: 0 var(--qe-radius) var(--qe-radius) 0; color: var(--qe-text); }
+.blk { margin: 0 0 8px; } .blk:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; box-shadow: none; }
+.choices { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.choices li { display: grid; grid-template-columns: 22px 1fr; align-items: baseline; padding: 2px 4px; border-radius: var(--qe-radius); }
+.choices li.on { background: var(--qe-accent-weak); }
+.abox { display: inline-block; min-width: 70px; min-height: 26px; border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); padding: 0 6px; vertical-align: middle; font-family: var(--qe-font-ui); }
+.fbo { border-style: solid; border-color: var(--qe-page-rule); border-left: 3px solid var(--qe-page-accent); margin-top: 26px; }
+.fbo.modal { background: #F7F8FA; }
+.fbo.shown { margin-top: 10px; border: 1px solid var(--qe-page-accent); border-left-width: 3px; background: var(--qe-accent-weak); }
+.fbo.shown.modal { box-shadow: var(--qe-menu-shadow); background: var(--qe-page-bg); max-width: 420px; }
+.fbo .sentence { margin: 0 0 6px; font-size: var(--qe-fs-m); line-height: 2.1; background: #F5F7FA; }
+.fbo .sentence .sf { font-size: var(--qe-fs-m); }
+.fbo .mrow { margin: 0 0 6px; font: var(--qe-fs-m)/1.6 var(--qe-font-ui); } .fbo .mrow .sf { width: 220px; }
+.mtitle { font: var(--qe-weight-semibold) var(--qe-fs-ui)/1.5 var(--qe-font-ui); }
+.fbtext { min-height: 1.5em; border-radius: var(--qe-radius); }
+.fbtext:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.fbtext.ph:empty::before { content: attr(data-ph); color: var(--qe-page-muted); font-style: italic; }
+.fbi { border-bottom: 2px solid var(--qe-page-accent); padding: 0 2px; }
+.fbi.is-sel { background: var(--qe-accent-weak); }
+.fbi.shown { background: var(--qe-accent-weak); border-radius: var(--qe-radius); border-bottom: 0; padding: 1px 6px; }
+.fbi .fbtag { font: var(--qe-fs-xs)/1 var(--qe-font-ui); color: var(--qe-page-muted); margin-right: 4px; white-space: nowrap; }
+.fbi .fbtag .i { width: 11px; height: 11px; vertical-align: -1px; }
+.fbi .fbtext { display: inline-block; min-width: 90px; }
+.hiddenline { margin: 6px 0; font: var(--qe-fs-s)/1.4 var(--qe-font-ui); }
+.hiddenline .kbtn { height: auto; min-height: 24px; white-space: normal; text-align: left; color: var(--qe-page-muted); border: 1px dashed var(--qe-page-rule); }
+.msec { font: var(--qe-weight-semibold) var(--qe-fs-m)/1.4 var(--qe-font-ui); margin: 22px 0 0; padding-top: 10px; border-top: 1px solid var(--qe-page-rule); }
+.eachip.pressed { background: var(--qe-accent-weak); border-color: var(--qe-page-accent); }
+.tq { border: 1px solid var(--qe-page-rule); border-radius: var(--qe-radius); margin: 10px 0; padding: 6px 12px 10px; display: grid; gap: 4px; }
+.tq legend { padding: 0 4px; }
+#rulesview { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 14px 16px 18px; max-width: 980px; margin: 0 auto; box-shadow: var(--qe-page-shadow); }
+.wtabs { display: flex; gap: 2px; margin: 12px 0 0; border-bottom: 1px solid var(--qe-rule-strong); }
+.wtab { font: inherit; border: 0; border-bottom: var(--qe-bar) solid transparent; background: none; padding: 4px 12px; color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.wtab[aria-selected="true"] { color: var(--qe-text); border-bottom-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+.rtab, .fbtab { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); }
+.rtab th, .rtab td, .fbtab th, .fbtab td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--qe-rule); font-weight: 400; vertical-align: top; }
+.rtab thead th, .fbtab thead th { color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.rtab .rgroup th { padding-top: 12px; font-weight: var(--qe-weight-semibold); border-bottom-color: var(--qe-rule-strong); }
+.rtab tr.is-sel td { background: var(--qe-accent-weak); }
+.dtabs { display: flex; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--qe-rule); background: var(--qe-panel); }
+.dtab { font: inherit; font-size: var(--qe-fs-m); border: 0; border-bottom: var(--qe-bar) solid transparent; background: none; padding: 3px 10px; color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.dtab[aria-selected="true"] { color: var(--qe-text); border-bottom-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+.dock { max-height: 190px; overflow: auto; }
+.dialog .err { color: var(--qe-error); grid-column: 2; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-hotspot" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M4.25 5.25h4v3h-4z"/><circle cx="11" cy="10" r="1.75"/></symbol>
+  <symbol id="i-point" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M8 5.25v5.5M5.25 8h5.5"/></symbol>
+  <symbol id="i-gorder" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M4.75 6v4M4.25 6.5l.5-.5M8 6h1.5v2H8v2h1.5M11.5 6H13v4h-1.5M11.75 8H13"/></symbol>
+  <symbol id="i-gassoc" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><circle cx="5" cy="6" r="1.5"/><circle cx="11" cy="10" r="1.5"/><path d="M6.25 6.75l3.5 2.5"/></symbol>
+  <symbol id="i-ggap" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v7.5h-12.5z"/><path d="M4.25 5h3v3h-3z" stroke-dasharray="1.5 1.5"/><path d="M3.25 12.25h3v2h-3zM8.75 12.25h3v2h-3z"/></symbol>
+  <symbol id="i-pos" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M8 5.25c-1.4 0-2.25 1-2.25 2.1 0 1.5 2.25 3.4 2.25 3.4s2.25-1.9 2.25-3.4c0-1.1-.85-2.1-2.25-2.1z"/></symbol>
+  <symbol id="i-rect" viewBox="0 0 16 16"><path d="M2.75 4.25h10.5v7.5H2.75z"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/></symbol>
+  <symbol id="i-poly" viewBox="0 0 16 16"><path d="M3.25 12.25l1.5-8 7 1.5 1 5.5-5.5 2z"/></symbol>
+  <symbol id="i-ellipse" viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="5.75" ry="3.5"/></symbol>
+  <symbol id="i-default" viewBox="0 0 16 16"><path d="M2.25 2.75h11.5v10.5H2.25z" stroke-dasharray="2.5 1.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 16 16"><path d="M3.5 8h.5M7.75 8h.5M12 8h.5" stroke-width="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.75 8.25l3.5 3.5 7-7.5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5"/><path d="M8 11.5v.5" stroke-width="1.75"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z" fill="currentColor"/><path d="M8 4.75v4M8 10.75v.5" stroke="#fff"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.25 2.75l9 5.25-9 5.25z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-insert" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M8 5.25v5.5M5.25 8h5.5"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 16 16"><path d="M6.25 3.75l4.25 4.25-4.25 4.25"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 16 16"><path d="M3.75 6.25l4.25 4.25 4.25-4.25"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 16 16"><path d="M2.25 5.25h10l-2.5-2.5M13.75 10.75h-10l2.5 2.5"/></symbol>
+  <symbol id="i-score" viewBox="0 0 16 16"><path d="M2.25 13.75h11.5"/><path d="M3.75 13.75v-4h2v4M7 13.75v-7h2v7M10.25 13.75V3.75h2v10"/></symbol>
+  <symbol id="i-slider" viewBox="0 0 16 16"><path d="M1.75 8h12.5"/><path d="M9.25 4.75h2.5v6.5h-2.5z" fill="currentColor"/></symbol>
+  <symbol id="i-media" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M6.5 5.5l4 2.5-4 2.5z"/></symbol>
+  <symbol id="i-draw" viewBox="0 0 16 16"><path d="M2.5 13.5l1-3.5 7-7 2.5 2.5-7 7z"/><path d="M9 4.5l2.5 2.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10.5v-8M4.75 5.5L8 2.25l3.25 3.25M2.75 10.5v3h10.5v-3"/></symbol>
+  <symbol id="i-end" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5z"/><path d="M5 8h6"/></symbol>
+  <symbol id="i-pci" viewBox="0 0 16 16"><path d="M2.75 2.75h4.5v4.5h-4.5zM8.75 8.75h4.5v4.5h-4.5zM2.75 8.75h4.5v4.5h-4.5z"/><path d="M11 2.5v5M8.5 5h5"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 16 16"><path d="M1.75 3.75h12.5v8.5h-12.5z"/><path d="M7 6.75H5v2.5h2M11.5 6.75h-2v2.5h2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 16 16"><path d="M3.75 1.75h5.5l3 3v9.5h-8.5z"/><path d="M9.25 1.75v3h3"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M8 1.75v4.5M8 9.75v4.5M1.75 8h4.5M9.75 8h4.5"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 16 16"><path d="M2.25 2.75h11.5v8h-6l-3 2.5v-2.5h-2.5z"/><path d="M5 5.75h6M5 8h4"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 5 · Feedback · variant C</h1>
+  <span class="note" style="margin:0"><b>Write it where the student sees it.</b> Above the page are the situations of this item. Pick one, see what that student sees, and insert the feedback that belongs there. When it is shown is a sentence on the feedback itself.</span>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 A message when right and when wrong</li><li data-s="p2">2 A line of feedback in each of three answers</li><li data-s="p3">3 Feedback when the score is at least 2</li><li data-s="p4">4 A hint, and feedback after the hint</li><li data-s="p5">5 Own rules: add a feedback rule</li><li data-s="p6">6 See per situation, and try it</li>
+</ol>
+
+<div class="stage">
+<div class="window" id="win">
+  <div class="titlebar"><span>Speed and distance — Physics unit 2 — QTI Editor</span><span class="grow"></span><span class="muted" style="padding-right:12px">– □ ×</span></div>
+  <div class="commands" role="region" aria-label="Commands">
+    <ul class="menubar" role="menubar" aria-label="Main menu">
+      <li role="none"><button class="top" role="menuitem" type="button" tabindex="0">File</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Edit</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">View</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Insert</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Item</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Help</button></li>
+    </ul>
+    <div class="toolbar" role="toolbar" aria-label="View, insert and try" id="toolbar">
+      <span class="views" role="group" aria-label="View of the item"><button class="tbtn" type="button" tabindex="0" data-view="page" aria-pressed="true">Page</button><button class="tbtn" type="button" tabindex="-1" data-view="rules" id="view-rules" aria-pressed="false">Scoring</button><button class="tbtn" type="button" tabindex="-1" data-view="xml" aria-pressed="false">XML</button></span>
+      <span class="tb-sep"></span>
+      <span class="ctx" id="ctx" role="group" aria-label="Feedback"></span>
+      <span class="grow"></span>
+      <button class="tbtn" type="button" tabindex="-1" id="showqn" aria-pressed="false">QTI names</button>
+    </div>
+  </div>
+  <div class="work">
+    <main class="doc" aria-label="Document">
+      <div class="doctabs" role="tablist" aria-label="Open documents" id="doctabs"></div>
+      <div class="desk" id="desk">
+        <div id="pagewrap">
+          <div class="sitbar" id="sitbar" role="radiogroup" aria-labelledby="sit-l"></div>
+          <div id="page" role="document" aria-label="Item text" lang="en"></div>
+        </div>
+        <div id="rulesview" hidden></div>
+        <div id="altview" hidden></div>
+      </div>
+      <section class="dock" aria-label="Feedback and problems">
+        <div class="dtabs" role="tablist" aria-label="Lists"><button class="dtab" role="tab" type="button" id="dt-pr" data-dock="problems" aria-controls="probpanel" aria-selected="true">Problems</button><button class="dtab" role="tab" type="button" id="dt-fb" data-dock="feedback" aria-controls="fblist" aria-selected="false" tabindex="-1">Feedback</button></div>
+        <div id="probpanel" role="tabpanel" aria-labelledby="dt-pr"><ul class="problems" id="problems"></ul></div>
+        <div id="fblist" role="tabpanel" aria-labelledby="dt-fb" hidden></div>
+      </section>
+    </main>
+    <aside class="props" aria-label="Properties">
+      <h2 class="sr">Properties</h2>
+      <div class="ptabs" role="tablist" aria-label="Properties of the selection">
+        <button class="ptab" role="tab" type="button" id="pt-p" aria-selected="true" aria-controls="pb-p">Properties</button>
+      </div>
+      <div class="pbody" id="pb-p" role="tabpanel" aria-labelledby="pt-p"></div>
+    </aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar">
+    <button type="button" id="sb-probs"></button>
+    <span class="grow" id="sb-msg"></span>
+  </footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note"><b>Situations:</b> <kbd>←</kbd> <kbd>→</kbd> in the bar “Show as” switches the situation · <kbd>Esc</kbd> back to Author. <b>Feedback:</b> <kbd>Ctrl+Alt+F</kbd> Insert feedback · <kbd>Enter</kbd> on feedback goes into its text · <kbd>Esc</kbd> back · <kbd>Delete</kbd> deletes it · in a line inside an answer <kbd>Enter</kbd> goes to the next answer.<br>
+<b>Everywhere:</b> <kbd>↑</kbd> <kbd>↓</kbd> from block to block · <kbd>Ctrl+Shift+F2</kbd> Try it · <kbd>F8</kbd> next problem · <kbd>Ctrl+Z</kbd> undo.</p>
+</div>
+
+<script>
+/* The expression language of QTI 3.0.1 as one table (spec-brief §4, groups A–G; info §2.11).
+   Every expression of the rule editor is drawn, typed, searched and written to XML from this table.
+   q   QTI element            n   plain name (what the picker and the screen reader say)
+   g   group A–G              ph  phrase: {0} {1} are operands, {*} all operands, {attr} an attribute
+   ops operands: a list of slots, or {min, max, slot} for a variable number
+       slot = { b: base types allowed (null = any), c: cardinalities allowed (null = single) , l: label }
+   at  attributes: { k, l, t: 'enum'|'int'|'num'|'text'|'var'|'out'|'resp'|'bt', v: values, d: default, req, ref: a variable name is allowed }
+   res result type: {c, b} | function (argTypes, node, env) -> {c, b} | null (unknown)
+   nul what it does with NULL, in plain words (shown in the picker and in Properties) */
+var NUM = ['integer', 'float'], S1 = ['single'], CONT = ['multiple', 'ordered'], ANYC = ['single', 'multiple', 'ordered'];
+function T(c, b) { return { c: c, b: b }; }
+var BOOL = T('single', 'boolean'), FLOAT = T('single', 'float'), INT = T('single', 'integer');
+function numRes(a) { if (a.some(function (t) { return !t; })) return null; return T('single', a.every(function (t) { return t.b === 'integer'; }) ? 'integer' : 'float'); }
+function slot(l, b, c) { return { l: l, b: b || null, c: c || S1 }; }
+var N2 = [slot('first number', NUM), slot('second number', NUM)], NULLP = 'NULL if a part is NULL.';
+var MATHFN = ['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'asin', 'acos', 'atan', 'atan2', 'asec', 'acsc', 'acot', 'sinh', 'cosh', 'tanh', 'sech', 'csch', 'coth', 'log', 'ln', 'exp', 'abs', 'signum', 'floor', 'ceil', 'toDegrees', 'toRadians'];
+var BASETYPES = ['identifier', 'boolean', 'integer', 'float', 'string', 'point', 'pair', 'directedPair', 'duration', 'file', 'uri'];
+var SHAPES = ['rect', 'circle', 'ellipse', 'poly', 'default'];
+var TESTF = [{ k: 'section-identifier', l: 'Section', t: 'text' }, { k: 'include-category', l: 'Only category', t: 'text' }, { k: 'exclude-category', l: 'Not category', t: 'text' }];
+var CATALOG = [
+  /* A · values */
+  { q: 'qti-variable', n: 'the value of a variable', g: 'A', ph: '{identifier}', ops: [], at: [{ k: 'identifier', l: 'Variable', t: 'var', req: 1 }, { k: 'weight-identifier', l: 'Weight (tests only)', t: 'text' }], res: function (a, n, env) { return env.typeOfVar(n.at.identifier); }, nul: 'NULL if the student gave no answer (answers) or nothing was set (outcomes without a number type).' },
+  { q: 'qti-correct', n: 'the correct answer of', g: 'A', ph: 'the correct answer of {identifier}', ops: [], at: [{ k: 'identifier', l: 'Answer', t: 'resp', req: 1 }], res: function (a, n, env) { return env.typeOfVar(n.at.identifier); }, nul: 'NULL if the question has no correct answer.' },
+  { q: 'qti-default', n: 'the starting value of', g: 'A', ph: 'the starting value of {identifier}', ops: [], at: [{ k: 'identifier', l: 'Variable', t: 'var', req: 1 }], res: function (a, n, env) { return env.typeOfVar(n.at.identifier); }, nul: 'NULL if the variable has no starting value.' },
+  { q: 'qti-base-value', n: 'a fixed value', g: 'A', ph: '{value}', ops: [], at: [{ k: 'base-type', l: 'Kind of value', t: 'bt', req: 1 }, { k: 'value', l: 'Value', t: 'text', req: 1, text: 1 }], res: function (a, n) { return T('single', n.at['base-type']); }, nul: 'Never NULL.' },
+  { q: 'qti-null', n: 'nothing (NULL)', g: 'A', ph: 'nothing', ops: [], at: [], res: function () { return { c: 'any', b: 'any' }; }, nul: 'Always NULL.' },
+  { q: 'qti-math-constant', n: 'pi or e', g: 'A', ph: '{name}', ops: [], at: [{ k: 'name', l: 'Constant', t: 'enum', v: ['pi', 'e'], req: 1, d: 'pi' }], res: FLOAT, nul: 'Never NULL.' },
+  { q: 'qti-random-integer', n: 'a random whole number', g: 'A', ph: 'a random whole number from {min} to {max} in steps of {step}', ops: [], at: [{ k: 'min', l: 'From', t: 'int', d: '0', ref: 1 }, { k: 'max', l: 'To', t: 'int', req: 1, ref: 1 }, { k: 'step', l: 'Step', t: 'int', d: '1', ref: 1 }], res: INT, nul: 'Never NULL. Differs on every run.' },
+  { q: 'qti-random-float', n: 'a random number', g: 'A', ph: 'a random number from {min} to {max}', ops: [], at: [{ k: 'min', l: 'From', t: 'num', d: '0', ref: 1 }, { k: 'max', l: 'To', t: 'num', req: 1, ref: 1 }], res: FLOAT, nul: 'Never NULL. Differs on every run.' },
+  { q: 'qti-map-response', n: 'the points for the answer (points per answer)', g: 'A', ph: 'the points per answer for {identifier}', ops: [], at: [{ k: 'identifier', l: 'Answer', t: 'resp', req: 1 }], res: FLOAT, nul: 'NULL if there is no answer. Each different value counts once.' },
+  { q: 'qti-map-response-point', n: 'the points for the clicked areas', g: 'A', ph: 'the points per area for {identifier}', ops: [], at: [{ k: 'identifier', l: 'Answer', t: 'resp', req: 1 }], res: FLOAT, nul: 'NULL if there is no answer. Each area counts once.' },
+  /* B · logic */
+  { q: 'qti-and', n: 'all of these are true', g: 'B', ph: 'all of: {*}', sep: ' and ', ops: { min: 1, slot: slot('condition', ['boolean']) }, at: [], res: BOOL, nul: 'False as soon as one part is false; NULL if a part is NULL and the rest is true.' },
+  { q: 'qti-or', n: 'at least one of these is true', g: 'B', ph: 'at least one of: {*}', sep: ' or ', ops: { min: 1, slot: slot('condition', ['boolean']) }, at: [], res: BOOL, nul: 'True as soon as one part is true; NULL if a part is NULL and the rest is false.' },
+  { q: 'qti-not', n: 'is not true', g: 'B', ph: 'not {0}', ops: [slot('condition', ['boolean'])], at: [], res: BOOL, nul: NULLP },
+  { q: 'qti-any-n', n: 'between … and … of these are true', g: 'B', ph: 'between {min} and {max} of: {*}', sep: ', ', ops: { min: 1, slot: slot('condition', ['boolean']) }, at: [{ k: 'min', l: 'At least', t: 'int', req: 1, ref: 1, d: '1' }, { k: 'max', l: 'At most', t: 'int', req: 1, ref: 1, d: '1' }], res: BOOL, nul: 'NULL if the NULL parts could still change the outcome.' },
+  /* C · comparing */
+  { q: 'qti-match', n: 'is the same as', g: 'C', ph: '{0} is the same as {1}', ops: [slot('first value', null, null), slot('second value', null, null)], same: 1, at: [], res: BOOL, nul: NULLP, warn: function (a) { return a[0] && a[0].b === 'float' ? 'Comparing numbers with decimals exactly often fails: use “is equal to” with a margin (EXPR-03).' : a[0] && a[0].b === 'duration' ? 'Durations cannot be compared this way (EXPR-03).' : ''; } },
+  { q: 'qti-equal', n: 'is equal to (numbers, with a margin)', g: 'C', ph: '{0} is equal to {1} {tolerance-mode} {tolerance}', ops: N2, at: [{ k: 'tolerance-mode', l: 'Margin', t: 'enum', v: ['exact', 'absolute', 'relative'], d: 'exact', show: { exact: 'exactly', absolute: 'give or take', relative: 'give or take (percent)' } }, { k: 'tolerance', l: 'Size of the margin (one number, or below and above)', t: 'text', ref: 1 }, { k: 'include-lower-bound', l: 'The lower edge counts', t: 'enum', v: ['true', 'false'], d: 'true' }, { k: 'include-upper-bound', l: 'The upper edge counts', t: 'enum', v: ['true', 'false'], d: 'true' }], res: BOOL, nul: NULLP + ' The margin lies around the first number.' },
+  { q: 'qti-equal-rounded', n: 'is equal to, after rounding', g: 'C', ph: '{0} is equal to {1} rounded to {figures} {rounding-mode}', ops: N2, at: [{ k: 'rounding-mode', l: 'Round to', t: 'enum', v: ['significantFigures', 'decimalPlaces'], d: 'significantFigures', show: { significantFigures: 'significant figures', decimalPlaces: 'decimal places' } }, { k: 'figures', l: 'How many', t: 'int', req: 1, ref: 1, d: '2' }], res: BOOL, nul: NULLP },
+  { q: 'qti-lt', n: 'is less than', g: 'C', ph: '{0} is less than {1}', ops: N2, at: [], res: BOOL, nul: NULLP },
+  { q: 'qti-lte', n: 'is at most', g: 'C', ph: '{0} is at most {1}', ops: N2, at: [], res: BOOL, nul: NULLP },
+  { q: 'qti-gt', n: 'is more than', g: 'C', ph: '{0} is more than {1}', ops: N2, at: [], res: BOOL, nul: NULLP },
+  { q: 'qti-gte', n: 'is at least', g: 'C', ph: '{0} is at least {1}', ops: N2, at: [], res: BOOL, nul: NULLP },
+  { q: 'qti-duration-lt', n: 'took less time than', g: 'C', ph: '{0} is shorter than {1}', ops: [slot('first duration', ['duration']), slot('second duration', ['duration'])], at: [], res: BOOL, nul: NULLP },
+  { q: 'qti-duration-gte', n: 'took at least as long as', g: 'C', ph: '{0} is at least as long as {1}', ops: [slot('first duration', ['duration']), slot('second duration', ['duration'])], at: [], res: BOOL, nul: NULLP + ' There is no “at most” or “longer than” for durations: turn the two round.' },
+  { q: 'qti-string-match', n: 'is the same text as', g: 'C', ph: '{0} is the same text as {1} ({case-sensitive})', ops: [slot('first text', ['string']), slot('second text', ['string'])], at: [{ k: 'case-sensitive', l: 'Capitals matter', t: 'enum', v: ['true', 'false'], req: 1, d: 'false', show: { 'true': 'capitals matter', 'false': 'capitals do not matter' } }, { k: 'substring', l: 'Part of the text is enough (outdated)', t: 'enum', v: ['', 'true', 'false'], d: '' }], res: BOOL, nul: NULLP + ' Spaces are compared as typed.' },
+  { q: 'qti-substring', n: 'occurs in the text', g: 'C', ph: '{0} occurs in {1} ({case-sensitive})', ops: [slot('text to look for', ['string']), slot('text to look in', ['string'])], at: [{ k: 'case-sensitive', l: 'Capitals matter', t: 'enum', v: ['true', 'false'], req: 1, d: 'false', show: { 'true': 'capitals matter', 'false': 'capitals do not matter' } }], res: BOOL, nul: NULLP },
+  { q: 'qti-pattern-match', n: 'fits the pattern', g: 'C', ph: '{0} fits the pattern {pattern}', ops: [slot('text', ['string'])], at: [{ k: 'pattern', l: 'Pattern (XML Schema regular expression)', t: 'text', req: 1, ref: 2 }], res: BOOL, nul: NULLP + ' The whole text must fit; ^ and $ are ordinary characters.' },
+  { q: 'qti-is-null', n: 'is empty (no answer)', g: 'C', ph: '{0} is empty', ops: [slot('value', null, null)], at: [], res: BOOL, nul: 'Never NULL: this is the way to test for NULL. An empty text and an empty list count as empty.' },
+  { q: 'qti-inside', n: 'lies inside the area', g: 'C', ph: '{0} lies inside the {shape} {coords}', ops: [slot('point', ['point'], ANYC)], at: [{ k: 'shape', l: 'Shape', t: 'enum', v: SHAPES, req: 1, d: 'rect' }, { k: 'coords', l: 'Coordinates', t: 'text', req: 1, d: '0,0,10,10' }], res: BOOL, nul: NULLP + ' The edge counts as inside.' },
+  /* D · arithmetic */
+  { q: 'qti-sum', n: 'the sum of', g: 'D', ph: '{*}', sep: ' + ', ops: { min: 1, slot: slot('number', NUM, ANYC) }, at: [], res: numRes, nul: NULLP },
+  { q: 'qti-product', n: 'the product of', g: 'D', ph: '{*}', sep: ' × ', ops: { min: 1, slot: slot('number', NUM, ANYC) }, at: [], res: numRes, nul: NULLP },
+  { q: 'qti-subtract', n: 'minus', g: 'D', ph: '{0} − {1}', ops: N2, at: [], res: numRes, nul: NULLP },
+  { q: 'qti-divide', n: 'divided by', g: 'D', ph: '{0} ÷ {1}', ops: N2, at: [], res: FLOAT, nul: NULLP + ' NULL when dividing by 0.' },
+  { q: 'qti-power', n: 'to the power', g: 'D', ph: '{0} to the power {1}', ops: N2, at: [], res: FLOAT, nul: NULLP + ' NULL if the result is not a number.' },
+  { q: 'qti-integer-divide', n: 'divided by, whole part', g: 'D', ph: 'the whole part of {0} ÷ {1}', ops: [slot('first whole number', ['integer']), slot('second whole number', ['integer'])], at: [], res: INT, nul: NULLP + ' NULL when dividing by 0.' },
+  { q: 'qti-integer-modulus', n: 'the remainder of', g: 'D', ph: 'the remainder of {0} ÷ {1}', ops: [slot('first whole number', ['integer']), slot('second whole number', ['integer'])], at: [], res: INT, nul: NULLP + ' NULL when dividing by 0.' },
+  { q: 'qti-integer-to-float', n: 'as a number with decimals', g: 'D', ph: '{0} as a number with decimals', ops: [slot('whole number', ['integer'])], at: [], res: FLOAT, nul: NULLP },
+  { q: 'qti-round', n: 'rounded to a whole number', g: 'D', ph: '{0} rounded', ops: [slot('number', NUM)], at: [], res: INT, nul: NULLP + ' A half goes up, also below zero (−6.5 becomes −6).' },
+  { q: 'qti-round-to', n: 'rounded to … figures', g: 'D', ph: '{0} rounded to {figures} {rounding-mode}', ops: [slot('number', NUM)], at: [{ k: 'rounding-mode', l: 'Round to', t: 'enum', v: ['significantFigures', 'decimalPlaces'], req: 1, d: 'decimalPlaces', show: { significantFigures: 'significant figures', decimalPlaces: 'decimal places' } }, { k: 'figures', l: 'How many', t: 'int', req: 1, ref: 1, d: '1' }], res: FLOAT, nul: NULLP },
+  { q: 'qti-truncate', n: 'without its decimals', g: 'D', ph: '{0} without decimals', ops: [slot('number', NUM)], at: [], res: INT, nul: NULLP },
+  { q: 'qti-min', n: 'the lowest of', g: 'D', ph: 'the lowest of {*}', sep: ', ', ops: { min: 1, slot: slot('number', NUM, ANYC) }, at: [], res: numRes, nul: NULLP },
+  { q: 'qti-max', n: 'the highest of', g: 'D', ph: 'the highest of {*}', sep: ', ', ops: { min: 1, slot: slot('number', NUM, ANYC) }, at: [], res: numRes, nul: NULLP },
+  { q: 'qti-gcd', n: 'the greatest common divisor of', g: 'D', ph: 'the greatest common divisor of {*}', sep: ', ', ops: { min: 1, slot: slot('whole number', ['integer'], ANYC) }, at: [], res: INT, nul: NULLP },
+  { q: 'qti-lcm', n: 'the least common multiple of', g: 'D', ph: 'the least common multiple of {*}', sep: ', ', ops: { min: 1, slot: slot('whole number', ['integer'], ANYC) }, at: [], res: INT, nul: NULLP },
+  { q: 'qti-math-operator', n: 'a maths function (sin, log, abs, …)', g: 'D', ph: '{name} of {*}', sep: ', ', ops: { min: 1, slot: slot('number', NUM) }, at: [{ k: 'name', l: 'Function', t: 'enum', v: MATHFN, req: 1, d: 'abs' }], res: function (a, n) { return ['signum', 'floor', 'ceil'].indexOf(n.at.name) >= 0 ? INT : FLOAT; }, nul: NULLP + ' NULL outside the domain of the function. atan2 takes two numbers.' },
+  { q: 'qti-stats-operator', n: 'the mean or spread of a list', g: 'D', ph: 'the {name} of {0}', ops: [slot('list of numbers', NUM, CONT)], at: [{ k: 'name', l: 'Statistic', t: 'enum', v: ['mean', 'sampleVariance', 'sampleSD', 'popVariance', 'popSD'], req: 1, d: 'mean' }], res: FLOAT, nul: NULLP + ' NULL for a sample of one value.' },
+  /* E · lists */
+  { q: 'qti-multiple', n: 'a list of (order does not matter)', g: 'E', ph: 'the list {*}', sep: ', ', ops: { min: 0, slot: slot('value', null, ['single', 'multiple']) }, same: 1, at: [], res: function (a) { return a[0] ? T('multiple', a[0].b) : null; }, nul: 'NULL parts are left out; an empty list is NULL.' },
+  { q: 'qti-ordered', n: 'a list of, in this order', g: 'E', ph: 'in order: {*}', sep: ', ', ops: { min: 0, slot: slot('value', null, ['single', 'ordered']) }, same: 1, at: [], res: function (a) { return a[0] ? T('ordered', a[0].b) : null; }, nul: 'NULL parts are left out; an empty list is NULL.' },
+  { q: 'qti-container-size', n: 'how many values are in', g: 'E', ph: 'the number of values in {0}', ops: [slot('list', null, CONT)], at: [], res: INT, nul: 'Never NULL: an empty list gives 0.' },
+  { q: 'qti-member', n: 'is one of', g: 'E', ph: '{0} is one of {1}', ops: [slot('value', null, S1), slot('list', null, CONT)], same: 1, at: [], res: BOOL, nul: NULLP },
+  { q: 'qti-contains', n: 'contains all of', g: 'E', ph: '{0} contains {1}', ops: [slot('list', null, CONT), slot('list that must be in it', null, CONT)], same: 1, at: [], res: BOOL, nul: NULLP + ' With an order: as one unbroken run.' },
+  { q: 'qti-delete', n: 'without the value', g: 'E', ph: '{1} without {0}', ops: [slot('value to leave out', null, S1), slot('list', null, CONT)], same: 1, at: [], res: function (a) { return a[1] || null; }, nul: NULLP },
+  { q: 'qti-index', n: 'the n-th value of', g: 'E', ph: 'value number {n} of {0}', ops: [slot('list in order', null, ['ordered'])], at: [{ k: 'n', l: 'Which one (from 1)', t: 'int', req: 1, ref: 1, d: '1' }], res: function (a) { return a[0] ? T('single', a[0].b) : null; }, nul: NULLP + ' NULL if there is no such value.' },
+  { q: 'qti-random', n: 'a random value from', g: 'E', ph: 'a random value from {0}', ops: [slot('list', null, CONT)], at: [], res: function (a) { return a[0] ? T('single', a[0].b) : null; }, nul: NULLP },
+  { q: 'qti-repeat', n: 'repeated … times', g: 'E', ph: '{*} repeated {number-repeats} times', sep: ', ', ops: { min: 0, slot: slot('value', null, ['single', 'ordered']) }, same: 1, at: [{ k: 'number-repeats', l: 'How many times', t: 'int', req: 1, ref: 1, d: '2' }], res: function (a) { return a[0] ? T('ordered', a[0].b) : null; }, nul: 'NULL parts are left out.' },
+  { q: 'qti-field-value', n: 'the field … of a record', g: 'E', ph: 'the field {field-identifier} of {0}', ops: [slot('record', null, ['record'])], at: [{ k: 'field-identifier', l: 'Field', t: 'text', req: 1 }], res: function () { return { c: 'single', b: 'any' }; }, nul: 'NULL if the record or the field is not there.' },
+  /* F · only in tests (step 8): shown, not available in an item (EXPR-02) */
+  { q: 'qti-number-correct', n: 'the number of items answered correctly', g: 'F', ph: 'the number of correct items', ops: [], at: TESTF, res: INT },
+  { q: 'qti-number-incorrect', n: 'the number of items answered wrongly', g: 'F', ph: 'the number of incorrect items', ops: [], at: TESTF, res: INT },
+  { q: 'qti-number-presented', n: 'the number of items shown', g: 'F', ph: 'the number of presented items', ops: [], at: TESTF, res: INT },
+  { q: 'qti-number-responded', n: 'the number of items answered', g: 'F', ph: 'the number of answered items', ops: [], at: TESTF, res: INT },
+  { q: 'qti-number-selected', n: 'the number of items selected', g: 'F', ph: 'the number of selected items', ops: [], at: TESTF, res: INT },
+  { q: 'qti-outcome-minimum', n: 'the lowest possible values of an outcome', g: 'F', ph: 'the minimums of {outcome-identifier}', ops: [], at: [{ k: 'outcome-identifier', l: 'Outcome', t: 'text', req: 1 }, { k: 'weight-identifier', l: 'Weight', t: 'text' }].concat(TESTF), res: T('multiple', 'float') },
+  { q: 'qti-outcome-maximum', n: 'the highest possible values of an outcome', g: 'F', ph: 'the maximums of {outcome-identifier}', ops: [], at: [{ k: 'outcome-identifier', l: 'Outcome', t: 'text', req: 1 }, { k: 'weight-identifier', l: 'Weight', t: 'text' }].concat(TESTF), res: T('multiple', 'float') },
+  { q: 'qti-test-variables', n: 'a variable of every item', g: 'F', ph: '{variable-identifier} of every item', ops: [], at: [{ k: 'variable-identifier', l: 'Variable', t: 'text', req: 1 }, { k: 'base-type', l: 'Kind of value', t: 'bt' }, { k: 'weight-identifier', l: 'Weight', t: 'text' }].concat(TESTF), res: T('multiple', 'float') },
+  /* G · extension: read and kept, never run */
+  { q: 'qti-custom-operator', n: 'an operator of another system', g: 'G', ph: 'custom operator {class}', ops: { min: 0, slot: slot('value', null, null) }, at: [{ k: 'class', l: 'Class', t: 'text' }, { k: 'definition', l: 'Definition (URI)', t: 'text' }], res: null, nul: 'The editor cannot run this: the score tester shows “unknown”.' }
+];
+var GROUPS = { A: 'Values', B: 'Logic', C: 'Comparing', D: 'Arithmetic', E: 'Lists', F: 'Only in tests (step 8)', G: 'Extension' };
+var CAT = {}; CATALOG.forEach(function (e) { CAT[e.q] = e; });
+/* Types, checks, a small evaluator and the XML writer for rules and expressions.
+   The evaluator follows ADR 0018 where it matters for the paths; the build uses the engine of packages/qti-model. */
+var QNS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+var RESERVED = ['completionStatus', 'numAttempts', 'duration', 'QTI_CONTEXT'];
+function X(q, at, ops) { return { q: q, at: at || {}, ops: ops || [] }; }
+function vVar(id) { return X('qti-variable', { identifier: id }); }
+function vCorrect(id) { return X('qti-correct', { identifier: id }); }
+function vBase(bt, v) { return X('qti-base-value', { 'base-type': bt, value: String(v) }); }
+function newExpr(q) { var e = CAT[q], at = {}; e.at.forEach(function (a) { if (a.d != null && (a.req || a.k === 'tolerance-mode')) at[a.k] = a.d; }); if (q === 'qti-base-value') at = { 'base-type': 'float', value: '0' }; var n = Array.isArray(e.ops) ? e.ops.length : Math.max(e.ops.min, q === 'qti-and' || q === 'qti-or' || q === 'qti-sum' || q === 'qti-product' ? 2 : 1); var ops = []; while (ops.length < n) ops.push(null); return X(q, at, ops); }
+function slotOf(node, i) { var e = CAT[node.q]; return Array.isArray(e.ops) ? e.ops[i] : e.ops.slot; }
+function variadic(node) { return !Array.isArray(CAT[node.q].ops); }
+
+/* ---------- types ---------- */
+function typeOf(n, env) { if (!n) return null; var e = CAT[n.q]; if (!e || !e.res) return null; if (typeof e.res !== 'function') return e.res; return e.res(n.ops.map(function (o) { return typeOf(o, env); }), n, env) || null; }
+function fits(slot, t) { if (!t) return false; var bOk = !slot.b || t.b === 'any' || slot.b.indexOf(t.b) >= 0, cOk = t.c === 'any' || (slot.c ? slot.c.indexOf(t.c) >= 0 : true); return bOk && cOk; }
+function typeWords(t) { if (!t) return 'not known yet'; var b = { identifier: 'name', boolean: 'yes or no', integer: 'whole number', float: 'number', string: 'text', point: 'point', pair: 'pair', directedPair: 'pair with a direction', duration: 'duration', file: 'file', uri: 'web address', any: 'any value' }[t.b] || t.b; return t.c === 'single' || t.c === 'any' ? b : t.c === 'record' ? 'record' : 'list of ' + b + 's' + (t.c === 'ordered' ? ' in order' : ''); }
+function slotWords(s) { var b = !s.b ? 'any value' : s.b.join() === 'integer,float' ? 'number' : s.b.map(function (x) { return typeWords({ c: 'single', b: x }); }).join(' or '); var c = !s.c ? '' : s.c.length === 1 && s.c[0] === 'single' ? '' : s.c.indexOf('single') >= 0 ? ' (or a list)' : s.c[0] === 'record' ? ' (a record)' : ' (a list)'; return b + c; }
+/* problems of one expression tree: holes, wrong types, missing attributes. path = positions from the root */
+function checkExpr(n, slot, env, path, out) {
+  out = out || []; path = path || [];
+  if (!n) { out.push({ path: path, draft: 1, text: 'Something is still missing here: ' + (slot ? slotWords(slot) : 'a value') + '.' }); return out; }
+  var e = CAT[n.q], t = typeOf(n, env);
+  if (e.g === 'F') out.push({ path: path, rule: 'EXPR-02', text: '“' + e.n + '” exists only in the scoring of a test (step 8), not in an item.' });
+  if (slot && t && !fits(slot, t)) out.push({ path: path, rule: 'EXPR-01', text: 'This gives a ' + typeWords(t) + ', but a ' + slotWords(slot) + ' is needed here.' });
+  e.at.forEach(function (a) { var v = n.at[a.k]; if (a.req && (v == null || v === '')) out.push({ path: path, draft: 1, text: a.l + ' is not filled in.' }); if (a.t === 'var' || a.t === 'resp') { if (v && !env.typeOfVar(v)) out.push({ path: path, rule: 'RP-01', text: 'There is no variable ' + v + ' in this item.' }); } if (v && (a.t === 'int' || a.t === 'num') && isNaN(+v) && !(a.ref && env.typeOfVar(v))) out.push({ path: path, rule: 'TPL-02', text: a.l + ': “' + v + '” is not a number and not a variable of this item.' }); });
+  if (n.q === 'qti-base-value' && n.at.value !== '' && /integer|float/.test(n.at['base-type']) && isNaN(+n.at.value)) out.push({ path: path, rule: 'EXPR-01', text: '“' + n.at.value + '” is not a number.' });
+  if (/^qti-map-response/.test(n.q) && env.q[n.at.identifier] && !(n.q === 'qti-map-response' ? env.q[n.at.identifier].mapping : env.q[n.at.identifier].area)) out.push({ path: path, rule: 'RPT-01', text: env.nameOf(n.at.identifier) + ' has no points per ' + (n.q === 'qti-map-response' ? 'answer' : 'area') + ' to take the points from.' });
+  if (n.q === 'qti-equal' && n.at['tolerance-mode'] !== 'exact' && !n.at.tolerance) out.push({ path: path, draft: 1, text: 'The size of the margin is not filled in.' });
+  var ts = n.ops.map(function (o) { return typeOf(o, env); });
+  if (e.same) { var k = ts.filter(function (x) { return x && x.b !== 'any'; }); if (k.length > 1 && k.some(function (x) { return x.b !== k[0].b; })) out.push({ path: path, rule: 'EXPR-01', text: 'The parts must be of the same kind: ' + k.map(typeWords).join(' and ') + ' do not go together.' }); if (n.q === 'qti-match' && k.length > 1 && k[0].c !== k[1].c && k[0].c !== 'any' && k[1].c !== 'any') out.push({ path: path, rule: 'EXPR-01', text: 'One value cannot be compared with a list: ' + typeWords(k[0]) + ' and ' + typeWords(k[1]) + '.' }); }
+  if (e.warn && e.warn(ts)) out.push({ path: path, rule: 'EXPR-03', warn: 1, text: e.warn(ts) });
+  if (e.g === 'G') out.push({ path: path, warn: 1, text: 'The editor cannot run a custom operator; it is kept as it is.' });
+  if (n.q === 'qti-pattern-match' && /[\^$]/.test(n.at.pattern || '')) out.push({ path: path, warn: 1, rule: 'EXPR-04', text: '^ and $ are ordinary characters in this kind of pattern: the whole text must fit anyway.' });
+  n.ops.forEach(function (o, i) { checkExpr(o, slotOf(n, i), env, path.concat(i), out); });
+  return out;
+}
+
+/* ---------- plain language (the sentence of an expression, also what a screen reader hears) ---------- */
+function say(n, env, wrap) {
+  if (!n) return '…';
+  var e = CAT[n.q], s = e.ph.replace(/\{(\*|\d+|[\w-]+)\}/g, function (m, k) {
+    if (k === '*') return n.ops.length ? n.ops.map(function (o) { return say(o, env, 1); }).join(e.sep) : '(nothing yet)';
+    if (/^\d+$/.test(k)) return say(n.ops[+k], env, 1);
+    var a = e.at.filter(function (x) { return x.k === k; })[0], v = n.at[k] == null ? (a && a.d) || '' : n.at[k];
+    if (k === 'identifier' && env.nameOf) return env.nameOf(v, n.q);
+    if (n.q === 'qti-equal' && k === 'tolerance') return n.at['tolerance-mode'] === 'exact' ? '' : (v || '…') + (n.at['tolerance-mode'] === 'relative' ? ' %' : '');
+    if (n.q === 'qti-base-value' && n.at['base-type'] === 'string') return '“' + v + '”';
+    return a && a.show ? a.show[v] || v : v === '' ? '…' : v;
+  }).replace(/\s+/g, ' ').trim();
+  return wrap && n.ops.length && !/^(qti-variable|qti-correct|qti-base-value)$/.test(n.q) ? '(' + s + ')' : s;
+}
+
+/* ---------- values at run time: null = NULL, else {c, b, v} ---------- */
+function val(c, b, v) { return v == null || (Array.isArray(v) && !v.length) || (b === 'string' && v === '') ? null : { c: c, b: b, v: v }; }
+function parseOne(b, s) { s = String(s).trim(); if (s === '') return null; if (b === 'integer') return /^-?\d+$/.test(s) ? +s : null; if (b === 'float' || b === 'duration') return isNaN(+s.replace(',', '.')) ? null : +s.replace(',', '.'); if (b === 'boolean') return s === 'true'; return s; }
+function parseVal(c, b, s) { if (s == null) return null; if (c === 'single') return val(c, b, parseOne(b, s)); return val(c, b, String(s).split(/\s*[;,]\s*/).map(function (x) { return parseOne(b, x); }).filter(function (x) { return x != null; })); }
+function show(v) { return !v ? 'NULL' : Array.isArray(v.v) ? '{' + v.v.join(', ') + '}' : typeof v.v === 'number' ? String(+v.v.toFixed(6)) : String(v.v); }
+function nums(vs) { var out = []; for (var i = 0; i < vs.length; i++) { if (!vs[i]) return null; out = out.concat(vs[i].v); } return out.some(function (x) { return typeof x !== 'number' || isNaN(x); }) ? null : out; }
+function allInt(vs) { return vs.every(function (v) { return v && v.b === 'integer'; }); }
+function numV(x, int) { return x == null || isNaN(x) || (!int && !isFinite(x)) ? null : val('single', int ? 'integer' : 'float', x); }
+function eq1(a, b) { return a === b; }
+function sameVal(a, b) { if (a.c === 'single') return b.b === 'pair' ? a.v === b.v || a.v.split(' ').reverse().join(' ') === b.v : eq1(a.v, b.v); if (a.v.length !== b.v.length) return false; if (a.c === 'ordered') return a.v.every(function (x, i) { return x === b.v[i]; }); var r = b.v.slice(); return a.v.every(function (x) { var i = r.indexOf(x); if (i < 0) return false; r.splice(i, 1); return true; }); }
+function insideShape(shape, coords, p) { var c = String(coords).split(',').map(Number), x = +p.split(' ')[0], y = +p.split(' ')[1]; if (shape === 'default') return true; if (shape === 'rect') return x >= c[0] && x <= c[2] && y >= c[1] && y <= c[3]; if (shape === 'circle') return Math.hypot(x - c[0], y - c[1]) <= c[2]; if (shape === 'ellipse') return Math.pow((x - c[0]) / c[2], 2) + Math.pow((y - c[1]) / c[3], 2) <= 1; var inside = false; for (var i = 0, j = c.length / 2 - 1; i < c.length / 2; j = i++) { var xi = c[2 * i], yi = c[2 * i + 1], xj = c[2 * j], yj = c[2 * j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; } return inside; }
+function roundTo(x, mode, f) { if (mode === 'decimalPlaces') { var m = Math.pow(10, f); return Math.sign(x) * Math.round(Math.abs(x) * m) / m; } if (x === 0) return 0; var d = Math.pow(10, f - 1 - Math.floor(Math.log10(Math.abs(x)))); return Math.sign(x) * Math.round(Math.abs(x) * d) / d; }
+function gcd2(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
+function mapResponse(q, v) {
+  if (!v || !q || !q.mapping) return null; var m = q.mapping, used = {}, total = 0;
+  var one = function (x) { for (var i = 0; i < m.entries.length; i++) { var en = m.entries[i], hit = q.bt === 'string' && !en.cs ? String(x).toLowerCase() === String(en.key).toLowerCase() : String(x) === String(en.key); if (hit) { if (used[i]) return 0; used[i] = 1; return +en.val; } } var k = 'd:' + x; if (used[k]) return 0; used[k] = 1; return +m.def || 0; };
+  if (v.c === 'single') return val('single', 'float', one(v.v));
+  v.v.forEach(function (x) { total += one(x); }); if (m.lb !== '' && m.lb != null) total = Math.max(total, +m.lb); if (m.ub !== '' && m.ub != null) total = Math.min(total, +m.ub); return val('single', 'float', total);
+}
+function mapPoint(q, v) {
+  if (!v || !q || !q.area) return null; var m = q.area, used = {}, total = 0, pts = v.c === 'single' ? [v.v] : v.v;
+  pts.forEach(function (p) { for (var i = 0; i < m.entries.length; i++) if (insideShape(m.entries[i].shape, m.entries[i].coords, p)) { if (!used[i]) { used[i] = 1; total += +m.entries[i].val; } return; } if (!used['d' + p]) { used['d' + p] = 1; total += +m.def || 0; } });
+  if (v.c !== 'single') { if (m.lb !== '' && m.lb != null) total = Math.max(total, +m.lb); if (m.ub !== '' && m.ub != null) total = Math.min(total, +m.ub); } return val('single', 'float', total);
+}
+/* env: { vars: {id: value}, q: {rid: question}, defaults: {id: value}, typeOfVar } */
+function ev(n, env) {
+  if (!n) return null;
+  var a = n.at, o = n.ops.map(function (x) { return ev(x, env); }), B = function (x) { return x == null ? null : val('single', 'boolean', x); }, ref = function (k, d) { var s = a[k] == null || a[k] === '' ? d : a[k]; return isNaN(+s) ? (env.vars[s] ? env.vars[s].v : null) : +s; }, x, y, ns, i;
+  switch (n.q) {
+    case 'qti-variable': return env.vars[a.identifier] || null;
+    case 'qti-correct': x = env.q[a.identifier]; return x && x.correct.length ? parseVal(x.card, x.bt, x.correct.join(';')) : null;
+    case 'qti-default': return env.defaults[a.identifier] || null;
+    case 'qti-base-value': return val('single', a['base-type'], parseOne(a['base-type'], a.value));
+    case 'qti-null': return null;
+    case 'qti-math-constant': return numV(a.name === 'e' ? Math.E : Math.PI);
+    case 'qti-random-integer': x = ref('min', 0); y = ref('max'); i = ref('step', 1); return numV(x + i * Math.floor(Math.random() * (Math.floor((y - x) / i) + 1)), 1);
+    case 'qti-random-float': x = ref('min', 0); return numV(x + Math.random() * (ref('max') - x));
+    case 'qti-map-response': return mapResponse(env.q[a.identifier], env.vars[a.identifier]);
+    case 'qti-map-response-point': return mapPoint(env.q[a.identifier], env.vars[a.identifier]);
+    case 'qti-and': if (o.some(function (v) { return v && v.v === false; })) return B(false); return o.some(function (v) { return !v; }) ? null : B(true);
+    case 'qti-or': if (o.some(function (v) { return v && v.v === true; })) return B(true); return o.some(function (v) { return !v; }) ? null : B(false);
+    case 'qti-not': return o[0] ? B(!o[0].v) : null;
+    case 'qti-any-n': x = o.filter(function (v) { return v && v.v; }).length; y = o.filter(function (v) { return !v; }).length; if (x > ref('max') || x + y < ref('min')) return B(false); return x >= ref('min') && x + y <= ref('max') ? B(true) : null;
+    case 'qti-match': return o[0] && o[1] ? B(o[0].c === o[1].c && sameVal(o[0], o[1])) : null;
+    case 'qti-equal': if (!o[0] || !o[1]) return null; x = o[0].v; y = o[1].v; if (a['tolerance-mode'] === 'exact' || !a['tolerance-mode']) return B(x === y);
+      var t = String(a.tolerance || '0').trim().split(/[\s,]+/).map(function (s) { return isNaN(+s) ? (env.vars[s] ? env.vars[s].v : 0) : +s; }), t0 = t[0], t1 = t.length > 1 ? t[1] : t[0], lo = a['tolerance-mode'] === 'absolute' ? x - t0 : x * (1 - t0 / 100), hi = a['tolerance-mode'] === 'absolute' ? x + t1 : x * (1 + t1 / 100); if (lo > hi) { i = lo; lo = hi; hi = i; }
+      return B((a['include-lower-bound'] === 'false' ? y > lo : y >= lo - 1e-12) && (a['include-upper-bound'] === 'false' ? y < hi : y <= hi + 1e-12));
+    case 'qti-equal-rounded': return o[0] && o[1] ? B(roundTo(o[0].v, a['rounding-mode'] || 'significantFigures', ref('figures')) === roundTo(o[1].v, a['rounding-mode'] || 'significantFigures', ref('figures'))) : null;
+    case 'qti-lt': case 'qti-duration-lt': return o[0] && o[1] ? B(o[0].v < o[1].v) : null;
+    case 'qti-lte': return o[0] && o[1] ? B(o[0].v <= o[1].v) : null;
+    case 'qti-gt': return o[0] && o[1] ? B(o[0].v > o[1].v) : null;
+    case 'qti-gte': case 'qti-duration-gte': return o[0] && o[1] ? B(o[0].v >= o[1].v) : null;
+    case 'qti-string-match': return o[0] && o[1] ? B(a['case-sensitive'] === 'true' ? o[0].v === o[1].v : o[0].v.toLowerCase() === o[1].v.toLowerCase()) : null;
+    case 'qti-substring': return o[0] && o[1] ? B(a['case-sensitive'] === 'true' ? o[1].v.indexOf(o[0].v) >= 0 : o[1].v.toLowerCase().indexOf(o[0].v.toLowerCase()) >= 0) : null;
+    case 'qti-pattern-match': try { return o[0] ? B(new RegExp('^(?:' + a.pattern + ')$').test(o[0].v)) : null; } catch (err) { return null; }
+    case 'qti-is-null': return B(!o[0]);
+    case 'qti-inside': return o[0] ? B((o[0].c === 'single' ? [o[0].v] : o[0].v).some(function (p) { return insideShape(a.shape, a.coords, p); })) : null;
+    case 'qti-sum': ns = nums(o); return ns ? numV(ns.reduce(function (s, v) { return s + v; }, 0), allInt(o)) : null;
+    case 'qti-product': ns = nums(o); return ns ? numV(ns.reduce(function (s, v) { return s * v; }, 1), allInt(o)) : null;
+    case 'qti-subtract': ns = nums(o); return ns ? numV(ns[0] - ns[1], allInt(o)) : null;
+    case 'qti-divide': ns = nums(o); return ns && ns[1] !== 0 ? numV(ns[0] / ns[1]) : null;
+    case 'qti-power': ns = nums(o); return ns ? numV(Math.pow(ns[0], ns[1])) : null;
+    case 'qti-integer-divide': ns = nums(o); return ns && ns[1] !== 0 ? numV(Math.floor(ns[0] / ns[1]), 1) : null;
+    case 'qti-integer-modulus': ns = nums(o); return ns && ns[1] !== 0 ? numV(ns[0] - ns[1] * Math.floor(ns[0] / ns[1]), 1) : null;
+    case 'qti-integer-to-float': return o[0] ? numV(o[0].v) : null;
+    case 'qti-round': return o[0] ? numV(Math.floor(o[0].v + 0.5), 1) : null;
+    case 'qti-round-to': return o[0] ? numV(roundTo(o[0].v, a['rounding-mode'], ref('figures'))) : null;
+    case 'qti-truncate': return o[0] ? numV(Math.trunc(o[0].v), 1) : null;
+    case 'qti-min': ns = nums(o); return ns ? numV(Math.min.apply(null, ns), allInt(o)) : null;
+    case 'qti-max': ns = nums(o); return ns ? numV(Math.max.apply(null, ns), allInt(o)) : null;
+    case 'qti-gcd': ns = nums(o); return ns ? numV(ns.reduce(gcd2, 0), 1) : null;
+    case 'qti-lcm': ns = nums(o); return ns ? numV(ns.reduce(function (p, v) { return p === 0 || v === 0 ? 0 : Math.abs(p * v) / gcd2(p, v); }, 1), 1) : null;
+    case 'qti-math-operator': ns = nums(o); if (!ns) return null; x = ns[0]; var f = { sec: 1 / Math.cos(x), csc: 1 / Math.sin(x), cot: 1 / Math.tan(x), atan2: Math.atan2(x, ns[1]), asec: Math.acos(1 / x), acsc: Math.asin(1 / x), acot: x === 0 ? Math.PI / 2 : Math.atan(1 / x), sech: 1 / Math.cosh(x), csch: 1 / Math.sinh(x), coth: 1 / Math.tanh(x), log: Math.log10(x), ln: Math.log(x), signum: Math.sign(x), toDegrees: x * 180 / Math.PI, toRadians: x * Math.PI / 180 }; y = a.name in f ? f[a.name] : Math[a.name](x); return numV(y, /signum|floor|ceil/.test(a.name));
+    case 'qti-stats-operator': ns = nums(o); if (!ns) return null; x = ns.reduce(function (s, v) { return s + v; }, 0) / ns.length; if (a.name === 'mean') return numV(x); y = ns.reduce(function (s, v) { return s + (v - x) * (v - x); }, 0); i = /^sample/.test(a.name) ? ns.length - 1 : ns.length; if (!i) return null; return numV(/SD$/.test(a.name) ? Math.sqrt(y / i) : y / i);
+    case 'qti-multiple': case 'qti-ordered': case 'qti-repeat': x = o.filter(Boolean); if (!x.length) return null; y = []; x.forEach(function (v) { y = y.concat(v.v); }); if (n.q === 'qti-repeat') { ns = []; for (i = 0; i < ref('number-repeats'); i++) ns = ns.concat(y); y = ns; } return val(n.q === 'qti-multiple' ? 'multiple' : 'ordered', x[0].b, y);
+    case 'qti-container-size': return numV(o[0] ? o[0].v.length : 0, 1);
+    case 'qti-member': return o[0] && o[1] ? B(o[1].v.indexOf(o[0].v) >= 0) : null;
+    case 'qti-contains': if (!o[0] || !o[1]) return null; if (o[0].c === 'ordered') return B(o[0].v.join('\u0001').indexOf(o[1].v.join('\u0001')) >= 0); x = o[0].v.slice(); return B(o[1].v.every(function (v) { i = x.indexOf(v); if (i < 0) return false; x.splice(i, 1); return true; }));
+    case 'qti-delete': return o[0] && o[1] ? val(o[1].c, o[1].b, o[1].v.filter(function (v) { return v !== o[0].v; })) : null;
+    case 'qti-index': i = ref('n'); return o[0] && i >= 1 && i <= o[0].v.length ? val('single', o[0].b, o[0].v[i - 1]) : null;
+    case 'qti-random': return o[0] ? val('single', o[0].b, o[0].v[Math.floor(Math.random() * o[0].v.length)]) : null;
+    case 'qti-field-value': return o[0] && o[0].v ? o[0].v[a['field-identifier']] || null : null;
+  }
+  return null;   /* test-level and custom operators: unknown here */
+}
+/* run the rules; trace[rule.uid] = what happened at that rule */
+function lookupTable(tab, v) { if (v && tab) for (var i = 0; i < tab.entries.length; i++) { var en = tab.entries[i]; if (tab.type === 'match' ? v.v === +en.src : (en.incl === false ? v.v > +en.src : v.v >= +en.src)) return en.tgt; } return tab && tab.def !== '' && tab.def != null ? tab.def : null; }
+function runRules(rules, env, trace) {
+  for (var i = 0; i < rules.length; i++) {
+    var r = rules[i], t = trace[r.uid] = { ran: true }, v;
+    if (r.k === 'exit') { t.text = 'stops here'; return 'exit'; }
+    if (r.k === 'include') { t.text = 'not run here'; continue; }
+    if (r.k === 'frag') { if (runRules(r.rules, env, trace) === 'exit') return 'exit'; continue; }
+    if (r.k === 'set') { v = ev(r.e, env); var d = env.typeOfVar(r.id); t.before = env.vars[r.id]; env.vars[r.id] = v; t.value = v; t.text = r.id + ' = ' + show(v) + (d && v && d.b !== v.b ? ' (wrong kind)' : ''); continue; }
+    if (r.k === 'lookup') { v = ev(r.e, env); var dec = env.decl[r.id], out = lookupTable(dec && dec.table, v); env.vars[r.id] = out == null || !dec ? null : val('single', dec.bt, parseOne(dec.bt, out)); t.value = env.vars[r.id]; t.text = r.id + ' = ' + show(env.vars[r.id]); continue; }
+    if (r.k === 'cond') { var taken = false; for (var b = 0; b < r.branches.length; b++) { var br = r.branches[b], bt = trace[br.uid] = { ran: !taken }; if (taken) continue; if (br.t === 'else') { bt.cond = 'else'; bt.text = 'otherwise: yes'; taken = true; } else { v = ev(br.e, env); bt.cond = v ? v.v : null; bt.text = v == null ? 'NULL, so no' : v.v ? 'yes' : 'no'; taken = !!(v && v.v === true); } if (taken && runRules(br.rules, env, trace) === 'exit') return 'exit'; } }
+  }
+}
+
+/* ---------- XML ---------- */
+function xe(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function exprXml(n, ind) {
+  var e = CAT[n.q], at = '', text = null;
+  e.at.forEach(function (a) { var v = n.at[a.k]; if (a.text) { text = v; return; } if (v == null || v === '') return; if (!a.req && String(v) === String(a.d) && !(n.q === 'qti-equal' && a.k === 'tolerance-mode')) return; if (n.q === 'qti-equal' && a.k === 'tolerance' && n.at['tolerance-mode'] === 'exact') return; at += ' ' + a.k + '="' + xe(v) + '"'; });
+  if (n.q === 'qti-equal' && n.at['tolerance-mode'] === 'exact') at = at.replace(' tolerance-mode="exact"', '');
+  if (n.raw) return ind + n.raw;
+  if (text != null) return ind + '<' + n.q + at + '>' + xe(text) + '</' + n.q + '>';
+  if (!n.ops.length) return ind + '<' + n.q + at + '/>';
+  return ind + '<' + n.q + at + '>\n' + n.ops.map(function (o) { return exprXml(o, ind + '  '); }).join('\n') + '\n' + ind + '</' + n.q + '>';
+}
+function rulesXml(rules, ind) {
+  return rules.map(function (r) {
+    if (r.k === 'exit') return ind + '<qti-exit-response/>';
+    if (r.k === 'include') return ind + '<xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="' + xe(r.href) + '"/>';
+    if (r.k === 'frag') return ind + '<qti-response-processing-fragment>\n' + rulesXml(r.rules, ind + '  ') + '\n' + ind + '</qti-response-processing-fragment>';
+    if (r.k === 'set' || r.k === 'lookup') { var tag = r.k === 'set' ? 'qti-set-outcome-value' : 'qti-lookup-outcome-value'; return ind + '<' + tag + ' identifier="' + xe(r.id) + '">\n' + exprXml(r.e, ind + '  ') + '\n' + ind + '</' + tag + '>'; }
+    return ind + '<qti-response-condition>\n' + r.branches.map(function (b) { var tag = { 'if': 'qti-response-if', elif: 'qti-response-else-if', 'else': 'qti-response-else' }[b.t]; return ind + '  <' + tag + '>\n' + (b.t === 'else' ? '' : exprXml(b.e, ind + '    ') + '\n') + (b.rules.length ? rulesXml(b.rules, ind + '    ') + '\n' : '') + ind + '  </' + tag + '>'; }).join('\n') + '\n' + ind + '</qti-response-condition>';
+  }).join('\n');
+}
+/* every rule and branch, depth first: fn(rule or branch, parent list, depth) */
+function walkRules(rules, fn, depth) { depth = depth || 0; rules.forEach(function (r) { fn(r, rules, depth); if (r.k === 'cond') r.branches.forEach(function (b) { fn(b, r.branches, depth, r); walkRules(b.rules, fn, depth + 1); }); if (r.k === 'frag') walkRules(r.rules, fn, depth + 1); }); }
+/* Step 5, variant C: "Write it where the student sees it". The Show states of the page are the place where feedback is made:
+   pick a situation, see what that student sees, insert feedback that belongs to it. The condition is a sentence with fields. */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function svg(id) { return '<svg class="i" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+function byId(id) { return document.getElementById(id); }
+var win = $('#win'), page = $('#page');
+function sayLive(t) { var l = $('#live'); l.textContent = ''; setTimeout(function () { l.textContent = t; }, 30); }
+function tell(t) { sayLive(t); $('#sb-msg').textContent = t; }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+var DONE = {}; function done(k) { DONE[k] = 1; $$('#path li').forEach(function (l) { l.classList.toggle('done', !!DONE[l.dataset.s]); }); }
+
+/* ---------- updating in place: nodes stay, so the focus stays ---------- */
+function nodeKey(n) { return n.nodeType === 1 ? (n.id || '') : ''; }
+function morph(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.parentNode.replaceChild(b, a); return; }
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  var i, n; for (i = a.attributes.length - 1; i >= 0; i--) { n = a.attributes[i].name; if (!b.hasAttribute(n)) a.removeAttribute(n); }
+  for (i = 0; i < b.attributes.length; i++) if (a.getAttribute(b.attributes[i].name) !== b.attributes[i].value) a.setAttribute(b.attributes[i].name, b.attributes[i].value);
+  var typing = a === document.activeElement && S.dirty;
+  if (a.tagName === 'INPUT') { if (a.type === 'checkbox' || a.type === 'radio') a.checked = b.hasAttribute('checked'); else if (!typing && a.value !== (b.getAttribute('value') || '')) a.value = b.getAttribute('value') || ''; return; }
+  if (a.isContentEditable && a === document.activeElement) return;
+  morphKids(a, b);
+  if (a.tagName === 'SELECT') { var so = $('option[selected]', b); a.value = so ? so.value : a.options[0] ? a.options[0].value : ''; }
+}
+function morphKids(a, b) {
+  var list = Array.prototype.slice.call(b.childNodes), need = {}; list.forEach(function (n) { var k = nodeKey(n); if (k) need[k] = 1; });
+  var same = function (x, y) { return x.nodeType === y.nodeType && x.nodeName === y.nodeName && nodeKey(x) === nodeKey(y); };
+  list.forEach(function (bc, i) { var ac = a.childNodes[i], k = nodeKey(bc), m = null, j;
+    while (ac && !same(ac, bc) && !(nodeKey(ac) && need[nodeKey(ac)])) { a.removeChild(ac); ac = a.childNodes[i]; }
+    if (ac && same(ac, bc)) m = ac; else if (k) { for (j = i + 1; j < a.childNodes.length; j++) if (same(a.childNodes[j], bc)) { m = a.childNodes[j]; break; } if (m) while (a.childNodes[i] !== m) a.appendChild(a.childNodes[i]); }
+    if (m) morph(m, bc); else a.insertBefore(bc, ac || null); if (k) delete need[k]; });
+  while (a.childNodes.length > list.length) a.removeChild(a.lastChild);
+}
+function setHtml(root, html) { var t = document.createElement(root.tagName); t.innerHTML = html; morphKids(root, t); }
+
+/* ---------- model ---------- */
+var D = { docs: [], cur: 0 }, M, S = { sel: null, sit: 'author', view: 'page', undo: null, dirty: false, dock: 'problems', tryOn: null }, H = {};
+function uid(p) { M.n = (M.n || 0) + 1; return p + M.n; }
+function snap() { S.undo = JSON.stringify(D); }
+function qs() { return M.blocks.filter(function (b) { return b.k === 'q'; }); }
+function q(rid) { return qs().filter(function (x) { return x.rid === rid; })[0]; }
+function hints() { return M.blocks.filter(function (b) { return b.k === 'hint'; }); }
+function qName(x) { return 'question ' + (qs().indexOf(x) + 1); }
+function fb(id) { return M.fbs.filter(function (f) { return f.id === id; })[0]; }
+function choiceText(x, id) { var c = (x.choices || []).filter(function (z) { return z.id === id; })[0]; return c ? c.text : id; }
+function FB() { return 'FEEDBACK'; }
+/* a condition in the author's words -> the outcome and the value the file uses. Nobody types these. */
+function markOf(c) {
+  if (c.k === 'choice') return { out: 'FEEDBACK_' + c.r, id: c.id };
+  if (c.k === 'hint') return { out: 'FEEDBACK', id: 'HINT_' + c.h };
+  if (c.k === 'mark') return { out: c.out || 'FEEDBACK', id: c.id };
+  if (c.k === 'score') return { out: FB(), id: 'SCORE_' + (c.op === 'gte' ? 'AT_LEAST_' : 'BELOW_') + String(c.n).replace('.', '_') };
+  return { out: FB(), id: c.r + '_' + { right: 'RIGHT', wrong: 'WRONG', none: 'EMPTY', answered: 'ANSWERED' }[c.k] };
+}
+function condWords(c) {
+  var x = c.r && q(c.r), h = c.h && hints().filter(function (z) { return z.rid === c.h; })[0];
+  if (c.k === 'score') return 'the score is ' + (c.op === 'gte' ? 'at least ' : 'less than ') + c.n;
+  if (c.k === 'hint') return 'the student pressed “' + (h ? h.title : c.h) + '”';
+  if (c.k === 'mark') return 'the rules mark “' + (c.label || c.id) + '”';
+  if (!x) return 'a question that is gone';
+  return 'the answer to ' + qName(x) + ' is ' + (c.k === 'choice' ? '“' + choiceText(x, c.id) + '”' : { right: 'right', wrong: 'wrong', none: 'not given', answered: 'given' }[c.k]);
+}
+function kindWords(f) { return { modal: 'message after handing in', block: 'block on the page', inline: 'in the line of text' }[f.kind]; }
+function fbWords(f) { return 'shown ' + (f.hide ? 'unless ' : 'when ') + condWords(f.cond); }
+
+/* ---------- the rules: scoring (ADR 0029), then feedback, then hints and the finish ---------- */
+function testOf(x) { return x.tol ? X('qti-equal', { 'tolerance-mode': 'absolute', tolerance: String(x.tol) }, [vCorrect(x.rid), vVar(x.rid)]) : X('qti-match', {}, [vVar(x.rid), vCorrect(x.rid)]); }
+function addMark(out, id) { return { k: 'set', id: out, e: X('qti-multiple', {}, [vVar(out), vBase('identifier', id)]) }; }
+function iff(e, rules) { return { k: 'cond', branches: [{ t: 'if', e: e, rules: rules }] }; }
+function condExpr(c) {
+  var x = q(c.r), nn = function (r) { return X('qti-not', {}, [X('qti-is-null', {}, [vVar(r)])]); };
+  if (c.k === 'right') return testOf(x);
+  if (c.k === 'wrong') return X('qti-and', {}, [nn(c.r), X('qti-not', {}, [testOf(x)])]);
+  if (c.k === 'none') return X('qti-is-null', {}, [vVar(c.r)]);
+  if (c.k === 'answered') return nn(c.r);
+  if (c.k === 'score') return X(c.op === 'gte' ? 'qti-gte' : 'qti-lt', {}, [vVar('SCORE'), vBase('float', c.n)]);
+  return null;
+}
+function usedConds() { var seen = {}, out = []; M.fbs.forEach(function (f) { var m = markOf(f.cond), k = m.out + '/' + m.id; if (!seen[k] && (f.cond.k !== 'choice' || !seen['c/' + f.cond.r])) { seen[k] = 1; if (f.cond.k === 'choice') seen['c/' + f.cond.r] = 1; out.push(f.cond); } }); return out; }
+function feedbackRules() {
+  var out = [], conds = usedConds().filter(function (c) { return c.k !== 'hint' && c.k !== 'mark' && (c.k === 'score' || q(c.r)); });
+  conds.forEach(function (c) { if (c.k === 'choice') out.push({ k: 'set', id: 'FEEDBACK_' + c.r, e: vVar(c.r) }); else if (c.k !== 'right' && c.k !== 'wrong' || q(c.r).correct.length) out.push(iff(condExpr(c), [addMark(markOf(c).out, markOf(c).id)])); });
+  /* with hint buttons (ADR 0029 §2a) outcomes are kept between attempts and asking for a hint is an attempt too:
+     feedback about the answers is only worked out when the student hands in, which is also what finishes the item */
+  return M.adaptive && hints().length && out.length ? [iff(noHint(), out)] : out;
+}
+function noHint() { var nots = hints().map(function (h) { return X('qti-or', {}, [X('qti-is-null', {}, [vVar(h.rid)]), X('qti-not', {}, [vVar(h.rid)])]); }); return nots.length > 1 ? X('qti-and', {}, nots) : nots[0]; }
+function scoringRules() { var out = [{ k: 'set', id: 'SCORE', e: vBase('float', 0) }]; qs().forEach(function (x) { if (x.correct.length) out.push(iff(testOf(x), [{ k: 'set', id: 'SCORE', e: X('qti-sum', {}, [vVar('SCORE'), vBase('float', 1)]) }])); }); return out; }
+function finishRules() {
+  var hs = hints(), out = []; if (!M.adaptive || !hs.length) return out;
+  hs.forEach(function (h) { out.push(iff(vVar(h.rid), [addMark('FEEDBACK', 'HINT_' + h.rid)])); });
+  out.push(iff(noHint(), [{ k: 'set', id: 'completionStatus', e: vBase('identifier', 'completed') }])); return out;
+}
+/* groups of the Rules tab; in own rules there is one group, and it is the author's */
+function ruleGroups() { if (M.mode === 'own') return [{ name: 'Your own rules', rules: M.own }]; return [{ name: 'Scoring', note: 'from the Points tab', rules: scoringRules() }, { name: 'Feedback', note: 'from the feedback on the page; kept by the editor', rules: feedbackRules() }, { name: 'Hints and finishing', note: 'for an adaptive item', rules: finishRules() }].filter(function (g) { return g.rules.length; }); }
+function allRules() { var out = []; ruleGroups().forEach(function (g) { out = out.concat(g.rules); }); return out; }
+function template() { return M.mode === 'standard' && !M.adaptive && !M.fbs.length && qs().length === 1 && qs()[0].rid === 'RESPONSE' && !qs()[0].tol ? 'match_correct' : ''; }
+/* the marks the rules can set: every "X := the list X, NAME" in them */
+function marksInRules() { var out = []; walkRules(allRules(), function (r) { if (r.k === 'set' && r.e && r.e.q === 'qti-multiple' && r.e.ops.length === 2 && r.e.ops[0] && r.e.ops[0].q === 'qti-variable' && r.e.ops[0].at.identifier === r.id && r.e.ops[1] && r.e.ops[1].q === 'qti-base-value') out.push({ out: r.id, id: r.e.ops[1].at.value }); if (r.k === 'set' && r.e && r.e.q === 'qti-variable' && r.id === 'FEEDBACK_' + r.e.at.identifier && q(r.e.at.identifier)) (q(r.e.at.identifier).choices || []).forEach(function (c) { out.push({ out: r.id, id: c.id }); }); }); return out; }
+function outcomes() {
+  var out = [{ id: 'SCORE', card: 'single', bt: 'float' }], seen = { SCORE: 1 }, add = function (id, card) { if (!seen[id]) { seen[id] = 1; out.push({ id: id, card: card || 'multiple', bt: 'identifier' }); } };
+  walkRules(allRules(), function (r) { if (r.k === 'set' && r.id !== 'completionStatus') add(r.id, /^FEEDBACK_/.test(r.id) && q(r.id.slice(9)) ? q(r.id.slice(9)).card : 'multiple'); });
+  M.fbs.forEach(function (f) { add(markOf(f.cond).out); }); return out;
+}
+function envNew() { var e = { q: {}, decl: {}, vars: {}, defaults: {}, typeOfVar: function (id) { var x = e.q[id] || e.decl[id]; return x ? { c: x.card, b: x.bt } : null; }, nameOf: function (id, tag) { var x = q(id); return x ? (tag === 'qti-variable' ? 'the answer to ' : '') + qName(x) : id || '…'; } }; qs().forEach(function (x) { e.q[x.rid] = x; }); hints().forEach(function (h) { e.q[h.rid] = { rid: h.rid, card: 'single', bt: 'boolean', correct: [] }; }); outcomes().forEach(function (o) { e.decl[o.id] = o; }); return e; }
+/* the item session (ADR 0033): steps = attempts; an adaptive item keeps its outcomes, another one starts again every time */
+function runSession(steps) {
+  var env = envNew(), reset = function () { outcomes().forEach(function (o) { env.vars[o.id] = o.bt === 'float' ? val('single', 'float', 0) : null; }); }, log = [], closed = false; reset();
+  steps.forEach(function (st, i) {
+    if (closed) return; if (!M.adaptive) reset();
+    qs().forEach(function (x) { env.vars[x.rid] = parseVal(x.card, x.bt, (st.ans || {})[x.rid]); });
+    hints().forEach(function (h) { env.vars[h.rid] = val('single', 'boolean', st.press === h.rid); });
+    runRules(allRules().map(function (r, k) { return Object.assign({ uid: 'x' + k }, r); }), env, {});
+    closed = M.adaptive ? !!(env.vars.completionStatus && env.vars.completionStatus.v === 'completed') : true;
+    log.push({ score: env.vars.SCORE ? env.vars.SCORE.v : 0, closed: closed, press: st.press });
+  });
+  return { vars: env.vars, log: log, closed: closed, ran: steps.length > 0 };
+}
+function visible(f, res) { var m = markOf(f.cond), v = res.vars[m.out], has = !!v && (Array.isArray(v.v) ? v.v.indexOf(m.id) >= 0 : v.v === m.id); if (f.kind === 'modal' && !res.ran) return false; return f.hide ? !has : has; }
+/* the situations follow from the item: one for every condition that feedback uses, and the plain ones per question */
+function answersFor(c) {
+  var ans = {}, x = c.r && q(c.r), right = function (z) { return z.correct.join(';'); }, wrong = function (z) { var w = (z.choices || []).filter(function (ch) { return z.correct.indexOf(ch.id) < 0; })[0]; return w ? w.id : z.bt === 'float' ? String((+z.correct[0] || 0) + 99) : 'x'; };
+  if (c.k === 'right') ans[c.r] = right(x); else if (c.k === 'wrong') ans[c.r] = wrong(x); else if (c.k === 'choice') ans[c.r] = c.id; else if (c.k === 'answered') ans[c.r] = right(x) || wrong(x);
+  else if (c.k === 'score') qs().forEach(function (z) { ans[z.rid] = c.op === 'gte' ? right(z) : ''; });
+  return c.k === 'hint' ? [{ press: c.h }] : c.k === 'mark' ? null : [{ ans: ans }];
+}
+function situations() {
+  var out = [{ id: 'author', name: 'Author (everything)' }, { id: 'before', name: 'Before answering', steps: [] }], seen = {}, add = function (c) { var k = JSON.stringify(c); if (seen[k]) return; seen[k] = 1; var st = answersFor(c); out.push({ id: 's' + out.length, name: cap(condWords(c)).replace(/^The answer to q/, 'Q').replace(/^The student pressed/, 'After').replace(/^The score is/, 'Score'), cond: c, steps: st, unknown: !st }); };
+  qs().forEach(function (x) { if (x.correct.length) { add({ k: 'right', r: x.rid }); add({ k: 'wrong', r: x.rid }); } });
+  M.fbs.forEach(function (f) { if (f.cond.k !== 'right' && f.cond.k !== 'wrong') add(f.cond); });
+  (M.sits || []).forEach(add);
+  return out;
+}
+function curSit() { return situations().filter(function (s) { return s.id === S.sit; })[0] || situations()[0]; }
+
+/* ---------- problems ---------- */
+function shownSomewhere(f) { return situations().some(function (s) { return s.steps && visible(f, runSession(s.steps)); }) !== !!0; }
+function problems() {
+  var out = [], marks = marksInRules();
+  M.fbs.forEach(function (f) {
+    var m = markOf(f.cond), go = 'fbt-' + f.id, set = marks.some(function (z) { return z.out === m.out && z.id === m.id; });
+    if (!f.text.trim()) out.push({ sev: 'w', rule: 'AUTH-08', text: 'Feedback ' + fbWords(f) + ' is empty.', go: go, fb: f.id });
+    if ((f.cond.k === 'right' || f.cond.k === 'wrong') && q(f.cond.r) && !q(f.cond.r).correct.length) out.push({ sev: 'w', rule: 'FB-01', text: 'Feedback ' + fbWords(f) + ' is never ' + (f.hide ? 'hidden' : 'shown') + ': ' + qName(q(f.cond.r)) + ' has no correct answer yet.', go: go, fb: f.id });
+    else if (!set) out.push({ sev: 'w', rule: 'FB-01', text: 'Feedback ' + fbWords(f) + ' is ' + (f.hide ? 'always' : 'never') + ' shown: no rule sets this' + (M.mode === 'own' ? '. Add a feedback rule in the Rules tab.' : '.'), go: go, fb: f.id });
+    if (f.cond.r && !q(f.cond.r)) out.push({ sev: 'e', rule: 'SHOW-01', text: 'Feedback belongs to a question that is gone.', go: go, fb: f.id });
+  });
+  if (M.adaptive && !/completionStatus/.test(JSON.stringify(allRules()))) out.push({ sev: 'w', rule: 'ADAPT-01', text: 'This item is adaptive but no rule finishes it: students can never be done. ' + (M.mode === 'own' ? 'Add a rule that sets completionStatus to completed.' : 'Insert a hint button, or switch adaptive off (Item).'), go: 'view-rules' });
+  if (M.mode === 'own') out.push({ sev: 'n', rule: 'ADR 0029', text: 'Scoring is custom: feedback rules are added at the end of your rules, and from then on they are yours.', go: 'view-rules' });
+  var rank = { e: 0, w: 1, n: 2, h: 3 }; return out.sort(function (a, b) { return rank[a.sev] - rank[b.sev]; });
+}
+
+/* ---------- the page ---------- */
+function fS(id, v, opts, label, fn) { H[id] = fn; return '<select class="sf" id="' + id + '" aria-label="' + esc(label) + '">' + opts.map(function (p) { return '<option value="' + esc(p[0]) + '"' + (String(v) === String(p[0]) ? ' selected' : '') + '>' + esc(p[1]) + '</option>'; }).join('') + '</select>'; }
+function fN(id, v, label, fn) { H[id] = fn; return '<input class="sf" type="number" id="' + id + '" value="' + v + '" min="0" step="0.5" aria-label="' + esc(label) + '">'; }
+function fT(id, v, label, fn) { H[id] = fn; return '<input class="sf" type="text" id="' + id + '" value="' + esc(v) + '" aria-label="' + esc(label) + '" autocomplete="off">'; }
+/* the condition as a sentence: one i18n key per kind of subject, the fields are its placeholders */
+var SENT = { 'fb.when.answer': 'Shown {showHide} {subject} {answerIs}, as a {kind}.', 'fb.when.score': 'Shown {showHide} {subject} {scoreIs} {points}, as a {kind}.', 'fb.when.button': 'Shown {showHide} the student pressed {subject}, as a {kind}.', 'fb.when.rules': 'Shown {showHide} {subject} {mark}, as a {kind}.', 'fb.when.choice': 'Shown when the student chose this answer.' };
+function fill(key, parts) { return SENT[key].replace(/\{(\w+)\}/g, function (m, n) { return parts[n] == null ? m : parts[n]; }); }
+function subjects() { return qs().map(function (x) { return ['q:' + x.rid, 'the answer to ' + qName(x)]; }).concat([['score', 'the score']]).concat(hints().map(function (h) { return ['h:' + h.rid, '“' + h.title + '”']; })).concat(M.mode === 'own' || marksInRules().some(isOwnMark) ? [['rules', 'the rules mark']] : []); }
+function isOwnMark(m) { return !/^(FEEDBACK_|HINT_)/.test(m.id) && !/^FEEDBACK_.+/.test(m.out) && !(/_(RIGHT|WRONG|EMPTY|ANSWERED)$/.test(m.id) && q(m.id.replace(/_[A-Z]+$/, ''))) && !/^SCORE_(AT_LEAST|BELOW)_/.test(m.id); }
+function setSubject(f, v) {
+  var p = v.split(':');
+  if (p[0] === 'q') f.cond = { k: q(p[1]).correct.length ? 'right' : 'answered', r: p[1] }; else if (p[0] === 'score') f.cond = { k: 'score', op: 'gte', n: Math.max(1, qs().length) }; else if (p[0] === 'h') f.cond = { k: 'hint', h: p[1] };
+  else { var m = marksInRules().filter(isOwnMark)[0]; if (!m) return { err: 'Your rules set no mark yet. Add a feedback rule in the Rules tab first.' }; f.cond = { k: 'mark', id: m.id, out: m.out, label: (M.labels || {})[m.id] }; }
+  return ensureRule(f);
+}
+/* in own rules the editor does not rewrite anything: a rule that is missing is added at the end, and said */
+function ensureRule(f) {
+  if (M.mode !== 'own') return ''; var m = markOf(f.cond); if (marksInRules().some(function (z) { return z.out === m.out && z.id === m.id; })) return '';
+  if (f.cond.k === 'mark' || f.cond.k === 'hint') return '';
+  M.own.push(f.cond.k === 'choice' ? { k: 'set', id: m.out, e: vVar(f.cond.r) } : iff(condExpr(f.cond), [addMark(m.out, m.id)])); stamp(M.own);
+  return ' A rule for “' + condWords(f.cond) + '” was added at the end of your own rules; it is yours now (Rules tab).';
+}
+function stamp(rules) { walkRules(rules, function (r) { if (!r.uid) r.uid = uid('r'); }); }
+function whenSentence(f) {
+  var c = f.cond, id = f.id, x = c.r && q(c.r), P = { showHide: fS('w-sh-' + id, f.hide ? 'hide' : 'show', [['show', 'when'], ['hide', 'unless']], 'Shown when or unless', function (v) { f.hide = v === 'hide'; return v === 'hide' ? 'Shown all the time, except in this case.' : ''; }),
+    subject: fS('w-su-' + id, c.k === 'score' ? 'score' : c.k === 'hint' ? 'h:' + c.h : c.k === 'mark' ? 'rules' : 'q:' + c.r, subjects(), 'What it depends on', function (v) { return setSubject(f, v); }),
+    kind: f.at && f.at.choice ? '<span class="fix">line inside the answer</span>' : fS('w-ki-' + id, f.kind, [['modal', 'message after handing in'], ['block', 'block on the page'], ['inline', 'part of the line of text']], 'How it is shown', function (v) { return setKind(f, v); }) };
+  if (f.at && f.at.choice) return fill('fb.when.choice', P);
+  if (c.k === 'score') { P.scoreIs = fS('w-op-' + id, c.op, [['gte', 'is at least'], ['lt', 'is less than']], 'Compared how', function (v) { c.op = v; return ensureRule(f); }); P.points = fN('w-n-' + id, c.n, 'Points', function (v) { if (!(+v >= 0)) return { err: 'A number of points.' }; c.n = +v; return ensureRule(f); }); return fill('fb.when.score', P); }
+  if (c.k === 'hint') return fill('fb.when.button', P);
+  if (c.k === 'mark') { P.mark = fS('w-mk-' + id, c.out + '/' + c.id, marksInRules().filter(isOwnMark).map(function (m) { return [m.out + '/' + m.id, '“' + ((M.labels || {})[m.id] || m.id) + '”']; }), 'Which mark', function (v) { var p = v.split('/'); c.out = p[0]; c.id = p[1]; c.label = (M.labels || {})[p[1]]; }); return fill('fb.when.rules', P); }
+  P.answerIs = fS('w-is-' + id, c.k === 'choice' ? 'c:' + c.id : c.k, (x && x.correct.length ? [['right', 'is right'], ['wrong', 'is wrong']] : []).concat([['none', 'is not given'], ['answered', 'is given']]).concat(x && x.choices ? x.choices.map(function (ch) { return ['c:' + ch.id, 'is “' + ch.text + '”']; }) : []), 'The answer is', function (v) { f.cond = v.indexOf('c:') === 0 ? { k: 'choice', r: c.r, id: v.slice(2) } : { k: v, r: c.r }; return ensureRule(f); });
+  return fill('fb.when.answer', P);
+}
+function setKind(f, v) { f.kind = v; if (v === 'modal') { f.at = null; return 'A message after handing in: it has no place on the page, so it stands in the list at the bottom. The player decides how it looks.'; } if (!f.at || f.at.choice) f.at = { after: lastBlockId() }; if (v === 'inline') { f.at = { after: lineHost(f.at.after) }; return 'Part of the line of text, at the end of that paragraph: no paragraphs or lists inside it.'; } return ''; }
+/* an inline feedback needs a line of text to stand in: this paragraph, or the nearest one above */
+function lineHost(id) { var i = M.blocks.findIndex(function (b) { return b.id === id; }); for (; i >= 0; i--) if (!(M.blocks[i].k === 'q' && M.blocks[i].choices)) return M.blocks[i].id; return M.blocks[0].id; }
+function lastBlockId() { var b = M.blocks.filter(function (x) { return x.id === S.sel; })[0] || (S.sel && fb(S.sel) && fb(S.sel).at && M.blocks.filter(function (x) { return x.id === fb(S.sel).at.after; })[0]); return (b || M.blocks[M.blocks.length - 1]).id; }
+function fbLabel(f) { return 'Feedback, ' + (f.at && f.at.choice ? 'line inside the answer “' + choiceText(q(f.at.choice[0]), f.at.choice[1]) + '”' : kindWords(f)) + ', ' + fbWords(f) + ': ' + (f.text.trim() || 'empty'); }
+function fbHtml(f, res, student) {
+  var vis = !student || visible(f, res), id = f.id, sel = S.sel === id;
+  if (student && !vis) return '<p class="hiddenline" id="fbh-' + id + '"><button class="kbtn quiet" type="button" id="fbo-' + id + '" data-showall="1">Not shown in this situation: feedback ' + esc(fbWords(f)) + '. Show everything</button></p>';
+  var text = '<div class="fbtext ph" id="fbt-' + id + '" data-fbt="' + id + '" contenteditable="true" role="textbox" aria-multiline="true" aria-label="' + esc('Text of the feedback ' + fbWords(f)) + '" data-ph="Type what the student reads">' + esc(f.text) + '</div>';
+  if (student) return '<div class="obj fbo shown ' + f.kind + '" id="fbo-' + id + '" data-fb="' + id + '" tabindex="0" role="group" aria-label="' + esc(fbLabel(f)) + '">' + (f.kind === 'modal' ? '<div class="mtitle">' + esc(f.title || 'Message') + '</div>' : '') + text + '</div>';
+  return '<div class="obj fbo' + (sel ? ' is-sel' : '') + ' ' + f.kind + '" id="fbo-' + id + '" data-fb="' + id + '" tabindex="0" role="group" aria-roledescription="feedback" aria-label="' + esc(fbLabel(f)) + '"><span class="otab" aria-hidden="true">' + svg('i-fb') + 'Feedback · ' + esc(fbWords(f)) + '</span><p class="sentence" role="group" aria-label="When it is shown, as a sentence with fields" id="sen-' + id + '">' + whenSentence(f) + '</p>' + (f.kind === 'modal' ? '<p class="mrow"><label for="w-ti-' + id + '">Title of the message</label> ' + fT('w-ti-' + id, f.title || '', 'Title of the message', function (v) { f.title = v; }) + '</p>' : '') + text + '</div>';
+}
+function inlineHtml(f, res, student) { var vis = !student || visible(f, res); if (student && !vis) return ''; return '<span class="fbi' + (S.sel === f.id ? ' is-sel' : '') + (student ? ' shown' : '') + '" id="fbo-' + f.id + '" data-fb="' + f.id + '">' + (student ? '' : '<span class="fbtag" aria-hidden="true">' + svg('i-fb') + (f.at.choice ? 'if chosen' : esc(fbWords(f))) + '</span>') + '<span class="fbtext ph" id="fbt-' + f.id + '" data-fbt="' + f.id + '" contenteditable="true" role="textbox" aria-label="' + esc(fbLabel(f).split(':')[0]) + '" data-ph="feedback">' + esc(f.text) + '</span></span>'; }
+function renderPage() {
+  var sit = curSit(), student = sit.id !== 'author', res = student && sit.steps ? runSession(sit.steps) : { vars: {}, ran: false }, h = '', ans = student && sit.steps && sit.steps.length ? sit.steps[sit.steps.length - 1].ans || {} : {};
+  if (S.tryOn) { setHtml(page, tryHtml()); return; }
+  if (student) h += '<div class="banner" id="banner" role="note"><b>Showing as: ' + esc(sit.name) + '.</b> ' + (sit.unknown ? 'The editor cannot make up answers for this one: use Try it. ' : '') + 'Editor labels are hidden; you can keep typing, and feedback you insert now belongs to this situation. <button class="kbtn" type="button" id="showall" data-showall="1">Show everything</button></div>';
+  h += '<h2 class="ptitle2" id="pt">' + esc(M.title) + '</h2>';
+  M.blocks.forEach(function (b) {
+    var inl = M.fbs.filter(function (f) { return f.kind === 'inline' && f.at && f.at.after === b.id; }).map(function (f) { return ' ' + inlineHtml(f, res, student); }).join('');
+    if (b.k === 'p') h += '<p class="blk" id="' + b.id + '" data-blk="' + b.id + '" tabindex="0">' + esc(b.text) + inl + '</p>';
+    if (b.k === 'hint') h += '<p class="blk" id="' + b.id + '" data-blk="' + b.id + '" tabindex="0">' + esc(b.text) + ' <span class="eachip' + (student && sit.steps && sit.steps.some(function (s) { return s.press === b.rid; }) ? ' pressed' : '') + '">' + esc(b.title) + '</span>' + inl + '</p>';
+    if (b.k === 'q') {
+      var x = b; h += '<div class="obj' + (S.sel === x.id ? ' is-sel' : '') + '" id="' + x.id + '" data-blk="' + x.id + '" tabindex="0" role="group" aria-roledescription="question" aria-label="' + esc(cap(qName(x)) + ': ' + x.label + '. ' + M.fbs.filter(function (f) { return f.cond.r === x.rid; }).length + ' pieces of feedback.') + '">' + (student ? '' : '<span class="otab" aria-hidden="true">' + cap(qName(x)) + ' · ' + (x.choices ? 'choice' : 'answer box') + '</span>') + '<p class="prompt">' + esc(x.label) + '</p>';
+      if (x.choices) h += '<ul class="choices">' + x.choices.map(function (c) { var f = M.fbs.filter(function (z) { return z.at && z.at.choice && z.at.choice[0] === x.rid && z.at.choice[1] === c.id; })[0], on = ans[x.rid] === c.id; return '<li class="' + (on ? 'on' : '') + '"><span class="radio" aria-hidden="true">' + (on ? '◉' : '○') + '</span><span>' + esc(c.text) + (!student && x.correct.indexOf(c.id) >= 0 ? ' <span class="ok-t">' + svg('i-check') + 'correct</span>' : '') + (on ? '<span class="sr"> (chosen in this situation)</span>' : '') + (f ? ' ' + inlineHtml(f, res, student) : '') + '</span></li>'; }).join('') + '</ul>';
+      else h += '<p><span class="abox">' + esc(ans[x.rid] || '') + '</span>' + (student ? '' : ' <span class="muted">correct: ' + esc(x.correct.join(', ')) + (x.tol ? ' ± ' + x.tol : '') + '</span>') + inl + '</p>';
+      h += '</div>';
+    }
+    M.fbs.forEach(function (f) { if (f.kind === 'block' && f.at && f.at.after === b.id) h += fbHtml(f, res, student); });
+  });
+  var modals = M.fbs.filter(function (f) { return f.kind === 'modal'; });
+  if (modals.length) h += '<h3 class="msec" id="msec">' + (student ? 'After handing in, this student gets:' : 'Messages after handing in') + (student ? '' : ' <span class="muted">· not part of the page; the player shows them as a message</span>') + '</h3>' + modals.map(function (f) { return fbHtml(f, res, student); }).join('') + (student && !modals.some(function (f) { return visible(f, res); }) ? '' : '');
+  setHtml(page, h);
+}
+/* the situation bar: the Show states of the page, made visible, and the place where feedback starts */
+function renderBar() {
+  var s = situations(); if (!s.some(function (z) { return z.id === S.sit; })) S.sit = 'author';
+  setHtml($('#sitbar'), '<span class="sb-l" id="sit-l">Show as</span>' + s.map(function (z, i) { var n = z.steps ? M.fbs.filter(function (f) { return visible(f, runSession(z.steps)); }).length : 0; return '<button class="chip" type="button" role="radio" id="sit-' + z.id + '" data-sit="' + z.id + '" aria-checked="' + (S.sit === z.id) + '" tabindex="' + (S.sit === z.id ? 0 : -1) + '">' + esc(z.name) + (z.id !== 'author' && n ? ' <span class="cnt" aria-hidden="true">' + n + '</span><span class="sr">, ' + n + ' feedback shown</span>' : '') + '</button>'; }).join('') + '<button class="chip add" type="button" id="sit-new" tabindex="-1">' + svg('i-plus') + 'New situation…</button>');
+  setHtml($('#ctx'), '<button class="tbtn" type="button" tabindex="-1" id="ins-fb" aria-haspopup="menu">' + svg('i-fb') + 'Insert feedback' + svg('i-chev-d').replace('class="i"', 'class="i" style="width:10px"') + '</button><button class="tbtn" type="button" tabindex="-1" id="try-btn" aria-pressed="' + !!S.tryOn + '">' + svg('i-play') + 'Try it</button>');
+}
+
+/* ---------- dock: every piece of feedback in this item, and where it is seen ---------- */
+function renderDock() {
+  var all = problems(), e = all.filter(function (p) { return p.sev === 'e'; }).length, w = all.filter(function (p) { return p.sev === 'w'; }).length, name = { e: 'Error', w: 'Warning', n: 'Note', h: 'Hint' }, sits = situations().filter(function (s) { return s.steps; });
+  $$('.dtab').forEach(function (b) { var on = b.dataset.dock === S.dock; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  setHtml(byId('dt-fb'), 'Feedback (' + M.fbs.length + ')'); setHtml(byId('dt-pr'), 'Problems (' + (e + w) + ')');
+  $('#probpanel').hidden = S.dock !== 'problems'; $('#fblist').hidden = S.dock !== 'feedback';
+  setHtml($('#problems'), all.length ? all.map(function (p, i) { return '<li><span class="sev sev-' + (p.sev === 'e' || p.sev === 'w' ? p.sev : 'ok') + '">' + svg(p.sev === 'e' ? 'i-error' : p.sev === 'w' ? 'i-warn' : 'i-ok') + name[p.sev] + '</span><button type="button" id="prob-' + i + '" data-prob="' + i + '">' + esc(p.text) + '</button><span class="muted">' + p.rule + '</span></li>'; }).join('') : '<li><span class="sev sev-ok">' + svg('i-ok') + 'OK</span><span>No problems.</span><span></span></li>');
+  setHtml($('#fblist'), M.fbs.length ? '<table class="fbtab" aria-label="All feedback in this item"><thead><tr><th scope="col">Shown</th><th scope="col">As</th><th scope="col">Text</th><th scope="col">Seen in</th></tr></thead><tbody>' + M.fbs.map(function (f) { var seen = sits.filter(function (s) { return visible(f, runSession(s.steps)); }).map(function (s) { return s.name; }); return '<tr><th scope="row"><button type="button" class="vname" id="fl-' + f.id + '" data-gofb="' + f.id + '">' + esc((f.hide ? 'unless ' : 'when ') + condWords(f.cond)) + '</button></th><td>' + (f.at && f.at.choice ? 'line inside the answer' : kindWords(f)) + '</td><td>' + (f.text.trim() ? esc(f.text.slice(0, 60)) : '<span class="warn-t">empty</span>') + '</td><td>' + (seen.length ? esc(seen.join(' · ')) : '<span class="warn-t">' + svg('i-warn') + 'no situation</span>') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="muted" style="margin:6px 10px">No feedback yet. Choose a situation above the page and use Insert feedback.</p>');
+  setHtml($('#sb-probs'), (e ? svg('i-error') : w ? svg('i-warn') : svg('i-ok')) + (e + w ? e + (e === 1 ? ' error' : ' errors') + ', ' + w + (w === 1 ? ' warning' : ' warnings') : 'No problems'));
+}
+
+/* ---------- the Rules tab of the scoring workbook (ADR 0034): feedback is a group of its own ---------- */
+function ruleLine(r, env) { if (r.t) return (r.t === 'if' ? 'If ' : r.t === 'elif' ? 'Otherwise, if ' : 'Otherwise') + (r.t === 'else' ? '' : say(r.e, env)) + ':'; if (r.k === 'set') { var m = r.e && r.e.q === 'qti-multiple' && r.e.ops[1] && r.e.ops[1].q === 'qti-base-value' ? r.e.ops[1].at.value : null; return m ? 'Add the mark ' + m + ' to ' + r.id : 'Set ' + r.id + ' to ' + say(r.e, env); } return r.k; }
+function renderRules() {
+  var env = envNew(), n = 0, h = '<div class="shead"><div class="layer"><b>' + (M.mode === 'own' ? 'Your own rules decide the score.' : 'Standard scoring.') + '</b> ' + (M.mode === 'own' ? 'The editor does not change them. Feedback rules you add here come at the end.' : template() ? 'Written as the template <code>match_correct</code>. ' + 'As soon as the item gets feedback, the editor writes the same rules out (ADR 0014).' : 'The editor writes these rules from the Points tab and from the feedback on the page.') + '</div>' + (M.mode === 'own' ? '<button class="btn" type="button" id="add-fbrule">' + svg('i-plus') + 'Add a feedback rule…</button>' : '') + '</div><div class="wtabs" role="tablist" aria-label="Scoring workbook"><button class="wtab" role="tab" type="button" aria-selected="false" tabindex="-1" id="wt-p" data-off="1">Points</button><button class="wtab" role="tab" type="button" aria-selected="false" tabindex="-1" id="wt-v" data-off="1">Variables</button><button class="wtab" role="tab" type="button" aria-selected="true" tabindex="0" id="wt-r">Rules</button></div>';
+  h += '<table class="rtab" aria-label="Rules, from top to bottom"><thead><tr><th scope="col">#</th><th scope="col">Rule</th><th scope="col">For feedback</th></tr></thead>';
+  ruleGroups().forEach(function (g, gi) {
+    h += '<tbody><tr class="rgroup"><th colspan="3" scope="colgroup" id="rg-' + gi + '">' + g.name + (g.note ? ' <span class="muted">· ' + g.note + '</span>' : '') + '</th></tr>';
+    walkRules(g.rules, function (r, list, depth) { if (r.k === 'cond') return; n++; var m = r.k === 'set' && r.e && r.e.q === 'qti-multiple' && r.e.ops[1] ? r.e.ops[1].at.value : null, uses = m ? M.fbs.filter(function (f) { return markOf(f.cond).id === m && markOf(f.cond).out === r.id; }) : r.k === 'set' && /^FEEDBACK_/.test(r.id) && r.e.q === 'qti-variable' ? M.fbs.filter(function (f) { return markOf(f.cond).out === r.id; }) : []; h += '<tr id="rr-' + n + '"' + (r.uid && r.uid === S.newRule ? ' class="is-sel"' : '') + '><td class="muted">' + n + '</td><td style="padding-left:' + (8 + depth * 22) + 'px">' + (r.t ? '<b>' : '') + esc(ruleLine(r, env)) + (r.t ? '</b>' : '') + '</td><td>' + (uses.length ? uses.map(function (f) { return '<button type="button" class="vname" id="ru-' + n + '-' + f.id + '" data-gofb="' + f.id + '">' + esc(f.text.trim().slice(0, 28) || 'empty feedback') + '</button>'; }).join(' ') : m && isOwnMark({ id: m, out: r.id }) ? '<span class="warn-t">no feedback uses this mark yet</span>' : '') + '</td></tr>'; });
+    h += '</tbody>';
+  });
+  setHtml($('#rulesview'), h + '</table><p class="muted" style="margin:8px 0 0">Points, Variables and the editing of rules are the scoring workbook of step 4 (ADR 0034). This prototype shows the Rules tab read-only, with what step 5 adds: the group Feedback, the column “For feedback”, and “Add a feedback rule”.</p>');
+}
+
+/* ---------- properties ---------- */
+function fld(id, label, control, qn, help) { return '<div class="field"><label for="' + id + '">' + label + '</label>' + control + (qn ? '<span class="qn">' + qn + '</span>' : '') + (help ? '<span class="help">' + help + '</span>' : '') + '</div>'; }
+function row2(label, html, qn, help) { return '<div class="field top"><span>' + label + '</span><div>' + html + '</div>' + (qn ? '<span class="qn">' + qn + '</span>' : '') + (help ? '<span class="help">' + help + '</span>' : '') + '</div>'; }
+function pS(id, v, opts, fn) { H[id] = fn; return '<select class="sel" id="' + id + '">' + opts.map(function (p) { return '<option value="' + esc(p[0]) + '"' + (String(v) === String(p[0]) ? ' selected' : '') + '>' + esc(p[1]) + '</option>'; }).join('') + '</select>'; }
+function pI(id, v, fn, extra) { H[id] = fn; return '<input class="inp" id="' + id + '" value="' + esc(v) + '"' + (extra || '') + ' autocomplete="off">'; }
+function renderProps() {
+  var f = S.sel && fb(S.sel), x = S.sel && M.blocks.filter(function (b) { return b.id === S.sel && b.k === 'q'; })[0], h;
+  var keep = {}; Object.keys(H).forEach(function (k) { if (!/^p-/.test(k)) keep[k] = H[k]; }); H = keep;
+  if (f) { var m = markOf(f.cond), inChoice = f.at && f.at.choice, tag = { modal: 'qti-modal-feedback', block: 'qti-feedback-block', inline: 'qti-feedback-inline' }[f.kind];
+    h = '<div class="ptitle"><b>Feedback</b><span class="muted">' + (inChoice ? 'line inside an answer' : kindWords(f)) + '</span><span class="qn">' + tag + '</span></div><div class="fields"><div class="sub">1 · When it is shown</div>' +
+      fld('p-sh', 'Shown', pS('p-sh', f.hide ? 'hide' : 'show', [['show', 'when this is the case'], ['hide', 'unless this is the case (otherwise always)']], function (v) { f.hide = v === 'hide'; }), 'show-hide' + (f.kind === 'modal' ? ' (always written: a message has no default)' : ' (default show)')) +
+      (inChoice ? row2('Depends on', 'the student chose “' + esc(choiceText(q(f.at.choice[0]), f.at.choice[1])) + '” in ' + qName(q(f.at.choice[0])) + '. Move the line to another answer to change this.', '') : fld('p-su', 'Depends on', pS('p-su', f.cond.k === 'score' ? 'score' : f.cond.k === 'hint' ? 'h:' + f.cond.h : f.cond.k === 'mark' ? 'rules' : 'q:' + f.cond.r, subjects(), function (v) { return setSubject(f, v); }), '', 'The rest of the condition is in the sentence on the feedback itself.')) + row2('Reads as', '<div class="declbox" id="p-reads">' + esc(cap(fbWords(f))) + '.</div>', '') +
+      '<div class="sub">2 · How it is shown</div>' + (inChoice ? row2('As', 'a line inside the answer (inline). A block does not fit inside an answer.', 'qti-feedback-inline in qti-simple-choice') : fld('p-ki', 'As', pS('p-ki', f.kind, [['modal', 'a message after handing in'], ['block', 'a block on the page'], ['inline', 'part of the line of text']], function (v) { return setKind(f, v); }), 'qti-modal-feedback | qti-feedback-block | qti-feedback-inline', f.kind === 'modal' ? 'Text, pictures, formulas; no questions and no other feedback inside. The player decides how it looks, and may leave the title out.' : f.kind === 'inline' ? 'Only text in the line: no paragraphs, no block feedback inside.' : M.adaptive ? 'May hold a follow-up question: this item is adaptive.' : 'No questions inside feedback unless the item is adaptive (SHOW-02).')) +
+      (f.kind === 'modal' ? fld('p-ti', 'Title', pI('p-ti', f.title || '', function (v) { f.title = v; }), 'title') : '') +
+      '<div class="sub">3 · In the file</div>' + row2('Outcome', '<div class="declbox"><code>' + esc(m.out) + '</code> · ' + (/^FEEDBACK_/.test(m.out) && q(m.out.slice(9)) ? 'the chosen answer of ' + qName(q(m.out.slice(9))) : 'a list of names') + '</div>', 'outcome-identifier (SHOW-01: base-type identifier)', 'Made and kept by the editor.') + row2('Value', '<div class="declbox"><code>' + esc(m.id) + '</code></div>', 'identifier', f.cond.k === 'mark' ? 'A mark set by your own rules.' : 'Follows from the condition; you never type it.') +
+      row2('Rule', '<button class="btn" type="button" id="p-rule">Show the rule in the Rules tab</button>', 'qti-response-processing') + '<div class="sub">4 · More</div><div class="field"><span>Look, read aloud</span><button class="btn" type="button" id="p-more">Style sheets, catalog, classes, ARIA…</button><span class="qn">qti-stylesheet · qti-catalog-info · class · id · data-* · aria-*</span></div><div class="field"><span></span><button class="btn" type="button" id="p-del">Delete this feedback</button></div></div>';
+    H['p-rule'] = function () { setView('rules'); return false; }; H['p-more'] = function () { return 'Style sheets (step 2), the catalog and ARIA (step 7) open here; they work on feedback as on any block.'; }; H['p-del'] = function () { delFb(f); return false; };
+  } else if (x) h = '<div class="ptitle"><b>' + cap(qName(x)) + '</b><span class="muted">' + esc(x.label) + '</span></div><div class="fields">' + row2('Feedback', (M.fbs.filter(function (z) { return z.cond.r === x.rid; }).map(function (z) { return '<button type="button" class="vname" id="p-go-' + z.id + '" data-gofb="' + z.id + '">' + esc(fbWords(z)) + '</button>'; }).join('<br>') || 'None yet.'), '', 'Insert feedback (toolbar) adds feedback for this question.') + row2('Correct', esc(x.correct.map(function (c) { return choiceText(x, c); }).join(', ') || 'not set') + (x.tol ? ' ± ' + x.tol : ''), 'qti-correct-response', 'Set on the page (step 3); points in the scoring workbook (step 4).') + '</div>';
+  else h = '<div class="ptitle"><b>Item</b><span class="muted">' + esc(M.title) + '</span></div><div class="fields"><div class="field"><span></span><label class="chkl"><input type="checkbox" id="p-ad"' + (M.adaptive ? ' checked' : '') + (M.mode === 'own' ? ' disabled' : '') + '>Adaptive: students can answer again until the item is finished</label><span class="qn">adaptive</span><span class="help">' + (M.mode === 'own' ? 'With your own rules, your rules decide; change it there.' : 'Standard scoring handles one kind of adaptive item: hint buttons (ADR 0029 §2a). Anything else, like a follow-up question after a wrong answer or feedback that depends on the number of attempts, needs your own rules.') + '</span></div>' + row2('Feedback', M.fbs.length + ' in this item. The list is in the tab Feedback under the page.', '') + row2('Shown in a test?', 'Whether students get to see feedback is also decided by the test (step 8) and the player.', 'show-feedback (item session control)') + row2('Feedback of a test', 'Feedback on the score of a whole test is made in the test (step 8); it works the same way.', 'qti-test-feedback') + '</div>';
+  H['p-ad'] = function (v) { M.adaptive = v; return v ? (hints().length ? 'Adaptive.' : 'Adaptive, but nothing finishes the item yet: see Problems.') : 'Not adaptive: every attempt starts from nothing.'; };
+  setHtml($('#pb-p'), h);
+}
+function render() {
+  H = {}; M = D.docs[D.cur];
+  setHtml($('#doctabs'), D.docs.map(function (d, i) { return '<span class="doctab" role="tab" id="dt-' + i + '" data-doc="' + i + '" aria-selected="' + (i === D.cur) + '" tabindex="' + (i === D.cur ? 0 : -1) + '">' + esc(d.name) + '</span>'; }).join(''));
+  renderBar(); renderPage(); renderRules(); renderProps(); renderDock(); checkPaths();
+  if (S.view === 'xml') $('#altview').innerHTML = '<pre tabindex="0" role="region" aria-label="Item XML, read-only">' + esc(xmlItem()) + '</pre>';
+}
+
+/* ---------- changes ---------- */
+function apply(fn, v, el) {
+  var tpl = template(); snap(); var r = fn(v, el); if (r === false) return;
+  if (r && r.err) { S.undo = null; if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } tell(r.err); return; }
+  S.dirty = false; render();
+  if (r && r.focus && !(el && el.tagName === 'SELECT')) { var f = byId(r.focus); if (f) f.focus(); }
+  setTimeout(function () { if (!document.activeElement || document.activeElement === document.body) { var g = byId('fbo-' + S.sel) || byId(S.sel) || byId('pt'); if (g) g.focus(); } }, 0);
+  var msg = (typeof r === 'string' ? r : (r && r.say) || '') + (tpl && !template() ? ' The item used the template ' + tpl + '; because it now has feedback, the editor wrote the same rules out. The score does not change.' : ''); if (msg.trim()) tell(msg.trim());
+}
+/* what to insert follows from where you are: the situation you look at, or the question you are on */
+function defaultCond() {
+  var sit = curSit(), sel = M.blocks.filter(function (b) { return b.id === S.sel; })[0] || (S.sel && fb(S.sel) && fb(S.sel).cond.r && q(fb(S.sel).cond.r)), x = sel && sel.k === 'q' ? sel : qs()[0], used = function (k) { return M.fbs.some(function (f) { return f.cond.k === k && f.cond.r === x.rid; }); };
+  if (sit.cond) return clone(sit.cond); if (sel && sel.k === 'hint') return { k: 'hint', h: sel.rid }; if (S.sel && fb(S.sel) && fb(S.sel).cond.k === 'hint') return clone(fb(S.sel).cond);
+  return { k: !x.correct.length ? 'answered' : !used('right') ? 'right' : !used('wrong') ? 'wrong' : 'right', r: x.rid };
+}
+function insertFb(kind) {
+  apply(function () {
+    var c = defaultCond(), f = { id: uid('f'), kind: kind, cond: c, hide: false, text: '', title: '', at: kind === 'modal' ? null : { after: kind === 'inline' ? lineHost(lastBlockId()) : lastBlockId() } }; M.fbs.push(f); S.sel = f.id;
+    return { say: cap(kindWords(f)) + ' inserted, ' + fbWords(f) + '. Type what the student reads; change the condition in the sentence above it.' + ensureRule(f), focus: 'fbt-' + f.id };
+  });
+}
+function insertPerChoice() {
+  var sel = M.blocks.filter(function (b) { return b.id === S.sel; })[0], x = sel && sel.k === 'q' && sel.choices ? sel : qs().filter(function (z) { return z.choices; })[0];
+  apply(function () { if (!x) return { err: 'There is no question with choices in this item.' }; var first = null, msg = ''; x.choices.forEach(function (c) { if (M.fbs.some(function (f) { return f.at && f.at.choice && f.at.choice[0] === x.rid && f.at.choice[1] === c.id; })) return; var f = { id: uid('f'), kind: 'inline', cond: { k: 'choice', r: x.rid, id: c.id }, hide: false, text: '', title: '', at: { choice: [x.rid, c.id] } }; M.fbs.push(f); msg = msg || ensureRule(f); first = first || f.id; }); if (!first) return { err: 'Every answer of ' + qName(x) + ' already has its line.' }; S.sel = first; return { say: 'A feedback line in every answer of ' + qName(x) + '. Type the first; Tab goes to the next. Each line shows only to the student who chose that answer.' + msg, focus: 'fbt-' + first }; });
+}
+function insertHint() {
+  apply(function () { var n = hints().length + 1, h = { k: 'hint', id: uid('b'), rid: 'HINT' + (n > 1 ? '_' + n : ''), title: 'Show hint', text: 'Stuck?' }, i = M.blocks.findIndex(function (b) { return b.id === lastBlockId(); }), was = M.adaptive; if (M.mode === 'own') return { err: 'With your own rules a hint button needs rules of your own (finishing the item, ADAPT-01). Build it in the Rules tab.' }; M.blocks.splice(i + 1, 0, h); M.adaptive = true; var f = { id: uid('f'), kind: 'block', cond: { k: 'hint', h: h.rid }, hide: false, text: '', title: '', at: { after: h.id } }; M.fbs.push(f); S.sel = f.id; return { say: 'Hint button inserted, with its hint below it.' + (was ? '' : ' The item is now adaptive: students can answer again after the hint, a hint costs no attempt, and feedback about the answers comes only when the student hands in.') + ' Ctrl+Z undoes all of it.', focus: 'fbt-' + f.id }; });
+}
+function delFb(f) { apply(function () { var i = M.fbs.indexOf(f); M.fbs.splice(i, 1); S.sel = null; return { say: 'Feedback deleted' + (M.mode === 'own' ? '; its rule stays in your own rules' : ', with its rule') + '. Ctrl+Z puts it back.', focus: f.at && f.at.after ? f.at.after : f.at && f.at.choice ? q(f.at.choice[0]).id : 'pt' }; }); }
+
+/* ---------- menus, dialogs ---------- */
+function closeMenu() { var m = byId('menu'); if (m) m.remove(); document.removeEventListener('pointerdown', menuOut, true); }
+function menuOut(e) { var m = byId('menu'); if (m && !m.contains(e.target)) closeMenu(); }
+function menu(anchor, list, label) {
+  closeMenu(); var ul = document.createElement('ul'); ul.className = 'rowmenu'; ul.id = 'menu'; ul.setAttribute('role', 'menu'); ul.setAttribute('aria-label', label);
+  ul.innerHTML = list.map(function (it, i) { return it.sep ? '<li class="sep" role="separator"></li>' : '<li role="menuitem" tabindex="-1" data-i="' + i + '"' + (it.off ? ' aria-disabled="true"' : '') + '><span>' + it.label + (it.off ? ' <span class="muted">· ' + it.off + '</span>' : '') + '</span><span class="sc">' + (it.sc || '') + '</span></li>'; }).join('');
+  win.appendChild(ul); var r = anchor.getBoundingClientRect(), wr = win.getBoundingClientRect(); ul.style.left = Math.max(4, Math.min(r.left - wr.left, wr.width - ul.offsetWidth - 4)) + 'px'; ul.style.top = Math.max(4, Math.min(r.bottom - wr.top + 2, wr.height - ul.offsetHeight - 4)) + 'px';
+  var its = $$('[data-i]', ul), run = function (li) { var it = list[+li.dataset.i]; if (it.off) { tell(it.label.replace(/<[^>]+>/g, '') + ': ' + it.off + '.'); return; } closeMenu(); if (document.contains(anchor)) anchor.focus(); it.fn(); };
+  ul.addEventListener('click', function (e) { var li = e.target.closest('[data-i]'); if (li) run(li); });
+  ul.addEventListener('keydown', function (e) { var i = its.indexOf(document.activeElement), k = e.key; e.stopPropagation(); if (k === 'ArrowDown') { e.preventDefault(); its[(i + 1) % its.length].focus(); } else if (k === 'ArrowUp') { e.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); } else if (k === 'Enter' || k === ' ') { e.preventDefault(); run(its[i]); } else if (k === 'Escape' || k === 'Tab') { e.preventDefault(); closeMenu(); if (document.contains(anchor)) anchor.focus(); } });
+  its[0].focus(); setTimeout(function () { document.addEventListener('pointerdown', menuOut, true); }, 0);
+}
+function insertMenu(anchor) {
+  var c = defaultCond(), w = condWords(c), sel = M.blocks.filter(function (b) { return b.id === S.sel; })[0], x = sel && sel.k === 'q' && sel.choices ? sel : qs().filter(function (z) { return z.choices; })[0];
+  menu(anchor, [{ label: 'Message after handing in <span class="muted">· when ' + esc(w) + '</span>', sc: 'modal', fn: function () { insertFb('modal'); } }, { label: 'Block on the page, here <span class="muted">· when ' + esc(w) + '</span>', sc: 'block', fn: function () { insertFb('block'); } }, { label: 'In the line of text, here <span class="muted">· when ' + esc(w) + '</span>', sc: 'inline', fn: function () { insertFb('inline'); } }, { sep: 1 }, { label: 'A line in every answer' + (x ? ' of ' + qName(x) : '') + ' <span class="muted">· shown to who chose it</span>', off: x ? '' : 'no question with choices', fn: insertPerChoice }, { label: 'Hint button with a hint <span class="muted">· makes the item adaptive</span>', fn: insertHint }, { sep: 1 }, { label: 'Feedback on a whole test', off: 'made in the test, step 8', fn: function () {} }], 'Insert feedback');
+}
+var scrim = $('#scrim');
+function dialog(title, body, okLabel, onOk) {
+  var back = document.activeElement; scrim.innerHTML = '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dh" id="dlg-t">' + title + '</div><div class="db">' + body + '</div><div class="df"><button class="btn primary" type="button" id="dlg-ok">' + okLabel + '</button><button class="btn" type="button" id="dlg-cancel">Cancel</button></div></div>'; scrim.hidden = false;
+  function close(ok) { if (ok && onOk() === false) return; scrim.hidden = true; scrim.innerHTML = ''; if (!ok && back && document.contains(back)) back.focus(); }
+  $('#dlg-ok').onclick = function () { close(true); }; $('#dlg-cancel').onclick = function () { close(false); };
+  scrim.onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(false); } if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); close(true); } if (e.key === 'Tab') { var f = $$('select, input, button', scrim), a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } };
+  ($('input, select', scrim) || $('#dlg-ok')).focus();
+}
+function dsel(id, label, opts) { return '<div class="field"><label for="' + id + '">' + label + '</label><select class="sel" id="' + id + '">' + opts.map(function (p) { return '<option value="' + esc(p[0]) + '">' + esc(p[1]) + '</option>'; }).join('') + '</select></div>'; }
+/* a situation in plain words; the editor makes the outcome and the rule only when feedback is put in it */
+function newSituation() {
+  var subs = subjects().filter(function (s) { return s[0] !== 'rules'; });
+  dialog('New situation', '<p style="margin:0">Describe the student you want to look at. Nothing is added to the file until you put feedback in this situation.</p>' + dsel('ns-su', 'The student for whom', subs) + '<div class="field"><label for="ns-is">is</label><select class="sel" id="ns-is"></select></div><div class="field" id="ns-nw"><label for="ns-n">points</label><input class="inp" id="ns-n" type="number" min="0" step="0.5" value="' + Math.max(1, qs().length) + '"></div>', 'Show this situation', function () {
+    var su = byId('ns-su').value.split(':'), is = byId('ns-is').value, c = su[0] === 'q' ? (is.indexOf('c:') === 0 ? { k: 'choice', r: su[1], id: is.slice(2) } : { k: is, r: su[1] }) : su[0] === 'score' ? { k: 'score', op: is, n: +byId('ns-n').value || 0 } : { k: 'hint', h: su[1] };
+    snap(); M.sits = (M.sits || []).concat([c]); var s = situations().filter(function (z) { return JSON.stringify(z.cond) === JSON.stringify(c); })[0]; S.sit = s.id; render(); byId('sit-' + s.id).focus(); tell('Page now shows: ' + s.name + '. Insert feedback puts feedback in this situation.');
+  });
+  var sync = function () { var su = byId('ns-su').value.split(':'), x = su[0] === 'q' && q(su[1]); byId('ns-is').innerHTML = (su[0] === 'q' ? (x.correct.length ? [['right', 'right'], ['wrong', 'wrong']] : []).concat([['none', 'not given'], ['answered', 'given']]).concat((x.choices || []).map(function (c) { return ['c:' + c.id, '“' + c.text + '”']; })) : su[0] === 'score' ? [['gte', 'at least'], ['lt', 'less than']] : [['pressed', 'pressed']]).map(function (p) { return '<option value="' + p[0] + '">' + esc(p[1]) + '</option>'; }).join(''); byId('ns-nw').hidden = su[0] !== 'score'; };
+  byId('ns-su').onchange = sync; sync();
+}
+/* own rules: a feedback rule is a mark with a name; the editor makes the identifier from the name */
+function addFeedbackRule() {
+  var ifs = [], n = 0, env = envNew(); walkRules(M.own, function (r) { if (r.k === 'cond') return; n++; if (r.t && r.t !== 'else') ifs.push([r.uid, 'inside line ' + n + ': ' + ruleLine(r, env).slice(0, 70)]); });
+  dialog('Add a feedback rule', '<p style="margin:0">Your rules decide when; you give the moment a name. Feedback on the page can then be shown “when the rules mark” that name.</p><div class="field"><label for="fr-name">Name</label><input class="inp" id="fr-name" aria-describedby="fr-err" placeholder="for example: both right"><span class="err" id="fr-err"></span></div>' + dsel('fr-at', 'Put the rule', ifs.concat([['', 'at the end: always']])) + '<div class="field"><span></span><label class="chkl"><input type="checkbox" id="fr-blk" checked>Also put a feedback block for it at the end of the page</label></div>', 'Add the rule', function () {
+    var name = byId('fr-name').value.trim(), id = name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, ''), at = byId('fr-at').value, blk = byId('fr-blk').checked;
+    if (!id) { byId('fr-name').setAttribute('aria-invalid', 'true'); byId('fr-err').textContent = 'Give the moment a name, in your own words.'; sayLive('Give it a name.'); return false; } if (/^\d/.test(id)) id = 'FB_' + id;
+    if (marksInRules().some(function (m) { return m.id === id; })) { byId('fr-name').setAttribute('aria-invalid', 'true'); byId('fr-err').textContent = 'There is already a mark with this name.'; sayLive('This name exists.'); return false; }
+    apply(function () { var rule = addMark('FEEDBACK', id), host = null; walkRules(M.own, function (r) { if (r.uid === at) host = r; }); (host ? host.rules : M.own).push(rule); stamp(M.own); S.newRule = rule.uid; M.labels = M.labels || {}; M.labels[id] = name;
+      if (!blk) return { say: 'Rule added: it marks “' + name + '”. No feedback uses it yet.', focus: 'add-fbrule' };
+      var f = { id: uid('f'), kind: 'block', cond: { k: 'mark', id: id, out: 'FEEDBACK', label: name }, hide: false, text: '', title: '', at: { after: M.blocks[M.blocks.length - 1].id } }; M.fbs.push(f); S.sel = f.id; S.view = 'page'; syncView();
+      return { say: 'Rule added: it marks “' + name + '”' + (host ? ' inside that If' : '') + '. A feedback block for it stands at the end of the page: type its text.', focus: 'fbt-' + f.id }; });
+  });
+}
+
+/* ---------- try it: real attempts, with the item session ---------- */
+function tryHtml() {
+  var t = S.tryOn, res = runSession(t.steps), last = res.log[res.log.length - 1], h = '<div class="banner" role="note"><b>Trying as a student.</b> ' + (M.adaptive ? 'Adaptive item: you can answer again until it is finished.' : 'One attempt, as in a test without retries.') + ' <button class="kbtn" type="button" id="try-again">Start again</button> <button class="kbtn" type="button" id="try-stop">Back to editing (Esc)</button></div><h2 class="ptitle2" id="pt">' + esc(M.title) + '</h2>', off = res.closed ? ' disabled' : '';
+  M.blocks.forEach(function (b) {
+    var inl = M.fbs.filter(function (f) { return f.kind === 'inline' && f.at && f.at.after === b.id && visible(f, res); }).map(function (f) { return ' <span class="fbi shown">' + esc(f.text) + '</span>'; }).join('');
+    if (b.k === 'p') h += '<p>' + esc(b.text) + inl + '</p>';
+    if (b.k === 'hint') h += '<p>' + esc(b.text) + ' <button class="eabtn" type="button" id="tr-' + b.rid + '" data-press="' + b.rid + '"' + off + '>' + esc(b.title) + '</button>' + inl + '</p>';
+    if (b.k === 'q') h += '<fieldset class="tq"><legend>' + esc(b.label) + '</legend>' + (b.choices ? b.choices.map(function (c) { var f = M.fbs.filter(function (z) { return z.at && z.at.choice && z.at.choice[0] === b.rid && z.at.choice[1] === c.id && visible(z, res); })[0]; return '<label class="chkl"><input type="radio" name="tr-' + b.rid + '" id="tr-' + b.rid + '-' + c.id + '" data-ans="' + b.rid + '" value="' + c.id + '"' + (t.ans[b.rid] === c.id ? ' checked' : '') + off + '>' + esc(c.text) + (f ? ' <span class="fbi shown">' + esc(f.text) + '</span>' : '') + '</label>'; }).join('') : '<input class="inp" style="width:120px" id="tr-' + b.rid + '" data-ans="' + b.rid + '" value="' + esc(t.ans[b.rid] || '') + '" aria-label="' + esc(b.label) + '"' + off + '>' + inl) + '</fieldset>';
+    M.fbs.forEach(function (f) { if (f.kind === 'block' && f.at && f.at.after === b.id && visible(f, res)) h += '<div class="obj fbo shown block">' + esc(f.text || '(empty feedback)') + '</div>'; });
+  });
+  h += '<p><button class="btn primary" type="button" id="try-submit"' + off + '>Hand in</button> <span class="muted" id="try-state">' + (res.log.length ? 'Attempt ' + res.log.length + (last.press ? ' ended with the hint button' : ' handed in') + ' · score ' + last.score + (res.closed ? ' · the item is finished' : ' · not finished: you can answer again') : 'Not handed in yet.') + '</span></p>';
+  M.fbs.filter(function (f) { return f.kind === 'modal' && visible(f, res) && !(last && last.press && f.cond.k !== 'hint'); }).forEach(function (f) { h += '<div class="obj fbo shown modal" role="group" aria-label="Message"><div class="mtitle">' + esc(f.title || 'Message') + '</div>' + esc(f.text || '(empty feedback)') + '</div>'; });
+  return h;
+}
+function trySubmit(press) { var t = S.tryOn; t.steps.push({ ans: clone(t.ans), press: press || null }); M.tried = true; render(); var res = runSession(t.steps), seen = M.fbs.filter(function (f) { return visible(f, res) && f.text.trim(); }).map(function (f) { return f.text.trim(); }); tell((press ? 'Hint asked. ' : 'Handed in. ') + (seen.length ? 'Feedback: ' + seen.join(' · ') : 'No feedback.') + (res.closed ? ' The item is finished.' : ' You can answer again.')); var f = byId(res.closed ? 'try-again' : press ? 'tr-' + press : 'try-submit'); if (f) f.focus(); }
+
+/* ---------- events ---------- */
+document.addEventListener('focusin', function () { S.dirty = false; });
+document.addEventListener('input', function (e) { S.dirty = true; var t = e.target; if (t.dataset.fbt) { fb(t.dataset.fbt).text = t.textContent; if (!t.textContent) t.innerHTML = ''; renderDock(); checkPaths(); } if (t.dataset.ans && S.tryOn && t.type !== 'radio') S.tryOn.ans[t.dataset.ans] = t.value; });
+win.addEventListener('change', function (e) { var t = e.target; if (t.dataset.ans && S.tryOn) { S.tryOn.ans[t.dataset.ans] = t.value; return; } if (H[t.id]) apply(H[t.id], t.type === 'checkbox' ? t.checked : t.value, t); });
+page.addEventListener('focusin', function (e) { if (S.tryOn) return; var o = e.target.closest('[data-fb], [data-blk]'), id = o ? o.dataset.fb || o.dataset.blk : null; if (id !== S.sel) { S.sel = id; render(); } });
+page.addEventListener('focusout', function (e) { if (e.target.dataset && e.target.dataset.fbt) { S.dirty = false; var a = document.activeElement; setTimeout(function () { if (!document.activeElement.isContentEditable) renderPage(); }, 0); } });
+win.addEventListener('click', function (e) {
+  var b = e.target.closest('button, [data-doc]'); if (!b) return; var d = b.dataset;
+  if (d.doc) switchDoc(+d.doc); else if (d.sit) setSit(d.sit, true); else if (b.id === 'sit-new') newSituation(); else if (b.id === 'ins-fb') insertMenu(b); else if (b.id === 'try-btn') (S.tryOn ? stopTry : startTry)();
+  else if (d.showall) setSit('author', true); else if (d.view) setView(d.view); else if (d.dock) { S.dock = d.dock; renderDock(); }
+  else if (d.gofb) goFb(d.gofb); else if (d.prob) { var p = problems()[+d.prob]; if (p.fb) goFb(p.fb); else if (p.go === 'view-rules') setView('rules'); sayLive(p.text); }
+  else if (b.id === 'add-fbrule') addFeedbackRule(); else if (d.off) tell('The ' + b.textContent + ' tab is the scoring workbook of step 4; this prototype shows Rules.');
+  else if (b.id === 'try-submit') trySubmit(); else if (d.press) trySubmit(d.press); else if (b.id === 'try-again') { S.tryOn = { ans: {}, steps: [] }; render(); byId('try-submit').focus(); tell('Started again.'); } else if (b.id === 'try-stop') stopTry();
+  else if (b.id === 'sb-probs') { S.dock = 'problems'; renderDock(); var f = $('#problems button'); if (f) f.focus(); }
+  else if (H[b.id]) apply(H[b.id], null, b);
+});
+function goFb(id) { S.sit = 'author'; S.tryOn = null; S.sel = id; S.view = 'page'; syncView(); render(); var el = byId('fbt-' + id); el.focus(); el.scrollIntoView({ block: 'nearest' }); }
+function setSit(id, focus) { S.sit = id; S.tryOn = null; render(); var s = curSit(), hid = s.steps ? M.fbs.filter(function (f) { return !visible(f, runSession(s.steps)); }).length : 0; if (focus) byId('sit-' + id).focus(); tell(id === 'author' ? 'Page shows everything again, with editor labels.' : 'Page now shows: ' + s.name + '. ' + (M.fbs.length - hid) + ' feedback shown, ' + hid + ' hidden.'); }
+function startTry() { S.tryOn = { ans: {}, steps: [] }; S.view = 'page'; syncView(); render(); var f = $('#page input, #page button.eabtn'); (f || byId('try-submit')).focus(); tell('Trying as a student. Answer and hand in; Esc goes back to editing.'); }
+function stopTry() { S.tryOn = null; render(); byId('try-btn').focus(); tell('Back to editing.'); }
+$('#sitbar').addEventListener('keydown', function (e) { var b = $$('#sitbar button'), i = b.indexOf(document.activeElement), k = e.key; if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); var n = b[(i + (k === 'ArrowRight' ? 1 : -1) + b.length) % b.length]; if (n.dataset.sit) setSit(n.dataset.sit, true); else n.focus(); } if (k === 'Escape' && S.sit !== 'author') { e.preventDefault(); setSit('author', true); } });
+page.addEventListener('keydown', function (e) {
+  var t = e.target, k = e.key;
+  if (S.tryOn) { if (k === 'Escape') { e.preventDefault(); stopTry(); } return; }
+  if (t.dataset.fbt) { if (k === 'Escape') { e.preventDefault(); byId('fbo-' + t.dataset.fbt).focus && (byId('fbo-' + t.dataset.fbt).tabIndex >= 0 ? byId('fbo-' + t.dataset.fbt) : t.closest('[data-blk]')).focus(); } if (k === 'Enter' && fb(t.dataset.fbt).kind === 'inline') { e.preventDefault(); var all = $$('.fbi .fbtext', page), n = all[all.indexOf(t) + 1]; if (n) n.focus(); else t.closest('[data-blk]').focus(); } return; }
+  if (t.classList.contains('sf')) { if (k === 'Escape') { e.preventDefault(); t.closest('.fbo').focus(); } if (k === 'Enter' && t.tagName === 'INPUT' && H[t.id]) { e.preventDefault(); apply(H[t.id], t.value, t); } return; }
+  var o = t.closest('[data-fb], [data-blk]'); if (!o || t !== o) return;
+  if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); var list = $$('#page > [tabindex="0"]'), j = list.indexOf(o) + (k === 'ArrowDown' ? 1 : -1); if (list[j]) list[j].focus(); }
+  else if (k === 'Enter') { e.preventDefault(); var f = $('.fbtext', o); if (f) f.focus(); }
+  else if ((k === 'Delete' || k === 'Backspace') && o.dataset.fb) { e.preventDefault(); delFb(fb(o.dataset.fb)); }
+  else if ((e.shiftKey && k === 'F10') || k === 'ContextMenu') { e.preventDefault(); insertMenu(o); }
+});
+$('.props').addEventListener('keydown', function (e) { var t = e.target; if (e.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox' && H[t.id]) { e.preventDefault(); apply(H[t.id], t.value, t); } });
+document.addEventListener('keydown', function (e) {
+  var k = e.key;
+  if ((e.ctrlKey || e.metaKey) && e.altKey && (k === 'f' || k === 'F')) { e.preventDefault(); insertMenu(byId('ins-fb')); }
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'F2') { e.preventDefault(); (S.tryOn ? stopTry : startTry)(); }
+  if (k === 'F8') { var all = problems().filter(function (p) { return p.sev === 'e' || p.sev === 'w'; }); if (!all.length) { tell('No problems.'); return; } e.preventDefault(); S.pi = ((S.pi == null ? -1 : S.pi) + (e.shiftKey ? -1 : 1) + all.length) % all.length; var p = all[S.pi]; if (p.fb) goFb(p.fb); else setView('rules'); tell((p.sev === 'e' ? 'Error ' : 'Warning ') + (S.pi + 1) + ' of ' + all.length + ': ' + p.text); }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (k === 'z' || k === 'Z') && S.undo) { if (e.target.isContentEditable && S.dirty) return; e.preventDefault(); D = JSON.parse(S.undo); S.undo = null; S.dirty = false; S.tryOn = null; M = D.docs[D.cur]; if (S.sel && !fb(S.sel) && !M.blocks.some(function (b) { return b.id === S.sel; })) S.sel = null; render(); if (!document.activeElement || document.activeElement === document.body || !document.contains(document.activeElement)) (byId('fbo-' + S.sel) || byId(S.sel) || byId('ins-fb')).focus(); tell('Undone.'); }
+});
+$('#doctabs').addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); switchDoc((D.cur + (e.key === 'ArrowRight' ? 1 : -1) + D.docs.length) % D.docs.length); } });
+function switchDoc(i) { D.cur = i; S.sel = null; S.sit = 'author'; S.undo = null; S.tryOn = null; S.newRule = null; render(); byId('dt-' + i).focus(); tell('Document ' + D.docs[i].name + '.'); }
+function syncView() { $$('.views button').forEach(function (y) { y.setAttribute('aria-pressed', String(y.dataset.view === S.view)); }); $('#pagewrap').hidden = S.view !== 'page'; $('#rulesview').hidden = S.view !== 'rules'; $('#altview').hidden = S.view !== 'xml'; }
+function setView(v) { S.view = v; S.tryOn = null; syncView(); render(); if (v === 'xml') $('#altview pre').focus(); else if (v === 'rules') (byId('add-fbrule') || byId('wt-r')).focus(); else byId('sit-' + S.sit).focus(); tell({ page: 'The page.', rules: 'The Rules tab of the scoring workbook.', xml: 'The XML of the item, read-only.' }[v]); }
+$('#showqn').addEventListener('click', function () { var on = win.classList.toggle('show-qn'); this.setAttribute('aria-pressed', String(on)); tell(on ? 'QTI names are shown under each field.' : 'QTI names hidden.'); });
+(function () { [$('#toolbar'), $('.menubar'), $('.dtabs')].forEach(function (bar) { bar.addEventListener('keydown', function (e) { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; var b = $$('button', bar), i = b.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); var n = b[(i + (e.key === 'ArrowRight' ? 1 : -1) + b.length) % b.length]; n.focus(); if (n.dataset.dock) n.click(); }); }); $('.menubar').addEventListener('click', function () { tell('The menus are part of the shell (step 1) and are not built in this prototype.'); }); })();
+
+/* ---------- XML ---------- */
+function fbAttrs(f, always) { var m = markOf(f.cond); return ' outcome-identifier="' + m.out + '" identifier="' + m.id + '"' + (always || f.hide ? ' show-hide="' + (f.hide ? 'hide' : 'show') + '"' : ''); }
+function xmlItem() {
+  var o = '<?xml version="1.0" encoding="UTF-8"?>\n<qti-assessment-item xmlns="' + QNS + '" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="' + QNS + ' https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd" identifier="' + M.ident + '" title="' + xe(M.title) + '" adaptive="' + M.adaptive + '" time-dependent="false" xml:lang="en">\n', tpl = template(), rules = allRules();
+  qs().forEach(function (x) { o += '  <qti-response-declaration identifier="' + x.rid + '" cardinality="' + x.card + '" base-type="' + x.bt + '"' + (x.correct.length ? '>\n    <qti-correct-response>' + x.correct.map(function (c) { return '<qti-value>' + xe(c) + '</qti-value>'; }).join('') + '</qti-correct-response>\n  </qti-response-declaration>' : '/>') + '\n'; });
+  hints().forEach(function (h) { o += '  <qti-response-declaration identifier="' + h.rid + '" cardinality="single" base-type="boolean"/>\n'; });
+  var mx = qs().filter(function (x) { return x.correct.length; }).length;
+  outcomes().forEach(function (d) { o += d.id === 'SCORE' ? (tpl ? '  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>\n' : '  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"' + (M.mode === 'standard' ? ' normal-maximum="' + mx + '"' : '') + '>\n    <qti-default-value><qti-value>0</qti-value></qti-default-value>\n  </qti-outcome-declaration>\n' + (M.mode === 'standard' ? '  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">\n    <qti-default-value><qti-value>' + mx + '</qti-value></qti-default-value>\n  </qti-outcome-declaration>\n' : '')) : '  <qti-outcome-declaration identifier="' + d.id + '" cardinality="' + d.card + '" base-type="identifier"/>\n'; });
+  var inl = function (b) { return M.fbs.filter(function (f) { return f.kind === 'inline' && f.at && f.at.after === b.id; }).map(function (f) { return ' <qti-feedback-inline' + fbAttrs(f) + '>' + xe(f.text.trim()) + '</qti-feedback-inline>'; }).join(''); };
+  o += '  <qti-item-body>\n';
+  M.blocks.forEach(function (b) {
+    if (b.k === 'p') o += '    <p>' + xe(b.text) + inl(b) + '</p>\n';
+    if (b.k === 'hint') o += '    <p>' + xe(b.text) + ' <qti-end-attempt-interaction response-identifier="' + b.rid + '" title="' + xe(b.title) + '" count-attempt="false"/>' + inl(b) + '</p>\n';
+    if (b.k === 'q' && b.choices) o += '    <qti-choice-interaction response-identifier="' + b.rid + '" max-choices="1">\n      <qti-prompt>' + xe(b.label) + '</qti-prompt>\n' + b.choices.map(function (c) { var f = M.fbs.filter(function (z) { return z.at && z.at.choice && z.at.choice[0] === b.rid && z.at.choice[1] === c.id; })[0]; return '      <qti-simple-choice identifier="' + c.id + '">' + xe(c.text) + (f ? ' <qti-feedback-inline' + fbAttrs(f) + '>' + xe(f.text.trim()) + '</qti-feedback-inline>' : '') + '</qti-simple-choice>'; }).join('\n') + '\n    </qti-choice-interaction>\n';
+    if (b.k === 'q' && !b.choices) o += '    <p>' + xe(b.label) + ' <qti-text-entry-interaction response-identifier="' + b.rid + '" expected-length="6"/>' + inl(b) + '</p>\n';
+    M.fbs.forEach(function (f) { if (f.kind === 'block' && f.at && f.at.after === b.id) o += '    <qti-feedback-block' + fbAttrs(f) + '>\n      <qti-content-body><p>' + xe(f.text.trim()) + '</p></qti-content-body>\n    </qti-feedback-block>\n'; });
+  });
+  o += '  </qti-item-body>\n' + (tpl ? '  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/' + tpl + '.xml"/>\n' : rules.length ? '  <qti-response-processing>\n' + rulesXml(rules, '    ') + '\n  </qti-response-processing>\n' : '');
+  M.fbs.forEach(function (f) { if (f.kind === 'modal') o += '  <qti-modal-feedback' + fbAttrs(f, true) + (f.title ? ' title="' + xe(f.title) + '"' : '') + '>\n    <qti-content-body><p>' + xe(f.text.trim()) + '</p></qti-content-body>\n  </qti-modal-feedback>\n'; });
+  return o + '</qti-assessment-item>\n';
+}
+
+/* ---------- the paths of the brief ---------- */
+function checkPaths() {
+  D.docs.forEach(function (d) { var has = function (fn) { return d.fbs.some(fn); }, txt = function (f) { return !!f.text.trim(); };
+    if (has(function (f) { return f.kind === 'modal' && f.cond.k === 'right' && txt(f); }) && has(function (f) { return f.kind === 'modal' && f.cond.k === 'wrong' && txt(f); })) done('p1');
+    if (d.fbs.filter(function (f) { return f.at && f.at.choice && txt(f); }).length >= 3) done('p2');
+    if (has(function (f) { return f.cond.k === 'score' && f.cond.op === 'gte' && f.cond.n === 2 && txt(f); })) done('p3');
+    if (d.adaptive && has(function (f) { return f.cond.k === 'hint' && txt(f); }) && d.fbs.filter(function (f) { return f.cond.k === 'hint'; }).length >= 2) done('p4');
+    if (d.mode === 'own' && has(function (f) { return f.cond.k === 'mark' && txt(f); })) done('p5');
+    if (d.tried && DONE.sit) done('p6'); });
+  if (S.sit !== 'author') DONE.sit = 1;
+}
+function demo() {
+  var q1 = { k: 'q', id: 'b2', rid: 'RESPONSE_1', label: 'Which unit fits a speed best?', card: 'single', bt: 'identifier', choices: [{ id: 'KMH', text: 'km/h' }, { id: 'KM', text: 'km' }, { id: 'H', text: 'hours' }], correct: ['KMH'] }, q2 = { k: 'q', id: 'b3', rid: 'RESPONSE_2', label: 'A cyclist covers 50 km in 4 hours. Her average speed in km/h:', card: 'single', bt: 'float', correct: ['12.5'], tol: 0.5 };
+  var a = { name: 'Speed and distance', ident: 'speed-and-distance', title: 'Speed and distance', adaptive: false, mode: 'standard', own: [], fbs: [], n: 10, blocks: [{ k: 'p', id: 'b1', text: 'Read the questions and answer both.' }, q1, q2] };
+  var b = clone(a); b.name = 'Bonus (own rules)'; b.ident = 'bonus'; b.title = 'Bonus for both'; b.mode = 'own'; M = b;
+  b.own = scoringRules().concat([iff(X('qti-and', {}, [testOf(q1), testOf(q2)]), [{ k: 'set', id: 'SCORE', e: vBase('float', 3) }])]); stamp(b.own);
+  var c = { name: 'One question', ident: 'one-question', title: 'Units', adaptive: false, mode: 'standard', own: [], fbs: [], n: 10, blocks: [{ k: 'p', id: 'b1', text: 'Choose one answer.' }, Object.assign(clone(q1), { rid: 'RESPONSE' })] };
+  D.docs = [a, b, c]; D.cur = 0; M = a;
+}
+demo(); syncView(); render(); byId('sit-author').focus();
+window.__qe = { M: function () { return M; }, D: function () { return D; }, S: S, xml: xmlItem, problems: problems, situations: situations, sentences: SENT, seen: function (steps) { var r = runSession(steps); return M.fbs.filter(function (f) { return visible(f, r); }).map(function (f) { return f.text; }); } };
+</script>
+</body>
+</html>
