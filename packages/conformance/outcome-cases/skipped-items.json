@@ -1,0 +1,700 @@
+{
+  "subject": "items skipped by a pre-condition or branch rule (ADR 0036)",
+  "specRef": ["info§2.8.3"],
+  "context": "outcome",
+  "cases": [
+    {
+      "id": "skipped-item-is-selected",
+      "title": "pre-condition: a skipped item still counts as selected",
+      "specRef": [
+        "info§7.27#Derived_Number",
+        "info§2.11.2.5",
+        "info§2.8.3",
+        "asi-3.0.1:qti-pre-condition",
+        "asi-3.0.1:qti-branch-rule",
+        "asi-3.0.1:qti-assessment-item-ref"
+      ],
+      "note": "info§2.11.2.5: qti-number-selected counts items 'selected for presentation ... regardless of whether the candidate has attempted them or not'. I2 has a pre-condition that is false, so it is skipped; selection happened at the start (info§2.8.3). The skipped item I2 is selected but never attempted (ADR 0036 section 1).",
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expression looks at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected (info§2.11.2.5: 'selected ... regardless of whether ... attempted'); it counts in qti-number-selected and in outcome-maximum/-minimum, not in number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it (ADR 0036 section 1)."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'><qti-pre-condition><qti-base-value base-type='boolean'>false</qti-base-value></qti-pre-condition></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-selected/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {},
+          "attempted": false,
+          "selected": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "skipped-item-by-branch-rule-is-selected",
+      "title": "branch rule: an item jumped over still counts as selected",
+      "specRef": [
+        "info§7.27#Derived_Number",
+        "info§2.11.2.5",
+        "info§2.8.3",
+        "asi-3.0.1:qti-pre-condition",
+        "asi-3.0.1:qti-branch-rule",
+        "asi-3.0.1:qti-assessment-item-ref"
+      ],
+      "note": "I1 has a branch rule with target I3 and a true condition: I2 is jumped over. It is still selected. The skipped item I2 is selected but never attempted (ADR 0036 section 1).",
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expression looks at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected (info§2.11.2.5: 'selected ... regardless of whether ... attempted'); it counts in qti-number-selected and in outcome-maximum/-minimum, not in number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it (ADR 0036 section 1)."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'><qti-branch-rule target='I3'><qti-base-value base-type='boolean'>true</qti-base-value></qti-branch-rule></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-selected/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {},
+          "attempted": false,
+          "selected": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "skipped-item-is-not-presented",
+      "title": "a skipped item is not presented",
+      "specRef": [
+        "info§7.27#Derived_Number",
+        "info§2.11.2.3",
+        "info§2.8.3",
+        "asi-3.0.1:qti-pre-condition",
+        "asi-3.0.1:qti-branch-rule",
+        "asi-3.0.1:qti-assessment-item-ref"
+      ],
+      "note": "info§2.11.2.3: qti-number-presented counts items that have been attempted at least once. I2 never was. The skipped item I2 is selected but never attempted (ADR 0036 section 1).",
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expression looks at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected (info§2.11.2.5: 'selected ... regardless of whether ... attempted'); it counts in qti-number-selected and in outcome-maximum/-minimum, not in number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it (ADR 0036 section 1)."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'><qti-pre-condition><qti-base-value base-type='boolean'>false</qti-base-value></qti-pre-condition></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-presented/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {},
+          "attempted": false,
+          "selected": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "skipped-item-is-not-responded",
+      "title": "a skipped item is not responded (I3 attempted without an answer)",
+      "specRef": [
+        "info§7.27#Derived_Number",
+        "info§2.11.2.4",
+        "info§2.8.3",
+        "asi-3.0.1:qti-pre-condition",
+        "asi-3.0.1:qti-branch-rule",
+        "asi-3.0.1:qti-assessment-item-ref"
+      ],
+      "note": "info§2.11.2.4: qti-number-responded counts attempted items with a response different from the default. Only I1 qualifies: I2 was skipped, I3 attempted without an answer. The skipped item I2 is selected but never attempted (ADR 0036 section 1).",
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expression looks at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected (info§2.11.2.5: 'selected ... regardless of whether ... attempted'); it counts in qti-number-selected and in outcome-maximum/-minimum, not in number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it (ADR 0036 section 1)."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'><qti-pre-condition><qti-base-value base-type='boolean'>false</qti-base-value></qti-pre-condition></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-responded/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {},
+          "attempted": false,
+          "selected": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {},
+          "attempted": true,
+          "selected": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "skipped-item-is-not-correct",
+      "title": "a skipped item is not correct, although it has a correct response",
+      "specRef": [
+        "info§7.27#Derived_Number",
+        "info§2.11.2.1",
+        "info§2.8.3",
+        "asi-3.0.1:qti-pre-condition",
+        "asi-3.0.1:qti-branch-rule",
+        "asi-3.0.1:qti-assessment-item-ref"
+      ],
+      "note": "info§2.11.2.1: qti-number-correct counts attempted items whose responses match the correct responses. I2 declares a correct response but was never attempted. The skipped item I2 is selected but never attempted (ADR 0036 section 1).",
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expression looks at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected (info§2.11.2.5: 'selected ... regardless of whether ... attempted'); it counts in qti-number-selected and in outcome-maximum/-minimum, not in number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it (ADR 0036 section 1)."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'><qti-pre-condition><qti-base-value base-type='boolean'>false</qti-base-value></qti-pre-condition></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-correct/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {},
+          "attempted": false,
+          "selected": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "skipped-item-is-not-incorrect",
+      "title": "a skipped item is not incorrect: only the attempted wrong item counts",
+      "specRef": [
+        "info§7.27#Derived_Number",
+        "info§2.11.2.2",
+        "info§2.8.3",
+        "asi-3.0.1:qti-pre-condition",
+        "asi-3.0.1:qti-branch-rule",
+        "asi-3.0.1:qti-assessment-item-ref"
+      ],
+      "note": "info§2.11.2.2: qti-number-incorrect counts attempted items that do not match. I1 is wrong, I2 was skipped (no attempt, so not wrong), I3 is right. The skipped item I2 is selected but never attempted (ADR 0036 section 1).",
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expression looks at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected (info§2.11.2.5: 'selected ... regardless of whether ... attempted'); it counts in qti-number-selected and in outcome-maximum/-minimum, not in number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it (ADR 0036 section 1)."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'><qti-pre-condition><qti-base-value base-type='boolean'>false</qti-base-value></qti-pre-condition></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='N'><qti-number-incorrect/></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "B"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        },
+        "I2": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {},
+          "attempted": false,
+          "selected": true
+        },
+        "I3": {
+          "responseDeclarations": [
+            "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
+          ],
+          "responses": {
+            "RESPONSE": {
+              "cardinality": "single",
+              "baseType": "identifier",
+              "value": "A"
+            }
+          },
+          "attempted": true,
+          "selected": true
+        }
+      },
+      "expected": {
+        "N": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "skipped-item-counts-in-outcome-maximum",
+      "title": "pre-condition: a skipped item counts in outcome-maximum with its normal-maximum",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§2.11.2.7",
+        "info§2.8.3",
+        "asi-3.0.1:qti-pre-condition",
+        "asi-3.0.1:qti-branch-rule",
+        "asi-3.0.1:qti-assessment-item-ref"
+      ],
+      "note": "info§2.11.2.7: qti-outcome-maximum looks up normal-maximum in the sub-set of items; the sub-set is the selected items (ADR 0021 nr. 2). 2 + 3 + 0.5 = 5.5, although the candidate can no longer earn the 3 of I2. The skipped item I2 is selected but never attempted (ADR 0036 section 1).",
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expression looks at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected (info§2.11.2.5: 'selected ... regardless of whether ... attempted'); it counts in qti-number-selected and in outcome-maximum/-minimum, not in number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it (ADR 0036 section 1)."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'><qti-pre-condition><qti-base-value base-type='boolean'>false</qti-base-value></qti-pre-condition></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2' normal-minimum='0'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          },
+          "attempted": true,
+          "selected": true
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='3' normal-minimum='0'/>"
+          ],
+          "outcomes": {},
+          "attempted": false,
+          "selected": true
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='0.5' normal-minimum='0'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 0.5
+            }
+          },
+          "attempted": true,
+          "selected": true
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.5
+        }
+      }
+    },
+    {
+      "id": "skipped-item-by-branch-rule-counts-in-outcome-maximum",
+      "title": "branch rule: an item jumped over counts in outcome-maximum",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§2.11.2.7",
+        "info§2.8.3",
+        "asi-3.0.1:qti-pre-condition",
+        "asi-3.0.1:qti-branch-rule",
+        "asi-3.0.1:qti-assessment-item-ref"
+      ],
+      "note": "Same items; I2 is jumped over by the branch rule on I1. 2 + 3 + 0.5 = 5.5. The skipped item I2 is selected but never attempted (ADR 0036 section 1).",
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expression looks at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected (info§2.11.2.5: 'selected ... regardless of whether ... attempted'); it counts in qti-number-selected and in outcome-maximum/-minimum, not in number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it (ADR 0036 section 1)."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'><qti-branch-rule target='I3'><qti-base-value base-type='boolean'>true</qti-base-value></qti-branch-rule></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2' normal-minimum='0'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          },
+          "attempted": true,
+          "selected": true
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='3' normal-minimum='0'/>"
+          ],
+          "outcomes": {},
+          "attempted": false,
+          "selected": true
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='0.5' normal-minimum='0'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 0.5
+            }
+          },
+          "attempted": true,
+          "selected": true
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 5.5
+        }
+      }
+    },
+    {
+      "id": "skipped-item-counts-in-outcome-minimum",
+      "title": "pre-condition: a skipped item counts in outcome-minimum with its normal-minimum",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§2.11.2.7",
+        "info§2.8.3",
+        "asi-3.0.1:qti-pre-condition",
+        "asi-3.0.1:qti-branch-rule",
+        "asi-3.0.1:qti-assessment-item-ref"
+      ],
+      "note": "qti-outcome-minimum looks up normal-minimum in the same sub-set: 0 + (-1) + 0 = -1. The skipped item I2 is selected but never attempted (ADR 0036 section 1).",
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expression looks at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected (info§2.11.2.5: 'selected ... regardless of whether ... attempted'); it counts in qti-number-selected and in outcome-maximum/-minimum, not in number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it (ADR 0036 section 1)."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'><qti-pre-condition><qti-base-value base-type='boolean'>false</qti-base-value></qti-pre-condition></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-outcome-minimum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='2' normal-minimum='0'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          },
+          "attempted": true,
+          "selected": true
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='3' normal-minimum='-1'/>"
+          ],
+          "outcomes": {},
+          "attempted": false,
+          "selected": true
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float' normal-maximum='0.5' normal-minimum='0'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 0.5
+            }
+          },
+          "attempted": true,
+          "selected": true
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": -1.0
+        }
+      }
+    },
+    {
+      "id": "skipped-item-is-ignored-by-test-variables",
+      "title": "a skipped item has no session: qti-test-variables ignores it, also when its declaration has a default",
+      "specRef": [
+        "info§7.39#Derived_TestVariables",
+        "info§2.8.3",
+        "asi-3.0.1:qti-pre-condition",
+        "asi-3.0.1:qti-branch-rule",
+        "asi-3.0.1:qti-assessment-item-ref"
+      ],
+      "note": "info§7.39: qti-test-variables collects the values of the item variables; 'all NULL values are ignored'. I2 has no item session, so its SCORE is NULL even though the declaration has default 3. 1 + 0.5 = 1.5. The skipped item I2 is selected but never attempted (ADR 0036 section 1).",
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expression looks at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected (info§2.11.2.5: 'selected ... regardless of whether ... attempted'); it counts in qti-number-selected and in outcome-maximum/-minimum, not in number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it (ADR 0036 section 1)."
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
+      ],
+      "testStructure": [
+        "<qti-test-part identifier='P' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S' title='S' visible='true'><qti-assessment-item-ref identifier='I1' href='items/I1.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='I2' href='items/I2.xml'><qti-pre-condition><qti-base-value base-type='boolean'>false</qti-base-value></qti-pre-condition></qti-assessment-item-ref><qti-assessment-item-ref identifier='I3' href='items/I3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part>"
+      ],
+      "outcomeProcessing": "<qti-outcome-processing><qti-set-outcome-value identifier='SUM'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-processing>",
+      "items": {
+        "I1": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 1.0
+            }
+          },
+          "attempted": true,
+          "selected": true
+        },
+        "I2": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-outcome-declaration>"
+          ],
+          "outcomes": {},
+          "attempted": false,
+          "selected": true
+        },
+        "I3": {
+          "outcomeDeclarations": [
+            "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'/>"
+          ],
+          "outcomes": {
+            "SCORE": {
+              "cardinality": "single",
+              "baseType": "float",
+              "value": 0.5
+            }
+          },
+          "attempted": true,
+          "selected": true
+        }
+      },
+      "expected": {
+        "SUM": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.5
+        }
+      }
+    }
+  ]
+}

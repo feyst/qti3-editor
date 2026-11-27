@@ -28,6 +28,10 @@ van `@qti3-editor/qti-model` (ADR 0017), nooit andersom. Niet committen; de lead
   zijn door ADR 0033 beslist en staan met `decision` in `ambiguity`; er is geen open vraag meer. Let op: de default
   van `max-attempts` is 1 bij non-adaptief (info §7.19.1); gevallen met meer pogingen zetten `maxAttempts` expliciet.
 
+- Overgeslagen items (ADR 0036): `outcome-cases/skipped-items.json`, 10 gevallen (pre-condition en branch rule; een overgeslagen item is
+  geselecteerd, telt mee in number-selected en outcome-maximum/-minimum, niet in presented/responded/correct/incorrect, en
+  test-variables negeert het). De engine volgt het ADR; geen afwijkingen gevonden. Het JSON is met een eenmalig script gemaakt;
+  pas het direct aan.
 - Dekkingsrapport eerlijker: de template-, outcome- en validatiegevallen tellen mee; de template-, RP-template-,
   coords-percent- en sessiegevallen verwijzen naar de rijen die ze echt toetsen (rij-id's als `asi-3.0.1:qti-repeat/@number-repeats`
   of de volledige specRef). De scan sorteert onbekende verwijzingen in vier groepen (typo, anker zonder rij, sectie zonder
