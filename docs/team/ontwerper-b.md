@@ -1,13 +1,17 @@
 # Overdracht ontwerper B
 
 ## Opdracht
-Ontwerpstap 8 — toets-samensteller, variant B. Brief: `docs/ontwerpen/08-toets-samensteller/brief.md`;
-leidend is `spec-brief.md`. Lees ADR 0015, 0021, 0029, 0033, 0034; stijl ADR 0031. Elke
-voorbeeldberekening via `createTestEnvironment` + `runOutcomeProcessing` (gebundeld), geen eigen
-rekenaar. Map: `08-toets-samensteller/variant-b/` met `bron/`. Niet committen; richting in drie zinnen.
+Ontwerpstap 7 — toegankelijkheid en catalogus, variant B. Brief: `docs/ontwerpen/07-toegankelijkheid/brief.md`;
+leidend is `spec-brief.md` (qti-minimum-length zonder unit). Niet in variant-a/-c kijken. Map:
+`07-toegankelijkheid/variant-b/` met `bron/`. Zelfde opleverwijze als stap 8. Niet committen; melden aan de lead.
 
 ## Klaar
-- **Stap 8 variant B "De toets als overzicht"**: opgeleverd en gerapporteerd aan de lead.
+- **Stap 7 variant B "Controleren, zoals in Word"**: opgeleverd en gemeld aan de lead.
+  - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `paths.mjs`, `axe.mjs`.
+  - Tests: 41 controles 0 fouten in Chromium en WebKit; axe schoon in 16 toestanden, licht en donker;
+    XML XSD-geldig in libxml2 en Xerces; regelcatalogus: ALT-01 op de beginstand, CAT-03-warning op losse items.
+  - Bevindingen: regel "taal ontbreekt" bestaat niet (voorstel); suppress-tts op een span rond math.
+- **Stap 8 variant B "De toets als overzicht"**: opgeleverd, gecommit; bevindingen 1–2 bij de spec-analist.
   - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `paths.mjs`, `axe.mjs`.
   - Tests: 53 controles 0 fouten in Chromium en WebKit; axe schoon in 13 toestanden, licht en donker;
     XML XSD-geldig in libxml2 en Xerces; regelcatalogus: alleen TEST-08 op de lege beginstand.
@@ -29,7 +33,8 @@ rekenaar. Map: `08-toets-samensteller/variant-b/` met `bron/`. Niet committen; r
 - Niets.
 
 ## Volgende stap
-- Wachten op de lead of de jury (stap 5, 6 en 8).
+- Wachten op de lead of de jury (stap 5, 6, 7 en 8).
+- **Na een wijziging in stap 7**: `sh <B>/build.sh`, dan `paths.mjs` en `axe.mjs` in beide engines, met `<B>` = `docs/ontwerpen/07-toegankelijkheid/variant-b/bron`.
 - **Na een wijziging in stap 8**: als bij stap 6, met `<B>` = `docs/ontwerpen/08-toets-samensteller/variant-b/bron`.
 - **Na een wijziging in stap 6** (`<B>` = `docs/ontwerpen/06-template-items/variant-b/bron`):
   bewerk `bron/*`, niet `index.html`; `sh <B>/build.sh`; `node <B>/paths.mjs chromium|webkit` en

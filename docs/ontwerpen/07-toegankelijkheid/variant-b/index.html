@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility B</title>
+<!-- Style = ADR 0031: the app's own tokens and shell CSS, plus the final 0b overrides. -->
+<link rel="stylesheet" href="../../../../packages/ui/src/tokens/tokens.css">
+<link rel="stylesheet" href="../../../../packages/ui/src/styles/shell.css">
+<link rel="stylesheet" href="../../00b-visuele-herziening/definitief/overrides.css">
+<style>
+/* Step 4, variant B "The score as a readable list". Colours only from --qe-* tokens (ADR 0031). */
+html, body { height: auto; }
+body { background: var(--qe-panel); }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--qe-text-muted); }
+.qn { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); display: none; }
+.show-qn .qn { display: inline; }
+kbd { font: var(--qe-fs-xs) var(--qe-font-mono); border: 1px solid var(--qe-rule-strong); border-radius: 3px; padding: 0 3px; background: var(--qe-surface); }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+
+/* demo header */
+.demo { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 16px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); }
+.demo h1 { margin: 0; font-size: var(--qe-fs-l); }
+.demo .grow { flex: 1; }
+.path { list-style: none; margin: 0; padding: 6px 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--qe-fs-m); color: var(--qe-text-muted); border-bottom: 1px solid var(--qe-rule); }
+.path li::before { content: "○ "; } .path li.done { color: var(--qe-ok); } .path li.done::before { content: "✓ "; }
+.stagew { padding: 12px 16px 24px; overflow-x: auto; }
+.note { font-size: var(--qe-fs-m); color: var(--qe-text-muted); max-width: 120ch; margin: 8px 0 0; }
+
+/* window */
+.window { min-width: 1240px; height: 860px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--qe-chrome); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); overflow: hidden; position: relative; }
+.tb { display: flex; align-items: center; gap: 4px; padding: 4px 8px; }
+.tb .grow { flex: 1; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 330px; min-height: 0; }
+.desk { overflow: auto; background: var(--qe-canvas); min-height: 0; }
+.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-strong); overflow: auto; min-height: 0; }
+.props .qe-panelhead { position: sticky; top: 0; z-index: 2; }
+.pbody { padding: 8px 12px 16px; display: grid; gap: 10px; font-size: var(--qe-fs-ui); }
+.pbody h3 { font-size: var(--qe-fs-m); font-weight: var(--qe-weight-semibold, 600); margin: 6px 0 0; }
+.pfield { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 8px; align-items: center; }
+.pfield > .help, .pfield > .qn, .pfield > .err { grid-column: 2; }
+.help { color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.err { color: var(--qe-error); font-size: var(--qe-fs-s); }
+.qe-input.num { width: 84px; }
+.explain { background: var(--qe-surface); border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); padding: 6px 8px; font-size: var(--qe-fs-m); }
+.explain b { font-weight: 600; }
+.statusbar { display: flex; align-items: center; gap: 12px; padding: 2px 12px; min-height: 26px; border-top: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-s); background: var(--qe-chrome); }
+.statusbar .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* page view */
+.paper { max-width: 720px; margin: 24px auto; background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); padding: 32px 48px 48px; font: 1rem/1.5 var(--qe-font-page); font-size: 16px; border-radius: 2px; }
+.paper h2 { font-size: 1.3em; margin: 0 0 12px; }
+.paper p { margin: 0 0 12px; }
+.pobj { position: relative; margin: 26px 0 16px; padding: 12px 14px 8px; border: 1px dashed var(--qe-page-object-rule); border-radius: var(--qe-radius); }
+.pobj .otab { position: absolute; top: -11px; left: 10px; padding: 0 6px; background: var(--qe-page-bg); color: var(--qe-page-muted); font: var(--qe-fs-s)/1.6 var(--qe-font-ui); border-radius: 4px; }
+.pobj ol { margin: 4px 0; padding-left: 0; list-style: none; }
+.pobj li { display: flex; gap: 8px; align-items: center; padding: 1px 4px; border-radius: 4px; }
+.pobj li.ok { background: var(--qe-page-ok-weak); }
+.pobj .ctl { width: 14px; height: 14px; border: 1.5px solid var(--qe-page-control); border-radius: 3px; flex: none; }
+.pobj .box { display: inline-block; min-width: 7em; border: 1px solid var(--qe-page-control); border-radius: 4px; padding: 0 6px; font: var(--qe-fs-m)/1.6 var(--qe-font-ui); color: var(--qe-page-muted); }
+.pfoot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dotted var(--qe-page-rule); font: var(--qe-fs-m)/1.4 var(--qe-font-ui); color: var(--qe-page-muted); }
+.pfoot .grow { flex: 1; }
+.ok-t { color: var(--qe-ok); } .paper .ok-t { color: var(--qe-page-ok); } .warn-t { color: var(--qe-warn); } .err-t { color: var(--qe-error); }
+
+/* scoring view */
+.sv { max-width: 980px; margin: 0 auto; padding: 14px 18px 40px; font-size: var(--qe-fs-ui); }
+.mode { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 12px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); }
+.mode .sum { flex: 1; min-width: 260px; }
+.mode .sum b { font-weight: 600; }
+.formula { font-family: var(--qe-font-mono); font-size: var(--qe-fs-m); color: var(--qe-text-muted); }
+.layer { margin-top: 18px; }
+.layer > h2 { display: flex; align-items: baseline; gap: 8px; font-size: var(--qe-fs-l); font-weight: 600; margin: 0 0 6px; }
+.layer > h2 .step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 10px; background: var(--qe-pressed); font-size: var(--qe-fs-s); }
+.layer > h2 .active { color: var(--qe-sel-text); background: var(--qe-accent-weak); border-radius: 999px; padding: 0 8px; font-size: var(--qe-fs-s); font-weight: 600; }
+.layer > p.sub { margin: 0 0 8px; color: var(--qe-text-muted); max-width: 90ch; }
+.card { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); overflow: hidden; }
+table.grid { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-ui); }
+table.grid th, table.grid td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--qe-rule); vertical-align: middle; }
+table.grid thead th { font-size: var(--qe-fs-m); color: var(--qe-text-muted); font-weight: 600; background: var(--qe-panel); }
+table.grid tr.sel > * { background: var(--qe-accent-weak); }
+table.grid tr.sel > *:first-child { box-shadow: inset var(--qe-bar, 3px) 0 0 var(--qe-accent); }
+table.grid tfoot td { background: var(--qe-panel); font-weight: 600; }
+table.grid td.n { font-variant-numeric: tabular-nums; text-align: right; }
+.sub-editor { padding: 10px 14px 12px 36px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule); display: grid; gap: 8px; }
+.sub-editor table.grid { width: auto; min-width: 380px; background: var(--qe-surface); border: 1px solid var(--qe-rule); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.locked { padding: 10px 12px; color: var(--qe-text-muted); }
+
+/* rule tree */
+.rulesbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--qe-rule); background: var(--qe-panel); }
+.rulesbar .grow { flex: 1; }
+.tree { list-style: none; margin: 0; padding: 4px 0; }
+.tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 30px; padding: 2px 10px 2px calc(10px + var(--lvl) * 22px); border-left: 3px solid transparent; cursor: default; }
+.tr:hover { background: var(--qe-hover); }
+.tr[aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-left-color: var(--qe-accent); }
+.tr.insel { background: var(--qe-accent-weak); }
+.tr:focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: -2px; border-radius: var(--qe-radius); }
+.tw { width: 16px; height: 16px; display: grid; place-items: center; color: var(--qe-text-muted); }
+.tw.open svg { transform: rotate(90deg); }
+.sent { min-width: 0; overflow-wrap: anywhere; }
+.sent .kw { font-weight: 600; }
+.sent .v { font-weight: 600; }
+.sent .slot { display: inline-block; padding: 0 6px; border: 1px dashed var(--qe-warn); color: var(--qe-warn); border-radius: 4px; font-size: var(--qe-fs-m); }
+.tr.rule-row .sent { font-weight: 500; }
+.tr.dim { color: var(--qe-text-muted); }
+.ty { font-size: var(--qe-fs-s); color: var(--qe-text-muted); border: 1px solid var(--qe-rule-strong); border-radius: 999px; padding: 0 7px; white-space: nowrap; }
+.ty.bad { color: var(--qe-error); border-color: var(--qe-error); background: var(--qe-error-weak); }
+.tv { font-size: var(--qe-fs-s); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 7px; border-radius: 999px; }
+.tv.on { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.tv.true { background: var(--qe-ok); color: var(--qe-on-accent); }
+.tv.false, .tv.null, .tv.skip { background: var(--qe-hover); color: var(--qe-text); }
+.tv.ran { background: var(--qe-accent-weak); color: var(--qe-sel-text); font-weight: 600; }
+.rsum { padding: 6px 12px 8px; border-top: 1px solid var(--qe-rule); color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+
+/* tester */
+.tester { padding: 10px 12px; border-bottom: 1px solid var(--qe-rule); background: var(--qe-panel); display: grid; gap: 8px; }
+.tester .row label { display: inline-flex; gap: 4px; align-items: center; }
+.tester .outs { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: var(--qe-fs-ui); }
+.tester .outs b { font-variant-numeric: tabular-nums; }
+.engine { font-size: var(--qe-fs-s); }
+
+/* picker */
+.picker { position: absolute; z-index: 90; width: 460px; max-height: 470px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); box-shadow: var(--qe-menu-shadow); }
+.picker .ph { padding: 8px 10px 4px; font-size: var(--qe-fs-m); font-weight: 600; }
+.picker .ps { padding: 0 10px 6px; }
+.picker ul[role="listbox"] { list-style: none; margin: 0; padding: 4px; overflow: auto; }
+.picker .grp { padding: 6px 8px 2px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); font-weight: 600; }
+.picker [role="option"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding: 4px 8px; border-radius: var(--qe-radius); }
+.picker [role="option"] small { grid-column: 1 / -1; color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.picker [role="option"] code { font-size: var(--qe-fs-xs); color: var(--qe-text-muted); }
+.picker [role="option"][aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset var(--qe-bar, 3px) 0 0 var(--qe-accent); }
+.picker [role="option"][aria-disabled="true"] { color: var(--qe-text-muted); }
+.picker .pf { padding: 6px 10px; border-top: 1px solid var(--qe-rule); font-size: var(--qe-fs-s); color: var(--qe-text-muted); display: flex; gap: 8px; align-items: center; }
+
+/* menus, dialogs, problems */
+.ctxmenu { position: absolute; z-index: 95; min-width: 260px; }
+.scrim { position: absolute; inset: 0; z-index: 100; background: rgba(15, 20, 30, .32); display: grid; place-items: center; }
+.qe-dialog { position: static; }
+.carry { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); }
+.carry th, .carry td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--qe-rule); vertical-align: top; }
+.carry th { color: var(--qe-text-muted); }
+.dock { border-top: 1px solid var(--qe-rule-strong); max-height: 150px; overflow: auto; background: var(--qe-panel); }
+.desk-wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.paper .qe-btn { background: var(--qe-page-bg); color: var(--qe-page-text); border-color: var(--qe-page-control); }
+
+/* ===== step 5 additions ===== */
+.window { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.desk-wrap { grid-template-rows: auto minmax(0, 1fr) auto; }
+.showbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 12px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-ui); }
+.tryrow { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.showbanner { max-width: 720px; margin: 16px auto -8px; display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: var(--qe-accent-weak); color: var(--qe-sel-text); border-radius: var(--qe-radius); font-size: var(--qe-fs-m); }
+.showbanner span { flex: 1; }
+.choices li { flex-wrap: wrap; }
+.choices li.picked { outline: 2px solid var(--qe-page-text); outline-offset: -2px; }
+.pobj .ctl { border-radius: 50%; }
+.pobj .ctl.on { background: radial-gradient(var(--qe-page-text) 45%, transparent 50%); }
+.chbtn { margin-left: auto; font-size: var(--qe-fs-s); min-height: 22px; padding: 0 6px; }
+.hintbtn { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--qe-page-text); border-radius: 4px; padding: 0 8px; font: 600 var(--qe-fs-m)/1.6 var(--qe-font-ui); background: #F3F2F1; }
+.fbobj { position: relative; margin: 22px 0 12px; padding: 12px 12px 6px; border: 1px dashed var(--qe-page-object-rule); border-radius: var(--qe-radius); background: var(--qe-page-bg); }
+.fbobj.sel { border: 2px solid var(--qe-page-accent); padding: 11px 11px 5px; }
+.fbobj:focus-visible, .fbinl:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 3px; }
+.fbobj.live { border-style: solid; border-color: var(--qe-page-text); }
+.fbobj.modal.live { box-shadow: 0 8px 24px rgba(0, 0, 0, .18); border-radius: 8px; }
+.fbtab { position: absolute; top: -12px; left: 10px; }
+.whenbtn { font: var(--qe-fs-s)/1.5 var(--qe-font-ui); color: var(--qe-page-muted); background: var(--qe-page-bg); border: 1px solid var(--qe-page-object-rule); border-radius: 4px; padding: 0 6px; cursor: default; }
+.whenbtn b { color: var(--qe-page-text); font-weight: 600; }
+.fbobj.sel .whenbtn { background: var(--qe-page-accent); color: var(--qe-page-on-accent); border-color: var(--qe-page-accent); }
+.fbobj.sel .whenbtn b { color: var(--qe-page-on-accent); }
+.whenbtn.small { padding: 0 3px; line-height: 0; height: 20px; }
+.fbflag { position: absolute; top: -12px; right: 10px; font: var(--qe-fs-s)/1.5 var(--qe-font-ui); padding: 0 6px; border-radius: 4px; background: var(--qe-page-warn-weak); color: var(--qe-page-warn); border: 1px solid var(--qe-page-warn); }
+.fbflag.err { background: var(--qe-page-error-weak); color: var(--qe-page-error); border-color: var(--qe-page-error); }
+.fbinl .fbflag { position: static; margin-left: 4px; }
+.fbp { margin: 0 !important; }
+.fbtext { display: inline-block; min-width: 12em; min-height: 1.4em; outline: none; }
+.fbtext:empty::before { content: attr(data-ph); color: var(--qe-page-muted); font-style: italic; }
+.fbtext:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; border-radius: 2px; }
+.fbtitle { display: block; font-family: var(--qe-font-ui); }
+.fbinl { display: inline-flex; gap: 4px; align-items: center; margin-left: 10px; padding: 0 6px; border: 1px dashed var(--qe-page-object-rule); border-radius: 4px; font-size: .9em; color: var(--qe-page-text); }
+.fbinl.sel { border: 2px solid var(--qe-page-accent); }
+.fbinl.live { border-style: solid; border-color: var(--qe-page-text); }
+.fbinl .fbtext { min-width: 8em; }
+.fb-hidden { display: block; margin: 8px 0; }
+span.fb-hidden { display: inline; margin: 0 0 0 10px; }
+.linkish { border: 0; background: none; padding: 0; font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-muted); text-decoration: underline; text-underline-offset: 2px; cursor: default; text-align: left; }
+.aftersub { margin-top: 28px; padding-top: 10px; border-top: 2px solid var(--qe-page-rule); }
+.aftersub h3 { font: 600 var(--qe-fs-ui) var(--qe-font-ui); margin: 0 0 4px; }
+.aftersub .muted { font-weight: 400; }
+.alllist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.allitem { display: grid; gap: 2px; width: 100%; text-align: left; border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); background: var(--qe-surface); padding: 6px 8px; cursor: default; }
+.allitem:hover { background: var(--qe-hover); }
+.allitem small { color: var(--qe-text-muted); }
+.adv summary { font-size: var(--qe-fs-m); font-weight: 600; cursor: default; }
+.adv { display: grid; gap: 8px; }
+.rulesgrid code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-m); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rulesgrid .sent { color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+.rulesgrid tr.grp th { background: var(--qe-panel); text-align: left; font-weight: 600; padding: 8px 10px; }
+.rulesgrid tr.grp th .qe-btn { margin-left: 8px; }
+.rulesgrid tr.g-fb td:first-child { box-shadow: inset 3px 0 0 var(--qe-accent); }
+.xmlv { margin: 16px; padding: 12px; background: var(--qe-surface); border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); font: 11.5px/1.45 var(--qe-font-mono); white-space: pre-wrap; }
+.props .qe-tablist { position: sticky; top: 0; z-index: 2; }
+
+.desk-wrap { min-width: 0; }
+.statusbar .grow { min-width: 0; flex: 1 1 0; }
+.window { width: 1240px; }
+.window { grid-template-columns: minmax(0, 1fr); }
+
+.paper .muted { color: var(--qe-page-muted); }
+button.qe-tab { background: transparent; border: 0; color: var(--qe-text-muted); }
+button.qe-tab[data-selected] { color: var(--qe-text); }
+
+/* ===== step 6 additions ===== */
+.drawbar { padding: 8px 12px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule-strong); display: grid; gap: 6px; }
+.drawrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+.draw { display: flex; border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); background: var(--qe-surface); }
+.draw.cur { border-color: var(--qe-accent); box-shadow: inset 0 -2px 0 var(--qe-accent); }
+.draw.locked { background: var(--qe-accent-weak); }
+.drawpick { display: grid; gap: 1px; text-align: left; border: 0; background: transparent; padding: 4px 8px; min-width: 104px; font-size: var(--qe-fs-m); font-variant-numeric: tabular-nums; cursor: default; color: var(--qe-text); }
+.drawpick i { font-style: normal; color: var(--qe-text-muted); }
+.drawpick .ans { font-weight: 600; }
+.lockbtn { border: 0; border-left: 1px solid var(--qe-rule); background: transparent; padding: 0 6px; cursor: default; color: var(--qe-text); }
+.lockbtn[aria-pressed="true"] { background: var(--qe-accent); color: var(--qe-on-accent); border-radius: 0 var(--qe-radius) var(--qe-radius) 0; }
+.lockbtn[aria-pressed="true"]:hover { background: var(--qe-accent-hover); }
+.drawacts { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+.tryrow2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--qe-fs-ui); padding-top: 4px; border-top: 1px solid var(--qe-rule); }
+.tryrow2 label { display: inline-flex; gap: 4px; align-items: center; }
+.ed { outline: none; }
+.ed:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; border-radius: 2px; }
+.fld { display: inline-block; padding: 0 4px; margin: 0 1px; border-radius: 3px; background: #E8E8E8; border-bottom: 1px solid var(--qe-page-object-rule); font-variant-numeric: tabular-nums; cursor: default; color: var(--qe-page-text); }
+.fld.sel { background: var(--qe-page-accent); color: var(--qe-page-on-accent); }
+.fld:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 1px; }
+.choices li.gone > .ed { text-decoration: line-through; color: var(--qe-page-muted); }
+.showtag { font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-muted); border: 1px dashed var(--qe-page-object-rule); border-radius: 4px; padding: 0 5px; }
+.qe-btn.plain { border: 0; background: none; padding: 0; }
+.tag { display: inline-block; font-size: var(--qe-fs-s); padding: 0 5px; border: 1px solid var(--qe-rule-strong); color: var(--qe-text-muted); border-radius: 3px; }
+.qe-choice .qe-input.num { width: 56px; display: inline-block; }
+
+/* ===== step 7 additions: review, as in Word ===== */
+.work { grid-template-columns: minmax(0, 1fr) 330px; }
+.sheet { max-width: 1000px; margin: 20px auto 32px; display: grid; }
+.brow { display: grid; grid-template-columns: minmax(0, 720px) 250px; }
+.paper-c { background: var(--qe-page-bg); color: var(--qe-page-text); padding: 4px 48px; font-family: var(--qe-font-page, Georgia, serif); font-size: 16px; line-height: 1.55; border-left: 1px solid var(--qe-rule); border-right: 1px solid var(--qe-rule); }
+.paper-c.head { padding-top: 36px; border-top: 1px solid var(--qe-rule); border-radius: var(--qe-radius-l) var(--qe-radius-l) 0 0; }
+.paper-c.foot { min-height: 36px; border-bottom: 1px solid var(--qe-rule); border-radius: 0 0 var(--qe-radius-l) var(--qe-radius-l); }
+.paper-c h2 { font-size: 1.35em; margin: 0 0 6px; }
+.matline { font: var(--qe-fs-m) var(--qe-font-ui); color: var(--qe-page-muted); margin: 0 0 8px; }
+.margin-c { padding: 2px 0 6px 12px; display: grid; gap: 4px; align-content: start; font-size: var(--qe-fs-s); }
+.nomarkup .brow { grid-template-columns: minmax(0, 720px) 0; }
+.mhead { color: var(--qe-text-muted); font-weight: 600; padding-top: 38px; }
+.bal { display: grid; gap: 1px; text-align: left; width: 100%; padding: 4px 8px; border: 1px solid var(--qe-rule-strong); border-left: 3px solid var(--qe-accent); border-radius: var(--qe-radius); background: var(--qe-surface); color: var(--qe-text); font: var(--qe-fs-s)/1.35 var(--qe-font-ui); cursor: default; }
+button.bal:hover { background: var(--qe-hover); }
+.bal small { color: var(--qe-text-muted); overflow-wrap: anywhere; }
+.bal.pron { border-left-color: var(--qe-ok); display: block; }
+.bal.skip { border-left-color: var(--qe-text-muted); display: block; }
+.bal .i { width: 13px; height: 13px; }
+.addalt { justify-content: flex-start; font-size: var(--qe-fs-s); }
+.blk { position: relative; border-radius: 3px; }
+.blk.cur { box-shadow: -14px 0 0 -11px var(--qe-page-accent); }
+.blk.b-skip .ed { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--qe-hover) 6px 8px); }
+.altflag { position: absolute; left: -30px; top: 4px; color: var(--qe-page-accent); }
+.paper-c p.ed, .paper-c div.ed { margin: 0 0 12px; }
+.ed { caret-color: var(--qe-page-text); }
+.m-cat { text-decoration: underline double var(--qe-page-accent); text-underline-offset: 3px; }
+.m-ssml { text-decoration: underline dotted var(--qe-page-ok); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.m-cat.m-ssml { text-decoration: underline double var(--qe-page-accent); border-bottom: 2px dotted var(--qe-page-ok); }
+.m-skip { background: repeating-linear-gradient(135deg, transparent 0 4px, var(--qe-page-object-rule) 4px 5px); }
+.m-kw { font-weight: 700; outline: 1px dashed var(--qe-page-muted); outline-offset: 1px; }
+.m-lang { border-bottom: 1px solid var(--qe-page-muted); }
+.nomarkup .m-cat, .nomarkup .m-ssml { text-decoration: none; border: 0; }
+.nomarkup .m-skip { background: none; }
+.mathbox { display: inline-flex; align-items: center; gap: 3px; padding: 0 4px; border-radius: 3px; font-style: italic; vertical-align: middle; }
+.mathbox:focus-visible, .imgbox:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.frac { display: inline-grid; text-align: center; font-size: .85em; line-height: 1.05; }
+.frac span:first-child { border-bottom: 1px solid currentColor; padding: 0 2px; }
+.imgbox { margin: 4px 0 14px; display: inline-grid; gap: 2px; justify-items: start; }
+.imgbox .bike { width: 180px; height: 110px; fill: none; stroke: var(--qe-page-text); stroke-width: 3; stroke-linecap: round; background: var(--qe-page-ok-weak, #eef6ee); border-radius: 4px; }
+.imgbox figcaption { font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-muted); display: inline-flex; gap: 4px; align-items: center; }
+.imgbox.needs figcaption { color: var(--qe-page-error); }
+.imgbox.hc .bike { background: #000; stroke: #ff0; }
+.pobj .ed { display: inline; }
+.choices li .ed { flex: 1; }
+.dockh { margin: 0; padding: 6px 12px 2px; font-size: var(--qe-fs-m); font-weight: 600; }
+.dock { max-height: 170px; }
+.chk-i { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 3px 12px; border-bottom: 1px solid var(--qe-rule); font-size: var(--qe-fs-m); }
+.chk-go { flex: 1 1 360px; display: flex; gap: 8px; align-items: baseline; text-align: left; border: 0; background: none; padding: 2px 0; color: var(--qe-text); font: inherit; cursor: default; }
+.chk-go:hover { text-decoration: underline; }
+.sevl { display: inline-flex; gap: 3px; align-items: center; font-weight: 600; white-space: nowrap; }
+.sev-e .sevl { color: var(--qe-error); } .sev-w .sevl { color: var(--qe-warn-text, var(--qe-warn)); } .sev-t .sevl { color: var(--qe-text-muted); }
+.qe-btn.small { min-height: 24px; padding: 0 8px; font-size: var(--qe-fs-s); }
+.qn-always { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); }
+.chk { display: flex; gap: 6px; align-items: center; min-height: 24px; }
+.pset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
+.pset legend { font-weight: 600; font-size: var(--qe-fs-m); padding: 0; margin-bottom: 4px; }
+.pset label { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-height: 24px; }
+.pset input[type="radio"] { width: 16px; height: 16px; margin: 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.trow { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+.trow label { display: flex; gap: 4px; align-items: center; min-height: 24px; }
+.willsay { display: flex; gap: 8px; align-items: center; padding: 8px; background: var(--qe-panel); border-radius: var(--qe-radius); margin-top: 8px; }
+.qe-dialog-buttons .grow { flex: 1; }
+.readbar { padding: 8px 12px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule-strong); display: grid; gap: 4px; font-size: var(--qe-fs-ui); }
+.readbar label { display: inline-flex; gap: 4px; align-items: center; }
+.readbar .grow { flex: 1; }
+.readbar.s { border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); margin-bottom: 12px; }
+.saylist { margin: 0; padding-left: 22px; display: grid; gap: 2px; font-size: var(--qe-fs-m); max-height: 130px; overflow: auto; }
+.saylist .skipped { color: var(--qe-text-muted); }
+.saylist small { color: var(--qe-text-muted); }
+.pnp { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; padding: 14px 16px 32px; font-size: var(--qe-fs-ui); }
+.pnp h2 { font-size: var(--qe-fs-l); margin: 0 0 10px; }
+.pnpside { display: grid; gap: 10px; align-content: start; }
+.pnpside .pfield { grid-template-columns: 100px minmax(0, 1fr); }
+.changes { border: 1px solid var(--qe-rule-strong); border-left: 3px solid var(--qe-accent); border-radius: var(--qe-radius); padding: 8px 12px; margin-bottom: 12px; background: var(--qe-surface); }
+.changes h3 { margin: 0 0 4px; font-size: var(--qe-fs-m); }
+.changes ul { margin: 0; padding-left: 18px; }
+.changes li.sub { list-style: circle; margin-left: 16px; color: var(--qe-text-muted); }
+.student { background: var(--qe-page-bg); color: var(--qe-page-text); border: 1px solid var(--qe-rule); border-radius: var(--qe-radius-l); padding: 16px 32px 24px; font-family: var(--qe-font-page, Georgia, serif); font-size: 16px; line-height: 1.55; }
+.student h2 { font-size: 1.3em; }
+.stools { display: flex; gap: 6px; font: var(--qe-fs-s) var(--qe-font-ui); margin-bottom: 8px; }
+.stool { padding: 1px 8px; border: 1px solid var(--qe-page-text); border-radius: 999px; }
+.signvid { display: inline-grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; margin: 0 0 12px; padding: 8px 12px; background: #222; color: #fff; border-radius: 6px; font: var(--qe-fs-m) var(--qe-font-ui); }
+.signvid small { grid-column: 2; opacity: .8; }
+.altbox { border-left: 3px solid var(--qe-page-accent); padding-left: 8px; font-size: .95em; }
+.glossw { border-bottom: 2px dotted var(--qe-page-accent); position: relative; }
+.glossdef { display: inline-block; margin-left: 4px; font: var(--qe-fs-s) var(--qe-font-ui); background: var(--qe-page-accent-weak, #e8f0fb); padding: 0 4px; border-radius: 3px; }
+.trans { font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-muted); }
+.kwon { text-decoration: underline; }
+.choices.s { list-style: none; padding: 0; }
+.choices.s li { display: flex; gap: 8px; align-items: center; }
+.ctxmenu { position: absolute; z-index: 95; min-width: 280px; }
+.pbody .pset label { flex-wrap: nowrap; align-items: flex-start; } .pbody .pset label input { flex: none; margin-top: 2px; }
+.bal { display: block; } .bal small { display: block; }
+.ctxmenu .qe-menuitem:hover .qe-menuitem-shortcut, .ctxmenu .qe-menuitem:focus .qe-menuitem-shortcut { color: inherit; }
+.ctxmenu button.qe-menuitem { border: 0; width: 100%; text-align: left; font: inherit; color: inherit; }
+.ctxmenu button.qe-menuitem:not(:hover):not(:focus-visible) { background: transparent; }
+.paper-c .ok-t { color: var(--qe-page-ok); }
+.paper-c .muted, .student .muted { color: var(--qe-page-muted); }
+.adv summary { min-height: 24px; line-height: 24px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z"/><path d="M8 4.75v4M8 10.75v.5"/></symbol>
+  <symbol id="i-tip" viewBox="0 0 16 16"><path d="M5.5 10.5a4 4 0 1 1 5 0v1.75h-5z"/><path d="M6 14.25h4"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 16 16"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.75 3.5a6 6 0 0 1 0 9"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 16 16"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z"/><path d="M11 6l3.5 4M14.5 6L11 10"/></symbol>
+  <symbol id="i-alt" viewBox="0 0 16 16"><path d="M2.25 3.25h11.5v7.5H8.5L5 13.25v-2.5H2.25z"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 16 16"><path d="M3 2.75h7v10.5H3z"/><path d="M5 5h3M5 7.5h1M7 7.5h1M5 10h1M7 10h1"/><path d="M12 3v10"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 7 · Accessibility · variant B — “Review, as in Word”</h1>
+  <span class="note" style="margin:0">Select a word and press <kbd>Shift+F10</kbd>: glossary, translation, pronunciation, don’t read aloud. Alternatives (sign language, simpler wording…) show as <b>balloons in the margin</b>, like comments in Word. <b>Read aloud</b> says what a voice will say. The <b>Accessibility check</b> offers the fix. <b>Simulate PNP</b> shows a student’s view.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" class="qe-input" style="width:auto" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="qe-btn" type="button" id="fillone">Do it for me</button>
+  <button class="qe-btn" type="button" id="fillall">Fill in all six</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 A sign language video for a paragraph</li><li data-s="p2">2 A word in the glossary with its definition</li><li data-s="p3">3 How an abbreviation sounds, and listen</li><li data-s="p4">4 A decorative picture, and a formula not read aloud</li><li data-s="p5">5 A basic calculator as material</li><li data-s="p6">6 Simulate PNP: sign language + text-to-speech</li>
+</ol>
+
+<div class="stagew">
+<div class="window" id="win">
+  <div class="qe-commands">
+    <div class="tb"><div class="qe-menubar" role="menubar" aria-label="Main menu"><span class="qe-menutitle" role="menuitem" tabindex="0">File</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Edit</span><span class="qe-menutitle" role="menuitem" tabindex="-1">View</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Insert</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Item</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Review</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Help</span></div><span class="grow"></span>
+      <button class="qe-btn" type="button" id="altbtn" title="Ctrl+Alt+M"><svg class="i" aria-hidden="true"><use href="#i-alt"/></svg> Alternatives…</button>
+      <button class="qe-btn" type="button" id="readbtn" title="Ctrl+Alt+Space"><svg class="i" aria-hidden="true"><use href="#i-speak"/></svg> Read aloud</button>
+      <button class="qe-btn" type="button" id="matbtn"><svg class="i" aria-hidden="true"><use href="#i-tools"/></svg> Materials…</button>
+      <button class="qe-btn" type="button" id="markupbtn" aria-pressed="true">Show markup</button>
+      <button class="qe-btn" type="button" id="qnbtn" aria-pressed="false">QTI names</button></div>
+  </div>
+  <div class="qe-doctabs" role="tablist" aria-label="Open documents"><div class="qe-doctab-wrap"><span class="qe-doctab" role="tab" aria-selected="true" tabindex="0">Average speed •</span></div></div>
+  <div class="work">
+    <div class="desk-wrap">
+      <div id="readhost"></div>
+      <main class="desk" id="desk" aria-label="Document"></main>
+      <section class="dock" aria-labelledby="chk-t"><h2 class="dockh" id="chk-t">Accessibility check</h2><ul class="qe-problems" id="problems"></ul></section>
+    </div>
+    <aside class="props" aria-labelledby="props-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="props-t">Accessibility</h2></div><div class="pbody" id="pbody"></div></aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar"><span id="sb-probs"></span><span class="grow" id="sb-msg"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="pnp" aria-pressed="false">Simulate PNP</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span></footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+  <div id="menuhost"></div>
+</div>
+<p class="note">Keyboard: <kbd>Shift+F10</kbd> or the menu key on a selection, a picture or a formula · <kbd>Ctrl+Alt+M</kbd> alternatives for the paragraph · <kbd>Ctrl+Alt+Space</kbd> read aloud (Word) · a picture and a formula are tab stops · <kbd>F6</kbd> moves between the page, the accessibility check and Properties · <kbd>Ctrl+Z</kbd> undo. The text itself is not editable in this prototype (step 2).</p>
+</div>
+<script>
+// Step 7, variant B "Review, as in Word". Model, XML, the accessibility check and what read-aloud says.
+const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+const XSD = 'https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd';
+const MATHNS = 'http://www.w3.org/1998/Math/MathML';
+const escX = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// The 15 fixed supports (impl appendix A, info§5.26.1), in teacher words.
+const SUPPORTS = [
+  // id, name, kind (file|text), group, mime hint
+  ['sign-language', 'Sign language video', 'file', 'Watch or listen', 'video'],
+  ['audio-description', 'Audio description', 'file', 'Watch or listen', 'audio'],
+  ['transcript', 'Transcript', 'text', 'Watch or listen'],
+  ['simplified-language-portions', 'Simpler wording', 'text', 'Read'],
+  ['additional-directions', 'Extra instructions', 'text', 'Read'],
+  ['keyboard-directions', 'Keyboard instructions', 'text', 'Read'],
+  ['linguistic-guidance', 'Language help', 'text', 'Read'],
+  ['long-description', 'Long description', 'text', 'Read'],
+  ['spoken', 'Text to read aloud instead', 'text', 'Read'],
+  ['glossary-on-screen', 'Glossary definition', 'text', 'Words'],
+  ['keyword-translation', 'Translation', 'text', 'Words'],
+  ['braille', 'Braille', 'text', 'Other formats'],
+  ['tactile', 'Tactile version', 'text', 'Other formats'],
+  ['high-contrast', 'High-contrast version', 'file', 'Other formats', 'image'],
+  ['simplified-graphics', 'Simpler picture', 'file', 'Other formats', 'image'],
+];
+const SUP = (id) => SUPPORTS.find((s) => s[0] === id) || [id, id.replace(/^ext:/, '') + ' (own support)', 'text', 'Own'];
+const PACKAGE = [
+  ['media/bike.png', 'image/png'], ['media/anna-ngt.mp4', 'video/mp4'], ['media/anna-asl.mp4', 'video/mp4'],
+  ['media/anna-description.mp3', 'audio/mpeg'], ['media/bike-high-contrast.png', 'image/png'],
+];
+const mimeOf = (href) => (PACKAGE.find((p) => p[0] === href) || [href, /\.mp4$/.test(href) ? 'video/mp4' : /\.mp3$/.test(href) ? 'audio/mpeg' : /\.png$/.test(href) ? 'image/png' : 'application/octet-stream'])[1];
+const LANGS = [['', 'Not set'], ['en', 'English'], ['nl', 'Dutch'], ['es', 'Spanish'], ['ar', 'Arabic'], ['pl', 'Polish'], ['tr', 'Turkish'], ['uk', 'Ukrainian']];
+const langName = (c) => (LANGS.find((l) => l[0] === c) || [c, c])[1];
+
+function initItem() {
+  return {
+    id: 'average-speed', title: 'Average speed', lang: '',
+    blocks: [
+      { id: 'p1', k: 'p', segs: [{ t: 'Anna cycles 12 km to school. The trip takes 0.5 hours.' }] },
+      { id: 'img1', k: 'img', src: 'media/bike.png', alt: '', state: 'needs', w: 180, h: 110 },
+      { id: 'p2', k: 'p', segs: [{ t: 'Her average speed is the distance divided by the time: ' }, { math: true }, { t: '.' }] },
+      { id: 'q1', k: 'choice', segs: [{ t: 'What is Anna’s average speed in km/h?' }], choices: [[{ t: '24 km/h' }], [{ t: '6 km/h' }], [{ t: '12.5 km/h' }]] },
+      { id: 'p3', k: 'p', segs: [{ t: 'Tip: the average speed tells you how far you go in one hour.' }] },
+    ],
+    catalogs: [], // {id, cards: [{support, lang, html, files: [href], entries: [{lang, def, html, data}]}]}
+    mat: { calc: '', calcDesc: '', rule: null, prot: null, digital: [], physical: [] },
+  };
+}
+const allSegs = (b) => [...(b.segs || []), ...(b.choices || []).flat()];
+const segText = (s) => (s.math ? 'v = s / t' : s.t);
+const blockText = (b) => b.segs ? b.segs.map(segText).join('') : '';
+const BLOCKNAME = (b, it) => { if (b.k === 'img') return 'the picture'; if (b.k === 'choice') return 'question 1'; const n = it.blocks.filter((x) => x.k === 'p').indexOf(b) + 1; return `paragraph ${n}`; };
+const catById = (it, id) => it.catalogs.find((c) => c.id === id);
+
+// ---------- read aloud: what it will say ----------
+// mode: 'computer-read-aloud' | 'screen-reader'
+const suppressed = (tts, mode) => tts === 'all' || tts === mode;
+const ORD = { 1: 'first', 2: 'second', 3: 'third', 4: 'fourth', 5: 'fifth', 10: 'tenth', 12: 'twelfth' };
+const LETTER = (ch) => (ch === '/' ? 'slash' : ch === '.' ? 'point' : ch);
+function sayAs(text, how) {
+  if (how === 'characters') return [...text.replace(/\s/g, '')].map(LETTER).join(' ');
+  if (how === 'telephone') return [...text.replace(/\D/g, '')].join(' ');
+  if (how === 'ordinal') return ORD[+text] || `${text}th`;
+  return text; // cardinal, date, time: the voice reads it as a number, date or time
+}
+function spokenSeg(s, mode, notes) {
+  if (s.math) { if (s.tts && suppressed(s.tts, mode)) { notes.push('formula skipped (not read aloud)'); return null; } return s.alabel || 'v equals s divided by t'; }
+  if (s.tts && suppressed(s.tts, mode)) { notes.push(`“${s.t}” skipped`); return null; }
+  let t = s.t; const x = s.ssml || {};
+  if (x.sub) t = x.sub.alias;
+  else if (x['say-as']) t = sayAs(t, x['say-as']['interpret-as']);
+  if (x.phoneme) notes.push(`“${s.t}” has a pronunciation (${x.phoneme.alphabet}: ${x.phoneme.ph}); browser voices ignore it, players with SSML voices use it`);
+  if (x.break) t = ` … ${t}`;
+  return t;
+}
+function speech(it, mode = 'computer-read-aloud', profile = null) {
+  const out = []; // {from, text, skipped, why, rate}
+  for (const b of it.blocks) {
+    const name = BLOCKNAME(b, it);
+    if (b.tts && suppressed(b.tts, mode)) { out.push({ from: b.id, skipped: true, why: `${name}: not read aloud` }); continue; }
+    if (b.aria && b.aria.hidden && mode === 'screen-reader') { out.push({ from: b.id, skipped: true, why: `${name}: hidden from screen readers` }); continue; }
+    const spokenCard = profile && profile.spoken && b.cat && (catById(it, b.cat) || { cards: [] }).cards.find((c) => c.support === 'spoken');
+    if (spokenCard) { out.push({ from: b.id, text: spokenCard.html, why: 'its “text to read aloud instead”' }); continue; }
+    if (b.k === 'img') {
+      if (b.state === 'decorative') out.push({ from: b.id, skipped: true, why: 'decorative picture: skipped' });
+      else if (b.state === 'needs') out.push({ from: b.id, skipped: true, why: 'picture without a description: nothing to say' });
+      else out.push({ from: b.id, text: `Picture: ${b.alt}` });
+      continue;
+    }
+    const notes = []; let rate = 1;
+    const parts = b.segs.map((s) => { if (s.ssml && s.ssml.prosody) rate = { 'x-slow': 0.6, slow: 0.8, medium: 1, fast: 1.25, 'x-fast': 1.5 }[s.ssml.prosody.rate] || 1; return spokenSeg(s, mode, notes); }).filter((x) => x !== null);
+    let text = parts.join('').replace(/\s+/g, ' ').trim();
+    if (b.k === 'choice') text += ' ' + b.choices.map((c, i) => `Answer ${'ABC'[i]}: ${c.map((x) => spokenSeg(x, mode, notes)).filter((x) => x !== null).join('')}.`).join(' ');
+    out.push({ from: b.id, text, rate, notes });
+  }
+  return out;
+}
+const speechText = (list) => list.filter((u) => !u.skipped).map((u) => u.text).join(' ');
+
+// ---------- accessibility check ----------
+// sev: e (error), w (warning), t (tip); act: recommended action
+function a11yCheck(it) {
+  const out = [];
+  it.blocks.forEach((b) => {
+    if (b.k === 'img' && b.state === 'needs') out.push({ sev: 'e', rule: 'ALT-01', text: 'The picture has no description yet. Students who cannot see it get nothing.', at: b.id, acts: [['describe', 'Add a description'], ['decorative', 'Mark as decorative']] });
+    allSegs(b).forEach((s) => { if (s.math && !s.alabel && !s.tts) out.push({ sev: 't', rule: 'tip', text: 'The formula is read the way the player reads MathML. Say how it should sound, or let it be skipped.', at: b.id, acts: [['mathlabel', 'Say how it sounds'], ['mathskip', 'Don’t read it aloud']] }); });
+    if (b.cat && !catById(it, b.cat)) out.push({ sev: 'e', rule: 'CAT-01', text: `${BLOCKNAME(b, it)} points to alternatives that do not exist.`, at: b.id, acts: [['unlink', 'Remove the link']] });
+    allSegs(b).forEach((s) => { if (s.cat && !catById(it, s.cat)) out.push({ sev: 'e', rule: 'CAT-01', text: `“${s.t}” points to alternatives that do not exist.`, at: b.id, acts: [] }); });
+    if (b.aria && b.aria.describedby && !it.blocks.some((x) => x.id === b.aria.describedby)) out.push({ sev: 'e', rule: 'IDREF-01', text: `${BLOCKNAME(b, it)} is described by something that is gone.`, at: b.id, acts: [] });
+  });
+  it.catalogs.forEach((c) => {
+    if (!c.cards.length) out.push({ sev: 'w', rule: 'CAT (proposal)', text: 'A set of alternatives has no content.', at: refOf(it, c.id), acts: [] });
+    c.cards.forEach((k) => {
+      const nm = SUP(k.support)[1];
+      if (SUP(k.support)[2] === 'file' && !(k.files || []).length && !k.html) out.push({ sev: 'w', rule: 'CAT (proposal)', text: `${nm}: no file chosen yet.`, at: refOf(it, c.id), acts: [] });
+      (k.files || []).forEach((f) => { if (!PACKAGE.some((p) => p[0] === f)) out.push({ sev: 'e', rule: 'CAT-03', text: `${f} is not in the package.`, at: refOf(it, c.id), acts: [] }); });
+      if (k.entries && k.entries.filter((e) => e.def).length > 1) out.push({ sev: 'e', rule: 'CAT-02', text: `${nm}: only one language can be the default.`, at: refOf(it, c.id), acts: [] });
+      if (k.entries && k.entries.some((e) => !e.lang)) out.push({ sev: 'w', rule: 'LANG (proposal)', text: `${nm}: a version has no language.`, at: refOf(it, c.id), acts: [] });
+    });
+  });
+  // glossary words used elsewhere without the link
+  it.catalogs.forEach((c) => { const word = glossWord(it, c.id); if (!word) return; const unl = it.blocks.filter((b) => allSegs(b).some((s) => !s.cat && !s.math && s.t.toLowerCase().includes(word.toLowerCase()))).length; if (unl) out.push({ sev: 't', rule: 'tip', text: `“${word}” appears ${unl} more time${unl === 1 ? '' : 's'} without the glossary.`, at: refOf(it, c.id), acts: [['linkall', 'Link every “' + word + '”', c.id]] }); });
+  if (!it.lang) out.push({ sev: 'w', rule: 'LANG (proposal)', text: 'The language of the question is not set. Read-aloud voices and braille need it.', at: 'item', acts: [['setlang', 'Set language: English']] });
+  return out;
+}
+function refOf(it, catId) { for (const b of it.blocks) { if (b.cat === catId) return b.id; if (allSegs(b).some((s) => s.cat === catId)) return b.id; } return 'item'; }
+function glossWord(it, catId) { const c = catById(it, catId); if (!c || !c.cards.some((k) => k.support === 'glossary-on-screen')) return ''; for (const b of it.blocks) for (const s of allSegs(b)) if (s.cat === catId) return s.t; return ''; }
+
+// ---------- XML ----------
+function ssmlAttr(x) { return ` data-ssml='${JSON.stringify(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '&apos;')}'`; }
+function attrs(o, inline) {
+  let a = '';
+  if (o.id && !inline) a += ` id="${o.id}"`;
+  if (o.lang) a += ` lang="${o.lang}"`;
+  if (o.cat) a += ` data-catalog-idref="${o.cat}"`;
+  if (o.tts) a += ` data-qti-suppress-tts="${o.tts}"`;
+  if (o.ssml && Object.keys(o.ssml).length) a += ssmlAttr(o.ssml);
+  if (o.kw) a += ' class="qti-keyword-emphasis"';
+  const r = o.aria || {};
+  if (r.label) a += ` aria-label="${escX(r.label)}"`;
+  if (r.describedby) a += ` aria-describedby="${r.describedby}"`;
+  if (r.live) a += ` aria-live="${r.live}"`;
+  if (r.hidden) a += ' aria-hidden="true"';
+  if (r.role) a += ` role="${r.role}"`;
+  if (o.crole) a += ` data-qti-a11y-content-role="${o.crole}"`;
+  return a;
+}
+const MATH = `<math xmlns="${MATHNS}"><mi>v</mi><mo>=</mo><mfrac><mi>s</mi><mi>t</mi></mfrac></math>`;
+function segXML(s) {
+  if (s.math) { const a = attrs({ tts: s.tts, aria: s.alabel ? { label: s.alabel } : {} }, true); return a ? `<span${a}>${MATH}</span>` : MATH; }
+  const a = attrs(s, true); return a ? `<span${a}>${escX(s.t)}</span>` : escX(s.t);
+}
+function blockXML(b, I) {
+  if (b.k === 'p') return `${I}<p${attrs(b)}>${b.segs.map(segXML).join('')}</p>`;
+  if (b.k === 'img') return `${I}<p><img${attrs(b)} src="${b.src}" alt="${escX(b.state === 'described' ? b.alt : '')}" width="${b.w}" height="${b.h}"${b.state === 'needs' ? ' data-qte-needs-description="true"' : ''}/></p>`;
+  return `${I}<qti-choice-interaction${attrs(b)} response-identifier="RESPONSE" max-choices="1">\n${I}  <qti-prompt>${b.segs.map(segXML).join('')}</qti-prompt>\n${b.choices.map((c, i) => `${I}  <qti-simple-choice identifier="${'ABC'[i]}">${c.map(segXML).join('')}</qti-simple-choice>`).join('\n')}\n${I}</qti-choice-interaction>`;
+}
+function cardXML(k, I) {
+  const lang = k.lang ? ` xml:lang="${k.lang}"` : '';
+  const body = (x, ind) => `${x.html ? `${ind}<qti-html-content>${escX(x.html)}</qti-html-content>\n` : ''}${(x.files || []).map((f) => `${ind}<qti-file-href mime-type="${mimeOf(f)}">${escX(f)}</qti-file-href>\n`).join('')}`;
+  if (k.entries && k.entries.length) return `${I}<qti-card support="${k.support}"${lang}>\n${k.entries.map((e) => `${I}  <qti-card-entry${e.lang ? ` xml:lang="${e.lang}"` : ''}${e.def ? ' default="true"' : ''}${Object.entries(e.data || {}).map(([n, v]) => ` data-${n}="${escX(v)}"`).join('')}>\n${body(e, I + '    ')}${I}  </qti-card-entry>\n`).join('')}${I}</qti-card>`;
+  return `${I}<qti-card support="${k.support}"${lang}>\n${body(k, I + '  ')}${I}</qti-card>`;
+}
+function matXML(m, I) {
+  const parts = [];
+  if (m.calc) parts.push(`${I}  <qti-calculator>\n${I}    <qti-calculator-type>${m.calc}</qti-calculator-type>\n${I}    <qti-description>${escX(m.calcDesc || `${m.calc[0].toUpperCase() + m.calc.slice(1)} calculator`)}</qti-description>\n${I}  </qti-calculator>`);
+  if (m.rule) { const r = m.rule; const sys = r.sys === 'us' ? 'us' : 'si'; parts.push(`${I}  <qti-rule>\n${I}    <qti-description>${escX(r.desc || 'Ruler')}</qti-description>\n${I}    <qti-rule-system-${sys}>\n${I}      <qti-minimum-length>${r.min}</qti-minimum-length>\n${r.minor ? `${I}      <qti-minor-increment unit="${r.minorUnit}">${r.minor}</qti-minor-increment>\n` : ''}${I}      <qti-major-increment unit="${r.majorUnit}">${r.major}</qti-major-increment>\n${I}    </qti-rule-system-${sys}>\n${I}  </qti-rule>`); }
+  if (m.prot) { const p = m.prot; parts.push(`${I}  <qti-protractor>\n${I}    <qti-description>${escX(p.desc || 'Protractor')}</qti-description>\n${I}    <qti-increment-us>\n${p.minor ? `${I}      <qti-minor-increment unit="Degree">${p.minor}</qti-minor-increment>\n` : ''}${I}      <qti-major-increment unit="Degree">${p.major}</qti-major-increment>\n${I}    </qti-increment-us>\n${I}  </qti-protractor>`); }
+  m.digital.forEach((d) => parts.push(`${I}  <qti-digital-material mime-type="${mimeOf(d.href)}" label="${escX(d.label)}">\n${I}    <qti-file-href>${escX(d.href)}</qti-file-href>\n${I}  </qti-digital-material>`));
+  m.physical.forEach((t) => parts.push(`${I}  <qti-physical-material>${escX(t)}</qti-physical-material>`));
+  return parts.length ? `${I}<qti-companion-materials-info>\n${parts.join('\n')}\n${I}</qti-companion-materials-info>\n` : '';
+}
+function itemXML(it = S.item) {
+  const I = '  ';
+  const cats = it.catalogs.filter((c) => c.cards.length);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="${NS} ${XSD}" identifier="${it.id}" title="${escX(it.title)}"${it.lang ? ` xml:lang="${it.lang}"` : ''} adaptive="false" time-dependent="false">
+${I}<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+${I}${I}<qti-correct-response><qti-value>A</qti-value></qti-correct-response>
+${I}</qti-response-declaration>
+${I}<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="1">
+${I}${I}<qti-default-value><qti-value>0</qti-value></qti-default-value>
+${I}</qti-outcome-declaration>
+${matXML(it.mat, I)}${I}<qti-item-body>
+${it.blocks.map((b) => blockXML(b, I + I)).join('\n')}
+${I}</qti-item-body>
+${cats.length ? `${I}<qti-catalog-info>\n${cats.map((c) => `${I}${I}<qti-catalog id="${c.id}">\n${c.cards.map((k) => cardXML(k, I + I + I)).join('\n')}\n${I}${I}</qti-catalog>`).join('\n')}\n${I}</qti-catalog-info>\n` : ''}${I}<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`;
+}
+
+// ---------- Simulate PNP ----------
+// profile: { sign, spoken: ''|'computer-read-aloud'|'screen-reader', glossary, translate: lang, simplified, calculator, longdesc, kw, extra }
+const PROFILE_SUPPORT = { sign: 'sign-language', glossary: 'glossary-on-screen', simplified: 'simplified-language-portions', longdesc: 'long-description', extra: 'additional-directions', audio: 'audio-description', transcript: 'transcript', hc: 'high-contrast' };
+function pnpChanges(it, pf) {
+  const ch = [];
+  const where = (catId) => { for (const b of it.blocks) { if (b.cat === catId) return BLOCKNAME(b, it); for (const s of allSegs(b)) if (s.cat === catId) return `“${s.t}”`; } return 'the question'; };
+  it.catalogs.forEach((c) => c.cards.forEach((k) => {
+    const on = Object.entries(PROFILE_SUPPORT).some(([p, sup]) => pf[p] && sup === k.support) || (k.support === 'keyword-translation' && pf.translate) || (k.support === 'spoken' && pf.spoken);
+    if (!on) return;
+    if (k.support === 'keyword-translation') { const e = (k.entries || []).find((x) => x.lang === pf.translate) || (k.entries || []).find((x) => x.def); ch.push(e ? `${where(c.id)}: translation in ${langName(e.lang)} shown (“${e.html}”)${e.lang !== pf.translate ? ' — the default, there is no ' + langName(pf.translate) + ' version' : ''}` : `${where(c.id)}: no translation for ${langName(pf.translate)}`); return; }
+    ch.push(`${where(c.id)}: ${SUP(k.support)[1].toLowerCase()} shown${(k.files || []).length ? ` (${k.files.join(', ')})` : k.html ? ` (“${k.html.slice(0, 60)}”)` : ''}`);
+  }));
+  if (pf.kw) it.blocks.forEach((b) => allSegs(b).forEach((s) => { if (s.kw) ch.push(`“${s.t}” is emphasised`); }));
+  if (pf.calculator) ch.push(it.mat.calc ? `A ${it.mat.calc} calculator is available` : 'The student asks for a calculator, but this question offers none');
+  if (pf.spoken) { const sp = speech(it, pf.spoken, pf); ch.push(`Read aloud (${pf.spoken === 'screen-reader' ? 'screen reader' : 'read-aloud tool'}): ${sp.filter((u) => !u.skipped).length} parts read, ${sp.filter((u) => u.skipped).length} skipped`); sp.filter((u) => u.skipped).forEach((u) => ch.push(`  ${u.why}`)); const seen = new Set(); it.blocks.forEach((b) => allSegs(b).forEach((s) => { if (seen.has(s.t + JSON.stringify(s.ssml || '') + s.tts)) return; seen.add(s.t + JSON.stringify(s.ssml || '') + s.tts); if (s.ssml && s.ssml.sub) ch.push(`  “${s.t}” is read as “${s.ssml.sub.alias}”`); if (s.tts && suppressed(s.tts, pf.spoken)) ch.push(`  ${s.math ? 'the formula' : `“${s.t}”`} is skipped`); })); }
+  return ch;
+}
+// ---------- helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = escX;
+const ico = (id) => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+let liveT;
+function say(msg) { const l = $('#live'); l.textContent = ''; clearTimeout(liveT); liveT = setTimeout(() => { l.textContent = msg; }, 30); $('#sb-msg').textContent = msg; }
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const TTS_SAY = { '': 'Read aloud', 'computer-read-aloud': 'Not by read-aloud tools (screen readers still read it)', 'screen-reader': 'Not by screen readers (read-aloud tools still read it)', all: 'Never read aloud' };
+
+let S, UNDO = [];
+function init() { S = { item: initItem(), view: 'page', sel: { kind: 'item' }, markup: true, reading: false, rmode: 'computer-read-aloud', pf: { sign: false, spoken: '', glossary: false, translate: '', simplified: false, kw: false, calculator: false, longdesc: false, extra: false, audio: false, hc: false }, open: {}, listened: false, done: {} }; UNDO = []; }
+function snap() { UNDO.push(JSON.stringify(S.item)); if (UNDO.length > 100) UNDO.shift(); }
+function undo() { const u = UNDO.pop(); if (!u) { say('Nothing to undo.'); return; } S.item = JSON.parse(u); render(); say('Undone.'); }
+function changed(msg) { render(); if (msg) say(msg); }
+const IT = () => S.item;
+const blk = (id) => S.item.blocks.find((b) => b.id === id);
+// segment arrays: "p1" = the block's text, "q1:c0" = answer A
+function arr(key) { const [id, c] = key.split(':'); const b = blk(id); return c ? b.choices[+c.slice(1)] : b.segs; }
+function setArr(key, a) { const [id, c] = key.split(':'); const b = blk(id); if (c) b.choices[+c.slice(1)] = a; else b.segs = a; }
+const segAt = (key, si) => arr(key)[si];
+// split a segment so [a, z) is its own segment with the patch; returns the new index
+function mark(key, si, a, z, patch) {
+  const list = arr(key).slice(); const s = list[si];
+  if (s.math) { Object.assign(s, patch); setArr(key, list); return si; }
+  const parts = []; const base = { ...s }; delete base.t;
+  if (a > 0) parts.push({ ...base, t: s.t.slice(0, a) });
+  const mid = { ...base, ...patch, t: s.t.slice(a, z) }; parts.push(mid);
+  if (z < s.t.length) parts.push({ ...base, t: s.t.slice(z) });
+  list.splice(si, 1, ...parts); setArr(key, list); return si + (a > 0 ? 1 : 0);
+}
+const allKeys = () => S.item.blocks.flatMap((b) => (b.segs ? [b.id] : []).concat((b.choices || []).map((_, i) => `${b.id}:c${i}`)));
+// every other place where the same text appears, not yet marked with `field`
+function markAll(word, field, patch) {
+  let n = 0; const re = new RegExp(`(^|[^A-Za-z])(${word.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')})(?![A-Za-z])`, 'i');
+  for (let guard = 0; guard < 50; guard++) {
+    let hit = null;
+    for (const key of allKeys()) { const list = arr(key); for (let si = 0; si < list.length; si++) { const s = list[si]; if (s.math || s[field]) continue; const m = re.exec(s.t); if (m) { hit = { key, si, a: m.index + m[1].length, z: m.index + m[1].length + m[2].length }; break; } } if (hit) break; }
+    if (!hit) break; mark(hit.key, hit.si, hit.a, hit.z, typeof patch === 'function' ? patch() : patch); n++;
+  }
+  return n;
+}
+function countOthers(word, field) { const re = new RegExp(`(^|[^A-Za-z])${word.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![A-Za-z])`, 'gi'); let n = 0; allKeys().forEach((k) => arr(k).forEach((s) => { if (!s.math && !s[field]) n += (s.t.match(re) || []).length; })); return n; }
+
+// ---------- the page ----------
+function segHTML(s, key, si) {
+  if (s.math) return `<span class="mathbox${s.tts ? ' m-skip' : ''}" contenteditable="false" tabindex="0" role="img" data-math="${key}" data-si="${si}" aria-label="Formula, v equals s divided by t${s.tts ? ', not read aloud' : ''}">v = <span class="frac" aria-hidden="true"><span>s</span><span>t</span></span></span>`;
+  const c = [s.cat ? 'm-cat' : '', s.ssml ? 'm-ssml' : '', s.tts ? 'm-skip' : '', s.kw ? 'm-kw' : '', s.lang ? 'm-lang' : ''].filter(Boolean).join(' ');
+  return `<span data-si="${si}"${c ? ` class="${c}"` : ''}${s.lang ? ` lang="${s.lang}"` : ''}>${esc(s.t)}</span>`;
+}
+const edHTML = (key, list, tag = 'p') => `<${tag} class="ed" contenteditable="true" spellcheck="false" data-key="${key}" aria-label="${esc(key.includes(':') ? `Answer ${'ABC'[+key.split(':c')[1]]}` : BLOCKNAME(blk(key), S.item))}">${list.map((s, i) => segHTML(s, key, i)).join('')}</${tag}>`;
+function bikeSVG(cls = '') { return `<svg class="bike ${cls}" viewBox="0 0 180 110" aria-hidden="true"><circle cx="45" cy="75" r="26"/><circle cx="135" cy="75" r="26"/><path d="M45 75l30-40h40l20 40M75 35l25 40 15-40M70 30h18M110 28h14"/></svg>`; }
+function blockHTML(b) {
+  const cur = S.sel.key && S.sel.key.split(':')[0] === b.id;
+  if (b.k === 'p') return `<div class="blk${cur ? ' cur' : ''}${b.tts ? ' b-skip' : ''}" data-b="${b.id}">${b.cat ? `<span class="altflag" aria-hidden="true">${ico('i-alt')}</span>` : ''}${edHTML(b.id, b.segs)}</div>`;
+  if (b.k === 'img') return `<div class="blk${S.sel.kind === 'img' ? ' cur' : ''}" data-b="${b.id}"><figure class="imgbox${b.state === 'needs' ? ' needs' : ''}" tabindex="0" data-img="${b.id}" role="img" aria-label="Picture ${esc(b.src)}: ${b.state === 'decorative' ? 'decorative' : b.state === 'needs' ? 'no description yet' : esc(b.alt)}">${bikeSVG()}<figcaption>${b.state === 'decorative' ? 'Decorative' : b.state === 'needs' ? `${ico('i-error')} No description yet` : esc(b.alt)}</figcaption></figure></div>`;
+  return `<div class="blk${cur ? ' cur' : ''}" data-b="${b.id}"><div class="pobj"><span class="otab">Question 1 · multiple choice</span>${edHTML(b.id, b.segs, 'div')}<ol class="choices">${b.choices.map((c, i) => `<li><span class="ctl" aria-hidden="true"></span>${edHTML(`${b.id}:c${i}`, c, 'span')}${i === 0 ? '<span class="ok-t" style="font-size:var(--qe-fs-s)">Correct</span>' : ''}</li>`).join('')}</ol></div></div>`;
+}
+// balloons in the margin: what this block has for accessibility
+function balloons(b) {
+  const it = S.item; const out = [];
+  const cardBtn = (catId, k, label) => `<button type="button" class="bal" data-card="${catId}|${k.support}"><b>${esc(SUP(k.support)[1])}</b>${label ? ` · ${esc(label)}` : ''}${(k.files || []).length ? `<small>${esc(k.files.join(', '))}</small>` : k.html ? `<small>${esc(k.html.slice(0, 70))}</small>` : (k.entries || []).length ? `<small>${esc(k.entries.map((e) => `${langName(e.lang)}: ${e.html}`).join(' · '))}</small>` : ''}</button>`;
+  if (b.cat && catById(it, b.cat)) catById(it, b.cat).cards.forEach((k) => out.push(cardBtn(b.cat, k, '')));
+  const seen = new Set();
+  allSegsKeyed(b).forEach(({ s, key, si }) => {
+    if (s.cat && catById(it, s.cat) && !seen.has(s.cat)) { seen.add(s.cat); const first = firstUse(s.cat) === b.id; const cards = catById(it, s.cat).cards; if (first) cards.forEach((k) => out.push(cardBtn(s.cat, k, `“${s.t}”`))); else out.push(`<button type="button" class="bal" data-card="${s.cat}|${cards[0].support}"><span><b>“${esc(s.t)}”</b> · ${esc(cards.map((k) => SUP(k.support)[1].toLowerCase()).join(', '))} (as above)</span></button>`); }
+    if (s.ssml) { const x = s.ssml; const sig = JSON.stringify([s.t, x]); if (b.k === 'choice' && key.includes(':') && seen.has(sig)) return; seen.add(sig); const how = x.sub ? `read as “${x.sub.alias}”` : x['say-as'] ? `read as ${x['say-as']['interpret-as']}` : x.phoneme ? `sounds like /${x.phoneme.ph}/` : x.prosody ? `${x.prosody.rate} speed` : 'pause before'; const k2 = `ssml${s.t}${how}`; if (!seen.has(k2)) { seen.add(k2); out.push(`<button type="button" class="bal pron" data-pron="${key}|${si}">${ico('i-speak')} <b>“${esc(s.t)}”</b> ${esc(how)}</button>`); } }
+    if (s.tts) out.push(`<button type="button" class="bal skip" data-skipnote="${key}|${si}">${ico('i-mute')} <b>${s.math ? 'Formula' : `“${esc(s.t)}”`}</b> ${esc(TTS_SAY[s.tts].toLowerCase())}</button>`);
+  });
+  if (b.tts) out.push(`<div class="bal skip">${ico('i-mute')} <b>Whole ${esc(BLOCKNAME(b, it))}</b> ${esc(TTS_SAY[b.tts].toLowerCase())}</div>`);
+  if (b.k === 'img' && b.state === 'decorative') out.push(`<div class="bal">${ico('i-mute')} <b>Decorative</b> skipped by screen readers</div>`);
+  const cur = (S.sel.key && S.sel.key.split(':')[0] === b.id) || (S.sel.kind === 'img' && S.sel.key === b.id);
+  if (cur && b.k !== 'img') out.push(`<button type="button" class="qe-btn addalt" data-addalt="${b.id}">${ico('i-plus')} Alternative for ${esc(BLOCKNAME(b, it))}…</button>`);
+  return out.join('');
+}
+function firstUse(cat) { const b = S.item.blocks.find((x) => x.cat === cat || allSegsKeyed(x).some((y) => y.s.cat === cat)); return b && b.id; }
+function allSegsKeyed(b) { const o = []; (b.segs || []).forEach((s, si) => o.push({ s, key: b.id, si })); (b.choices || []).forEach((c, ci) => c.forEach((s, si) => o.push({ s, key: `${b.id}:c${ci}`, si }))); return o; }
+function pageHTML() {
+  const it = S.item; const m = it.mat;
+  const mats = [m.calc && `${m.calc} calculator`, m.rule && 'ruler', m.prot && 'protractor', ...m.digital.map((d) => d.label), ...m.physical].filter(Boolean);
+  return `<div class="sheet${S.markup ? '' : ' nomarkup'}">
+    <div class="brow"><div class="paper-c head"><h2>${esc(it.title)}</h2>${mats.length ? `<p class="matline">${ico('i-tools')} Students may use: ${esc(mats.join(', '))}</p>` : ''}</div><div class="margin-c">${S.markup ? '<span class="mhead">Alternatives and reading</span>' : ''}</div></div>
+    ${it.blocks.map((b) => `<div class="brow"><div class="paper-c">${blockHTML(b)}</div>${(() => { const h = S.markup ? balloons(b) : ''; return `<div class="margin-c"${h ? ` role="group" aria-label="Notes for ${esc(BLOCKNAME(b, it))}"` : ''}>${h}</div>`; })()}</div>`).join('')}
+    <div class="brow"><div class="paper-c foot"></div><div class="margin-c"></div></div></div>`;
+}
+
+// ---------- properties: the Accessibility tab ----------
+function readAloudField(cur, id) { return `<fieldset class="pset"><legend>Reading aloud</legend>${Object.entries(TTS_SAY).map(([v, t]) => `<label><input type="radio" name="${id}" value="${v}" ${cur === v || (!cur && v === '') ? 'checked' : ''}> <span>${esc(t)}</span></label>`).join('')}<span class="qn">data-qti-suppress-tts</span></fieldset>`; }
+function langField(cur, id, label = 'Language') { return `<div class="pfield"><label for="${id}">${label}</label><select class="qe-input" id="${id}">${LANGS.map(([v, t]) => `<option value="${v}" ${v === (cur || '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><span class="qn">${id === 'it-lang' ? 'xml:lang' : 'lang'}</span></div>`; }
+function ariaHTML(b) {
+  const a = b.aria || {}; const others = S.item.blocks.filter((x) => x.id !== b.id);
+  return `<details class="adv" ${S.open.aria ? 'open' : ''} id="d-aria"><summary>For screen readers (ARIA)</summary>
+    <div class="pfield"><label for="a-label">Label</label><input class="qe-input" id="a-label" value="${esc(a.label || '')}" placeholder="read instead of the text"><span class="qn">aria-label</span></div>
+    <div class="pfield"><label for="a-desc">Described by</label><select class="qe-input" id="a-desc"><option value="">Nothing</option>${others.map((x) => `<option value="${x.id}" ${a.describedby === x.id ? 'selected' : ''}>${esc(BLOCKNAME(x, S.item))}</option>`).join('')}</select><span class="qn">aria-describedby</span></div>
+    <div class="pfield"><label for="a-live">Announce changes</label><select class="qe-input" id="a-live"><option value="">No</option><option value="polite" ${a.live === 'polite' ? 'selected' : ''}>When the student is idle</option><option value="assertive" ${a.live === 'assertive' ? 'selected' : ''}>At once</option></select><span class="qn">aria-live</span></div>
+    <div class="pfield"><span></span><label><input type="checkbox" class="qe-checkbox" id="a-hidden" ${a.hidden ? 'checked' : ''}> Hide from screen readers</label><span class="qn">aria-hidden</span></div>
+    <div class="pfield"><label for="a-crole">This text is</label><select class="qe-input" id="a-crole"><option value="">Normal content</option><option value="screen-reader-orientation" ${b.crole === 'screen-reader-orientation' ? 'selected' : ''}>Orientation for screen-reader users</option><option value="long-description" ${b.crole === 'long-description' ? 'selected' : ''}>A long description</option></select><span class="qn">data-qti-a11y-content-role</span></div>
+    <details class="adv"><summary>All ARIA attributes</summary><div class="pfield"><label for="a-role">Role</label><input class="qe-input" id="a-role" value="${esc(a.role || '')}" placeholder="none" list="roles"><datalist id="roles"><option value="note"><option value="region"><option value="presentation"><option value="math"><option value="group"></datalist><span class="qn">role</span></div><p class="help">Every other aria-* attribute is in the general attribute list (ADR 0008); attributes QTI does not know go in as data-qti-aria-… .</p></details></details>`;
+}
+function propsHTML() {
+  const it = S.item; const s = S.sel;
+  if (S.view === 'pnp') return `<p class="help">Choose what this student needs on the left. Catalogue content stays hidden until a student’s profile asks for it (info§5.29); this view shows it.</p>`;
+  if (s.kind === 'img') { const b = blk(s.key); return `<h3>Alt text</h3><p class="help">How would you describe this picture to someone who cannot see it?</p>
+    <label class="qe-field"><span class="sr">Description</span><textarea class="qe-input" id="i-alt" rows="3" ${b.state === 'decorative' ? 'disabled' : ''} placeholder="e.g. A girl on a bicycle">${esc(b.state === 'described' ? b.alt : '')}</textarea></label><span class="qn">alt</span>
+    <label class="chk"><input type="checkbox" class="qe-checkbox" id="i-deco" ${b.state === 'decorative' ? 'checked' : ''}> Mark as decorative</label><p class="help">Decorative pictures add nothing to the question; screen readers skip them (alt="").</p>
+    <button class="qe-btn" type="button" id="i-long">Long description…</button><span class="qn">qti-card support="long-description"</span>
+    ${ariaHTML(b)}`; }
+  if (s.kind === 'math') { const seg = segAt(s.key, s.si); return `<h3>Formula</h3>
+    <div class="pfield"><label for="m-say">Read as</label><input class="qe-input" id="m-say" value="${esc(seg.alabel || '')}" placeholder="v equals s divided by t"><span class="help">What voices say for this formula.</span><span class="qn">aria-label on a span around the math</span></div>
+    ${readAloudField(seg.tts || '', 'm-tts')}<button class="qe-btn" type="button" id="m-listen">${ico('i-speak')} Listen</button>`; }
+  if (s.kind === 'seg') { const seg = segAt(s.key, s.si); const c = seg.cat && catById(it, seg.cat);
+    return `<h3>“${esc(seg.t)}”</h3>${langField(seg.lang, 's-lang', 'Language of these words')}
+    ${readAloudField(seg.tts || '', 's-tts')}
+    <div class="pfield"><span>Pronunciation</span><span>${seg.ssml ? esc(JSON.stringify(seg.ssml)) : 'As written'}</span><span class="qn">data-ssml</span></div><button class="qe-btn" type="button" id="s-pron">${ico('i-speak')} Pronunciation…</button>
+    <div class="pfield"><span>Alternatives</span><span>${c ? esc(c.cards.map((k) => SUP(k.support)[1]).join(', ')) : 'None'}</span><span class="qn">data-catalog-idref</span></div>
+    <div class="row"><button class="qe-btn" type="button" id="s-gloss">Glossary…</button><button class="qe-btn" type="button" id="s-trans">Translate…</button></div>
+    <label class="chk"><input type="checkbox" class="qe-checkbox" id="s-kw" ${seg.kw ? 'checked' : ''}> Emphasise for students who need key words emphasised</label><span class="qn">class="qti-keyword-emphasis"</span>`; }
+  if (s.kind === 'block') { const b = blk(s.key.split(':')[0]); const c = b.cat && catById(it, b.cat);
+    return `<h3>${esc(BLOCKNAME(b, it)[0].toUpperCase() + BLOCKNAME(b, it).slice(1))}</h3>
+    <div class="pfield"><span>Alternatives</span><span>${c ? esc(c.cards.map((k) => SUP(k.support)[1]).join(', ')) : 'None'}</span><span class="qn">data-catalog-idref → qti-catalog</span></div>
+    <button class="qe-btn" type="button" id="b-alt">${ico('i-alt')} Alternatives…</button>
+    ${langField(b.lang, 'b-lang')}${readAloudField(b.tts || '', 'b-tts')}${ariaHTML(b)}
+    <p class="help">Select words for glossary, translation or pronunciation (Shift+F10).</p>`; }
+  const m = it.mat;
+  return `<h3>The question</h3>${langField(it.lang, 'it-lang', 'Language of the question')}
+    <div class="pfield"><span>Materials</span><span>${esc([m.calc && `${m.calc} calculator`, m.rule && 'ruler', m.prot && 'protractor', ...m.digital.map((d) => d.label), ...m.physical].filter(Boolean).join(', ') || 'None')}</span><span class="qn">qti-companion-materials-info</span></div>
+    <button class="qe-btn" type="button" id="it-mat">${ico('i-tools')} Materials…</button>
+    <p class="help">Click a paragraph, a picture or a formula to see its accessibility.</p>`;
+}
+
+// ---------- context menu ----------
+let menuBack = null;
+function openMenu(items, x, y) {
+  menuBack = document.activeElement;
+  $('#menuhost').innerHTML = `<div class="qe-menu ctxmenu" role="menu" aria-label="Accessibility" style="left:${x}px;top:${y}px">${items.map((it, i) => it === '-' ? '<div role="separator" class="qe-menu-sep"></div>' : `<button type="button" role="menuitem" class="qe-menuitem" data-mi="${i}" tabindex="-1"${it.dis ? ' aria-disabled="true"' : ''}><span class="qe-menuitem-label">${esc(it.label)}</span>${it.key ? `<span class="qe-menuitem-shortcut">${esc(it.key)}</span>` : ''}</button>`).join('')}</div>`;
+  const mi = $$('#menuhost [role="menuitem"]'); mi[0] && mi[0].focus();
+  mi.forEach((b) => { b.onclick = () => { const it = items[+b.dataset.mi]; if (it.dis) return; closeMenu(false); it.run(); }; b.onkeydown = (e) => { const k = mi.indexOf(b); if (e.key === 'ArrowDown') { e.preventDefault(); mi[(k + 1) % mi.length].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); mi[(k - 1 + mi.length) % mi.length].focus(); } else if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); } else if (e.key === 'Tab') { e.preventDefault(); closeMenu(true); } }; });
+}
+function closeMenu(back) { $('#menuhost').innerHTML = ''; if (back && menuBack) menuBack.focus(); }
+// the text the menu acts on: the selection, or the word at the caret
+function selTarget() {
+  const sel = getSelection(); if (!sel.rangeCount) return null;
+  const an = sel.anchorNode, fn = sel.focusNode; const el = (n) => (n && (n.nodeType === 3 ? n.parentElement : n));
+  const sa = el(an) && el(an).closest('[data-si]'), sf = el(fn) && el(fn).closest('[data-si]'); const ed = el(an) && el(an).closest('.ed');
+  if (!ed) return null; const key = ed.dataset.key;
+  if (!sa || !sf) return { key, block: true };
+  if (sa !== sf) return { key, err: 'Select words within one piece of text.' };
+  const si = +sa.dataset.si; const s = segAt(key, si); if (s.math) return { key, si, math: true };
+  let a = Math.min(sel.anchorOffset, sel.focusOffset), z = Math.max(sel.anchorOffset, sel.focusOffset);
+  if (a === z) { const t = s.t; while (a > 0 && /[\w/’']/.test(t[a - 1])) a--; while (z < t.length && /[\w/’']/.test(t[z])) z++; }
+  while (a < z && /[\s.,:;?!]/.test(s.t[a])) a++; while (z > a && /[\s.,:;?!]/.test(s.t[z - 1])) z--;
+  if (a === z) return { key, block: true };
+  return { key, si, a, z, text: s.t.slice(a, z), whole: a === 0 && z === s.t.length };
+}
+// make the selected text its own segment (or use the segment when it is already exactly that)
+function claim(t, patch = {}) { if (t.whole) { Object.assign(segAt(t.key, t.si), patch); return t.si; } return mark(t.key, t.si, t.a, t.z, patch); }
+function contextMenu(x, y) {
+  const t = selTarget(); const a = document.activeElement;
+  if (a && a.dataset && a.dataset.img) { const id = a.dataset.img; openMenu([{ label: 'Edit alt text', run: () => { S.sel = { kind: 'img', key: id }; render(); $('#i-alt') && !$('#i-alt').disabled ? $('#i-alt').focus() : $('#i-deco').focus(); } }, { label: blk(id).state === 'decorative' ? 'Not decorative' : 'Mark as decorative', run: () => setDecorative(id, blk(id).state !== 'decorative') }, { label: 'Long description…', run: () => altDialog(id, 'long-description') }], x, y); return; }
+  if (a && a.dataset && a.dataset.math) { const key = a.dataset.math, si = +a.dataset.si; openMenu([{ label: 'Say how it sounds…', run: () => { S.sel = { kind: 'math', key, si }; render(); $('#m-say').focus(); } }, { label: segAt(key, si).tts ? 'Read it aloud again' : 'Don’t read aloud', run: () => setMathTts(key, si, segAt(key, si).tts ? '' : 'computer-read-aloud') }], x, y); return; }
+  if (!t) { say('Put the cursor in the text first.'); return; }
+  if (t.err) { say(t.err); return; }
+  const bid = t.key.split(':')[0];
+  if (t.math) { a && a.blur(); const m = $(`[data-math="${t.key}"][data-si="${t.si}"]`); m && m.focus(); contextMenu(x, y); return; }
+  const items = t.block ? [] : [
+    { label: `Add “${t.text}” to the glossary…`, key: 'Ctrl+Alt+G', run: () => glossaryDialog(t) },
+    { label: `Translate “${t.text}”…`, run: () => translateDialog(t) },
+    { label: `How “${t.text}” sounds…`, run: () => pronDialog(t) },
+    { label: `Don’t read “${t.text}” aloud`, run: () => { snap(); const si = claim(t, { tts: 'computer-read-aloud' }); S.sel = { kind: 'seg', key: t.key, si }; changed(`“${t.text}” is not read by read-aloud tools; screen readers still read it. Change it in Properties.`); } },
+    { label: `Emphasise “${t.text}” for key-word emphasis`, run: () => { snap(); const si = claim(t, { kw: true }); S.sel = { kind: 'seg', key: t.key, si }; changed(`“${t.text}” is emphasised for students whose profile asks for it.`); } },
+    { label: `Language of “${t.text}”…`, run: () => { snap(); const si = claim(t); S.sel = { kind: 'seg', key: t.key, si }; render(); $('#s-lang').focus(); } },
+    '-'];
+  items.push({ label: `Alternatives for ${BLOCKNAME(blk(bid), S.item)}…`, key: 'Ctrl+Alt+M', run: () => altDialog(bid) });
+  openMenu(items, x, y);
+}
+
+// ---------- dialogs ----------
+let dlgBack = null;
+function openDialog(html, back) { dlgBack = back || document.activeElement; const sc = $('#scrim'); sc.innerHTML = html; sc.hidden = false; const d = $('[role="dialog"]', sc); d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDialog(); } if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'radio') { e.preventDefault(); const ok = $('#dlg-ok'); ok && ok.click(); } if (e.key === 'Tab') { const f = $$('button, input, select, textarea', d).filter((x) => !x.disabled && x.offsetParent); const k = f.indexOf(document.activeElement); if (e.shiftKey && k <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && k === f.length - 1) { e.preventDefault(); f[0].focus(); } } }); return d; }
+function closeDialog(target) { const sc = $('#scrim'); sc.hidden = true; sc.innerHTML = ''; const t = target || dlgBack; if (t && t !== document.body && document.body.contains(t)) t.focus(); else { const ed = $('.blk.cur .ed') || $('#desk'); ed && ed.focus(); } }
+const btns = (extra = '') => `<div class="qe-dialog-buttons">${extra}<span class="grow"></span><button class="qe-btn qe-btn-default" type="button" id="dlg-ok">OK</button><button class="qe-btn" type="button" id="dlg-cancel">Cancel</button></div>`;
+const dlg = (title, body, w = 520, extra = '') => `<div class="qe-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="width:${w}px"><div class="qe-dialog-title" id="dlg-t">${title}</div><div class="qe-dialog-body">${body}</div>${btns(extra)}</div>`;
+function ensureCat(id) { let c = catById(S.item, id); if (!c) { c = { id, cards: [] }; S.item.catalogs.push(c); } return c; }
+function setCard(c, card) { const i = c.cards.findIndex((k) => k.support === card.support); if (i >= 0) c.cards[i] = card; else c.cards.push(card); }
+
+function altDialog(bid, preset, existing) {
+  const b = blk(bid); const it = S.item; const c = b.cat && catById(it, b.cat);
+  const have = new Set(c ? c.cards.map((k) => k.support) : []);
+  const card = existing || null; const sup0 = card ? card.support : preset || SUPPORTS.find((s) => !have.has(s[0]))[0];
+  const groups = [...new Set(SUPPORTS.map((s) => s[3]))];
+  const opts = groups.map((g) => `<optgroup label="${g}">${SUPPORTS.filter((s) => s[3] === g).map((s) => `<option value="${s[0]}" ${s[0] === sup0 ? 'selected' : ''} ${have.has(s[0]) && s[0] !== sup0 ? 'disabled' : ''}>${esc(s[1])}${have.has(s[0]) && s[0] !== sup0 ? ' (already added)' : ''}</option>`).join('')}</optgroup>`).join('') + '<optgroup label="Own"><option value="ext:">Own support…</option></optgroup>';
+  const body = () => { const sup = $('#a-sup') ? $('#a-sup').value : sup0; const kind = SUP(sup)[2]; const hint = SUP(sup)[4]; const files = PACKAGE.filter((p) => !hint || p[1].startsWith(hint));
+    return kind === 'file' ? `<div class="pfield"><label for="a-file">File</label><select class="qe-input" id="a-file">${files.map((f) => `<option value="${f[0]}" ${card && (card.files || [])[0] === f[0] ? 'selected' : ''}>${esc(f[0])}</option>`).join('')}<option value="">Add a file to the package…</option></select><span class="help">From this package. The type is filled in: ${esc(files[0] ? files[0][1] : '')}.</span><span class="qn">qti-file-href mime-type</span></div>`
+      : `<label class="qe-field"><span>Text</span><textarea class="qe-input" id="a-text" rows="4">${esc(card ? card.html : '')}</textarea></label><span class="qn">qti-html-content</span>`; };
+  openDialog(dlg(`Alternative for ${esc(BLOCKNAME(b, it))}`, `<p class="help" style="margin:0">Shown only to students whose profile asks for it, next to or instead of “${esc(blockText(b).slice(0, 50))}…”.</p>
+    <div class="pfield"><label for="a-sup">Kind</label><select class="qe-input" id="a-sup" ${card ? 'disabled' : ''}>${opts}</select><span class="qn">qti-card support</span></div>
+    <div id="a-ext" hidden class="pfield"><label for="a-extn">Name</label><input class="qe-input" id="a-extn" placeholder="e.g. picture-symbols"><span class="qn">ext:…</span></div>
+    <div id="a-body">${body()}</div>
+    ${langField(card ? card.lang : '', 'a-lang', 'Language of this alternative')}
+    <p class="err" id="a-err" role="alert"></p>`, 540, card ? '<button class="qe-btn" type="button" id="a-del">Remove this alternative</button>' : ''));
+  $('#a-sup').onchange = () => { $('#a-ext').hidden = $('#a-sup').value !== 'ext:'; $('#a-body').innerHTML = body(); };
+  $('#dlg-cancel').onclick = () => closeDialog();
+  const del = $('#a-del'); if (del) del.onclick = () => { snap(); const cc = catById(it, b.cat); cc.cards = cc.cards.filter((k) => k.support !== card.support); if (!cc.cards.length) { it.catalogs = it.catalogs.filter((x) => x !== cc); delete b.cat; } closeDialog(); changed(`${SUP(card.support)[1]} removed from ${BLOCKNAME(b, it)}.`); };
+  $('#dlg-ok').onclick = () => {
+    let sup = $('#a-sup').value; if (sup === 'ext:') { const n = slug($('#a-extn').value); if (!n) { $('#a-err').textContent = 'Give your own support a name.'; return; } sup = 'ext:' + n; }
+    const nc = { support: sup, lang: $('#a-lang').value };
+    if (SUP(sup)[2] === 'file') { const f = $('#a-file').value; if (!f) { $('#a-err').textContent = 'Adding files is part of step 10; choose a file from the package.'; return; } nc.files = [f]; } else { const t = $('#a-text').value.trim(); if (!t) { $('#a-err').textContent = 'Type the text of the alternative.'; $('#a-text').focus(); return; } nc.html = t; }
+    snap(); const id = b.cat || `alt-${b.id}`; const cc = ensureCat(id); setCard(cc, nc); b.cat = id;
+    S.sel = { kind: 'block', key: b.id }; closeDialog(); changed(`${SUP(sup)[1]} added to ${BLOCKNAME(b, it)}${nc.files ? ` (${nc.files[0]})` : ''}. It is shown only to students whose profile asks for it; try it in Simulate PNP.`);
+    const bal = $(`[data-card="${id}|${sup}"]`); bal ? bal.focus() : null;
+  };
+  (card ? ($('#a-text') || $('#a-file')) : $('#a-sup')).focus();
+}
+function glossaryDialog(t) {
+  const others = countOthers(t.text, 'cat') - 1;
+  openDialog(dlg(`Add “${esc(t.text)}” to the glossary`, `<label class="qe-field"><span>Definition</span><textarea class="qe-input" id="g-def" rows="3"></textarea></label><span class="qn">qti-card support="glossary-on-screen"</span>
+    ${others > 0 ? `<label class="chk"><input type="checkbox" class="qe-checkbox" id="g-all" checked> Also link the other ${plural(others, 'place')} where “${esc(t.text)}” appears</label>` : ''}<p class="err" id="g-err" role="alert"></p>`));
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#dlg-ok').onclick = () => {
+    const def = $('#g-def').value.trim(); if (!def) { $('#g-err').textContent = 'Type the definition.'; $('#g-def').focus(); return; }
+    snap(); const cur = segAt(t.key, t.si); const id = cur.cat || `glossary-${slug(t.text)}`; const c = ensureCat(id); setCard(c, { support: 'glossary-on-screen', html: def });
+    const si = claim(t, { cat: id }); let n = 0; if ($('#g-all') && $('#g-all').checked) n = markAll(t.text, 'cat', { cat: id });
+    S.sel = { kind: 'seg', key: t.key, si }; closeDialog(); changed(`“${t.text}” is in the glossary${n ? `, in ${plural(n + 1, 'place')}` : ''}. Students with “glossary” in their profile can open the definition.`);
+  };
+  $('#g-def').focus();
+}
+function translateDialog(t) {
+  const cur = segAt(t.key, t.si); const c0 = cur.cat && catById(S.item, cur.cat); const card = c0 && c0.cards.find((k) => k.support === 'keyword-translation');
+  const rows = (card ? card.entries : [{ lang: 'es', html: '', def: true }, { lang: 'ar', html: '', def: false }]);
+  const rowHTML = (e, i) => `<div class="trow"><select class="qe-input" data-tl="${i}" aria-label="Language ${i + 1}">${LANGS.filter((l) => l[0]).map(([v, n]) => `<option value="${v}" ${v === e.lang ? 'selected' : ''}>${n}</option>`).join('')}</select><input class="qe-input" data-tt="${i}" aria-label="Translation ${i + 1}" value="${esc(e.html)}"><label><input type="radio" name="tdef" value="${i}" ${e.def ? 'checked' : ''}> Default</label></div>`;
+  openDialog(dlg(`Translate “${esc(t.text)}”`, `<p class="help" style="margin:0">Students with this language in their profile see the translation (keyword translation). The default is used when their language is not here.</p><div id="trows">${rows.map(rowHTML).join('')}</div><button class="qe-btn" type="button" id="t-add">${ico('i-plus')} Another language</button><span class="qn">qti-card-entry xml:lang default</span><p class="err" id="t-err" role="alert"></p>`, 560));
+  $('#t-add').onclick = () => { const n = $$('[data-tl]').length; $('#trows').insertAdjacentHTML('beforeend', rowHTML({ lang: 'pl', html: '', def: false }, n)); $(`[data-tl="${n}"]`).focus(); };
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#dlg-ok').onclick = () => {
+    const ents = $$('[data-tl]').map((s, i) => ({ lang: s.value, html: $(`[data-tt="${i}"]`).value.trim(), def: $(`input[name="tdef"][value="${i}"]`).checked })).filter((e) => e.html);
+    if (!ents.length) { $('#t-err').textContent = 'Type at least one translation.'; $('[data-tt="0"]').focus(); return; }
+    if (new Set(ents.map((e) => e.lang)).size < ents.length) { $('#t-err').textContent = 'Each language once.'; return; }
+    snap(); const id = cur.cat || `glossary-${slug(t.text)}`; const c = ensureCat(id); setCard(c, { support: 'keyword-translation', entries: ents });
+    const si = claim(t, { cat: id }); S.sel = { kind: 'seg', key: t.key, si }; closeDialog(); changed(`“${t.text}” has ${plural(ents.length, 'translation')}: ${ents.map((e) => langName(e.lang)).join(', ')}.`);
+  };
+  $('[data-tt="0"]').focus();
+}
+// what a pronunciation setting turns into, and what it will say
+function pronFromForm() {
+  const how = $('input[name="ph"]:checked').value; const x = {};
+  if (how === 'sub') { const v = $('#p-alias').value.trim(); if (v) x.sub = { alias: v }; }
+  if (how === 'sayas') x['say-as'] = { 'interpret-as': $('#p-as').value };
+  if (how === 'phoneme') { const v = $('#p-ph').value.trim(); if (v) x.phoneme = { ph: v, alphabet: $('#p-alpha').value }; }
+  if ($('#p-break').checked) x.break = { strength: 'medium' };
+  if ($('#p-rate').value) x.prosody = { rate: $('#p-rate').value };
+  return x;
+}
+function sayFor(text, x) { const notes = []; const t = spokenSeg({ t: text, ssml: x }, 'computer-read-aloud', notes); return { t, notes }; }
+let voiceOk = typeof speechSynthesis !== 'undefined';
+function speak(list) { // [{text, rate}]
+  S.listened = true; renderPath();
+  if (!voiceOk || !speechSynthesis.getVoices) return false;
+  try { speechSynthesis.cancel(); list.forEach((u) => { const v = new SpeechSynthesisUtterance(u.text); v.rate = u.rate || 1; v.lang = S.item.lang || 'en'; speechSynthesis.speak(v); }); return speechSynthesis.getVoices().length > 0; } catch (e) { return false; }
+}
+function pronDialog(t) {
+  const cur = segAt(t.key, t.si); const x = (t.whole && cur.ssml) || {};
+  const how = x.sub ? 'sub' : x['say-as'] ? 'sayas' : x.phoneme ? 'phoneme' : 'sub';
+  const others = countOthers(t.text, 'ssml') - (cur.ssml ? 0 : 1);
+  openDialog(dlg(`How “${esc(t.text)}” sounds`, `<fieldset class="pset"><legend>Say it…</legend>
+      <label><input type="radio" name="ph" value="sub" ${how === 'sub' ? 'checked' : ''}> as these words: <input class="qe-input" id="p-alias" aria-label="Words to say" value="${esc(x.sub ? x.sub.alias : '')}" placeholder="kilometres per hour"></label>
+      <label><input type="radio" name="ph" value="sayas" ${how === 'sayas' ? 'checked' : ''}> as <select class="qe-input" id="p-as" aria-label="Read as" style="width:auto">${[['characters', 'separate letters'], ['cardinal', 'a number'], ['ordinal', 'an ordinal (1st, 2nd)'], ['date', 'a date'], ['time', 'a time'], ['telephone', 'a phone number']].map(([v, n]) => `<option value="${v}" ${x['say-as'] && x['say-as']['interpret-as'] === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label><input type="radio" name="ph" value="phoneme" ${how === 'phoneme' ? 'checked' : ''}> sounding like <input class="qe-input" id="p-ph" aria-label="Pronunciation" value="${esc(x.phoneme ? x.phoneme.ph : '')}" placeholder="ˈæv(ə)rɪdʒ" style="width:120px"> <select class="qe-input" id="p-alpha" aria-label="Alphabet" style="width:auto"><option value="ipa">IPA</option><option value="x-sampa" ${x.phoneme && x.phoneme.alphabet === 'x-sampa' ? 'selected' : ''}>X-SAMPA</option></select></label>
+      <label><input type="radio" name="ph" value="none"> as written</label></fieldset>
+    <label class="chk"><input type="checkbox" class="qe-checkbox" id="p-break" ${x.break ? 'checked' : ''}> Short pause before it</label>
+    <div class="pfield"><label for="p-rate">Speed</label><select class="qe-input" id="p-rate"><option value="">Normal</option>${['x-slow', 'slow', 'fast', 'x-fast'].map((r) => `<option value="${r}" ${x.prosody && x.prosody.rate === r ? 'selected' : ''}>${r.replace('x-', 'very ')}</option>`).join('')}</select></div>
+    <div class="willsay"><button class="qe-btn" type="button" id="p-listen">${ico('i-speak')} Listen</button><span id="p-say" role="status"></span></div>
+    ${others > 0 ? `<label class="chk"><input type="checkbox" class="qe-checkbox" id="p-all" checked> The same for the other ${plural(others, 'place')} where “${esc(t.text)}” appears</label>` : ''}
+    <span class="qn">data-ssml (sub, say-as, phoneme, break, prosody)</span><p class="err" id="p-err" role="alert"></p>`, 580));
+  const upd = () => { const r = sayFor(t.text, pronFromForm()); $('#p-say').textContent = `Will say: “${r.t.trim()}”${r.notes.length ? ' · ' + r.notes.join('; ') : ''}`; };
+  $$('#scrim input, #scrim select').forEach((e) => { e.oninput = upd; e.onchange = upd; }); upd();
+  $('#p-alias').onfocus = () => { $('input[name="ph"][value="sub"]').checked = true; upd(); };
+  $('#p-ph').onfocus = () => { $('input[name="ph"][value="phoneme"]').checked = true; upd(); };
+  $('#p-listen').onclick = () => { const r = sayFor(t.text, pronFromForm()); const x = pronFromForm(); const spoke = speak([{ text: r.t, rate: { 'x-slow': 0.6, slow: 0.8, fast: 1.25, 'x-fast': 1.5 }[x.prosody && x.prosody.rate] || 1 }]); $('#p-say').textContent = `${spoke ? 'Speaking' : 'No voice in this browser; it would say'}: “${r.t.trim()}”`; };
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#dlg-ok').onclick = () => {
+    const x = pronFromForm(); const how = $('input[name="ph"]:checked').value;
+    if (how === 'sub' && !x.sub) { $('#p-err').textContent = 'Type the words to say.'; $('#p-alias').focus(); return; }
+    if (how === 'phoneme' && !x.phoneme) { $('#p-err').textContent = 'Type how it sounds.'; $('#p-ph').focus(); return; }
+    snap(); const has = Object.keys(x).length; const si = claim(t, has ? { ssml: x } : {}); if (!has) delete segAt(t.key, si).ssml;
+    let n = 0; if (has && $('#p-all') && $('#p-all').checked) n = markAll(t.text, 'ssml', () => JSON.parse(JSON.stringify({ ssml: x })));
+    S.sel = { kind: 'seg', key: t.key, si }; closeDialog(); changed(has ? `“${t.text}” will be read as “${sayFor(t.text, x).t.trim()}”${n ? `, in ${plural(n + 1, 'place')}` : ''}.` : `“${t.text}” is read as written.`);
+  };
+  (how === 'sub' ? $('#p-alias') : $('input[name="ph"]:checked')).focus();
+}
+function matDialog() {
+  const m = S.item.mat;
+  openDialog(dlg('Materials students can use', `<p class="help" style="margin:0">For this question only. Players show them as tools; the student’s profile can ask for a calculator on screen.</p>
+    <fieldset class="pset"><legend>Calculator</legend><label><input type="checkbox" class="qe-checkbox" id="c-on" ${m.calc ? 'checked' : ''}> A calculator</label>
+    <div class="pfield"><label for="c-type">Kind</label><select class="qe-input" id="c-type">${[['basic', 'Basic (+ − × ÷)'], ['standard', 'Standard'], ['scientific', 'Scientific'], ['graphing', 'Graphing']].map(([v, t]) => `<option value="${v}" ${m.calc === v ? 'selected' : ''}>${t}</option>`).join('')}</select><span class="qn">qti-calculator-type</span></div>
+    <div class="pfield"><label for="c-desc">Description</label><input class="qe-input" id="c-desc" value="${esc(m.calcDesc || '')}" placeholder="Basic calculator"><span class="qn">qti-description</span></div></fieldset>
+    <fieldset class="pset"><legend>Measuring</legend><label><input type="checkbox" class="qe-checkbox" id="r-on" ${m.rule ? 'checked' : ''}> A ruler of <input class="qe-input num" id="r-len" aria-label="Ruler length" value="${m.rule ? m.rule.min : 30}"> cm, marks every <select class="qe-input" id="r-minor" aria-label="Small marks" style="width:auto"><option value="1">1 mm</option><option value="">none</option></select></label>
+    <label><input type="checkbox" class="qe-checkbox" id="pr-on" ${m.prot ? 'checked' : ''}> A protractor, marks every 1°</label><span class="qn">qti-rule (qti-rule-system-si) · qti-protractor</span></fieldset>
+    <fieldset class="pset"><legend>Other</legend><label class="qe-field"><span>Things on the table (one per line)</span><textarea class="qe-input" id="o-phys" rows="2" placeholder="Scrap paper">${esc(m.physical.join('\n'))}</textarea></label><span class="qn">qti-physical-material</span>
+    <p class="help">Files from the package for students (qti-digital-material): Insert › File for students (step 9).</p></fieldset>`, 560));
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#c-type').onchange = () => { $('#c-on').checked = true; };
+  $('#dlg-ok').onclick = () => {
+    snap(); m.calc = $('#c-on').checked ? $('#c-type').value : ''; m.calcDesc = $('#c-desc').value.trim();
+    const len = parseInt($('#r-len').value, 10) || 30; m.rule = $('#r-on').checked ? { sys: 'si', desc: `Ruler, ${len} cm`, min: len, major: 1, majorUnit: 'Centimeter', minor: $('#r-minor').value, minorUnit: 'Millimeter' } : null;
+    m.prot = $('#pr-on').checked ? { desc: 'Protractor', major: 10, minor: 1 } : null;
+    m.physical = $('#o-phys').value.split('\n').map((x) => x.trim()).filter(Boolean);
+    closeDialog($('#matbtn')); changed(`Materials: ${[m.calc && `${m.calc} calculator`, m.rule && 'ruler', m.prot && 'protractor', ...m.physical].filter(Boolean).join(', ') || 'none'}.`);
+  };
+  $('#c-on').focus();
+}
+
+// ---------- read aloud bar ----------
+function readHTML() {
+  if (!S.reading || S.view !== 'page') return '';
+  const list = speech(S.item, S.rmode);
+  return `<div class="readbar" role="region" aria-label="Read aloud"><div class="row"><b>${ico('i-speak')} Read aloud</b>
+    <label>As <select class="qe-input" id="r-mode" style="width:auto"><option value="computer-read-aloud" ${S.rmode === 'computer-read-aloud' ? 'selected' : ''}>a read-aloud tool</option><option value="screen-reader" ${S.rmode === 'screen-reader' ? 'selected' : ''}>a screen reader</option></select></label>
+    <button class="qe-btn qe-btn-default" type="button" id="r-play">Play</button><button class="qe-btn" type="button" id="r-stop">Stop</button><span class="grow"></span><button class="qe-btn" type="button" id="r-close">Close</button></div>
+    <ol class="saylist">${list.map((u) => `<li class="${u.skipped ? 'skipped' : ''}">${u.skipped ? `<i>${esc(u.why)}</i>` : `“${esc(u.text)}”${u.rate && u.rate !== 1 ? ` <small>(speed ${u.rate})</small>` : ''}${u.notes && u.notes.length ? ` <small>${esc(u.notes.join('; '))}</small>` : ''}`}</li>`).join('')}</ol></div>`;
+}
+
+// ---------- Simulate PNP ----------
+const PRESETS = { none: ['Nothing', {}], signtts: ['Sign language + text-to-speech', { sign: true, spoken: 'computer-read-aloud' }], sr: ['Screen reader', { spoken: 'screen-reader', longdesc: true }], lang: ['Second language (Spanish)', { translate: 'es', glossary: true, simplified: true }], dys: ['Dyslexia', { spoken: 'computer-read-aloud', kw: true, glossary: true, calculator: true }] };
+function studentSeg(s, pf) {
+  if (s.math) return `<span class="mathbox s">v = <span class="frac" aria-hidden="true"><span>s</span><span>t</span></span></span>`;
+  let h = esc(s.t); const c = s.cat && catById(S.item, s.cat);
+  if (s.kw && pf.kw) h = `<strong class="kwon">${h}</strong>`;
+  if (c && pf.glossary && c.cards.some((k) => k.support === 'glossary-on-screen')) h = `<span class="glossw" title="${esc(c.cards.find((k) => k.support === 'glossary-on-screen').html)}">${h}<span class="glossdef">${esc(c.cards.find((k) => k.support === 'glossary-on-screen').html)}</span></span>`;
+  if (c && pf.translate) { const k = c.cards.find((x) => x.support === 'keyword-translation'); if (k) { const e = k.entries.find((x) => x.lang === pf.translate) || k.entries.find((x) => x.def); if (e) h += ` <span class="trans" lang="${e.lang}">(${esc(e.html)})</span>`; } }
+  return h;
+}
+function studentHTML(pf) {
+  const it = S.item; const m = it.mat;
+  const cardOf = (b, sup) => b.cat && catById(it, b.cat) && catById(it, b.cat).cards.find((k) => k.support === sup);
+  const blocks = it.blocks.map((b) => {
+    let extra = '';
+    const sign = pf.sign && cardOf(b, 'sign-language'); if (sign) extra += `<div class="signvid" role="img" aria-label="Sign language video ${esc((sign.files || [])[0] || '')}"><span class="play" aria-hidden="true">▶</span> Sign language video<small>${esc((sign.files || [])[0] || sign.html || '')}</small></div>`;
+    const simp = pf.simplified && cardOf(b, 'simplified-language-portions'); const xtra = pf.extra && cardOf(b, 'additional-directions'); const ld = pf.longdesc && cardOf(b, 'long-description'); const ad = pf.audio && cardOf(b, 'audio-description');
+    if (xtra) extra += `<p class="altbox"><b>Instructions:</b> ${esc(xtra.html)}</p>`; if (ld) extra += `<p class="altbox"><b>Description:</b> ${esc(ld.html)}</p>`; if (ad) extra += `<p class="altbox"><b>Audio description:</b> ${esc((ad.files || [])[0] || '')}</p>`;
+    if (b.k === 'p') return `<div class="sblk">${simp ? `<p class="altbox"><b>Simpler:</b> ${esc(simp.html)}</p>` : `<p>${b.segs.map((s) => studentSeg(s, pf)).join('')}</p>`}${extra}</div>`;
+    if (b.k === 'img') return `<div class="sblk"><figure class="imgbox s${pf.hc && cardOf(b, 'high-contrast') ? ' hc' : ''}">${bikeSVG()}</figure>${extra}</div>`;
+    return `<div class="sblk"><p><b>${b.segs.map((s) => studentSeg(s, pf)).join('')}</b></p><ol class="choices s">${b.choices.map((c) => `<li><span class="ctl" aria-hidden="true"></span>${c.map((s) => studentSeg(s, pf)).join('')}</li>`).join('')}</ol>${extra}</div>`;
+  }).join('');
+  const tools = [pf.calculator && m.calc ? `${m.calc} calculator` : '', pf.spoken ? 'Read aloud' : ''].filter(Boolean);
+  return `<div class="student"><div class="stools">${tools.length ? tools.map((t) => `<span class="stool">${esc(t)}</span>`).join('') : '<span class="muted">No tools for this profile</span>'}</div><h2>${esc(it.title)}</h2>${blocks}</div>`;
+}
+function pnpHTML() {
+  const pf = S.pf; const ch = pnpChanges(S.item, pf);
+  const cb = (k, label, sup) => `<label><input type="checkbox" class="qe-checkbox" data-pf="${k}" ${pf[k] ? 'checked' : ''}> ${label}${sup ? ` <span class="qn">${sup}</span>` : ''}</label>`;
+  const sp = pf.spoken ? speech(S.item, pf.spoken, pf) : [];
+  return `<div class="pnp"><div class="pnpside"><h2>Simulate PNP</h2>
+    <div class="pfield"><label for="pf-preset">Profile</label><select class="qe-input" id="pf-preset">${Object.entries(PRESETS).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('')}<option value="custom" selected>As ticked below</option></select></div>
+    <fieldset class="pset"><legend>This student needs</legend>
+      ${cb('sign', 'Sign language', 'sign-language')}
+      <div class="pfield"><label for="pf-spoken">Text-to-speech</label><select class="qe-input" id="pf-spoken"><option value="">No</option><option value="computer-read-aloud" ${pf.spoken === 'computer-read-aloud' ? 'selected' : ''}>Read-aloud tool</option><option value="screen-reader" ${pf.spoken === 'screen-reader' ? 'selected' : ''}>Screen reader</option></select><span class="qn">spoken</span></div>
+      ${cb('glossary', 'Glossary', 'glossary-on-screen')}
+      <div class="pfield"><label for="pf-tr">Translation into</label><select class="qe-input" id="pf-tr">${LANGS.map(([v, n]) => `<option value="${v}" ${pf.translate === v ? 'selected' : ''}>${v ? n : 'No translation'}</option>`).join('')}</select><span class="qn">keyword-translation</span></div>
+      ${cb('simplified', 'Simpler wording', 'simplified-language-portions')}${cb('extra', 'Extra instructions', 'additional-directions')}${cb('kw', 'Key words emphasised', 'keyword-emphasis')}${cb('longdesc', 'Long descriptions', 'long-description')}${cb('audio', 'Audio description', 'audio-description')}${cb('hc', 'High contrast', 'high-contrast')}${cb('calculator', 'Calculator on screen', 'calculator-on-screen')}
+    </fieldset><p class="help">Magnification, line reader, extra time and similar supports need nothing from the author; the player does them.</p></div>
+    <div class="pnpmain"><section class="changes" aria-labelledby="ch-t"><h3 id="ch-t">What changes for this student</h3>${ch.length ? `<ul id="chlist">${ch.map((c) => `<li${c.startsWith('  ') ? ' class="sub"' : ''}>${esc(c.trim())}</li>`).join('')}</ul>` : '<p class="muted" id="chlist">Nothing: this question has no content for these supports.</p>'}</section>
+    ${pf.spoken ? `<section class="readbar s" aria-label="What is read aloud"><div class="row"><b>${ico('i-speak')} Read aloud, as a ${pf.spoken === 'screen-reader' ? 'screen reader' : 'read-aloud tool'}</b><button class="qe-btn" type="button" id="pf-play">Play</button></div><ol class="saylist">${sp.map((u) => `<li class="${u.skipped ? 'skipped' : ''}">${u.skipped ? `<i>${esc(u.why)}</i>` : `“${esc(u.text)}”`}</li>`).join('')}</ol></section>` : ''}
+    ${studentHTML(pf)}</div></div>`;
+}
+
+// ---------- accessibility check list ----------
+function checkHTML() {
+  const ps = a11yCheck(S.item);
+  const icon = { e: ['i-error', 'Error', 'error'], w: ['i-warn', 'Warning', 'warning'], t: ['i-tip', 'Tip', 'info'] };
+  return ps.map((p, k) => `<li class="chk-i sev-${p.sev}"><button type="button" class="chk-go" data-goto="${p.at}"><span class="sevl">${ico(icon[p.sev][0])} ${icon[p.sev][1]}</span> <span>${esc(p.text)}</span> <span class="qn-always">${esc(p.rule)}</span></button>${p.acts.map(([a, l, x], j) => `<button type="button" class="qe-btn small" data-act="${a}" data-at="${p.at}" data-x="${esc(x || '')}" data-pk="${k}-${j}">${esc(l)}</button>`).join('')}</li>`).join('') || `<li class="muted" style="padding:6px 12px">${ico('i-ok')} No accessibility problems found.</li>`;
+}
+function runAct(a, at, x) {
+  if (a === 'decorative') return setDecorative(at, true);
+  if (a === 'describe') { S.sel = { kind: 'img', key: at }; render(); $('#i-alt').focus(); return; }
+  if (a === 'mathskip') { const b = blk(at); const si = b.segs.findIndex((s) => s.math); return setMathTts(at, si, 'computer-read-aloud'); }
+  if (a === 'mathlabel') { const b = blk(at); const si = b.segs.findIndex((s) => s.math); S.sel = { kind: 'math', key: at, si }; render(); $('#m-say').focus(); return; }
+  if (a === 'setlang') { snap(); S.item.lang = 'en'; changed('The language of the question is English (xml:lang="en").'); return; }
+  if (a === 'linkall') { snap(); const w = glossWord(S.item, x); const n = markAll(w, 'cat', { cat: x }); changed(`“${w}” linked to the glossary in ${plural(n, 'more place')}.`); return; }
+  if (a === 'unlink') { snap(); delete blk(at).cat; changed('Link removed.'); }
+}
+function setDecorative(id, on) { snap(); const b = blk(id); b.state = on ? 'decorative' : b.alt ? 'described' : 'needs'; S.sel = { kind: 'img', key: id }; changed(on ? 'The picture is decorative: alt="" and screen readers skip it. The ALT-01 error is gone.' : 'The picture is not decorative; give it a description.'); const n = $('#i-deco'); n && n.focus(); }
+function setMathTts(key, si, v) { snap(); const s = segAt(key, si); if (v) s.tts = v; else delete s.tts; S.sel = { kind: 'math', key, si }; changed(v ? `The formula is ${TTS_SAY[v].toLowerCase()}.` : 'The formula is read aloud again.'); const n = $(`[data-math="${key}"][data-si="${si}"]`); n && n.focus(); }
+
+// ---------- render & bind ----------
+function renderPath() {
+  const d = S.done; const it = S.item; const segs = it.blocks.flatMap((b) => allSegsKeyed(b).map((x) => x.s));
+  d.p1 = d.p1 || it.blocks.some((b) => b.k === 'p' && b.cat && catById(it, b.cat) && catById(it, b.cat).cards.some((k) => k.support === 'sign-language' && (k.files || []).length));
+  d.p2 = d.p2 || segs.some((s) => s.cat && catById(it, s.cat) && catById(it, s.cat).cards.some((k) => k.support === 'glossary-on-screen' && k.html));
+  d.p3 = d.p3 || (S.listened && segs.some((s) => s.ssml && (s.ssml.sub || s.ssml['say-as'])));
+  d.p4 = d.p4 || (it.blocks.some((b) => b.k === 'img' && b.state === 'decorative') && segs.some((s) => s.math && s.tts));
+  d.p5 = d.p5 || it.mat.calc === 'basic';
+  d.p6 = d.p6 || (S.view === 'pnp' && S.pf.sign && S.pf.spoken && pnpChanges(it, S.pf).some((c) => c.includes('sign language')));
+  $$('#path li').forEach((li) => li.classList.toggle('done', !!d[li.dataset.s]));
+}
+function render() {
+  const a = document.activeElement; const fid = a && a.id; const fk = a && a.dataset && (a.dataset.key || a.dataset.img || a.dataset.card || a.dataset.pf); const fm = a && a.dataset && a.dataset.math ? `[data-math="${a.dataset.math}"][data-si="${a.dataset.si}"]` : null;
+  $('#readhost').innerHTML = readHTML();
+  $('#desk').innerHTML = S.view === 'page' ? pageHTML() : S.view === 'pnp' ? pnpHTML() : `<pre class="xmlv" tabindex="0" aria-label="XML of the item">${esc(itemXML())}</pre>`;
+  $('#pbody').innerHTML = propsHTML();
+  $('#problems').innerHTML = checkHTML();
+  $('#markupbtn').setAttribute('aria-pressed', String(S.markup)); $('#readbtn').setAttribute('aria-pressed', String(S.reading));
+  $$('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
+  const ps = a11yCheck(S.item); const e = ps.filter((p) => p.sev === 'e').length, w = ps.filter((p) => p.sev === 'w').length, t = ps.filter((p) => p.sev === 't').length;
+  $('#sb-probs').innerHTML = !e && !w ? `<span class="ok-t">${ico('i-ok')} Accessible${t ? ` · ${plural(t, 'tip')}` : ''}</span>` : `${e ? `<span class="err-t">${ico('i-error')} ${plural(e, 'error')}</span>` : ''} ${w ? `<span class="warn-t">${ico('i-warn')} ${plural(w, 'warning')}</span>` : ''}${t ? ` · ${plural(t, 'tip')}` : ''}`;
+  $('#chk-t').textContent = `Accessibility check · ${ps.length ? plural(ps.length, 'finding') : 'nothing found'}`;
+  renderPath(); bind();
+  if (document.activeElement === document.body) { const n = (fid && document.getElementById(fid)) || (fm && $(fm)) || (fk && ($(`[data-key="${fk}"]`) || $(`[data-img="${fk}"]`) || $(`[data-card="${fk}"]`) || $(`[data-pf="${fk}"]`))); n && n.focus(); }
+}
+function selectFrom(el) {
+  if (el.dataset.img) S.sel = { kind: 'img', key: el.dataset.img };
+  else if (el.dataset.math) S.sel = { kind: 'math', key: el.dataset.math, si: +el.dataset.si };
+  else { const t = selTarget(); const key = el.dataset.key; if (t && !t.block && !t.err && t.si !== undefined && t.whole) { const s = segAt(t.key, t.si); S.sel = s.cat || s.ssml || s.tts || s.kw || s.lang ? { kind: 'seg', key: t.key, si: t.si } : { kind: 'block', key }; } else S.sel = { kind: 'block', key }; }
+  $('#pbody').innerHTML = propsHTML(); bindProps();
+  $$('.blk').forEach((b) => b.classList.toggle('cur', S.sel.key && S.sel.key.split(':')[0] === b.dataset.b));
+  // margin: refresh the add-button for the current block only
+  $$('.margin-c').forEach((m, i) => { const b = S.item.blocks[i - 1]; if (b && S.markup) { const h = balloons(b); m.innerHTML = h; if (h) { m.setAttribute('role', 'group'); m.setAttribute('aria-label', `Notes for ${BLOCKNAME(b, S.item)}`); } else { m.removeAttribute('role'); m.removeAttribute('aria-label'); } } }); bindBalloons();
+}
+function bindBalloons() {
+  $$('[data-addalt]').forEach((b) => b.onclick = () => altDialog(b.dataset.addalt));
+  $$('[data-card]').forEach((b) => b.onclick = () => { const [cat, sup] = b.dataset.card.split('|'); const it = S.item; const c = catById(it, cat); const k = c.cards.find((x) => x.support === sup); const owner = it.blocks.find((x) => x.cat === cat); if (owner) altDialog(owner.id, null, k); else { const sk = it.blocks.flatMap((x) => allSegsKeyed(x)).find((x) => x.s.cat === cat); const t = { key: sk.key, si: sk.si, text: sk.s.t, whole: true }; if (sup === 'keyword-translation') translateDialog(t); else glossaryEdit(t, cat); } });
+  $$('[data-pron]').forEach((b) => b.onclick = () => { const [key, si] = b.dataset.pron.split('|'); pronDialog({ key, si: +si, text: segAt(key, +si).t, whole: true }); });
+  $$('[data-skipnote]').forEach((b) => b.onclick = () => { const [key, si] = b.dataset.skipnote.split('|'); const s = segAt(key, +si); S.sel = s.math ? { kind: 'math', key, si: +si } : { kind: 'seg', key, si: +si }; render(); const r = $('input[name="' + (s.math ? 'm-tts' : 's-tts') + '"]:checked'); r && r.focus(); });
+}
+function glossaryEdit(t, cat) {
+  const k = catById(S.item, cat).cards.find((x) => x.support === 'glossary-on-screen');
+  openDialog(dlg(`Glossary: “${esc(t.text)}”`, `<label class="qe-field"><span>Definition</span><textarea class="qe-input" id="g-def" rows="3">${esc(k.html)}</textarea></label>`, 520, '<button class="qe-btn" type="button" id="g-del">Remove from the glossary</button>'));
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#g-del').onclick = () => { snap(); const c = catById(S.item, cat); c.cards = c.cards.filter((x) => x !== k); if (!c.cards.length) { S.item.catalogs = S.item.catalogs.filter((x) => x !== c); allKeys().forEach((key) => arr(key).forEach((s) => { if (s.cat === cat) delete s.cat; })); } closeDialog(); changed(`“${t.text}” removed from the glossary.`); };
+  $('#dlg-ok').onclick = () => { const v = $('#g-def').value.trim(); if (!v) return; snap(); k.html = v; closeDialog(); changed('Definition saved.'); };
+  $('#g-def').focus();
+}
+function bind() {
+  const on = (id, ev, fn) => { const e = $('#' + id); if (e) e[ev] = fn; };
+  $$('.ed').forEach((ed) => {
+    ed.addEventListener('beforeinput', (e) => { e.preventDefault(); say('Editing the text is step 2; here you add accessibility to it. Select words and press Shift+F10.'); });
+    ed.onfocus = () => selectFrom(ed); ed.onmouseup = () => selectFrom(ed); ed.onkeyup = (e) => { if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') selectFrom(ed); };
+    ed.oncontextmenu = (e) => { e.preventDefault(); const r = $('#win').getBoundingClientRect(); contextMenu(e.clientX - r.left, e.clientY - r.top); };
+  });
+  $$('[data-img], [data-math]').forEach((el) => { el.onfocus = () => selectFrom(el); el.onclick = () => { el.focus(); selectFrom(el); }; el.oncontextmenu = (e) => { e.preventDefault(); el.focus(); const r = $('#win').getBoundingClientRect(); contextMenu(e.clientX - r.left, e.clientY - r.top); }; });
+  bindBalloons();
+  $$('.chk-go').forEach((b) => b.onclick = () => { const at = b.dataset.goto; S.view = 'page'; render(); if (at === 'item') { S.sel = { kind: 'item' }; render(); $('#it-lang').focus(); return; } const img = $(`[data-img="${at}"]`); if (img) { img.focus(); return; } const ed = $(`[data-key="${at}"]`); ed && ed.focus(); });
+  $$('[data-act]').forEach((b) => b.onclick = () => runAct(b.dataset.act, b.dataset.at, b.dataset.x));
+  // read aloud
+  on('r-mode', 'onchange', (e) => { S.rmode = e.target.value; render(); say(S.rmode === 'screen-reader' ? 'As a screen reader: “not by read-aloud tools” is read, “not by screen readers” is skipped.' : 'As a read-aloud tool.'); });
+  on('r-play', 'onclick', () => { const l = speech(S.item, S.rmode).filter((u) => !u.skipped); const ok = speak(l); say(ok ? 'Reading aloud.' : `No voice in this browser. It would say: ${speechText(l)}`); });
+  on('r-stop', 'onclick', () => { try { speechSynthesis.cancel(); } catch (e) { /* none */ } say('Stopped.'); });
+  on('r-close', 'onclick', () => { S.reading = false; render(); $('#readbtn').focus(); });
+  // pnp
+  $$('[data-pf]').forEach((c) => c.onchange = () => { S.pf[c.dataset.pf] = c.checked; render(); sayChanges(); });
+  on('pf-spoken', 'onchange', (e) => { S.pf.spoken = e.target.value; render(); sayChanges(); });
+  on('pf-tr', 'onchange', (e) => { S.pf.translate = e.target.value; render(); sayChanges(); });
+  on('pf-preset', 'onchange', (e) => { const p = PRESETS[e.target.value]; if (!p) return; Object.keys(S.pf).forEach((k) => { S.pf[k] = typeof S.pf[k] === 'string' ? '' : false; }); Object.assign(S.pf, p[1]); render(); $('#pf-preset').value = e.target.value; sayChanges(p[0]); });
+  on('pf-play', 'onclick', () => { const l = speech(S.item, S.pf.spoken, S.pf).filter((u) => !u.skipped); const ok = speak(l); say(ok ? 'Reading aloud.' : `No voice in this browser. It would say: ${speechText(l)}`); });
+  bindProps();
+}
+function sayChanges(name) { const ch = pnpChanges(S.item, S.pf).filter((c) => !c.startsWith('  ')); say(`${name ? name + ': ' : ''}${ch.length ? plural(ch.length, 'change') + '. ' + ch.join('. ') : 'nothing changes'}.`); }
+function bindProps() {
+  const on = (id, ev, fn) => { const e = $('#' + id); if (e) e[ev] = fn; };
+  const s = S.sel; const keep = (sel) => { const n = $(sel); n && n.focus(); };
+  on('it-lang', 'onchange', (e) => { snap(); S.item.lang = e.target.value; changed(e.target.value ? `The question is in ${langName(e.target.value)} (xml:lang).` : 'Language not set.'); keep('#it-lang'); });
+  on('it-mat', 'onclick', matDialog);
+  if (s.kind === 'img') {
+    const b = blk(s.key);
+    on('i-alt', 'onchange', (e) => { snap(); const v = e.target.value.trim(); b.alt = v; b.state = v ? 'described' : 'needs'; changed(v ? `Description saved: “${v}”.` : 'No description: ALT-01.'); keep('#i-alt'); });
+    on('i-deco', 'onchange', (e) => setDecorative(b.id, e.target.checked));
+    on('i-long', 'onclick', () => altDialog(b.id, 'long-description'));
+  }
+  if (s.kind === 'math') {
+    const seg = segAt(s.key, s.si);
+    on('m-say', 'onchange', (e) => { snap(); const v = e.target.value.trim(); if (v) seg.alabel = v; else delete seg.alabel; changed(v ? `The formula is read as “${v}”.` : 'The formula is read as MathML.'); keep('#m-say'); });
+    $$('input[name="m-tts"]').forEach((r) => r.onchange = () => setMathTts(s.key, s.si, r.value));
+    on('m-listen', 'onclick', () => { const t = seg.alabel || 'v equals s divided by t'; const ok = speak([{ text: t }]); say(seg.tts ? `${ok ? '' : 'No voice in this browser. '}A read-aloud tool skips it; a screen reader says “${t}”.` : `${ok ? 'Speaking' : 'No voice in this browser; it would say'}: “${t}”.`); });
+  }
+  if (s.kind === 'seg') {
+    const seg = segAt(s.key, s.si); const t = { key: s.key, si: s.si, text: seg.t, whole: true };
+    on('s-lang', 'onchange', (e) => { snap(); if (e.target.value) seg.lang = e.target.value; else delete seg.lang; changed(`“${seg.t}” is in ${langName(e.target.value) || 'the language of the question'}.`); keep('#s-lang'); });
+    $$('input[name="s-tts"]').forEach((r) => r.onchange = () => { snap(); if (r.value) seg.tts = r.value; else delete seg.tts; changed(`“${seg.t}”: ${TTS_SAY[r.value].toLowerCase()}.`); keep(`input[name="s-tts"][value="${r.value}"]`); });
+    on('s-pron', 'onclick', () => pronDialog(t)); on('s-gloss', 'onclick', () => (seg.cat && catById(S.item, seg.cat) && catById(S.item, seg.cat).cards.some((k) => k.support === 'glossary-on-screen') ? glossaryEdit(t, seg.cat) : glossaryDialog(t)));
+    on('s-trans', 'onclick', () => translateDialog(t));
+    on('s-kw', 'onchange', (e) => { snap(); if (e.target.checked) seg.kw = true; else delete seg.kw; changed(e.target.checked ? `“${seg.t}” is emphasised for key-word emphasis.` : 'Not emphasised.'); keep('#s-kw'); });
+  }
+  if (s.kind === 'block' || s.kind === 'img') {
+    const b = blk(s.key.split(':')[0]);
+    on('b-alt', 'onclick', () => altDialog(b.id));
+    on('b-lang', 'onchange', (e) => { snap(); if (e.target.value) b.lang = e.target.value; else delete b.lang; changed(`${BLOCKNAME(b, S.item)} is in ${langName(e.target.value) || 'the language of the question'}.`); keep('#b-lang'); });
+    $$('input[name="b-tts"]').forEach((r) => r.onchange = () => { snap(); if (r.value) b.tts = r.value; else delete b.tts; changed(`${BLOCKNAME(b, S.item)}: ${TTS_SAY[r.value].toLowerCase()}.`); keep(`input[name="b-tts"][value="${r.value}"]`); });
+    const A = () => (b.aria = b.aria || {});
+    const da = $('#d-aria'); if (da) da.ontoggle = () => { S.open.aria = da.open; };
+    on('a-label', 'onchange', (e) => { snap(); A().label = e.target.value.trim(); changed(e.target.value.trim() ? `Screen readers say “${e.target.value.trim()}” for ${BLOCKNAME(b, S.item)}.` : 'No label.'); keep('#a-label'); });
+    on('a-desc', 'onchange', (e) => { snap(); A().describedby = e.target.value; changed(e.target.value ? `${BLOCKNAME(b, S.item)} is described by ${BLOCKNAME(blk(e.target.value), S.item)} (aria-describedby).` : 'Not described by anything.'); keep('#a-desc'); });
+    on('a-live', 'onchange', (e) => { snap(); A().live = e.target.value; changed('Saved.'); keep('#a-live'); });
+    on('a-hidden', 'onchange', (e) => { snap(); A().hidden = e.target.checked; changed(e.target.checked ? `${BLOCKNAME(b, S.item)} is hidden from screen readers but still visible.` : 'Visible to screen readers.'); keep('#a-hidden'); });
+    on('a-crole', 'onchange', (e) => { snap(); b.crole = e.target.value; changed('Saved.'); keep('#a-crole'); });
+    on('a-role', 'onchange', (e) => { snap(); A().role = e.target.value.trim(); changed('Saved.'); keep('#a-role'); });
+  }
+}
+function wire() {
+  $$('[data-view]').forEach((b) => b.onclick = () => { S.view = b.dataset.view; render(); b.focus(); if (S.view === 'pnp') sayChanges(); });
+  $('#qnbtn').onclick = (e) => { const v = !$('#win').classList.contains('show-qn'); $('#win').classList.toggle('show-qn', v); e.currentTarget.setAttribute('aria-pressed', String(v)); };
+  $('#markupbtn').onclick = () => { S.markup = !S.markup; render(); $('#markupbtn').focus(); say(S.markup ? 'Alternatives and reading notes shown in the margin.' : 'Markup hidden.'); };
+  $('#readbtn').onclick = () => { S.reading = !S.reading; S.view = 'page'; render(); const p = $('#r-play'); p ? p.focus() : $('#readbtn').focus(); if (S.reading) say(`Read aloud: ${speechText(speech(S.item, S.rmode))}`); };
+  $('#altbtn').onclick = () => { const id = S.sel.key ? S.sel.key.split(':')[0] : 'p1'; altDialog(id); };
+  $('#altbtn').onmousedown = (e) => e.preventDefault();
+  $('#matbtn').onclick = matDialog;
+  document.addEventListener('keydown', (e) => {
+    if (!$('#scrim').hidden) return;
+    if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') { const a = document.activeElement; if (a && (a.closest('.ed') || a.dataset.img || a.dataset.math)) { e.preventDefault(); const r = a.getBoundingClientRect(), w = $('#win').getBoundingClientRect(); const sel = getSelection(); let x = r.left - w.left + 20, y = r.bottom - w.top; if (sel.rangeCount && a.closest('.ed')) { const rr = sel.getRangeAt(0).getBoundingClientRect(); if (rr.width || rr.height) { x = rr.left - w.left; y = rr.bottom - w.top + 2; } } contextMenu(x, y); } return; }
+    if (e.ctrlKey && e.altKey && (e.code === 'KeyM')) { e.preventDefault(); $('#altbtn').click(); return; }
+    if (e.ctrlKey && e.altKey && e.code === 'KeyG') { e.preventDefault(); const t = selTarget(); if (t && !t.block && !t.err && !t.math) glossaryDialog(t); return; }
+    if (e.ctrlKey && e.altKey && e.code === 'Space') { e.preventDefault(); $('#readbtn').click(); return; }
+    if (e.key === 'F6') { e.preventDefault(); const regs = [$('.blk.cur .ed') || $('.ed') || $('#desk'), $('#problems button') || $('#problems'), $('#pbody input, #pbody select, #pbody button, #pbody textarea')]; const k = regs.findIndex((r) => r && r.contains(document.activeElement) || r === document.activeElement); const n = regs[(k + (e.shiftKey ? regs.length - 1 : 1)) % regs.length]; n && n.focus(); return; }
+    if (e.key === 'Escape' && $('#menuhost').innerHTML) { closeMenu(true); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && !e.target.closest('input, textarea')) { e.preventDefault(); undo(); }
+  });
+  document.addEventListener('mousedown', (e) => { if ($('#menuhost').innerHTML && !e.target.closest('#menuhost')) closeMenu(false); });
+  $('#fillone').onclick = () => FILL[$('#fillsel').value]();
+  $('#fillall').onclick = () => { ['1', '2', '3', '4', '5', '6'].forEach((k) => FILL[k]()); say('All six paths filled in.'); };
+}
+const findSeg = (word) => { for (const key of allKeys()) { const list = arr(key); for (let si = 0; si < list.length; si++) { const s = list[si]; if (s.math) continue; const i = s.t.indexOf(word); if (i >= 0) return { key, si, a: i, z: i + word.length, text: word, whole: i === 0 && word.length === s.t.length }; } } return null; };
+const FILL = {
+  1() { const b = blk('p1'); if (b.cat) return; snap(); const c = ensureCat('alt-p1'); setCard(c, { support: 'sign-language', files: ['media/anna-ngt.mp4'], lang: '' }); b.cat = 'alt-p1'; changed(); },
+  2() { if (S.item.catalogs.some((c) => c.id.startsWith('glossary'))) return; snap(); const t = findSeg('average speed'); const c = ensureCat('glossary-average-speed'); setCard(c, { support: 'glossary-on-screen', html: 'The total distance divided by the total time.' }); claim(t, { cat: c.id }); markAll('average speed', 'cat', { cat: c.id }); changed(); },
+  3() { if (allKeys().some((k) => arr(k).some((s) => s.ssml))) return; snap(); const t = findSeg('km/h'); const x = { sub: { alias: 'kilometres per hour' } }; claim(t, { ssml: x }); markAll('km/h', 'ssml', () => ({ ssml: { sub: { alias: 'kilometres per hour' } } })); S.listened = true; changed(); },
+  4() { snap(); blk('img1').state = 'decorative'; blk('p2').segs.find((s) => s.math).tts = 'computer-read-aloud'; changed(); },
+  5() { snap(); S.item.mat.calc = 'basic'; changed(); },
+  6() { if (!blk('p1').cat) FILL[1](); S.view = 'pnp'; Object.assign(S.pf, PRESETS.signtts[1]); render(); },
+};
+init(); wire(); render();
+</script>
+</body>
+</html>

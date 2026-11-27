@@ -1,0 +1,50 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z"/><path d="M8 4.75v4M8 10.75v.5"/></symbol>
+  <symbol id="i-tip" viewBox="0 0 16 16"><path d="M5.5 10.5a4 4 0 1 1 5 0v1.75h-5z"/><path d="M6 14.25h4"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 16 16"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.75 3.5a6 6 0 0 1 0 9"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 16 16"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z"/><path d="M11 6l3.5 4M14.5 6L11 10"/></symbol>
+  <symbol id="i-alt" viewBox="0 0 16 16"><path d="M2.25 3.25h11.5v7.5H8.5L5 13.25v-2.5H2.25z"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 16 16"><path d="M3 2.75h7v10.5H3z"/><path d="M5 5h3M5 7.5h1M7 7.5h1M5 10h1M7 10h1"/><path d="M12 3v10"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 7 · Accessibility · variant B — “Review, as in Word”</h1>
+  <span class="note" style="margin:0">Select a word and press <kbd>Shift+F10</kbd>: glossary, translation, pronunciation, don’t read aloud. Alternatives (sign language, simpler wording…) show as <b>balloons in the margin</b>, like comments in Word. <b>Read aloud</b> says what a voice will say. The <b>Accessibility check</b> offers the fix. <b>Simulate PNP</b> shows a student’s view.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" class="qe-input" style="width:auto" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="qe-btn" type="button" id="fillone">Do it for me</button>
+  <button class="qe-btn" type="button" id="fillall">Fill in all six</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 A sign language video for a paragraph</li><li data-s="p2">2 A word in the glossary with its definition</li><li data-s="p3">3 How an abbreviation sounds, and listen</li><li data-s="p4">4 A decorative picture, and a formula not read aloud</li><li data-s="p5">5 A basic calculator as material</li><li data-s="p6">6 Simulate PNP: sign language + text-to-speech</li>
+</ol>
+
+<div class="stagew">
+<div class="window" id="win">
+  <div class="qe-commands">
+    <div class="tb"><div class="qe-menubar" role="menubar" aria-label="Main menu"><span class="qe-menutitle" role="menuitem" tabindex="0">File</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Edit</span><span class="qe-menutitle" role="menuitem" tabindex="-1">View</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Insert</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Item</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Review</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Help</span></div><span class="grow"></span>
+      <button class="qe-btn" type="button" id="altbtn" title="Ctrl+Alt+M"><svg class="i" aria-hidden="true"><use href="#i-alt"/></svg> Alternatives…</button>
+      <button class="qe-btn" type="button" id="readbtn" title="Ctrl+Alt+Space"><svg class="i" aria-hidden="true"><use href="#i-speak"/></svg> Read aloud</button>
+      <button class="qe-btn" type="button" id="matbtn"><svg class="i" aria-hidden="true"><use href="#i-tools"/></svg> Materials…</button>
+      <button class="qe-btn" type="button" id="markupbtn" aria-pressed="true">Show markup</button>
+      <button class="qe-btn" type="button" id="qnbtn" aria-pressed="false">QTI names</button></div>
+  </div>
+  <div class="qe-doctabs" role="tablist" aria-label="Open documents"><div class="qe-doctab-wrap"><span class="qe-doctab" role="tab" aria-selected="true" tabindex="0">Average speed •</span></div></div>
+  <div class="work">
+    <div class="desk-wrap">
+      <div id="readhost"></div>
+      <main class="desk" id="desk" aria-label="Document"></main>
+      <section class="dock" aria-labelledby="chk-t"><h2 class="dockh" id="chk-t">Accessibility check</h2><ul class="qe-problems" id="problems"></ul></section>
+    </div>
+    <aside class="props" aria-labelledby="props-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="props-t">Accessibility</h2></div><div class="pbody" id="pbody"></div></aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar"><span id="sb-probs"></span><span class="grow" id="sb-msg"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="pnp" aria-pressed="false">Simulate PNP</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span></footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+  <div id="menuhost"></div>
+</div>
+<p class="note">Keyboard: <kbd>Shift+F10</kbd> or the menu key on a selection, a picture or a formula · <kbd>Ctrl+Alt+M</kbd> alternatives for the paragraph · <kbd>Ctrl+Alt+Space</kbd> read aloud (Word) · a picture and a formula are tab stops · <kbd>F6</kbd> moves between the page, the accessibility check and Properties · <kbd>Ctrl+Z</kbd> undo. The text itself is not editable in this prototype (step 2).</p>
+</div>
