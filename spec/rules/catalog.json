@@ -543,7 +543,16 @@
       "severity": "error",
       "specRef": [
         "info§7.9#Derived_Coords",
-        "info§8.29#Enumerated_ShapeEnum"
+        "info§8.29#Enumerated_ShapeEnum",
+        "info§5.67.5#DataCharacteristic_HotspotChoice.Attr_coords",
+        "info§5.7.6#DataCharacteristic_AssociableHotspot.Attr_coords",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "info§5.92.5#DataCharacteristic_MediaInteraction.Attr_coords",
+        "info§5.67.4#DataCharacteristic_HotspotChoice.Attr_shape",
+        "info§5.7.5#DataCharacteristic_AssociableHotspot.Attr_shape",
+        "info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape",
+        "info§5.75.1#DataCharacteristic_Inside.Attr_shape"
       ],
       "source": [
         "info-model"
@@ -752,7 +761,8 @@
       "severity": "error",
       "specRef": [
         "bind-3.0.1#SchematronRules",
-        "info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration"
+        "info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration",
+        "info§5.34#Data_ContextDeclaration"
       ],
       "source": [
         "schematron:RULE_SET_INTERACTION_20B"
@@ -842,7 +852,9 @@
       "specRef": [
         "info§7.46#Derived_Value",
         "info§5.35#Data_CorrectResponse",
-        "info§8.13#Enumerated_BaseTypeEnum"
+        "info§8.13#Enumerated_BaseTypeEnum",
+        "info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type",
+        "info§7.46.2#DerivedCharacteristic_Value.Attr_base-type"
       ],
       "source": [
         "info-model"
@@ -909,7 +921,9 @@
       "check": "statische typecontrole per operator volgens info §2.11.",
       "severity": "error",
       "specRef": [
-        "info§2.11#Main2p11"
+        "info§2.11#Main2p11",
+        "info§5.94#Data_NumericLogic1toMany",
+        "info§5.85#Data_LogicPair"
       ],
       "source": [
         "info-model"
@@ -925,7 +939,9 @@
       "check": "geen van deze elementen als nakomeling.",
       "severity": "error",
       "specRef": [
-        "info§2.11#Main2p11"
+        "info§2.11#Main2p11",
+        "info§7.27#Derived_Number",
+        "info§5.102#Data_OutcomeProcessing"
       ],
       "source": [
         "info-model",
@@ -945,7 +961,8 @@
       "check": "base-type operanden = duration ⇒ fout; = float ⇒ waarschuwing.",
       "severity": "error",
       "specRef": [
-        "info§2.11#Main2p11"
+        "info§2.11#Main2p11",
+        "info§5.85#Data_LogicPair"
       ],
       "source": [
         "info-model"
@@ -961,7 +978,8 @@
       "check": "template ∈ {match_correct, map_response, map_response_point, CC2_*} ⇒ RESPONSE en SCORE(float, single) gedeclareerd + de eis per template.",
       "severity": "error",
       "specRef": [
-        "info§2.5.1#RPTemplate"
+        "info§2.5.1#RPTemplate",
+        "info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template"
       ],
       "source": [
         "info-model"
@@ -994,7 +1012,8 @@
       "severity": "error",
       "specRef": [
         "info§6.50#Abstract_TemplateRuleGroup",
-        "info§5.152#Data_TemplateDefault"
+        "info§5.152#Data_TemplateDefault",
+        "info§5.130#Data_SetValue"
       ],
       "source": [
         "info-model"
@@ -1010,7 +1029,8 @@
       "check": "naam ⇒ variabele bestaat, single, base-type integer/float/string volgens het attribuut.",
       "severity": "error",
       "specRef": [
-        "info§2.7#Main2p7"
+        "info§2.7#Main2p7",
+        "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures"
       ],
       "source": [
         "info-model"
@@ -1127,7 +1147,9 @@
       "check": "SCORE/MAXSCORE ⇒ base-type float; PASSED ⇒ base-type boolean (cardinality single).",
       "severity": "error",
       "specRef": [
-        "info§2.2.2#Variables"
+        "info§2.2.2#Variables",
+        "info§4.5#Root_OutcomeDeclaration",
+        "info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type"
       ],
       "source": [
         "info-model"
@@ -1180,7 +1202,9 @@
       "check": "voorouder qti-test-part/@navigation-mode = 'nonlinear' ⇒ waarschuwing.",
       "severity": "warning",
       "specRef": [
-        "info§2.8.3#Main2p8p3"
+        "info§2.8.3#Main2p8p3",
+        "info§5.23#Data_BranchRule",
+        "info§5.86#Data_LogicSingle"
       ],
       "source": [
         "info-model"
@@ -1408,7 +1432,10 @@
       "check": "count(qti-assessment-item-ref | qti-assessment-section | qti-assessment-section-ref | xi:include) ≥ 1.",
       "severity": "error",
       "specRef": [
-        "info§2.8#Main2p8"
+        "info§2.8#Main2p8",
+        "info§4.2#Root_AssessmentSection",
+        "info§5.6#Data_AssessmentItemRef",
+        "info§7.5#Derived_AssessmentSectionRef"
       ],
       "source": [
         "info-model"
@@ -1668,7 +1695,8 @@
         "info§5.57#Data_GapMatchInteraction",
         "info§5.60#Data_GraphicGapMatchInteraction",
         "info§5.55.5#DataCharacteristic_Gap.Attr_required",
-        "info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min"
+        "info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min",
+        "info§5.35#Data_CorrectResponse"
       ],
       "source": [
         "editor (ADR 0022, 0026)",
@@ -1706,7 +1734,9 @@
       "specRef": [
         "info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response",
         "info§7.4#Derived_AreaMapEntry",
-        "info§5.5#Data_AreaMapping"
+        "info§5.5#Data_AreaMapping",
+        "info§5.35#Data_CorrectResponse",
+        "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords"
       ],
       "source": [
         "editor (ADR 0022, 0030)",
@@ -1724,7 +1754,11 @@
       "severity": "error",
       "specRef": [
         "info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension",
-        "info§7.9#Derived_Coords"
+        "info§7.9#Derived_Coords",
+        "info§5.67#Data_HotspotChoice",
+        "info§5.7#Data_AssociableHotspot",
+        "info§5.128#Data_SelectPointInteraction",
+        "info§5.107#Data_PositionObjectInteraction"
       ],
       "source": [
         "editor (ADR 0013, 0022, 0030)",

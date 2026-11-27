@@ -9,19 +9,19 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.6% (661/7705)**.
+Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.7% (673/7705)**.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
 |---|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 0.0% (0/15) | 76.5% (13/17) | 0.0% (0/56) | 42.4% (25/59) |
-| Interacties en hun kind-elementen | 0.0% (0/41) | 36.6% (15/41) | 0.0% (0/2050) | 2.3% (48/2050) |
+| Item (declaraties, item body, stylesheets) | 0.0% (0/15) | 76.5% (13/17) | 0.0% (0/56) | 45.8% (27/59) |
+| Interacties en hun kind-elementen | 0.0% (0/41) | 46.3% (19/41) | 0.0% (0/2050) | 2.6% (53/2050) |
 | Response processing en expressietaal | 0.0% (0/73) | 98.6% (72/73) | 0.0% (0/72) | 54.2% (39/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/80) | 2.5% (2/80) | 0.0% (0/4363) | 4.6% (200/4363) |
 | Feedback (modal, block, inline, test) | 0.0% (0/8) | 25.0% (2/8) | 0.0% (0/194) | 8.2% (16/194) |
 | Templates (declaraties, processing, template-content) | 0.0% (0/18) | 72.2% (13/18) | 0.0% (0/253) | 11.5% (29/253) |
-| Toets (test, test part, sections, outcome processing) | 0.0% (0/27) | 51.9% (14/27) | 0.0% (0/119) | 10.1% (12/119) |
+| Toets (test, test part, sections, outcome processing) | 0.0% (0/27) | 55.6% (15/27) | 0.0% (0/119) | 10.1% (12/119) |
 | Stimulus | 0.0% (0/3) | 33.3% (1/3) | 0.0% (0/67) | 0.0% (0/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/42) | 9.5% (4/42) | 0.0% (0/21) | 9.5% (2/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/98) | 66.7% (78/117) | 0.0% (0/81) | 93.8% (76/81) |
@@ -30,8 +30,8 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.6% (661/7705)*
 
 | Category | UI | Tests |
 |---|---:|---:|
-| Item (declaraties, item body, stylesheets) | 0.0% (0/56) | 42.4% (25/59) |
-| Interacties en hun kind-elementen | 0.0% (0/2050) | 2.3% (48/2050) |
+| Item (declaraties, item body, stylesheets) | 0.0% (0/56) | 45.8% (27/59) |
+| Interacties en hun kind-elementen | 0.0% (0/2050) | 2.6% (53/2050) |
 | Response processing en expressietaal | 0.0% (0/72) | 54.2% (39/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4363) | 4.6% (200/4363) |
 | Feedback (modal, block, inline, test) | 0.0% (0/194) | 8.2% (16/194) |
@@ -58,9 +58,9 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.6% (661/7705)*
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1731; linked to at least one matrix row: 1646.
-- References to a section without a matrix row: 35.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 11.
+- Tests that name a spec reference: 1731; linked to at least one matrix row: 1678.
+- References to a section without a matrix row: 30.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 14.
 - References that match no matrix row (typo or stale anchor): 0.
 - References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute): 87 test refs, 17 distinct anchors.
   - `impl§3.7.9.3#audio-and-video-tracks` (4 tests)

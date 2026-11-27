@@ -318,7 +318,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `aantal en vorm van de komma-gescheiden waarden per @shape; poly met ongelijk eerste/laatste punt ⇒ waarschuwing; shape ellipse ⇒ waarschuwing (verouderd, gebruik circle of poly). qti-area-map-entry met een %-waarde ⇒ waarschuwing.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§7.9#Derived_Coords`, `info§8.29#Enumerated_ShapeEnum`
+- specRef: `info§7.9#Derived_Coords`, `info§8.29#Enumerated_ShapeEnum`, `info§5.67.5#DataCharacteristic_HotspotChoice.Attr_coords`, `info§5.7.6#DataCharacteristic_AssociableHotspot.Attr_coords`, `info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords`, `info§5.75.2#DataCharacteristic_Inside.Attr_coords`, `info§5.92.5#DataCharacteristic_MediaInteraction.Attr_coords`, `info§5.67.4#DataCharacteristic_HotspotChoice.Attr_shape`, `info§5.7.5#DataCharacteristic_AssociableHotspot.Attr_shape`, `info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape`, `info§5.75.1#DataCharacteristic_Inside.Attr_shape`
 - Bron: info-model
 - **Correctie (tegenstrijdigheid):** Voor shape default zegt het Information Model dat er geen coördinaten gegeven horen te worden, maar coords is in de XSD verplicht en het patroon eist minstens drie waarden. Om XSD-geldig te blijven schrijft de editor bij default coords die het hele beeld beslaan (0,0,100%,100%) en negeert ze bij het lezen.
 
@@ -453,7 +453,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `@identifier = 'QTI_CONTEXT' or @identifier = //qti-assessment-item/qti-context-declaration/@identifier.`
 - Categorie: spec
 - Ernst: error
-- specRef: `bind-3.0.1#SchematronRules`, `info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration`
+- specRef: `bind-3.0.1#SchematronRules`, `info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration`, `info§5.34#Data_ContextDeclaration`
 - Bron: schematron:RULE_SET_INTERACTION_20B
 
 ## PCI-02
@@ -509,7 +509,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `lexicale vorm per base-type (identifier = NCName, pair/directedPair = twee identifiers, point = twee gehele getallen, boolean = true/false, …); single ⇒ count(qti-value) = 1; record ⇔ @field-identifier en @base-type op elke qti-value.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§7.46#Derived_Value`, `info§5.35#Data_CorrectResponse`, `info§8.13#Enumerated_BaseTypeEnum`
+- specRef: `info§7.46#Derived_Value`, `info§5.35#Data_CorrectResponse`, `info§8.13#Enumerated_BaseTypeEnum`, `info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type`, `info§7.46.2#DerivedCharacteristic_Value.Attr_base-type`
 - Bron: info-model
 
 ## MAP-01
@@ -553,7 +553,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `statische typecontrole per operator volgens info §2.11.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.11#Main2p11`
+- specRef: `info§2.11#Main2p11`, `info§5.94#Data_NumericLogic1toMany`, `info§5.85#Data_LogicPair`
 - Bron: info-model
 
 ## EXPR-02
@@ -564,7 +564,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `geen van deze elementen als nakomeling.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.11#Main2p11`
+- specRef: `info§2.11#Main2p11`, `info§7.27#Derived_Number`, `info§5.102#Data_OutcomeProcessing`
 - Bron: info-model, schematron:RULE_SET_GENERAL_1
 - **Correctie (opmerking):** Uitbreiding van RP-01: de Schematron controleert alleen drie van de acht, en alleen in item-RP.
 
@@ -576,7 +576,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `base-type operanden = duration ⇒ fout; = float ⇒ waarschuwing.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.11#Main2p11`
+- specRef: `info§2.11#Main2p11`, `info§5.85#Data_LogicPair`
 - Bron: info-model
 
 ## RPT-01
@@ -587,7 +587,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `template ∈ {match_correct, map_response, map_response_point, CC2_*} ⇒ RESPONSE en SCORE(float, single) gedeclareerd + de eis per template.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.5.1#RPTemplate`
+- specRef: `info§2.5.1#RPTemplate`, `info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template`
 - Bron: info-model
 
 ## RPT-02
@@ -609,7 +609,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `doelvariabele bestaat, is van de juiste soort en heeft hetzelfde base-type en dezelfde cardinality als de expressie.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§6.50#Abstract_TemplateRuleGroup`, `info§5.152#Data_TemplateDefault`
+- specRef: `info§6.50#Abstract_TemplateRuleGroup`, `info§5.152#Data_TemplateDefault`, `info§5.130#Data_SetValue`
 - Bron: info-model
 
 ## TPL-02
@@ -620,7 +620,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `naam ⇒ variabele bestaat, single, base-type integer/float/string volgens het attribuut.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.7#Main2p7`
+- specRef: `info§2.7#Main2p7`, `info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures`
 - Bron: info-model
 
 ## FB-01
@@ -697,7 +697,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `SCORE/MAXSCORE ⇒ base-type float; PASSED ⇒ base-type boolean (cardinality single).`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.2.2#Variables`
+- specRef: `info§2.2.2#Variables`, `info§4.5#Root_OutcomeDeclaration`, `info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type`
 - Bron: info-model
 - **Correctie (opmerking):** Officiële voorbeelden declareren SCORE soms als integer. Blijft een fout (MUST in info §2.2.2.3); bij import biedt de editor aan het type naar float om te zetten en controleert dan de regels die SCORE zetten (integer-expressies vragen qti-integer-to-float).
 
@@ -731,7 +731,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `voorouder qti-test-part/@navigation-mode = 'nonlinear' ⇒ waarschuwing.`
 - Categorie: spec
 - Ernst: warning
-- specRef: `info§2.8.3#Main2p8p3`
+- specRef: `info§2.8.3#Main2p8p3`, `info§5.23#Data_BranchRule`, `info§5.86#Data_LogicSingle`
 - Bron: info-model
 
 ## TEST-02
@@ -877,7 +877,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `count(qti-assessment-item-ref | qti-assessment-section | qti-assessment-section-ref | xi:include) ≥ 1.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.8#Main2p8`
+- specRef: `info§2.8#Main2p8`, `info§4.2#Root_AssessmentSection`, `info§5.6#Data_AssessmentItemRef`, `info§7.5#Derived_AssessmentSectionRef`
 - Bron: info-model
 
 ## LANG-01
@@ -1042,7 +1042,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `aantal waarden ∉ [min, max] (max 0 = onbegrensd) ⇒ error; per keuze- of gebied-identifier: aantal paren > match-max (≠ 0) ⇒ error; gap match (niet graphic gap match): gap-identifier meer dan eens ⇒ error. Waarde met onbekende keuze-identifier of omgekeerd directedPair ⇒ error. Gap met required='true' of keuze/gebied met match-min ≥ 1 te weinig in de sleutel ⇒ error.`
 - Categorie: authoring
 - Ernst: error
-- specRef: `info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response`, `info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices`, `info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations`, `info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max`, `info§5.57#Data_GapMatchInteraction`, `info§5.60#Data_GraphicGapMatchInteraction`, `info§5.55.5#DataCharacteristic_Gap.Attr_required`, `info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min`
+- specRef: `info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response`, `info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices`, `info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations`, `info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max`, `info§5.57#Data_GapMatchInteraction`, `info§5.60#Data_GraphicGapMatchInteraction`, `info§5.55.5#DataCharacteristic_Gap.Attr_required`, `info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min`, `info§5.35#Data_CorrectResponse`
 - Bron: editor (ADR 0022, 0026), ontwerp 3a
 
 ## AUTH-12
@@ -1064,7 +1064,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `∀ punt p in correct-response: eerste qti-area-map-entry die p bevat heeft mapped-value > 0; anders warning.`
 - Categorie: authoring
 - Ernst: warning
-- specRef: `info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response`, `info§7.4#Derived_AreaMapEntry`, `info§5.5#Data_AreaMapping`
+- specRef: `info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response`, `info§7.4#Derived_AreaMapEntry`, `info§5.5#Data_AreaMapping`, `info§5.35#Data_CorrectResponse`, `info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords`
 - Bron: editor (ADR 0022, 0030), ontwerp 3b
 
 ## AUTH-14
@@ -1075,7 +1075,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Controle: `@data-qte-not-drawn aanwezig (≠ 'false', ≠ '') ⇒ error.`
 - Categorie: authoring
 - Ernst: error
-- specRef: `info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension`, `info§7.9#Derived_Coords`
+- specRef: `info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension`, `info§7.9#Derived_Coords`, `info§5.67#Data_HotspotChoice`, `info§5.7#Data_AssociableHotspot`, `info§5.128#Data_SelectPointInteraction`, `info§5.107#Data_PositionObjectInteraction`
 - Bron: editor (ADR 0013, 0022, 0030), ontwerp 3b
 
 ## AUTH-15
