@@ -74,6 +74,14 @@ export {
   type JsonValue,
   type RpEngineInputLike,
 } from './engine-adapter';
+export {
+  traceTypeOf,
+  type TraceAssignment,
+  type TraceEvent,
+  type TracePhase,
+  type TraceSink,
+  type TraceType,
+} from './trace';
 export { createTestEnvironment, type ItemSession } from './test-environment';
 export {
   createItemSession,

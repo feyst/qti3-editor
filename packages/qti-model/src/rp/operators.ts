@@ -71,15 +71,19 @@ export function evaluate(el: XmlElement, ctx: RpContext): Value {
   const op = el.ns === QTI_ASI_NAMESPACE ? OPERATORS[el.name] : undefined;
   if (!op) {
     report(ctx, 'rp.unknown-expression', { element: el.name });
+    ctx.trace?.expression(el, null);
     return null;
   }
   const evalChildren = (): Value[] => expressionChildren(el).map((c) => evaluate(c, ctx));
   try {
     const args = op.lazy ? [] : evalChildren();
-    return op.run({ el, ctx, args }, evalChildren);
+    const result = op.run({ el, ctx, args }, evalChildren);
+    ctx.trace?.expression(el, result);
+    return result;
   } catch (e) {
     if (e instanceof QtiProcessingError) {
       report(ctx, e.code, { ...e.params, element: el.name });
+      ctx.trace?.expression(el, null);
       return null;
     }
     throw e;

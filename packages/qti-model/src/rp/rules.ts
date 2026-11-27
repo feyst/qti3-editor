@@ -9,6 +9,7 @@ import { report, type RpContext } from './context';
 import type { Declaration, VariableKind } from './declarations';
 import { QtiProcessingError } from './errors';
 import { evaluate } from './operators';
+import { traceTypeOf, type TraceAssignment } from './trace';
 import {
   container,
   float,
@@ -54,24 +55,20 @@ function executeRule(rule: XmlElement, ctx: RpContext): Signal {
     switch (name) {
       case 'qti-set-outcome-value':
         // info§5.130#Data_SetValue
-        setValue(rule, ctx, 'outcome');
-        return 'continue';
+        return traced(rule, ctx, setValue(rule, ctx, 'outcome'));
       case 'qti-set-template-value':
-        setValue(rule, ctx, 'template');
-        return 'continue';
+        return traced(rule, ctx, setValue(rule, ctx, 'template'));
       case 'qti-set-correct-response':
-        setCorrectResponse(rule, ctx);
-        return 'continue';
+        return traced(rule, ctx, setCorrectResponse(rule, ctx));
       case 'qti-set-default-value':
-        setDefaultValue(rule, ctx);
-        return 'continue';
+        return traced(rule, ctx, setDefaultValue(rule, ctx));
       case 'qti-lookup-outcome-value':
         // info§5.87#Data_LookupOutcomeValue
-        lookupOutcomeValue(rule, ctx);
-        return 'continue';
+        return traced(rule, ctx, lookupOutcomeValue(rule, ctx));
       case 'qti-exit-response': // info§6.39.5
       case 'qti-exit-test': // info§6.32.5
       case 'qti-exit-template': // info§6.50.2
+        ctx.trace?.emit(rule, { kind: 'exit' });
         return 'exit';
       case 'qti-template-constraint': {
         // info§5.150#Data_TemplateConstraint
@@ -85,6 +82,7 @@ function executeRule(rule: XmlElement, ctx: RpContext): Signal {
           // processing continues with the rule after the constraint.
           if (ctx.state.restarts + 1 < ctx.policy.maxTemplateAttempts) {
             ctx.state.restarts++;
+            ctx.trace?.emit(rule, { kind: 'template-restart' });
             throw new TemplateRestart();
           }
           ctx.state.exhausted = true;
@@ -95,7 +93,7 @@ function executeRule(rule: XmlElement, ctx: RpContext): Signal {
             if (d.kind === 'template') ctx.values.set(d.identifier, d.defaultValue);
           }
         }
-        return 'continue';
+        return traced(rule, ctx, undefined);
       }
       default:
         report(ctx, 'rp.unsupported-rule', { element: name });
@@ -110,6 +108,20 @@ function executeRule(rule: XmlElement, ctx: RpContext): Signal {
   }
 }
 
+/** Emits the `rule` event of a rule that ran (trace.ts) and continues. */
+function traced(rule: XmlElement, ctx: RpContext, assigned: TraceAssignment | undefined): Signal {
+  ctx.trace?.emit(rule, { kind: 'rule', ...(assigned ? { assigned } : {}) });
+  return 'continue';
+}
+
+function assignment(
+  target: TraceAssignment['target'],
+  variable: string,
+  value: Value,
+): TraceAssignment {
+  return { target, variable, value, type: traceTypeOf(value) };
+}
+
 function firstExpression(rule: XmlElement, ctx: RpContext): Value | undefined {
   const expr = qtiChildren(rule)[0];
   return expr ? evaluate(expr, ctx) : undefined;
@@ -117,6 +129,21 @@ function firstExpression(rule: XmlElement, ctx: RpContext): Value | undefined {
 
 /** if / else-if / else (info§5.114-5.117): a NULL condition counts as false. */
 function executeCondition(cond: XmlElement, ctx: RpContext): Signal {
+  const decided = (branch: XmlElement | undefined): void => {
+    if (!ctx.trace) return;
+    const taken = !branch
+      ? null
+      : IF_BRANCH.test(branch.name)
+        ? branch.name.endsWith('-else-if')
+          ? 'else-if'
+          : 'if'
+        : 'else';
+    ctx.trace.emit(cond, {
+      kind: 'branch',
+      taken,
+      takenPath: branch ? ctx.trace.pathOf(branch) : null,
+    });
+  };
   for (const branch of qtiChildren(cond)) {
     const kids = qtiChildren(branch);
     if (IF_BRANCH.test(branch.name)) {
@@ -124,14 +151,17 @@ function executeCondition(cond: XmlElement, ctx: RpContext): Signal {
       if (!test) continue;
       const v = evaluate(test, ctx);
       if (v?.cardinality === 'single' && v.baseType === 'boolean' && v.value === true) {
+        decided(branch);
         for (const r of rest) if (executeRule(r, ctx) === 'exit') return 'exit';
         return 'continue';
       }
     } else if (ELSE_BRANCH.test(branch.name)) {
+      decided(branch);
       for (const r of kids) if (executeRule(r, ctx) === 'exit') return 'exit';
       return 'continue';
     }
   }
+  decided(undefined);
   return 'continue';
 }
 
@@ -181,7 +211,11 @@ function declared(
   return decl;
 }
 
-function setValue(rule: XmlElement, ctx: RpContext, kind: 'outcome' | 'template'): void {
+function setValue(
+  rule: XmlElement,
+  ctx: RpContext,
+  kind: 'outcome' | 'template',
+): TraceAssignment | undefined {
   const decl = declared(rule, ctx, [kind, 'builtin']);
   if (!decl) return;
   const v = firstExpression(rule, ctx);
@@ -192,9 +226,10 @@ function setValue(rule: XmlElement, ctx: RpContext, kind: 'outcome' | 'template'
     return;
   }
   ctx.values.set(decl.identifier, c);
+  return ctx.trace ? assignment('value', decl.identifier, c) : undefined;
 }
 
-function setCorrectResponse(rule: XmlElement, ctx: RpContext): void {
+function setCorrectResponse(rule: XmlElement, ctx: RpContext): TraceAssignment | undefined {
   const decl = declared(rule, ctx, ['response']);
   if (!decl) return;
   const v = firstExpression(rule, ctx);
@@ -205,9 +240,10 @@ function setCorrectResponse(rule: XmlElement, ctx: RpContext): void {
     return;
   }
   ctx.correctResponses.set(decl.identifier, c);
+  return ctx.trace ? assignment('correct-response', decl.identifier, c) : undefined;
 }
 
-function setDefaultValue(rule: XmlElement, ctx: RpContext): void {
+function setDefaultValue(rule: XmlElement, ctx: RpContext): TraceAssignment | undefined {
   const decl = declared(rule, ctx, ['response', 'outcome', 'template', 'context']);
   if (!decl) return;
   const v = firstExpression(rule, ctx);
@@ -218,10 +254,11 @@ function setDefaultValue(rule: XmlElement, ctx: RpContext): void {
     return;
   }
   ctx.defaults.set(decl.identifier, c);
+  return ctx.trace ? assignment('default-value', decl.identifier, c) : undefined;
 }
 
 /** info§5.87: look the source up in the outcome's `qti-match-table` or `qti-interpolation-table`. */
-function lookupOutcomeValue(rule: XmlElement, ctx: RpContext): void {
+function lookupOutcomeValue(rule: XmlElement, ctx: RpContext): TraceAssignment | undefined {
   const decl = declared(rule, ctx, ['outcome']);
   if (!decl) return;
   const table = decl.lookup;
@@ -235,11 +272,9 @@ function lookupOutcomeValue(rule: XmlElement, ctx: RpContext): void {
   const source = firstExpression(rule, ctx);
   if (source === undefined) return;
   if (source === null) {
-    ctx.values.set(
-      decl.identifier,
-      ctx.policy.lookupNullSource === 'default' ? parse(table.defaultValue) : null,
-    );
-    return;
+    const v = ctx.policy.lookupNullSource === 'default' ? parse(table.defaultValue) : null;
+    ctx.values.set(decl.identifier, v);
+    return ctx.trace ? assignment('value', decl.identifier, v) : undefined;
   }
   if (
     source.cardinality !== 'single' ||
@@ -257,5 +292,7 @@ function lookupOutcomeValue(rule: XmlElement, ctx: RpContext): void {
     table.kind === 'match'
       ? table.entries.find((e) => e.source === x)
       : table.entries.find((e) => (e.includeBoundary ? x >= e.source : x > e.source));
-  ctx.values.set(decl.identifier, hit ? parse(hit.target) : parse(table.defaultValue));
+  const stored = hit ? parse(hit.target) : parse(table.defaultValue);
+  ctx.values.set(decl.identifier, stored);
+  return ctx.trace ? assignment('value', decl.identifier, stored) : undefined;
 }

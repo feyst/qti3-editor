@@ -2,6 +2,7 @@ import type { ModelMessage } from '../messages';
 import type { XmlElement } from '../xml/nodes';
 import type { Declaration } from './declarations';
 import type { ImageSize } from './geometry';
+import type { Tracer } from './trace';
 import type { Value } from './value';
 
 /**
@@ -98,6 +99,8 @@ export interface RpContext {
   readonly policy: RpPolicy;
   readonly messages: ModelMessage[];
   readonly environment: TestEnvironment | undefined;
+  /** Present only when the caller asked for a trace (trace.ts); every use is guarded by it. */
+  readonly trace: Tracer | undefined;
   /**
    * Pixel size of the image of the interaction bound to a response, by response identifier: read
    * from the item body (`readImageSizes`) or given in the options. Percentages in an area mapping

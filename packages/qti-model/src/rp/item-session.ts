@@ -35,6 +35,7 @@ import {
   runTemplateProcessing,
   type ProcessingOptions,
 } from './processing';
+import type { TraceSink } from './trace';
 import { bool, float, single, type Value } from './value';
 
 export type SessionState = 'initial' | 'interacting' | 'closed';
@@ -57,6 +58,8 @@ export interface ItemSessionOptions extends Pick<
    * (ADR 0033 nr. 4).
    */
   maxAttempts?: number;
+  /** Trace of every run; events carry `attempt` (0 for template processing). See trace.ts. */
+  trace?: TraceSink;
 }
 
 export interface SubmitOptions {
@@ -130,7 +133,19 @@ export function createItemSession(
   options: ItemSessionOptions = {},
 ): ItemAttemptSession {
   const adaptive = asBool(item.attributes['adaptive']);
-  const base: ProcessingOptions = options;
+  // Trace events get the number of the attempt they belong to (0: template processing).
+  let currentAttempt = 0;
+  const { trace, ...rest } = options;
+  const base: ProcessingOptions = {
+    ...rest,
+    ...(trace
+      ? {
+          trace: (e) => {
+            trace({ ...e, attempt: currentAttempt });
+          },
+        }
+      : {}),
+  };
 
   const ownTemplate =
     options.templateValues === undefined &&
@@ -254,6 +269,7 @@ export function createItemSession(
         Object.entries(responses).filter(([k]) => !pressIds.has(k)),
       );
       const buttons = Object.fromEntries([...pressIds].map((k) => [k, bool(isTrue(submitted[k]))]));
+      currentAttempt = attempts.length + 1;
       const result = run(
         { ...carried, ...submitted, ...buttons },
         adaptive ? { ...outcomes } : undefined,

@@ -29,6 +29,14 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
   (`runItemSession({ itemXml, attempts: [{ responses, duration? }], seed?, maxAttempts? })`).
   Tests: `test/item-session.test.ts` (voorbeeld ADR 0029).
 
+- Trace-callback (ADR 0034 nr. 2, `src/rp/trace.ts`): `ProcessingOptions.trace` en
+  `ItemSessionOptions.trace`; events `expression` (post-order, value + type incl. NULL), `rule`
+  (met `assigned`), `branch` (genomen tak + pad), `exit`, `template-restart`; padvorm van de
+  validatielaag, `source` bij RP-templates, `attempt` bij sessies. Zonder callback geen `Tracer`
+  (`ctx.trace` is undefined, elke plek is `ctx.trace?.`-bewaakt). Contract aan ontwerper-a gestuurd
+  voor `scoring.md`. Tests: `test/trace.test.ts` (groep A-G) en
+  `packages/conformance/src/rp/trace-equivalence.test.ts` (alle RP-gevallen met en zonder trace gelijk).
+
 ## Open
 - Voorbeeld 0029: `FEEDBACK` is `multiple`, dus twee hint-pogingen geven `HINT_HINT_1` twee keer
   in de container (adaptief neemt outcomes mee). Een speler toont dat eenmalig; de RP-regel kan

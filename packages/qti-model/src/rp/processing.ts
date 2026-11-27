@@ -17,6 +17,7 @@ import { readDeclarations, type Declaration } from './declarations';
 import { executeRules, TemplateRestart } from './rules';
 import { evaluate } from './operators';
 import { readImageSizes } from './image-size';
+import { Tracer, type TraceSink } from './trace';
 import type { ImageSize } from './geometry';
 import { standardTemplate } from './templates';
 import { int, float, isNumericType, single, type Value } from './value';
@@ -56,6 +57,8 @@ export interface ProcessingOptions {
    * carries from the previous attempt (info§2.5; see `createItemSession`).
    */
   outcomes?: Readonly<Record<string, Value>>;
+  /** Callback that receives a trace of the run (contract in trace.ts). Absent: no tracing work. */
+  trace?: TraceSink;
 }
 
 export interface ProcessingResult {
@@ -107,6 +110,7 @@ export function createContext(root: XmlElement, options: ProcessingOptions = {})
     policy: { ...DEFAULT_POLICY, ...options.policy },
     messages,
     environment: options.environment,
+    trace: options.trace ? new Tracer(options.trace, root) : undefined,
     imageSizes: new Map([...readImageSizes(root), ...Object.entries(options.imageSizes ?? {})]),
     state: { restarts: 0, exhausted: false },
   };
@@ -192,13 +196,18 @@ function responseRules(
   const uri = rp.attributes['template'];
   if (uri === undefined) return rp;
   const std = standardTemplate(uri);
-  if (std) return std;
+  if (std) {
+    ctx.trace?.addRoot(std, uri);
+    return std;
+  }
   if (!options.resolveTemplate) {
     report(ctx, 'rp.template-unavailable', { template: uri });
     return undefined;
   }
   try {
-    return parseXml(options.resolveTemplate(uri)).root;
+    const external = parseXml(options.resolveTemplate(uri)).root;
+    ctx.trace?.addRoot(external, uri);
+    return external;
   } catch (e) {
     report(ctx, 'rp.template-unavailable', {
       template: uri,
@@ -218,6 +227,7 @@ export function runResponseProcessing(
 ): ProcessingResult {
   const ctx = createContext(item, options);
   const rp = child(item, 'qti-response-processing');
+  if (ctx.trace) ctx.trace.phase = 'response';
   const rules = rp ? responseRules(rp, ctx, options) : undefined;
   const signal = rules ? executeRules(rules, ctx) : 'continue';
   return resultOf(ctx, signal === 'exit');
@@ -247,6 +257,7 @@ export function runTemplateProcessing(
 ): TemplateProcessingResult {
   const ctx = createContext(item, options);
   const tp = child(item, 'qti-template-processing');
+  if (ctx.trace) ctx.trace.phase = 'template';
   if (tp) {
     for (;;) {
       try {
@@ -284,6 +295,7 @@ export function runOutcomeProcessing(
 ): ProcessingResult {
   const ctx = createContext(test, options);
   const op = child(test, 'qti-outcome-processing');
+  if (ctx.trace) ctx.trace.phase = 'outcome';
   const signal = op ? executeRules(op, ctx) : 'continue';
   return resultOf(ctx, signal === 'exit');
 }
