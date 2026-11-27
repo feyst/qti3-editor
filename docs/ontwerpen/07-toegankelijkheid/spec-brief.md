@@ -76,7 +76,7 @@ volgorde:
 | Element | Inhoud | specRef |
 |---|---|---|
 | `qti-calculator*` | `qti-calculator-type` (basic, standard, scientific, graphing), `qti-description` (tekst, verplicht), `qti-calculator-info?` (`qti-file-href` + `qti-resource-icon?`, `@mime-type`, `@label`) | `info§5.24#Data_Calculator` |
-| `qti-rule*` (liniaal) | `qti-description`, dan `qti-rule-system-si` of `-us`: `qti-minimum-length` (geheel getal), `qti-minor-increment?`, `qti-major-increment`, elk met `@unit` (SI: Millimeter, Centimeter, Meter, Kilometer; US: Inch, Foot, Yard, Mile) | `info§5.126#Data_Rule` |
+| `qti-rule*` (liniaal) | `qti-description`, dan `qti-rule-system-si` of `-us`: `qti-minimum-length` (geheel getal, **zonder** `@unit`: "using the units defined for the major increments", `info§5.127.1`/`§5.164.1`), `qti-minor-increment?` en `qti-major-increment`, elk met verplichte `@unit` (SI: Millimeter, Centimeter, Meter, Kilometer; US: Inch, Foot, Yard, Mile) | `info§5.126#Data_Rule` |
 | `qti-protractor*` (gradenboog) | `qti-description`, dan `qti-increment-si` (unit Radian) of `qti-increment-us` (Degree, Minute, Second), met minor?/major increment | `info§5.110#Data_Protractor` |
 | `qti-digital-material*` | `qti-file-href` + `qti-resource-icon?`, `@mime-type`, `@label` | `info§5.80#Data_ItemFileInfo` |
 | `qti-physical-material*` | vrije tekst (bijv. "kladpapier") | `info§5.33.5` |
