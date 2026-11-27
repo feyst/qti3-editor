@@ -201,7 +201,7 @@ function defaultCond(i) { const n = nodeIndex(CUR).get(i); const r = CUR.rows[i]
 function wireCondFields(c) { $('#c-what').onchange = () => { const k = readCond(); const nc = { ...c, ...(k.c || {}), what: $('#c-what').value, of: '' }; if (nc.what === 'sec') nc.of = (CUR.rows.find((r) => r.k === 'sec') || {}).id; if (nc.what === 'item') nc.of = (CUR.rows.find((r) => r.k === 'item') || {}).ref; nc.op = $('#c-op').value; nc.n = $('#c-n').value; $('#c-host').innerHTML = condFields(nc); wireCondFields(nc); $('#c-what').focus(); }; }
 function jumpDialog(i) {
   const r = CUR.rows[i]; const c = defaultCond(i);
-  const after = CUR.rows.map((x, k) => ({ x, k })).filter(({ x, k }) => k >= blockEnd(CUR, i) && x.k !== 'part' && partOf(CUR, k) === partOf(CUR, i) || false);
+  const after = CUR.rows.map((x, k) => ({ x, k })).filter(({ x, k }) => k >= blockEnd(CUR, i) && x.k !== 'part' && (partOf(CUR, k) || {}).i === (partOf(CUR, i) || {}).i);
   const nextSec = after.find(({ x }) => x.k === 'sec');
   const d = openDialog(`<div class="qe-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="width:600px"><div class="qe-dialog-title" id="dlg-t">Jump after ${esc(nameOf(i))}</div><div class="qe-dialog-body">
     <p class="help" style="margin:0">Checked when students finish ${esc(nameOf(i))}. Jumps only go forward and only work when students go through the part in order.</p>
@@ -277,8 +277,8 @@ function runHTML() {
     <button class="qe-btn qe-btn-default" type="button" id="newrun" title="F9">New run</button>
     <label>Answers <select class="qe-input" id="rmode" style="width:auto"><option value="mixed" ${S.mode === 'mixed' ? 'selected' : ''}>Some right, some wrong (from the seed)</option><option value="right" ${S.mode === 'right' ? 'selected' : ''}>All right</option><option value="wrong" ${S.mode === 'wrong' ? 'selected' : ''}>All wrong</option><option value="lowA" ${S.mode === 'lowA' ? 'selected' : ''}>Wrong in the first section, then right</option></select></label>
     <span class="grow"></span></div>
-    ${err ? `<p class="err-t">${esc(err)}</p>` : `<p class="runres" id="runres"><b>${esc(resultLine())}</b> · ${plural(res.order.length, 'question')} asked: ${esc(res.order.join(', '))}${res.steps.length ? ` · ${esc(res.steps.join('; '))}` : ''}</p>
-    <details class="adv"><summary>How this score was worked out</summary><p class="help">Every question ran in the app’s item session with its own tries; after each answer the test’s outcome processing ran (createTestEnvironment + runOutcomeProcessing). Test results after the last answer:</p><div class="outs">${outs}</div></details>`}</div>`;
+    ${err ? `<p class="err-t">${esc(err)}</p>` : `<p class="runres" id="runres"><b>${esc(resultLine())}</b> · ${plural(res.order.length, 'question')} asked${res.order.length <= 12 ? `: ${esc(res.order.join(', '))}` : ''}${res.steps.length ? ` · ${esc(res.steps.join('; '))}` : ''}</p>
+    <details class="adv"><summary>How this score was worked out</summary><p class="help">Order in this run: ${esc(res.order.join(', '))}.</p><p class="help">Every question ran in the app’s item session with its own tries; after each answer the test’s outcome processing ran (createTestEnvironment + runOutcomeProcessing). Test results after the last answer:</p><div class="outs">${outs}</div></details>`}</div>`;
 }
 
 // ---------- render & bind ----------
@@ -356,6 +356,7 @@ function treeKey(e) {
   const vis = [-1, ...visibleRows()]; const k = vis.indexOf(S.cur);
   if (e.altKey && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveRow(e.key === 'ArrowUp' ? -1 : 1); return; }
   if (e.altKey && e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); nest(e.key === 'ArrowRight' ? 1 : -1); return; }
+  if (e.altKey && e.shiftKey && (e.key === '1' || e.code === 'Digit1' || e.key === 'a' || e.key === 'A' || e.code === 'KeyA')) { e.preventDefault(); const all = e.code === 'KeyA' || e.key === 'a' || e.key === 'A'; CUR.rows.forEach((x) => { if (x.k === 'sec') x.collapsed = !all; }); if (!all && CUR.rows[S.cur] && CUR.rows[S.cur].k === 'item') { const n = nodeIndex(CUR).get(S.cur); let top = n; while (top.parent && top.parent.row.k === 'sec') top = top.parent; S.cur = top.i; } render(); focusRow(); say(all ? 'Everything shown.' : 'Only the headings are shown. Press → on a section to open it.'); return; }
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const r = CUR.rows[S.cur];
   if (e.key === 'ArrowDown') { e.preventDefault(); if (k < vis.length - 1) select(vis[k + 1]); }

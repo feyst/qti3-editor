@@ -7,6 +7,12 @@ voorbeeldberekening via `createTestEnvironment` + `runOutcomeProcessing` (gebund
 rekenaar. Map: `08-toets-samensteller/variant-b/` met `bron/`. Niet committen; richting in drie zinnen.
 
 ## Klaar
+- **Stap 8 variant B "De toets als overzicht"**: opgeleverd en gerapporteerd aan de lead.
+  - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `paths.mjs`, `axe.mjs`.
+  - Tests: 53 controles 0 fouten in Chromium en WebKit; axe schoon in 13 toestanden, licht en donker;
+    XML XSD-geldig in libxml2 en Xerces; regelcatalogus: alleen TEST-08 op de lege beginstand.
+  - Bevindingen: overgeslagen vragen tellen mee in OUTCOME_MAXIMUM (vraag voor de spec-analist);
+    sprong op punten in een simultaan part (voorstel-warning); voorstel `createTestSession` voor model-dev.
 - **Stap 6 variant B "Velden, zoals in Word"**: opgeleverd en gerapporteerd aan de lead.
   - `index.html`, `kaart.md` (elk element, klikbaar of ontwerp), `rationale.md`.
   - `bron/`: onderdelen van `index.html`, `build.sh`, `build-engine.mjs`, `engine-entry.ts`,
@@ -20,12 +26,11 @@ rekenaar. Map: `08-toets-samensteller/variant-b/` met `bron/`. Niet committen; r
 - Eerdere stappen: 3b (ADR 0027), 3c (ADR 0032), 0b (ADR 0028/0031), 4 (ADR 0034) zijn besloten.
 
 ## Bezig
-- Stap 8: begonnen. Richting "De toets als overzicht (Word-overzichtsweergave)": secties zijn koppen,
-  items regels; Alt+Shift+pijlen verplaatsen, Tab/Shift+Tab nesten; instellingen per niveau met
-  herkomst ("from Section A") zoals Word's Reveal formatting; sprongen als zin; doorloop met seed.
+- Niets.
 
 ## Volgende stap
-- Wachten op de lead of de jury (stap 5 en 6).
+- Wachten op de lead of de jury (stap 5, 6 en 8).
+- **Na een wijziging in stap 8**: als bij stap 6, met `<B>` = `docs/ontwerpen/08-toets-samensteller/variant-b/bron`.
 - **Na een wijziging in stap 6** (`<B>` = `docs/ontwerpen/06-template-items/variant-b/bron`):
   bewerk `bron/*`, niet `index.html`; `sh <B>/build.sh`; `node <B>/paths.mjs chromium|webkit` en
   `node <B>/axe.mjs chromium|webkit`; valideer `$OUT/*.xml` met `spec/tools/validate.mjs` en

@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test builder B</title>
+<!-- Style = ADR 0031: the app's own tokens and shell CSS, plus the final 0b overrides. -->
+<link rel="stylesheet" href="../../../../packages/ui/src/tokens/tokens.css">
+<link rel="stylesheet" href="../../../../packages/ui/src/styles/shell.css">
+<link rel="stylesheet" href="../../00b-visuele-herziening/definitief/overrides.css">
+<style>
+/* Step 4, variant B "The score as a readable list". Colours only from --qe-* tokens (ADR 0031). */
+html, body { height: auto; }
+body { background: var(--qe-panel); }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--qe-text-muted); }
+.qn { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); display: none; }
+.show-qn .qn { display: inline; }
+kbd { font: var(--qe-fs-xs) var(--qe-font-mono); border: 1px solid var(--qe-rule-strong); border-radius: 3px; padding: 0 3px; background: var(--qe-surface); }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+
+/* demo header */
+.demo { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 16px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); }
+.demo h1 { margin: 0; font-size: var(--qe-fs-l); }
+.demo .grow { flex: 1; }
+.path { list-style: none; margin: 0; padding: 6px 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--qe-fs-m); color: var(--qe-text-muted); border-bottom: 1px solid var(--qe-rule); }
+.path li::before { content: "○ "; } .path li.done { color: var(--qe-ok); } .path li.done::before { content: "✓ "; }
+.stagew { padding: 12px 16px 24px; overflow-x: auto; }
+.note { font-size: var(--qe-fs-m); color: var(--qe-text-muted); max-width: 120ch; margin: 8px 0 0; }
+
+/* window */
+.window { min-width: 1240px; height: 860px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--qe-chrome); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); overflow: hidden; position: relative; }
+.tb { display: flex; align-items: center; gap: 4px; padding: 4px 8px; }
+.tb .grow { flex: 1; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 330px; min-height: 0; }
+.desk { overflow: auto; background: var(--qe-canvas); min-height: 0; }
+.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-strong); overflow: auto; min-height: 0; }
+.props .qe-panelhead { position: sticky; top: 0; z-index: 2; }
+.pbody { padding: 8px 12px 16px; display: grid; gap: 10px; font-size: var(--qe-fs-ui); }
+.pbody h3 { font-size: var(--qe-fs-m); font-weight: var(--qe-weight-semibold, 600); margin: 6px 0 0; }
+.pfield { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 8px; align-items: center; }
+.pfield > .help, .pfield > .qn, .pfield > .err { grid-column: 2; }
+.help { color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.err { color: var(--qe-error); font-size: var(--qe-fs-s); }
+.qe-input.num { width: 84px; }
+.explain { background: var(--qe-surface); border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); padding: 6px 8px; font-size: var(--qe-fs-m); }
+.explain b { font-weight: 600; }
+.statusbar { display: flex; align-items: center; gap: 12px; padding: 2px 12px; min-height: 26px; border-top: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-s); background: var(--qe-chrome); }
+.statusbar .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* page view */
+.paper { max-width: 720px; margin: 24px auto; background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); padding: 32px 48px 48px; font: 1rem/1.5 var(--qe-font-page); font-size: 16px; border-radius: 2px; }
+.paper h2 { font-size: 1.3em; margin: 0 0 12px; }
+.paper p { margin: 0 0 12px; }
+.pobj { position: relative; margin: 26px 0 16px; padding: 12px 14px 8px; border: 1px dashed var(--qe-page-object-rule); border-radius: var(--qe-radius); }
+.pobj .otab { position: absolute; top: -11px; left: 10px; padding: 0 6px; background: var(--qe-page-bg); color: var(--qe-page-muted); font: var(--qe-fs-s)/1.6 var(--qe-font-ui); border-radius: 4px; }
+.pobj ol { margin: 4px 0; padding-left: 0; list-style: none; }
+.pobj li { display: flex; gap: 8px; align-items: center; padding: 1px 4px; border-radius: 4px; }
+.pobj li.ok { background: var(--qe-page-ok-weak); }
+.pobj .ctl { width: 14px; height: 14px; border: 1.5px solid var(--qe-page-control); border-radius: 3px; flex: none; }
+.pobj .box { display: inline-block; min-width: 7em; border: 1px solid var(--qe-page-control); border-radius: 4px; padding: 0 6px; font: var(--qe-fs-m)/1.6 var(--qe-font-ui); color: var(--qe-page-muted); }
+.pfoot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dotted var(--qe-page-rule); font: var(--qe-fs-m)/1.4 var(--qe-font-ui); color: var(--qe-page-muted); }
+.pfoot .grow { flex: 1; }
+.ok-t { color: var(--qe-ok); } .paper .ok-t { color: var(--qe-page-ok); } .warn-t { color: var(--qe-warn); } .err-t { color: var(--qe-error); }
+
+/* scoring view */
+.sv { max-width: 980px; margin: 0 auto; padding: 14px 18px 40px; font-size: var(--qe-fs-ui); }
+.mode { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 12px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); }
+.mode .sum { flex: 1; min-width: 260px; }
+.mode .sum b { font-weight: 600; }
+.formula { font-family: var(--qe-font-mono); font-size: var(--qe-fs-m); color: var(--qe-text-muted); }
+.layer { margin-top: 18px; }
+.layer > h2 { display: flex; align-items: baseline; gap: 8px; font-size: var(--qe-fs-l); font-weight: 600; margin: 0 0 6px; }
+.layer > h2 .step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 10px; background: var(--qe-pressed); font-size: var(--qe-fs-s); }
+.layer > h2 .active { color: var(--qe-sel-text); background: var(--qe-accent-weak); border-radius: 999px; padding: 0 8px; font-size: var(--qe-fs-s); font-weight: 600; }
+.layer > p.sub { margin: 0 0 8px; color: var(--qe-text-muted); max-width: 90ch; }
+.card { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); overflow: hidden; }
+table.grid { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-ui); }
+table.grid th, table.grid td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--qe-rule); vertical-align: middle; }
+table.grid thead th { font-size: var(--qe-fs-m); color: var(--qe-text-muted); font-weight: 600; background: var(--qe-panel); }
+table.grid tr.sel > * { background: var(--qe-accent-weak); }
+table.grid tr.sel > *:first-child { box-shadow: inset var(--qe-bar, 3px) 0 0 var(--qe-accent); }
+table.grid tfoot td { background: var(--qe-panel); font-weight: 600; }
+table.grid td.n { font-variant-numeric: tabular-nums; text-align: right; }
+.sub-editor { padding: 10px 14px 12px 36px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule); display: grid; gap: 8px; }
+.sub-editor table.grid { width: auto; min-width: 380px; background: var(--qe-surface); border: 1px solid var(--qe-rule); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.locked { padding: 10px 12px; color: var(--qe-text-muted); }
+
+/* rule tree */
+.rulesbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--qe-rule); background: var(--qe-panel); }
+.rulesbar .grow { flex: 1; }
+.tree { list-style: none; margin: 0; padding: 4px 0; }
+.tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 30px; padding: 2px 10px 2px calc(10px + var(--lvl) * 22px); border-left: 3px solid transparent; cursor: default; }
+.tr:hover { background: var(--qe-hover); }
+.tr[aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-left-color: var(--qe-accent); }
+.tr.insel { background: var(--qe-accent-weak); }
+.tr:focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: -2px; border-radius: var(--qe-radius); }
+.tw { width: 16px; height: 16px; display: grid; place-items: center; color: var(--qe-text-muted); }
+.tw.open svg { transform: rotate(90deg); }
+.sent { min-width: 0; overflow-wrap: anywhere; }
+.sent .kw { font-weight: 600; }
+.sent .v { font-weight: 600; }
+.sent .slot { display: inline-block; padding: 0 6px; border: 1px dashed var(--qe-warn); color: var(--qe-warn); border-radius: 4px; font-size: var(--qe-fs-m); }
+.tr.rule-row .sent { font-weight: 500; }
+.tr.dim { color: var(--qe-text-muted); }
+.ty { font-size: var(--qe-fs-s); color: var(--qe-text-muted); border: 1px solid var(--qe-rule-strong); border-radius: 999px; padding: 0 7px; white-space: nowrap; }
+.ty.bad { color: var(--qe-error); border-color: var(--qe-error); background: var(--qe-error-weak); }
+.tv { font-size: var(--qe-fs-s); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 7px; border-radius: 999px; }
+.tv.on { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.tv.true { background: var(--qe-ok); color: var(--qe-on-accent); }
+.tv.false, .tv.null, .tv.skip { background: var(--qe-hover); color: var(--qe-text); }
+.tv.ran { background: var(--qe-accent-weak); color: var(--qe-sel-text); font-weight: 600; }
+.rsum { padding: 6px 12px 8px; border-top: 1px solid var(--qe-rule); color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+
+/* tester */
+.tester { padding: 10px 12px; border-bottom: 1px solid var(--qe-rule); background: var(--qe-panel); display: grid; gap: 8px; }
+.tester .row label { display: inline-flex; gap: 4px; align-items: center; }
+.tester .outs { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: var(--qe-fs-ui); }
+.tester .outs b { font-variant-numeric: tabular-nums; }
+.engine { font-size: var(--qe-fs-s); }
+
+/* picker */
+.picker { position: absolute; z-index: 90; width: 460px; max-height: 470px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); box-shadow: var(--qe-menu-shadow); }
+.picker .ph { padding: 8px 10px 4px; font-size: var(--qe-fs-m); font-weight: 600; }
+.picker .ps { padding: 0 10px 6px; }
+.picker ul[role="listbox"] { list-style: none; margin: 0; padding: 4px; overflow: auto; }
+.picker .grp { padding: 6px 8px 2px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); font-weight: 600; }
+.picker [role="option"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding: 4px 8px; border-radius: var(--qe-radius); }
+.picker [role="option"] small { grid-column: 1 / -1; color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.picker [role="option"] code { font-size: var(--qe-fs-xs); color: var(--qe-text-muted); }
+.picker [role="option"][aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset var(--qe-bar, 3px) 0 0 var(--qe-accent); }
+.picker [role="option"][aria-disabled="true"] { color: var(--qe-text-muted); }
+.picker .pf { padding: 6px 10px; border-top: 1px solid var(--qe-rule); font-size: var(--qe-fs-s); color: var(--qe-text-muted); display: flex; gap: 8px; align-items: center; }
+
+/* menus, dialogs, problems */
+.ctxmenu { position: absolute; z-index: 95; min-width: 260px; }
+.scrim { position: absolute; inset: 0; z-index: 100; background: rgba(15, 20, 30, .32); display: grid; place-items: center; }
+.qe-dialog { position: static; }
+.carry { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); }
+.carry th, .carry td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--qe-rule); vertical-align: top; }
+.carry th { color: var(--qe-text-muted); }
+.dock { border-top: 1px solid var(--qe-rule-strong); max-height: 150px; overflow: auto; background: var(--qe-panel); }
+.desk-wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.paper .qe-btn { background: var(--qe-page-bg); color: var(--qe-page-text); border-color: var(--qe-page-control); }
+
+/* ===== step 5 additions ===== */
+.window { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.desk-wrap { grid-template-rows: auto minmax(0, 1fr) auto; }
+.showbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 12px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-ui); }
+.tryrow { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.showbanner { max-width: 720px; margin: 16px auto -8px; display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: var(--qe-accent-weak); color: var(--qe-sel-text); border-radius: var(--qe-radius); font-size: var(--qe-fs-m); }
+.showbanner span { flex: 1; }
+.choices li { flex-wrap: wrap; }
+.choices li.picked { outline: 2px solid var(--qe-page-text); outline-offset: -2px; }
+.pobj .ctl { border-radius: 50%; }
+.pobj .ctl.on { background: radial-gradient(var(--qe-page-text) 45%, transparent 50%); }
+.chbtn { margin-left: auto; font-size: var(--qe-fs-s); min-height: 22px; padding: 0 6px; }
+.hintbtn { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--qe-page-text); border-radius: 4px; padding: 0 8px; font: 600 var(--qe-fs-m)/1.6 var(--qe-font-ui); background: #F3F2F1; }
+.fbobj { position: relative; margin: 22px 0 12px; padding: 12px 12px 6px; border: 1px dashed var(--qe-page-object-rule); border-radius: var(--qe-radius); background: var(--qe-page-bg); }
+.fbobj.sel { border: 2px solid var(--qe-page-accent); padding: 11px 11px 5px; }
+.fbobj:focus-visible, .fbinl:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 3px; }
+.fbobj.live { border-style: solid; border-color: var(--qe-page-text); }
+.fbobj.modal.live { box-shadow: 0 8px 24px rgba(0, 0, 0, .18); border-radius: 8px; }
+.fbtab { position: absolute; top: -12px; left: 10px; }
+.whenbtn { font: var(--qe-fs-s)/1.5 var(--qe-font-ui); color: var(--qe-page-muted); background: var(--qe-page-bg); border: 1px solid var(--qe-page-object-rule); border-radius: 4px; padding: 0 6px; cursor: default; }
+.whenbtn b { color: var(--qe-page-text); font-weight: 600; }
+.fbobj.sel .whenbtn { background: var(--qe-page-accent); color: var(--qe-page-on-accent); border-color: var(--qe-page-accent); }
+.fbobj.sel .whenbtn b { color: var(--qe-page-on-accent); }
+.whenbtn.small { padding: 0 3px; line-height: 0; height: 20px; }
+.fbflag { position: absolute; top: -12px; right: 10px; font: var(--qe-fs-s)/1.5 var(--qe-font-ui); padding: 0 6px; border-radius: 4px; background: var(--qe-page-warn-weak); color: var(--qe-page-warn); border: 1px solid var(--qe-page-warn); }
+.fbflag.err { background: var(--qe-page-error-weak); color: var(--qe-page-error); border-color: var(--qe-page-error); }
+.fbinl .fbflag { position: static; margin-left: 4px; }
+.fbp { margin: 0 !important; }
+.fbtext { display: inline-block; min-width: 12em; min-height: 1.4em; outline: none; }
+.fbtext:empty::before { content: attr(data-ph); color: var(--qe-page-muted); font-style: italic; }
+.fbtext:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; border-radius: 2px; }
+.fbtitle { display: block; font-family: var(--qe-font-ui); }
+.fbinl { display: inline-flex; gap: 4px; align-items: center; margin-left: 10px; padding: 0 6px; border: 1px dashed var(--qe-page-object-rule); border-radius: 4px; font-size: .9em; color: var(--qe-page-text); }
+.fbinl.sel { border: 2px solid var(--qe-page-accent); }
+.fbinl.live { border-style: solid; border-color: var(--qe-page-text); }
+.fbinl .fbtext { min-width: 8em; }
+.fb-hidden { display: block; margin: 8px 0; }
+span.fb-hidden { display: inline; margin: 0 0 0 10px; }
+.linkish { border: 0; background: none; padding: 0; font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-muted); text-decoration: underline; text-underline-offset: 2px; cursor: default; text-align: left; }
+.aftersub { margin-top: 28px; padding-top: 10px; border-top: 2px solid var(--qe-page-rule); }
+.aftersub h3 { font: 600 var(--qe-fs-ui) var(--qe-font-ui); margin: 0 0 4px; }
+.aftersub .muted { font-weight: 400; }
+.alllist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.allitem { display: grid; gap: 2px; width: 100%; text-align: left; border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); background: var(--qe-surface); padding: 6px 8px; cursor: default; }
+.allitem:hover { background: var(--qe-hover); }
+.allitem small { color: var(--qe-text-muted); }
+.adv summary { font-size: var(--qe-fs-m); font-weight: 600; cursor: default; }
+.adv { display: grid; gap: 8px; }
+.rulesgrid code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-m); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rulesgrid .sent { color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+.rulesgrid tr.grp th { background: var(--qe-panel); text-align: left; font-weight: 600; padding: 8px 10px; }
+.rulesgrid tr.grp th .qe-btn { margin-left: 8px; }
+.rulesgrid tr.g-fb td:first-child { box-shadow: inset 3px 0 0 var(--qe-accent); }
+.xmlv { margin: 16px; padding: 12px; background: var(--qe-surface); border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); font: 11.5px/1.45 var(--qe-font-mono); white-space: pre-wrap; }
+.props .qe-tablist { position: sticky; top: 0; z-index: 2; }
+
+.desk-wrap { min-width: 0; }
+.statusbar .grow { min-width: 0; flex: 1 1 0; }
+.window { width: 1240px; }
+.window { grid-template-columns: minmax(0, 1fr); }
+
+.paper .muted { color: var(--qe-page-muted); }
+button.qe-tab { background: transparent; border: 0; color: var(--qe-text-muted); }
+button.qe-tab[data-selected] { color: var(--qe-text); }
+
+/* ===== step 6 additions ===== */
+.drawbar { padding: 8px 12px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule-strong); display: grid; gap: 6px; }
+.drawrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+.draw { display: flex; border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); background: var(--qe-surface); }
+.draw.cur { border-color: var(--qe-accent); box-shadow: inset 0 -2px 0 var(--qe-accent); }
+.draw.locked { background: var(--qe-accent-weak); }
+.drawpick { display: grid; gap: 1px; text-align: left; border: 0; background: transparent; padding: 4px 8px; min-width: 104px; font-size: var(--qe-fs-m); font-variant-numeric: tabular-nums; cursor: default; color: var(--qe-text); }
+.drawpick i { font-style: normal; color: var(--qe-text-muted); }
+.drawpick .ans { font-weight: 600; }
+.lockbtn { border: 0; border-left: 1px solid var(--qe-rule); background: transparent; padding: 0 6px; cursor: default; color: var(--qe-text); }
+.lockbtn[aria-pressed="true"] { background: var(--qe-accent); color: var(--qe-on-accent); border-radius: 0 var(--qe-radius) var(--qe-radius) 0; }
+.lockbtn[aria-pressed="true"]:hover { background: var(--qe-accent-hover); }
+.drawacts { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+.tryrow2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--qe-fs-ui); padding-top: 4px; border-top: 1px solid var(--qe-rule); }
+.tryrow2 label { display: inline-flex; gap: 4px; align-items: center; }
+.ed { outline: none; }
+.ed:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; border-radius: 2px; }
+.fld { display: inline-block; padding: 0 4px; margin: 0 1px; border-radius: 3px; background: #E8E8E8; border-bottom: 1px solid var(--qe-page-object-rule); font-variant-numeric: tabular-nums; cursor: default; color: var(--qe-page-text); }
+.fld.sel { background: var(--qe-page-accent); color: var(--qe-page-on-accent); }
+.fld:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 1px; }
+.choices li.gone > .ed { text-decoration: line-through; color: var(--qe-page-muted); }
+.showtag { font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-muted); border: 1px dashed var(--qe-page-object-rule); border-radius: 4px; padding: 0 5px; }
+.qe-btn.plain { border: 0; background: none; padding: 0; }
+.tag { display: inline-block; font-size: var(--qe-fs-s); padding: 0 5px; border: 1px solid var(--qe-rule-strong); color: var(--qe-text-muted); border-radius: 3px; }
+.qe-choice .qe-input.num { width: 56px; display: inline-block; }
+
+/* ===== step 8 additions: the test as an outline ===== */
+.work { grid-template-columns: 236px minmax(0, 1fr) 330px; }
+.pkg { background: var(--qe-panel); border-right: 1px solid var(--qe-rule-strong); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.pkg .qe-panelhead { position: sticky; top: 0; z-index: 2; }
+#pkgbody { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.pkgtop { padding: 6px 8px; }
+.pkglist { padding: 0 4px 4px; display: grid; gap: 1px; font-size: var(--qe-fs-ui); }
+.pkglist [role="option"] { padding: 3px 6px; border-radius: var(--qe-radius); display: flex; gap: 6px; align-items: baseline; cursor: default; }
+.pkglist [role="option"]:hover { background: var(--qe-hover); }
+.pkglist [role="option"][aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.pkglist [role="option"]:focus-visible { outline: var(--qe-focus-width, 2px) solid var(--qe-focus); outline-offset: -2px; }
+.inuse { margin-left: auto; font-size: var(--qe-fs-xs); color: var(--qe-text-muted); white-space: nowrap; }
+.pkgfoot { padding: 8px; border-top: 1px solid var(--qe-rule); display: grid; gap: 6px; margin-top: auto; }
+.pkgfoot .qe-btn { justify-content: flex-start; text-align: left; white-space: normal; height: auto; min-height: 28px; }
+.qid { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); }
+
+.outline { max-width: 900px; margin: 16px auto 32px; background: var(--qe-surface); border: 1px solid var(--qe-rule); border-radius: var(--qe-radius-l); padding: 8px 0; box-shadow: var(--qe-shadow-1, none); }
+.orow { display: grid; grid-template-columns: 16px 18px auto minmax(0, 1fr); grid-template-areas: "tw qi ot meta" ". . chips chips"; column-gap: 6px; align-items: baseline; padding: 3px 14px 3px calc(14px + var(--lvl) * 22px); border-left: 3px solid transparent; cursor: default; font-size: var(--qe-fs-ui); }
+.orow > .tw { grid-area: tw; align-self: center; width: 16px; height: 16px; display: grid; place-items: center; color: var(--qe-text-muted); }
+.orow > .tw.open svg { transform: rotate(90deg); }
+.orow > .qi { grid-area: qi; color: var(--qe-text-muted); align-self: center; }
+.orow > .ot { grid-area: ot; }
+.orow > .meta { grid-area: meta; color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.orow > .chips { grid-area: chips; display: flex; flex-wrap: wrap; gap: 3px 4px; }
+.orow.k-item > .chips:empty, .orow > .chips:empty { display: none; }
+.orow:hover { background: var(--qe-hover); }
+.orow.cur { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-left-color: var(--qe-accent); }
+.orow:focus-visible { outline: var(--qe-focus-width, 2px) solid var(--qe-focus); outline-offset: -2px; }
+.orow.k-test > .ot { font-size: var(--qe-fs-xl, 20px); font-weight: 600; }
+.orow.k-test { padding-top: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--qe-rule); margin-bottom: 4px; }
+.orow.k-part { margin-top: 6px; }
+.orow.k-part > .ot { font-size: var(--qe-fs-l); font-weight: 600; text-transform: none; }
+.orow.k-part::after { content: ""; grid-column: 1 / -1; border-bottom: 1px dashed var(--qe-rule-strong); margin-top: 3px; }
+.orow.k-sec { margin-top: 4px; }
+.orow.k-sec > .ot { font-weight: 600; font-size: var(--qe-fs-m2, 15px); }
+.orow.k-sec > .ot::before { content: "Section · "; font-weight: 400; color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.chip { display: inline-flex; gap: 3px; align-items: center; font-size: var(--qe-fs-s); padding: 0 6px; border: 1px solid var(--qe-rule-strong); border-radius: 999px; color: var(--qe-text); background: var(--qe-surface); white-space: nowrap; }
+.chip .i { width: 13px; height: 13px; vertical-align: -2px; }
+.chip.jump { border-color: var(--qe-accent); color: var(--qe-sel-text); background: var(--qe-accent-weak); white-space: normal; }
+.chip.skipnote { border-style: dashed; color: var(--qe-text-muted); white-space: normal; }
+.orow.mayskip { box-shadow: inset calc(8px + var(--lvl) * 22px) 0 0 -6px transparent; background-image: linear-gradient(var(--qe-accent), var(--qe-accent)); background-size: 2px 100%; background-repeat: no-repeat; background-position: 6px 0; }
+.orow.faded > .ot, .orow.faded > .meta { color: var(--qe-text-muted); }
+.eff { flex-basis: 100%; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.eff .from { font-style: italic; }
+.rn { flex-basis: 100%; font-size: var(--qe-fs-s); }
+.rn.dim { color: var(--qe-text-muted); }
+.endrow { margin: 6px 14px 0; padding-top: 6px; border-top: 1px solid var(--qe-rule); font-size: var(--qe-fs-m); }
+.orow.dropafter { box-shadow: inset 0 -2px 0 var(--qe-accent); }
+
+.pset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
+.pset legend { font-weight: 600; font-size: var(--qe-fs-m); padding: 0; margin-bottom: 4px; }
+.pset label { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pset.wide { margin-bottom: 12px; }
+.origin { grid-column: 2; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.origin b { color: var(--qe-text); }
+.rlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rlist li { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; font-size: var(--qe-fs-m); padding: 3px 6px; border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); background: var(--qe-surface); }
+.rlist li.muted { border: 0; background: none; padding: 0; }
+.rlist .qe-btn.plain { color: var(--qe-link, var(--qe-sel-text)); text-decoration: underline; font-size: var(--qe-fs-s); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sentence { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 0; font-size: var(--qe-fs-ui); }
+.sentence .qe-input { width: auto; }
+.runbar { padding: 8px 12px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule-strong); display: grid; gap: 6px; font-size: var(--qe-fs-ui); }
+.runbar label { display: inline-flex; gap: 4px; align-items: center; }
+.runbar .grow { flex: 1; }
+.runres { margin: 0; }
+.outs { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--qe-fs-m); }
+.qn-always { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); }
+table.pts .qe-input.num { width: 60px; }
+.sv h2 { font-size: var(--qe-fs-l); margin: 0 0 10px; }
+.sv h3 { font-size: var(--qe-fs-m2, 15px); margin: 18px 0 6px; }
+.runf { background: var(--qe-accent-weak); border-radius: var(--qe-radius); padding: 4px; }
+.orow > .meta { justify-self: start; }
+.orow > .chips { grid-column: 3 / -1; }
+.orow:not(.k-item) > .ot { grid-column: 2 / 4; }
+.orow:not(.k-item) > .chips { grid-column: 2 / -1; }
+.pset { gap: 6px; } .pset label { min-height: 24px; } .pset input[type="radio"] { width: 16px; height: 16px; margin: 4px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z"/><path d="M8 4.75v4M8 10.75v.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5L6 12.5"/></symbol>
+  <symbol id="i-q" viewBox="0 0 16 16"><path d="M3.25 2.25h7l2.5 2.5v9h-9.5z"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 16 16"><path d="M3 12.5V7a3 3 0 0 1 3-3h6.5"/><path d="M10 1.5L12.5 4 10 6.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
+  <symbol id="i-run" viewBox="0 0 16 16"><path d="M4.5 2.75v10.5L13 8z"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 8 · Test builder · variant B — “The test as an outline”</h1>
+  <span class="note" style="margin:0">A test is an <b>outline</b>, as in Word’s Outline view: sections are headings, questions are lines. <kbd>Alt+Shift+↑/↓</kbd> moves, <kbd>Alt+Shift+→/←</kbd> nests a section. Every setting says <b>where it comes from</b>, like Reveal Formatting. Scores in <b>Run through</b> come from the app’s engine.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" class="qe-input" style="width:auto" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="qe-btn" type="button" id="fillone">Do it for me</button>
+  <button class="qe-btn" type="button" id="fillall">Fill in all six</button>
+  <button class="qe-btn" type="button" id="big">Open a 60-question test</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 A test of 8 questions in 2 sections, in order, one part</li><li data-s="p2">2 Section B: pick 3 of 5, shuffled</li><li data-s="p3">3 30 minutes for the test, 2 tries per question in section A</li><li data-s="p4">4 Jump: if the points in section A are less than 3, skip section B</li><li data-s="p5">5 Score as a percentage, one question counts twice, feedback at 70% or more</li><li data-s="p6">6 Run through with a seed and see the score</li>
+</ol>
+
+<div class="stagew">
+<div class="window" id="win">
+  <div class="qe-commands">
+    <div class="tb"><div class="qe-menubar" role="menubar" aria-label="Main menu"><span class="qe-menutitle" role="menuitem" tabindex="0">File</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Edit</span><span class="qe-menutitle" role="menuitem" tabindex="-1">View</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Insert</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Test</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Help</span></div><span class="grow"></span>
+      <button class="qe-btn" type="button" id="newsec" title="Ctrl+Enter">New section</button>
+      <button class="qe-btn" type="button" id="showset" aria-pressed="false" title="Ctrl+Shift+8">Show settings</button>
+      <button class="qe-btn" type="button" id="runbtn" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-run"/></svg> Run through</button>
+      <button class="qe-btn" type="button" id="qnbtn" aria-pressed="false">QTI names</button></div>
+  </div>
+  <div class="qe-doctabs" role="tablist" aria-label="Open documents"><div class="qe-doctab-wrap"><span class="qe-doctab" role="tab" aria-selected="true" tabindex="0" id="doctab">Fractions check-up •</span></div></div>
+  <div class="work">
+    <aside class="pkg" aria-labelledby="pkg-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="pkg-t">Questions in this package</h2></div><div id="pkgbody"></div></aside>
+    <div class="desk-wrap">
+      <div id="runhost"></div>
+      <main class="desk" id="desk" aria-label="Test"></main>
+      <section class="dock" aria-label="Problems"><h2 class="sr">Problems</h2><ul class="qe-problems" id="problems"></ul></section>
+    </div>
+    <aside class="props" aria-labelledby="props-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="props-t">Properties</h2></div><div class="pbody" id="pbody"></div></aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar"><span id="sb-probs"></span><span class="grow" id="sb-msg"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" data-view="outline" aria-pressed="true">Outline</button><button type="button" data-view="points" aria-pressed="false">Points</button><button type="button" data-view="rules" aria-pressed="false">Rules</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span></footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard (Word’s outline keys): <kbd>↑</kbd><kbd>↓</kbd> move through the outline · <kbd>←</kbd><kbd>→</kbd> collapse or expand a section · <kbd>Alt+Shift+1</kbd> headings only, <kbd>Alt+Shift+A</kbd> everything · <kbd>Alt+Shift+↑/↓</kbd> move a line (a section moves with its questions) · <kbd>Alt+Shift+→/←</kbd> nest or un-nest a section · <kbd>Ctrl+Enter</kbd> new section · <kbd>Enter</kbd> on a question in the package adds it below the line you were on · <kbd>F2</kbd> rename · <kbd>Delete</kbd> remove · <kbd>Ctrl+Shift+8</kbd> show the settings on every line · <kbd>F9</kbd> new run · <kbd>Ctrl+Z</kbd> undo.</p>
+</div>
+<script>
+var QtiEngine=(function(e){Object.defineProperty(e,Symbol.toStringTag,{value:`Module`});var t=`http://www.w3.org/XML/1998/namespace`,n=`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`,r=class extends Error{code;params;line;column;constructor(e,t={},n){let r=n?` at ${String(n.line)}:${String(n.column)}`:``;super(`${e}${r} ${JSON.stringify(t)}`),this.name=`QtiParseError`,this.code=e,this.params=t,this.line=n?.line,this.column=n?.column}},i=[`qti-associate-interaction`,`qti-choice-interaction`,`qti-custom-interaction`,`qti-drawing-interaction`,`qti-end-attempt-interaction`,`qti-extended-text-interaction`,`qti-gap-match-interaction`,`qti-graphic-associate-interaction`,`qti-graphic-gap-match-interaction`,`qti-graphic-order-interaction`,`qti-hotspot-interaction`,`qti-hottext-interaction`,`qti-inline-choice-interaction`,`qti-match-interaction`,`qti-media-interaction`,`qti-order-interaction`,`qti-portable-custom-interaction`,`qti-position-object-interaction`,`qti-select-point-interaction`,`qti-slider-interaction`,`qti-text-entry-interaction`,`qti-upload-interaction`];function a(e){return e.kind===`text`?e.value:e.kind===`element`?e.children.map(a).join(``):``}function o(e){return new u(e).parseDocument()}var s=/[\p{L}_:][\p{L}\p{N}_:.\-·]*/uy,c=/[ \t\n\r]*/y,l={lt:`<`,gt:`>`,amp:`&`,quot:`"`,apos:`'`},u=class{src;pos=0;constructor(e){let t=e.charCodeAt(0)===65279?e.slice(1):e;this.src=t.includes(`\r`)?t.replace(/\r\n?/g,`
+`):t}fail(e,t={},n=this.pos){let i=1,a=-1;for(let e=this.src.indexOf(`
+`);e!==-1&&e<n;e=this.src.indexOf(`
+`,e+1))i++,a=e;throw new r(e,t,{line:i,column:n-a})}skipWs(){c.lastIndex=this.pos,c.exec(this.src),this.pos=c.lastIndex}startsWith(e){return this.src.startsWith(e,this.pos)}readName(e){s.lastIndex=this.pos;let t=s.exec(this.src);return t||this.fail(`xml.expected-name`,{what:e}),this.pos=s.lastIndex,t[0]}readUntil(e,t){let n=this.src.indexOf(e,this.pos);n===-1&&this.fail(`xml.unterminated`,{what:t});let r=this.src.slice(this.pos,n);return this.pos=n+e.length,r}parseDocument(){let e=null;this.startsWith(`<?xml`)&&/[ \t\n]/.test(this.src.charAt(5))&&(e=this.parseDeclaration());let t=[],n=null,r=[];for(;this.skipWs(),!(this.pos>=this.src.length);)if(this.startsWith(`<!--`)){let e=this.parseComment();(n?r:t).push(e)}else if(this.startsWith(`<?`)){let e=this.parseProcessingInstruction();(n?r:t).push(e)}else this.startsWith(`<!DOCTYPE`)?((n||t.some(e=>e.kind===`doctype`))&&this.fail(`xml.misplaced-doctype`),t.push(this.parseDoctype())):this.startsWith(`<`)?(n&&this.fail(`xml.multiple-roots`),n=this.parseElementTree()):this.fail(`xml.text-outside-root`);return n||this.fail(`xml.no-root`),{declaration:e,prologue:t,root:n,epilogue:r}}parseDeclaration(){let e=this.pos;this.pos+=5;let t=this.readUntil(`?>`,`xml-declaration`),n=new Map,r=/\s+([A-Za-z]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y,i=` `+t;for(;;){r.lastIndex=0;let e=r.exec(i);if(!e)break;n.set(e[1]??``,e[2]??e[3]??``),i=i.slice(r.lastIndex)}i.trim()===``&&n.has(`version`)||this.fail(`xml.bad-declaration`,{},e);let a=n.get(`standalone`);a!==void 0&&a!==`yes`&&a!==`no`&&this.fail(`xml.bad-declaration`,{},e);let o={version:n.get(`version`)??`1.0`},s=n.get(`encoding`);return s!==void 0&&(o.encoding=s),a!==void 0&&(o.standalone=a),o}parseComment(){this.pos+=4;let e=this.readUntil(`-->`,`comment`);return e.includes(`--`)&&this.fail(`xml.bad-comment`),{kind:`comment`,value:e}}parseProcessingInstruction(){this.pos+=2;let e=this.readName(`pi-target`);return e.toLowerCase()===`xml`&&this.fail(`xml.misplaced-declaration`),{kind:`pi`,target:e,data:this.readUntil(`?>`,`processing-instruction`).replace(/^[ \t\n]+/,``)}}parseDoctype(){let e=this.pos,t=0,n=``;for(;this.pos<this.src.length;this.pos++){let r=this.src.charAt(this.pos);if(n)r===n&&(n=``);else if(r===`"`||r===`'`)n=r;else if(r===`[`)t++;else if(r===`]`)t--;else if(r===`>`&&t===0){let t=this.src.slice(e+9,this.pos).trim();return this.pos++,{kind:`doctype`,value:t}}}return this.fail(`xml.unterminated`,{what:`doctype`},e)}decode(e,t){return e.includes(`&`)?e.replace(/&(#x[0-9A-Fa-f]+|#[0-9]+|[^;&\s]*);?/g,(e,n,r)=>{if(e.endsWith(`;`)||this.fail(`xml.bad-reference`,{reference:e},t+r),n.startsWith(`#`)){let i=n.startsWith(`#x`)?parseInt(n.slice(2),16):parseInt(n.slice(1),10);return i===9||i===10||i===13||i>=32&&i<=55295||i>=57344&&i<=65533&&i!==65534||i>=65536&&i<=1114111||this.fail(`xml.bad-character-reference`,{reference:e},t+r),String.fromCodePoint(i)}let i=l[n];return i===void 0&&this.fail(`xml.undefined-entity`,{entity:n},t+r),i}):e}parseAttributeValue(){let e=this.src.charAt(this.pos);e!==`"`&&e!==`'`&&this.fail(`xml.expected-quote`),this.pos++;let t=this.pos,n=this.src.indexOf(e,t);n===-1&&this.fail(`xml.unterminated`,{what:`attribute-value`},t);let r=this.src.slice(t,n),i=r.indexOf(`<`);return i!==-1&&this.fail(`xml.lt-in-attribute`,{},t+i),this.pos=n+1,this.decode(r.replace(/[\t\n]/g,` `),t)}parseElementTree(){let e=[],n=new Map([[`xml`,t]]);for(;;){let t=e[e.length-1];if(t&&this.pos>=this.src.length&&this.fail(`xml.unterminated`,{what:`element`,name:t.qname}),this.startsWith(`</`)){let n=this.pos;this.pos+=2;let r=this.readName(`end-tag`);if(this.skipWs(),this.src.charAt(this.pos)!==`>`&&this.fail(`xml.expected-end-of-tag`),this.pos++,t&&t.qname===r||this.fail(`xml.mismatched-end-tag`,{expected:t?.qname??``,found:r},n),e.pop(),e.length===0)return t.el;continue}if(this.startsWith(`<!--`)){let e=this.parseComment();t||this.fail(`xml.internal`),t.el.children.push(e);continue}if(this.startsWith(`<![CDATA[`)){this.pos+=9;let e=this.readUntil(`]]>`,`cdata`);t||this.fail(`xml.internal`),t.el.children.push({kind:`text`,value:e,cdata:!0});continue}if(this.startsWith(`<?`)){let e=this.parseProcessingInstruction();t||this.fail(`xml.internal`),t.el.children.push(e);continue}if(this.startsWith(`<!`)&&this.fail(`xml.unexpected-markup`),this.startsWith(`<`)){let r=this.parseStartTag(t?.scope??n);if(t&&t.el.children.push(r.el),!r.selfClosing)e.push(r.open);else if(e.length===0)return r.el;continue}t||this.fail(`xml.internal`);let r=this.pos,i=this.src.indexOf(`<`,r);i===-1&&(i=this.src.length);let a=this.src.slice(r,i),o=a.indexOf(`]]>`);o!==-1&&this.fail(`xml.cdata-end-in-text`,{},r+o),this.pos=i,t.el.children.push({kind:`text`,value:this.decode(a,r)})}}parseStartTag(e){let t=this.pos;this.pos++;let n=this.readName(`element`),r=[],i=!1;for(;;){let e=this.pos;this.skipWs();let a=this.src.charAt(this.pos);if(a===`>`){this.pos++;break}if(a===`/`&&this.src.charAt(this.pos+1)===`>`){this.pos+=2,i=!0;break}this.pos===e&&this.fail(`xml.expected-whitespace`),this.pos>=this.src.length&&this.fail(`xml.unterminated`,{what:`start-tag`,name:n},t);let o=this.readName(`attribute`);this.skipWs(),this.src.charAt(this.pos)!==`=`&&this.fail(`xml.expected-equals`,{attribute:o}),this.pos++,this.skipWs(),r.some(([e])=>e===o)&&this.fail(`xml.duplicate-attribute`,{attribute:o}),r.push([o,this.parseAttributeValue()])}let a={},o={},s=e;for(let[t,n]of r)if(t===`xmlns`||t.startsWith(`xmlns:`)){s===e&&(s=new Map(e));let r=t===`xmlns`?``:t.slice(6);a[r]=n,s.set(r,n)}else o[t]=n;for(let e of Object.keys(o)){let n=e.indexOf(`:`);n>0&&!s.has(e.slice(0,n))&&this.fail(`xml.unbound-prefix`,{prefix:e.slice(0,n)},t)}let c=n.indexOf(`:`),l=c>0?n.slice(0,c):null,u=c>0?n.slice(c+1):n,d;if(l===null)d=s.get(``)||null;else{let e=s.get(l);e===void 0&&this.fail(`xml.unbound-prefix`,{prefix:l},t),d=e}let f={kind:`element`,name:u,prefix:l,ns:d,namespaces:a,attributes:o,children:[]};return{el:f,open:{el:f,qname:n,scope:s},selfClosing:i}}},d=o;function f(e,t){let n=o(e);if(n.root.ns!==`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`||n.root.name!==t)throw new r(`qti.unexpected-root`,{expected:t,found:n.root.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`?n.root.name:`{${n.root.ns??``}}${n.root.name}`});return n}function p(e){return f(e,`qti-assessment-item`)}new Set(i);var ee={orderedContains:`contiguous`,durationWindow:0,integerRange:`safe`,mapBounds:`containers`,mapNullResponse:`null`,lookupNullSource:`default`,roundInfinity:`inf`,floatToInteger:`reject`,maxTemplateAttempts:100};function m(e,t,n={}){e.messages.push({code:t,params:n})}var h=class extends Error{code;params;constructor(e,t={}){super(`${e} ${JSON.stringify(t)}`),this.name=`QtiProcessingError`,this.code=e,this.params=t}},g=[`identifier`,`boolean`,`integer`,`float`,`string`,`point`,`pair`,`directedPair`,`duration`,`uri`,`file`],_=e=>e!==void 0&&g.includes(e),v=e=>e===`integer`||e===`float`;function y(e,t){return{cardinality:`single`,baseType:e,value:t}}var b=e=>y(`boolean`,e),x=e=>y(`integer`,e),S=e=>y(`float`,e);function C(e,t,n){return n.length===0?null:{cardinality:e,baseType:t,value:n}}function w(e){return Object.keys(e).length===0?null:{cardinality:`record`,value:e}}function T(e){return e===null?!0:e.cardinality===`single`?e.baseType===`string`&&e.value===``:e.cardinality===`record`?Object.keys(e.value).length===0:e.value.length===0}function E(e){return e===null||e.cardinality===`record`?[]:e.cardinality===`single`?[e.value]:e.value}function D(e){return Array.isArray(e)}function O(e,t,n){if(D(t)&&D(n)){let[r,i]=t,[a,o]=n;return e===`pair`?r===a&&i===o||r===o&&i===a:r===a&&i===o}return t===n}function k(e,t){if(e===null||t===null)return e===t;if(e.cardinality!==t.cardinality)return!1;if(e.cardinality===`record`&&t.cardinality===`record`){let n=Object.keys(e.value);return n.length===Object.keys(t.value).length&&n.every(n=>{let r=e.value[n],i=t.value[n];return r!==void 0&&i!==void 0&&r.baseType===i.baseType&&O(r.baseType,r.value,i.value)})}if(e.cardinality===`record`||t.cardinality===`record`||e.baseType!==t.baseType)return!1;let n=E(e),r=E(t);if(n.length!==r.length)return!1;if(e.cardinality===`ordered`||e.cardinality===`single`)return n.every((t,n)=>O(e.baseType,t,r[n]));let i=[...r];for(let t of n){let n=i.findIndex(n=>O(e.baseType,t,n));if(n<0)return!1;i.splice(n,1)}return!0}function A(e,t){let n=t.trim(),r=()=>{throw new h(`rp.invalid-value`,{baseType:e,text:t})};switch(e){case`integer`:return/^[+-]?\d+$/.test(n)?Number(n):r();case`float`:case`duration`:return n===`INF`||n===`+INF`?1/0:n===`-INF`?-1/0:n===`NaN`?NaN:/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(n)?Number(n):r();case`boolean`:return n===`true`||n===`1`?!0:n===`false`||n===`0`?!1:r();case`point`:{let e=/^([+-]?\d+)\s+([+-]?\d+)$/.exec(n);return e?[Number(e[1]),Number(e[2])]:r()}case`pair`:case`directedPair`:{let e=/^(\S+)\s+(\S+)$/.exec(n);return e?[e[1]??``,e[2]??``]:r()}case`string`:return t;default:return n}}var j=(e,t)=>e.children.filter(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`&&e.name===t),M=(e,t)=>{let n=e.attributes[t];if(n===void 0||n.trim()===``)return;let r=n.trim();if(r===`INF`)return 1/0;if(r===`-INF`)return-1/0;let i=Number(r);return Number.isNaN(i)?void 0:i};function te(e,t,n){if(!e)return null;let r=j(e,`qti-value`);if(t===`record`){let e={};for(let t of r){let n=t.attributes[`field-identifier`],r=t.attributes[`base-type`];n!==void 0&&_(r)&&(e[n]={baseType:r,value:A(r,a(t))})}return w(e)}if(!n)return null;let i=r.map(e=>A(n,a(e)));if(t===`single`){let e=i[0];return e===void 0?null:y(n,e)}return C(t,n,i)}function ne(e){if(e)return{lowerBound:M(e,`lower-bound`),upperBound:M(e,`upper-bound`),defaultValue:M(e,`default-value`)??0,entries:j(e,`qti-map-entry`).map(e=>({key:e.attributes[`map-key`]??``,mappedValue:M(e,`mapped-value`)??0,caseSensitive:e.attributes[`case-sensitive`]?.trim()===`true`||e.attributes[`case-sensitive`]?.trim()===`1`}))}}function re(e){return e.split(/[\s,]+/).filter(Boolean).map(e=>({value:Number(e.replace(`%`,``)),percent:e.includes(`%`)}))}function ie(e){if(e)return{lowerBound:M(e,`lower-bound`),upperBound:M(e,`upper-bound`),defaultValue:M(e,`default-value`)??0,entries:j(e,`qti-area-map-entry`).map(e=>({shape:e.attributes.shape??`default`,coords:re(e.attributes.coords??``),mappedValue:M(e,`mapped-value`)??0}))}}function ae(e){let t=j(e,`qti-match-table`)[0];if(t)return{kind:`match`,defaultValue:t.attributes[`default-value`],entries:j(t,`qti-match-table-entry`).map(e=>({source:M(e,`source-value`)??NaN,target:e.attributes[`target-value`]??``}))};let n=j(e,`qti-interpolation-table`)[0];if(n)return{kind:`interpolation`,defaultValue:n.attributes[`default-value`],entries:j(n,`qti-interpolation-table-entry`).map(e=>({source:M(e,`source-value`)??NaN,includeBoundary:![`false`,`0`].includes(e.attributes[`include-boundary`]?.trim()??``),target:e.attributes[`target-value`]??``}))}}var oe=[[`qti-response-declaration`,`response`],[`qti-outcome-declaration`,`outcome`],[`qti-template-declaration`,`template`],[`qti-context-declaration`,`context`]];function se(e,t){let n=new Map;for(let[r,i]of oe)for(let a of j(e,r)){let e=a.attributes.identifier,o=a.attributes.cardinality,s=a.attributes[`base-type`];if(!e||!o){t.push({code:`rp.declaration-incomplete`,params:{element:r}});continue}if(o!==`record`&&!_(s)){t.push({code:`rp.declaration-without-base-type`,params:{identifier:e}});continue}let c=_(s)?s:void 0;try{n.set(e,{identifier:e,kind:i,cardinality:o,baseType:c,defaultValue:te(j(a,`qti-default-value`)[0],o,c),correctResponse:te(j(a,`qti-correct-response`)[0],o,c),mapping:ne(j(a,`qti-mapping`)[0]),areaMapping:ie(j(a,`qti-area-mapping`)[0]),lookup:ae(a)})}catch(n){t.push({code:`rp.declaration-invalid-value`,params:{identifier:e,detail:n instanceof Error?n.message:String(n)}})}}return n}function ce(e,t){return e===`circle`&&t===2?`min`:e===`ellipse`&&t>=2?t===2?`x`:`y`:t%2==0?`x`:`y`}function le(e,t,n){let r=[];for(let[i,a]of t.entries()){if(!a.percent){r.push(a.value);continue}if(!n)return;let t=ce(e,i),o=t===`x`?n.width:t===`y`?n.height:Math.min(n.width,n.height);r.push(a.value*o/100)}return r}function ue(e,t,n){return(n[0]-t[0])*(e[1]-t[1])-(n[1]-t[1])*(e[0]-t[0])===0&&e[0]>=Math.min(t[0],n[0])&&e[0]<=Math.max(t[0],n[0])&&e[1]>=Math.min(t[1],n[1])&&e[1]<=Math.max(t[1],n[1])}function de(e,t){let n=[];for(let e=0;e+1<t.length;e+=2)n.push([t[e],t[e+1]]);if(n.length<3)return!1;let r=!1;for(let t=0,i=n.length-1;t<n.length;i=t++){let a=n[t],o=n[i];if(ue(e,a,o))return!0;a[1]>e[1]!=o[1]>e[1]&&e[0]<(o[0]-a[0])*(e[1]-a[1])/(o[1]-a[1])+a[0]&&(r=!r)}return r}function fe(e,t,n){switch(e){case`default`:return!0;case`rect`:{let[e=NaN,r=NaN,i=NaN,a=NaN]=t;return n[0]>=Math.min(e,i)&&n[0]<=Math.max(e,i)&&n[1]>=Math.min(r,a)&&n[1]<=Math.max(r,a)}case`circle`:{let[e=NaN,r=NaN,i=NaN]=t;return(n[0]-e)**2+(n[1]-r)**2<=i*i}case`ellipse`:{let[e=NaN,r=NaN,i=NaN,a=NaN]=t;return i===0||a===0?n[0]===e&&n[1]===r&&i===0&&a===0:((n[0]-e)/i)**2+((n[1]-r)/a)**2<=1}case`poly`:return de(n,t);default:return!1}}function pe(e,t,n,r){let i=le(e,re(t),r);return i===void 0?void 0:fe(e,i,n)}function me(e,t,n){if(t===`string`)return e.caseSensitive?e.key===n:e.key.toLowerCase().toUpperCase().toLowerCase()===String(n).toLowerCase().toUpperCase().toLowerCase();if(t===`identifier`||t===`uri`)return e.key.trim()===n;try{return O(t,A(t,e.key),n)}catch{return!1}}function he(e,t,n,r){if(n&&r.policy.mapBounds===`containers`)return e;let i=e;return t.upperBound!==void 0&&i>t.upperBound&&(i=t.upperBound),t.lowerBound!==void 0&&i<t.lowerBound&&(i=t.lowerBound),i}function ge(e,t){let n=e.attributes.identifier??``,r=t.values.get(n);return r===void 0||!t.declarations.has(n)?(m(t,`rp.undeclared-variable`,{identifier:n,element:e.name}),null):{id:n,value:r}}function _e(e,t){let n=ge(e,t);if(!n)return null;let r=t.declarations.get(n.id)?.mapping;if(!r)return m(t,`rp.missing-mapping`,{identifier:n.id}),null;let i=n.value;if(i===null)return t.policy.mapNullResponse===`zero`?S(r.defaultValue):null;if(i.cardinality===`record`)return m(t,`rp.type-mismatch`,{element:e.name,expected:`not record`}),null;let a=new Set,o=[],s=0;for(let e of E(i)){let t=r.entries.findIndex(t=>me(t,i.baseType,e));t>=0?a.has(t)||(a.add(t),s+=r.entries[t]?.mappedValue??0):o.some(t=>O(i.baseType,t,e))||(o.push(e),s+=r.defaultValue)}return S(he(s,r,i.cardinality===`single`,t))}function ve(e,t){let n=ge(e,t);if(!n)return null;let r=t.declarations.get(n.id)?.areaMapping;if(!r)return m(t,`rp.missing-mapping`,{identifier:n.id}),null;let i=n.value;if(i===null)return t.policy.mapNullResponse===`zero`?S(r.defaultValue):null;if(i.cardinality===`record`||i.baseType!==`point`)return m(t,`rp.type-mismatch`,{element:e.name,expected:`point`}),null;let a=new Set,o=0,s=t.imageSizes.get(n.id),c=r.entries.map((e,r)=>{let i=le(e.shape,e.coords,s);return i===void 0&&m(t,`rp.coords-percent-no-size`,{element:`qti-area-map-entry`,response:n.id,entry:r+1}),i});for(let e of E(i)){let t=e,n=r.entries.findIndex((e,n)=>{let r=c[n];return r!==void 0&&fe(e.shape,r,t)});n>=0?a.has(n)||(a.add(n),o+=r.entries[n]?.mappedValue??0):o+=r.defaultValue}return S(he(o,r,i.cardinality===`single`,t))}function ye(e,t){let[n=`0`,r=`0`]=String(e).split(`e`);return Number(`${n}e${String(Number(r)+t)}`)}function be(e,t){let n=Math.round(ye(Math.abs(e),t));return(e<0?-1:1)*ye(n,-t)+0}function xe(e,t,n){if(!Number.isInteger(n)||(t===`significantFigures`?n<1:n<0))return;if(!Number.isFinite(e)||e===0)return e;if(t===`decimalPlaces`)return be(e,n);let r=Number(Math.abs(e).toExponential().split(`e`)[1]);return be(e,n-1-r)}function Se(e){for(let t of e.children){if(t.kind!==`element`)continue;if(t.name===`qti-variable`)return t.attributes.identifier;let e=Se(t);if(e!==void 0)return e}}function Ce(e){return e.children.filter(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`)}function N(e,t){let n=e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`?Pe[e.name]:void 0;if(!n)return m(t,`rp.unknown-expression`,{element:e.name}),t.trace?.expression(e,null),null;let r=()=>Ce(e).map(e=>N(e,t));try{let i=n.lazy?[]:r(),a=n.run({el:e,ctx:t,args:i},r);return t.trace?.expression(e,a),a}catch(n){if(n instanceof h)return m(t,n.code,{...n.params,element:e.name}),t.trace?.expression(e,null),null;throw n}}function P(e,t){return m(e.ctx,`rp.type-mismatch`,{element:e.el.name,expected:t}),null}function F(e,t){return t==null?null:t.cardinality!==`single`||!v(t.baseType)?P(e,`single integer|float`):t.value}function we(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`boolean`?P(e,`single boolean`):t.value}function I(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`string`?P(e,`single string`):t.value===``?null:t.value}function L(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`duration`?P(e,`single duration`):t.value}function R(e,t=!1){let n=[],r=!0;for(let i of e.args){if(i===null)return null;if(i.cardinality===`record`||!v(i.baseType)||t&&i.baseType!==`integer`)return P(e,t?`integer`:`integer|float`);i.baseType!==`integer`&&(r=!1);for(let e of E(i))n.push(e)}return n.length===0||n.some(Number.isNaN)?null:{nums:n,allInt:r}}function z(e,t,n){if(Number.isNaN(n))return null;if(!t)return S(n);let r=e.policy.integerRange===`int32`?2147483648:2**53-1+1;return n>=r||n<=-r?null:x(n)}var Te=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;function B(e,t,n){let r=e.el.attributes[t]?.trim();if(r===void 0||r===``)return null;if(n===`integer`?/^[+-]?\d+$/.test(r):Te.test(r)||/^[+-]?INF$/.test(r))return r.endsWith(`INF`)?r.startsWith(`-`)?-1/0:1/0:Number(r);let i=e.ctx.values.get(r);return i===void 0?(m(e.ctx,`rp.undeclared-variable`,{identifier:r,element:e.el.name}),null):i===null?null:i.cardinality!==`single`||!v(i.baseType)?P(e,`variable of base type ${n}`):i.value}function Ee(e,t){let n=e.el.attributes[t];if(n===void 0)return null;let r=/^\{(.+)\}$/.exec(n)?.[1];if(r!==void 0){let t=e.ctx.values.get(r);if(t!==void 0)return t===null?null:t.cardinality===`single`&&t.baseType===`string`?t.value:P(e,`variable of base type string`)}return n}var V=(e,t,n)=>[e,{specRef:t,run(e){let t=F(e,e.args[0]),r=F(e,e.args[1]);return t===null||r===null||Number.isNaN(t)||Number.isNaN(r)?null:b(n(t,r))}}];function De(e,t){return{specRef:t,run(t){let n=!1;for(let r of t.args){let i=we(t,r);if(i===null)n=!0;else if(i!==e)return b(!e)}return n?null:b(e)}}}function Oe(e,t,n){return t===null||n===null||t.cardinality===`record`||n.cardinality===`record`?null:t.baseType===n.baseType?t.baseType:P(e,`same base type`)}var ke=(e,t)=>{let n=Math.abs(e),r=Math.abs(t);for(;r!==0;)[n,r]=[r,n%r];return n};function Ae(e,t,n,r){if(t.length===0)return!0;if(!r){let r=0;for(let i of e)r<t.length&&O(n,i,t[r])&&r++;return r===t.length}for(let r=0;r+t.length<=e.length;r++)if(t.every((t,i)=>O(n,e[r+i],t)))return!0;return!1}var H=e=>e.normalize(`NFC`).toLowerCase().toUpperCase().toLowerCase();function je(e){let t=`A-Za-z_:\\u00C0-\\u02FF\\u0370-\\u1FFF\\u2C00-\\uD7FF`,n=`${t}0-9.\\-\\u00B7`,r=``,i=0,a=0;for(let o=0;o<e.length;o++){let s=e.charAt(o);if(s===`\\`){let a=e.charAt(o+1);o++,r+=a===`i`?i?t:`[${t}]`:a===`c`?i?n:`[${n}]`:a===`I`&&!i?`[^${t}]`:a===`C`&&!i?`[^${n}]`:s+a}else i?s===`[`?(i++,r+=`[`):s===`]`?(i--,r+=`]`):s===`-`&&e.charAt(o+1)===`[`&&i===1?r=`${r.slice(0,a)}[${r.slice(a)}]--`:r+=s:s===`[`?(i=1,r+=`[`,a=r.length):r+=s===`^`||s===`$`?`\\${s}`:s}for(let e of[`v`,`u`])try{return RegExp(`^(?:${r})$`,e)}catch{}return null}var U=e=>Number.isFinite(e)?S(e):null;function W(e){return Number.isNaN(e)||e===0?null:Number.isFinite(e)?U(1/e):S(0)}var Me={sin:e=>U(Math.sin(e)),cos:e=>U(Math.cos(e)),tan:e=>U(Math.tan(e)),sec:e=>W(Math.cos(e)),csc:e=>W(Math.sin(e)),cot:e=>W(Math.tan(e)),asin:e=>U(Math.asin(e)),acos:e=>U(Math.acos(e)),atan:e=>U(Math.atan(e)),asec:e=>U(Math.acos(1/e)),acsc:e=>U(Math.asin(1/e)),acot:e=>U(Math.atan(1/e)),sinh:e=>U(Math.sinh(e)),cosh:e=>U(Math.cosh(e)),tanh:e=>U(Math.tanh(e)),sech:e=>W(Math.cosh(e)),csch:e=>W(Math.sinh(e)),coth:e=>W(Math.tanh(e)),log:e=>U(Math.log10(e)),ln:e=>U(Math.log(e)),exp:e=>U(Math.exp(e)),abs:e=>U(Math.abs(e)),signum:e=>x(Math.sign(e)+0),floor:e=>x(Math.floor(e)),ceil:e=>x(Math.ceil(e)+0),toDegrees:e=>U(e*180/Math.PI),toRadians:e=>U(e*Math.PI/180),atan2:(e,t)=>t===void 0?null:U(Math.atan2(e,t))},Ne=[[`qti-base-value`,{specRef:`info§2.11.1.1`,run({el:e,ctx:t}){let n=e.attributes[`base-type`];if(!_(n))return m(t,`rp.invalid-base-type`,{element:e.name}),null;let r=a(e);return n===`string`&&r===``?null:y(n,A(n,r))}}],[`qti-variable`,{specRef:`info§2.11.1.2`,run({el:e,ctx:t}){let n=e.attributes.identifier??``,r=t.values.get(n);if(r!==void 0)return r;let i=n.indexOf(`.`);if(i>0&&t.environment?.itemVariable){let r=t.environment.itemVariable(n.slice(0,i),n.slice(i+1));if(r!==void 0){let a=e.attributes[`weight-identifier`];if(a!==void 0){let e=t.environment.weight?.(n.slice(0,i),a);if(e!==void 0&&r!==null&&r.cardinality===`single`&&v(r.baseType))return S(r.value*e)}return r}}return m(t,`rp.undeclared-variable`,{identifier:n}),null}}],[`qti-default`,{specRef:`info§2.11.1.3`,run({el:e,ctx:t}){let n=e.attributes.identifier??``,r=t.declarations.get(n);return r?t.defaults.get(n)??r.defaultValue:(m(t,`rp.undeclared-variable`,{identifier:n}),null)}}],[`qti-correct`,{specRef:`info§2.11.1.4`,run({el:e,ctx:t}){let n=e.attributes.identifier??``,r=t.declarations.get(n);return r?t.correctResponses.get(n)??r.correctResponse:(m(t,`rp.undeclared-variable`,{identifier:n}),null)}}],[`qti-map-response`,{specRef:`info§2.11.1.5`,run:({el:e,ctx:t})=>_e(e,t)}],[`qti-map-response-point`,{specRef:`info§2.11.1.6`,run:({el:e,ctx:t})=>ve(e,t)}],[`qti-math-constant`,{specRef:`info§2.11.1.7`,run({el:e,ctx:t}){let n=e.attributes.name;return n===`pi`?S(Math.PI):n===`e`?S(Math.E):(m(t,`rp.unknown-constant`,{name:n??``}),null)}}],[`qti-null`,{specRef:`info§6.9.19`,run:()=>null}],[`qti-any-n`,{specRef:`info§2.11.3.1`,run(e){let t=B(e,`min`,`integer`),n=B(e,`max`,`integer`);if(t===null||n===null)return null;let r=0,i=0;for(let t of e.args){let n=we(e,t);n===null?i++:n&&r++}return r>n||r+i<t?b(!1):r>=t&&r+i<=n?b(!0):null}}],[`qti-multiple`,{specRef:`info§2.11.3.8`,run(e){let t,n=[];for(let r of e.args)if(r!==null){if(r.cardinality===`record`||r.cardinality===`ordered`)return P(e,`single|multiple`);if(t!==void 0&&t!==r.baseType)return P(e,`same base type`);t=r.baseType,n.push(...E(r))}return t===void 0?null:C(`multiple`,t,n)}}],[`qti-ordered`,{specRef:`info§2.11.3.9`,run(e){let t,n=[];for(let r of e.args)if(r!==null){if(r.cardinality===`record`||r.cardinality===`multiple`)return P(e,`single|ordered`);if(t!==void 0&&t!==r.baseType)return P(e,`same base type`);t=r.baseType,n.push(...E(r))}return t===void 0?null:C(`ordered`,t,n)}}],[`qti-and`,De(!0,`info§2.11.3.10`)],[`qti-or`,De(!1,`info§2.11.3.15`)],[`qti-not`,{specRef:`info§2.11.3.35`,run(e){let t=we(e,e.args[0]);return t===null?null:b(!t)}}],[`qti-is-null`,{specRef:`info§2.11.3.34`,run:e=>b(T(e.args[0]??null))}],[`qti-match`,{specRef:`info§2.11.3.28`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];return t===null||n===null?null:t.cardinality===n.cardinality?t.cardinality!==`record`&&n.cardinality!==`record`&&t.baseType!==n.baseType?P(e,`same base type`):b(k(t,n)):P(e,`same cardinality`)}}],[`qti-member`,{specRef:`info§2.11.3.29`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];if(t===null||n===null)return null;if(t.cardinality!==`single`||n.cardinality===`single`||n.cardinality===`record`)return P(e,`single, multiple|ordered`);let r=Oe(e,t,n);return r===null?null:b(E(n).some(e=>O(r,e,t.value)))}}],[`qti-contains`,{specRef:`info§2.11.3.17`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];if(t===null||n===null)return null;if(t.cardinality!==n.cardinality||t.cardinality!==`multiple`&&t.cardinality!==`ordered`)return P(e,`both multiple or both ordered`);let r=Oe(e,t,n);if(r===null)return null;let i=E(t),a=E(n);if(t.cardinality===`ordered`)return b(Ae(i,a,r,e.ctx.policy.orderedContains===`contiguous`));let o=[...i];for(let e of a){let t=o.findIndex(t=>O(r,t,e));if(t<0)return b(!1);o.splice(t,1)}return b(!0)}}],[`qti-delete`,{specRef:`info§2.11.3.18`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];if(t===null||n===null)return null;if(t.cardinality!==`single`||n.cardinality===`single`||n.cardinality===`record`)return P(e,`single, multiple|ordered`);let r=Oe(e,t,n);return r===null?null:C(n.cardinality,r,E(n).filter(e=>!O(r,e,t.value)))}}],[`qti-index`,{specRef:`info§2.11.3.6`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`ordered`)return P(e,`ordered`);let n=B(e,`n`,`integer`);return n===null||n<1||n>t.value.length?null:y(t.baseType,t.value[n-1])}}],[`qti-container-size`,{specRef:`info§2.11.3.32`,run(e){let t=e.args[0]??null;return t===null?x(0):t.cardinality!==`multiple`&&t.cardinality!==`ordered`?P(e,`multiple|ordered`):x(t.value.length)}}],[`qti-field-value`,{specRef:`info§2.11.3.5`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`record`)return P(e,`record`);let n=e.el.attributes[`field-identifier`]??``,r=Object.hasOwn(t.value,n)?t.value[n]:void 0;return r?y(r.baseType,r.value):null}}],[`qti-random`,{specRef:`info§2.11.3.36`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`multiple`&&t.cardinality!==`ordered`)return P(e,`multiple|ordered`);let n=Math.min(t.value.length-1,Math.floor(e.ctx.random()*t.value.length));return y(t.baseType,t.value[n])}}],[`qti-repeat`,{specRef:`info§2.11.3.42`,lazy:!0,run(e,t){let n=B(e,`number-repeats`,`integer`);if(n===null||n<1)return null;let r,i=[];for(let a=0;a<n;a++)for(let n of t())if(n!==null){if(n.cardinality!==`single`&&n.cardinality!==`ordered`)return P(e,`single|ordered`);if(r!==void 0&&r!==n.baseType)return P(e,`same base type`);r=n.baseType,i.push(...E(n))}return r===void 0?null:C(`ordered`,r,i)}}],[`qti-sum`,{specRef:`info§2.11.3.40`,run(e){let t=R(e);return t?z(e.ctx,t.allInt,t.nums.reduce((e,t)=>e+t,0)):null}}],[`qti-product`,{specRef:`info§2.11.3.16`,run(e){let t=R(e);return t?z(e.ctx,t.allInt,t.nums.reduce((e,t)=>e*t,1)):null}}],[`qti-subtract`,{specRef:`info§2.11.3.31`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null],r=F(e,t),i=F(e,n);if(r===null||i===null)return null;let a=t?.cardinality===`single`&&n?.cardinality===`single`&&t.baseType===`integer`&&n.baseType===`integer`;return z(e.ctx,a,r-i)}}],[`qti-divide`,{specRef:`info§2.11.3.19`,run(e){let t=F(e,e.args[0]),n=F(e,e.args[1]);return t===null||n===null||n===0?null:U(t/n)}}],[`qti-integer-divide`,{specRef:`info§2.11.3.24`,run(e){let t=Fe(e,e.args[0]),n=Fe(e,e.args[1]);return t===null||n===null||n===0?null:z(e.ctx,!0,Math.floor(t/n))}}],[`qti-integer-modulus`,{specRef:`info§2.11.3.25`,run(e){let t=Fe(e,e.args[0]),n=Fe(e,e.args[1]);return t===null||n===null||n===0?null:z(e.ctx,!0,t-Math.floor(t/n)*n)}}],[`qti-power`,{specRef:`info§2.11.3.30`,run(e){let t=F(e,e.args[0]),n=F(e,e.args[1]);return t===null||n===null?null:U(t**+n)}}],[`qti-gcd`,{specRef:`info§2.11.3.11`,run(e){let t=R(e,!0);return t?z(e.ctx,!0,t.nums.reduce(ke,0)):null}}],[`qti-lcm`,{specRef:`info§2.11.3.12`,run(e){let t=R(e,!0);return t?t.nums.some(e=>e===0)?z(e.ctx,!0,0):z(e.ctx,!0,t.nums.reduce((e,t)=>Math.abs(e/ke(e,t)*t),1)):null}}],[`qti-min`,{specRef:`info§2.11.3.13`,run(e){let t=R(e);return!t||t.nums.some(Number.isNaN)?null:z(e.ctx,t.allInt,Math.min(...t.nums))}}],[`qti-max`,{specRef:`info§2.11.3.14`,run(e){let t=R(e);return!t||t.nums.some(Number.isNaN)?null:z(e.ctx,t.allInt,Math.max(...t.nums))}}],[`qti-round`,{specRef:`info§2.11.3.37`,run(e){let t=F(e,e.args[0]);return t===null||Number.isNaN(t)?null:Number.isFinite(t)?z(e.ctx,!0,Math.floor(t+.5)+0):e.ctx.policy.roundInfinity===`inf`?x(t):null}}],[`qti-truncate`,{specRef:`info§2.11.3.38`,run(e){let t=F(e,e.args[0]);return t===null||Number.isNaN(t)?null:Number.isFinite(t)?z(e.ctx,!0,Math.trunc(t)+0):e.ctx.policy.roundInfinity===`inf`?x(t):null}}],[`qti-round-to`,{specRef:`info§2.11.3.43`,run(e){let t=F(e,e.args[0]),n=B(e,`figures`,`integer`);if(t===null||n===null||Number.isNaN(t))return null;let r=xe(t,e.el.attributes[`rounding-mode`]===`decimalPlaces`?`decimalPlaces`:`significantFigures`,n);return r===void 0?(m(e.ctx,`rp.invalid-figures`,{figures:n}),null):S(r)}}],[`qti-integer-to-float`,{specRef:`info§2.11.3.33`,run(e){let t=e.args[0]??null;return t===null?null:t.cardinality!==`single`||t.baseType!==`integer`?P(e,`single integer`):S(t.value)}}],[`qti-math-operator`,{specRef:`info§2.11.3.39`,run(e){let t=e.el.attributes.name??``,n=Object.hasOwn(Me,t)?Me[t]:void 0;if(!n)return m(e.ctx,`rp.unknown-function`,{name:t}),null;let r=e.args.map(t=>F(e,t)),i=t===`atan2`?2:1;return r.length===i?r.some(e=>e===null||Number.isNaN(e))?null:n(r[0],r[1]??void 0):(m(e.ctx,`rp.wrong-argument-count`,{name:t,expected:i,found:r.length}),null)}}],[`qti-stats-operator`,{specRef:`info§2.11.3.44`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`multiple`&&t.cardinality!==`ordered`||!v(t.baseType))return P(e,`numeric multiple|ordered`);let n=t.value,r=n.length,i=n.reduce((e,t)=>e+t,0)/r,a=n.reduce((e,t)=>e+(t-i)**2,0);switch(e.el.attributes.name){case`mean`:return U(i);case`popVariance`:return U(a/r);case`popSD`:return U(Math.sqrt(a/r));case`sampleVariance`:return r<2?null:U(a/(r-1));case`sampleSD`:return r<2?null:U(Math.sqrt(a/(r-1)));default:return m(e.ctx,`rp.unknown-function`,{name:e.el.attributes.name??``}),null}}}],[`qti-equal`,{specRef:`info§2.11.3.3`,run(e){let t=F(e,e.args[0]),n=F(e,e.args[1]);if(t===null||n===null||Number.isNaN(t)||Number.isNaN(n))return null;let r=e.el.attributes[`tolerance-mode`]??`exact`;if(r===`exact`)return b(t===n);let i=(e.el.attributes.tolerance??``).trim().split(/[\s,]+/).filter(Boolean).map(t=>{if(Te.test(t))return Number(t);let n=e.ctx.values.get(t);return n&&n.cardinality===`single`&&v(n.baseType)?n.value:NaN}),a=i[0],o=i[1]??a;if(a===void 0||Number.isNaN(a)||o===void 0||Number.isNaN(o))return m(e.ctx,`rp.missing-tolerance`,{mode:r}),null;let s=r===`relative`?t*(1-a/100):t-a,c=r===`relative`?t*(1+o/100):t+o;s>c&&([s,c]=[c,s]);let l=![`false`,`0`].includes(e.el.attributes[`include-lower-bound`]?.trim()??``),u=![`false`,`0`].includes(e.el.attributes[`include-upper-bound`]?.trim()??``);return b((l?n>=s:n>s)&&(u?n<=c:n<c))}}],[`qti-equal-rounded`,{specRef:`info§2.11.3.4`,run(e){let t=F(e,e.args[0]),n=F(e,e.args[1]),r=B(e,`figures`,`integer`);if(t===null||n===null||r===null||Number.isNaN(t)||Number.isNaN(n))return null;let i=e.el.attributes[`rounding-mode`]===`decimalPlaces`?`decimalPlaces`:`significantFigures`,a=xe(t,i,r),o=xe(n,i,r);return a===void 0||o===void 0?(m(e.ctx,`rp.invalid-figures`,{figures:r}),null):b(a===o)}}],V(`qti-gt`,`info§2.11.3.22`,(e,t)=>e>t),V(`qti-gte`,`info§2.11.3.23`,(e,t)=>e>=t),V(`qti-lt`,`info§2.11.3.26`,(e,t)=>e<t),V(`qti-lte`,`info§2.11.3.27`,(e,t)=>e<=t),[`qti-duration-lt`,{specRef:`info§2.11.3.21`,run(e){let t=L(e,e.args[0]),n=L(e,e.args[1]);return t===null||n===null?null:b(t<n-e.ctx.policy.durationWindow)}}],[`qti-duration-gte`,{specRef:`info§2.11.3.20`,run(e){let t=L(e,e.args[0]),n=L(e,e.args[1]);return t===null||n===null?null:b(t>=n-e.ctx.policy.durationWindow)}}],[`qti-string-match`,{specRef:`info§2.11.3.45`,run(e){let t=I(e,e.args[0]),n=I(e,e.args[1]);if(t===null||n===null)return null;let r=[`true`,`1`].includes(e.el.attributes[`case-sensitive`]?.trim()??``),i=r?t:H(t),a=r?n:H(n);return[`true`,`1`].includes(e.el.attributes.substring?.trim()??``)?b(i.includes(a)):b(i===a)}}],[`qti-substring`,{specRef:`info§2.11.3.46`,run(e){let t=I(e,e.args[0]),n=I(e,e.args[1]);if(t===null||n===null)return null;let r=[`true`,`1`].includes(e.el.attributes[`case-sensitive`]?.trim()??``);return b((r?n:H(n)).includes(r?t:H(t)))}}],[`qti-pattern-match`,{specRef:`info§2.11.3.41`,run(e){let t=I(e,e.args[0]);if(t===null)return null;let n=Ee(e,`pattern`);if(n===null)return null;let r=je(n);return r?b(r.test(t)):(m(e.ctx,`rp.invalid-pattern`,{pattern:n}),null)}}],[`qti-inside`,{specRef:`info§2.11.3.7`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality===`record`||t.baseType!==`point`)return P(e,`point`);let n=e.el.attributes.shape??`default`,r=e.el.attributes.coords??``,i=Se(e.el),a=i===void 0?void 0:e.ctx.imageSizes.get(i),o=E(t).map(e=>pe(n,r,e,a)),s=o.includes(!0);return!s&&o.includes(void 0)?(m(e.ctx,`rp.coords-percent-no-size`,{element:`qti-inside`,response:i??``,entry:1}),null):b(s)}}],[`qti-random-integer`,{specRef:`info§7.34`,run(e){let t=e.el.attributes.min===void 0?0:B(e,`min`,`integer`),n=B(e,`max`,`integer`),r=e.el.attributes.step===void 0?1:B(e,`step`,`integer`);if(t===null||n===null||r===null||r<1||n<t)return null;let i=Math.floor((n-t)/r);return x(t+r*Math.min(i,Math.floor(e.ctx.random()*(i+1))))}}],[`qti-random-float`,{specRef:`info§7.33`,run(e){let t=e.el.attributes.min===void 0?0:B(e,`min`,`float`),n=B(e,`max`,`float`);return t===null||n===null||n<t?null:S(t+e.ctx.random()*(n-t))}}],[`qti-custom-operator`,{specRef:`info§2.11.3.2`,run({el:e,ctx:t}){return m(t,`rp.custom-operator-unsupported`,{definition:e.attributes.definition??``}),null}}]];for(let[e,t]of[[`qti-number-correct`,`info§2.11.2.1`],[`qti-number-incorrect`,`info§2.11.2.2`],[`qti-number-presented`,`info§2.11.2.3`],[`qti-number-responded`,`info§2.11.2.4`],[`qti-number-selected`,`info§2.11.2.5`],[`qti-outcome-minimum`,`info§2.11.2.6`],[`qti-outcome-maximum`,`info§2.11.2.7`],[`qti-test-variables`,`info§2.11.2.8`]])Ne.push([e,{specRef:t,run({el:e,ctx:t}){let n=t.environment?.evaluate?.(e,t);return n===void 0?(m(t,`rp.no-test-context`,{element:e.name}),null):n}}]);var Pe=Object.fromEntries(Ne);function Fe(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`integer`?P(e,`single integer`):t.value}function Ie(e){let t=e.steps.map(e=>`/${e.name}[${String(e.index+1)}]`).join(``);return e.attribute===void 0?t:`${t}@${e.attribute}`}function Le(e){return e.prefix?`${e.prefix}:${e.name}`:e.name}function Re(e){let t=new Map,n=(e,r)=>{t.set(e,r);let i=new Map;for(let t of e.children){if(t.kind!==`element`)continue;let e=Le(t),a=i.get(e)??0;i.set(e,a+1),n(t,[...r,{name:e,index:a}])}};return n(e,[{name:Le(e),index:0}]),t}function ze(e){return e===null?{cardinality:`null`}:e.cardinality===`record`?{cardinality:`record`}:{cardinality:e.cardinality,baseType:e.baseType}}var Be=class{sink;phase=`response`;attempt;seq=0;dead=!1;roots=[];constructor(e,t){this.sink=e,this.roots.push({root:t,source:void 0,paths:void 0})}addRoot(e,t){this.roots.some(t=>t.root===e)||this.roots.push({root:e,source:t,paths:void 0})}locate(e){for(let t of this.roots){t.paths??=new Map([...Re(t.root)].map(([e,t])=>[e,Ie({steps:t})]));let n=t.paths.get(e);if(n!==void 0)return{path:n,source:t.source}}return{path:`/${e.name}[1]`,source:void 0}}pathOf(e){return this.locate(e).path}emit(e,t){if(this.dead)return;let{path:n,source:r}=this.locate(e),i={...t,seq:this.seq++,phase:this.phase,path:n,element:e.name,...r===void 0?{}:{source:r},...this.attempt===void 0?{}:{attempt:this.attempt}};try{this.sink(i)}catch{this.dead=!0}}expression(e,t){this.emit(e,{kind:`expression`,value:t,type:ze(t)})}},Ve=class extends Error{constructor(){super(`template constraint not met`),this.name=`TemplateRestart`}},He=e=>e.children.filter(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`),Ue=/^qti-(response|outcome|template)-(if|else-if)$/,We=/^qti-(response|outcome|template)-else$/,Ge=/^qti-(response|outcome|template)-condition$/,Ke=/^qti-(response|outcome)-processing-fragment$/;function qe(e,t){for(let n of He(e))if(Je(n,t)===`exit`)return`exit`;return`continue`}function Je(e,t){let n=e.name;try{if(Ge.test(n))return Ye(e,t);if(Ke.test(n))return qe(e,t);switch(n){case`qti-set-outcome-value`:return G(e,t,Qe(e,t,`outcome`));case`qti-set-template-value`:return G(e,t,Qe(e,t,`template`));case`qti-set-correct-response`:return G(e,t,$e(e,t));case`qti-set-default-value`:return G(e,t,et(e,t));case`qti-lookup-outcome-value`:return G(e,t,tt(e,t));case`qti-exit-response`:case`qti-exit-test`:case`qti-exit-template`:return t.trace?.emit(e,{kind:`exit`}),`exit`;case`qti-template-constraint`:{let n=q(e,t);if(n?.cardinality!==`single`||n.baseType!==`boolean`||n.value!==!0){if(t.state.restarts+1<t.policy.maxTemplateAttempts)throw t.state.restarts++,t.trace?.emit(e,{kind:`template-restart`}),new Ve;t.state.exhausted=!0,m(t,`rp.template-constraint-exhausted`,{attempts:t.policy.maxTemplateAttempts});for(let e of t.declarations.values())e.kind===`template`&&t.values.set(e.identifier,e.defaultValue)}return G(e,t,void 0)}default:return m(t,`rp.unsupported-rule`,{element:n}),`continue`}}catch(e){if(e instanceof h)return m(t,e.code,{...e.params,element:n}),`continue`;throw e}}function G(e,t,n){return t.trace?.emit(e,{kind:`rule`,...n?{assigned:n}:{}}),`continue`}function K(e,t,n){return{target:e,variable:t,value:n,type:ze(n)}}function q(e,t){let n=He(e)[0];return n?N(n,t):void 0}function Ye(e,t){let n=n=>{if(!t.trace)return;let r=n?Ue.test(n.name)?n.name.endsWith(`-else-if`)?`else-if`:`if`:`else`:null;t.trace.emit(e,{kind:`branch`,taken:r,takenPath:n?t.trace.pathOf(n):null})};for(let r of He(e)){let e=He(r);if(Ue.test(r.name)){let[i,...a]=e;if(!i)continue;let o=N(i,t);if(o?.cardinality===`single`&&o.baseType===`boolean`&&o.value===!0){n(r);for(let e of a)if(Je(e,t)===`exit`)return`exit`;return`continue`}}else if(We.test(r.name)){n(r);for(let n of e)if(Je(n,t)===`exit`)return`exit`;return`continue`}}return n(void 0),`continue`}function Xe(e,t,n){if(e===null)return null;if(e.cardinality!==t.cardinality)return;if(e.cardinality===`record`||e.baseType===t.baseType)return e;let r=t.baseType;if(r===`float`&&e.baseType===`integer`)return e.cardinality===`single`?S(e.value):C(e.cardinality,`float`,e.value);if(r===`integer`&&e.baseType===`float`&&n.policy.floatToInteger===`truncate`){let t=e=>Math.trunc(e)+0;return e.cardinality===`single`?y(`integer`,t(e.value)):C(e.cardinality,`integer`,e.value.map(t))}}function Ze(e,t,n){let r=e.attributes.identifier??``,i=t.declarations.get(r);if(!i)m(t,`rp.undeclared-variable`,{identifier:r,element:e.name});else if(!n.includes(i.kind))m(t,`rp.wrong-variable-kind`,{identifier:r,element:e.name,kind:i.kind});else return i}function Qe(e,t,n){let r=Ze(e,t,[n,`builtin`]);if(!r)return;let i=q(e,t);if(i===void 0)return;let a=Xe(i,r,t);if(a===void 0)m(t,`rp.assignment-type-mismatch`,{identifier:r.identifier});else return t.values.set(r.identifier,a),t.trace?K(`value`,r.identifier,a):void 0}function $e(e,t){let n=Ze(e,t,[`response`]);if(!n)return;let r=q(e,t);if(r===void 0)return;let i=Xe(r,n,t);if(i===void 0)m(t,`rp.assignment-type-mismatch`,{identifier:n.identifier});else return t.correctResponses.set(n.identifier,i),t.trace?K(`correct-response`,n.identifier,i):void 0}function et(e,t){let n=Ze(e,t,[`response`,`outcome`,`template`,`context`]);if(!n)return;let r=q(e,t);if(r===void 0)return;let i=Xe(r,n,t);if(i===void 0)m(t,`rp.assignment-type-mismatch`,{identifier:n.identifier});else return t.defaults.set(n.identifier,i),t.trace?K(`default-value`,n.identifier,i):void 0}function tt(e,t){let n=Ze(e,t,[`outcome`]);if(!n)return;let r=n.lookup;if(!r||!n.baseType||n.cardinality!==`single`){m(t,`rp.missing-lookup-table`,{identifier:n.identifier});return}let i=n.baseType,a=e=>e===void 0?null:y(i,A(i,e)),o=q(e,t);if(o===void 0)return;if(o===null){let e=t.policy.lookupNullSource==="default"?a(r.defaultValue):null;return t.values.set(n.identifier,e),t.trace?K(`value`,n.identifier,e):void 0}if(o.cardinality!==`single`||!v(o.baseType)||r.kind===`match`&&o.baseType!==`integer`){m(t,`rp.type-mismatch`,{element:e.name,expected:r.kind===`match`?`single integer`:`single integer|float`});return}let s=o.value,c=r.kind===`match`?r.entries.find(e=>e.source===s):r.entries.find(e=>e.includeBoundary?s>=e.source:s>e.source),l=a(c?c.target:r.defaultValue);return t.values.set(n.identifier,l),t.trace?K(`value`,n.identifier,l):void 0}var nt=new Set([`object`,`img`,`picture`]),rt=e=>e.children.filter(e=>e.kind===`element`);function it(e){let t=/^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/.exec(e??``),n=t?Number(t[1]):void 0;return n!==void 0&&n>0?n:void 0}function at(e){let t=e.name===`picture`?rt(e).find(e=>e.name===`img`):e;if(!t)return;let n=it(t.attributes.width),r=it(t.attributes.height);return n!==void 0&&r!==void 0?{width:n,height:r}:void 0}function ot(e){let t=rt(e).find(e=>nt.has(e.name));if(t)return t;for(let t of rt(e)){let e=ot(t);if(e)return e}}function st(e){let t=new Map,n=(e,r)=>{let i=e.attributes[`response-identifier`];if(i!==void 0&&e.name.endsWith(`-interaction`)&&!t.has(i)){let n=e.name===`qti-position-object-interaction`?r:e,a=n?ot(n):void 0,o=a?at(a):void 0;o&&t.set(i,o)}for(let t of rt(e))n(t,e)};return n(e,void 0),t}var J=e=>`<qti-response-processing xmlns="${n}">${e}</qti-response-processing>`,Y=(e,t)=>`<qti-set-outcome-value identifier="${e}">${t}</qti-set-outcome-value>`,X=(e,t)=>`<qti-base-value base-type="${e}">${t}</qti-base-value>`,Z=e=>`<qti-variable identifier="${e}"/>`,Q=(e,t,n)=>`<qti-response-condition><qti-response-if>${e}${t}</qti-response-if><qti-response-else>${n}</qti-response-else></qti-response-condition>`,ct=`<qti-match>${Z(`RESPONSE`)}<qti-correct identifier="RESPONSE"/></qti-match>`,lt=`<qti-is-null>${Z(`RESPONSE`)}</qti-is-null>`,ut={match_correct:{specRef:`info§2.5.1`,xml:J(Q(ct,Y(`SCORE`,X(`float`,`1`)),Y(`SCORE`,X(`float`,`0`))))},CC2_match:{specRef:`info§2.5.1`,xml:J(Q(ct,Y(`SCORE`,X(`float`,`1`)),Y(`SCORE`,X(`float`,`0`))))},CC2_match_basic:{specRef:`info§2.5.1`,xml:J(Q(ct,Y(`SCORE`,Z(`MAXSCORE`))+Y(`FEEDBACKBASIC`,X(`identifier`,`correct`)),Y(`FEEDBACKBASIC`,X(`identifier`,`incorrect`))))},map_response:{specRef:`info§2.5.1`,xml:J(Q(lt,Y(`SCORE`,X(`float`,`0.0`)),Y(`SCORE`,`<qti-map-response identifier="RESPONSE"/>`)))},CC2_map_response:{specRef:`info§2.5.1`,xml:J(Q(lt,Y(`SCORE`,X(`float`,`0.0`)),Y(`SCORE`,`<qti-map-response identifier="RESPONSE"/>`))+Q(`<qti-equal tolerance-mode="exact">${Z(`MAXSCORE`)}${Z(`SCORE`)}</qti-equal>`,Y(`FEEDBACK`,X(`identifier`,`correct`)),Y(`FEEDBACK`,X(`identifier`,`incorrect`))))},map_response_point:{specRef:`info§2.5.1`,xml:J(Q(lt,Y(`SCORE`,X(`float`,`0`)),Y(`SCORE`,`<qti-map-response-point identifier="RESPONSE"/>`)))}},dt=/(?:^|\/)(match_correct|map_response_point|map_response|CC2_match_basic|CC2_match|CC2_map_response)(?:\.xml)?$/;function ft(e){return dt.exec(e.trim())?.[1]}Object.keys(ut);function pt(e){let t=ft(e),n=t===void 0?void 0:ut[t];return n?o(n.xml).root:void 0}var mt=(e,t)=>({identifier:e,kind:`builtin`,cardinality:`single`,baseType:t,defaultValue:null,correctResponse:null,mapping:void 0,areaMapping:void 0,lookup:void 0});function $(e,t={}){let n=[],r=se(e,n);for(let e of[mt(`numAttempts`,`integer`),mt(`duration`,`float`),mt(`completionStatus`,`identifier`)])r.has(e.identifier)||r.set(e.identifier,e);let i={declarations:r,values:new Map,correctResponses:new Map(Object.entries(t.correctResponses??{})),defaults:new Map(Object.entries(t.defaults??{})),random:t.random??Math.random,policy:{...ee,...t.policy},messages:n,environment:t.environment,trace:t.trace?new Be(t.trace,e):void 0,imageSizes:new Map([...st(e),...Object.entries(t.imageSizes??{})]),state:{restarts:0,exhausted:!1}};return _t(i,t),i}function ht(e){return e===null?null:e.cardinality===`single`?e.baseType===`string`&&e.value===``?null:e:e.cardinality===`record`?Object.keys(e.value).length===0?null:e:e.value.length===0?null:e}var gt=e=>Object.fromEntries(Object.entries(e??{}).map(([e,t])=>[e,ht(t)]));function _t(e,t){let n=gt(t.responses),r=gt(t.templateValues),i=gt(t.variables),a=gt(t.outcomes);for(let t of e.declarations.values()){let o=e.defaults.get(t.identifier)??t.defaultValue,s;switch(t.kind){case`response`:s=Object.hasOwn(n,t.identifier)?n[t.identifier]??null:o;break;case`template`:s=Object.hasOwn(r,t.identifier)?r[t.identifier]??null:o;break;case`context`:s=Object.hasOwn(i,t.identifier)?i[t.identifier]??null:o;break;case`builtin`:s=Object.hasOwn(i,t.identifier)?i[t.identifier]??null:t.identifier===`numAttempts`?x(1):t.identifier===`duration`?S(0):y(`identifier`,`unknown`);break;default:s=Object.hasOwn(a,t.identifier)?a[t.identifier]??null:e.defaults.get(t.identifier)??t.defaultValue??(t.cardinality===`single`&&t.baseType!==void 0&&v(t.baseType)?y(t.baseType,0):null)}e.values.set(t.identifier,s)}e.values.has(`QTI_CONTEXT`)||e.values.set(`QTI_CONTEXT`,i.QTI_CONTEXT??null)}function vt(e,t){let n={};for(let t of e.declarations.values())(t.kind===`outcome`||t.identifier===`completionStatus`)&&(n[t.identifier]=e.values.get(t.identifier)??null);return{outcomes:n,messages:e.messages,exited:t,values:e.values}}var yt=(e,t)=>e.children.find(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`&&e.name===t);function bt(e,t,n){if(e.children.some(e=>e.kind===`element`))return e;let r=e.attributes.template;if(r===void 0)return e;let i=pt(r);if(i)return t.trace?.addRoot(i,r),i;if(!n.resolveTemplate)m(t,`rp.template-unavailable`,{template:r});else try{let e=o(n.resolveTemplate(r)).root;return t.trace?.addRoot(e,r),e}catch(e){m(t,`rp.template-unavailable`,{template:r,detail:e instanceof Error?e.message:String(e)});return}}function xt(e,t={}){let n=$(e,t),r=yt(e,`qti-response-processing`);n.trace&&(n.trace.phase=`response`);let i=r?bt(r,n,t):void 0;return vt(n,(i?qe(i,n):`continue`)===`exit`)}function St(e,t={}){let n=$(e,t),r=yt(e,`qti-template-processing`);if(n.trace&&(n.trace.phase=`template`),r)for(;;)try{qe(r,n);break}catch(e){if(!(e instanceof Ve))throw e;n.correctResponses.clear(),n.defaults.clear(),_t(n,t)}let i={};for(let e of n.declarations.values())e.kind===`template`&&(i[e.identifier]=n.values.get(e.identifier)??null);return{templateValues:i,correctResponses:Object.fromEntries(n.correctResponses),defaults:Object.fromEntries(n.defaults),attempts:n.state.restarts+1,constraintsFailed:n.state.exhausted,messages:n.messages}}function Ct(e,t={}){let n=$(e,t),r=yt(e,`qti-outcome-processing`);return n.trace&&(n.trace.phase=`outcome`),vt(n,(r?qe(r,n):`continue`)===`exit`)}function wt(e,t){let n=e.children.find(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`);if(!n)return!1;let r=N(n,t);return r?.cardinality===`single`&&r.baseType===`boolean`&&r.value===!0}var Tt=e=>e!=null&&e.cardinality===`single`&&(e.value===!0||e.value===`true`);function Et(e){let t=[],n=e=>{for(let r of e.children)r.kind===`element`&&(r.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`&&r.name===`qti-end-attempt-interaction`&&t.push(r),n(r))};return n(e),t}var Dt=e=>e?.trim()===`true`||e?.trim()===`1`;function Ot(e,t={}){let n=Dt(e.attributes.adaptive),r=0,{trace:i,...a}=t,o={...a,...i?{trace:e=>{i({...e,attempt:r})}}:{}},s=t.templateValues===void 0&&t.correctResponses===void 0&&t.defaults===void 0?St(e,o):void 0,c=t.templateValues??s?.templateValues??{},l=t.correctResponses??s?.correctResponses??{},u=t.defaults??s?.defaults??{},d=se(e,[]),f=Et(e),p=new Set(f.map(e=>e.attributes[`response-identifier`]??``)),ee=(n,r,i,a,s)=>xt(e,{...o,responses:n,templateValues:c,correctResponses:l,defaults:u,...r?{outcomes:r}:{},variables:{...t.variables,numAttempts:{cardinality:`single`,baseType:`integer`,value:i},duration:S(a),completionStatus:y(`identifier`,s)}}),m=$(e,{...o,templateValues:c,correctResponses:l,defaults:u}),h={};for(let e of m.declarations.values())e.kind===`outcome`&&(h[e.identifier]=m.values.get(e.identifier)??null);let g=`initial`,_=0,v=0,x=`not_attempted`,C={},w={...h},T=[],E,D=0,O=!1,k=t.maxAttempts??1;return{adaptive:n,get state(){return g},get numAttempts(){return _},get duration(){return v},get completionStatus(){return x},get responses(){return C},templateValues:c,correctResponses:l,get outcomes(){return w},get reportedOutcomes(){return(n||k>1?w:E)??w},attempts:T,submit(e={},t={}){if(g===`closed`)return{attempt:T.length+1,counted:!1,outcomes:{...w,completionStatus:y(`identifier`,x)},messages:[{code:`rp.session-closed`,params:{}}],closed:!0};let i=f.filter(t=>Tt(e[t.attributes[`response-identifier`]??``])),a=!(i.length>0&&i.every(e=>e.attributes[`count-attempt`]?.trim()===`false`));g===`initial`&&(g=`interacting`,x=`unknown`),O?O=!1:_+=1,a?D+=1:O=!0,v+=t.duration??0;let o=Object.fromEntries(Object.entries(C).filter(([e])=>!p.has(e))),s=Object.fromEntries([...p].map(t=>[t,b(Tt(e[t]))]));r=T.length+1;let c=ee({...o,...e,...s},n?{...w}:void 0,_,v,x),{completionStatus:l,...u}=c.outcomes;w=u,l&&l.cardinality===`single`&&typeof l.value==`string`&&(x=l.value),E??={...w},C={};for(let e of d.values())e.kind===`response`&&(C[e.identifier]=c.values.get(e.identifier)??null);n&&x===`completed`&&(g=`closed`),!n&&k>0&&D>=k&&(g=`closed`);let m={attempt:T.length+1,counted:a,outcomes:{...w,completionStatus:y(`identifier`,x)},messages:c.messages,closed:g===`closed`};return T.push(m),m}}}var kt=e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`,At=e=>(e??``).split(/\s+/).filter(Boolean);function jt(e){let t=[],n=(e,r)=>{for(let i of e.children)if(kt(i)){if(i.name===`qti-assessment-item-ref`){let e=new Map,n=new Map;for(let t of i.children)kt(t)&&t.name===`qti-variable-mapping`&&n.set(t.attributes[`target-identifier`]??``,t.attributes[`source-identifier`]??``),kt(t)&&t.name===`qti-weight`&&e.set(t.attributes.identifier??``,Number(t.attributes.value));t.push({identifier:i.attributes.identifier??``,sections:r,categories:At(i.attributes.category),weights:e,mappings:n})}else i.name===`qti-assessment-section`?n(i,[...r,i.attributes.identifier??``]):n(i,r)}};return n(e,[]),t}function Mt(e,t){let n=jt(e),r=new Map(n.map(e=>[e.identifier,e])),i=new Map,a=e=>{let n=i.get(e);if(!n){let r=t[e];n=r?se(r.item,[]):new Map,i.set(e,n)}return n},o=e=>{let r=e.attributes[`section-identifier`],i=At(e.attributes[`include-category`]),a=At(e.attributes[`exclude-category`]);return n.filter(e=>t[e.identifier]!==void 0&&(r===void 0||e.sections.includes(r))&&(i.length===0||e.categories.some(e=>i.includes(e)))&&!e.categories.some(e=>a.includes(e)))},s=(e,t)=>t===void 0?1:r.get(e)?.weights.get(t)??1,c=(e,t)=>r.get(e)?.mappings.get(t)??t,l=(e,n)=>{let r=c(e,n),i=t[e];if(!i)return;if(Object.hasOwn(i.outcomes,r))return i.outcomes[r]??null;if(Object.hasOwn(i.responses,r))return i.responses[r]??null;let o=a(e).get(r);if(o)return o.kind===`response`?o.defaultValue:null},u=e=>{let n=t[e],r=n?.attempted!==!1,i=[...a(e).values()].filter(e=>e.kind===`response`),o=!0,s=!1;for(let e of i){let t=Object.hasOwn(n?.responses??{},e.identifier)?n?.responses[e.identifier]??null:r?e.defaultValue:null,i=T(t)?null:t,a=T(e.defaultValue)?null:e.defaultValue;k(i,T(e.correctResponse)?null:e.correctResponse)||(o=!1),i!==null&&!k(i,a)&&(s=!0)}return{allCorrectDefined:i.length>0&&i.every(e=>!T(e.correctResponse)),allMatch:o,responded:s}},d=e=>{let n=o(e).filter(e=>t[e.identifier]?.selected!==!1),r=e=>t[e.identifier]?.attempted!==!1;switch(e.name){case`qti-number-selected`:return x(n.length);case`qti-number-presented`:return x(n.filter(r).length);case`qti-number-responded`:return x(n.filter(e=>r(e)&&u(e.identifier).responded).length);case`qti-number-correct`:return x(n.filter(e=>{let t=u(e.identifier);return t.allCorrectDefined&&t.allMatch}).length);default:return x(n.filter(e=>{let t=u(e.identifier);return r(e)&&t.allCorrectDefined&&!t.allMatch}).length)}},f=(e,t,n)=>{if(e.length===0)return null;let r=e.every(e=>e.bt===`integer`);return C(`multiple`,t?`float`:n??(r?`integer`:`float`),e.map(e=>e.v))},p=(e,n)=>{let r=e.attributes[`variable-identifier`]??``,i=e.attributes[`base-type`],u=e.attributes[`weight-identifier`],d=[];for(let n of o(e)){if(t[n.identifier]?.selected===!1)continue;let e=a(n.identifier).get(c(n.identifier,r));if(!e||e.cardinality!==`single`||!e.baseType||(i?e.baseType!==i:!v(e.baseType)))continue;let o=l(n.identifier,r);if(o==null||o.cardinality!==`single`)continue;let f=s(n.identifier,u);d.push({v:typeof o.value==`number`?o.value*f:NaN,bt:e.baseType,raw:o.value})}return i&&i!==`integer`&&i!==`float`?C(`multiple`,i,d.map(e=>e.raw)):u!==void 0&&i===`integer`?(m(n,`rp.weight-with-integer`,{element:e.name}),null):f(d,u!==void 0,i)},ee=e=>{let n=e.name===`qti-outcome-minimum`,r=e.attributes[`outcome-identifier`]??``,i=e.attributes[`weight-identifier`],c=[];for(let l of o(e)){if(t[l.identifier]?.selected===!1)continue;let e=t[l.identifier],o=e?Nt(e.item,r):void 0,u=a(l.identifier).get(r);if(!o||!u||u.cardinality!==`single`)continue;let d=o.attributes[n?`normal-minimum`:`normal-maximum`];if(d===void 0||Number.isNaN(Number(d))){if(!n)return null}else c.push({v:Number(d)*s(l.identifier,i),bt:`float`})}return c.length===0?null:C(`multiple`,`float`,c.map(e=>e.v))};return{itemVariable:l,weight:(e,t)=>r.has(e)?s(e,t):void 0,evaluate(e,t){switch(e.name){case`qti-test-variables`:return p(e,t);case`qti-outcome-minimum`:case`qti-outcome-maximum`:return ee(e);default:return d(e)}}}}function Nt(e,t){return e.children.find(e=>kt(e)&&e.name===`qti-outcome-declaration`&&e.attributes.identifier===t)}return e.createContext=$,e.createItemSession=Ot,e.createTestEnvironment=Mt,e.evaluateRuleCondition=wt,e.parseDocument=d,e.parseItem=p,e.runOutcomeProcessing=Ct,e})({});
+</script>
+<script>
+// Step 8, variant B "The test as an outline". Model, XML and the run-through.
+// Scores are worked out only by the app's engine (QtiEngine: createItemSession, createTestEnvironment,
+// runOutcomeProcessing, evaluateRuleCondition). The run-through only walks the test (selection,
+// order, jumps); every number in it comes from the engine.
+const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+const XSD = 'https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd';
+const escX = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// ---------- the package: questions ----------
+const BANK = [
+  ['q01', 'Half of 8', 'What is half of 8?', ['4', '2', '6']],
+  ['q02', 'A quarter of 12', 'What is a quarter of 12?', ['3', '4', '6']],
+  ['q03', 'Which is bigger?', 'Which is bigger: 1/2 or 1/3?', ['1/2', '1/3', 'They are equal']],
+  ['q04', 'Simplify 4/8', 'Simplify 4/8.', ['1/2', '2/4', '4/8']],
+  ['q05', 'Add quarters', 'What is 1/4 + 1/4?', ['1/2', '2/8', '1/8']],
+  ['q06', 'Shaded part', 'Three of four parts are shaded. Which fraction is shaded?', ['3/4', '1/4', '4/3']],
+  ['q07', 'Order fractions', 'Which is the smallest?', ['1/5', '1/3', '1/2']],
+  ['q08', 'A third of 9', 'What is a third of 9?', ['3', '6', '27']],
+  ['q09', 'Mixed number', 'Write 5/2 as a mixed number.', ['2 1/2', '5 1/2', '2 1/5']],
+  ['q10', 'Half as a decimal', 'Write 1/2 as a decimal.', ['0.5', '0.2', '1.2']],
+  ['q11', '25 percent', 'What is 25% as a fraction?', ['1/4', '1/25', '2/5']],
+  ['q12', 'Number line', 'Which fraction is halfway between 0 and 1?', ['1/2', '1/4', '2/1']],
+].map(([id, title, prompt, ch]) => ({ id, title, prompt, choices: ch, points: 1 }));
+function bankItem(id) { return BANK.find((b) => b.id === id); }
+function makeBank60() {
+  const topics = ['Halves', 'Quarters', 'Compare', 'Simplify', 'Add', 'Decimals'];
+  const out = [];
+  topics.forEach((t, s) => { for (let i = 1; i <= 10; i++) { const n = s * 10 + i; out.push({ id: `b${String(n).padStart(2, '0')}`, title: `${t} ${i}`, prompt: `${t}: question ${i}.`, choices: ['Right', 'Wrong', 'Also wrong'], points: i % 5 === 0 ? 2 : 1 }); } });
+  return out;
+}
+function questionXML(b) {
+  const max = b.points;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="${NS} ${XSD}" identifier="${b.id}" title="${escX(b.title)}" adaptive="false" time-dependent="false">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+    <qti-correct-response><qti-value>A</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="${max}">
+    <qti-default-value><qti-value>0</qti-value></qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">
+    <qti-default-value><qti-value>${max}</qti-value></qti-default-value>
+  </qti-outcome-declaration>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+      <qti-prompt>${escX(b.prompt)}</qti-prompt>
+${b.choices.map((c, i) => `      <qti-simple-choice identifier="${'ABC'[i]}">${escX(c)}</qti-simple-choice>`).join('\n')}
+    </qti-choice-interaction>
+  </qti-item-body>
+  <qti-response-processing>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-match><qti-variable identifier="RESPONSE"/><qti-correct identifier="RESPONSE"/></qti-match>
+        <qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">${max}</qti-base-value></qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+  </qti-response-processing>
+</qti-assessment-item>`;
+}
+
+// ---------- the test: a flat outline, like Word's outline view ----------
+// Rows: part (level 0), sec (lvl 1..n), item (belongs to the nearest heading above it).
+const ISC = [
+  // key, attribute, label, default, kind
+  ['tries', 'max-attempts', 'Tries per question', 1, 'tries'],
+  ['fb', 'show-feedback', 'Show feedback after the last try', false, 'bool'],
+  ['review', 'allow-review', 'Let students look back', true, 'bool'],
+  ['sol', 'show-solution', 'Show the correct answer', false, 'bool'],
+  ['comment', 'allow-comment', 'Let students add a comment', false, 'bool'],
+  ['skip', 'allow-skipping', 'Let students skip a question', true, 'bool'],
+  ['validate', 'validate-responses', 'Check the answer is complete before handing in', false, 'bool'],
+];
+function newTest() {
+  return {
+    id: 'fractions-check', title: 'Fractions check-up', time: {}, rows: [
+      { k: 'part', id: 'P1', title: 'Part 1', nav: 'linear', sub: 'individual', isc: {}, time: {}, pre: [], br: [] },
+      newSection('A', 1),
+    ],
+    score: { mode: 'sum', fb: [] }, bank: BANK,
+  };
+}
+function newSection(letter, lvl) { return { k: 'sec', lvl, id: letter, title: `Section ${letter}`, visible: true, required: false, fixed: false, keep: true, pick: 0, repl: false, shuffle: false, isc: {}, time: {}, pre: [], br: [], collapsed: false }; }
+function newRef(T, itemId) {
+  const used = new Set(T.rows.filter((r) => r.k !== 'part' || true).map((r) => r.id || r.ref));
+  let ref = itemId, n = 2; while (used.has(ref)) ref = `${itemId}-${n++}`; // ADR 0015: a second copy gets its own identifier
+  return { k: 'item', ref, item: itemId, required: false, fixed: false, cat: [], weight: '', isc: {}, time: {}, pre: [], br: [], map: [], tdef: [] };
+}
+const rowId = (r) => (r.k === 'item' ? r.ref : r.id);
+
+// tree with parent links (index into rows)
+function buildTree(T) {
+  const parts = []; let part = null; let stack = [];
+  T.rows.forEach((r, i) => {
+    if (r.k === 'part') { part = { row: r, i, kids: [], parent: null }; parts.push(part); stack = []; return; }
+    if (!part) return;
+    if (r.k === 'sec') { while (stack.length && stack[stack.length - 1].row.lvl >= r.lvl) stack.pop(); const parent = stack[stack.length - 1] || part; const n = { row: r, i, kids: [], parent }; parent.kids.push(n); stack.push(n); return; }
+    const parent = stack[stack.length - 1] || part; parent.kids.push({ row: r, i, kids: [], parent });
+  });
+  return parts;
+}
+function nodeIndex(T) { const m = new Map(); const walk = (n) => { m.set(n.i, n); n.kids.forEach(walk); }; buildTree(T).forEach(walk); return m; }
+function ancestors(T, i) { const n = nodeIndex(T).get(i); const out = []; let p = n && n.parent; while (p) { out.push(p); p = p.parent; } return out; }
+function partOf(T, i) { const a = [nodeIndex(T).get(i), ...ancestors(T, i)]; return a.find((n) => n && n.row.k === 'part'); }
+const LVLNAME = (r) => (r.k === 'part' ? r.title : r.k === 'sec' ? r.title : r.ref);
+// effective item session control: the nearest level wins (info§7.19)
+function effIsc(T, i, key) {
+  const def = ISC.find((x) => x[0] === key)[3];
+  const chain = [nodeIndex(T).get(i), ...ancestors(T, i)].filter(Boolean);
+  for (const n of chain) if (n.row.isc && n.row.isc[key] !== undefined) return { v: n.row.isc[key], from: n.i === i ? 'here' : LVLNAME(n.row), fromI: n.i };
+  return { v: def, from: 'default', fromI: -1 };
+}
+function sayIsc(key, v) { if (key === 'tries') return +v === 0 ? 'unlimited tries' : `${v} ${+v === 1 ? 'try' : 'tries'}`; const l = ISC.find((x) => x[0] === key)[2]; return `${l}: ${v ? 'yes' : 'no'}`; }
+
+// ---------- jumps and conditions (branch rules, pre-conditions) ----------
+// cond: { what: 'sec'|'item'|'test', of: id, op: '<'|'<='|'>'|'>='|'=', n }
+const OPS = { '<': ['qti-lt', 'less than', 'LT'], '<=': ['qti-lte', 'at most', 'LTE'], '>': ['qti-gt', 'more than', 'GT'], '>=': ['qti-gte', 'at least', 'GTE'], '=': ['qti-equal', 'exactly', 'EQUAL'] };
+const secScoreVar = (id) => `SCORE_${id}`;
+function condVar(c) { return c.what === 'sec' ? secScoreVar(c.of) : c.what === 'item' ? `${c.of}.SCORE` : c.what === 'pct' ? 'PERCENT' : 'SCORE'; }
+function condSay(c) { const w = c.what === 'sec' ? `the points in ${titleOf(c.of)}` : c.what === 'item' ? `the points for question ${c.of}` : c.what === 'pct' ? 'the percentage so far' : 'the test score so far'; return `${w} ${c.what === 'sec' || c.what === 'item' ? 'are' : 'is'} ${OPS[c.op][1]} ${c.n}${c.what === 'pct' ? '%' : ''}`; }
+function condFormula(c) { return `${OPS[c.op][2]}(${condVar(c)}, ${c.n})`; }
+function condXML(c, I) { const op = OPS[c.op][0]; const eq = c.op === '=' ? ' tolerance-mode="exact"' : ''; return `${I}<${op}${eq}>\n${I}  <qti-variable identifier="${condVar(c)}"/>\n${I}  <qti-base-value base-type="float">${c.n}</qti-base-value>\n${I}</${op}>`; }
+let CUR = null; // the test the helpers talk about
+function titleOf(id) { const r = CUR.rows.find((x) => rowId(x) === id); return r ? (r.k === 'item' ? `question ${r.ref}` : r.title) : id; }
+// What comes after the block of row i (for "skip section B")
+function blockEnd(T, i) { const r = T.rows[i]; let e = i + 1; if (r.k === 'item') return e; while (e < T.rows.length) { const x = T.rows[e]; if (x.k === 'part' || (r.k === 'sec' && x.k === 'sec' && x.lvl <= r.lvl)) break; if (r.k === 'part' && x.k === 'part') break; e++; } return e; }
+// jump: { cond, to: 'skip:<id>' | 'goto:<id>' | 'EXIT_SECTION' | 'EXIT_TESTPART' | 'EXIT_TEST' }
+function jumpTarget(T, j) {
+  if (!j.to.startsWith('skip:') && !j.to.startsWith('goto:')) return j.to;
+  const id = j.to.slice(5); const i = T.rows.findIndex((r) => rowId(r) === id); if (i < 0) return 'EXIT_TESTPART';
+  if (j.to.startsWith('goto:')) return id;
+  const e = blockEnd(T, i); const nx = T.rows[e];
+  return !nx || nx.k === 'part' ? 'EXIT_TESTPART' : rowId(nx);
+}
+function jumpSay(T, j) { const t = j.to; const a = t.startsWith('skip:') ? `skip ${titleOf(t.slice(5))}` : t.startsWith('goto:') ? `go on at ${titleOf(t.slice(5))}` : t === 'EXIT_SECTION' ? 'leave this section' : t === 'EXIT_TESTPART' ? 'end the part' : 'end the test'; return `if ${condSay(j.cond)}, ${a}`; }
+
+// ---------- outcome processing (the recognised form) ----------
+function weighted(T) { return T.rows.some((r) => r.k === 'item' && r.weight !== '' && +r.weight !== 1); }
+function secScores(T) { const s = new Set(); T.rows.forEach((r) => [...(r.pre || []).map((c) => c), ...(r.br || []).map((j) => j.cond)].forEach((c) => { if (c.what === 'sec') s.add(c.of); })); return [...s]; }
+function opRules(T) {
+  const W = weighted(T) ? ' weight-identifier="W"' : '';
+  const wf = weighted(T) ? ', weight: W' : '';
+  const R = [];
+  R.push({ out: 'SCORE', f: `SUM(TEST_VARIABLES(SCORE${wf}))`, say: weighted(T) ? 'Test score: the points of all questions, each times its weight' : 'Test score: the points of all questions added up', x: (I) => `${I}<qti-sum>\n${I}  <qti-test-variables variable-identifier="SCORE"${W}/>\n${I}</qti-sum>` });
+  R.push({ out: 'MAXSCORE', f: `SUM(OUTCOME_MAXIMUM(SCORE${wf}))`, say: 'Most points possible: the maximum of every question that was picked', x: (I) => `${I}<qti-sum>\n${I}  <qti-outcome-maximum outcome-identifier="SCORE"${W}/>\n${I}</qti-sum>` });
+  if (T.score.mode === 'percent' || T.score.fb.length) R.push({ out: 'PERCENT', f: 'ROUND_TO(PRODUCT(DIVIDE(SCORE, MAXSCORE), 100), 0 decimals)', say: 'Percentage: score out of the most points possible, rounded', x: (I) => `${I}<qti-round-to rounding-mode="decimalPlaces" figures="0">\n${I}  <qti-product>\n${I}    <qti-divide>\n${I}      <qti-variable identifier="SCORE"/>\n${I}      <qti-variable identifier="MAXSCORE"/>\n${I}    </qti-divide>\n${I}    <qti-base-value base-type="float">100</qti-base-value>\n${I}  </qti-product>\n${I}</qti-round-to>` });
+  secScores(T).forEach((s) => R.push({ out: secScoreVar(s), f: `SUM(TEST_VARIABLES(SCORE, section: ${s}))`, say: `Points in ${titleOf(s)} (made for a jump or condition: those cannot count points themselves, EXPR-02)`, x: (I) => `${I}<qti-sum>\n${I}  <qti-test-variables variable-identifier="SCORE" section-identifier="${s}"/>\n${I}</qti-sum>` }));
+  return R;
+}
+const fbVar = (f) => `FB_${f.what === 'pct' ? 'PCT' : 'SCORE'}_${String(f.n).replace('.', '_')}`;
+function testXML(T = CUR) {
+  const I = '  ';
+  const rules = opRules(T);
+  const decl = (id, bt, dflt, extra = '') => `${I}<qti-outcome-declaration identifier="${id}" cardinality="single" base-type="${bt}"${extra}>${dflt !== undefined ? `\n${I}  <qti-default-value><qti-value>${dflt}</qti-value></qti-default-value>\n${I}` : ''}</qti-outcome-declaration>`;
+  const decls = [...rules.map((r) => decl(r.out, 'float', 0)), ...T.score.fb.map((f) => decl('TEST_FEEDBACK', 'identifier')).slice(0, 1)];
+  const timeX = (t, ind) => (t.max || t.min ? `${ind}<qti-time-limits${t.min ? ` min-time="${Math.round(t.min * 60)}"` : ''}${t.max ? ` max-time="${Math.round(t.max * 60)}"` : ''}${t.late ? ' allow-late-submission="true"' : ''}/>\n` : '');
+  const iscX = (r, ind) => { const at = ISC.filter(([k]) => r.isc && r.isc[k] !== undefined).map(([k, a]) => ` ${a}="${k === 'tries' ? r.isc[k] : String(!!r.isc[k])}"`).join(''); return at ? `${ind}<qti-item-session-control${at}/>\n` : ''; };
+  const preX = (r, ind) => (r.pre || []).map((c) => `${ind}<qti-pre-condition>\n${condXML(c, ind + '  ')}\n${ind}</qti-pre-condition>\n`).join('');
+  const brX = (r, ind) => (r.br || []).map((j) => `${ind}<qti-branch-rule target="${jumpTarget(T, j)}">\n${condXML(j.cond, ind + '  ')}\n${ind}</qti-branch-rule>\n`).join('');
+  const node = (n, ind) => {
+    const r = n.row;
+    if (r.k === 'item') {
+      const kids = `${preX(r, ind + I)}${brX(r, ind + I)}${iscX(r, ind + I)}${timeX(r.time || {}, ind + I)}${(r.map || []).map((m) => `${ind + I}<qti-variable-mapping source-identifier="${m.src}" target-identifier="${m.tgt}"/>\n`).join('')}${r.weight !== '' && +r.weight !== 1 ? `${ind + I}<qti-weight identifier="W" value="${+r.weight}"/>\n` : ''}${(r.tdef || []).map((d) => `${ind + I}<qti-template-default template-identifier="${d.id}">\n${ind + I}  <qti-base-value base-type="integer">${d.v}</qti-base-value>\n${ind + I}</qti-template-default>\n`).join('')}`;
+      const at = `identifier="${r.ref}" href="items/${r.item}.xml"${r.required ? ' required="true"' : ''}${r.fixed ? ' fixed="true"' : ''}${r.cat.length ? ` category="${r.cat.join(' ')}"` : ''}`;
+      return kids ? `${ind}<qti-assessment-item-ref ${at}>\n${kids}${ind}</qti-assessment-item-ref>\n` : `${ind}<qti-assessment-item-ref ${at}/>\n`;
+    }
+    const sel = r.pick ? `${ind + I}<qti-selection select="${r.pick}"${r.repl ? ' with-replacement="true"' : ''}/>\n` : '';
+    const ord = r.shuffle ? `${ind + I}<qti-ordering shuffle="true"/>\n` : '';
+    return `${ind}<qti-assessment-section identifier="${r.id}" title="${escX(r.title)}" visible="${r.visible}"${r.required ? ' required="true"' : ''}${r.fixed ? ' fixed="true"' : ''}${r.keep ? '' : ' keep-together="false"'}>\n${preX(r, ind + I)}${brX(r, ind + I)}${iscX(r, ind + I)}${timeX(r.time || {}, ind + I)}${sel}${ord}${n.kids.map((k) => node(k, ind + I)).join('')}${ind}</qti-assessment-section>\n`;
+  };
+  const parts = buildTree(T).map((p) => { const r = p.row; return `${I}<qti-test-part identifier="${r.id}" title="${escX(r.title)}" navigation-mode="${r.nav}" submission-mode="${r.sub}">\n${preX(r, I + I)}${brX(r, I + I)}${iscX(r, I + I)}${timeX(r.time || {}, I + I)}${p.kids.filter((k) => k.row.k === 'sec').map((k) => node(k, I + I)).join('')}${I}</qti-test-part>\n`; }).join('');
+  const fbRules = T.score.fb.map((f) => `${I}${I}<qti-outcome-condition>\n${I}${I}${I}<qti-outcome-if>\n${condXML({ what: f.what, op: '>=', n: f.n }, I + I + I + I)}\n${I}${I}${I}${I}<qti-set-outcome-value identifier="TEST_FEEDBACK">\n${I}${I}${I}${I}${I}<qti-base-value base-type="identifier">${fbVar(f)}</qti-base-value>\n${I}${I}${I}${I}</qti-set-outcome-value>\n${I}${I}${I}</qti-outcome-if>\n${I}${I}</qti-outcome-condition>\n`).join('');
+  const op = `${I}<qti-outcome-processing>\n${rules.map((r) => `${I}${I}<qti-set-outcome-value identifier="${r.out}">\n${r.x(I + I + I)}\n${I}${I}</qti-set-outcome-value>\n`).join('')}${fbRules}${I}</qti-outcome-processing>\n`;
+  const tfb = T.score.fb.map((f) => `${I}<qti-test-feedback access="atEnd" outcome-identifier="TEST_FEEDBACK" identifier="${fbVar(f)}" show-hide="show">\n${I}${I}<qti-content-body><p>${escX(f.text)}</p></qti-content-body>\n${I}</qti-test-feedback>\n`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="${NS}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="${NS} ${XSD}" identifier="${T.id}" title="${escX(T.title)}">
+${decls.join('\n')}${decls.length ? '\n' : ''}${timeX(T.time || {}, I)}${parts}${op}${tfb}</qti-assessment-test>`;
+}
+
+// ---------- problems (TEST-01..08 and friends) ----------
+function problems(T = CUR) {
+  const out = []; const tree = buildTree(T); const idx = nodeIndex(T);
+  const ids = new Map(); T.rows.forEach((r, i) => { const id = rowId(r); if (ids.has(id)) out.push({ sev: 'e', rule: 'TEST-04', text: `The name ${id} is used twice.`, at: i }); ids.set(id, i); if (/\./.test(id)) out.push({ sev: 'e', rule: 'TEST-04', text: `${id}: a name cannot contain a full stop.`, at: i }); });
+  T.rows.forEach((r, i) => {
+    const n = idx.get(i);
+    if (r.k === 'sec' && n && n.kids.length === 0) out.push({ sev: 'e', rule: 'TEST-08', text: `${r.title} is empty. Add a question or remove the section.`, at: i });
+    if (r.k === 'sec' && r.pick) { const nk = n ? n.kids.length : 0; const req = n ? n.kids.filter((k) => k.row.required).length : 0; if (!r.repl && r.pick > nk) out.push({ sev: 'e', rule: 'TEST-03', text: `${r.title}: pick ${r.pick} of ${nk} is not possible.`, at: i }); if (r.pick < req) out.push({ sev: 'e', rule: 'TEST-03', text: `${r.title}: ${req} questions must always be included, but only ${r.pick} are picked.`, at: i }); }
+    if (r.k === 'item' && n && n.parent && n.parent.row.k === 'part') out.push({ sev: 'e', rule: 'TEST-08', text: `Question ${r.ref} is not in a section. Move it under a section heading.`, at: i });
+    const p = partOf(T, i);
+    if (p && r.k !== 'part' && (r.pre.length || r.br.length) && p.row.nav === 'nonlinear') out.push({ sev: 'w', rule: 'TEST-01', text: `${LVLNAME(r)}: jumps and conditions are ignored when students can move freely (${p.row.title}).`, at: i });
+    if (p && p.row.sub === 'simultaneous') {
+      if (r.k !== 'part' && r.br.some((j) => j.cond.what !== 'test') || r.pre.some((c) => c.what !== 'test')) out.push({ sev: 'w', rule: 'TEST-06 (proposal)', text: `${LVLNAME(r)}: answers are handed in together at the end of ${p.row.title}, so the points are not known yet when this jump is checked.`, at: i });
+      if (r.isc && (r.isc.skip !== undefined || r.isc.validate !== undefined)) out.push({ sev: 'w', rule: 'TEST-06', text: `${LVLNAME(r)}: skipping and checking answers only apply when each answer is handed in separately.`, at: i });
+      if (r.isc && r.isc.tries !== undefined && +r.isc.tries !== 1) out.push({ sev: 'w', rule: 'TEST-06', text: `${LVLNAME(r)}: with answers handed in together each question has one try.`, at: i });
+    }
+    if ((r.k === 'sec' || r.k === 'item') && r.time && r.time.min && p && p.row.nav !== 'linear') out.push({ sev: 'w', rule: 'TEST-06', text: `${LVLNAME(r)}: a minimum time only works when students go through the part in order.`, at: i });
+    if (r.k === 'item' && r.ref !== r.item && !/-\d+$/.test(r.ref)) out.push({ sev: 'w', rule: 'ADR 0015', text: `${r.ref} has another name than question ${r.item}. Some players expect the same name.`, at: i });
+    (r.br || []).forEach((j) => { if (j.to.startsWith('skip:') || j.to.startsWith('goto:')) { const t = T.rows.findIndex((x) => rowId(x) === j.to.slice(5)); if (t < 0) out.push({ sev: 'e', rule: 'TEST-02', text: `${LVLNAME(r)}: the jump goes to something that is gone.`, at: i }); else if (t <= i) out.push({ sev: 'e', rule: 'TEST-02', text: `${LVLNAME(r)}: a jump can only go forward.`, at: i }); } });
+  });
+  if (!tree.length) out.push({ sev: 'e', rule: 'XSD', text: 'A test needs at least one part.', at: 0 });
+  return out;
+}
+
+// ---------- run-through ----------
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const V = (bt, v) => ({ cardinality: 'single', baseType: bt, value: v });
+// answers: 'right' | 'wrong' | 'mixed' | 'lowA' ; per-item overrides in over[ref]
+function answerFor(T, ref, mode, r, over, secOf) {
+  if (over && over[ref]) return over[ref];
+  if (mode === 'right') return 'right';
+  if (mode === 'wrong') return 'wrong';
+  if (mode === 'lowA') return secOf === firstSection(T) ? 'wrong' : 'right';
+  const x = r(); return x < 0.5 ? 'right' : x < 0.75 ? 'wrong-right' : 'wrong';
+}
+function firstSection(T) { const s = T.rows.find((r) => r.k === 'sec'); return s && s.id; }
+function simulate(T, seed, mode, over) {
+  const r = rng(seed); const ans = rng(seed ^ 0x5bd1e995);
+  const testXml = testXML(T); let testEl;
+  try { testEl = QtiEngine.parseDocument(testXml).root; } catch (e) { return { error: String(e.message || e) }; }
+  const bankBy = new Map(T.bank.map((b) => [b.id, b]));
+  const itemEls = {}; const itemEl = (id) => itemEls[id] || (itemEls[id] = QtiEngine.parseItem(questionXML(bankBy.get(id))).root);
+  // rule elements by owner identifier
+  const ruleEls = new Map(); (function walk(el) { for (const c of el.children) { if (c.kind !== 'element') continue; if (c.name === 'qti-pre-condition' || c.name === 'qti-branch-rule') { const id = el.attributes.identifier; if (!ruleEls.has(id)) ruleEls.set(id, { pre: [], br: [] }); ruleEls.get(id)[c.name === 'qti-pre-condition' ? 'pre' : 'br'].push(c); } walk(c); } })(testEl);
+  const sessions = {}; const status = {}; let outcomes = {}; const steps = [];
+  const env = () => QtiEngine.createTestEnvironment(testEl, sessions);
+  const cond = (el) => QtiEngine.evaluateRuleCondition(el, QtiEngine.createContext(testEl, { environment: env(), outcomes }));
+  const runOP = () => { const res = QtiEngine.runOutcomeProcessing(testEl, { environment: env() }); outcomes = res.outcomes; return res; };
+  // 1. selection and order, per section, at the start (info§2.8.4)
+  const seq = []; // entries: {t:'start'|'end'|'item', n}
+  const lay = (n) => {
+    let kids = n.kids.slice(); const row = n.row;
+    if (row.k === 'sec' && row.pick) {
+      const req = kids.filter((k) => k.row.required); let rest = kids.filter((k) => !k.row.required); const picked = new Set(req);
+      while (picked.size < Math.min(row.pick, kids.length)) { const k = rest[Math.floor(r() * rest.length)]; picked.add(k); rest = rest.filter((x) => x !== k); }
+      kids.filter((k) => !picked.has(k)).forEach((k) => { const mark = (m) => { status[rowId(m.row)] = { st: 'notpicked' }; m.kids.forEach(mark); }; mark(k); });
+      kids = kids.filter((k) => picked.has(k));
+    }
+    if (row.k === 'sec' && row.shuffle) {
+      const free = kids.filter((k) => !k.row.fixed); for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; }
+      kids = kids.map((k) => (k.row.fixed ? k : free.shift()));
+    }
+    return kids;
+  };
+  const tree = buildTree(T);
+  tree.forEach((p) => { seq.push({ t: 'start', n: p }); const walk = (n) => { lay(n).forEach((k) => { if (k.row.k === 'item') seq.push({ t: 'item', n: k }); else { seq.push({ t: 'start', n: k }); walk(k); seq.push({ t: 'end', n: k }); } }); }; walk(p); seq.push({ t: 'end', n: p }); });
+  // every selected item has a session from the start (not attempted yet)
+  seq.filter((e) => e.t === 'item').forEach((e) => { const row = e.n.row; sessions[row.ref] = { item: itemEl(row.item), responses: {}, outcomes: {}, attempted: false }; });
+  T.rows.filter((x) => x.k === 'item' && status[x.ref] && status[x.ref].st === 'notpicked').forEach((x) => { sessions[x.ref] = { item: itemEl(x.item), responses: {}, outcomes: {}, selected: false, attempted: false }; });
+  // 2. walk: pre-conditions, items, branch rules
+  const order = [];
+  let i = 0;
+  const endOf = (k) => { let d = 0; for (let j = k; j < seq.length; j++) { if (seq[j].t === 'start') d++; if (seq[j].t === 'end') { d--; if (d === 0) return j; } } return seq.length - 1; };
+  const skipRange = (a, b, why) => { for (let j = a; j < b; j++) if (seq[j].t === 'item' && !status[seq[j].n.row.ref]) status[seq[j].n.row.ref] = { st: 'skipped', why }; };
+  const jump = (owner, k) => {
+    const rules = (ruleEls.get(rowId(owner.n.row)) || {}).br || [];
+    for (const el of rules) {
+      if (!cond(el)) continue;
+      const tgt = el.attributes.target; const why = `jump after ${LVLNAME(owner.n.row)}: ${jumpSay(T, owner.n.row.br[rules.indexOf(el)])}`;
+      steps.push(why);
+      let to;
+      if (tgt === 'EXIT_TEST') to = seq.length;
+      else if (tgt === 'EXIT_TESTPART') { const pi = seq.findIndex((e, j) => j > k && e.t === 'end' && e.n.row.k === 'part'); to = pi < 0 ? seq.length : pi; }
+      else if (tgt === 'EXIT_SECTION') { let j = k; const sec = owner.t === 'item' ? owner.n.parent : owner.n.parent; const se = seq.findIndex((e, x) => x > j && e.t === 'end' && e.n === sec); to = se < 0 ? k + 1 : se; }
+      else { const ti = seq.findIndex((e, x) => x > k && e.t !== 'end' && rowId(e.n.row) === tgt); to = ti < 0 ? seq.length : ti; }
+      skipRange(k + 1, to, why); return to;
+    }
+    return k + 1;
+  };
+  while (i < seq.length) {
+    const e = seq[i]; const row = e.n.row;
+    if (e.t === 'start' || e.t === 'item') {
+      const pres = (ruleEls.get(rowId(row)) || {}).pre || [];
+      const failed = pres.findIndex((el) => !cond(el));
+      if (failed >= 0) { const why = `only if ${condSay(row.pre[failed])}`; steps.push(`${LVLNAME(row)} skipped: ${why}`); if (e.t === 'item') { status[row.ref] = { st: 'skipped', why }; i++; } else { const end = endOf(i); skipRange(i, end, why); i = end + 1; } continue; }
+    }
+    if (e.t === 'item') {
+      const secOf = e.n.parent && e.n.parent.row.id;
+      const a = answerFor(T, row.ref, mode, ans, over, secOf);
+      const tries = +effIsc(T, e.n.i, 'tries').v;
+      const ses = QtiEngine.createItemSession(itemEl(row.item), { maxAttempts: tries });
+      const right = V('identifier', 'A'), wrong = V('identifier', 'B');
+      const seqA = a === 'right' ? [right] : a === 'wrong' ? [wrong] : [wrong, right];
+      let used = 0; for (const x of seqA) { if (ses.state === 'closed') break; const res = ses.submit({ RESPONSE: x }); used++; if (res.closed) break; }
+      sessions[row.ref] = { item: itemEl(row.item), responses: ses.responses, outcomes: ses.reportedOutcomes, attempted: true };
+      runOP();
+      const sc = ses.reportedOutcomes.SCORE; status[row.ref] = { st: 'done', ans: a, tries: used, allowed: tries, score: sc ? sc.value : 0 };
+      order.push(row.ref);
+      i = jump(e, i); continue;
+    }
+    if (e.t === 'end') { i = jump(e, i); continue; }
+    i++;
+  }
+  const fin = runOP();
+  return { seed, order, status, steps, outcomes: fin.outcomes, messages: fin.messages, sessions: Object.keys(sessions).length };
+}
+const num = (v) => (v && v.value != null ? +(+v.value).toFixed(2) : null);
+// ---------- helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = escX;
+const ico = (id) => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+let liveT;
+function say(msg) { const l = $('#live'); l.textContent = ''; clearTimeout(liveT); liveT = setTimeout(() => { l.textContent = msg; }, 30); $('#sb-msg').textContent = msg; }
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+let S, UNDO = [];
+function init() { CUR = newTest(); S = { view: 'outline', cur: 1, pkgSel: new Set(), pkgFocus: 0, filter: '', showSet: false, run: false, seed: 4711, mode: 'mixed', over: {}, res: null, done: {}, runs: 0 }; UNDO = []; }
+function snap() { UNDO.push(JSON.stringify(CUR)); if (UNDO.length > 100) UNDO.shift(); }
+function undo() { const u = UNDO.pop(); if (!u) { say('Nothing to undo.'); return; } CUR = JSON.parse(u); S.cur = Math.min(S.cur, CUR.rows.length - 1); changed('Undone.'); focusRow(); }
+function changed(msg) { if (S.run) rerun(); render(); if (msg) say(msg); }
+function rerun() { S.res = simulate(CUR, S.seed, S.mode, S.over); S.runs++; }
+const T = () => CUR;
+const nameOf = (i) => (i < 0 ? CUR.title : LVLNAME(CUR.rows[i]));
+
+// ---------- the outline ----------
+function visibleRows() {
+  const out = []; let hideUntil = null;
+  CUR.rows.forEach((r, i) => {
+    if (hideUntil !== null) { if (i < hideUntil) return; hideUntil = null; }
+    out.push(i);
+    if ((r.k === 'sec' || r.k === 'part') && r.collapsed) hideUntil = blockEnd(CUR, i);
+  });
+  return out;
+}
+function skippedBy() { // rows a jump may skip: { rowIndex: sentence }
+  const m = {}; CUR.rows.forEach((r) => (r.br || []).forEach((j) => { if (j.to.startsWith('skip:')) { const i = CUR.rows.findIndex((x) => rowId(x) === j.to.slice(5)); if (i >= 0) for (let k = i; k < blockEnd(CUR, i); k++) m[k] = `skipped ${condSay(j.cond).replace(/^/, 'if ')}`; } })); return m;
+}
+function chipsOf(r, i) {
+  const c = [];
+  if (r.k === 'part') { c.push(r.nav === 'linear' ? 'in order' : 'free to move'); c.push(r.sub === 'individual' ? 'hand in each answer' : 'hand in at the end'); }
+  if (r.k === 'sec' && r.visible === false) c.push('title hidden');
+  if (r.k === 'sec' && r.pick) c.push(`pick ${r.pick} of ${(nodeIndex(CUR).get(i) || { kids: [] }).kids.length}`);
+  if (r.k === 'sec' && r.shuffle) c.push('shuffled');
+  if (r.time && r.time.max) c.push(`${ico('i-clock')} at most ${r.time.max} min`);
+  if (r.time && r.time.min) c.push(`at least ${r.time.min} min`);
+  ISC.forEach(([k]) => { if (r.isc && r.isc[k] !== undefined) c.push(sayIsc(k, r.isc[k])); });
+  if (r.k === 'item' && r.weight !== '' && +r.weight !== 1) c.push(`counts ×${+r.weight}`);
+  if (r.k === 'item' && r.cat.length) c.push(`tags: ${r.cat.join(', ')}`);
+  if (r.required) c.push('always included'); if (r.fixed) c.push('stays in place');
+  (r.pre || []).forEach((p) => c.push(`only if ${condSay(p)}`));
+  return c;
+}
+function effLine(i) {
+  const r = CUR.rows[i]; if (r.k !== 'item') return '';
+  const parts = []; const t = effIsc(CUR, i, 'tries'); parts.push(`${sayIsc('tries', t.v)} <span class="from">${t.from === 'here' ? '(here)' : t.from === 'default' ? '(default)' : `(from ${esc(t.from)})`}</span>`);
+  ISC.slice(1).forEach(([k, , , d]) => { const e = effIsc(CUR, i, k); if (e.v !== d) parts.push(`${esc(sayIsc(k, e.v))} <span class="from">(from ${esc(e.from === 'here' ? 'here' : e.from)})</span>`); });
+  return parts.join(' · ');
+}
+function runNote(i) {
+  const r = CUR.rows[i]; if (!S.run || !S.res || S.res.error || r.k !== 'item') return '';
+  const s = S.res.status[r.ref]; if (!s) return '<span class="rn dim">not in this run</span>';
+  if (s.st === 'notpicked') return '<span class="rn dim">not picked</span>';
+  if (s.st === 'skipped') return `<span class="rn dim">${ico('i-jump')} skipped: ${esc(s.why)}</span>`;
+  const nr = S.res.order.indexOf(r.ref) + 1;
+  const what = s.ans === 'right' ? 'right' : s.ans === 'wrong' ? 'wrong' : s.tries > 1 ? 'wrong, then right' : 'wrong (one try)';
+  return `<span class="rn"><b>#${nr}</b> ${esc(what)}${s.tries > 1 ? ` · ${s.tries} tries` : ''} · <b>${s.score} pt</b></span>`;
+}
+function outlineHTML() {
+  const vis = visibleRows(); const sk = skippedBy(); const idx = nodeIndex(CUR);
+  const pts = (n) => { let p = 0, q = 0; const walk = (x) => { if (x.row.k === 'item') { q++; const b = bankItem2(x.row.item); p += (b ? b.points : 1) * (x.row.weight !== '' ? +x.row.weight : 1); } x.kids.forEach(walk); }; walk(n); return [q, p]; };
+  const row = (i) => {
+    const r = CUR.rows[i]; const n = idx.get(i);
+    const lvl = r.k === 'part' ? 2 : r.k === 'sec' ? 2 + r.lvl : 2 + ((n && n.parent && n.parent.row.k === 'sec') ? n.parent.row.lvl + 1 : 1);
+    const exp = r.k === 'item' ? '' : ` aria-expanded="${!r.collapsed}"`;
+    const [q, p] = r.k === 'item' ? [0, 0] : pts(n || { row: r, kids: [] });
+    const b = r.k === 'item' ? bankItem2(r.item) : null;
+    const title = r.k === 'item' ? `<span class="qid">${esc(r.ref)}</span> ${esc(b ? b.title : r.item)}` : esc(r.title);
+    const meta = r.k === 'item' ? `${b ? plural(b.points, 'point') : ''}` : `${plural(q, 'question')} · ${plural(p, 'point')}`;
+    const chips = chipsOf(r, i).map((c) => `<span class="chip">${c}</span>`).join('');
+    const jumps = (r.br || []).map((j) => `<span class="chip jump">${ico('i-jump')} after this: ${esc(jumpSay(CUR, j))}</span>`).join('');
+    const skip = sk[i] && (r.k !== 'item' || !sk[i - 1] || CUR.rows[i - 1].k === 'part') ? `<span class="chip skipnote">${esc(sk[i])}</span>` : '';
+    const eff = S.showSet && r.k === 'item' ? `<span class="eff">${effLine(i)}</span>` : '';
+    return `<div role="treeitem" class="orow k-${r.k}${i === S.cur ? ' cur' : ''}${sk[i] ? ' mayskip' : ''}${S.run && S.res && r.k === 'item' && S.res.status && S.res.status[r.ref] && S.res.status[r.ref].st !== 'done' ? ' faded' : ''}" data-row="${i}" aria-level="${lvl}"${exp} aria-selected="${i === S.cur}" tabindex="${i === S.cur ? 0 : -1}" style="--lvl:${lvl - 2}" draggable="true">
+      <span class="tw${r.collapsed ? '' : ' open'}" aria-hidden="true">${r.k === 'item' ? '' : ico('i-chev')}</span>
+      ${r.k === 'item' ? `<span class="qi" aria-hidden="true">${ico('i-q')}</span>` : ''}
+      <span class="ot">${title}</span><span class="meta">${meta}</span>
+      <span class="chips">${chips}${jumps}${skip}${eff}${runNote(i)}</span></div>`;
+  };
+  const tchips = [CUR.time.max ? `${ico('i-clock')} at most ${CUR.time.max} min` : '', CUR.time.min ? `at least ${CUR.time.min} min` : '', CUR.score.mode === 'percent' ? 'score as a percentage' : 'score: sum of points', CUR.score.fb.length ? plural(CUR.score.fb.length, 'feedback text') + ' at the end' : ''].filter(Boolean).map((c) => `<span class="chip">${c}</span>`).join('');
+  const top = `<div role="treeitem" class="orow k-test${S.cur === -1 ? ' cur' : ''}" data-row="-1" aria-level="1" aria-expanded="true" aria-selected="${S.cur === -1}" tabindex="${S.cur === -1 ? 0 : -1}" style="--lvl:0"><span class="tw" aria-hidden="true"></span><span class="ot">${esc(CUR.title)}</span><span class="meta">test · ${plural(CUR.rows.filter((r) => r.k === 'item').length, 'question')}</span><span class="chips">${tchips}</span></div>`;
+  const runSum = S.run && S.res && !S.res.error ? `<div class="endrow">End of the test · ${esc(resultLine())}</div>` : '';
+  return `<div class="outline"><div role="tree" aria-label="Outline of the test" id="tree">${top}${vis.map(row).join('')}</div>${runSum}</div>`;
+}
+function bankItem2(id) { return CUR.bank.find((b) => b.id === id); }
+
+// ---------- package panel ----------
+function pkgHTML() {
+  const f = S.filter.trim().toLowerCase();
+  const list = CUR.bank.filter((b) => !f || (b.id + ' ' + b.title).toLowerCase().includes(f));
+  const used = {}; CUR.rows.forEach((r) => { if (r.k === 'item') used[r.item] = (used[r.item] || 0) + 1; });
+  S.pkgList = list.map((b) => b.id);
+  if (S.pkgFocus >= list.length) S.pkgFocus = Math.max(0, list.length - 1);
+  return `<div class="pkgtop"><label class="sr" for="pkgfilter">Filter questions</label><input class="qe-input" id="pkgfilter" placeholder="Filter" value="${esc(S.filter)}"></div>
+  <div role="listbox" id="pkglist" aria-label="Questions" aria-multiselectable="true" class="pkglist">${list.map((b, k) => `<div role="option" id="opt-${b.id}" data-q="${b.id}" aria-selected="${S.pkgSel.has(b.id)}" tabindex="${k === S.pkgFocus ? 0 : -1}" draggable="true"><span class="qid">${b.id}</span> ${esc(b.title)}${used[b.id] ? `<span class="inuse">in test${used[b.id] > 1 ? ` ×${used[b.id]}` : ''}</span>` : ''}</div>`).join('') || '<p class="muted" style="padding:6px 10px">No questions match.</p>'}</div>
+  <div class="pkgfoot"><button class="qe-btn" type="button" id="addq"${S.pkgSel.size ? '' : ' disabled'}>${ico('i-plus')} Add ${S.pkgSel.size ? plural(S.pkgSel.size, 'question') : ''} below “${esc(S.cur >= 0 && CUR.rows[S.cur] ? nameOf(S.cur) : CUR.title)}”</button><p class="help">Select with <kbd>Space</kbd> or <kbd>Shift+↓</kbd>, add with <kbd>Enter</kbd>, or drag into the outline.</p></div>`;
+}
+function insertAt() { // after the current row; on a part: after its first section heading
+  let i = S.cur; if (i < 0) i = CUR.rows.findIndex((r) => r.k === 'sec');
+  if (CUR.rows[i] && CUR.rows[i].k === 'part') { const s = CUR.rows.findIndex((r, k) => k > i && r.k === 'sec'); i = s < 0 ? i : s; }
+  return i + 1;
+}
+function addQuestions(ids, at) {
+  if (!ids.length) return; snap(); let pos = at ?? insertAt();
+  const added = ids.map((id) => { const r = newRef(CUR, id); CUR.rows.splice(pos++, 0, r); return r; });
+  S.cur = pos - 1; S.pkgSel.clear();
+  const n = nodeIndex(CUR).get(S.cur); const sec = n && n.parent ? nameOf(n.parent.i) : '';
+  changed(`${plural(added.length, 'question')} added to ${sec}: ${added.map((r) => r.ref).join(', ')}.${added.some((r) => r.ref !== r.item) ? ' A question that was already in the test gets its own name (ADR 0015).' : ''}`);
+}
+
+// ---------- properties ----------
+function iscHTML(i) {
+  const r = CUR.rows[i];
+  const rows = ISC.map(([k, a, label, d, kind]) => {
+    const own = r.isc[k]; const anc = ancestors(CUR, i).map((n) => n.row).find((x) => x.isc && x.isc[k] !== undefined);
+    const inh = anc ? { v: anc.isc[k], from: anc.k === 'item' ? anc.ref : anc.title } : { v: d, from: 'default' };
+    const inhTxt = `${inh.from === 'default' ? 'Default' : `Same as ${inh.from}`}: ${kind === 'tries' ? sayIsc('tries', inh.v) : inh.v ? 'yes' : 'no'}`;
+    const opts = kind === 'tries' ? [['', inhTxt], ['1', '1 try'], ['2', '2 tries'], ['3', '3 tries'], ['5', '5 tries'], ['0', 'Unlimited']] : [['', inhTxt], ['true', 'Yes'], ['false', 'No']];
+    const cur = own === undefined ? '' : String(own);
+    const isTry = k === 'tries';
+    return `${isTry ? '' : ''}<div class="pfield${isTry ? '' : ' adv-i'}"><label for="isc-${k}">${esc(label)}</label><select class="qe-input" id="isc-${k}" data-isc="${k}">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select><span class="origin">${own === undefined ? (inh.from === 'default' ? 'QTI default' : `from ${esc(inh.from)}`) : '<b>set here</b>'}</span><span class="qn">${a}</span></div>`;
+  });
+  const scope = r.k === 'item' ? 'this question' : r.k === 'sec' ? `every question in ${esc(r.title)}` : `every question in ${esc(r.title)}`;
+  const t = effIsc(CUR, i, 'tries'); const fbOn = effIsc(CUR, i, 'fb').v;
+  const tip = +t.v > 1 && !fbOn ? '<p class="help">With more than one try, students need to know if they were right: consider “Show feedback after the last try” and feedback in the questions.</p>' : '';
+  return `<h3>Question settings <span class="muted" style="font-weight:400">for ${scope}</span></h3>${rows[0]}${tip}<details class="adv"><summary>More question settings</summary>${rows.slice(1).join('')}</details>`;
+}
+function timeHTML(t, scope) {
+  return `<h3>${ico('i-clock')} Time <span class="muted" style="font-weight:400">for ${esc(scope)}</span></h3>
+  <div class="pfield"><label for="t-max">At most</label><span><input class="qe-input num" id="t-max" inputmode="numeric" value="${esc(t.max ?? '')}" placeholder="no limit"> minutes</span><span class="qn">qti-time-limits max-time (seconds)</span></div>
+  <details class="adv"><summary>More about time</summary><div class="pfield"><label for="t-min">At least</label><span><input class="qe-input num" id="t-min" value="${esc(t.min ?? '')}" placeholder="none"> minutes</span><span class="qn">min-time</span></div><div class="pfield"><span></span><label><input type="checkbox" class="qe-checkbox" id="t-late" ${t.late ? 'checked' : ''}> Accept answers handed in late</label><span class="qn">allow-late-submission</span></div></details>`;
+}
+function condHTML(i) {
+  const r = CUR.rows[i];
+  const pre = r.pre.map((c, k) => `<li><span>Only if ${esc(condSay(c))}</span><button class="qe-btn plain" type="button" data-delpre="${k}" aria-label="Remove condition: only if ${esc(condSay(c))}">Remove</button></li>`).join('');
+  const br = r.br.map((j, k) => `<li><span>After this: ${esc(jumpSay(CUR, j))}</span><button class="qe-btn plain" type="button" data-delbr="${k}" aria-label="Remove jump: ${esc(jumpSay(CUR, j))}">Remove</button></li>`).join('');
+  const p = partOf(CUR, i); const nl = p && p.row.nav === 'nonlinear' && r.k !== 'part';
+  return `<h3>${ico('i-jump')} Conditions and jumps</h3>${nl ? '<p class="help warn-t">Students can move freely in this part, so these are ignored (TEST-01).</p>' : ''}
+  <ul class="rlist">${pre}${br}</ul>
+  <div class="row"><button class="qe-btn" type="button" id="addpre">Ask only if…</button><button class="qe-btn" type="button" id="addbr">Add a jump…</button></div>
+  <span class="qn">qti-pre-condition · qti-branch-rule</span>`;
+}
+function propsHTML() {
+  const i = S.cur;
+  if (i === -1) return `<div class="pfield"><label for="p-title">Title</label><input class="qe-input" id="p-title" value="${esc(CUR.title)}"><span class="qn">qti-assessment-test title</span></div>
+    ${timeHTML(CUR.time, 'the whole test')}
+    <h3>Score</h3><p class="explain">${CUR.score.mode === 'percent' ? 'Percentage of the most points possible' : 'All points added up'}${weighted(CUR) ? ', with weights' : ''}${CUR.score.fb.length ? `; ${plural(CUR.score.fb.length, 'feedback text')} at the end` : ''}.</p><button class="qe-btn" type="button" id="gopoints">Open the Points sheet</button>
+    <details class="adv"><summary>More</summary><div class="pfield"><label for="p-id">Name</label><input class="qe-input" id="p-id" value="${esc(CUR.id)}"><span class="qn">identifier</span></div></details>`;
+  const r = CUR.rows[i]; if (!r) return '<p class="muted">Select a line in the outline.</p>';
+  if (r.k === 'part') return `<div class="pfield"><label for="p-title">Title</label><input class="qe-input" id="p-title" value="${esc(r.title)}"><span class="qn">qti-test-part</span></div>
+    <fieldset class="pset"><legend>How students go through ${esc(r.title)}</legend><label><input type="radio" name="nav" value="linear" ${r.nav === 'linear' ? 'checked' : ''}> One question at a time, in order</label><label><input type="radio" name="nav" value="nonlinear" ${r.nav === 'nonlinear' ? 'checked' : ''}> Freely, back and forth</label><span class="qn">navigation-mode</span></fieldset>
+    <fieldset class="pset"><legend>When answers are handed in</legend><label><input type="radio" name="sub" value="individual" ${r.sub === 'individual' ? 'checked' : ''}> After each question</label><label><input type="radio" name="sub" value="simultaneous" ${r.sub === 'simultaneous' ? 'checked' : ''}> All together at the end of the part</label><span class="qn">submission-mode</span></fieldset>
+    ${iscHTML(i)}${timeHTML(r.time, r.title)}${condHTML(i)}
+    <details class="adv"><summary>More</summary><div class="pfield"><label for="p-id">Name</label><input class="qe-input" id="p-id" value="${esc(r.id)}"><span class="qn">identifier</span></div></details>`;
+  if (r.k === 'sec') { const n = nodeIndex(CUR).get(i); const nk = n ? n.kids.length : 0;
+    return `<div class="pfield"><label for="p-title">Title</label><input class="qe-input" id="p-title" value="${esc(r.title)}"><span class="qn">qti-assessment-section title</span></div>
+    <div class="pfield"><span></span><label><input type="checkbox" class="qe-checkbox" id="p-vis" ${r.visible ? 'checked' : ''}> Students see this title</label><span class="qn">visible</span></div>
+    <fieldset class="pset"><legend>Which questions, in which order</legend><label><input type="radio" name="pick" value="all" ${!r.pick ? 'checked' : ''}> All ${nk}</label><label><input type="radio" name="pick" value="some" ${r.pick ? 'checked' : ''}> Pick <input class="qe-input num" id="p-pick" aria-label="How many to pick" value="${r.pick || ''}" ${r.pick ? '' : 'disabled'}> of ${nk} at random</label><label><input type="checkbox" class="qe-checkbox" id="p-shuf" ${r.shuffle ? 'checked' : ''}> Shuffle the order</label><span class="help">A section inside this one counts as one. Questions marked “always included” are picked first.</span><span class="qn">qti-selection select · qti-ordering shuffle</span>
+    <details class="adv"><summary>More</summary><label><input type="checkbox" class="qe-checkbox" id="p-repl" ${r.repl ? 'checked' : ''}> A question can be picked more than once</label><span class="qn">with-replacement</span></details></fieldset>
+    ${iscHTML(i)}${timeHTML(r.time, r.title)}${condHTML(i)}
+    <details class="adv"><summary>More</summary>
+      <div class="pfield"><span></span><label><input type="checkbox" class="qe-checkbox" id="p-req" ${r.required ? 'checked' : ''}> Always include this section when its parent picks</label><span class="qn">required</span></div>
+      <div class="pfield"><span></span><label><input type="checkbox" class="qe-checkbox" id="p-fix" ${r.fixed ? 'checked' : ''}> Keep in place when its parent shuffles</label><span class="qn">fixed</span></div>
+      <div class="pfield"><span></span><label><input type="checkbox" class="qe-checkbox" id="p-keep" ${r.keep ? 'checked' : ''}> Keep its questions together when shuffled (only when the title is hidden)</label><span class="qn">keep-together</span></div>
+      <div class="pfield"><label for="p-id">Name</label><input class="qe-input" id="p-id" value="${esc(r.id)}"><span class="qn">identifier</span></div></details>`; }
+  const b = bankItem2(r.item);
+  const runSel = S.run ? `<div class="pfield runf"><label for="p-ans">In this run</label><select class="qe-input" id="p-ans"><option value="">As the run says</option><option value="right" ${S.over[r.ref] === 'right' ? 'selected' : ''}>Right</option><option value="wrong" ${S.over[r.ref] === 'wrong' ? 'selected' : ''}>Wrong</option><option value="wrong-right" ${S.over[r.ref] === 'wrong-right' ? 'selected' : ''}>Wrong, then right</option></select></div>` : '';
+  return `<p class="explain"><b>${esc(r.ref)}</b> · ${esc(b ? b.title : r.item)} · ${plural(b ? b.points : 1, 'point')}<br><span class="muted">from items/${esc(r.item)}.xml</span></p>${runSel}
+    <h3>Score</h3>
+    <div class="pfield"><label for="p-w">Counts</label><span><input class="qe-input num" id="p-w" value="${esc(r.weight === '' ? '1' : r.weight)}" inputmode="decimal"> times</span><span class="help">2 means this question’s points count twice in the test score.</span><span class="qn">qti-weight</span></div>
+    <div class="pfield"><label for="p-cat">Tags</label><input class="qe-input" id="p-cat" value="${esc(r.cat.join(', '))}" placeholder="e.g. fractions, hard"><span class="help">For a score per tag in Rules.</span><span class="qn">category</span></div>
+    <div class="pfield"><span></span><label><input type="checkbox" class="qe-checkbox" id="p-req" ${r.required ? 'checked' : ''}> Always included when the section picks</label><span class="qn">required</span></div>
+    <div class="pfield"><span></span><label><input type="checkbox" class="qe-checkbox" id="p-fix" ${r.fixed ? 'checked' : ''}> Stays in place when the section shuffles</label><span class="qn">fixed</span></div>
+    ${iscHTML(i)}${timeHTML(r.time, 'this question')}${condHTML(i)}
+    <details class="adv"><summary>More</summary>
+      <div class="pfield"><label for="p-id">Name in the test</label><input class="qe-input" id="p-id" value="${esc(r.ref)}"><span class="help">Normally the question’s own name (ADR 0015).</span><span class="qn">identifier</span></div>
+      <div class="pfield"><label for="p-map">SCORE is called</label><input class="qe-input" id="p-map" value="${esc((r.map[0] || {}).tgt || '')}" placeholder="SCORE"><span class="help">Rename a result so the test can add it up with others.</span><span class="qn">qti-variable-mapping</span></div>
+      <p class="help">Starting values for variables: this question has no variables (step 6). <span class="qn">qti-template-default</span></p></details>`;
+}
+
+// ---------- dialogs ----------
+let dlgBack = null;
+function openDialog(html) { dlgBack = document.activeElement; const sc = $('#scrim'); sc.innerHTML = html; sc.hidden = false; const d = $('[role="dialog"]', sc); d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDialog(); } if (e.key === 'Enter' && (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' || e.target.tagName === 'SELECT')) { e.preventDefault(); const ok = $('#dlg-ok'); ok && ok.click(); } if (e.key === 'Tab') { const f = $$('button, input, select, textarea', d).filter((x) => !x.disabled && x.offsetParent); const k = f.indexOf(document.activeElement); if (e.shiftKey && k <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && k === f.length - 1) { e.preventDefault(); f[0].focus(); } } }); return d; }
+function closeDialog(target) { const sc = $('#scrim'); sc.hidden = true; sc.innerHTML = ''; const t = target || dlgBack; if (t && t !== document.body && document.body.contains(t)) t.focus(); }
+const dlgBtns = '<div class="qe-dialog-buttons"><button class="qe-btn qe-btn-default" type="button" id="dlg-ok">OK</button><button class="qe-btn" type="button" id="dlg-cancel">Cancel</button></div>';
+function condFields(c, i) {
+  const secs = CUR.rows.filter((r) => r.k === 'sec'); const items = CUR.rows.filter((r) => r.k === 'item');
+  const ofOpts = (w) => (w === 'sec' ? secs.map((s) => [s.id, s.title]) : w === 'item' ? items.map((x) => [x.ref, `question ${x.ref}`]) : []);
+  return `<div class="sentence"><span>If</span>
+    <select class="qe-input" id="c-what" aria-label="What to look at"><option value="sec" ${c.what === 'sec' ? 'selected' : ''}>the points in</option><option value="item" ${c.what === 'item' ? 'selected' : ''}>the points for</option><option value="test" ${c.what === 'test' ? 'selected' : ''}>the test score so far</option><option value="pct" ${c.what === 'pct' ? 'selected' : ''}>the percentage so far</option></select>
+    <select class="qe-input" id="c-of" aria-label="Which section or question" ${c.what === 'sec' || c.what === 'item' ? '' : 'hidden'}>${ofOpts(c.what).map(([v, t]) => `<option value="${v}" ${v === c.of ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <span>${c.what === 'sec' || c.what === 'item' ? 'are' : 'is'}</span>
+    <select class="qe-input" id="c-op" aria-label="Comparison">${Object.entries(OPS).map(([k, v]) => `<option value="${k}" ${k === c.op ? 'selected' : ''}>${v[1]}</option>`).join('')}</select>
+    <input class="qe-input num" id="c-n" aria-label="Number" value="${esc(c.n ?? '')}" inputmode="decimal"></div>`;
+}
+function readCond() { const what = $('#c-what').value; const n = $('#c-n').value.trim().replace(',', '.'); if (n === '' || isNaN(+n)) return { err: 'Type a number.' }; return { c: { what, of: what === 'sec' || what === 'item' ? $('#c-of').value : '', op: $('#c-op').value, n: +n } }; }
+function defaultCond(i) { const n = nodeIndex(CUR).get(i); const r = CUR.rows[i]; const sec = r.k === 'sec' ? r.id : n && n.parent && n.parent.row.k === 'sec' ? n.parent.row.id : (CUR.rows.find((x) => x.k === 'sec') || {}).id; return { what: 'sec', of: sec, op: '<', n: '' }; }
+function wireCondFields(c) { $('#c-what').onchange = () => { const k = readCond(); const nc = { ...c, ...(k.c || {}), what: $('#c-what').value, of: '' }; if (nc.what === 'sec') nc.of = (CUR.rows.find((r) => r.k === 'sec') || {}).id; if (nc.what === 'item') nc.of = (CUR.rows.find((r) => r.k === 'item') || {}).ref; nc.op = $('#c-op').value; nc.n = $('#c-n').value; $('#c-host').innerHTML = condFields(nc); wireCondFields(nc); $('#c-what').focus(); }; }
+function jumpDialog(i) {
+  const r = CUR.rows[i]; const c = defaultCond(i);
+  const after = CUR.rows.map((x, k) => ({ x, k })).filter(({ x, k }) => k >= blockEnd(CUR, i) && x.k !== 'part' && (partOf(CUR, k) || {}).i === (partOf(CUR, i) || {}).i);
+  const nextSec = after.find(({ x }) => x.k === 'sec');
+  const d = openDialog(`<div class="qe-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="width:600px"><div class="qe-dialog-title" id="dlg-t">Jump after ${esc(nameOf(i))}</div><div class="qe-dialog-body">
+    <p class="help" style="margin:0">Checked when students finish ${esc(nameOf(i))}. Jumps only go forward and only work when students go through the part in order.</p>
+    <div id="c-host">${condFields(c, i)}</div>
+    <div class="sentence"><span>then</span><select class="qe-input" id="j-act" aria-label="What happens"><option value="skip">skip</option><option value="goto">go on at</option><option value="EXIT_SECTION">leave this section</option><option value="EXIT_TESTPART">end the part</option><option value="EXIT_TEST">end the test</option></select>
+    <select class="qe-input" id="j-to" aria-label="Where to">${after.map(({ x }) => `<option value="${esc(rowId(x))}" ${nextSec && x === nextSec.x ? 'selected' : ''}>${esc(x.k === 'sec' ? x.title : 'question ' + x.ref)}</option>`).join('')}</select></div>
+    <p class="err" id="c-err" role="alert"></p><p class="help" id="c-prev"></p></div>${dlgBtns}</div>`);
+  wireCondFields(c);
+  const act = $('#j-act'); act.onchange = () => { $('#j-to').hidden = !(act.value === 'skip' || act.value === 'goto'); };
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#dlg-ok').onclick = () => {
+    const k = readCond(); if (k.err) { $('#c-err').textContent = k.err; $('#c-n').focus(); return; }
+    const to = act.value === 'skip' || act.value === 'goto' ? `${act.value}:${$('#j-to').value}` : act.value;
+    snap(); const j = { cond: k.c, to }; r.br.push(j);
+    const made = k.c.what === 'sec' ? ` The editor keeps the points in ${titleOf(k.c.of)} in the test result ${secScoreVar(k.c.of)}, because a jump cannot add up points itself (EXPR-02).` : '';
+    closeDialog($('#addbr')); changed(`Jump added after ${nameOf(i)}: ${jumpSay(CUR, j)}. In QTI the jump goes to ${jumpTarget(CUR, j)}.${made}`); const b = $('#addbr'); b && b.focus();
+  };
+  $('#c-n').focus();
+}
+function preDialog(i) {
+  const r = CUR.rows[i]; const c = { ...defaultCond(i) }; if (r.k === 'sec') { const prev = CUR.rows.slice(0, i).reverse().find((x) => x.k === 'sec'); c.of = prev ? prev.id : r.id; }
+  openDialog(`<div class="qe-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="width:560px"><div class="qe-dialog-title" id="dlg-t">Ask ${esc(nameOf(i))} only if…</div><div class="qe-dialog-body"><p class="help" style="margin:0">Checked just before ${esc(nameOf(i))} starts. If it is not true, students skip it.</p><div id="c-host">${condFields(c, i)}</div><p class="err" id="c-err" role="alert"></p></div>${dlgBtns}</div>`);
+  wireCondFields(c); $('#dlg-cancel').onclick = () => closeDialog();
+  $('#dlg-ok').onclick = () => { const k = readCond(); if (k.err) { $('#c-err').textContent = k.err; $('#c-n').focus(); return; } snap(); r.pre.push(k.c); closeDialog($('#addpre')); changed(`${nameOf(i)} is now asked only if ${condSay(k.c)}.`); const b = $('#addpre'); b && b.focus(); };
+  $('#c-n').focus();
+}
+function fbDialog() {
+  openDialog(`<div class="qe-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="width:560px"><div class="qe-dialog-title" id="dlg-t">Feedback at the end of the test</div><div class="qe-dialog-body">
+    <div class="sentence"><span>Show when</span><select class="qe-input" id="f-what" aria-label="What to look at"><option value="pct">the percentage</option><option value="test">the score</option></select><span>is at least</span><input class="qe-input num" id="f-n" aria-label="Number" value="70" inputmode="decimal"></div>
+    <label class="qe-field"><span>Text</span><textarea class="qe-input" id="f-text" rows="3">Well done! You know your fractions.</textarea></label>
+    <p class="err" id="f-err" role="alert"></p></div>${dlgBtns}</div>`);
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#dlg-ok').onclick = () => { const n = $('#f-n').value.trim(); if (n === '' || isNaN(+n)) { $('#f-err').textContent = 'Type a number.'; $('#f-n').focus(); return; } snap(); const f = { what: $('#f-what').value, n: +n, text: $('#f-text').value.trim() || 'Well done!' }; CUR.score.fb.push(f); closeDialog($('#addfb')); changed(`Feedback added: shown at the end when ${f.what === 'pct' ? 'the percentage' : 'the score'} is at least ${f.n}${f.what === 'pct' ? '%' : ''}.${f.what === 'pct' && CUR.score.mode !== 'percent' ? ' The editor works out the percentage for it.' : ''}`); const b = $('#addfb'); b && b.focus(); };
+  $('#f-n').focus(); $('#f-n').select();
+}
+
+// ---------- points sheet, rules, run bar ----------
+function pointsHTML() {
+  const idx = nodeIndex(CUR); let max = 0;
+  const rows = CUR.rows.map((r, i) => {
+    if (r.k !== 'item') return ''; const b = bankItem2(r.item); const n = idx.get(i); const w = r.weight === '' ? 1 : +r.weight; max += (b ? b.points : 1) * w;
+    const st = S.run && S.res && S.res.status ? S.res.status[r.ref] : null;
+    return `<tr><td>${esc(n && n.parent ? nameOf(n.parent.i) : '')}</td><td><span class="qid">${esc(r.ref)}</span> ${esc(b ? b.title : '')}</td><td class="n">${b ? b.points : 1}</td><td><input class="qe-input num" data-w="${i}" value="${w}" aria-label="${esc(r.ref)} counts this many times" inputmode="decimal"></td><td><input class="qe-input" data-cat="${i}" value="${esc(r.cat.join(', '))}" aria-label="Tags of ${esc(r.ref)}" style="width:120px"></td>${S.run ? `<td class="n">${st ? (st.st === 'done' ? st.score : st.st === 'notpicked' ? 'not picked' : 'skipped') : '—'}</td>` : ''}</tr>`;
+  }).join('');
+  const fb = CUR.score.fb.map((f, k) => `<li><span>When ${f.what === 'pct' ? 'the percentage' : 'the score'} is at least ${f.n}${f.what === 'pct' ? '%' : ''}: “${esc(f.text)}”</span><button class="qe-btn plain" type="button" data-delfb="${k}" aria-label="Remove feedback at ${f.n}">Remove</button></li>`).join('');
+  return `<div class="sv"><h2>Points</h2>
+  <fieldset class="pset wide"><legend>The test score is</legend><label><input type="radio" name="smode" value="sum" ${CUR.score.mode === 'sum' ? 'checked' : ''}> All points added up</label><label><input type="radio" name="smode" value="percent" ${CUR.score.mode === 'percent' ? 'checked' : ''}> A percentage of the most points possible</label></fieldset>
+  <table class="grid pts"><caption class="sr">Points per question</caption><thead><tr><th>Section</th><th>Question</th><th>Points</th><th>Counts ×</th><th>Tags</th>${S.run ? '<th>This run</th>' : ''}</tr></thead><tbody>${rows}</tbody><tfoot><tr><td></td><td>Most points possible if every question is asked</td><td></td><td class="n"><b>${+max.toFixed(2)}</b></td><td></td>${S.run ? '<td></td>' : ''}</tr></tfoot></table>
+  <p class="help">A section that picks 3 of 5 only counts the picked questions. A question skipped by a jump still counts in the most points possible.</p>
+  <h3>Feedback at the end of the test</h3><ul class="rlist">${fb || '<li class="muted">None yet.</li>'}</ul><button class="qe-btn" type="button" id="addfb">${ico('i-plus')} Add feedback…</button><span class="qn">qti-test-feedback access="atEnd"</span></div>`;
+}
+function rulesHTML() {
+  const rows = []; const row = (f, s) => rows.push(`<tr><td class="formula">${esc(f)}</td><td>${esc(s)}</td></tr>`);
+  rows.push('<tr class="grp"><th colspan="2" scope="colgroup">After every answer (outcome processing)</th></tr>');
+  opRules(CUR).forEach((r) => row(`SET ${r.out} = ${r.f}`, r.say));
+  CUR.score.fb.forEach((f) => row(`IF GTE(${f.what === 'pct' ? 'PERCENT' : 'SCORE'}, ${f.n}) SET TEST_FEEDBACK = ${fbVar(f)}`, `Feedback “${f.text.slice(0, 40)}” at the end when ${f.what === 'pct' ? 'the percentage' : 'the score'} is at least ${f.n}`));
+  rows.push('<tr class="grp"><th colspan="2" scope="colgroup">Paths through the test (pre-conditions and jumps)</th></tr>');
+  let any = false; CUR.rows.forEach((r) => { (r.pre || []).forEach((c) => { any = true; row(`PRE-CONDITION ${rowId(r)}: ${condFormula(c)}`, `${LVLNAME(r)} only if ${condSay(c)}`); }); (r.br || []).forEach((j) => { any = true; row(`BRANCH after ${rowId(r)}: IF ${condFormula(j.cond)} GO TO ${jumpTarget(CUR, j)}`, `After ${LVLNAME(r)}: ${jumpSay(CUR, j)}`); }); });
+  if (!any) rows.push('<tr><td colspan="2" class="muted">No conditions or jumps.</td></tr>');
+  return `<div class="sv"><h2>Rules</h2><p class="help">The same workbook as the scoring of a question (ADR 0034). Test-only formulas such as TEST_VARIABLES and OUTCOME_MAXIMUM can be used here.</p><table class="grid rulesgrid" aria-label="Rules of the test" tabindex="0"><thead><tr><th>Formula</th><th>In words</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function resultLine() {
+  const o = S.res.outcomes; const sc = num(o.SCORE), mx = num(o.MAXSCORE), pc = num(o.PERCENT);
+  const fb = o.TEST_FEEDBACK && o.TEST_FEEDBACK.value ? CUR.score.fb.find((f) => fbVar(f) === o.TEST_FEEDBACK.value) : null;
+  return `score ${sc ?? 0} of ${mx ?? 0} points${pc != null && (CUR.score.mode === 'percent' || CUR.score.fb.length) ? ` · ${pc}%` : ''} · ${fb ? `feedback “${fb.text}”` : 'no feedback'}`;
+}
+function runHTML() {
+  if (!S.run) return '';
+  const res = S.res; const err = res && res.error;
+  const outs = res && !err ? Object.entries(res.outcomes).filter(([k]) => k !== 'completionStatus').map(([k, v]) => `<span><span class="qn-always">${esc(k)}</span> <b>${esc(v == null ? 'NULL' : String(num(v) ?? v.value))}</b></span>`).join('') : '';
+  return `<div class="runbar" role="region" aria-label="Run through"><div class="row">
+    <b>Run through</b><label>Seed <input class="qe-input num" id="seed" value="${S.seed}" inputmode="numeric"></label>
+    <button class="qe-btn qe-btn-default" type="button" id="newrun" title="F9">New run</button>
+    <label>Answers <select class="qe-input" id="rmode" style="width:auto"><option value="mixed" ${S.mode === 'mixed' ? 'selected' : ''}>Some right, some wrong (from the seed)</option><option value="right" ${S.mode === 'right' ? 'selected' : ''}>All right</option><option value="wrong" ${S.mode === 'wrong' ? 'selected' : ''}>All wrong</option><option value="lowA" ${S.mode === 'lowA' ? 'selected' : ''}>Wrong in the first section, then right</option></select></label>
+    <span class="grow"></span></div>
+    ${err ? `<p class="err-t">${esc(err)}</p>` : `<p class="runres" id="runres"><b>${esc(resultLine())}</b> · ${plural(res.order.length, 'question')} asked${res.order.length <= 12 ? `: ${esc(res.order.join(', '))}` : ''}${res.steps.length ? ` · ${esc(res.steps.join('; '))}` : ''}</p>
+    <details class="adv"><summary>How this score was worked out</summary><p class="help">Order in this run: ${esc(res.order.join(', '))}.</p><p class="help">Every question ran in the app’s item session with its own tries; after each answer the test’s outcome processing ran (createTestEnvironment + runOutcomeProcessing). Test results after the last answer:</p><div class="outs">${outs}</div></details>`}</div>`;
+}
+
+// ---------- render & bind ----------
+function renderPath() {
+  const d = S.done; const t = CUR; const tree = buildTree(t);
+  const secs = t.rows.filter((r) => r.k === 'sec'); const idx = nodeIndex(t);
+  const kids = (r) => (idx.get(t.rows.indexOf(r)) || { kids: [] }).kids.length;
+  d.p1 = d.p1 || (tree.length === 1 && tree[0].row.nav === 'linear' && secs.length >= 2 && t.rows.filter((r) => r.k === 'item').length >= 8 && secs.every((s) => kids(s) >= 4) && !problems().some((p) => p.sev === 'e'));
+  const sb = secs[1]; d.p2 = d.p2 || (sb && sb.pick === 3 && kids(sb) === 5 && sb.shuffle);
+  d.p3 = d.p3 || (+t.time.max === 30 && secs[0] && +secs[0].isc.tries === 2);
+  d.p4 = d.p4 || (secs[0] && sb && secs[0].br.some((j) => j.cond.what === 'sec' && j.cond.of === secs[0].id && j.cond.op === '<' && +j.cond.n === 3 && j.to === 'skip:' + sb.id));
+  d.p5 = d.p5 || (t.score.mode === 'percent' && t.rows.some((r) => r.k === 'item' && +r.weight === 2) && t.score.fb.some((f) => f.what === 'pct' && +f.n === 70));
+  d.p6 = d.p6 || (S.run && S.res && !S.res.error && S.runs > 1);
+  $$('#path li').forEach((li) => li.classList.toggle('done', !!d[li.dataset.s]));
+}
+function render() {
+  const a = document.activeElement; const fid = a && a.id; const frow = a && a.dataset && a.dataset.row; const fq = a && a.dataset && a.dataset.q;
+  $('#runhost').innerHTML = runHTML();
+  $('#desk').innerHTML = S.view === 'outline' ? outlineHTML() : S.view === 'points' ? pointsHTML() : S.view === 'rules' ? rulesHTML() : `<pre class="xmlv" tabindex="0" aria-label="XML of the test">${esc(testXML())}</pre>`;
+  $('#pkgbody').innerHTML = pkgHTML();
+  $('#pbody').innerHTML = propsHTML();
+  $('#doctab').textContent = `${CUR.title} •`;
+  $('#showset').setAttribute('aria-pressed', String(S.showSet)); $('#runbtn').setAttribute('aria-pressed', String(S.run));
+  $$('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
+  const ps = problems(); const e = ps.filter((p) => p.sev === 'e').length, w = ps.filter((p) => p.sev === 'w').length;
+  $('#sb-probs').innerHTML = !e && !w ? `<span class="ok-t">${ico('i-ok')} No problems</span>` : `${e ? `<span class="err-t">${ico('i-error')} ${plural(e, 'error')}</span>` : ''} ${w ? `<span class="warn-t">${ico('i-warn')} ${plural(w, 'warning')}</span>` : ''}`;
+  $('#problems').innerHTML = ps.map((p) => `<li><button type="button" class="qe-problem qe-sev-${p.sev === 'e' ? 'error' : 'warning'}" data-at="${p.at}"><span class="qe-problem-sev">${p.sev === 'e' ? ico('i-error') + ' Error' : ico('i-warn') + ' Warning'}</span><span class="qe-problem-msg">${esc(p.text)}</span><span class="qe-problem-place">${esc(p.rule)}</span></button></li>`).join('') || '<li class="muted" style="padding:6px 12px">No problems in this test.</li>';
+  renderPath(); bind();
+  if (document.activeElement === document.body) { const n = (fid && document.getElementById(fid)) || (frow !== undefined && $(`[data-row="${frow}"]`)) || (fq && $(`[data-q="${fq}"]`)); n && n.focus(); }
+}
+function focusRow() { const n = $(`[data-row="${S.cur}"]`); n && n.focus(); }
+function select(i, focus = true) { S.cur = i; $$('#tree [role="treeitem"]').forEach((n) => { const me = +n.dataset.row === i; n.classList.toggle('cur', me); n.setAttribute('aria-selected', String(me)); n.tabIndex = me ? 0 : -1; }); $('#pbody').innerHTML = propsHTML(); $('#pkgbody').innerHTML = pkgHTML(); bindProps(); bindPkg(); if (focus) focusRow(); }
+
+// moving lines (Word: Alt+Shift+arrows)
+function moveRow(dir) {
+  const i = S.cur; if (i < 0) return; const r = CUR.rows[i]; if (r.k === 'part') { say('A part cannot be moved here.'); return; }
+  const end = blockEnd(CUR, i); const blk = CUR.rows.slice(i, end); snap();
+  if (r.k === 'item') {
+    const j = dir < 0 ? i - 1 : i + 1; if (j < 0 || j >= CUR.rows.length || (dir < 0 && CUR.rows[j].k === 'part' && j === 0)) { UNDO.pop(); return; }
+    if (dir < 0 && CUR.rows[j].k === 'part') { UNDO.pop(); say('This is the first line of the part.'); return; }
+    if (dir > 0 && CUR.rows[j].k === 'part') { UNDO.pop(); say('This is the last line of the part.'); return; }
+    [CUR.rows[i], CUR.rows[j]] = [CUR.rows[j], CUR.rows[i]]; S.cur = j;
+  } else {
+    let j = -1;
+    if (dir < 0) { for (let k = i - 1; k >= 0; k--) { const x = CUR.rows[k]; if (x.k === 'part' || (x.k === 'sec' && x.lvl < r.lvl)) break; if (x.k === 'sec' && x.lvl === r.lvl) { j = k; break; } } if (j < 0) { UNDO.pop(); say(`${r.title} is already the first section here.`); return; } CUR.rows.splice(i, blk.length); CUR.rows.splice(j, 0, ...blk); S.cur = j; }
+    else { const nx = CUR.rows[end]; if (!nx || nx.k !== 'sec' || nx.lvl !== r.lvl) { UNDO.pop(); say(`${r.title} is already the last section here.`); return; } const e2 = blockEnd(CUR, end); const nb = CUR.rows.slice(end, e2); CUR.rows.splice(i, blk.length + nb.length, ...nb, ...blk); S.cur = i + nb.length; }
+  }
+  S.didMove = true; const n = nodeIndex(CUR).get(S.cur);
+  changed(`${nameOf(S.cur)} moved ${dir < 0 ? 'up' : 'down'}${r.k === 'item' && n && n.parent ? `; it is in ${nameOf(n.parent.i)}` : r.k === 'sec' ? ` with its ${plural(blk.length - 1, 'line')}` : ''}.`); focusRow();
+}
+function nest(dir) {
+  const i = S.cur; const r = CUR.rows[i]; if (!r || r.k !== 'sec') { say(r && r.k === 'item' ? 'A question belongs to the section above it. Use Alt+Shift+↑ or ↓ to move it to another section.' : 'Only a section can be nested.'); return; }
+  const end = blockEnd(CUR, i);
+  if (dir > 0) { const prev = CUR.rows.slice(0, i).reverse().find((x) => x.k === 'sec' || x.k === 'part'); if (!prev || prev.k === 'part' || prev.lvl < r.lvl) { say(`${r.title} needs a section above it to go inside.`); return; } snap(); for (let k = i; k < end; k++) if (CUR.rows[k].k === 'sec') CUR.rows[k].lvl++; const n = nodeIndex(CUR).get(i); changed(`${r.title} is now inside ${n && n.parent ? nameOf(n.parent.i) : ''}. When ${n && n.parent ? nameOf(n.parent.i) : 'its parent'} picks questions, ${r.title} counts as one.`); }
+  else { if (r.lvl <= 1) { say(`${r.title} is already at the top level.`); return; } snap(); for (let k = i; k < end; k++) if (CUR.rows[k].k === 'sec') CUR.rows[k].lvl--; changed(`${r.title} is no longer nested.`); }
+  focusRow();
+}
+function newSectionCmd() {
+  const i = S.cur; let at, lvl = 1;
+  const r = CUR.rows[i];
+  if (!r || r.k === 'part') { at = blockEnd(CUR, Math.max(0, i)); }
+  else { const n = nodeIndex(CUR).get(i); const sec = r.k === 'sec' ? i : n && n.parent && n.parent.row.k === 'sec' ? n.parent.i : -1; if (sec < 0) at = i + 1; else { lvl = CUR.rows[sec].lvl; at = blockEnd(CUR, sec); } }
+  const used = new Set(CUR.rows.filter((x) => x.k === 'sec').map((x) => x.id)); let c = 65; while (used.has(String.fromCharCode(c))) c++;
+  snap(); CUR.rows.splice(at, 0, newSection(String.fromCharCode(c), lvl)); S.cur = at;
+  changed(`${CUR.rows[at].title} added. It is empty until you add questions (TEST-08).`); focusRow();
+}
+function removeRow() {
+  const i = S.cur; const r = CUR.rows[i]; if (!r || r.k === 'part') { say('A part cannot be removed here.'); return; }
+  const end = blockEnd(CUR, i); snap(); const gone = CUR.rows.splice(i, end - i);
+  S.cur = Math.min(i, CUR.rows.length - 1);
+  CUR.rows.forEach((x) => { x.br = (x.br || []).filter((j) => !gone.some((g) => j.to.endsWith(':' + rowId(g)))); });
+  changed(`${LVLNAME(r)}${gone.length > 1 ? ` and its ${plural(gone.length - 1, 'line')}` : ''} removed. Ctrl+Z brings ${gone.length > 1 ? 'them' : 'it'} back.`); focusRow();
+}
+function treeKey(e) {
+  const vis = [-1, ...visibleRows()]; const k = vis.indexOf(S.cur);
+  if (e.altKey && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveRow(e.key === 'ArrowUp' ? -1 : 1); return; }
+  if (e.altKey && e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); nest(e.key === 'ArrowRight' ? 1 : -1); return; }
+  if (e.altKey && e.shiftKey && (e.key === '1' || e.code === 'Digit1' || e.key === 'a' || e.key === 'A' || e.code === 'KeyA')) { e.preventDefault(); const all = e.code === 'KeyA' || e.key === 'a' || e.key === 'A'; CUR.rows.forEach((x) => { if (x.k === 'sec') x.collapsed = !all; }); if (!all && CUR.rows[S.cur] && CUR.rows[S.cur].k === 'item') { const n = nodeIndex(CUR).get(S.cur); let top = n; while (top.parent && top.parent.row.k === 'sec') top = top.parent; S.cur = top.i; } render(); focusRow(); say(all ? 'Everything shown.' : 'Only the headings are shown. Press → on a section to open it.'); return; }
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const r = CUR.rows[S.cur];
+  if (e.key === 'ArrowDown') { e.preventDefault(); if (k < vis.length - 1) select(vis[k + 1]); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (k > 0) select(vis[k - 1]); }
+  else if (e.key === 'Home') { e.preventDefault(); select(-1); } else if (e.key === 'End') { e.preventDefault(); select(vis[vis.length - 1]); }
+  else if (e.key === 'ArrowRight' && r && r.k !== 'item') { e.preventDefault(); if (r.collapsed) { r.collapsed = false; render(); focusRow(); say(`${r.title} expanded.`); } else if (k < vis.length - 1) select(vis[k + 1]); }
+  else if (e.key === 'ArrowLeft' && S.cur >= 0) { e.preventDefault(); if (r.k !== 'item' && !r.collapsed) { r.collapsed = true; render(); focusRow(); say(`${r.title} collapsed.`); } else { const n = nodeIndex(CUR).get(S.cur); if (n && n.parent) select(n.parent.i); else select(-1); } }
+  else if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); const f = $('#p-title') || $('#p-w'); f && f.focus(); f && f.select && e.key === 'F2' && f.select(); }
+  else if (e.key === 'Delete') { e.preventDefault(); removeRow(); }
+}
+let drag = null;
+function bind() {
+  const on = (id, ev, fn) => { const e = $('#' + id); if (e) e[ev] = fn; };
+  $$('#tree [role="treeitem"]').forEach((n) => {
+    n.onclick = () => select(+n.dataset.row);
+    n.onkeydown = treeKey;
+    n.ondragstart = (e) => { if (+n.dataset.row < 0) { e.preventDefault(); return; } drag = { row: +n.dataset.row }; e.dataTransfer.setData('text/plain', 'row'); };
+    n.ondragover = (e) => { e.preventDefault(); n.classList.add('dropafter'); };
+    n.ondragleave = () => n.classList.remove('dropafter');
+    n.ondrop = (e) => { e.preventDefault(); n.classList.remove('dropafter'); const to = +n.dataset.row; if (!drag) return;
+      if (drag.q) { addQuestions(drag.q, to < 0 ? insertAt() : (CUR.rows[to].k === 'part' ? to + 2 : to + 1)); }
+      else if (drag.row !== undefined && drag.row !== to) { const i = drag.row; const end = blockEnd(CUR, i); if (to >= i && to < end) { drag = null; return; } snap(); const blk = CUR.rows.splice(i, end - i); let at = to < 0 ? 1 : to + (to > i ? 1 - blk.length : 1); if (to >= 0 && CUR.rows[at - 1] && CUR.rows[at - 1].k === 'part' && blk[0].k === 'item') at++; CUR.rows.splice(at, 0, ...blk); S.cur = at; S.didMove = true; changed(`${LVLNAME(blk[0])} moved below ${nameOf(at - 1)}.`); focusRow(); }
+      drag = null; };
+  });
+  on('newrun', 'onclick', () => { newRun(); $('#newrun').focus(); });
+  on('seed', 'onchange', (e) => { S.seed = (+e.target.value >>> 0) || 1; rerun(); render(); say(`Run with seed ${S.seed}: ${resultLine()}.`); });
+  on('rmode', 'onchange', (e) => { S.mode = e.target.value; rerun(); render(); say(`Answers: ${e.target.selectedOptions[0].text}. ${resultLine()}.`); });
+  $$('[data-at]').forEach((b) => b.onclick = () => { S.view = 'outline'; S.cur = +b.dataset.at; render(); focusRow(); });
+  // points sheet
+  $$('input[name="smode"]').forEach((x) => x.onchange = () => { snap(); CUR.score.mode = x.value; changed(x.value === 'percent' ? 'The test score is now a percentage of the most points possible.' : 'The test score is now all points added up.'); $(`input[name="smode"][value="${x.value}"]`).focus(); });
+  $$('[data-w]').forEach((x) => x.onchange = () => { const v = x.value.trim().replace(',', '.'); if (v !== '' && (isNaN(+v) || +v < 0)) { say('Type a number, e.g. 2.'); return; } snap(); const r = CUR.rows[+x.dataset.w]; r.weight = v === '' || +v === 1 ? '' : String(+v); changed(`${r.ref} counts ${v || 1} times.${weighted(CUR) ? ' The editor adds the weight W to the score and to the most points possible.' : ''}`); const n = $(`[data-w="${x.dataset.w}"]`); n && n.focus(); });
+  $$('[data-cat]').forEach((x) => x.onchange = () => { snap(); const r = CUR.rows[+x.dataset.cat]; r.cat = x.value.split(/[,\s]+/).filter(Boolean); changed(`Tags of ${r.ref}: ${r.cat.join(', ') || 'none'}.`); });
+  on('addfb', 'onclick', fbDialog);
+  $$('[data-delfb]').forEach((b) => b.onclick = () => { snap(); CUR.score.fb.splice(+b.dataset.delfb, 1); changed('Feedback removed.'); $('#addfb').focus(); });
+  bindProps(); bindPkg();
+}
+function bindPkg() {
+  const on = (id, ev, fn) => { const e = $('#' + id); if (e) e[ev] = fn; };
+  on('pkgfilter', 'oninput', (e) => { S.filter = e.target.value; S.pkgFocus = 0; $('#pkgbody').innerHTML = pkgHTML(); bindPkg(); const f = $('#pkgfilter'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); });
+  on('pkgfilter', 'onkeydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); const o = $('#pkglist [role="option"]'); o && o.focus(); } });
+  const opts = $$('#pkglist [role="option"]');
+  const foc = (k) => { S.pkgFocus = k; opts.forEach((o, j) => { o.tabIndex = j === k ? 0 : -1; }); opts[k] && opts[k].focus(); };
+  const upd = () => { opts.forEach((o) => o.setAttribute('aria-selected', String(S.pkgSel.has(o.dataset.q)))); const b = $('#addq'); b.disabled = !S.pkgSel.size; b.innerHTML = `${ico('i-plus')} Add ${S.pkgSel.size ? plural(S.pkgSel.size, 'question') : ''} below “${esc(S.cur >= 0 && CUR.rows[S.cur] ? nameOf(S.cur) : CUR.title)}”`; };
+  opts.forEach((o, k) => {
+    o.onclick = (e) => { if (e.shiftKey) { const a = Math.min(S.pkgFocus, k), b = Math.max(S.pkgFocus, k); for (let j = a; j <= b; j++) S.pkgSel.add(opts[j].dataset.q); } else if (e.ctrlKey || e.metaKey) { S.pkgSel.has(o.dataset.q) ? S.pkgSel.delete(o.dataset.q) : S.pkgSel.add(o.dataset.q); } else { S.pkgSel = new Set([o.dataset.q]); } foc(k); upd(); };
+    o.ondblclick = () => addQuestions([o.dataset.q]);
+    o.ondragstart = (e) => { const ids = S.pkgSel.has(o.dataset.q) ? S.pkgList.filter((x) => S.pkgSel.has(x)) : [o.dataset.q]; drag = { q: ids }; e.dataTransfer.setData('text/plain', ids.join(',')); };
+    o.onkeydown = (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const j = Math.max(0, Math.min(opts.length - 1, k + (e.key === 'ArrowDown' ? 1 : -1))); if (e.shiftKey) { S.pkgSel.add(opts[k].dataset.q); S.pkgSel.add(opts[j].dataset.q); } foc(j); upd(); if (e.shiftKey) say(`${plural(S.pkgSel.size, 'question')} selected.`); }
+      else if (e.key === ' ') { e.preventDefault(); S.pkgSel.has(o.dataset.q) ? S.pkgSel.delete(o.dataset.q) : S.pkgSel.add(o.dataset.q); upd(); say(`${o.dataset.q} ${S.pkgSel.has(o.dataset.q) ? 'selected' : 'not selected'}; ${plural(S.pkgSel.size, 'question')} selected.`); }
+      else if (e.key === 'Enter') { e.preventDefault(); const ids = S.pkgSel.size ? S.pkgList.filter((x) => S.pkgSel.has(x)) : [o.dataset.q]; addQuestions(ids); const n = $(`[data-q="${o.dataset.q}"]`); n && n.focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); foc(0); } else if (e.key === 'End') { e.preventDefault(); foc(opts.length - 1); }
+      else if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) { e.preventDefault(); opts.forEach((x) => S.pkgSel.add(x.dataset.q)); upd(); }
+    };
+  });
+  on('addq', 'onclick', () => addQuestions(S.pkgList.filter((x) => S.pkgSel.has(x))));
+}
+function bindProps() {
+  const on = (id, ev, fn) => { const e = $('#' + id); if (e) e[ev] = fn; };
+  const i = S.cur; const r = i >= 0 ? CUR.rows[i] : null; const tgt = i === -1 ? CUR : r; if (!tgt) return;
+  const keep = (id) => { const n = $('#' + id); n && n.focus(); };
+  on('p-title', 'onchange', (e) => { snap(); tgt.title = e.target.value.trim() || tgt.title; changed(`Title: ${tgt.title}.`); keep('p-title'); });
+  on('p-id', 'onchange', (e) => { const v = e.target.value.trim(); if (!/^[A-Za-z_][\w-]*$/.test(v)) { say('A name starts with a letter and has no spaces or full stops (TEST-04).'); return; } snap(); const old = i === -1 ? CUR.id : rowId(r); if (i === -1) CUR.id = v; else if (r.k === 'item') r.ref = v; else r.id = v; CUR.rows.forEach((x) => (x.br || []).forEach((j) => { if (j.to.endsWith(':' + old)) j.to = j.to.replace(':' + old, ':' + v); if (j.cond.of === old) j.cond.of = v; })); changed(`Name: ${v}.`); keep('p-id'); });
+  on('gopoints', 'onclick', () => { S.view = 'points'; render(); const x = $('input[name="smode"]:checked'); x && x.focus(); });
+  // time
+  const tm = tgt.time; const setT = (k, v, id, label) => { snap(); if (v === '' || v === false) delete tm[k]; else tm[k] = v; changed(label); keep(id); };
+  on('t-max', 'onchange', (e) => { const v = e.target.value.trim(); if (v !== '' && (isNaN(+v) || +v < 0)) { say('Type minutes, e.g. 30.'); return; } setT('max', v === '' ? '' : +v, 't-max', v ? `${i === -1 ? 'The whole test' : nameOf(i)}: at most ${v} minutes, including moving between questions.` : 'No time limit.'); });
+  on('t-min', 'onchange', (e) => { const v = e.target.value.trim(); setT('min', v === '' ? '' : +v, 't-min', v ? `At least ${v} minutes.` : 'No minimum time.'); });
+  on('t-late', 'onchange', (e) => setT('late', e.target.checked, 't-late', e.target.checked ? 'Late answers are accepted.' : 'Late answers are not accepted.'));
+  if (!r) return;
+  // item session control
+  $$('[data-isc]').forEach((s) => s.onchange = () => { const k = s.dataset.isc; snap(); if (s.value === '') delete r.isc[k]; else r.isc[k] = k === 'tries' ? +s.value : s.value === 'true'; const scope = r.k === 'item' ? r.ref : `every question in ${r.title}`; changed(s.value === '' ? `${ISC.find((x) => x[0] === k)[2]}: ${nameOf(i)} now follows ${effIsc(CUR, i, k).from === 'default' ? 'the default' : effIsc(CUR, i, k).from}.` : `${scope}: ${sayIsc(k, r.isc[k])}. ${r.k === 'item' ? '' : 'A question can still set its own.'}`); keep('isc-' + k); });
+  on('addpre', 'onclick', () => preDialog(i)); on('addbr', 'onclick', () => jumpDialog(i));
+  $$('[data-delpre]').forEach((b) => b.onclick = () => { snap(); r.pre.splice(+b.dataset.delpre, 1); changed('Condition removed.'); keep('addpre'); });
+  $$('[data-delbr]').forEach((b) => b.onclick = () => { snap(); r.br.splice(+b.dataset.delbr, 1); changed('Jump removed.'); keep('addbr'); });
+  // part
+  $$('input[name="nav"]').forEach((x) => x.onchange = () => { snap(); r.nav = x.value; changed(x.value === 'linear' ? `${r.title}: one question at a time, in order.` : `${r.title}: students move freely. Jumps and conditions inside it are ignored (TEST-01).`); $(`input[name="nav"][value="${x.value}"]`).focus(); });
+  $$('input[name="sub"]').forEach((x) => x.onchange = () => { snap(); r.sub = x.value; changed(x.value === 'individual' ? `${r.title}: answers are handed in after each question.` : `${r.title}: answers are handed in together; one try per question, no feedback during the part.`); $(`input[name="sub"][value="${x.value}"]`).focus(); });
+  // section
+  on('p-vis', 'onchange', (e) => { snap(); r.visible = e.target.checked; changed(r.visible ? `Students see the title ${r.title}.` : `Students do not see ${r.title}; its questions seem to belong to the section above.`); keep('p-vis'); });
+  $$('input[name="pick"]').forEach((x) => x.onchange = () => { const n = nodeIndex(CUR).get(i); snap(); r.pick = x.value === 'all' ? 0 : Math.max(1, Math.min(n.kids.length - 1, r.pick || n.kids.length - 1)); changed(r.pick ? `${r.title}: pick ${r.pick} of ${n.kids.length} at random.` : `${r.title}: all questions.`); keep(r.pick ? 'p-pick' : null); if (!r.pick) $('input[name="pick"][value="all"]').focus(); });
+  on('p-pick', 'onchange', (e) => { const v = parseInt(e.target.value, 10); if (!(v > 0)) { say('Type how many, e.g. 3.'); return; } const n = nodeIndex(CUR).get(i); snap(); r.pick = v; changed(`${r.title}: pick ${v} of ${n.kids.length} at random.`); keep('p-pick'); });
+  on('p-shuf', 'onchange', (e) => { snap(); r.shuffle = e.target.checked; changed(r.shuffle ? `${r.title}: the order is shuffled for each student${r.pick ? ', after picking' : ''}.` : `${r.title}: always in this order.`); keep('p-shuf'); });
+  on('p-repl', 'onchange', (e) => { snap(); r.repl = e.target.checked; changed(r.repl ? 'A question can be picked more than once.' : 'Each question at most once.'); keep('p-repl'); });
+  on('p-req', 'onchange', (e) => { snap(); r.required = e.target.checked; changed(r.required ? `${LVLNAME(r)} is always included.` : `${LVLNAME(r)} can be left out when picking.`); keep('p-req'); });
+  on('p-fix', 'onchange', (e) => { snap(); r.fixed = e.target.checked; changed(r.fixed ? `${LVLNAME(r)} stays in place.` : `${LVLNAME(r)} is shuffled with the others.`); keep('p-fix'); });
+  on('p-keep', 'onchange', (e) => { snap(); r.keep = e.target.checked; changed('Saved.'); keep('p-keep'); });
+  // item
+  on('p-w', 'onchange', (e) => { const v = e.target.value.trim().replace(',', '.'); if (v !== '' && (isNaN(+v) || +v < 0)) { say('Type a number, e.g. 2.'); return; } snap(); r.weight = v === '' || +v === 1 ? '' : String(+v); changed(`${r.ref} counts ${v || 1} times in the test score.`); keep('p-w'); });
+  on('p-cat', 'onchange', (e) => { snap(); r.cat = e.target.value.split(/[,\s]+/).filter(Boolean); changed(`Tags: ${r.cat.join(', ') || 'none'}.`); keep('p-cat'); });
+  on('p-map', 'onchange', (e) => { const v = e.target.value.trim(); snap(); r.map = v && v !== 'SCORE' ? [{ src: 'SCORE', tgt: v }] : []; changed(v ? `SCORE of ${r.ref} is called ${v} in the test.` : 'No renaming.'); keep('p-map'); });
+  on('p-ans', 'onchange', (e) => { if (e.target.value) S.over[r.ref] = e.target.value; else delete S.over[r.ref]; rerun(); render(); keep('p-ans'); say(`${r.ref} in this run: ${e.target.selectedOptions[0].text}. ${resultLine()}.`); });
+}
+function newRun() { S.seed = (Math.random() * 1e6) >>> 0 || 1; rerun(); render(); say(`New run, seed ${S.seed}: ${resultLine()}. ${S.res.steps.join(' ')}`); }
+function toggleRun(v) { S.run = v ?? !S.run; if (S.run) rerun(); render(); say(S.run ? `Run through, seed ${S.seed}: ${resultLine()}. Change the seed or press F9 for a new run.` : 'Run through closed.'); }
+function wire() {
+  $$('[data-view]').forEach((b) => b.onclick = () => { S.view = b.dataset.view; render(); b.focus(); });
+  $('#qnbtn').onclick = (e) => { const on = !$('#win').classList.contains('show-qn'); $('#win').classList.toggle('show-qn', on); e.currentTarget.setAttribute('aria-pressed', String(on)); };
+  $('#showset').onclick = () => { S.showSet = !S.showSet; render(); $('#showset').focus(); say(S.showSet ? 'Every question shows its settings and where they come from.' : 'Settings shown only where they are set.'); };
+  $('#runbtn').onclick = () => { toggleRun(); $('#runbtn').focus(); };
+  $('#newsec').onclick = newSectionCmd;
+  document.addEventListener('keydown', (e) => {
+    if (!$('#scrim').hidden) return;
+    if (e.key === 'F9' && !e.ctrlKey && !e.altKey) { e.preventDefault(); if (!S.run) toggleRun(true); else newRun(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); newSectionCmd(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === '*' || e.key === '8' || e.code === 'Digit8')) { e.preventDefault(); $('#showset').click(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && !e.target.closest('input, textarea')) { e.preventDefault(); undo(); }
+  });
+  $('#fillone').onclick = () => FILL[$('#fillsel').value]();
+  $('#fillall').onclick = () => { ['1', '2', '3', '4', '5', '6'].forEach((k) => FILL[k]()); say('All six paths filled in.'); };
+  $('#big').onclick = () => { snap(); CUR = newTest(); CUR.title = 'Fractions year test'; CUR.bank = makeBank60(); CUR.rows = [CUR.rows[0]]; ['Halves', 'Quarters', 'Compare', 'Simplify', 'Add', 'Decimals'].forEach((t, s) => { const sec = newSection('ABCDEF'[s], 1); sec.title = t; sec.collapsed = true; CUR.rows.push(sec); for (let k = 1; k <= 10; k++) CUR.rows.push(newRef(CUR, `b${String(s * 10 + k).padStart(2, '0')}`)); }); CUR.rows[1].isc.tries = 2; CUR.rows[3 * 11 + 1].pick = 5; CUR.rows[3 * 11 + 1].shuffle = true; CUR.time.max = 90; S.cur = 1; S.done = {}; changed('A test with 60 questions in 6 sections, all collapsed. Press → on a section to open it.'); focusRow(); };
+}
+const has = (ids) => ids.every((id) => CUR.rows.some((r) => r.k === 'item' && r.item === id));
+const secAt = (n) => CUR.rows.filter((r) => r.k === 'sec')[n];
+const FILL = {
+  1() { if (secAt(1)) return; CUR.bank = BANK; S.cur = 1; addQuestions(['q01', 'q02', 'q03', 'q04']); S.cur = CUR.rows.length - 1; newSectionCmd(); addQuestions(['q05', 'q06', 'q07', 'q08']); },
+  2() { if (!secAt(1)) FILL[1](); const b = secAt(1); if (b.pick) return; S.cur = CUR.rows.length - 1; if (!has(['q09'])) addQuestions(['q09']); snap(); b.pick = 3; b.shuffle = true; changed(); },
+  3() { if (!secAt(1)) FILL[1](); snap(); CUR.time.max = 30; secAt(0).isc.tries = 2; changed(); },
+  4() { if (!secAt(1)) FILL[1](); const a = secAt(0); if (a.br.length) return; snap(); a.br.push({ cond: { what: 'sec', of: a.id, op: '<', n: 3 }, to: 'skip:' + secAt(1).id }); changed(); },
+  5() { if (!secAt(1)) FILL[1](); snap(); CUR.score.mode = 'percent'; const q = CUR.rows.find((r) => r.k === 'item' && r.item === 'q03'); if (q) q.weight = '2'; if (!CUR.score.fb.length) CUR.score.fb.push({ what: 'pct', n: 70, text: 'Well done! You know your fractions.' }); changed(); },
+  6() { if (!secAt(1)) FILL[1](); S.run = true; rerun(); S.seed = 4712; rerun(); render(); say(`Run through, seed ${S.seed}: ${resultLine()}.`); },
+};
+init(); wire(); render();
+</script>
+</body>
+</html>
