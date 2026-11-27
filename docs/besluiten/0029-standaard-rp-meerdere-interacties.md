@@ -28,6 +28,22 @@ editorkeuze binnen de spec.
   adaptieve logica blijft eigen werk (stap 5): stapsgewijze vragen, `numAttempts`, adaptieve
   templates zoals het officiële `Example05-feedbackBlock-adaptive`. Die RP wordt niet herkend en
   blijft onaangeroerd (§4).
+- **Expliciet** (2026-11-27): een adaptief item waarvan het adaptieve gedrag niet alleen uit
+  hintknoppen bestaat, valt **altijd** onder "eigen regels".
+  - Dat geldt ook voor een adaptief item zonder enige hintknop.
+  - De editor herkent zo'n RP niet als standaardvorm en herschrijft hem nooit.
+  - De scoringslaag toont "Scoring is custom (adaptive item)". MAXSCORE volgt dan de regels voor
+    eigen regels.
+- **"Adaptive" aanzetten in de standaardlaag zonder hintknop** leidt naar eigen regels, met een
+  melding ("This item is now adaptive: scoring becomes custom. Add a hint button instead if you
+  only want hints.") en Ctrl+Z om terug te gaan.
+  - De bestaande standaardregels worden daarbij ongewijzigd overgenomen als beginpunt van de eigen
+    regels.
+  - Zolang geen regel `completionStatus` zet, meldt de problemenlijst dat via de bestaande regel
+    ADAPT-01 (warning). Een adaptief item hoort dat te doen (info §2.2.2.3: "should set
+    completionStatus to completed"); zonder die regel eindigt het item nooit.
+  - De editor schrijft dus nooit zelf een standaard-RP zonder `completionStatus` voor een
+    adaptief item.
 - **Alleen menselijk gescoord** (geen enkele respons met een regel uit §2): geen response
   processing, zie §5.
 
