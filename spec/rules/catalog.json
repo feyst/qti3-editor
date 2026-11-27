@@ -1750,6 +1750,25 @@
       ],
       "correction": null,
       "category": "authoring"
+    },
+    {
+      "id": "VOCAB-01",
+      "title": "Waarden van de mediaspeler-attributen",
+      "requirement": "De vier attributen uit de shared vocabulary voor qti-media-interaction hebben een vast waardebereik (vocab §1.2.11): data-qti-media-player-controls is een of meer van none, default, play, rewind, captions, audioDescription (hoofdlettergevoelig), gescheiden door witruimte; none en default staan alleen. data-qti-media-player-pause-delay is een aantal seconden ≥ 0; data-qti-media-player-pause-duration een aantal seconden > 0; data-qti-media-player-pause-count een geheel getal > 0 ('an integer > 0', §1.2.11.4). De spec laat open of controls één waarde of een lijst is (\"which specific controls you wish to display\") en of seconden decimalen mogen hebben; wij accepteren een lijst en decimalen, de editor schrijft hele seconden. Warning en geen error: de XSD kent de attributen niet (alleen als data-*, EXT-01) en een player negeert een waarde die hij niet kent. Een onbekende waarde uit een geopend bestand blijft staan. De vormen zonder data- uit de koppen van §1.2.11.2–4 zijn geen attributen (EXT-01).",
+      "context": "qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-duration, -pause-count",
+      "check": "controls: tokens ⊆ {none, default, play, rewind, captions, audioDescription}, ≥ 1 token, none/default alleen; pause-delay: decimaal ≥ 0; pause-duration: decimaal > 0; pause-count: geheel getal ≥ 1. Anders warning.",
+      "severity": "warning",
+      "specRef": [
+        "vocab§1.2.11.1#data-attribute-data-qti-media-player-controls",
+        "vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay",
+        "vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration",
+        "vocab§1.2.11.4#data-attribute-qti-media-player-pause-count"
+      ],
+      "source": [
+        "vocab"
+      ],
+      "correction": null,
+      "category": "spec"
     }
   ],
   "removed": [

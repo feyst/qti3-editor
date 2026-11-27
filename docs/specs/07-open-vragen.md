@@ -70,4 +70,7 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     Item-sessie (ADR 0033): of `count-attempt="false"` meetelt voor numAttempts/max-attempts
     (§5.45.3/§2.2.2.2 laten het open), en het verschil tussen §2.5 ("reset to default or NULL") en
     §2.2.2.3 ("numeric initialized to 0").
+    Mediaspeler-vocabulaire (VOCAB-01): of `data-qti-media-player-controls` één waarde of een lijst is,
+    of seconden in pause-delay/-duration decimalen mogen hebben, en de koppen in vocab §1.2.11.2–4 die
+    de namen zonder `data-` noemen.
     Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018/0021.

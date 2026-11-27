@@ -104,6 +104,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-13](#auth-13) | Juist punt valt buiten de scoringsgebieden | qti-response-declaration[@base-type='point'] met qti-correct-response en qti-… | authoring | warning | – |
 | [AUTH-14](#auth-14) | Gebied nog niet getekend | qti-hotspot-choice, qti-associable-hotspot, qti-select-point-interaction, qti… | authoring | error | – |
 | [AUTH-15](#auth-15) | Gap zonder juist woord | qti-gap in qti-gap-match-interaction | authoring | warning | – |
+| [VOCAB-01](#vocab-01) | Waarden van de mediaspeler-attributen | qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-d… | spec | warning | – |
 
 ## EXT-01
 
@@ -1087,6 +1088,17 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Ernst: warning
 - specRef: `info§5.57#Data_GapMatchInteraction`, `info§5.55.5#DataCharacteristic_Gap.Attr_required`
 - Bron: editor (ADR 0022), ontwerp 3a
+
+## VOCAB-01
+
+**Waarden van de mediaspeler-attributen.** De vier attributen uit de shared vocabulary voor qti-media-interaction hebben een vast waardebereik (vocab §1.2.11): data-qti-media-player-controls is een of meer van none, default, play, rewind, captions, audioDescription (hoofdlettergevoelig), gescheiden door witruimte; none en default staan alleen. data-qti-media-player-pause-delay is een aantal seconden ≥ 0; data-qti-media-player-pause-duration een aantal seconden > 0; data-qti-media-player-pause-count een geheel getal > 0 ('an integer > 0', §1.2.11.4). De spec laat open of controls één waarde of een lijst is ("which specific controls you wish to display") en of seconden decimalen mogen hebben; wij accepteren een lijst en decimalen, de editor schrijft hele seconden. Warning en geen error: de XSD kent de attributen niet (alleen als data-*, EXT-01) en een player negeert een waarde die hij niet kent. Een onbekende waarde uit een geopend bestand blijft staan. De vormen zonder data- uit de koppen van §1.2.11.2–4 zijn geen attributen (EXT-01).
+
+- Context: qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-duration, -pause-count
+- Controle: `controls: tokens ⊆ {none, default, play, rewind, captions, audioDescription}, ≥ 1 token, none/default alleen; pause-delay: decimaal ≥ 0; pause-duration: decimaal > 0; pause-count: geheel getal ≥ 1. Anders warning.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `vocab§1.2.11.1#data-attribute-data-qti-media-player-controls`, `vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay`, `vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration`, `vocab§1.2.11.4#data-attribute-qti-media-player-pause-count`
+- Bron: vocab
 
 ## Weggelaten bronregels
 

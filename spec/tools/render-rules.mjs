@@ -16,7 +16,7 @@ const cat = JSON.parse(readFileSync(join(SPEC, 'rules', 'catalog.json'), 'utf8')
 const refs = new SpecRefs(join(SPEC, 'docs'));
 
 // --- specRef check ----------------------------------------------------------------------
-const DOCS = { info: refs.info, 'bind-3.0.1': refs.bind, md: refs.md, impl: refs.impl };
+const DOCS = { info: refs.info, 'bind-3.0.1': refs.bind, md: refs.md, impl: refs.impl, vocab: refs.vocab };
 const problems = [];
 const checkRef = (r, where) => {
   const m = r.match(/^([\w.-]+?)(?:§([\d.]+))?(?:#(.+))?$/);

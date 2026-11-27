@@ -37,6 +37,7 @@ export class SpecRefs {
     this.bind = anchors(join(docDir, 'bind-asi-3.0.1.html'));
     this.md = anchors(join(docDir, 'md-bind.html'));
     this.impl = anchors(join(docDir, 'impl.html'));
+    this.vocab = anchors(join(docDir, 'vocab.html'));
   }
 
   ref(doc, anchor, classAnchor) {
