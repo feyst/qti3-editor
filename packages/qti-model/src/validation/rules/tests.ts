@@ -39,6 +39,46 @@ export const TEST_01 = defineRule({
   },
 });
 
+/** Expressions that read an outcome, which a simultaneous part has not computed yet (TEST-09). */
+const OUTCOME_READERS = [
+  'qti-variable',
+  'qti-test-variables',
+  'qti-number-correct',
+  'qti-number-incorrect',
+  'qti-number-presented',
+  'qti-number-responded',
+  'qti-number-selected',
+  'qti-outcome-minimum',
+  'qti-outcome-maximum',
+];
+
+export const TEST_09 = defineRule({
+  id: 'TEST-09',
+  scopes: TEST_DOCS,
+  messages: ['reads-outcome-before-submission'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el, 'qti-pre-condition', 'qti-branch-rule')) continue;
+      const owner = ctx.parent(el);
+      if (!owner || !isQ(owner, 'qti-assessment-item-ref', 'qti-assessment-section')) continue;
+      const part = testPartOf(ctx, el);
+      // Nonlinear parts ignore these rules altogether: TEST-01.
+      if (
+        !part ||
+        attr(part, 'submission-mode') !== 'simultaneous' ||
+        attr(part, 'navigation-mode') === 'nonlinear'
+      )
+        continue;
+      if (qDescendants(el, ...OUTCOME_READERS).length > 0) {
+        report(el, 'reads-outcome-before-submission', {
+          element: attr(owner, 'identifier') ?? '',
+          kind: el.name === 'qti-pre-condition' ? 'pre-condition' : 'branch rule',
+        });
+      }
+    }
+  },
+});
+
 export const TEST_02 = defineRule({
   id: 'TEST-02',
   scopes: TEST_DOCS,

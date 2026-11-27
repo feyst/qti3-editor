@@ -208,6 +208,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The response "{identifier}" is not used by any interaction or rule.',
   'validation.TIME-01.duration-needs-time-dependent':
     'The duration can only be used in a time-dependent item.',
+  'validation.TEST-09.reads-outcome-before-submission':
+    'The {kind} of "{element}" reads an outcome, but a simultaneous test part computes outcomes only after submission, so it sees defaults or values from an earlier part.',
   'validation.TEST-01.nonlinear-ignored':
     '{rule} is ignored in a test part with non-linear navigation.',
   'validation.TEST-02.unknown-target': 'The branch target "{target}" does not exist.',

@@ -505,6 +505,23 @@ describe('validation rules (catalog cases)', () => {
   it('[info§2.2.1#Lifecycle | info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive] ADAPT-01 negative: adaptive item that never completes', () => {
     runCase('ADAPT-01 negative: adaptive item that never completes');
   });
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: individual part: a branch rule on a section may read an outcome', () => {
+    runCase('TEST-09 positive: individual part: a branch rule on a section may read an outcome');
+  });
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: simultaneous: a rule on the test part itself may read an outcome', () => {
+    runCase('TEST-09 positive: simultaneous: a rule on the test part itself may read an outcome');
+  });
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: simultaneous: a pre-condition without outcome expressions', () => {
+    runCase('TEST-09 positive: simultaneous: a pre-condition without outcome expressions');
+  });
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: simultaneous and nonlinear: TEST-01 reports it, not TEST-09', () => {
+    runCase('TEST-09 positive: simultaneous and nonlinear: TEST-01 reports it, not TEST-09');
+  });
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 negative: simultaneous linear part: a branch rule on a section reads an outcome', () => {
+    runCase(
+      'TEST-09 negative: simultaneous linear part: a branch rule on a section reads an outcome',
+    );
+  });
   it('[info§2.8.3#Main2p8p3 | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-01 positive: pre-condition in a linear test part', () => {
     runCase('TEST-01 positive: pre-condition in a linear test part');
   });

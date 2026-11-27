@@ -10,7 +10,46 @@ const pre =
 const itemDoc = (inner = '<qti-item-body><p>x</p></qti-item-body>', attrs = ''): string =>
   item(inner, attrs);
 
+const simultaneous = 'navigation-mode="linear" submission-mode="simultaneous"';
+const branchOnScore = (target: string): string =>
+  `<qti-branch-rule target="${target}"><qti-lt><qti-variable identifier="SCORE_A"/><qti-base-value base-type="integer">3</qti-base-value></qti-lt></qti-branch-rule>`;
+
 export const testCases: RuleCase[] = [
+  {
+    rule: 'TEST-09',
+    polarity: 'positive',
+    name: 'individual part: a branch rule on a section may read an outcome',
+    xml: t1(sec(branchOnScore('EXIT_TEST') + itemRef('a', 'a.xml'))),
+  },
+  {
+    rule: 'TEST-09',
+    polarity: 'positive',
+    name: 'simultaneous: a rule on the test part itself may read an outcome',
+    xml: test(part(branchOnScore('EXIT_TEST') + sec(itemRef('a', 'a.xml')), simultaneous)),
+  },
+  {
+    rule: 'TEST-09',
+    polarity: 'positive',
+    name: 'simultaneous: a pre-condition without outcome expressions',
+    xml: t1(sec(itemRef('a', 'a.xml', pre)), simultaneous),
+  },
+  {
+    rule: 'TEST-09',
+    polarity: 'positive',
+    name: 'simultaneous and nonlinear: TEST-01 reports it, not TEST-09',
+    xml: t1(
+      sec(branchOnScore('EXIT_TEST') + itemRef('a', 'a.xml')),
+      'navigation-mode="nonlinear" submission-mode="simultaneous"',
+    ),
+  },
+  {
+    rule: 'TEST-09',
+    polarity: 'negative',
+    name: 'simultaneous linear part: a branch rule on a section reads an outcome',
+    xml: t1(sec(branchOnScore('EXIT_TEST') + itemRef('a', 'a.xml')), simultaneous),
+    expect: ['reads-outcome-before-submission'],
+    severities: ['warning'],
+  },
   {
     rule: 'TEST-01',
     polarity: 'positive',

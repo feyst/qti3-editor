@@ -469,6 +469,17 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§7.5#Derived_AssessmentSectionRef',
     ],
   },
+  'TEST-09': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: [
+      'info§2.8.2#Main2p8p2',
+      'info§2.8.3#Main2p8p3',
+      'info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode',
+      'info§5.23#Data_BranchRule',
+      'info§5.86#Data_LogicSingle',
+    ],
+  },
   'LANG-01': {
     severity: 'warning',
     category: 'spec',
