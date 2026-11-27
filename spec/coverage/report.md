@@ -59,58 +59,27 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.6% (661/7705)*
 ## Spec-bound tests
 
 - Tests that name a spec reference: 1731; linked to at least one matrix row: 1646.
-- References to a section without a matrix row: 46.
-- References that match no matrix row (typo or stale anchor): 87.
-  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 negative: label without tool-name and tool-version)`
-  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label on a track (visible caption name, ADR 0024) needs no tool-name)`
-  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label on the item, on a printed variable and on a digital material needs no tool-name)`
-  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label with tool-name and tool-version)`
-  - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 deviation: zip-slip: entries that climb out of the extraction folder (added to the XXE rule))`
-  - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 negative: document with a DOCTYPE)`
-  - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 positive: document without DOCTYPE, safe paths)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-01 negative: boolean operand of a numeric operator; wrong operand count)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-01 negative: match of different base types)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-01 positive: typed operands)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-02 deviation: the three expressions that RP-01 reports are not reported twice)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-02 negative: number-correct in response processing)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-02 positive: no test-level expressions in response processing)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-03 negative: match on floats is a warning, on durations an error)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-03 positive: match on identifiers)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-04 negative: anchors in pattern-match are a warning)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-04 negative: figures 0, index 0, repeats 0)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-04 positive: figures 3, n 1, number-repeats 2, pattern without anchors)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#RP-01 negative: outcome-maximum in item response processing)`
-  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#RP-01 positive: item response processing without test-level expressions)`
-  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#ADAPT-01 negative: adaptive item that never completes)`
-  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#ADAPT-01 positive: adaptive item that completes)`
-  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 negative: adaptive item in a simultaneous test part)`
-  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 positive: non-adaptive item in a simultaneous test part)`
-  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-04 negative: two interactions on one response, one unused declaration)`
-  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-04 positive: one interaction per response, all used)`
-  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float))`
-  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#OUT-01 negative: SCORE integer, PASSED string/multiple)`
-  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#OUT-01 positive: SCORE float, PASSED boolean)`
-  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 negative: duration in an item that is not time-dependent)`
-  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 negative: test: ITEM.duration on an item that is not time-dependent)`
-  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 positive: duration in a time-dependent item)`
-  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 positive: test: ITEM.duration on a time-dependent item)`
-  - `info§2.4#Main2p4  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-02 deviation: text entry with a record response and no other text declaration: warning, base type not demanded)`
-  - `info§2.4#Main2p4  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-02 negative: choice bound to a float response)`
-  - `info§2.4#Main2p4  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-02 negative: order bound to a single response)`
-  - `info§2.4#Main2p4  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-02 positive: choice with identifier/multiple)`
-  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 negative: SCORE that is not a float; match_correct without correct response)`
-  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 negative: map_response without mapping, and no SCORE)`
-  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 negative: map_response_point on a response that is not a point)`
-  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 negative: template without RESPONSE)`
-  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 positive: correct response set by template processing)`
-  - `info§2.5.1#RPTemplate  (packages/qti-model/test/validation/rules.generated.test.ts#RPT-01 positive: match_correct with correct response and SCORE)`
-  - `info§2.7#Main2p7  (packages/qti-model/test/validation/rules.generated.test.ts#TPL-02 negative: undeclared variable, float variable for an integer attribute, container variable)`
-  - `info§2.7#Main2p7  (packages/qti-model/test/validation/rules.generated.test.ts#TPL-02 positive: variable reference to an integer template variable; literal number)`
-  - `info§2.8#Main2p8  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-08 negative: section with only a rubric block)`
-  - `info§2.8#Main2p8  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-08 positive: section with an item ref)`
-  - `info§2.8.2#Main2p8p2  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 negative: adaptive item in a simultaneous test part)`
-  - `info§2.8.2#Main2p8p2  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 positive: non-adaptive item in a simultaneous test part)`
-  - `info§2.8.3#Main2p8p3  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-01 negative: pre-condition on an item ref in a non-linear test part)`
+- References to a section without a matrix row: 35.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 11.
+- References that match no matrix row (typo or stale anchor): 0.
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute): 87 test refs, 17 distinct anchors.
+  - `impl§3.7.9.3#audio-and-video-tracks` (4 tests)
+  - `impl§6.7#h.nc0z5afcuh5p` (3 tests)
+  - `info§2.11#Main2p11` (13 tests)
+  - `info§2.2.1#Lifecycle` (4 tests)
+  - `info§2.2.2#Variables` (9 tests)
+  - `info§2.4#Main2p4` (4 tests)
+  - `info§2.5.1#RPTemplate` (6 tests)
+  - `info§2.7#Main2p7` (2 tests)
+  - `info§2.8.2#Main2p8p2` (2 tests)
+  - `info§2.8.3#Main2p8p3` (2 tests)
+  - `info§2.8#Main2p8` (2 tests)
+  - `info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration` (2 tests)
+  - `info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response` (16 tests)
+  - `info§6.50#Abstract_TemplateRuleGroup` (3 tests)
+  - `info§7.9#Derived_Coords` (7 tests)
+  - `info§8.13#Enumerated_BaseTypeEnum` (3 tests)
+  - `info§8.29#Enumerated_ShapeEnum` (5 tests)
 
 ## Exceptions
 

@@ -28,6 +28,12 @@ van `@qti3-editor/qti-model` (ADR 0017), nooit andersom. Niet committen; de lead
   zijn door ADR 0033 beslist en staan met `decision` in `ambiguity`; er is geen open vraag meer. Let op: de default
   van `max-attempts` is 1 bij non-adaptief (info §7.19.1); gevallen met meer pogingen zetten `maxAttempts` expliciet.
 
+- Dekkingsrapport eerlijker: de template-, outcome- en validatiegevallen tellen mee; de template-, RP-template-,
+  coords-percent- en sessiegevallen verwijzen naar de rijen die ze echt toetsen (rij-id's als `asi-3.0.1:qti-repeat/@number-repeats`
+  of de volledige specRef). De scan sorteert onbekende verwijzingen in vier groepen (typo, anker zonder rij, sectie zonder
+  rij, geen specverwijzing). De 87 ankers zonder rij komen uit `spec/rules/catalog.json` via `rules.generated.test.ts`; de
+  matrix of catalogus moet daar aangepast worden (spec-analist).
+
 ## SIGSEGV in xmllint-wasm (november 2026)
 **Symptoom.** Eén worker van vitest sterft met `signal SIGSEGV`; de rest van die testfile gaat mee.
 Eerder ook gezien in `packages/qti-model/test/xsd.test.ts`. Ongeveer 1 op 12 volledige runs onder belasting.

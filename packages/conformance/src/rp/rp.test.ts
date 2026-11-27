@@ -35,6 +35,10 @@ import {
 
 const v = (x: unknown): RpValue => x as RpValue;
 
+let rowIdCache: Set<string> | undefined;
+const loadMatrixRowIds = (): Set<string> =>
+  (rowIdCache ??= new Set(loadMatrix().rows.map((r) => r.id)));
+
 describe('rpValueEquals', () => {
   const int = (n: number): RpValue => ({ cardinality: 'single', baseType: 'integer', value: n });
   const multi = (...x: string[]): RpValue => ({
@@ -140,7 +144,11 @@ describe('rp-cases files', () => {
 
       it('refers to matrix specRefs (anchored refs must exist)', () => {
         const bad = file.cases.flatMap((c) =>
-          refsOf(file, c).filter((r) => r.includes('#') && !specRefs.has(r)),
+          refsOf(file, c).filter(
+            (r) =>
+              (r.includes('#') && !specRefs.has(r)) ||
+              (/^asi-[\d.]+:/.test(r) && !loadMatrixRowIds().has(r)),
+          ),
         );
         expect(bad).toEqual([]);
       });
@@ -218,7 +226,9 @@ runOutcomeCases(rp.outcomeEngine as unknown as OutcomeEngine);
 runSessionCases(rp.sessionEngine as unknown as SessionEngine);
 
 describe('session-cases files', () => {
-  const specRefs = new Set(loadMatrix().rows.flatMap((r) => (r.specRef ? [r.specRef] : [])));
+  const matrixRows = loadMatrix().rows;
+  const specRefs = new Set(matrixRows.flatMap((r) => (r.specRef ? [r.specRef] : [])));
+  const rowIds = new Set(matrixRows.map((r) => r.id));
   const files = loadSessionCaseFiles();
   it('have unique ids, matrix specRefs, one expectation per attempt and a decision or question', () => {
     const problems: string[] = [];
@@ -229,7 +239,8 @@ describe('session-cases files', () => {
         if (seen.has(c.id)) problems.push(`${f.file}#${c.id}: duplicate id`);
         seen.add(c.id);
         for (const r of ([] as string[]).concat(c.specRef ?? f.specRef))
-          if (r.includes('#') && !specRefs.has(r)) problems.push(`${f.file}#${c.id}: unknown ${r}`);
+          if ((r.includes('#') && !specRefs.has(r)) || (/^asi-[\d.]+:/.test(r) && !rowIds.has(r)))
+            problems.push(`${f.file}#${c.id}: unknown ${r}`);
         if (c.expected.attempts.length !== c.attempts.length)
           problems.push(`${f.file}#${c.id}: expected.attempts must match attempts`);
         if (c.ambiguity && c.ambiguity.question.length < 10)
@@ -277,7 +288,9 @@ describe('checkTemplateValue', () => {
 });
 
 describe('template-cases and outcome-cases files', () => {
-  const specRefs = new Set(loadMatrix().rows.flatMap((r) => (r.specRef ? [r.specRef] : [])));
+  const matrixRows = loadMatrix().rows;
+  const specRefs = new Set(matrixRows.flatMap((r) => (r.specRef ? [r.specRef] : [])));
+  const rowIds = new Set(matrixRows.map((r) => r.id));
   const templateFiles = loadTemplateCaseFiles();
   const outcomeFiles = loadOutcomeCaseFiles();
 
@@ -295,7 +308,7 @@ describe('template-cases and outcome-cases files', () => {
           ([] as string[]).concat(c.specRef ?? f.specRef);
         for (const c of f.cases) {
           for (const r of refList(c))
-            if (r.includes('#') && !specRefs.has(r))
+            if ((r.includes('#') && !specRefs.has(r)) || (/^asi-[\d.]+:/.test(r) && !rowIds.has(r)))
               problems.push(`${f.file}#${c.id}: unknown ${r}`);
           if (c.ambiguity && c.ambiguity.question.length < 10)
             problems.push(`${f.file}#${c.id}: empty ambiguity`);

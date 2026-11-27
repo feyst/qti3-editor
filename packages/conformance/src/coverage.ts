@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
-import { COVERAGE_DIR, REPO_ROOT } from './paths';
+import { COVERAGE_DIR, REPO_ROOT, SPEC_DIR } from './paths';
 import { loadRpCaseFiles, refsOf } from './rp/load';
 import { loadOutcomeCaseFiles, loadTemplateCaseFiles } from './rp/extra-load';
 import { loadSessionCaseFiles, sessionRefsOf } from './rp/session-load';
@@ -240,6 +240,16 @@ export function discoverSpecTests(
   return found;
 }
 
+/** `ref  (test)` entries grouped per ref, with the number of tests. */
+function distinctRefs(entries: readonly string[]): [string, number][] {
+  const counts = new Map<string, number>();
+  for (const e of entries) {
+    const ref = e.slice(0, e.indexOf('  ('));
+    counts.set(ref, (counts.get(ref) ?? 0) + 1);
+  }
+  return [...counts].sort(([a], [b]) => a.localeCompare(b));
+}
+
 export type Grouping = 'declaredIn' | 'off';
 
 export interface CoverageCounts {
@@ -274,6 +284,14 @@ export interface CoverageReport {
   readonly specTestsLinked: number;
   /** Refs with an anchor or row id that match no matrix row (typos or stale anchors). */
   readonly dangling: readonly string[];
+  /**
+   * Refs whose anchor exists in the spec documents (a section heading, or a class that is neither
+   * element nor attribute, such as Coords or ShapeEnum) but has no matrix row. Not typos: either a
+   * more precise row exists, or the matrix lacks one (the spec-analist decides).
+   */
+  readonly unmatchedAnchors: readonly string[];
+  /** Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids): ignored. */
+  readonly notSpecRefs: readonly string[];
   /** Refs without anchor (section references): recorded, link to no row. */
   readonly sectionRefs: readonly string[];
   readonly statusCounts: Readonly<Record<string, number>>;
@@ -283,6 +301,31 @@ export interface CoverageReport {
 
 const isRef = (s: string): boolean => s.includes('#') || /^[\w.-]+:/.test(s);
 
+const docAnchorCache = new Map<string, ReadonlySet<string> | undefined>();
+
+/** Anchors (`id`, `name`, TOC `href="#..."`) of `spec/docs/<prefix>.html`; undefined without the file. */
+function docAnchors(prefix: string): ReadonlySet<string> | undefined {
+  if (docAnchorCache.has(prefix)) return docAnchorCache.get(prefix);
+  const file = join(SPEC_DIR, 'docs', `${prefix}.html`);
+  let set: ReadonlySet<string> | undefined;
+  if (existsSync(file)) {
+    const html = readFileSync(file, 'utf8');
+    set = new Set(
+      [...html.matchAll(/(?:\bid|\bname|\bhref)\s*=\s*["']#?([^"'\s]+)["']/g)].map(
+        (m) => m[1] ?? '',
+      ),
+    );
+  }
+  docAnchorCache.set(prefix, set);
+  return set;
+}
+
+/** `info§5.35#Data_CorrectResponse`: does that anchor exist in the spec document `info`? */
+export function specAnchorExists(ref: string): boolean {
+  const m = /^([\w-]+)§[^#]*#(.+)$/.exec(ref);
+  return m?.[1] !== undefined && (docAnchors(m[1])?.has(m[2] ?? '') ?? false);
+}
+
 /** Tests (from the scan and the matrix's own `tests` field) that cover each row. */
 function linkTests(
   rows: readonly MatrixRow[],
@@ -291,7 +334,9 @@ function linkTests(
   byRow: Map<string, Set<string>>;
   linked: Set<string>;
   dangling: string[];
+  unmatchedAnchors: string[];
   sectionRefs: string[];
+  notSpecRefs: string[];
 } {
   const byRef = new Map<string, MatrixRow[]>();
   const byPrefix: { prefix: string; rows: MatrixRow[] }[] = [];
@@ -307,7 +352,9 @@ function linkTests(
   const byRow = new Map<string, Set<string>>();
   const linked = new Set<string>();
   const dangling = new Set<string>();
+  const unmatchedAnchors = new Set<string>();
   const sectionRefs = new Set<string>();
+  const notSpecRefs = new Set<string>();
   const add = (row: MatrixRow, testId: string): void => {
     let set = byRow.get(row.id);
     if (!set) byRow.set(row.id, (set = new Set()));
@@ -330,11 +377,23 @@ function linkTests(
     if (hits.length > 0) {
       linked.add(testId);
       for (const row of hits) add(row, testId);
-    } else if (isRef(ref)) dangling.add(`${ref}  (${testId})`);
-    else sectionRefs.add(ref);
+    } else if (isRef(ref)) {
+      (specAnchorExists(ref) ? unmatchedAnchors : dangling).add(`${ref}  (${testId})`);
+    } else if (/^[\w-]+§/.test(ref)) {
+      sectionRefs.add(ref);
+    } else {
+      notSpecRefs.add(ref); // an ADR number, a rule id, free text in a title
+    }
   }
   for (const row of rows) for (const t of row.tests ?? []) add(row, t);
-  return { byRow, linked, dangling: [...dangling].sort(), sectionRefs: [...sectionRefs].sort() };
+  return {
+    byRow,
+    linked,
+    dangling: [...dangling].sort(),
+    unmatchedAnchors: [...unmatchedAnchors].sort(),
+    sectionRefs: [...sectionRefs].sort(),
+    notSpecRefs: [...notSpecRefs].sort(),
+  };
 }
 
 interface Predicates {
@@ -370,7 +429,10 @@ export function computeCoverage(
   specTests: readonly SpecTestRef[],
   grouping: Grouping = 'declaredIn',
 ): CoverageReport {
-  const { byRow, linked, dangling, sectionRefs } = linkTests(matrix.rows, specTests);
+  const { byRow, linked, dangling, unmatchedAnchors, sectionRefs, notSpecRefs } = linkTests(
+    matrix.rows,
+    specTests,
+  );
   const shared = new Map<string, SharedCoverage>();
   if (grouping === 'declaredIn') {
     for (const sc of matrix.shared) shared.set(`${sc.declaredIn}|${sc.attribute}`, sc);
@@ -431,6 +493,8 @@ export function computeCoverage(
     specTestCount: new Set(specTests.map((t) => t.testId)).size,
     specTestsLinked: linked.size,
     dangling,
+    unmatchedAnchors,
+    notSpecRefs,
     sectionRefs,
     statusCounts,
     exceptions: summariseExceptions(matrix.rows),
@@ -497,8 +561,11 @@ export function renderReport(r: CoverageReport): string {
     '',
     `- Tests that name a spec reference: ${String(r.specTestCount)}; linked to at least one matrix row: ${String(r.specTestsLinked)}.`,
     `- References to a section without a matrix row: ${String(r.sectionRefs.length)}.`,
+    `- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): ${String(r.notSpecRefs.length)}.`,
     `- References that match no matrix row (typo or stale anchor): ${String(r.dangling.length)}.`,
     ...r.dangling.slice(0, 50).map((d) => `  - \`${d}\``),
+    `- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute): ${String(r.unmatchedAnchors.length)} test refs, ${String(distinctRefs(r.unmatchedAnchors).length)} distinct anchors.`,
+    ...distinctRefs(r.unmatchedAnchors).map(([ref, n]) => `  - \`${ref}\` (${String(n)} tests)`),
     '',
     '## Exceptions',
     '',

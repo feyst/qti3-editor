@@ -158,8 +158,18 @@ Counting rules:
   requirement: reading, keeping and writing back unchanged is still tested.
 - The headline figure and the thresholds cover `element` and `attribute` rows (04). `constraint`
   and `vocabulary-*` rows are reported separately.
-- Spec-bound test references that match no matrix row (typo, stale anchor) are listed in the report;
-  they fail the run when `QTI_COVERAGE_ENFORCE=1`.
+- Spec-bound test references that match no matrix row are sorted in the report:
+  - _typo or stale anchor_: the anchor does not exist in `spec/docs` either (`dangling`);
+  - _anchor without a matrix row_: the anchor exists in the spec (a section heading, or a class such
+    as Coords or ShapeEnum that is neither element nor attribute), so either a more precise row
+    exists or the matrix lacks one (`unmatchedAnchors`, listed per distinct anchor);
+  - _section without a matrix row_: a bare section such as `info§2.5` (no anchor): a paragraph
+    reference that links to no row;
+  - bracketed texts that are no spec reference at all (ADR numbers, rule ids) are counted and ignored.
+
+  The first two fail the run when `QTI_COVERAGE_ENFORCE=1`. A case file should refer to the rows it
+  really exercises, by full `specRef` (`info§5.150#Data_TemplateConstraint`) or by row id
+  (`asi-3.0.1:qti-random-integer/@step`); a bare section number links to nothing.
 
 For now the test reports and does not fail. Environment variables:
 

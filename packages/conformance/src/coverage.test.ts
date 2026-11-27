@@ -100,6 +100,16 @@ describe('coverage counting', () => {
     expect(r.dangling).toEqual(['spec§1#typo  (f#bad)']);
   });
 
+  it('tells an anchor that exists in the spec but has no row from a typo', () => {
+    const real = 'info§2.11#Main2p11'; // a section heading of the Information Model
+    const r = computeCoverage(
+      synthetic,
+      refs([real, 'f#real'], ['info§2.11#NoSuchAnchor', 'f#typo']),
+    );
+    expect(r.unmatchedAnchors).toEqual([`${real}  (f#real)`]);
+    expect(r.dangling).toEqual(['info§2.11#NoSuchAnchor  (f#typo)']);
+  });
+
   it('leaves rows with a ui exception out of the UI figures but keeps them in the tests figures', () => {
     const exc = { adr: '0014', scope: 'ui', reason: 'read and keep only' } as const;
     const matrix: Matrix = {
@@ -263,7 +273,10 @@ describe('coverage of the QTI 3.0 matrix', () => {
     expect(report.categories.length).toBeGreaterThan(0);
     // Always on, also while the matrix is being filled: a mistyped anchor in a spec-bound
     // test is a defect of the test, never a coverage gap.
-    if (process.env['QTI_COVERAGE_ENFORCE'] === '1') expect(report.dangling).toEqual([]);
+    if (process.env['QTI_COVERAGE_ENFORCE'] === '1') {
+      expect(report.dangling).toEqual([]);
+      expect(report.unmatchedAnchors).toEqual([]);
+    }
     // Reporting only until QTI_COVERAGE_ENFORCE=1 or QTI_COVERAGE_MIN_UI / _MIN_TESTS is set.
     expect(thresholdViolations(report, thresholdsFromEnv())).toEqual([]);
   });
