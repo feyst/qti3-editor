@@ -67,4 +67,7 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     Gap match en graphic gap match hebben `max-associations` met default 1, terwijl de
     klassebeschrijving de grens van het aantal gaps laat afhangen; 12 officiële voorbeelden laten
     het attribuut weg (ADR 0026: bij lezen geldt het aantal gaps, de editor schrijft het expliciet).
+    Item-sessie (ADR 0033): of `count-attempt="false"` meetelt voor numAttempts/max-attempts
+    (§5.45.3/§2.2.2.2 laten het open), en het verschil tussen §2.5 ("reset to default or NULL") en
+    §2.2.2.3 ("numeric initialized to 0").
     Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018/0021.

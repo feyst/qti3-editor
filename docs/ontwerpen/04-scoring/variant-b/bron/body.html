@@ -1,0 +1,41 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5L6 12.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 3l8.5 5-8.5 5z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z"/><path d="M8 4.75v4M8 10.75v.5"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 16 16"><path d="M2.5 6v4h2.5l3.5 3V3L5 6z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 4 · Scoring · variant B — “The score as a readable list”</h1>
+  <span class="note" style="margin:0">One <b>Scoring</b> view per item, with three layers under each other: points per question (no rules), results (outcomes and tables), and own rules as a list of sentences you can read aloud. The score tester runs the <b>real response-processing engine</b> of the app.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" class="qe-input" style="width:auto" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="qe-btn" type="button" id="fillone">Do it for me</button>
+  <button class="qe-btn" type="button" id="fillall">Fill in all six</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 Multiple choice, 2 points, points per answer</li><li data-s="p2">2 Number answer with a margin of ± 0.5</li><li data-s="p3">3 Two questions: SCORE = sum, MAXSCORE calculated, then own rules</li><li data-s="p4">4 Own rule: both right → 3 points, otherwise the sum</li><li data-s="p5">5 Lookup table: SCORE → grade</li><li data-s="p6">6 Score tester on path 4</li>
+</ol>
+
+<div class="stagew">
+<div class="window" id="win">
+  <div class="qe-commands">
+    <div class="tb"><div class="qe-menubar" role="menubar" aria-label="Main menu"><span class="qe-menutitle" role="menuitem" tabindex="0">File</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Edit</span><span class="qe-menutitle" role="menuitem" tabindex="-1">View</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Insert</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Item</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Help</span></div><span class="grow"></span><button class="qe-btn" type="button" id="qnbtn" aria-pressed="false">QTI names</button></div>
+  </div>
+  <div class="qe-doctabs" role="tablist" aria-label="Open documents"><div class="qe-doctab-wrap"><span class="qe-doctab" role="tab" aria-selected="true" tabindex="0">Leaves and light •</span></div></div>
+  <div class="work">
+    <div class="desk-wrap">
+      <main class="desk" id="desk" aria-label="Document"></main>
+      <section class="dock" aria-label="Problems"><h2 class="sr">Problems</h2><ul class="qe-problems" id="problems"></ul></section>
+    </div>
+    <aside class="props" aria-labelledby="props-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="props-t">Properties</h2></div><div class="pbody" id="pbody"></div></aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar"><span id="sb-probs"></span><span class="grow" id="sb-msg"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="scoring" aria-pressed="false">Scoring</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span></footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard: <kbd>Ctrl+Shift+4</kbd> Scoring view · in the rules (a tree): <kbd>↑</kbd><kbd>↓</kbd> move, <kbd>→</kbd>/<kbd>←</kbd> open/close or go in/out, <kbd>Enter</kbd> choose or change what is in this place, <kbd>Insert</kbd> add a rule (or an operand) after, <kbd>Delete</kbd> empty or remove, <kbd>Alt+Shift+↑/↓</kbd> move a rule, <kbd>Shift+↓</kbd> select more rules, <kbd>Ctrl+Shift+I</kbd> put the selected rules inside “If … otherwise”, <kbd>Ctrl+Shift+W</kbd> wrap a value (e.g. in “as a decimal number”), <kbd>Shift+F10</kbd> actions, <kbd>Ctrl+Shift+R</kbd> read the rule aloud · <kbd>Ctrl+Enter</kbd> in the score tester runs it.</p>
+</div>

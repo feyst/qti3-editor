@@ -1,16 +1,28 @@
 # Overdracht ontwerper B
 
-## Opdracht
-Ontwerpstap 3c (overige interacties: slider, media, drawing, upload, end attempt, custom, PCI),
-variant B, volgens `docs/ontwerpen/03-interactie-editors/brief-3c.md` en `spec-brief.md`
-familie 4. Het patroon volgt ADR 0023 (3a) en ADR 0027 (3b). Opleveren in
-`docs/ontwerpen/03-interactie-editors/3c/variant-b/`:
-- `index.html`;
+## Opdracht (nu): ontwerpstap 4 — scoring, variant B
+Brief: `docs/ontwerpen/04-scoring/brief.md`; leidend is `spec-brief.md` in dezelfde map.
+Stijl volgens ADR 0031: tokens uit `packages/ui/src/tokens/tokens.css` (de app gebruikt ze al),
+plus `00b-visuele-herziening/definitief/overrides.css`.
+
+Opleveren in `docs/ontwerpen/04-scoring/variant-b/`:
+- `index.html` met de zes paden uit de brief;
 - `kaart.md`;
 - `rationale.md`;
-- `bron/`.
+- `bron/` met de bouw- en testscripts.
 
 Niet committen. Rapporteer aan de lead de richting in drie zinnen.
+
+Gekozen richting "De score als leesbare lijst":
+- een eigen weergave **Scoring** met drie lagen onder elkaar:
+  1. *Points per question* (de standaardvorm van ADR 0029, met mapping, marge en gebieden);
+  2. *Results* (outcomes, lookup tables, template- en context-declaraties);
+  3. *Rules*: een boom volgens het APG tree-patroon, waarin elke regel en elke expressie een rij is
+     met een zin in gewone taal en een getypeerd "gat";
+- een kiezer die per gat alleen expressies toont die passen, zoekbaar op gewone naam én QTI-naam;
+- een score-tester die per rij de waarde toont (trace) en de eindscore laat berekenen door de
+  **echte engine**: `bron/engine.js` is gebundeld uit `packages/qti-model` via
+  `bron/build-engine.mjs`.
 
 ## 0b visuele herziening, variant B (ADR 0028): opgeleverd en gerapporteerd
 Brief: `docs/ontwerpen/00b-visuele-herziening/brief.md`. Map: `00b-visuele-herziening/variant-b/`.
@@ -60,7 +72,8 @@ Alle drie staan als fix in `overrides.css`.
   - de XML van de drie documenten is XSD-geldig in libxml2 en Xerces.
 
 ## Bezig
-Niets; er staan geen onafgemaakte bestanden open.
+- Stap 4: `bron/engine.js` werkt; het prototype zelf (`bron/app.js` en zo verder), de kaart en de
+  rationale moeten nog gebouwd worden.
 
 ## Volgende stap
 - **Na een wijziging**, met als map `docs/ontwerpen/03-interactie-editors/3c/variant-b/bron`:
