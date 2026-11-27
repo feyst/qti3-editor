@@ -670,7 +670,7 @@ describe('percentages in coords (ADR 0030 §2)', () => {
   ];
 
   it.each(SAME)(
-    '[info§7.4.2, ADR 0030 §2] area mapping %s in percent scores as in pixels',
+    '[info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords | ADR 0030 §2] area mapping %s in percent scores as in pixels',
     (shape, px, pct) => {
       for (const [x, y] of probes) {
         const inPx = score(selectPoint(entry(shape, px)), point(x, y));
@@ -688,7 +688,7 @@ describe('percentages in coords (ADR 0030 §2)', () => {
   );
 
   it.each(SAME)(
-    '[info§2.11.3.7, ADR 0030 §2] qti-inside %s in percent gives the pixel answer',
+    '[info§2.11.3.7 | ADR 0030 §2] qti-inside %s in percent gives the pixel answer',
     (shape, px, pct) => {
       const inside = (
         coords: string,
@@ -737,7 +737,7 @@ describe('percentages in coords (ADR 0030 §2)', () => {
     ).toEqual(rp.float(0));
   });
 
-  it('[info§8.13, ADR 0030 §2] a position object uses the image of its stage', () => {
+  it('[info§8.13 | ADR 0030 §2] a position object uses the image of its stage', () => {
     const xml = item(`
       <qti-response-declaration identifier="R" cardinality="single" base-type="point">
         <qti-area-mapping default-value="0">${entry('rect', '0%,0%,50%,50%')}</qti-area-mapping>

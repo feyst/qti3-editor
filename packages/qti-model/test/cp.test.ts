@@ -111,7 +111,7 @@ describe('upgrade', () => {
       <resource identifier="R3" type="imsqti_usagedata_xmlv3p0" href="u.xml"><file href="u.xml"/></resource>
     </resources></manifest>`;
 
-  it('[ADR 0006, 0009, 0015] upgrades on a copy and reports every change', () => {
+  it('[ADR 0006 | ADR 0009 | ADR 0015] upgrades on a copy and reports every change', () => {
     const doc = cp.parseManifest(v300);
     const before = serializeXml(doc);
     const up = cp.upgradeManifest(doc);
@@ -292,7 +292,7 @@ describe('building a package (export)', () => {
     return doc;
   };
 
-  it('[spec brief §7, ADR 0015] creates resources, dependencies, shared media and metadata that validate', async () => {
+  it('[spec brief §7 | ADR 0015] creates resources, dependencies, shared media and metadata that validate', async () => {
     const pkg = cp.createPackage({ identifier: 'PKG-1' });
     cp.addFile(pkg, 'media/shared.png', new Uint8Array([1, 2, 3]));
     cp.addFile(pkg, 'media/own.png', new Uint8Array([4]));

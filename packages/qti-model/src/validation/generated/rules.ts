@@ -119,7 +119,19 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'COORDS-01': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§7.9#Derived_Coords', 'info§8.29#Enumerated_ShapeEnum'],
+    specRef: [
+      'info§7.9#Derived_Coords',
+      'info§8.29#Enumerated_ShapeEnum',
+      'info§5.67.5#DataCharacteristic_HotspotChoice.Attr_coords',
+      'info§5.7.6#DataCharacteristic_AssociableHotspot.Attr_coords',
+      'info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords',
+      'info§5.75.2#DataCharacteristic_Inside.Attr_coords',
+      'info§5.92.5#DataCharacteristic_MediaInteraction.Attr_coords',
+      'info§5.67.4#DataCharacteristic_HotspotChoice.Attr_shape',
+      'info§5.7.5#DataCharacteristic_AssociableHotspot.Attr_shape',
+      'info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape',
+      'info§5.75.1#DataCharacteristic_Inside.Attr_shape',
+    ],
     correction: 'tegenstrijdigheid',
   },
   'PCI-03': {
@@ -192,6 +204,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     specRef: [
       'bind-3.0.1#SchematronRules',
       'info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration',
+      'info§5.34#Data_ContextDeclaration',
     ],
   },
   'PCI-02': {
@@ -229,6 +242,8 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§7.46#Derived_Value',
       'info§5.35#Data_CorrectResponse',
       'info§8.13#Enumerated_BaseTypeEnum',
+      'info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type',
+      'info§7.46.2#DerivedCharacteristic_Value.Attr_base-type',
     ],
   },
   'MAP-01': {
@@ -249,23 +264,34 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'EXPR-01': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.11#Main2p11'],
+    specRef: [
+      'info§2.11#Main2p11',
+      'info§5.94#Data_NumericLogic1toMany',
+      'info§5.85#Data_LogicPair',
+    ],
   },
   'EXPR-02': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.11#Main2p11'],
+    specRef: [
+      'info§2.11#Main2p11',
+      'info§7.27#Derived_Number',
+      'info§5.102#Data_OutcomeProcessing',
+    ],
     correction: 'opmerking',
   },
   'EXPR-03': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.11#Main2p11'],
+    specRef: ['info§2.11#Main2p11', 'info§5.85#Data_LogicPair'],
   },
   'RPT-01': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.5.1#RPTemplate'],
+    specRef: [
+      'info§2.5.1#RPTemplate',
+      'info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template',
+    ],
   },
   'RPT-02': {
     severity: 'warning',
@@ -275,12 +301,16 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'TPL-01': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§6.50#Abstract_TemplateRuleGroup', 'info§5.152#Data_TemplateDefault'],
+    specRef: [
+      'info§6.50#Abstract_TemplateRuleGroup',
+      'info§5.152#Data_TemplateDefault',
+      'info§5.130#Data_SetValue',
+    ],
   },
   'TPL-02': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.7#Main2p7'],
+    specRef: ['info§2.7#Main2p7', 'info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures'],
   },
   'FB-01': {
     severity: 'warning',
@@ -321,7 +351,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'OUT-01': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.2.2#Variables'],
+    specRef: [
+      'info§2.2.2#Variables',
+      'info§4.5#Root_OutcomeDeclaration',
+      'info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type',
+    ],
     correction: 'opmerking',
   },
   'BIND-04': {
@@ -340,7 +374,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'TEST-01': {
     severity: 'warning',
     category: 'spec',
-    specRef: ['info§2.8.3#Main2p8p3'],
+    specRef: ['info§2.8.3#Main2p8p3', 'info§5.23#Data_BranchRule', 'info§5.86#Data_LogicSingle'],
   },
   'TEST-02': {
     severity: 'error',
@@ -428,7 +462,12 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'TEST-08': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.8#Main2p8'],
+    specRef: [
+      'info§2.8#Main2p8',
+      'info§4.2#Root_AssessmentSection',
+      'info§5.6#Data_AssessmentItemRef',
+      'info§7.5#Derived_AssessmentSectionRef',
+    ],
   },
   'LANG-01': {
     severity: 'warning',
@@ -535,6 +574,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.60#Data_GraphicGapMatchInteraction',
       'info§5.55.5#DataCharacteristic_Gap.Attr_required',
       'info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min',
+      'info§5.35#Data_CorrectResponse',
     ],
   },
   'AUTH-12': {
@@ -553,6 +593,8 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response',
       'info§7.4#Derived_AreaMapEntry',
       'info§5.5#Data_AreaMapping',
+      'info§5.35#Data_CorrectResponse',
+      'info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords',
     ],
   },
   'AUTH-14': {
@@ -561,6 +603,10 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     specRef: [
       'info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension',
       'info§7.9#Derived_Coords',
+      'info§5.67#Data_HotspotChoice',
+      'info§5.7#Data_AssociableHotspot',
+      'info§5.128#Data_SelectPointInteraction',
+      'info§5.107#Data_PositionObjectInteraction',
     ],
   },
   'AUTH-15': {

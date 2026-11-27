@@ -274,19 +274,19 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.68#Data_HotspotInteraction | info§5.60#Data_GraphicGapMatchInteraction] HOT-01 negative: default hotspot in a graphic gap match', () => {
     runCase('HOT-01 negative: default hotspot in a graphic gap match');
   });
-  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum] COORDS-01 positive: rect, circle, closed poly and percentages', () => {
+  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum | info§5.67.5#DataCharacteristic_HotspotChoice.Attr_coords | info§5.7.6#DataCharacteristic_AssociableHotspot.Attr_coords | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords | info§5.75.2#DataCharacteristic_Inside.Attr_coords | info§5.92.5#DataCharacteristic_MediaInteraction.Attr_coords | info§5.67.4#DataCharacteristic_HotspotChoice.Attr_shape | info§5.7.5#DataCharacteristic_AssociableHotspot.Attr_shape | info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape | info§5.75.1#DataCharacteristic_Inside.Attr_shape] COORDS-01 positive: rect, circle, closed poly and percentages', () => {
     runCase('COORDS-01 positive: rect, circle, closed poly and percentages');
   });
-  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum] COORDS-01 negative: rect with three values, non-numeric value, poly with odd count', () => {
+  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum | info§5.67.5#DataCharacteristic_HotspotChoice.Attr_coords | info§5.7.6#DataCharacteristic_AssociableHotspot.Attr_coords | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords | info§5.75.2#DataCharacteristic_Inside.Attr_coords | info§5.92.5#DataCharacteristic_MediaInteraction.Attr_coords | info§5.67.4#DataCharacteristic_HotspotChoice.Attr_shape | info§5.7.5#DataCharacteristic_AssociableHotspot.Attr_shape | info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape | info§5.75.1#DataCharacteristic_Inside.Attr_shape] COORDS-01 negative: rect with three values, non-numeric value, poly with odd count', () => {
     runCase('COORDS-01 negative: rect with three values, non-numeric value, poly with odd count');
   });
-  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum] COORDS-01 negative: open polygon and ellipse give warnings', () => {
+  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum | info§5.67.5#DataCharacteristic_HotspotChoice.Attr_coords | info§5.7.6#DataCharacteristic_AssociableHotspot.Attr_coords | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords | info§5.75.2#DataCharacteristic_Inside.Attr_coords | info§5.92.5#DataCharacteristic_MediaInteraction.Attr_coords | info§5.67.4#DataCharacteristic_HotspotChoice.Attr_shape | info§5.7.5#DataCharacteristic_AssociableHotspot.Attr_shape | info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape | info§5.75.1#DataCharacteristic_Inside.Attr_shape] COORDS-01 negative: open polygon and ellipse give warnings', () => {
     runCase('COORDS-01 negative: open polygon and ellipse give warnings');
   });
-  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum] COORDS-01 negative: a percentage in an area map entry is only a warning (ADR 0030)', () => {
+  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum | info§5.67.5#DataCharacteristic_HotspotChoice.Attr_coords | info§5.7.6#DataCharacteristic_AssociableHotspot.Attr_coords | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords | info§5.75.2#DataCharacteristic_Inside.Attr_coords | info§5.92.5#DataCharacteristic_MediaInteraction.Attr_coords | info§5.67.4#DataCharacteristic_HotspotChoice.Attr_shape | info§5.7.5#DataCharacteristic_AssociableHotspot.Attr_shape | info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape | info§5.75.1#DataCharacteristic_Inside.Attr_shape] COORDS-01 negative: a percentage in an area map entry is only a warning (ADR 0030)', () => {
     runCase('COORDS-01 negative: a percentage in an area map entry is only a warning (ADR 0030)');
   });
-  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum] COORDS-01 deviation: default shape may carry the whole-image coordinates (not counted)', () => {
+  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum | info§5.67.5#DataCharacteristic_HotspotChoice.Attr_coords | info§5.7.6#DataCharacteristic_AssociableHotspot.Attr_coords | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords | info§5.75.2#DataCharacteristic_Inside.Attr_coords | info§5.92.5#DataCharacteristic_MediaInteraction.Attr_coords | info§5.67.4#DataCharacteristic_HotspotChoice.Attr_shape | info§5.7.5#DataCharacteristic_AssociableHotspot.Attr_shape | info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape | info§5.75.1#DataCharacteristic_Inside.Attr_shape] COORDS-01 deviation: default shape may carry the whole-image coordinates (not counted)', () => {
     runCase(
       'COORDS-01 deviation: default shape may carry the whole-image coordinates (not counted)',
     );
@@ -300,10 +300,10 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.74.2#DataCharacteristic_InlineChoiceInteraction.Attr_required | info§5.74.3#DataCharacteristic_InlineChoiceInteraction.Attr_min-choices] INLINE-01 negative: required true with min-choices 0 is a warning', () => {
     runCase('INLINE-01 negative: required true with min-choices 0 is a warning');
   });
-  it('[bind-3.0.1#SchematronRules | info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration] PCI-01 positive: context variable declared or QTI_CONTEXT', () => {
+  it('[bind-3.0.1#SchematronRules | info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration | info§5.34#Data_ContextDeclaration] PCI-01 positive: context variable declared or QTI_CONTEXT', () => {
     runCase('PCI-01 positive: context variable declared or QTI_CONTEXT');
   });
-  it('[bind-3.0.1#SchematronRules | info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration] PCI-01 negative: context variable not declared', () => {
+  it('[bind-3.0.1#SchematronRules | info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration | info§5.34#Data_ContextDeclaration] PCI-01 negative: context variable not declared', () => {
     runCase('PCI-01 negative: context variable not declared');
   });
   it('[bind-3.0.1#SchematronRules | info§7.38#Derived_TemplateUniqueIDRef] PCI-02 negative: template variable not declared', () => {
@@ -349,13 +349,13 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type] DECL-02 negative: record with base type; single without', () => {
     runCase('DECL-02 negative: record with base type; single without');
   });
-  it('[info§7.46#Derived_Value | info§5.35#Data_CorrectResponse | info§8.13#Enumerated_BaseTypeEnum] VAL-01 positive: valid values of several types', () => {
+  it('[info§7.46#Derived_Value | info§5.35#Data_CorrectResponse | info§8.13#Enumerated_BaseTypeEnum | info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type | info§7.46.2#DerivedCharacteristic_Value.Attr_base-type] VAL-01 positive: valid values of several types', () => {
     runCase('VAL-01 positive: valid values of several types');
   });
-  it('[info§7.46#Derived_Value | info§5.35#Data_CorrectResponse | info§8.13#Enumerated_BaseTypeEnum] VAL-01 negative: invalid integer, invalid point, two values for single', () => {
+  it('[info§7.46#Derived_Value | info§5.35#Data_CorrectResponse | info§8.13#Enumerated_BaseTypeEnum | info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type | info§7.46.2#DerivedCharacteristic_Value.Attr_base-type] VAL-01 negative: invalid integer, invalid point, two values for single', () => {
     runCase('VAL-01 negative: invalid integer, invalid point, two values for single');
   });
-  it('[info§7.46#Derived_Value | info§5.35#Data_CorrectResponse | info§8.13#Enumerated_BaseTypeEnum] VAL-01 negative: record value without field-identifier; field attributes outside a record', () => {
+  it('[info§7.46#Derived_Value | info§5.35#Data_CorrectResponse | info§8.13#Enumerated_BaseTypeEnum | info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type | info§7.46.2#DerivedCharacteristic_Value.Attr_base-type] VAL-01 negative: record value without field-identifier; field attributes outside a record', () => {
     runCase(
       'VAL-01 negative: record value without field-identifier; field attributes outside a record',
     );
@@ -369,13 +369,13 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.88#Data_Mapping | info§5.115#Data_ResponseDeclaration] MAP-01 negative: mapping on a float is a warning', () => {
     runCase('MAP-01 negative: mapping on a float is a warning');
   });
-  it('[info§2.2.2#Variables] OUT-01 positive: SCORE float, PASSED boolean', () => {
+  it('[info§2.2.2#Variables | info§4.5#Root_OutcomeDeclaration | info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type] OUT-01 positive: SCORE float, PASSED boolean', () => {
     runCase('OUT-01 positive: SCORE float, PASSED boolean');
   });
-  it('[info§2.2.2#Variables] OUT-01 negative: SCORE integer, PASSED string/multiple', () => {
+  it('[info§2.2.2#Variables | info§4.5#Root_OutcomeDeclaration | info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type] OUT-01 negative: SCORE integer, PASSED string/multiple', () => {
     runCase('OUT-01 negative: SCORE integer, PASSED string/multiple');
   });
-  it('[info§2.2.2#Variables] OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float)', () => {
+  it('[info§2.2.2#Variables | info§4.5#Root_OutcomeDeclaration | info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type] OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float)', () => {
     runCase(
       'OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float)',
     );
@@ -403,13 +403,13 @@ describe('validation rules (catalog cases)', () => {
   it('[bind-3.0.1#SchematronRules | info§2.11#Main2p11] RP-01 negative: outcome-maximum in item response processing', () => {
     runCase('RP-01 negative: outcome-maximum in item response processing');
   });
-  it('[info§2.11#Main2p11] EXPR-02 positive: no test-level expressions in response processing', () => {
+  it('[info§2.11#Main2p11 | info§7.27#Derived_Number | info§5.102#Data_OutcomeProcessing] EXPR-02 positive: no test-level expressions in response processing', () => {
     runCase('EXPR-02 positive: no test-level expressions in response processing');
   });
-  it('[info§2.11#Main2p11] EXPR-02 negative: number-correct in response processing', () => {
+  it('[info§2.11#Main2p11 | info§7.27#Derived_Number | info§5.102#Data_OutcomeProcessing] EXPR-02 negative: number-correct in response processing', () => {
     runCase('EXPR-02 negative: number-correct in response processing');
   });
-  it('[info§2.11#Main2p11] EXPR-02 deviation: the three expressions that RP-01 reports are not reported twice', () => {
+  it('[info§2.11#Main2p11 | info§7.27#Derived_Number | info§5.102#Data_OutcomeProcessing] EXPR-02 deviation: the three expressions that RP-01 reports are not reported twice', () => {
     runCase('EXPR-02 deviation: the three expressions that RP-01 reports are not reported twice');
   });
   it('[info§5.130#Data_SetValue | info§5.87#Data_LookupOutcomeValue] RP-02 positive: float into a float outcome; completionStatus is implicit', () => {
@@ -427,19 +427,19 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.117#Data_ResponseIf | info§5.150#Data_TemplateConstraint] RP-03 negative: condition that is a float', () => {
     runCase('RP-03 negative: condition that is a float');
   });
-  it('[info§2.11#Main2p11] EXPR-01 positive: typed operands', () => {
+  it('[info§2.11#Main2p11 | info§5.94#Data_NumericLogic1toMany | info§5.85#Data_LogicPair] EXPR-01 positive: typed operands', () => {
     runCase('EXPR-01 positive: typed operands');
   });
-  it('[info§2.11#Main2p11] EXPR-01 negative: boolean operand of a numeric operator; wrong operand count', () => {
+  it('[info§2.11#Main2p11 | info§5.94#Data_NumericLogic1toMany | info§5.85#Data_LogicPair] EXPR-01 negative: boolean operand of a numeric operator; wrong operand count', () => {
     runCase('EXPR-01 negative: boolean operand of a numeric operator; wrong operand count');
   });
-  it('[info§2.11#Main2p11] EXPR-01 negative: match of different base types', () => {
+  it('[info§2.11#Main2p11 | info§5.94#Data_NumericLogic1toMany | info§5.85#Data_LogicPair] EXPR-01 negative: match of different base types', () => {
     runCase('EXPR-01 negative: match of different base types');
   });
-  it('[info§2.11#Main2p11] EXPR-03 positive: match on identifiers', () => {
+  it('[info§2.11#Main2p11 | info§5.85#Data_LogicPair] EXPR-03 positive: match on identifiers', () => {
     runCase('EXPR-03 positive: match on identifiers');
   });
-  it('[info§2.11#Main2p11] EXPR-03 negative: match on floats is a warning, on durations an error', () => {
+  it('[info§2.11#Main2p11 | info§5.85#Data_LogicPair] EXPR-03 negative: match on floats is a warning, on durations an error', () => {
     runCase('EXPR-03 negative: match on floats is a warning, on durations an error');
   });
   it('[info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures | info§5.72#Data_Index | info§2.11#Main2p11] EXPR-04 positive: figures 3, n 1, number-repeats 2, pattern without anchors', () => {
@@ -451,22 +451,22 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures | info§5.72#Data_Index | info§2.11#Main2p11] EXPR-04 negative: anchors in pattern-match are a warning', () => {
     runCase('EXPR-04 negative: anchors in pattern-match are a warning');
   });
-  it('[info§2.5.1#RPTemplate] RPT-01 positive: match_correct with correct response and SCORE', () => {
+  it('[info§2.5.1#RPTemplate | info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template] RPT-01 positive: match_correct with correct response and SCORE', () => {
     runCase('RPT-01 positive: match_correct with correct response and SCORE');
   });
-  it('[info§2.5.1#RPTemplate] RPT-01 negative: map_response without mapping, and no SCORE', () => {
+  it('[info§2.5.1#RPTemplate | info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template] RPT-01 negative: map_response without mapping, and no SCORE', () => {
     runCase('RPT-01 negative: map_response without mapping, and no SCORE');
   });
-  it('[info§2.5.1#RPTemplate] RPT-01 negative: template without RESPONSE', () => {
+  it('[info§2.5.1#RPTemplate | info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template] RPT-01 negative: template without RESPONSE', () => {
     runCase('RPT-01 negative: template without RESPONSE');
   });
-  it('[info§2.5.1#RPTemplate] RPT-01 negative: SCORE that is not a float; match_correct without correct response', () => {
+  it('[info§2.5.1#RPTemplate | info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template] RPT-01 negative: SCORE that is not a float; match_correct without correct response', () => {
     runCase('RPT-01 negative: SCORE that is not a float; match_correct without correct response');
   });
-  it('[info§2.5.1#RPTemplate] RPT-01 negative: map_response_point on a response that is not a point', () => {
+  it('[info§2.5.1#RPTemplate | info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template] RPT-01 negative: map_response_point on a response that is not a point', () => {
     runCase('RPT-01 negative: map_response_point on a response that is not a point');
   });
-  it('[info§2.5.1#RPTemplate] RPT-01 positive: correct response set by template processing', () => {
+  it('[info§2.5.1#RPTemplate | info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template] RPT-01 positive: correct response set by template processing', () => {
     runCase('RPT-01 positive: correct response set by template processing');
   });
   it('[info§4.6#Root_ResponseProcessing] RPT-02 positive: template only', () => {
@@ -475,18 +475,18 @@ describe('validation rules (catalog cases)', () => {
   it('[info§4.6#Root_ResponseProcessing] RPT-02 negative: template and own rules', () => {
     runCase('RPT-02 negative: template and own rules');
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup | info§5.152#Data_TemplateDefault] TPL-01 positive: set-template-value on a template variable', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§5.152#Data_TemplateDefault | info§5.130#Data_SetValue] TPL-01 positive: set-template-value on a template variable', () => {
     runCase('TPL-01 positive: set-template-value on a template variable');
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup | info§5.152#Data_TemplateDefault] TPL-01 negative: set-template-value on an outcome, on an undeclared variable, and with a wrong type', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§5.152#Data_TemplateDefault | info§5.130#Data_SetValue] TPL-01 negative: set-template-value on an outcome, on an undeclared variable, and with a wrong type', () => {
     runCase(
       'TPL-01 negative: set-template-value on an outcome, on an undeclared variable, and with a wrong type',
     );
   });
-  it('[info§2.7#Main2p7] TPL-02 positive: variable reference to an integer template variable; literal number', () => {
+  it('[info§2.7#Main2p7 | info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures] TPL-02 positive: variable reference to an integer template variable; literal number', () => {
     runCase('TPL-02 positive: variable reference to an integer template variable; literal number');
   });
-  it('[info§2.7#Main2p7] TPL-02 negative: undeclared variable, float variable for an integer attribute, container variable', () => {
+  it('[info§2.7#Main2p7 | info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures] TPL-02 negative: undeclared variable, float variable for an integer attribute, container variable', () => {
     runCase(
       'TPL-02 negative: undeclared variable, float variable for an integer attribute, container variable',
     );
@@ -505,10 +505,10 @@ describe('validation rules (catalog cases)', () => {
   it('[info§2.2.1#Lifecycle | info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive] ADAPT-01 negative: adaptive item that never completes', () => {
     runCase('ADAPT-01 negative: adaptive item that never completes');
   });
-  it('[info§2.8.3#Main2p8p3] TEST-01 positive: pre-condition in a linear test part', () => {
+  it('[info§2.8.3#Main2p8p3 | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-01 positive: pre-condition in a linear test part', () => {
     runCase('TEST-01 positive: pre-condition in a linear test part');
   });
-  it('[info§2.8.3#Main2p8p3] TEST-01 negative: pre-condition on an item ref in a non-linear test part', () => {
+  it('[info§2.8.3#Main2p8p3 | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-01 negative: pre-condition on an item ref in a non-linear test part', () => {
     runCase('TEST-01 negative: pre-condition on an item ref in a non-linear test part');
   });
   it('[info§5.23#Data_BranchRule] TEST-02 positive: branch to a later item and to EXIT_TEST', () => {
@@ -576,13 +576,13 @@ describe('validation rules (catalog cases)', () => {
   it('[info§2.2.2#Variables | info§4.1.8#RootCharacteristic_AssessmentItem.Attr_time-dependent] TIME-01 negative: test: ITEM.duration on an item that is not time-dependent', () => {
     runCase('TIME-01 negative: test: ITEM.duration on an item that is not time-dependent');
   });
-  it('[info§2.8#Main2p8] TEST-08 positive: section with an item ref', () => {
+  it('[info§2.8#Main2p8 | info§4.2#Root_AssessmentSection | info§5.6#Data_AssessmentItemRef | info§7.5#Derived_AssessmentSectionRef] TEST-08 positive: section with an item ref', () => {
     runCase('TEST-08 positive: section with an item ref');
   });
-  it('[info§2.8#Main2p8] TEST-08 negative: section with only a rubric block', () => {
+  it('[info§2.8#Main2p8 | info§4.2#Root_AssessmentSection | info§5.6#Data_AssessmentItemRef | info§7.5#Derived_AssessmentSectionRef] TEST-08 negative: section with only a rubric block', () => {
     runCase('TEST-08 negative: section with only a rubric block');
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup | info§5.152#Data_TemplateDefault] TPL-01 negative: test: template-default for a variable the item does not have', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§5.152#Data_TemplateDefault | info§5.130#Data_SetValue] TPL-01 negative: test: template-default for a variable the item does not have', () => {
     runCase('TPL-01 negative: test: template-default for a variable the item does not have');
   });
   it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 positive: a minimal valid package', () => {
@@ -766,37 +766,37 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle | info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed] AUTH-10 negative: shuffle true but every choice fixed shuffles nothing', () => {
     runCase('AUTH-10 negative: shuffle true but every choice fixed shuffles nothing');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 positive: correct response within max-choices, and gap match without max-associations', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 positive: correct response within max-choices, and gap match without max-associations', () => {
     runCase(
       'AUTH-11 positive: correct response within max-choices, and gap match without max-associations',
     );
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 negative: more values than max-choices (default 1), fewer than min-choices', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 negative: more values than max-choices (default 1), fewer than min-choices', () => {
     runCase('AUTH-11 negative: more values than max-choices (default 1), fewer than min-choices');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 negative: more pairs than max-associations', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 negative: more pairs than max-associations', () => {
     runCase('AUTH-11 negative: more pairs than max-associations');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 negative: a choice is used in more pairs than its match-max', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 negative: a choice is used in more pairs than its match-max', () => {
     runCase('AUTH-11 negative: a choice is used in more pairs than its match-max');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 negative: one gap with two choices', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 negative: one gap with two choices', () => {
     runCase('AUTH-11 negative: one gap with two choices');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 positive: graphic gap match: two choices on one area with match-max 2, no max-associations (info 5.60)', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 positive: graphic gap match: two choices on one area with match-max 2, no max-associations (info 5.60)', () => {
     runCase(
       'AUTH-11 positive: graphic gap match: two choices on one area with match-max 2, no max-associations (info 5.60)',
     );
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 negative: graphic gap match: an area used more often than its match-max', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 negative: graphic gap match: an area used more often than its match-max', () => {
     runCase('AUTH-11 negative: graphic gap match: an area used more often than its match-max');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 positive: a valid directed pair refers to a choice and a gap in the right order', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 positive: a valid directed pair refers to a choice and a gap in the right order', () => {
     runCase(
       'AUTH-11 positive: a valid directed pair refers to a choice and a gap in the right order',
     );
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 negative: reversed pair and unknown identifier', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 negative: reversed pair and unknown identifier', () => {
     runCase('AUTH-11 negative: reversed pair and unknown identifier');
   });
   it('[info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored | info§5.120.2#DataCharacteristic_RubricBlock.Attr_view | info§5.120.1#DataCharacteristic_RubricBlock.Attr_use] AUTH-12 positive: human scored with a scorer rubric, with candidate and scorer, or machine scored', () => {
@@ -818,35 +818,35 @@ describe('validation rules (catalog cases)', () => {
       'AUTH-10 positive: document order equals the answer, but the author kept it (data-qte-keep-order)',
     );
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 positive: the key point lies in an area with a positive value; overlap: the first area wins', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping | info§5.35#Data_CorrectResponse | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords] AUTH-13 positive: the key point lies in an area with a positive value; overlap: the first area wins', () => {
     runCase(
       'AUTH-13 positive: the key point lies in an area with a positive value; overlap: the first area wins',
     );
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 positive: areas with percentages cannot be checked without an image size', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping | info§5.35#Data_CorrectResponse | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords] AUTH-13 positive: areas with percentages cannot be checked without an image size', () => {
     runCase('AUTH-13 positive: areas with percentages cannot be checked without an image size');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 negative: key point in no area, and in a first area with value 0', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping | info§5.35#Data_CorrectResponse | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords] AUTH-13 negative: key point in no area, and in a first area with value 0', () => {
     runCase('AUTH-13 negative: key point in no area, and in a first area with value 0');
   });
-  it('[info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension | info§7.9#Derived_Coords] AUTH-14 positive: not-drawn marker absent, empty or false', () => {
+  it('[info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension | info§7.9#Derived_Coords | info§5.67#Data_HotspotChoice | info§5.7#Data_AssociableHotspot | info§5.128#Data_SelectPointInteraction | info§5.107#Data_PositionObjectInteraction] AUTH-14 positive: not-drawn marker absent, empty or false', () => {
     runCase('AUTH-14 positive: not-drawn marker absent, empty or false');
   });
-  it('[info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension | info§7.9#Derived_Coords] AUTH-14 negative: placeholder hotspot and select point with placeholder positions', () => {
+  it('[info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension | info§7.9#Derived_Coords | info§5.67#Data_HotspotChoice | info§5.7#Data_AssociableHotspot | info§5.128#Data_SelectPointInteraction | info§5.107#Data_PositionObjectInteraction] AUTH-14 negative: placeholder hotspot and select point with placeholder positions', () => {
     runCase('AUTH-14 negative: placeholder hotspot and select point with placeholder positions');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 positive: percentage area is resolved against the image size (50% of 200 is 100)', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping | info§5.35#Data_CorrectResponse | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords] AUTH-13 positive: percentage area is resolved against the image size (50% of 200 is 100)', () => {
     runCase(
       'AUTH-13 positive: percentage area is resolved against the image size (50% of 200 is 100)',
     );
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping] AUTH-13 negative: key point outside a percentage area once the image size is known', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§7.4#Derived_AreaMapEntry | info§5.5#Data_AreaMapping | info§5.35#Data_CorrectResponse | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords] AUTH-13 negative: key point outside a percentage area once the image size is known', () => {
     runCase('AUTH-13 negative: key point outside a percentage area once the image size is known');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 positive: required gap and match-min choice are used in the key', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 positive: required gap and match-min choice are used in the key', () => {
     runCase('AUTH-11 positive: required gap and match-min choice are used in the key');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min] AUTH-11 negative: required gap and match-min choice missing from the key', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 negative: required gap and match-min choice missing from the key', () => {
     runCase('AUTH-11 negative: required gap and match-min choice missing from the key');
   });
   it('[info§5.57#Data_GapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required] AUTH-15 positive: every gap has a word, or is required (that is AUTH-11)', () => {

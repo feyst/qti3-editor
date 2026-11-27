@@ -18,7 +18,7 @@ const session = (xml: string, options: rp.ItemSessionOptions = {}): rp.ItemAttem
   rp.createItemSession(parseItem(xml).root, options);
 
 describe('item session over several attempts: the adaptive example (ADR 0029 §2a)', () => {
-  it('[info§2.2.2.3, §2.5] a hint, then a submission: score right, feedback stays, item completes', () => {
+  it('[info§2.2.2.3 | info§2.5] a hint, then a submission: score right, feedback stays, item completes', () => {
     const s = session(ADAPTIVE_EXAMPLE);
     expect(s.adaptive).toBe(true);
     expect(s.state).toBe('initial');
@@ -126,7 +126,7 @@ describe('item session: outcomes between attempts (info§2.2.2.3, info§2.5)', (
     expect(s.reportedOutcomes['N']).toEqual(int(11));
   });
 
-  it('[info§2.5, ADR 0033 nr. 3] with max-attempts above 1 the last set is reported', () => {
+  it('[info§2.5 | ADR 0033 nr. 3] with max-attempts above 1 the last set is reported', () => {
     const xml2 = counter(false).replace(
       '<qti-base-value base-type="integer">1</qti-base-value>',
       '<qti-variable identifier="numAttempts"/>',
@@ -140,7 +140,7 @@ describe('item session: outcomes between attempts (info§2.2.2.3, info§2.5)', (
     expect(s.reportedOutcomes['N']).toEqual(int(13));
   });
 
-  it('[info§7.19.1, ADR 0033 nr. 4] max-attempts defaults to 1 for a non-adaptive item and is ignored for an adaptive one', () => {
+  it('[info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts | ADR 0033 nr. 4] max-attempts defaults to 1 for a non-adaptive item and is ignored for an adaptive one', () => {
     const n = session(counter(false));
     expect(n.submit().closed).toBe(true);
     const a = session(counter(true), { maxAttempts: 1 });
@@ -179,13 +179,13 @@ describe('item session: built-in variables (info§2.2.2)', () => {
     expect(b.outcomes['completionStatus']).toEqual(id('unknown'));
   });
 
-  it('[info§5.45.3] an end-attempt without count-attempt="false" counts as an attempt', () => {
+  it('[info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt] an end-attempt without count-attempt="false" counts as an attempt', () => {
     const s = session(xml);
     expect(s.submit({ HINT: yes }).counted).toBe(true);
     expect(s.numAttempts).toBe(1);
   });
 
-  it('[info§5.45.3] count-attempt="false" does not count, and the press is not kept', () => {
+  it('[info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt] count-attempt="false" does not use up an attempt (ADR 0033 nr. 1)', () => {
     const s = session(xml.replace('title="Hint"', 'title="Hint" count-attempt="false"'));
     const a = s.submit({ HINT: yes, RESPONSE: id('A') });
     expect(a.counted).toBe(false);
@@ -202,7 +202,7 @@ describe('item session: built-in variables (info§2.2.2)', () => {
     expect(s.numAttempts).toBe(2);
   });
 
-  it('[info§5.45, ADR 0033 nr. 2] an end-attempt response is NULL before the first attempt, then true or false', () => {
+  it('[info§5.45#Data_EndAttemptInteraction | ADR 0033 nr. 2] an end-attempt response is absent before the first attempt, then true or false', () => {
     const s = session(xml);
     expect(s.responses['HINT']).toBeUndefined();
     s.submit({ RESPONSE: id('A') });
