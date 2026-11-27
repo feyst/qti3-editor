@@ -19,6 +19,7 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
   AUTH-11 clausule (d): `required-not-in-key` voor `required` gaps en `match-min` ≥ 1 die de sleutel niet gebruikt.
 - AUTH-13 controleert ook %-gebieden met de afbeeldingsafmeting (`rp/image-size.ts`); zonder afmeting overslaan.
 - VOCAB-01 (warning, category spec): waarden van de vier mediaspeler-`data-qti-media-player-*`-attributen op `qti-media-interaction` (in `rules/interactions.ts`).
+- AUTH-02 telt `qti-printed-variable` mee als inhoud, op elke diepte (`hasVisibleContent`).
 - AUTH-12 (note): menselijk gescoord zonder `qti-rubric-block` met view `scorer`; één melding per item.
 - AUTH-11 (sleutel buiten de grenzen, error; ADR 0026): min/max-choices, min/max-associations, match-max, gap dubbel gebruikt (alleen gap match; bij graphic gap match begrenst alleen match-max, info §5.60). Clausule (c): `unknown-or-reversed` voor onbekende of omgekeerde identifiers in sleutelwaarden.
 - Stand: tsc, eslint en de volledige qti-model-suite groen (1226 tests).
@@ -28,6 +29,8 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - Gevallen staan in `test/validation/cases/<groep>.ts`, per regel minstens een positief en een negatief geval.
 - Tests koppelen via de testnaam `[specRef] naam`; `catalog.test.ts` eist dat elke catalogusregel bestaat.
 - `pnpm generate:rule-tests` herschrijft `rules.generated.test.ts`; draai daarna prettier.
+- Na elke regelwijziging, zonder te vragen: dit bestand bijwerken en `conformance-tester` inlichten. Ook een minder
+  strenge regel kan baseline-entries laten verdwijnen, en dan faalt de corpustest.
 - Teksten in `messages.en.ts`, sleutel `validation.<REGEL>.<variant>`.
 
 ## Aandachtspunten
