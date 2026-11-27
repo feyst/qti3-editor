@@ -24,6 +24,7 @@ function checkExpr(n, slot, env, path, out) {
   if (slot && t && !fits(slot, t)) out.push({ path: path, rule: 'EXPR-01', text: 'This gives a ' + typeWords(t) + ', but a ' + slotWords(slot) + ' is needed here.' });
   e.at.forEach(function (a) { var v = n.at[a.k]; if (a.req && (v == null || v === '')) out.push({ path: path, draft: 1, text: a.l + ' is not filled in.' }); if (a.t === 'var' || a.t === 'resp') { if (v && !env.typeOfVar(v)) out.push({ path: path, rule: 'RP-01', text: 'There is no variable ' + v + ' in this item.' }); } if (v && (a.t === 'int' || a.t === 'num') && isNaN(+v) && !(a.ref && env.typeOfVar(v))) out.push({ path: path, rule: 'TPL-02', text: a.l + ': “' + v + '” is not a number and not a variable of this item.' }); });
   if (n.q === 'qti-base-value' && n.at.value !== '' && /integer|float/.test(n.at['base-type']) && isNaN(+n.at.value)) out.push({ path: path, rule: 'EXPR-01', text: '“' + n.at.value + '” is not a number.' });
+  if (/^qti-map-response/.test(n.q) && env.q[n.at.identifier] && !(n.q === 'qti-map-response' ? env.q[n.at.identifier].mapping : env.q[n.at.identifier].area)) out.push({ path: path, rule: 'RPT-01', text: env.nameOf(n.at.identifier) + ' has no points per ' + (n.q === 'qti-map-response' ? 'answer' : 'area') + ' to take the points from.' });
   if (n.q === 'qti-equal' && n.at['tolerance-mode'] !== 'exact' && !n.at.tolerance) out.push({ path: path, draft: 1, text: 'The size of the margin is not filled in.' });
   var ts = n.ops.map(function (o) { return typeOf(o, env); });
   if (e.same) { var k = ts.filter(function (x) { return x && x.b !== 'any'; }); if (k.length > 1 && k.some(function (x) { return x.b !== k[0].b; })) out.push({ path: path, rule: 'EXPR-01', text: 'The parts must be of the same kind: ' + k.map(typeWords).join(' and ') + ' do not go together.' }); if (n.q === 'qti-match' && k.length > 1 && k[0].c !== k[1].c && k[0].c !== 'any' && k[1].c !== 'any') out.push({ path: path, rule: 'EXPR-01', text: 'One value cannot be compared with a list: ' + typeWords(k[0]) + ' and ' + typeWords(k[1]) + '.' }); }
@@ -142,7 +143,7 @@ function runRules(rules, env, trace) {
     if (r.k === 'exit') { t.text = 'stops here'; return 'exit'; }
     if (r.k === 'include') { t.text = 'not run here'; continue; }
     if (r.k === 'frag') { if (runRules(r.rules, env, trace) === 'exit') return 'exit'; continue; }
-    if (r.k === 'set') { v = ev(r.e, env); var d = env.typeOfVar(r.id); env.vars[r.id] = v; t.value = v; t.text = r.id + ' = ' + show(v) + (d && v && d.b !== v.b ? ' (wrong kind)' : ''); continue; }
+    if (r.k === 'set') { v = ev(r.e, env); var d = env.typeOfVar(r.id); t.before = env.vars[r.id]; env.vars[r.id] = v; t.value = v; t.text = r.id + ' = ' + show(v) + (d && v && d.b !== v.b ? ' (wrong kind)' : ''); continue; }
     if (r.k === 'lookup') { v = ev(r.e, env); var dec = env.decl[r.id], out = lookupTable(dec && dec.table, v); env.vars[r.id] = out == null || !dec ? null : val('single', dec.bt, parseOne(dec.bt, out)); t.value = env.vars[r.id]; t.text = r.id + ' = ' + show(env.vars[r.id]); continue; }
     if (r.k === 'cond') { var taken = false; for (var b = 0; b < r.branches.length; b++) { var br = r.branches[b], bt = trace[br.uid] = { ran: !taken }; if (taken) continue; if (br.t === 'else') { bt.cond = 'else'; bt.text = 'otherwise: yes'; taken = true; } else { v = ev(br.e, env); bt.cond = v ? v.v : null; bt.text = v == null ? 'NULL, so no' : v.v ? 'yes' : 'no'; taken = !!(v && v.v === true); } if (taken && runRules(br.rules, env, trace) === 'exit') return 'exit'; } }
   }
@@ -169,4 +170,4 @@ function rulesXml(rules, ind) {
   }).join('\n');
 }
 /* every rule and branch, depth first: fn(rule or branch, parent list, depth) */
-function walkRules(rules, fn, depth) { depth = depth || 0; rules.forEach(function (r) { fn(r, rules, depth); if (r.k === 'cond') r.branches.forEach(function (b) { fn(b, r.branches, depth + 1, r); walkRules(b.rules, fn, depth + 2); }); if (r.k === 'frag') walkRules(r.rules, fn, depth + 1); }); }
+function walkRules(rules, fn, depth) { depth = depth || 0; rules.forEach(function (r) { fn(r, rules, depth); if (r.k === 'cond') r.branches.forEach(function (b) { fn(b, r.branches, depth, r); walkRules(b.rules, fn, depth + 1); }); if (r.k === 'frag') walkRules(r.rules, fn, depth + 1); }); }
