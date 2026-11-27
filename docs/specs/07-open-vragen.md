@@ -73,4 +73,6 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     Mediaspeler-vocabulaire (VOCAB-01): of `data-qti-media-player-controls` één waarde of een lijst is,
     of seconden in pause-delay/-duration decimalen mogen hebben, en de koppen in vocab §1.2.11.2–4 die
     de namen zonder `data-` noemen.
+    Printed variable (ADR 0035): de opmaak van een float zonder `format` is niet vastgelegd (`%g`
+    verliest cijfers; wij schrijven de kortste exacte vorm).
     Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018/0021.

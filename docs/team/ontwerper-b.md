@@ -1,8 +1,10 @@
 # Overdracht ontwerper B
 
 ## Opdracht
-Ontwerpstap 6 — template-items, variant B. Brief: `docs/ontwerpen/06-template-items/brief.md`;
-leidend is `spec-brief.md`. Map: `06-template-items/variant-b/` met `bron/`. Niet committen.
+Ontwerpstap 8 — toets-samensteller, variant B. Brief: `docs/ontwerpen/08-toets-samensteller/brief.md`;
+leidend is `spec-brief.md`. Lees ADR 0015, 0021, 0029, 0033, 0034; stijl ADR 0031. Elke
+voorbeeldberekening via `createTestEnvironment` + `runOutcomeProcessing` (gebundeld), geen eigen
+rekenaar. Map: `08-toets-samensteller/variant-b/` met `bron/`. Niet committen; richting in drie zinnen.
 
 ## Klaar
 - **Stap 6 variant B "Velden, zoals in Word"**: opgeleverd en gerapporteerd aan de lead.
@@ -18,7 +20,9 @@ leidend is `spec-brief.md`. Map: `06-template-items/variant-b/` met `bron/`. Nie
 - Eerdere stappen: 3b (ADR 0027), 3c (ADR 0032), 0b (ADR 0028/0031), 4 (ADR 0034) zijn besloten.
 
 ## Bezig
-- Niets.
+- Stap 8: begonnen. Richting "De toets als overzicht (Word-overzichtsweergave)": secties zijn koppen,
+  items regels; Alt+Shift+pijlen verplaatsen, Tab/Shift+Tab nesten; instellingen per niveau met
+  herkomst ("from Section A") zoals Word's Reveal formatting; sprongen als zin; doorloop met seed.
 
 ## Volgende stap
 - Wachten op de lead of de jury (stap 5 en 6).

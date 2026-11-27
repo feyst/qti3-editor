@@ -37,6 +37,16 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
   voor `scoring.md`. Tests: `test/trace.test.ts` (groep A-G) en
   `packages/conformance/src/rp/trace-equivalence.test.ts` (alle RP-gevallen met en zonder trace gelijk).
 
+- Printed-variable-opmaak (`src/rp/printed-variable.ts`): `rp.formatPrintedVariable(value, options)`
+  (tekst + `parts` met superscript-exponent + meldingen), `rp.printedVariableOptions(el, variable)` en
+  `rp.renderPrintedVariable(el, values)` (base/index mogen een variabele noemen). info§7.30.x en
+  info§2.3.4: format (E e f G g r R i o X x, flags, width, precision, literal tekst, %%), base, index,
+  power-form, field, delimiter, mapping-indicator, record/multiple/ordered, NULL genegeerd. Exacte
+  afronding (BigInt, half-even) en geen limiet op grootte. Tien lezingen staan in het kopcommentaar en
+  zijn aan spec-analist voorgelegd (ADR volgt). Let op: het attribuut heet `field` (kiest één
+  recordveld), niet "field-separator"; het scheidingsteken is `delimiter`. Tests:
+  `test/printed-variable.test.ts` (29).
+
 ## Open
 - Voorbeeld 0029: `FEEDBACK` is `multiple`, dus twee hint-pogingen geven `HINT_HINT_1` twee keer
   in de container (adaptief neemt outcomes mee). Een speler toont dat eenmalig; de RP-regel kan
