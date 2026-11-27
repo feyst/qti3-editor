@@ -85,6 +85,7 @@ describe('printed variable: format, conversions f e E g G (info§2.3.4, C standa
     for (const bad of ['abc', '%d', '%.2f %.2f', '%', '%5', '%z']) {
       expect(codes(flt(0.5), { format: bad }), bad).toEqual(['rp.printed-variable-bad-format']);
       expect(fmt(flt(0.5), { format: bad }), bad).toBe('0.5');
+      expect(fmt(flt(1234567.5), { format: bad }), bad).toBe('1234567.5');
     }
     expect(fmt(int(7), { format: '%d' })).toBe('7');
   });
@@ -116,22 +117,39 @@ describe('printed variable: format, conversions i o x X and the defaults', () =>
     expect(i('%06x', 255)).toBe('0000ff');
   });
 
-  it(`[${FORMAT}] without format an integer is %i and a float is %g`, () => {
+  it(`[${FORMAT}] without format an integer is %i and a float is the shortest text that reads back (ADR 0035)`, () => {
     expect(fmt(int(-5))).toBe('-5');
     expect(fmt(flt(0.5))).toBe('0.5');
-    expect(fmt(flt(1234567))).toBe('1.23457e+06');
+    // %g would give 1.23457e+06: no digits are lost.
+    expect(fmt(flt(1234567.5))).toBe('1234567.5');
+    expect(fmt(flt(0.1 + 0.2))).toBe('0.30000000000000004');
     expect(fmt(flt(3))).toBe('3');
+    expect(fmt(flt(0.000001))).toBe('0.000001');
+    expect(fmt(flt(1.5e21))).toBe('1.5e+21');
+    expect(fmt(flt(1e-7))).toBe('1e-7');
+    expect(fmt(flt(-0))).toBe('-0');
   });
 
   it(`[${FORMAT}] an integer can take a float conversion; a float with an integer conversion is reported`, () => {
     expect(i('%.2f', 3)).toBe('3.00');
     expect(i('%e', 12345)).toBe('1.234500e+04');
+    expect(i('%g', 12)).toBe('12');
+    expect(i('%.3r', 12345)).toBe('1.23e+04');
+    expect(codes(int(3), { format: '%f' })).toEqual([]);
     expect(codes(flt(2.5), { format: '%i' })).toEqual(['rp.printed-variable-format-type']);
     expect(fmt(flt(2.5), { format: '%x' })).toBe('2.5');
+    expect(fmt(flt(1234567.5), { format: '%i' })).toBe('1234567.5');
   });
 
   it(`[${FORMAT}] a duration is a float in seconds`, () => {
     expect(fmt(rp.single('duration', 90.5), { format: '%.1f' })).toBe('90.5');
+  });
+
+  it(`[${FORMAT}] width and precision above 100 are limited and reported (ADR 0035)`, () => {
+    const r = rp.formatPrintedVariable(flt(1), { format: '%.1000000f' });
+    expect(r.messages.map((m) => m.code)).toEqual(['rp.printed-variable-size-limit']);
+    expect(r.text).toBe(`1.${'0'.repeat(100)}`);
+    expect(fmt(int(1), { format: '%500i' })?.length).toBe(100);
   });
 
   it(`[${FORMAT}] INF and NaN`, () => {
@@ -182,6 +200,11 @@ describe('printed variable: edge cases (NULL, big numbers, negatives)', () => {
     expect(fmt(rp.single('point', [3, -4]))).toBe('3 -4');
     expect(fmt(rp.single('directedPair', ['A', 'B']))).toBe('A B');
     expect(fmt(rp.single('uri', 'https://example.org/x'))).toBe('https://example.org/x');
+    // A uri or file is a control to open it: the part says so (info§7.30).
+    expect(rp.formatPrintedVariable(rp.single('uri', 'https://example.org/x')).parts).toEqual([
+      { text: 'https://example.org/x', kind: 'uri' },
+    ]);
+    expect(rp.formatPrintedVariable(rp.single('file', 'a.pdf')).parts[0]?.kind).toBe('file');
   });
 });
 
@@ -217,22 +240,29 @@ describe('printed variable: base, index, power-form, delimiter, field, mapping-i
       expect(r.text, String(index)).toBeNull();
       expect(r.messages.map((m) => m.code)).toEqual(['rp.printed-variable-index-range']);
     }
-    expect(fmt(rp.container('multiple', 'identifier', ['A', 'B']), { index: 2 })).toBe('A;B');
+    const multi = rp.container('multiple', 'identifier', ['A', 'B']);
+    expect(fmt(multi, { index: 2 })).toBe('A;B');
+    expect(codes(multi, { index: 2 })).toEqual(['rp.printed-variable-index-ignored']);
     expect(fmt(int(5), { index: 2 })).toBe('5');
   });
 
   it(`[${POWER}] power-form turns the exponent of a scientific result into "x 10 to the power n"`, () => {
-    expect(fmt(flt(1234567), { powerForm: true })).toBe('1.23457 × 10⁶');
-    expect(fmt(flt(0.00001), { powerForm: true })).toBe('1 × 10⁻⁵');
+    expect(fmt(flt(1234567), { format: '%g', powerForm: true })).toBe('1.23457 × 10⁶');
+    expect(fmt(flt(0.00001), { format: '%g', powerForm: true })).toBe('1 × 10⁻⁵');
+    // The default form has an exponent only beyond 1e21 and below 1e-6.
+    expect(fmt(flt(1.5e21), { powerForm: true })).toBe('1.5 × 10²¹');
+    expect(fmt(flt(1e-7), { powerForm: true })).toBe('1 × 10⁻⁷');
+    // Also an integer that was formatted with e.
+    expect(fmt(int(1500), { format: '%.1e', powerForm: true })).toBe('1.5 × 10³');
     expect(fmt(flt(-1234567), { format: '%.2e', powerForm: true })).toBe('-1.23 × 10⁶');
     expect(fmt(flt(1.5e100), { format: '%E', powerForm: true })).toBe('1.500000 × 10¹⁰⁰');
-    const parts = rp.formatPrintedVariable(flt(1234567), { powerForm: true }).parts;
+    const parts = rp.formatPrintedVariable(flt(1234567), { format: '%g', powerForm: true }).parts;
     expect(parts).toEqual([{ text: '1.23457 × 10' }, { text: '⁶', superscript: true }]);
   });
 
   it(`[${POWER}] without power-form the e form stays; fixed results and integers are unchanged`, () => {
-    expect(fmt(flt(1234567), { powerForm: false })).toBe('1.23457e+06');
-    expect(fmt(flt(1234567))).toBe('1.23457e+06');
+    expect(fmt(flt(1234567), { format: '%g', powerForm: false })).toBe('1.23457e+06');
+    expect(fmt(flt(1.5e21))).toBe('1.5e+21');
     expect(fmt(flt(1234567), { format: '%.1f', powerForm: true })).toBe('1234567.0');
     expect(fmt(flt(12), { powerForm: true })).toBe('12');
     expect(fmt(int(1234567), { powerForm: true })).toBe('1234567');

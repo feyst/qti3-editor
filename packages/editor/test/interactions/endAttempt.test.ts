@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseItem, rp, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
 import { undo } from '@tiptap/pm/history';
 import { TextSelection } from '@tiptap/pm/state';
@@ -333,5 +336,106 @@ describe('custom interaction (overige.md 2.7)', () => {
     // The page never offers to make one.
     expect(page.can('insert.interaction', { kind: 'custom' }).ok).toBe(true);
     expect(xmlOf(page.currentItem())).toBe(xmlOf(original));
+  });
+});
+
+describe('feedback rules and the hint button (ADR 0029 section 2b)', () => {
+  const FEEDBACK_RULE = (mark: string, test: string) =>
+    `<qti-response-condition><qti-response-if>${test}<qti-set-outcome-value identifier="FEEDBACK"><qti-multiple><qti-variable identifier="FEEDBACK"/><qti-base-value base-type="identifier">${mark}</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>`;
+  const MATCH =
+    '<qti-match><qti-variable identifier="RESPONSE"/><qti-correct identifier="RESPONSE"/></qti-match>';
+  const WITH_FEEDBACK = ITEM.replace(
+    '<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>',
+    '<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-outcome-declaration identifier="FEEDBACK" cardinality="multiple" base-type="identifier"/>',
+  ).replace(
+    /<qti-response-processing[^>]*\/>/,
+    `<qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">0</qti-base-value></qti-set-outcome-value><qti-response-condition><qti-response-if>${MATCH}<qti-set-outcome-value identifier="SCORE"><qti-sum><qti-variable identifier="SCORE"/><qti-base-value base-type="float">1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-if></qti-response-condition>${FEEDBACK_RULE('RESPONSE_RIGHT', MATCH)}${FEEDBACK_RULE('RESPONSE_WRONG', `<qti-or><qti-is-null><qti-variable identifier="RESPONSE"/></qti-is-null><qti-not>${MATCH}</qti-not></qti-or>`)}</qti-response-processing>`,
+  );
+  const id = (s: string) => rp.single('identifier', s);
+  const marks = (v: rp.Value | undefined): string[] =>
+    v && v.cardinality !== 'record' ? rp.scalars(v).map(String) : [];
+
+  it('the first button wraps the feedback rules in one guard; the removal of the last unwraps them', () => {
+    const { page } = editor(WITH_FEEDBACK);
+    cursorInFirstParagraph(page);
+    page.run('insert.interaction', { kind: 'end-attempt' });
+    const item = page.currentItem();
+    const root = els(item.root, 'qti-response-processing')[0];
+    if (!root) throw new Error('no rp');
+    const top = root.children.filter((c): c is XmlElement => c.kind === 'element');
+    // zeroing, the score rule, the guard group, one hint rule, the completion rule
+    expect(top.map((c) => c.name)).toEqual([
+      'qti-set-outcome-value',
+      'qti-response-condition',
+      'qti-response-condition',
+      'qti-response-condition',
+      'qti-response-condition',
+    ]);
+    const guard = els(
+      els(top[2] as XmlElement, 'qti-response-if')[0] as XmlElement,
+      'qti-response-condition',
+    );
+    expect(guard).toHaveLength(2);
+    const text = JSON.stringify(top[2]);
+    expect(text.indexOf('RESPONSE_RIGHT')).toBeGreaterThan(text.indexOf('HINTREQUEST'));
+    expect(text).not.toContain('qti-member');
+
+    // The session: a hint with an empty or a wrong answer gives only the hint.
+    const session = rp.createItemSession(item.root);
+    expect(marks(session.submit({ HINTREQUEST: rp.bool(true) }).outcomes['FEEDBACK'])).toEqual([
+      'HINT_HINTREQUEST',
+    ]);
+    const wrongHint = rp.createItemSession(item.root);
+    expect(
+      marks(
+        wrongHint.submit({ RESPONSE: id('B'), HINTREQUEST: rp.bool(true) }).outcomes['FEEDBACK'],
+      ),
+    ).toEqual(['HINT_HINTREQUEST']);
+    // A submission: the feedback about the answer, and the item is complete.
+    const right = rp.createItemSession(item.root);
+    const done = right.submit({ RESPONSE: id('A') });
+    expect(marks(done.outcomes['FEEDBACK'])).toEqual(['RESPONSE_RIGHT']);
+    expect(done.outcomes['completionStatus']).toEqual(id('completed'));
+    const wrong = rp.createItemSession(item.root);
+    expect(marks(wrong.submit({ RESPONSE: id('B') }).outcomes['FEEDBACK'])).toEqual([
+      'RESPONSE_WRONG',
+    ]);
+    // An empty submission counts as wrong.
+    const empty = rp.createItemSession(item.root);
+    expect(marks(empty.submit({}).outcomes['FEEDBACK'])).toEqual(['RESPONSE_WRONG']);
+    // After the hint and then the answer: hint kept, then the feedback.
+    const both = rp.createItemSession(item.root);
+    both.submit({ RESPONSE: id('B'), HINTREQUEST: rp.bool(true) });
+    expect(marks(both.submit({ RESPONSE: id('A') }).outcomes['FEEDBACK'])).toEqual([
+      'HINT_HINTREQUEST',
+      'RESPONSE_RIGHT',
+    ]);
+
+    // Delete the button: the hint rules and the guard go, the feedback rules stay (flat).
+    const chip = page.view.dom.querySelector<HTMLElement>('.qe-interaction-inline');
+    chip?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+    const flat = els(page.currentItem().root, 'qti-response-processing')[0];
+    const names = (flat?.children ?? []).filter((c): c is XmlElement => c.kind === 'element');
+    expect(names).toHaveLength(4);
+    expect(JSON.stringify(flat)).not.toContain('completionStatus');
+    expect(JSON.stringify(flat)).toContain('RESPONSE_WRONG');
+  });
+
+  it('the official example with feedback is recognised and kept byte for byte when untouched', () => {
+    const raw = readFileSync(
+      join(
+        dirname(fileURLToPath(import.meta.url)),
+        '../../../../docs/besluiten/voorbeelden/0029-adaptief-hint-feedback.xml',
+      ),
+      'utf8',
+    );
+    const original = parseItem(raw);
+    const written = writeItem(original, initialDoc(original));
+    const pick = (it: typeof original) => JSON.stringify(els(it.root, 'qti-response-processing'));
+    expect(pick(written)).toBe(pick(original));
+    const session = rp.createItemSession(original.root);
+    expect(marks(session.submit({ HINT_1: rp.bool(true) }).outcomes['FEEDBACK'])).toEqual([
+      'HINT_HINT_1',
+    ]);
   });
 });

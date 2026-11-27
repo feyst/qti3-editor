@@ -209,13 +209,34 @@ export { spec as hotspotSpec };
 // ---- the row menu -----------------------------------------------------------------------------------
 
 /** Menu of one area (Shift+F10 on a row; grafisch.md section 3). Shared with the other graphic kinds. */
-export function areaMenu(choice: GraphicSpec['choice'], withKey: boolean) {
+export function areaMenu(
+  choice: GraphicSpec['choice'],
+  withKey: boolean,
+  /** What the key and the XML become after a gesture of the menu (graphic associate: pairs, `max-associations`). */
+  hooks: {
+    keyAfter?: (after: GraphicModel, key: readonly string[]) => string[];
+    xmlAfter?: (
+      after: GraphicModel,
+      before: GraphicModel,
+      state: Readonly<Record<string, unknown>>,
+    ) => XmlElement;
+    defaultOrder?: 'listed' | 'position';
+  } = {},
+) {
   return (ctx: RenderContext, anchor: Element | null): MenuEntry[] => {
     const rowEl = anchor?.closest<HTMLElement>('.qe-gx-row');
     const id = rowEl?.dataset['id'];
     if (!rowEl || !id) return [];
     const model: GraphicModel = readModel(ctx.xml, choice);
-    const order = orderOf(ctx.state, 'listed');
+    const order = orderOf(ctx.state, hooks.defaultOrder ?? 'listed');
+    const xmlOf = (after: GraphicModel): XmlElement =>
+      hooks.xmlAfter ? hooks.xmlAfter(after, model, ctx.state) : after.xml;
+    const keyOf = (after: GraphicModel): string[] | undefined =>
+      hooks.keyAfter ? hooks.keyAfter(after, ctx.key) : undefined;
+    const keyPart = (after: GraphicModel): { key?: string[] } => {
+      const k = keyOf(after);
+      return k ? { key: k } : {};
+    };
     const row: AreaRow | undefined = model.rows.find((r) => r.id === id);
     if (!row) return [];
     const up = moveRow(model, id, -1, order);
@@ -252,7 +273,8 @@ export function areaMenu(choice: GraphicSpec['choice'], withKey: boolean) {
         'editor.menu.moveUp',
         () => {
           ctx.edit({
-            xml: up.model.xml,
+            xml: xmlOf(up.model),
+            ...keyPart(up.model),
             step: true,
             announce: ctx.t('editor.graphic.row.moved', {
               name: row.name,
@@ -267,7 +289,11 @@ export function areaMenu(choice: GraphicSpec['choice'], withKey: boolean) {
         'moveDown',
         'editor.menu.moveDown',
         () => {
-          ctx.edit({ xml: down.model.xml, step: true });
+          ctx.edit({
+            xml: xmlOf(down.model),
+            ...keyPart(down.model),
+            step: true,
+          });
         },
         down.moved
           ? {}
@@ -277,7 +303,12 @@ export function areaMenu(choice: GraphicSpec['choice'], withKey: boolean) {
         'duplicate',
         'editor.graphic.menu.duplicate',
         () => {
-          if (copy) ctx.edit({ xml: copy.model.xml, step: true });
+          if (copy)
+            ctx.edit({
+              xml: xmlOf(copy.model),
+              ...keyPart(copy.model),
+              step: true,
+            });
         },
         copy ? {} : { disabled: true, reasonKey: 'editor.graphic.menu.noDuplicate' },
       ),
@@ -287,8 +318,8 @@ export function areaMenu(choice: GraphicSpec['choice'], withKey: boolean) {
         () => {
           if (removed)
             ctx.edit({
-              xml: removed.model.xml,
-              key: ctx.key.filter((k) => k !== id),
+              xml: xmlOf(removed.model),
+              key: keyOf(removed.model) ?? ctx.key.filter((k) => k !== id),
               step: true,
               announce: ctx.t('editor.graphic.row.removed'),
             });

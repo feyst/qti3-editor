@@ -6,6 +6,7 @@ import {
   CHOICE_OF,
   type ChoiceName,
   type OrderMode,
+  readImage,
   readModel,
   resizePicture,
   withImage,
@@ -26,6 +27,17 @@ import type { Pt } from './geometry';
 export interface PictureScaler {
   points(node: PMNode): Pt[];
   apply(node: PMNode, points: Pt[]): Record<string, unknown>;
+  /**
+   * 3b point: a kind whose areas live outside the interaction XML (select point: the area map of the
+   * declaration; position object: the places of its objects) scales them itself and returns the
+   * attributes of the node (`xml`, `key`, `editor`) for the new size.
+   */
+  resize?(
+    node: PMNode,
+    width: number,
+    height: number,
+    scale: boolean,
+  ): { attrs: Record<string, unknown>; circlesToPoly: number; outside: number };
 }
 
 const scalers = new Map<string, PictureScaler>();
@@ -52,6 +64,30 @@ registerCommand('graphic.setPicture', (view, env, args) => {
   const height = typeof args['height'] === 'number' ? args['height'] : (model?.image.height ?? 0);
   const scaler = scalers.get(xml.name);
   let attrs: Record<string, unknown> = {};
+  const pictureSize = readImage(xml);
+  if (
+    !model &&
+    scaler?.resize &&
+    width > 0 &&
+    height > 0 &&
+    (width !== pictureSize.width || height !== pictureSize.height)
+  ) {
+    const out = scaler.resize(node, width, height, scale);
+    attrs = out.attrs;
+    if (out.attrs['xml']) next = out.attrs['xml'] as XmlElement;
+    next = withImage(next, { width, height });
+    say = scale
+      ? t('editor.graphic.props.scaled', {
+          width,
+          height,
+          circles: out.circlesToPoly
+            ? t('editor.graphic.props.circlesToPoly', { count: out.circlesToPoly })
+            : '',
+        })
+      : t('editor.graphic.props.notScaled', {
+          outside: out.outside ? t('editor.graphic.props.outside', { count: out.outside }) : '',
+        });
+  }
   if (
     model &&
     width > 0 &&

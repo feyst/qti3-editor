@@ -43,7 +43,8 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
   info§2.3.4: format (E e f G g r R i o X x, flags, width, precision, literal tekst, %%), base, index,
   power-form, field, delimiter, mapping-indicator, record/multiple/ordered, NULL genegeerd. Exacte
   afronding (BigInt, half-even) en geen limiet op grootte. Tien lezingen staan in het kopcommentaar en
-  zijn aan spec-analist voorgelegd (ADR volgt). Let op: het attribuut heet `field` (kiest één
+  zijn beslist in ADR 0035: float zonder format = kortste terug-leesbare tekst (niet `%g`), integer met
+  e/f/g/r zonder melding, float met i/o/x/X met melding, width/precision max 100, uri/file krijgen `kind` in `parts`. Let op: het attribuut heet `field` (kiest één
   recordveld), niet "field-separator"; het scheidingsteken is `delimiter`. Tests:
   `test/printed-variable.test.ts` (29).
 

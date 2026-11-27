@@ -130,6 +130,13 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('insert.hottext', 'menu.insert.question.hottext'),
       // ---- 3b graphic ----
       item('insert.hotspot', 'menu.insert.question.hotspot'),
+      // ---- 3b point ----
+      item('insert.selectPoint', 'menu.insert.question.selectPoint'),
+      item('insert.positionObject', 'menu.insert.question.positionObject'),
+      // ---- 3b order ----
+      item('insert.graphicOrder', 'menu.insert.question.graphicOrder'),
+      item('insert.graphicAssociate', 'menu.insert.question.graphicAssociate'),
+      item('insert.graphicGapMatch', 'menu.insert.question.graphicGapMatch'), // ---- 3b graphic-gap ----
       // ---- 3c pci ----
       item('insert.pci', 'menu.insert.question.pci'),
       // ---- 3c media ----
@@ -243,6 +250,13 @@ export const COMMAND_QTI_NAMES: Readonly<Record<string, readonly string[]>> = {
   'insert.hottext': ['qti-hottext-interaction'],
   // ---- 3b graphic ----
   'insert.hotspot': ['qti-hotspot-interaction', 'qti-hotspot-choice'],
+  // ---- 3b point ----
+  'insert.selectPoint': ['qti-select-point-interaction', 'qti-area-map-entry'],
+  'insert.positionObject': ['qti-position-object-stage', 'qti-position-object-interaction'],
+  // ---- 3b order ----
+  'insert.graphicOrder': ['qti-graphic-order-interaction'],
+  'insert.graphicAssociate': ['qti-graphic-associate-interaction', 'qti-associable-hotspot'],
+  'insert.graphicGapMatch': ['qti-graphic-gap-match-interaction', 'qti-gap-img'], // ---- 3b graphic-gap ----
   // ---- 3c pci ----
   'insert.pci': ['qti-portable-custom-interaction'],
   // ---- 3c media ----

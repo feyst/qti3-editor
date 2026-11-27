@@ -10,6 +10,14 @@ import { sliderKind } from './slider';
 import { hottextKind } from './hottext';
 import './menus';
 import './graphic/hotspot';
+// ---- 3b point ----
+import './graphic/selectPoint';
+import './graphic/positionObject';
+// ---- 3b graphic-gap ----
+import './graphic/graphicGapMatch';
+// ---- 3b order ----
+import './graphic/graphicOrder';
+import './graphic/graphicAssociate';
 import './graphic/commands';
 import { registerKind } from './registry';
 // ---- 3c endattempt ----
@@ -30,7 +38,11 @@ registerKind(associateKind);
 registerKind(gapMatchKind);
 registerKind(hottextKind);
 // ---- 3c pci ----
-registerKind({ ...pciKind, dialog: (args) => (args['module'] === undefined && args['type'] === undefined ? { kind: 'pciInsert' } : null) });
+registerKind({
+  ...pciKind,
+  dialog: (args) =>
+    args['module'] === undefined && args['type'] === undefined ? { kind: 'pciInsert' } : null,
+});
 // ---- 3c endattempt ----
 registerKind(endAttemptKind);
 registerKind(customKind);
@@ -108,6 +120,9 @@ export { pciProblems } from './pciProblems';
 // ---- 3b graphic ----
 export * as graphic from './graphic';
 export { GRAPHIC_TEXTS } from './graphic/texts-graphic';
+export { GRAPHIC_ORDER_TEXTS } from './graphic/texts-order'; // ---- 3b order ----
 export { GRAPHIC_CANVAS_TEXTS } from './graphic/texts-canvas';
+export { POINT_TEXTS } from './graphic/texts-point';
+export { GRAPHIC_GAP_TEXTS } from './graphic/texts-gap'; // ---- 3b graphic-gap ----
 export * from './scorerRubric';
 export { scoreNameOf } from './ixCommon';

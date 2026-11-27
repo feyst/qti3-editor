@@ -42,6 +42,8 @@ import { setSelectedArea } from './selection';
 
 export interface PanelApi {
   readonly ctx: RenderContext;
+  /** The panel's own element (events that the page hears, e.g. "Add object…"). */
+  readonly root: HTMLElement;
   readonly spec: GraphicSpec;
   readonly model: GraphicModel;
   readonly order: OrderMode;
@@ -96,6 +98,78 @@ export interface GraphicSpec {
   ): string;
   /** Extra footer items after "Add area". */
   footer?(host: HTMLElement, api: PanelApi): void;
+  // ---- 3b order ----
+  /**
+   * The rows on the sheet are the key (graphic order): they are shown in the order of the key and
+   * the XML is written in the reading order (`editor.order`, `editor.customOrder`).
+   */
+  keyOrder?: boolean;
+  /** The XML after a gesture of the panel (graphic associate: `max-associations` follows the areas). */
+  xmlAfter?(
+    after: GraphicModel,
+    before: GraphicModel,
+    state: Readonly<Record<string, unknown>>,
+  ): XmlElement;
+  /** Extra notes after the counts in the footer ("the keyboard order gives the answer away"). */
+  flags?(api: PanelApi): string[];
+  /**
+   * Said behind the status message of a gesture when this has just become true (AUTH-10 live):
+   * `before` and `after` are the object as it was and as the gesture leaves it.
+   */
+  liveWarning?(
+    t: Translate,
+    before: {
+      model: GraphicModel;
+      key: readonly string[];
+      state: Readonly<Record<string, unknown>>;
+    },
+    after: {
+      model: GraphicModel;
+      key: readonly string[];
+      state: Readonly<Record<string, unknown>>;
+    },
+  ): string | null;
+  // ---- 3b point ----
+  /** The last row may be removed (select point: nothing is needed to start with). */
+  allowEmpty?: boolean;
+  /** A kind-specific key (T, a click on the stage): return `true` when handled. */
+  command?(
+    api: PanelApi,
+    command: string,
+    payload?: { x?: number; y?: number; areaId?: string | null },
+  ): boolean;
+  /** A correct point drawn or moved with the area (select point). */
+  withPoint?(
+    m: GraphicModel,
+    id: string,
+    point: import('./geometry').Pt | null,
+    order: OrderMode,
+  ): GraphicModel;
+  /** The label key of the add button (default `editor.graphic.add`). */
+  addLabel?: string;
+  /** "Add area" does something else (position object: opens the dialog for a new object). */
+  add?(api: PanelApi): boolean;
+  /** Rows have no name (select point, position object: `qti-area-map-entry` has no label). */
+  nameless?: boolean;
+  /** The description shown in a nameless row ("Circle around 520, 60 · radius 30 · correct point 520, 60"). */
+  describe?(api: PanelApi, row: AreaRow, index: number): string;
+  /**
+   * Where the rows live when they are not children of the interaction (select point: the area map of
+   * the declaration, kept in the editor state). `read` makes the model, `write` the change for it.
+   */
+  store?: GraphicStore;
+}
+
+/** What a store needs of the object: its XML, editor state and key (Properties has the same). */
+export interface StoreCtx {
+  xml: XmlElement;
+  state: Readonly<Record<string, unknown>>;
+  key: readonly string[];
+}
+
+export interface GraphicStore {
+  read(ctx: StoreCtx): GraphicModel;
+  write(ctx: StoreCtx, next: GraphicModel, before: GraphicModel): EditChange;
 }
 
 interface Live {
@@ -235,7 +309,19 @@ function apiOf(root: HTMLElement): PanelApi | null {
   const state = live.get(root);
   if (!state) return null;
   const { ctx, spec } = state;
-  const model = readModel(ctx.xml, spec.choice);
+  const custom = ctx.state['customOrder'];
+  const model = spec.store
+    ? spec.store.read(ctx)
+    : readModel(
+        ctx.xml,
+        spec.choice,
+        spec.keyOrder
+          ? {
+              key: ctx.key,
+              ...(Array.isArray(custom) ? { customOrder: custom as string[] } : {}),
+            }
+          : {},
+      );
   const order = orderOf(ctx.state, spec.defaultOrder);
   const nameOf = (row: AreaRow): string => {
     const index = model.rows.findIndex((r) => r.id === row.id);
@@ -245,13 +331,38 @@ function apiOf(root: HTMLElement): PanelApi | null {
   };
   const api: PanelApi = {
     ctx,
+    root,
     spec,
     model,
     order,
     selected: state.selected,
     commit(next, extra = {}) {
+      if (spec.store) {
+        const base = spec.store.write(ctx, next, model);
+        ctx.edit({
+          ...base,
+          step: true,
+          ...extra,
+          ...(base.state || extra.state ? { state: { ...base.state, ...extra.state } } : {}),
+        });
+        return;
+      }
       const key = spec.keyAfter ? spec.keyAfter(next, ctx.key, model) : undefined;
-      ctx.edit({ xml: next.xml, ...(key ? { key } : {}), step: true, ...extra });
+      const xml = spec.xmlAfter ? spec.xmlAfter(next, model, ctx.state) : next.xml;
+      const state = { ...ctx.state, ...extra.state };
+      const live = spec.liveWarning?.(
+        ctx.t,
+        { model, key: ctx.key, state: ctx.state },
+        { model: next, key: extra.key ?? key ?? ctx.key, state },
+      );
+      const announce = live ? [extra.announce, live].filter(Boolean).join(' ') : extra.announce;
+      ctx.edit({
+        xml,
+        ...(key ? { key } : {}),
+        step: true,
+        ...extra,
+        ...(announce ? { announce } : {}),
+      });
     },
     select(id) {
       setSelection(root, id);
@@ -264,7 +375,7 @@ function apiOf(root: HTMLElement): PanelApi | null {
       ctx.edit({ focus: '[data-gx="offer-yes"]' });
     },
     rowName: nameOf,
-    focusRow(id, control = 'name') {
+    focusRow(id, control = spec.nameless ? 'pen' : 'name') {
       root
         .querySelector<HTMLElement>(
           `.qe-gx-row[data-id="${CSS.escape(id)}"] [data-gx="${control}"]`,
@@ -309,28 +420,36 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
   host.replaceChildren(root);
 
   const canvas = createAreaCanvas(canvasHost, {
-    t: (key, params) => live.get(root)?.ctx.t(key, params) ?? key,
+    // The canvas builds its static labels at once, before `live` knows this root: use the first
+    // context's `t` until then (the texts do not depend on the object).
+    t: (key, params) => (live.get(root)?.ctx ?? ctx).t(key, params),
     announce: (text) => {
       live.get(root)?.ctx.announce(text);
     },
-    onDraw: ({ area, targetId }) => {
+    onDraw: ({ area, targetId, correctPoint }) => {
       const api = apiOf(root);
       if (!api) return;
       const placed = placeDrawing(api.model, area, targetId, api.order);
+      if (correctPoint && spec.withPoint && placed.id)
+        placed.model = spec.withPoint(placed.model, placed.id, correctPoint, api.order);
       const n = placed.model.rows.findIndex((r) => r.id === placed.id) + 1;
       api.commit(placed.model, {
         announce: api.ctx.t('editor.graphic.drawn', {
           shape: api.ctx.t(describeShape(area).key, describeShape(area).params),
           n,
         }),
-        focus: `.qe-gx-row[data-id="${CSS.escape(placed.id ?? '')}"] [data-gx="name"]`,
+        focus: `.qe-gx-row[data-id="${CSS.escape(placed.id ?? '')}"] [data-gx="${spec.nameless ? 'pen' : 'name'}"]`,
       });
       api.select(placed.id);
     },
-    onChange: ({ id, area }) => {
+    onChange: ({ id, area, correctPoint }) => {
       const api = apiOf(root);
-      if (!api || !area) return;
-      api.commit(setArea(api.model, id, area, api.order), { step: true });
+      if (!api || (!area && correctPoint === undefined)) return;
+      let next = api.model;
+      if (area) next = setArea(next, id, area, api.order);
+      if (correctPoint !== undefined && spec.withPoint)
+        next = spec.withPoint(next, id, correctPoint, api.order);
+      api.commit(next, { step: true });
     },
     onSelect: (id) => {
       apiOf(root)?.select(id);
@@ -338,7 +457,7 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
     onDelete: (id) => {
       const api = apiOf(root);
       if (!api) return;
-      const removed = removeRow(api.model, id, api.order);
+      const removed = removeRow(api.model, id, api.order, api.spec.allowEmpty === true);
       if (!removed) {
         api.say(api.ctx.t('editor.graphic.row.lastArea'));
         return;
@@ -346,9 +465,10 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
       api.select(null);
       api.commit(removed.model, { announce: api.ctx.t('editor.graphic.row.removed') });
     },
-    onCommand: (command) => {
+    onCommand: (command, payload) => {
       const api = apiOf(root);
       if (!api) return;
+      if (spec.command?.(api, command, payload)) return;
       const row = api.model.rows.find((r) => r.id === api.selected);
       if (command === 'to-atom') api.ctx.selectObject();
       else if (command === 'to-row' && row) api.focusRow(row.id);
@@ -395,7 +515,9 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
       ui()?.ctx.selectObject();
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const first = root.querySelector<HTMLElement>('.qe-gx-row [data-gx="name"]');
+      const first = root.querySelector<HTMLElement>(
+        `.qe-gx-row [data-gx="${spec.nameless ? 'pen' : 'name'}"]`,
+      );
       (first ?? canvas.stage).focus();
     }
   });
@@ -458,10 +580,11 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
     if (!api || !id) return;
     const row = api.model.rows.find((r) => r.id === id);
     if (!row) return;
+    const primary = spec.nameless ? 'pen' : 'name';
     const names = Array.from(
-      root.querySelectorAll<HTMLInputElement>('.qe-gx-row [data-gx="name"]'),
+      root.querySelectorAll<HTMLElement>(`.qe-gx-row [data-gx="${primary}"]`),
     );
-    const inName = target instanceof HTMLInputElement && target.dataset['gx'] === 'name';
+    const inName = target.dataset['gx'] === primary;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -480,7 +603,7 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
       move(api, row, e.key === 'ArrowUp' ? -1 : 1);
     } else if (inName) {
       const at = names.indexOf(target);
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !spec.nameless) {
         e.preventDefault();
         const next = names[at + 1];
         if (next) next.focus();
@@ -491,8 +614,13 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
           e.preventDefault();
           to.focus();
         }
-      } else if (e.key === 'Backspace' && target.value === '' && !row.placed) {
-        const removed = removeRow(api.model, id, api.order);
+      } else if (
+        e.key === 'Backspace' &&
+        target instanceof HTMLInputElement &&
+        target.value === '' &&
+        !row.placed
+      ) {
+        const removed = removeRow(api.model, id, api.order, api.spec.allowEmpty === true);
         if (!removed) return;
         e.preventDefault();
         const near = names[at - 1] ?? names[at + 1];
@@ -500,7 +628,7 @@ function build(host: HTMLElement, spec: GraphicSpec, ctx: RenderContext): HTMLEl
           announce: api.ctx.t('editor.graphic.row.removed'),
           ...(near
             ? {
-                focus: `.qe-gx-row[data-id="${CSS.escape(near.closest<HTMLElement>('.qe-gx-row')?.dataset['id'] ?? '')}"] [data-gx="name"]`,
+                focus: `.qe-gx-row[data-id="${CSS.escape(near.closest<HTMLElement>('.qe-gx-row')?.dataset['id'] ?? '')}"] [data-gx="${primary}"]`,
               }
             : {}),
         });
@@ -546,7 +674,8 @@ function move(api: PanelApi, row: AreaRow, direction: -1 | 1): void {
     api.model,
     row.id,
     direction,
-    api.order === 'position' ? 'listed' : api.order,
+    // Graphic order: the rows are the key and the reading order setting stays as it is.
+    api.order === 'position' && !api.spec.keyOrder ? 'listed' : api.order,
   );
   if (!moved.moved) {
     api.say(
@@ -567,16 +696,17 @@ function move(api: PanelApi, row: AreaRow, direction: -1 | 1): void {
       i: index,
       n: moved.model.rows.length,
     }),
-    focus: `.qe-gx-row[data-id="${CSS.escape(row.id)}"] [data-gx="name"]`,
+    focus: `.qe-gx-row[data-id="${CSS.escape(row.id)}"] [data-gx="${api.spec.nameless ? 'pen' : 'name'}"]`,
   });
 }
 
 function addArea(api: PanelApi): void {
+  if (api.spec.add?.(api)) return;
   const added = addRow(api.model, api.order);
   const n = added.model.rows.findIndex((r) => r.id === added.id) + 1;
   api.commit(added.model, {
     announce: api.ctx.t('editor.graphic.row.added', { n }),
-    focus: `.qe-gx-row[data-id="${CSS.escape(added.id ?? '')}"] [data-gx="name"]`,
+    focus: `.qe-gx-row[data-id="${CSS.escape(added.id ?? '')}"] [data-gx="${api.spec.nameless ? 'pen' : 'name'}"]`,
   });
   if (added.id) api.select(added.id);
 }
@@ -627,7 +757,13 @@ function openShapeMenu(api: PanelApi, row: AreaRow, button: HTMLElement): void {
         api.say(t('editor.graphic.row.coordinatesInProperties'));
         api.ctx.selectObject();
       } else if (id.startsWith('shape:')) {
-        const result = setShape(api.model, row.id, id.slice(6) as Shape, api.order);
+        const result = setShape(
+          api.model,
+          row.id,
+          id.slice(6) as Shape,
+          api.order,
+          api.spec.noWholePicture === true,
+        );
         if (result.reasonKey) {
           api.say(t(result.reasonKey));
           return;
@@ -713,7 +849,9 @@ export function renderGraphic(spec: GraphicSpec, host: HTMLElement, ctx: RenderC
         'data-gx': 'shape',
         'aria-haspopup': 'menu',
       });
-      const name = h('input', 'qe-gx-name', { type: 'text', 'data-gx': 'name' });
+      const name = spec.nameless
+        ? h('span', 'qe-gx-desc', { 'data-gx': 'desc' })
+        : h('input', 'qe-gx-name', { type: 'text', 'data-gx': 'name' });
       const pen = h('button', 'qe-gx-pen', { type: 'button', 'data-gx': 'pen' });
       const menu = h('button', 'qe-gx-menu', {
         type: 'button',
@@ -728,7 +866,9 @@ export function renderGraphic(spec: GraphicSpec, host: HTMLElement, ctx: RenderC
       const label = api.rowName(row);
       const n = li.querySelector<HTMLElement>('.qe-gx-num');
       const shape = li.querySelector<HTMLElement>('[data-gx="shape"]');
-      const name = li.querySelector<HTMLInputElement>('[data-gx="name"]');
+      const name = li.querySelector<HTMLElement>(
+        spec.nameless ? '[data-gx="desc"]' : '[data-gx="name"]',
+      );
       const pen = li.querySelector<HTMLElement>('[data-gx="pen"]');
       const menu = li.querySelector<HTMLElement>('[data-gx="menu"]');
       if (!n || !shape || !name || !pen || !menu) return;
@@ -739,10 +879,12 @@ export function renderGraphic(spec: GraphicSpec, host: HTMLElement, ctx: RenderC
         t('editor.graphic.row.shapeButton', { name: label, shape: shapeName }),
       );
       setText(shape, t(`editor.graphic.shape.icon.${row.area.shape}`));
-      setValue(name, row.name);
-      setAttr(name, 'aria-label', t('editor.graphic.row.nameLabel', { n: i + 1 }));
-      setAttr(name, 'placeholder', t('editor.graphic.row.namePlaceholder'));
-      name.classList.toggle('qe-gx-unnamed', row.name.trim() === '');
+      if (name instanceof HTMLInputElement) {
+        setValue(name, row.name);
+        setAttr(name, 'aria-label', t('editor.graphic.row.nameLabel', { n: i + 1 }));
+        setAttr(name, 'placeholder', t('editor.graphic.row.namePlaceholder'));
+        name.classList.toggle('qe-gx-unnamed', row.name.trim() === '');
+      } else setText(name, spec.describe?.(api, row, i) ?? '');
       setAttr(pen, 'aria-label', t('editor.graphic.row.penButton', { name: label }));
       setText(pen, t('editor.graphic.row.pen'));
       setAttr(menu, 'aria-label', t('editor.graphic.row.menuButton', { name: label }));
@@ -765,7 +907,8 @@ export function renderGraphic(spec: GraphicSpec, host: HTMLElement, ctx: RenderC
         setAttr(key, 'aria-pressed', pressed ? 'true' : 'false');
         setText(key, spec.rowKey.text(t, pressed));
         li.classList.toggle('qe-gx-correct', pressed);
-      } else if (spec.rowKey) {
+      } else if (spec.rowKey || !row.placed) {
+        // A row that is not drawn says so, also in kinds whose rows have no key button.
         key?.remove();
         if (!note) {
           note = h('span', 'qe-gx-notdrawn-text', { 'data-gx': 'notdrawn' });
@@ -773,6 +916,8 @@ export function renderGraphic(spec: GraphicSpec, host: HTMLElement, ctx: RenderC
         }
         setText(note, t('editor.graphic.row.notDrawn'));
         li.classList.remove('qe-gx-correct');
+      } else {
+        note?.remove();
       }
     },
   );
@@ -803,12 +948,13 @@ export function renderGraphic(spec: GraphicSpec, host: HTMLElement, ctx: RenderC
   section.hidden = section.children.length === 0;
 
   const flags: string[] = [];
-  const bare = unnamed(model).length;
+  const bare = spec.nameless ? 0 : unnamed(model).length;
   if (bare > 0) flags.push(t('editor.graphic.flag.unnamed', { count: bare }));
   const open = notDrawn(model).length;
   if (open > 0) flags.push(t('editor.graphic.flag.notDrawn', { count: open }));
+  flags.push(...(spec.flags?.(api) ?? []));
   setText(sum, [spec.summary(t, model, ctx.key, { ...ctx.state }), ...flags].join(' · '));
-  setText(add, t('editor.graphic.add'));
+  setText(add, t(spec.addLabel ?? 'editor.graphic.add'));
   setText(tryIt, t('editor.graphic.tryIt'));
   setText(done, t('editor.graphic.done'));
   const foot = root.querySelector<HTMLElement>('.qe-gx-foot');

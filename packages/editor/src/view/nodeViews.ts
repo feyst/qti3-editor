@@ -180,7 +180,8 @@ const make = <K extends keyof HTMLElementTagNameMap>(
 };
 
 const isControl = (target: EventTarget | null): boolean =>
-  target instanceof Element && target.closest('button, input, select, textarea, a[href], [role="slider"]') !== null;
+  target instanceof Element &&
+  target.closest('button, input, select, textarea, a[href], [role="slider"]') !== null;
 
 /** R4: events from controls inside a node view never reach the editor. */
 const stopControlEvents = (event: Event): boolean => isControl(event.target);

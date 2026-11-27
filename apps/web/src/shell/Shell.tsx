@@ -424,6 +424,13 @@ export function Shell() {
     galleryItem('insert.hottext', t('menu.insert.question.hottext')),
     // ---- 3b graphic ----
     galleryItem('insert.hotspot', t('menu.insert.question.hotspot')),
+    // ---- 3b point ----
+    galleryItem('insert.selectPoint', t('menu.insert.question.selectPoint')),
+    galleryItem('insert.positionObject', t('menu.insert.question.positionObject')),
+    // ---- 3b order ----
+    galleryItem('insert.graphicOrder', t('menu.insert.question.graphicOrder')),
+    galleryItem('insert.graphicAssociate', t('menu.insert.question.graphicAssociate')),
+    galleryItem('insert.graphicGapMatch', t('menu.insert.question.graphicGapMatch')), // ---- 3b graphic-gap ----
     // ---- 3c pci ----
     galleryItem('insert.pci', t('menu.insert.question.pci')),
     // ---- 3c media ----

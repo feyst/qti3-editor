@@ -51,18 +51,64 @@ export function isHintRule(part: XmlNode): boolean {
   );
 }
 
+/** The button a test `or(is-null(H), not(H))` is about, or `null` when it is not that shape. */
+function unpressedId(test: XmlNode | undefined): string | null {
+  if (!test || !isEl(test, 'qti-or')) return null;
+  const [a, b, ...more] = meaningful(test);
+  if (more.length > 0 || !a || !b || !isEl(a, 'qti-is-null') || !isEl(b, 'qti-not')) return null;
+  const x = meaningful(a)[0];
+  const y = meaningful(b)[0];
+  if (!x || !y || !isEl(x, 'qti-variable') || !isEl(y, 'qti-variable')) return null;
+  const id = x.attributes['identifier'];
+  return id !== undefined && id === y.attributes['identifier'] ? id : null;
+}
+
+/** The buttons of a "no button used" test: one `or`, or an `and` of them. */
+function unpressedIds(test: XmlNode | undefined): string[] | null {
+  if (!test) return null;
+  const one = unpressedId(test);
+  if (one !== null) return [one];
+  if (!isEl(test, 'qti-and')) return null;
+  const ids = meaningful(test).map(unpressedId);
+  return ids.length > 1 && ids.every((i): i is string => i !== null) ? ids : null;
+}
+
 /**
- * Removes the hint and completion rules from the response processing in `children`, when what
- * remains is the standard form (empty, or starting with the zeroing of SCORE). Anything else is a
- * response processing of the author's own: nothing is changed and `false` comes back.
+ * The guard group of ADR 0029 section 2b: one response condition whose test is "no hint button
+ * used" and whose body is only nested response conditions (the feedback rules).
+ */
+export function isGuardGroup(part: XmlNode): boolean {
+  if (!isEl(part, 'qti-response-condition')) return false;
+  const branches = meaningful(part);
+  const branch = branches[0];
+  if (branches.length !== 1 || !branch || !isEl(branch, 'qti-response-if')) return false;
+  const [test, ...body] = meaningful(branch);
+  return (
+    unpressedIds(test) !== null &&
+    body.length > 0 &&
+    body.every((b) => isEl(b, 'qti-response-condition'))
+  );
+}
+
+/** The feedback rules inside a guard group. */
+const unwrapGuard = (part: XmlNode): XmlNode[] =>
+  isGuardGroup(part) && isEl(part)
+    ? meaningful(meaningful(part)[0] as XmlElement).slice(1)
+    : [part];
+
+/**
+ * Removes the hint and completion rules from the response processing in `children` and takes the
+ * feedback rules out of their guard group, when what remains is the standard form (empty, or
+ * starting with the zeroing of SCORE). Anything else is a response processing of the author's own:
+ * nothing is changed and `false` comes back.
  */
 export function stripHintRules(children: XmlNode[]): boolean {
   const at = children.findIndex((c) => isEl(c, 'qti-response-processing'));
   const rpEl = children[at];
   if (!rpEl || !isEl(rpEl) || rpEl.attributes['template'] !== undefined) return false;
   const parts = meaningful(rpEl);
-  const rest = parts.filter((p) => !isHintRule(p));
-  if (rest.length === parts.length) return false;
+  const rest = parts.flatMap(unwrapGuard).filter((p) => !isHintRule(p));
+  if (rest.length === parts.length && !parts.some(isGuardGroup)) return false;
   const first = rest[0];
   const zeroing =
     first !== undefined &&
@@ -77,7 +123,7 @@ export function stripHintRules(children: XmlNode[]): boolean {
 /** Is there a hint or completion rule in the response processing? */
 export function hasHintRules(children: readonly XmlNode[]): boolean {
   const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
-  return rpEl !== undefined && meaningful(rpEl).some(isHintRule);
+  return rpEl !== undefined && meaningful(rpEl).some((p) => isHintRule(p) || isGuardGroup(p));
 }
 
 const ORDER = [
@@ -123,15 +169,19 @@ function hintRule(id: string): XmlElement {
   ]);
 }
 
-/** Rule 3: a submission without a pressed button completes the item. */
-function completionRule(ids: readonly string[]): XmlElement {
+/** "No hint button was used": the test of the completion rule and of the guard group. */
+function unpressedTest(ids: readonly string[]): XmlElement {
   const unpressed = ids.map((id) =>
     q('qti-or', {}, [q('qti-is-null', {}, [variable(id)]), q('qti-not', {}, [variable(id)])]),
   );
-  const test = unpressed.length === 1 ? (unpressed[0] as XmlElement) : q('qti-and', {}, unpressed);
+  return unpressed.length === 1 ? (unpressed[0] as XmlElement) : q('qti-and', {}, unpressed);
+}
+
+/** Rule 3: a submission without a pressed button completes the item. */
+function completionRule(ids: readonly string[]): XmlElement {
   return q('qti-response-condition', {}, [
     q('qti-response-if', {}, [
-      test,
+      unpressedTest(ids),
       q('qti-set-outcome-value', { identifier: 'completionStatus' }, [
         identifierValue('completed'),
       ]),
@@ -144,7 +194,12 @@ function completionRule(ids: readonly string[]): XmlElement {
  * makes sure `FEEDBACK` is declared (multiple identifier, no default). Without a response
  * processing a new one is made: the zeroing of SCORE belongs to the scoring and is not added.
  */
-export function appendHintRules(children: XmlNode[], buttons: readonly HintButton[]): void {
+export function appendHintRules(
+  children: XmlNode[],
+  buttons: readonly HintButton[],
+  /** How many rules at the end of the response processing are feedback rules (section 2b). */
+  feedbackRules = 0,
+): void {
   if (buttons.length === 0) return;
   const rules: XmlNode[] = [
     ...buttons.filter((b) => b.hint).map((b) => hintRule(b.id)),
@@ -152,8 +207,20 @@ export function appendHintRules(children: XmlNode[], buttons: readonly HintButto
   ];
   const at = children.findIndex((c) => isEl(c, 'qti-response-processing'));
   const rpEl = children[at];
-  if (rpEl && isEl(rpEl)) children[at] = { ...rpEl, children: [...meaningful(rpEl), ...rules] };
-  else insertInOrder(children, q('qti-response-processing', {}, rules));
+  if (rpEl && isEl(rpEl)) {
+    let parts = meaningful(rpEl);
+    if (feedbackRules > 0 && parts.length >= feedbackRules) {
+      // The feedback rules only run for a submission, not for a hint request (section 2b).
+      const feedback = parts.slice(-feedbackRules);
+      parts = [
+        ...parts.slice(0, -feedbackRules),
+        q('qti-response-condition', {}, [
+          q('qti-response-if', {}, [unpressedTest(buttons.map((b) => b.id)), ...feedback]),
+        ]),
+      ];
+    }
+    children[at] = { ...rpEl, children: [...parts, ...rules] };
+  } else insertInOrder(children, q('qti-response-processing', {}, rules));
   if (
     buttons.some((b) => b.hint) &&
     !children.some(

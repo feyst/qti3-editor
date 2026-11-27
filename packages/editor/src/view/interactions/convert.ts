@@ -18,6 +18,8 @@ import { allItems, itemsOf, splitPair } from './grid';
 import { elementsOf, freeIdentifier, textOf, withAttr } from './model';
 import { CONVERT_ROWS } from './texts-convert';
 import { kindById, kindOf, allKinds, registerCommand } from './registry';
+// ---- 3b graphic ----
+import { graphicConversion } from './graphic/convertGraphic';
 
 /**
  * Change question type (interacties.md 1.6 and section 3, ADR 0023 point 4). `convert` is the pure
@@ -393,6 +395,9 @@ export function convert(from: Source, to: string): Conversion {
   const fromId = kindOf(from.xml.name)?.id;
   if (!fromId || !kindById(to)) return refuse('editor.convert.no.generic');
   if (fromId === to) return refuse('editor.convert.no.same');
+  // ---- 3b graphic ----
+  const graphic = graphicConversion(fromId, to, from);
+  if (graphic) return graphic;
   const rule = RULES[`${fromId}>${to}`];
   if (rule) return rule(from);
   return refuse(SPECIFIC_NO[`${fromId}>${to}`] ?? 'editor.convert.no.generic');
@@ -444,19 +449,23 @@ export function conversionOptions(node: PMNode): ConversionOption[] {
   const source = sourceOf(node);
   if (!source) return [];
   const own = kindOf(source.xml.name)?.id;
-  return allKinds()
-    .filter((k) => k.id !== own)
-    .map((k): ConversionOption => {
-      const result = convert(source, k.id);
-      return result.ok
-        ? { to: k.id, possible: true, rule: result.rule, dropped: result.dropped }
-        : {
-            to: k.id,
-            possible: false,
-            reasonKey: result.reasonKey,
-            ...(result.params ? { params: result.params } : {}),
-          };
-    });
+  return (
+    allKinds()
+      .filter((k) => k.id !== own)
+      // ---- 3b graphic ---- (helper kinds of the position object stage are not question types)
+      .filter((k) => k.id !== 'position-object-item' && k.id !== 'position-object-add')
+      .map((k): ConversionOption => {
+        const result = convert(source, k.id);
+        return result.ok
+          ? { to: k.id, possible: true, rule: result.rule, dropped: result.dropped }
+          : {
+              to: k.id,
+              possible: false,
+              reasonKey: result.reasonKey,
+              ...(result.params ? { params: result.params } : {}),
+            };
+      })
+  );
 }
 
 /** The position of the interaction object the selection is on or in. */

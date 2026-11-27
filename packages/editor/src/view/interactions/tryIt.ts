@@ -107,7 +107,7 @@ export function startTry(
     const item = env.item?.();
     if (!item) return;
     // The score is the engine's: the item's own response processing, templates and mappings.
-    say(tryLine(t, item, responseId, handle.given()));
+    say(tryLine(t, item, responseId, handle.responses ? handle.responses() : handle.given()));
   });
   fill.addEventListener('click', () => {
     handle.fill();

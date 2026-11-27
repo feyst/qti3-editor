@@ -122,6 +122,9 @@ export const CONVERT_ROWS: Record<string, readonly Row[]> = {
   ],
 };
 
+// ---- 3b graphic ----
+import { GRAPHIC_CONVERT_ROWS, GRAPHIC_CONVERT_TEXTS } from './graphic/texts-convert-graphic';
+
 const KIND_NAMES: Record<string, string> = {
   choice: 'Multiple choice',
   order: 'Put in order',
@@ -176,6 +179,8 @@ export const CONVERT_TEXTS: Record<string, string> = {
   'editor.convert.no.nowhere': 'There is no place for the question here.',
 };
 
+Object.assign(CONVERT_ROWS, GRAPHIC_CONVERT_ROWS);
+Object.assign(CONVERT_TEXTS, GRAPHIC_CONVERT_TEXTS);
 for (const [id, name] of Object.entries(KIND_NAMES))
   CONVERT_TEXTS[`editor.convert.kind.${id}`] = name;
 for (const [rule, rows] of Object.entries(CONVERT_ROWS)) {

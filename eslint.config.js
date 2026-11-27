@@ -54,6 +54,7 @@ export default defineConfig(
       '**/dist/**',
       '**/dist-tauri/**',
       '**/dist-e2e/**',
+      '**/dist-e2e-*/**',
       '**/playwright-report/**',
       '**/test-results/**',
       'apps/desktop/src-tauri/**',

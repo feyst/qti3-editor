@@ -105,7 +105,9 @@ describe('rows', () => {
     );
     const copy = duplicateRow(m, 'A1');
     expect(copy?.model.rows.map((r) => r.id)).toEqual(['A1', 'A3', 'A2']);
-    expect(xmlOfRows(only(copy ?? undefined).model.xml)[1]?.attributes['template-identifier']).toBe('X');
+    expect(xmlOfRows(only(copy ?? undefined).model.xml)[1]?.attributes['template-identifier']).toBe(
+      'X',
+    );
     const moved = moveRow(m, 'A1', 1);
     expect(moved.model.rows.map((r) => r.id)).toEqual(['A2', 'A1']);
   });

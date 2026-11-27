@@ -177,6 +177,18 @@ function interactionsIn(doc: PMNode): Map<string, Placed> {
   const out = new Map<string, Placed>();
   doc.descendants((n) => {
     const xml = interactionNodeXml(n);
+    // ---- 3b point ---- a stage holds one interaction per object
+    const inner = xml
+      ? kindOf(xml.name)?.expand?.(
+          xml,
+          (n.attrs['key'] as string[] | null) ?? [],
+          (n.attrs['editor'] as Record<string, unknown> | undefined) ?? {},
+        )
+      : undefined;
+    for (const part of inner ?? []) {
+      const rid = part.xml.attributes['response-identifier'];
+      if (rid !== undefined && !out.has(rid)) out.set(rid, part);
+    }
     if (xml) {
       const id = xml.attributes['response-identifier'];
       if (id !== undefined && !out.has(id))

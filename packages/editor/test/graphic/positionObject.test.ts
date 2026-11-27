@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+import { createItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
+import { describe, expect, it } from 'vitest';
+import { createPageEditor } from '../../src/view/createPageEditor';
+import { setArea } from '../../src/view/interactions/graphic/areas';
+import { circleArea } from '../../src/view/interactions/graphic/geometry';
+import {
+  readPositionModel,
+  splitPositionModel,
+} from '../../src/view/interactions/graphic/positionObject';
+import { scoreItem } from '../../src/view/scoreItem';
+import type { PageEditorCallbacks } from '../../src/view/types';
+import { validateXsd } from '../helpers';
+
+const t = (key: string) => key;
+const picture = { src: 'images/field.png', alt: 'A field', width: 600, height: 400 };
+
+function editor() {
+  const callbacks: PageEditorCallbacks = {
+    announce: () => undefined,
+    status: () => undefined,
+    onChange: () => undefined,
+    onSelection: () => undefined,
+    onPasteReport: () => undefined,
+    requestDialog: () => undefined,
+    requestBlockMenu: () => undefined,
+    requestLeave: () => undefined,
+  };
+  const mount = document.createElement('div');
+  document.body.appendChild(mount);
+  const page = createPageEditor(mount, {
+    item: createItem({ identifier: 'i', title: 't', lang: 'en' }),
+    t,
+    itemLanguage: 'en',
+    callbacks,
+    label: 'Item text',
+    describedBy: 'help',
+  });
+  page.run('insert.interaction', { kind: 'position-object', ...picture });
+  return page;
+}
+type Page = ReturnType<typeof editor>;
+
+const stage = (page: Page) => {
+  let found: { attrs: Record<string, unknown>; pos: number } | undefined;
+  page.view.state.doc.descendants((n, pos) => {
+    if (n.type.name === 'interaction' && !found) found = { attrs: n.attrs, pos };
+    return true;
+  });
+  if (!found) throw new Error('no stage');
+  return found;
+};
+
+function place(page: Page, centres: { x: number; y: number }[]) {
+  const { attrs, pos } = stage(page);
+  const xml = attrs['xml'] as XmlElement;
+  const state = (attrs['editor'] as Record<string, unknown> | undefined) ?? {};
+  let model = readPositionModel(xml, state);
+  model.rows.forEach((r, i) => {
+    const c = centres[i];
+    if (c) model = setArea(model, r.id, circleArea(c, 30), 'listed');
+  });
+  const parts = splitPositionModel(model, state);
+  page.view.dispatch(
+    page.view.state.tr.setNodeMarkup(pos, undefined, {
+      ...attrs,
+      xml: parts.xml,
+      editor: { ...state, ...parts.state },
+    }),
+  );
+}
+
+describe('position object: a stage with two objects', () => {
+  it('has a declaration per object, XSD valid, scored separately', async () => {
+    const page = editor();
+    page.run('insert.interaction', {
+      kind: 'position-object-add',
+      pos: stage(page).pos,
+      ...picture,
+    });
+    place(page, [
+      { x: 100, y: 100 },
+      { x: 400, y: 300 },
+    ]);
+    const item = page.currentItem();
+    const xml = serializeItem(item);
+    expect(xml.match(/<qti-response-declaration/g)).toHaveLength(2);
+    expect(xml.match(/<qti-position-object-interaction/g)).toHaveLength(2);
+    expect(xml).toContain('<qti-value>100 100</qti-value>');
+    expect(xml).toContain('<qti-value>400 300</qti-value>');
+    expect(xml).toContain('coords="400,300,30"');
+    const result = await validateXsd({ item: xml });
+    expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
+    const ids = [...xml.matchAll(/<qti-response-declaration[^>]*identifier="([^"]+)"/g)].map(
+      (m) => m[1] ?? '',
+    );
+    const [a, b] = ids;
+    const both = scoreItem(item, { [a ?? '']: ['100 100'], [b ?? '']: ['400 300'] });
+    const one = scoreItem(item, { [a ?? '']: ['100 100'], [b ?? '']: ['0 0'] });
+    expect(both.score).toBe(both.max);
+    expect(one.score).toBeGreaterThan(0);
+    expect(one.score).toBeLessThan(both.score);
+  });
+});

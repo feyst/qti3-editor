@@ -16,10 +16,16 @@ export function tryLine(
   t: Translate,
   item: ItemDocument | undefined,
   responseIdentifier: string,
-  given: readonly string[],
+  /** One response, or (3b point: a stage with several objects) the responses by identifier. */
+  given: readonly string[] | Readonly<Record<string, readonly string[]>>,
 ): string {
   if (!item) return '';
-  const result = scoreItem(item, { [responseIdentifier]: given });
+  const result = scoreItem(
+    item,
+    Array.isArray(given)
+      ? { [responseIdentifier]: given as readonly string[] }
+      : (given as Record<string, readonly string[]>),
+  );
   if (result.messages.includes('no-response-processing'))
     return t('editor.interaction.try.noProcessing');
   // With more than one question the score is the item's: the share of this question cannot be

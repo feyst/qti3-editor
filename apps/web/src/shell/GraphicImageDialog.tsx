@@ -26,6 +26,8 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
   const [width, setWidth] = useState(String(request.width));
   const [height, setHeight] = useState(String(request.height));
   const [scale, setScale] = useState(true);
+  // ---- 3b graphic-gap ---- the pictures students drag, one address per line
+  const [pieces, setPieces] = useState('');
   const [sized, setSized] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const missingAlt = attempted && alt.trim() === '';
@@ -74,6 +76,11 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
         controller.page.run(doc.id, 'insert.interaction', {
           kind: request.interaction,
           ...picture,
+          ...(request.interaction === 'graphic-gap-match'
+            ? { pieces: pieces.split(/\r?\n/).filter((line) => line.trim() !== '') }
+            : {}),
+          // ---- 3b point ---- "Add object…" names the stage it adds to
+          ...(request.pos !== null ? { pos: request.pos } : {}),
         });
     });
   };
@@ -168,6 +175,20 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
           />
         </label>
       </div>
+      {request.interaction === 'graphic-gap-match' && !change ? (
+        <label className="qe-field">
+          <span className="qe-field-label">{editorT('editor.graphic.dialog.pieces')}</span>
+          <textarea
+            className="qe-input"
+            rows={3}
+            data-control-id="graphic.dialog.pieces"
+            value={pieces}
+            onChange={(e) => {
+              setPieces(e.target.value);
+            }}
+          />
+        </label>
+      ) : null}
       {change ? (
         <fieldset className="qe-fieldset">
           <label className="qe-checkrow">

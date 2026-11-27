@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="speed" title="Speed"
+    adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE_1" cardinality="single" base-type="identifier">
+    <qti-correct-response>
+      <qti-value>KMH</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="RESPONSE_2" cardinality="single" base-type="float">
+    <qti-correct-response>
+      <qti-value>12.5</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="3">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>3</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-item-body>
+    <p>A cyclist rides 25 kilometres in 2 hours.</p>
+    <qti-choice-interaction response-identifier="RESPONSE_1" max-choices="1">
+      <qti-prompt>In which unit do you give the average speed?</qti-prompt>
+      <qti-simple-choice identifier="KMH">km/h</qti-simple-choice>
+      <qti-simple-choice identifier="KG">kg</qti-simple-choice>
+      <qti-simple-choice identifier="H">hours</qti-simple-choice>
+    </qti-choice-interaction>
+    <p>The average speed is <qti-text-entry-interaction response-identifier="RESPONSE_2" expected-length="6"/> km/h.</p>
+  </qti-item-body>
+  <qti-response-processing>
+    <qti-set-outcome-value identifier="SCORE">
+      <qti-base-value base-type="float">0</qti-base-value>
+    </qti-set-outcome-value>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-and>
+          <qti-match>
+            <qti-variable identifier="RESPONSE_1"/>
+            <qti-correct identifier="RESPONSE_1"/>
+          </qti-match>
+          <qti-equal tolerance-mode="absolute" tolerance="0.5">
+            <qti-correct identifier="RESPONSE_2"/>
+            <qti-variable identifier="RESPONSE_2"/>
+          </qti-equal>
+        </qti-and>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-base-value base-type="float">3</qti-base-value>
+        </qti-set-outcome-value>
+      </qti-response-if>
+      <qti-response-else-if>
+        <qti-match>
+          <qti-variable identifier="RESPONSE_1"/>
+          <qti-correct identifier="RESPONSE_1"/>
+        </qti-match>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-base-value base-type="float">1</qti-base-value>
+        </qti-set-outcome-value>
+      </qti-response-else-if>
+    </qti-response-condition>
+  </qti-response-processing>
+</qti-assessment-item>

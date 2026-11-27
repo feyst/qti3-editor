@@ -73,6 +73,19 @@ export interface GraphicModel {
   choice: ChoiceName;
   rows: AreaRow[];
   image: ImageInfo;
+  /**
+   * The rows are the order of the key, not the order of the XML (graphic order: the rows on the
+   * sheet are the answer; the XML is the reading order, written by `writeOrder`).
+   */
+  display?: boolean;
+  /** `Own order`: the ids in the order they are written (`order = 'custom'`). */
+  customOrder?: readonly string[];
+}
+
+export interface ReadOptions {
+  /** Show the rows in the order of this key (the key first, then the rest in XML order). */
+  key?: readonly string[];
+  customOrder?: readonly string[];
 }
 
 const num = (v: string | undefined): number => {
@@ -176,7 +189,8 @@ export const blankChoice = (name: ChoiceName): XmlElement => ({
   prefix: null,
   ns: QTI_ASI_NAMESPACE,
   namespaces: {},
-  attributes: {},
+  // `match-max` is required on an associable hotspot; 1 is what the editor starts with (ADR 0026).
+  attributes: name === 'qti-associable-hotspot' ? { 'match-max': '1' } : {},
   children: [],
 });
 
@@ -205,7 +219,11 @@ export function pictureElement(
 // ---- reading --------------------------------------------------------------------------------------
 
 /** The model of an interaction: its picture and its areas (in document order). */
-export function readModel(xml: XmlElement, choice: ChoiceName): GraphicModel {
+export function readModel(
+  xml: XmlElement,
+  choice: ChoiceName,
+  options: ReadOptions = {},
+): GraphicModel {
   const image = readImage(xml);
   const rows = elementsOf(xml, choice).map((el): AreaRow => {
     const shape = el.attributes['shape'] ?? 'rect';
@@ -222,7 +240,21 @@ export function readModel(xml: XmlElement, choice: ChoiceName): GraphicModel {
     if (!parsed) row.raw = { shape, coords };
     return row;
   });
-  return { xml, choice, rows, image };
+  if (!options.key && !options.customOrder) return { xml, choice, rows, image };
+  const model: GraphicModel = { xml, choice, rows, image };
+  if (options.customOrder) model.customOrder = options.customOrder;
+  if (options.key) {
+    // The key first, in its order; rows that are not in it (distractors of "Only some") follow.
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const first: AreaRow[] = [];
+    for (const id of options.key) {
+      const row = byId.get(id);
+      if (row && !first.includes(row)) first.push(row);
+    }
+    model.rows = [...first, ...rows.filter((r) => !first.includes(r))];
+    model.display = true;
+  }
+  return model;
 }
 
 // ---- writing --------------------------------------------------------------------------------------
@@ -251,13 +283,31 @@ const defaultsLast = (rows: readonly AreaRow[]): AreaRow[] => [
 ];
 
 /** Rows in the order they are written (grafisch.md section 5). */
-export function writeOrder(rows: readonly AreaRow[], order: OrderMode): AreaRow[] {
-  return order === 'position' ? sortByPosition(rows) : defaultsLast(rows);
+export function writeOrder(
+  rows: readonly AreaRow[],
+  order: OrderMode,
+  custom?: readonly string[],
+): AreaRow[] {
+  if (order === 'position') return sortByPosition(rows);
+  if (order === 'custom' && custom) {
+    // A fixed list; rows it does not name keep their place after it.
+    const at = (r: AreaRow) => {
+      const i = custom.indexOf(r.id);
+      return i < 0 ? custom.length : i;
+    };
+    return defaultsLast(
+      rows
+        .map((r, i) => ({ r, i }))
+        .sort((a, b) => at(a.r) - at(b.r) || a.i - b.i)
+        .map((x) => x.r),
+    );
+  }
+  return defaultsLast(rows);
 }
 
 /** The XML of the model; areas replace the area elements in place (or follow the picture). */
 export function writeModel(m: GraphicModel, order: OrderMode = 'listed'): XmlElement {
-  const written = writeOrder(m.rows, order).map((row) => rowElement(m, row));
+  const written = writeOrder(m.rows, order, m.customOrder).map((row) => rowElement(m, row));
   const children: XmlNode[] = [];
   const afterPicture = m.xml.children.findIndex(isPictureEl);
   const hadAreas = m.xml.children.some((x) => x.kind === 'element' && x.name === m.choice);
@@ -282,7 +332,17 @@ export function writeModel(m: GraphicModel, order: OrderMode = 'listed'): XmlEle
 /** The model after `change` has been written into its XML (so `xml` and `rows` stay in step). */
 const rebuild = (m: GraphicModel, rows: AreaRow[], order: OrderMode): GraphicModel => {
   const next = { ...m, rows };
-  return readModel(writeModel(next, order), m.choice);
+  const out = readModel(writeModel(next, order), m.choice);
+  if (!m.display) return m.customOrder ? { ...out, customOrder: m.customOrder } : out;
+  // Display rows keep the order they were given in (the key), whatever the XML order is.
+  const byId = new Map(out.rows.map((r) => [r.id, r]));
+  const same = rows.flatMap((r) => byId.get(r.id) ?? []);
+  return {
+    ...out,
+    rows: same,
+    display: true,
+    ...(m.customOrder ? { customOrder: m.customOrder } : {}),
+  };
 };
 
 // ---- identifiers ----------------------------------------------------------------------------------
@@ -328,8 +388,14 @@ export function addRow(m: GraphicModel, order: OrderMode = 'listed', row?: AreaR
 }
 
 /** Removing the last area is refused (the object is never empty). */
-export function removeRow(m: GraphicModel, id: string, order: OrderMode = 'listed'): Edited | null {
-  if (m.rows.length <= 1) return null;
+export function removeRow(
+  m: GraphicModel,
+  id: string,
+  order: OrderMode = 'listed',
+  /** Select point and position object may have no area (select point) at all. */
+  allowEmpty = false,
+): Edited | null {
+  if (m.rows.length <= 1 && !allowEmpty) return null;
   return {
     model: rebuild(
       m,
@@ -417,15 +483,33 @@ export function setArea(
   );
 }
 
+/** Sets (or, with `null`, removes) an attribute that an area element carries and this file does not own (`match-max`, ...). */
+export function setRowAttr(
+  m: GraphicModel,
+  id: string,
+  name: string,
+  value: string | null,
+  order: OrderMode = 'listed',
+): GraphicModel {
+  return rebuild(
+    m,
+    m.rows.map((r) => (r.id === id ? { ...r, el: withAttr(r.el, name, value) } : r)),
+    order,
+  );
+}
+
 /** Only one "Whole picture": a second one is refused with a reason (HOT-01). */
 export function setShape(
   m: GraphicModel,
   id: string,
   shape: Shape,
   order: OrderMode = 'listed',
+  noWhole = false,
 ): { model: GraphicModel; reasonKey?: string } {
   const row = m.rows.find((r) => r.id === id);
   if (!row) return { model: m };
+  // Graphic gap match has no whole-picture area (HOT-01).
+  if (shape === 'default' && noWhole) return { model: m, reasonKey: 'editor.graphic.row.noWhole' };
   if (shape === 'default' && m.rows.some((r) => r.id !== id && r.area.shape === 'default'))
     return { model: m, reasonKey: 'editor.graphic.row.oneWhole' };
   const area = shape === 'default' ? defaultArea() : convertShape(row.area, shape, m.image);

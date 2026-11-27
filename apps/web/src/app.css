@@ -1370,6 +1370,8 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-canvas-pending {
   fill: var(--qe-page-accent);
+  /* The second click of a double click must reach the picture, not the point the first click made. */
+  pointer-events: none;
 }
 .qe-canvas-cross {
   stroke: var(--qe-page-text);
@@ -1436,6 +1438,9 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-canvas-hint {
   flex: 1 1 16rem;
+  /* The hint changes with the pen state; keeping room for its longest form stops the rows below
+     from jumping between a mouse down and the click (graphic gap match, long hints). */
+  min-height: 3.2em;
 }
 .qe-canvas-step,
 .qe-canvas-zoom {
@@ -1600,4 +1605,206 @@ span.qe-flagged.qe-flag-error {
 .qe-try-area[aria-pressed='true'] {
   border-color: var(--qe-page-accent);
   box-shadow: inset var(--qe-bar) 0 0 var(--qe-page-accent);
+}
+
+/* graphic order */
+.qe-gx-pairs {
+  margin: var(--qe-space-2) 0;
+}
+.qe-gx-table {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+.qe-gx-table caption {
+  text-align: left;
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-s) var(--qe-font-ui);
+  padding-bottom: var(--qe-space-1);
+}
+.qe-gx-table th,
+.qe-gx-table td {
+  border: 1px solid var(--qe-page-rule);
+  padding: var(--qe-space-1) var(--qe-space-2);
+  text-align: center;
+  font-weight: 400;
+}
+.qe-gx-table th[scope='row'] {
+  text-align: left;
+}
+.qe-gx-pair {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--qe-page-accent);
+}
+.qe-try-pairs {
+  margin: var(--qe-space-2) 0 0;
+  padding-left: var(--qe-space-4);
+}
+
+/* graphic point */
+.qe-gx-desc {
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-s) var(--qe-font-ui);
+}
+.qe-try-point {
+  display: grid;
+  gap: var(--qe-space-2);
+}
+.qe-try-object {
+  justify-self: start;
+  font: var(--qe-fs-s) var(--qe-font-ui);
+}
+.qe-try-stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  cursor: crosshair;
+  border: var(--qe-bar) solid var(--qe-page-border);
+  border-radius: var(--qe-radius);
+}
+.qe-try-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.qe-try-svg,
+.qe-try-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.qe-try-dot {
+  fill: var(--qe-page-accent);
+  stroke: var(--qe-page-bg);
+  stroke-width: 2;
+}
+.qe-try-dot-at {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: -0.375rem 0 0 -0.375rem;
+  border-radius: 50%;
+  background: var(--qe-page-accent);
+  box-shadow: 0 0 0 2px var(--qe-page-bg);
+}
+.qe-try-area-shape {
+  fill: var(--qe-page-ok-weak);
+  stroke: var(--qe-page-accent);
+  stroke-width: 2;
+}
+.qe-try-info {
+  margin: 0;
+  padding-left: var(--qe-space-4);
+  font: var(--qe-fs-s) var(--qe-font-ui);
+}
+
+/* graphic gap */
+.qe-gg-head {
+  margin: var(--qe-space-2) 0 var(--qe-space-1);
+  font: var(--qe-fs-m) var(--qe-font-ui);
+  font-weight: var(--qe-weight-semibold);
+  color: var(--qe-page-text);
+}
+.qe-gg-pieces {
+  list-style: none;
+  margin: 0 0 var(--qe-space-2);
+  padding: 0;
+  display: grid;
+  gap: var(--qe-space-1);
+}
+.qe-gg-piece {
+  display: grid;
+  grid-template-columns: 1.4rem auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--qe-space-2);
+  padding: 0 var(--qe-space-2);
+  border-radius: var(--qe-radius);
+}
+.qe-gg-num,
+.qe-gg-kind {
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-s) var(--qe-font-ui);
+}
+.qe-gg-text,
+.qe-gg-new-src {
+  min-width: 0;
+  min-height: var(--qe-h-ctrl);
+}
+.qe-gg-text.qe-gg-undescribed {
+  border-color: var(--qe-page-error);
+}
+.qe-gg-needs-description {
+  background: var(--qe-page-error-weak);
+}
+.qe-gg-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-2);
+  margin-bottom: var(--qe-space-2);
+}
+.qe-gg-new-src {
+  flex: 1 1 10rem;
+}
+.qe-gg-remove,
+.qe-gg-add-text,
+.qe-gg-add-img {
+  font: var(--qe-fs-m) var(--qe-font-ui);
+  min-height: var(--qe-h-ctrl);
+  padding: 0 var(--qe-space-2);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-gg-gridhost {
+  overflow-x: auto;
+  margin-bottom: var(--qe-space-2);
+}
+.qe-gg-grid {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+.qe-gg-caption {
+  text-align: left;
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-s) var(--qe-font-ui);
+  padding-bottom: var(--qe-space-1);
+}
+.qe-gg-grid th,
+.qe-gg-grid td {
+  border: 1px solid var(--qe-page-rule);
+  padding: var(--qe-space-1) var(--qe-space-2);
+  text-align: center;
+  font-weight: 400;
+}
+.qe-gg-grid th[scope='row'] {
+  text-align: left;
+}
+.qe-gg-cell {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--qe-page-accent);
+}
+
+/* graphic order: own reading order */
+.qe-own-order {
+  list-style: decimal inside;
+  margin: var(--qe-space-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--qe-space-1);
+}
+.qe-own-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qe-space-2);
+}
+
+/* Scrolling a focused control into view must not leave it under the sticky bars of the page. */
+.qe-doc {
+  scroll-padding-top: calc(var(--qe-h-ctrl) * 2.5);
 }

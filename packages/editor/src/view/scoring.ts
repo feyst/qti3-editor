@@ -4,6 +4,7 @@ import { defaultScoring, SCORING_MODES, type ScoringMode } from './interactions/
 import {
   appendHintRules,
   hasHintRules,
+  isGuardGroup,
   isHintRule,
   stripHintRules,
   type HintButton,
@@ -387,7 +388,8 @@ export function recognise(children: readonly XmlNode[], ids: readonly string[]):
   }
   // ---- 3c endattempt ---- only hint and completion rules: nothing scores automatically
   const all = meaningful(rpEl);
-  if (all.length > 0 && all.every(isHintRule)) return { ...none, tail: all };
+  if (all.length > 0 && all.every((p) => isHintRule(p) || isGuardGroup(p)))
+    return { ...none, tail: all };
   const [first, ...rest] = all;
   if (!first || sig(first) !== sig(zeroing())) return custom;
   const rules: Known[] = [];
@@ -886,6 +888,11 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
     interactions.length === 1 &&
     interactions[0]?.id === 'RESPONSE' &&
     automatic.length === 1 &&
+    // A point response without an area mapping has nothing to score yet: no template, no rule.
+    !(
+      planned.length === 0 &&
+      responseDecl(children, 'RESPONSE')?.attributes['base-type'] === 'point'
+    ) &&
     external.length === 0 &&
     before.tail.length === 0 &&
     before.lookups.length === 0 &&
@@ -1028,5 +1035,10 @@ function syncHintRules(children: XmlNode[], options: SyncOptions, info: ScoringI
   info.notices.push(...inner.notices);
   info.split = info.split ?? inner.split;
   const list: HintButton[] = buttons.map((b) => ({ id: b.id, hint: b.hint === true }));
-  appendHintRules(children, list);
+  // The feedback rules of the standard form go inside the guard (ADR 0029 section 2b).
+  const known = recognise(
+    children,
+    options.interactions.map((i) => i.id),
+  );
+  appendHintRules(children, list, known.form === 'standard' ? known.tail.length : 0);
 }

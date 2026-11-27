@@ -93,8 +93,8 @@ test.describe('Media question', () => {
     await page.keyboard.press('Escape');
     const props = page.getByRole('complementary').first();
     // the sections that are folded away until needed
-    for (const toggle of await props.locator('button[aria-expanded="false"]').all())
-      await toggle.click();
+    const folded = props.locator('button[aria-expanded="false"]');
+    while ((await folded.count()) > 0) await folded.first().click();
     const field = (name: string) => page.locator(`[data-control-id="${name}"]`);
     await field('media.playerControls').fill('play rewind');
     await field('media.playerPauseCount').fill('2');
@@ -107,6 +107,10 @@ test.describe('Media question', () => {
     expect(xml).toContain('data-qti-media-player-pause-delay="5"');
     expect(xml).toContain('data-qti-media-player-pause-duration="30"');
     expect(xml).toContain('coords="10,10,200,120"');
+    // The XML view took the selection with it: select the object again.
+    await page.locator('#qe-doc-panel [data-qe-object="interaction"] .qe-ix-prompt').focus();
+    await page.keyboard.press('Escape');
+    while ((await folded.count()) > 0) await folded.first().click();
     await field('media.playerControls').fill('fancy');
     await expect(props).toContainText('Not in the vocabulary');
     await expect(field('media.playerControls')).toHaveValue('fancy');

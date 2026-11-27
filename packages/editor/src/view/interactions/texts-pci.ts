@@ -10,10 +10,8 @@ export const PCI_TEXTS: Record<string, string> = {
   'editor.ix.pci.field.answerName': 'Answer name',
   'editor.ix.pci.field.moduleCount': 'Number of modules',
   'editor.ix.pci.field.moduleNames': 'Names of the modules',
-  'editor.ix.pci.summary_one':
-    'Custom question, {{type}} · {{count}} setting · {{scoring}}',
-  'editor.ix.pci.summary_other':
-    'Custom question, {{type}} · {{count}} settings · {{scoring}}',
+  'editor.ix.pci.summary_one': 'Custom question, {{type}} · {{count}} setting · {{scoring}}',
+  'editor.ix.pci.summary_other': 'Custom question, {{type}} · {{count}} settings · {{scoring}}',
   'editor.ix.pci.scoring.auto': 'scored automatically',
   'editor.ix.pci.scoring.none': 'not scored',
   'editor.ix.pci.unknownType': 'unknown type',

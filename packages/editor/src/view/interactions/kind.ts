@@ -101,6 +101,8 @@ export interface TryCtx {
 export interface TryHandle {
   /** What the student gave now, as lexical values (the same form as the key). */
   given(): string[];
+  /** 3b point: a stage with several objects gives one response per object (by response identifier). */
+  responses?(): Record<string, string[]>;
   /** Puts the correct answer into the student controls ("Fill in the correct answer"). */
   fill(): void;
 }
@@ -136,6 +138,15 @@ export interface InteractionKind {
    * the key, e.g. the accepted answers of a text entry). `root` is `qti-assessment-item`.
    */
   readState?(root: XmlElement, xml: XmlElement): Record<string, unknown> | null;
+  /**
+   * 3b point: an object that holds more than one question (position object: a stage with an
+   * interaction per object) lists them: each gets its own declaration, key and state.
+   */
+  expand?(
+    xml: XmlElement,
+    key: readonly string[],
+    state: Readonly<Record<string, unknown>>,
+  ): { xml: XmlElement; key: string[]; state: Record<string, unknown> }[];
   /**
    * Brings the response declaration in step with the object after the key was written: only
    * called for objects of this kind. Return `decl` itself when nothing has to change.

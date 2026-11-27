@@ -25,6 +25,10 @@ export interface GraphicProps {
   row: graphic.AreaRow | null;
   /** Writes a changed model (one transaction); `extra` adds key and editor state. */
   commit: (model: graphic.GraphicModel, extra?: EditChange) => void;
+  /** Whole picture is not allowed (graphic gap match, HOT-01). */
+  noWhole?: boolean;
+  /** 3b point: rows have no name and are always pixels (select point, position object). */
+  nameless?: boolean;
 }
 
 /** The model of the object and the chosen area, kept in step with the page. */
@@ -32,13 +36,29 @@ export function useGraphic(
   ctx: InteractionPropsContext,
   choice: graphic.ChoiceName,
   defaultOrder: graphic.OrderMode = 'listed',
+  /** `keyOrder`: the rows are the key (graphic order) and are shown in the order of the key. */
+  options: {
+    noWhole?: boolean;
+    keyOrder?: boolean;
+    /** 3b point: the rows live in the editor state (select point, position object). */
+    store?: graphic.GraphicStore;
+  } = {},
 ): GraphicProps {
   const { editor, pos } = ctx.sel;
   const frame = editor.view.nodeDOM(pos);
   const chosen = useSyncExternalStore(graphic.subscribeSelectedArea, () =>
     graphic.selectedArea(frame instanceof Element ? frame : null),
   );
-  const model = graphic.readModel(ctx.xml, choice);
+  const custom = ctx.state['customOrder'];
+  const model = options.store
+    ? options.store.read(ctx)
+    : graphic.readModel(
+        ctx.xml,
+        choice,
+        options.keyOrder
+          ? { key: ctx.key, ...(Array.isArray(custom) ? { customOrder: custom as string[] } : {}) }
+          : {},
+      );
   const order = graphic.orderOf(ctx.state, defaultOrder);
   const row = model.rows.find((r) => r.id === chosen) ?? null;
   return {
@@ -47,7 +67,20 @@ export function useGraphic(
     model,
     order,
     row,
+    ...(options.noWhole ? { noWhole: true } : {}),
+    ...(options.store ? { nameless: true } : {}),
     commit: (next, extra = {}) => {
+      const { store } = options;
+      if (store) {
+        const base = store.write(ctx, next, model);
+        ctx.apply({
+          ...base,
+          step: true,
+          ...extra,
+          ...(base.state || extra.state ? { state: { ...base.state, ...extra.state } } : {}),
+        });
+        return;
+      }
       ctx.apply({ xml: next.xml, step: true, ...extra });
     },
   };
@@ -118,14 +151,16 @@ export function AreaSection({ g }: { g: GraphicProps }) {
     hide === undefined ? 'always' : row.el.attributes['show-hide'] === 'hide' ? 'hide' : 'show';
   return (
     <PropertySection title={editorT('editor.graphic.props.thisArea')} count={4}>
-      <TextRow
-        id="graphic.area.name"
-        label={editorT('editor.graphic.props.name')}
-        value={row.name}
-        onChange={(v) => {
-          commit(graphic.setName(model, row.id, v, order), { step: false });
-        }}
-      />
+      {g.nameless ? null : (
+        <TextRow
+          id="graphic.area.name"
+          label={editorT('editor.graphic.props.name')}
+          value={row.name}
+          onChange={(v) => {
+            commit(graphic.setName(model, row.id, v, order), { step: false });
+          }}
+        />
+      )}
       <Row id="graphic.area.shape" label={editorT('editor.graphic.props.shape')}>
         {(f) => (
           <select
@@ -133,7 +168,13 @@ export function AreaSection({ g }: { g: GraphicProps }) {
             className="qe-input"
             value={area.shape}
             onChange={(e) => {
-              const result = graphic.setShape(model, row.id, e.target.value as Shape, order);
+              const result = graphic.setShape(
+                model,
+                row.id,
+                e.target.value as Shape,
+                order,
+                g.noWhole === true,
+              );
               if (result.reasonKey) {
                 pageEditor.announce(editorT(result.reasonKey));
                 return;
@@ -142,14 +183,14 @@ export function AreaSection({ g }: { g: GraphicProps }) {
             }}
           >
             {(Object.keys(SHAPE_KEYS) as Shape[]).map((s) => (
-              <option key={s} value={s}>
+              <option key={s} value={s} disabled={s === 'default' && g.noWhole === true}>
                 {editorT(SHAPE_KEYS[s])}
               </option>
             ))}
           </select>
         )}
       </Row>
-      {area.shape === 'default' ? null : (
+      {area.shape === 'default' || g.nameless ? null : (
         <Row id="graphic.area.unit" label={editorT('editor.graphic.props.measured')}>
           {(f) => (
             <select
@@ -267,48 +308,52 @@ export function AreaSection({ g }: { g: GraphicProps }) {
         </>
       ) : null}
       {area.shape === 'poly' ? <PolyPoints area={area} set={set} /> : null}
-      <Row id="graphic.area.showWhen" label={editorT('editor.graphic.props.showOnlyWhen')}>
-        {(f) => (
-          <select
-            {...f}
-            className="qe-input"
-            value={when}
-            onChange={(e) => {
-              const v = e.target.value;
-              const next: XmlElement =
-                v === 'always'
-                  ? withAttr(withAttr(row.el, 'template-identifier', null), 'show-hide', null)
-                  : withAttr(
-                      withAttr(row.el, 'template-identifier', hide ?? 'SHOW_EXTRA'),
-                      'show-hide',
-                      v,
-                    );
-              commit(replaceElement(model, row.id, next, order));
-            }}
-          >
-            <option value="always">{editorT('editor.graphic.props.alwaysShown')}</option>
-            <option value="show">{editorT('editor.graphic.props.shownWhen')}</option>
-            <option value="hide">{editorT('editor.graphic.props.hiddenWhen')}</option>
-          </select>
-        )}
-      </Row>
-      {when === 'always' ? null : (
-        <TextRow
-          id="graphic.area.variable"
-          label={editorT('editor.graphic.props.variable')}
-          value={hide ?? ''}
-          onChange={(v) => {
-            commit(
-              replaceElement(
-                model,
-                row.id,
-                withAttr(row.el, 'template-identifier', v === '' ? 'SHOW_EXTRA' : v),
-                order,
-              ),
-              { step: false },
-            );
-          }}
-        />
+      {g.nameless ? null : (
+        <>
+          <Row id="graphic.area.showWhen" label={editorT('editor.graphic.props.showOnlyWhen')}>
+            {(f) => (
+              <select
+                {...f}
+                className="qe-input"
+                value={when}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  const next: XmlElement =
+                    v === 'always'
+                      ? withAttr(withAttr(row.el, 'template-identifier', null), 'show-hide', null)
+                      : withAttr(
+                          withAttr(row.el, 'template-identifier', hide ?? 'SHOW_EXTRA'),
+                          'show-hide',
+                          v,
+                        );
+                  commit(replaceElement(model, row.id, next, order));
+                }}
+              >
+                <option value="always">{editorT('editor.graphic.props.alwaysShown')}</option>
+                <option value="show">{editorT('editor.graphic.props.shownWhen')}</option>
+                <option value="hide">{editorT('editor.graphic.props.hiddenWhen')}</option>
+              </select>
+            )}
+          </Row>
+          {when === 'always' ? null : (
+            <TextRow
+              id="graphic.area.variable"
+              label={editorT('editor.graphic.props.variable')}
+              value={hide ?? ''}
+              onChange={(v) => {
+                commit(
+                  replaceElement(
+                    model,
+                    row.id,
+                    withAttr(row.el, 'template-identifier', v === '' ? 'SHOW_EXTRA' : v),
+                    order,
+                  ),
+                  { step: false },
+                );
+              }}
+            />
+          )}
+        </>
       )}
     </PropertySection>
   );
@@ -669,6 +714,59 @@ export function ReadingOrderSection({
           </select>
         )}
       </Row>
+      {order === 'custom' ? <OwnOrderList g={g} /> : null}
     </PropertySection>
+  );
+}
+
+/** Own order: the areas as they are written, with an up button per line (WCAG 2.5.7: no dragging). */
+export function OwnOrderList({ g }: { g: GraphicProps }) {
+  const { model, ctx } = g;
+  const written = graphic.readModel(ctx.xml, model.choice).rows;
+  const ids = written.map((r) => r.id);
+  const moveUp = (i: number) => {
+    const next = [...ids];
+    const moved = next.splice(i, 1)[0];
+    if (moved === undefined) return;
+    next.splice(i - 1, 0, moved);
+    const xml = graphic.writeModel({ ...model, customOrder: next }, 'custom');
+    ctx.apply({
+      xml,
+      state: { order: 'custom', customOrder: next },
+      step: true,
+      announce: editorT('editor.graphic.props.ownMoved', { n: i, total: next.length }),
+    });
+    // The list is drawn again; the button of the moved area gets the focus back.
+    requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLElement>(
+          `[data-own-order-row="${CSS.escape(moved)}"] button:not(:disabled)`,
+        )
+        ?.focus();
+    });
+  };
+  return (
+    <ol className="qe-own-order" aria-label={editorT('editor.graphic.props.ownOrderList')}>
+      {written.map((row, i) => {
+        const name = row.name.trim() || editorT('editor.graphic.row.placeholderName', { n: i + 1 });
+        return (
+          <li key={row.id} data-own-order-row={row.id} className="qe-own-order-row">
+            <span>{name}</span>
+            <button
+              type="button"
+              className="qe-btn"
+              data-control-id="graphic.readingOrder.up"
+              disabled={i === 0}
+              aria-label={editorT('editor.graphic.props.ownUp', { name })}
+              onClick={() => {
+                moveUp(i);
+              }}
+            >
+              ↑
+            </button>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

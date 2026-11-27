@@ -749,6 +749,214 @@ export const CONTROLS = {
     labelKey: 'page.props.changeType',
     where: 'page',
   },
+  // ---- 3b graphic-gap ----
+  'graphic.gap.maxAssociations': {
+    xsdPath: 'qti-graphic-gap-match-interaction/@max-associations',
+    labelKey: 'editor.graphic.gap.props.maxAssociations',
+    where: 'properties',
+  },
+  'graphic.gap.followAreas': {
+    xsdPath: 'qti-graphic-gap-match-interaction/@max-associations',
+    labelKey: 'editor.graphic.gap.props.follow',
+    where: 'properties',
+  },
+  'graphic.gap.minAssociations': {
+    xsdPath: 'qti-graphic-gap-match-interaction/@min-associations',
+    labelKey: 'editor.graphic.gap.props.minAssociations',
+    where: 'properties',
+  },
+  'graphic.gap.eachPicture': {
+    xsdPath: 'qti-gap-img/@match-max',
+    labelKey: 'editor.graphic.gap.props.eachPicture',
+    where: 'properties',
+  },
+  'graphic.gap.eachArea': {
+    xsdPath: 'qti-associable-hotspot/@match-max',
+    labelKey: 'editor.graphic.gap.props.eachArea',
+    where: 'properties',
+  },
+  'graphic.gap.correct': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'editor.graphic.gap.props.correct',
+    where: 'properties',
+  },
+  'graphic.gap.pieceMax': {
+    xsdPath: 'qti-gap-img/@match-max',
+    labelKey: 'editor.graphic.gap.props.pieceMax',
+    where: 'properties',
+  },
+  'graphic.gap.pieceSpoken': {
+    xsdPath: 'qti-gap-img/@object-label',
+    labelKey: 'editor.graphic.gap.props.spoken',
+    where: 'properties',
+  },
+  'graphic.gap.pieceTop': {
+    xsdPath: 'qti-gap-img/@top',
+    labelKey: 'editor.graphic.gap.props.top',
+    where: 'properties',
+  },
+  'graphic.gap.pieceLeft': {
+    xsdPath: 'qti-gap-img/@left',
+    labelKey: 'editor.graphic.gap.props.left',
+    where: 'properties',
+  },
+  'graphic.gap.pieceGroup': {
+    xsdPath: 'qti-gap-img/@match-group',
+    labelKey: 'editor.graphic.gap.props.group',
+    where: 'properties',
+  },
+  'graphic.gap.pieceVariable': {
+    xsdPath: 'qti-gap-img/@template-identifier',
+    labelKey: 'editor.graphic.gap.props.showWhen',
+    where: 'properties',
+  },
+  // ---- 3b graphic ----
+  'graphic.readingOrder.up': {
+    xsdPath: 'qti-hotspot-choice/@identifier',
+    labelKey: 'editor.graphic.props.ownUpShort',
+    where: 'properties',
+  },
+  'graphic.a11y.description': {
+    xsdPath: 'img/@alt',
+    labelKey: 'editor.graphic.props.description',
+    where: 'properties',
+  },
+  'graphic.a11y.label': {
+    xsdPath: 'qti-select-point-interaction/@aria-label',
+    labelKey: 'editor.graphic.pprops.screenReaderLabel',
+    where: 'properties',
+  },
+  'graphic.gap.pieceShowWhen': {
+    xsdPath: 'qti-gap-img/@show-hide',
+    labelKey: 'editor.graphic.gap.props.showWhen',
+    where: 'properties',
+  },
+  'graphic.gap.thisAreaMax': {
+    xsdPath: 'qti-associable-hotspot/@match-max',
+    labelKey: 'editor.graphic.gap.props.areaMax',
+    where: 'properties',
+  },
+  'graphic.gap.thisAreaGroup': {
+    xsdPath: 'qti-associable-hotspot/@match-group',
+    labelKey: 'editor.graphic.gap.props.areaGroup',
+    where: 'properties',
+  },
+  'graphic.gap.areaMax': {
+    xsdPath: 'qti-associable-hotspot/@match-max',
+    labelKey: 'editor.graphic.gap.props.areaMax',
+    where: 'properties',
+  },
+  'graphic.gap.areaGroup': {
+    xsdPath: 'qti-associable-hotspot/@match-group',
+    labelKey: 'editor.graphic.gap.props.areaGroup',
+    where: 'properties',
+  },
+  'graphic.gap.position': {
+    xsdPath: 'qti-graphic-gap-match-interaction/@class',
+    labelKey: 'editor.graphic.gap.props.position',
+    where: 'properties',
+  },
+  'graphic.gap.boxWidth': {
+    xsdPath: 'qti-graphic-gap-match-interaction/@data-choices-container-width',
+    labelKey: 'editor.graphic.gap.props.boxWidth',
+    where: 'properties',
+  },
+  // ---- 3b point ----
+  'graphic.selectPoint.pick': {
+    xsdPath: 'qti-select-point-interaction/@max-choices',
+    labelKey: 'editor.graphic.pprops.click',
+    where: 'properties',
+  },
+  'graphic.selectPoint.maxChoices': {
+    xsdPath: 'qti-select-point-interaction/@max-choices',
+    labelKey: 'page.props.choice.atMost',
+    where: 'properties',
+  },
+  'graphic.selectPoint.minChoices': {
+    xsdPath: 'qti-select-point-interaction/@min-choices',
+    labelKey: 'page.props.choice.atLeast',
+    where: 'properties',
+  },
+  'graphic.selectPoint.required': {
+    xsdPath: 'qti-select-point-interaction/@min-choices',
+    labelKey: 'editor.graphic.props.required',
+    where: 'properties',
+  },
+  'graphic.selectPoint.pointX': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'editor.graphic.pprops.pointX',
+    where: 'properties',
+  },
+  'graphic.selectPoint.pointY': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'editor.graphic.pprops.pointY',
+    where: 'properties',
+  },
+  'graphic.selectPoint.moveInside': {
+    xsdPath: 'qti-area-map-entry/@coords',
+    labelKey: 'editor.graphic.pprops.moveInside',
+    where: 'properties',
+  },
+  'graphic.position.pick': {
+    xsdPath: 'qti-position-object-interaction/@max-choices',
+    labelKey: 'editor.graphic.pprops.place',
+    where: 'properties',
+  },
+  'graphic.position.maxChoices': {
+    xsdPath: 'qti-position-object-interaction/@max-choices',
+    labelKey: 'page.props.choice.atMost',
+    where: 'properties',
+  },
+  'graphic.position.minChoices': {
+    xsdPath: 'qti-position-object-interaction/@min-choices',
+    labelKey: 'page.props.choice.atLeast',
+    where: 'properties',
+  },
+  'graphic.position.required': {
+    xsdPath: 'qti-position-object-interaction/@min-choices',
+    labelKey: 'editor.graphic.props.required',
+    where: 'properties',
+  },
+  'graphic.position.placeX': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'editor.graphic.pprops.placeX',
+    where: 'properties',
+  },
+  'graphic.position.placeY': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'editor.graphic.pprops.placeY',
+    where: 'properties',
+  },
+  'graphic.position.tolerance': {
+    xsdPath: 'qti-area-map-entry/@coords',
+    labelKey: 'editor.graphic.pprops.tolerance',
+    where: 'properties',
+  },
+  'graphic.position.holding': {
+    xsdPath: 'qti-position-object-interaction/@center-point',
+    labelKey: 'editor.graphic.pprops.holding',
+    where: 'properties',
+  },
+  'graphic.position.holdX': {
+    xsdPath: 'qti-position-object-interaction/@center-point',
+    labelKey: 'editor.graphic.pprops.holdX',
+    where: 'properties',
+  },
+  'graphic.position.holdY': {
+    xsdPath: 'qti-position-object-interaction/@center-point',
+    labelKey: 'editor.graphic.pprops.holdY',
+    where: 'properties',
+  },
+  'graphic.position.objectAlt': {
+    xsdPath: 'img/@alt',
+    labelKey: 'editor.graphic.pprops.objectAlt',
+    where: 'properties',
+  },
+  'graphic.position.objectSrc': {
+    xsdPath: 'img/@src',
+    labelKey: 'editor.graphic.pprops.objectSrc',
+    where: 'properties',
+  },
   // ---- 3b graphic ----
   'graphic.hotspot.pick': {
     xsdPath: 'qti-hotspot-interaction/@max-choices',
@@ -913,6 +1121,72 @@ export const CONTROLS = {
   'graphic.messageMany': {
     xsdPath: 'qti-hotspot-interaction/@data-max-selections-message',
     labelKey: 'editor.graphic.props.messageMany',
+    where: 'properties',
+  },
+  // ---- 3b order ----
+  'graphic.order.which': {
+    xsdPath: 'qti-graphic-order-interaction/@max-choices',
+    labelKey: 'editor.graphic.order.props.students',
+    where: 'properties',
+  },
+  'graphic.order.min': {
+    xsdPath: 'qti-graphic-order-interaction/@min-choices',
+    labelKey: 'editor.graphic.order.props.from',
+    where: 'properties',
+  },
+  'graphic.order.max': {
+    xsdPath: 'qti-graphic-order-interaction/@max-choices',
+    labelKey: 'editor.graphic.order.props.to',
+    where: 'properties',
+  },
+  'graphic.order.mix': {
+    xsdPath: 'qti-graphic-order-interaction/qti-hotspot-choice',
+    labelKey: 'editor.graphic.order.props.mix',
+    where: 'accessibility',
+  },
+  'graphic.order.keep': {
+    xsdPath: 'qti-graphic-order-interaction/@data-qte-keep-order',
+    labelKey: 'editor.graphic.order.props.keep',
+    where: 'accessibility',
+  },
+  'graphic.order.warnAgain': {
+    xsdPath: 'qti-graphic-order-interaction/@data-qte-keep-order',
+    labelKey: 'editor.graphic.order.props.warnAgain',
+    where: 'accessibility',
+  },
+  'graphic.associate.maxAssociations': {
+    xsdPath: 'qti-graphic-associate-interaction/@max-associations',
+    labelKey: 'editor.graphic.associate.props.atMost',
+    where: 'properties',
+  },
+  'graphic.associate.minAssociations': {
+    xsdPath: 'qti-graphic-associate-interaction/@min-associations',
+    labelKey: 'editor.graphic.associate.props.atLeast',
+    where: 'properties',
+  },
+  'graphic.associate.follow': {
+    xsdPath: 'qti-graphic-associate-interaction/@max-associations',
+    labelKey: 'editor.graphic.associate.props.follow',
+    where: 'properties',
+  },
+  'graphic.associate.correct': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'editor.graphic.associate.props.correct',
+    where: 'properties',
+  },
+  'graphic.associate.matchMax': {
+    xsdPath: 'qti-associable-hotspot/@match-max',
+    labelKey: 'editor.graphic.associate.props.useAtMost',
+    where: 'properties',
+  },
+  'graphic.associate.matchMin': {
+    xsdPath: 'qti-associable-hotspot/@match-min',
+    labelKey: 'editor.graphic.associate.props.useAtLeast',
+    where: 'properties',
+  },
+  'graphic.associate.matchGroup': {
+    xsdPath: 'qti-associable-hotspot/@match-group',
+    labelKey: 'editor.graphic.associate.props.onlyWith',
     where: 'properties',
   },
   'graphic.readingOrder': {

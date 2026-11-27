@@ -1,0 +1,50 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z"/><path d="M8 4.75v4M8 10.75v.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5L6 12.5"/></symbol>
+  <symbol id="i-q" viewBox="0 0 16 16"><path d="M3.25 2.25h7l2.5 2.5v9h-9.5z"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 16 16"><path d="M3 12.5V7a3 3 0 0 1 3-3h6.5"/><path d="M10 1.5L12.5 4 10 6.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
+  <symbol id="i-run" viewBox="0 0 16 16"><path d="M4.5 2.75v10.5L13 8z"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 8 · Test builder · variant B — “The test as an outline”</h1>
+  <span class="note" style="margin:0">A test is an <b>outline</b>, as in Word’s Outline view: sections are headings, questions are lines. <kbd>Alt+Shift+↑/↓</kbd> moves, <kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> nests a section. Every setting says <b>where it comes from</b>, like Reveal Formatting. Scores in <b>Run through</b> come from the app’s engine.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" class="qe-input" style="width:auto" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="qe-btn" type="button" id="fillone">Do it for me</button>
+  <button class="qe-btn" type="button" id="fillall">Fill in all six</button>
+  <button class="qe-btn" type="button" id="big">Open a 60-question test</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 A test of 8 questions in 2 sections, in order, one part</li><li data-s="p2">2 Section B: pick 3 of 5, shuffled</li><li data-s="p3">3 30 minutes for the test, 2 tries per question in section A</li><li data-s="p4">4 Jump: if the points in section A are less than 3, skip section B</li><li data-s="p5">5 Score as a percentage, one question counts twice, feedback at 70% or more</li><li data-s="p6">6 Run through with a seed and see the score</li>
+</ol>
+
+<div class="stagew">
+<div class="window" id="win">
+  <div class="qe-commands">
+    <div class="tb"><div class="qe-menubar" role="menubar" aria-label="Main menu"><span class="qe-menutitle" role="menuitem" tabindex="0">File</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Edit</span><span class="qe-menutitle" role="menuitem" tabindex="-1">View</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Insert</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Test</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Help</span></div><span class="grow"></span>
+      <button class="qe-btn" type="button" id="newsec" title="Ctrl+Enter">New section</button>
+      <button class="qe-btn" type="button" id="showset" aria-pressed="false" title="Ctrl+Shift+8">Show settings</button>
+      <button class="qe-btn" type="button" id="runbtn" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-run"/></svg> Run through</button>
+      <button class="qe-btn" type="button" id="qnbtn" aria-pressed="false">QTI names</button></div>
+  </div>
+  <div class="qe-doctabs" role="tablist" aria-label="Open documents"><div class="qe-doctab-wrap"><span class="qe-doctab" role="tab" aria-selected="true" tabindex="0" id="doctab">Fractions check-up •</span></div></div>
+  <div class="work">
+    <aside class="pkg" aria-labelledby="pkg-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="pkg-t">Questions in this package</h2></div><div id="pkgbody"></div></aside>
+    <div class="desk-wrap">
+      <div id="runhost"></div>
+      <main class="desk" id="desk" aria-label="Test"></main>
+      <section class="dock" aria-label="Problems"><h2 class="sr">Problems</h2><ul class="qe-problems" id="problems"></ul></section>
+    </div>
+    <aside class="props" aria-labelledby="props-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="props-t">Properties</h2></div><div class="pbody" id="pbody"></div></aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar"><span id="sb-probs"></span><span class="grow" id="sb-msg"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" data-view="outline" aria-pressed="true">Outline</button><button type="button" data-view="points" aria-pressed="false">Points</button><button type="button" data-view="rules" aria-pressed="false">Rules</button><button type="button" data-view="xml" aria-pressed="false">XML</button></span></footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard (Word’s outline keys): <kbd>↑</kbd><kbd>↓</kbd> move through the outline · <kbd>←</kbd><kbd>→</kbd> collapse or expand a section · <kbd>Alt+Shift+↑/↓</kbd> move a line (a section moves with its questions) · <kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> nest or un-nest a section · <kbd>Ctrl+Enter</kbd> new section · <kbd>Enter</kbd> on a question in the package adds it below the line you were on · <kbd>F2</kbd> rename · <kbd>Delete</kbd> remove · <kbd>Ctrl+Shift+8</kbd> show the settings on every line · <kbd>F9</kbd> new run · <kbd>Ctrl+Z</kbd> undo.</p>
+</div>

@@ -35,7 +35,13 @@ export function computeProblems(doc: Doc): Problem[] {
         ? editorT('page.problem.place', { element: humanize(last.name) })
         : editorT('page.problem.nowhere'),
       pos,
-      controlId: problem.ruleId === 'ALT-01' ? 'page.image.description' : null,
+      controlId:
+        problem.ruleId === 'ALT-01'
+          ? 'page.image.description'
+          : // ---- 3b order ----
+            problem.ruleId === 'AUTH-10' && last?.name === 'qti-graphic-order-interaction'
+            ? 'graphic.order.mix'
+            : null,
     };
   });
 }

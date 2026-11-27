@@ -23,6 +23,13 @@ export const GALLERY: Readonly<Record<string, GalleryEntry>> = {
   'insert.hottext': insert('hottext'),
   // ---- 3b graphic ----
   'insert.hotspot': insert('hotspot'),
+  // ---- 3b point ----
+  'insert.selectPoint': insert('select-point'),
+  'insert.positionObject': insert('position-object'),
+  // ---- 3b order ----
+  'insert.graphicOrder': insert('graphic-order'),
+  'insert.graphicAssociate': insert('graphic-associate'),
+  'insert.graphicGapMatch': insert('graphic-gap-match'), // ---- 3b graphic-gap ----
   // ---- 3c pci ----
   'insert.pci': insert('pci'),
   'insert.shortAnswer': insert('text-entry'),

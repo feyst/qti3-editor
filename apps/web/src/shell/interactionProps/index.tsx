@@ -21,6 +21,14 @@ import { MediaProperties } from './media';
 import { UploadProperties } from './upload';
 // ---- 3b graphic ----
 import { HotspotAccessibility, HotspotProperties } from './graphicHotspot';
+// ---- 3b point ----
+import { PositionProperties } from './graphicPosition';
+import { SelectPointProperties } from './graphicSelectPoint';
+// ---- 3b order ----
+import { GraphicAssociateAccessibility, GraphicAssociateProperties } from './graphicAssociate';
+import { GraphicOrderAccessibility, GraphicOrderProperties } from './graphicOrder';
+import { PointAccessibility } from './graphicPointA11y';
+import { GraphicGapMatchAccessibility, GraphicGapMatchProperties } from './graphicGapMatch'; // ---- 3b graphic-gap ----
 // ---- 3c endattempt ----
 import { CustomProperties } from './custom';
 import { EndAttemptProperties } from './endAttempt';
@@ -60,6 +68,13 @@ const PANELS: Record<string, PropsComponent> = {
   'qti-upload-interaction': UploadProperties,
   // ---- 3b graphic ----
   'qti-hotspot-interaction': HotspotProperties,
+  // ---- 3b point ----
+  'qti-select-point-interaction': SelectPointProperties,
+  'qti-position-object-stage': PositionProperties,
+  // ---- 3b order ----
+  'qti-graphic-order-interaction': GraphicOrderProperties,
+  'qti-graphic-associate-interaction': GraphicAssociateProperties,
+  'qti-graphic-gap-match-interaction': GraphicGapMatchProperties, // ---- 3b graphic-gap ----
   // ---- 3c endattempt ----
   'qti-end-attempt-interaction': EndAttemptProperties,
   'qti-custom-interaction': CustomProperties,
@@ -112,6 +127,13 @@ export function InteractionProperties({ sel }: { sel: Selected }) {
 /** The Accessibility tab of an interaction that has its own (Reading order of the graphic kinds), or `null`. */
 const ACCESSIBILITY: Record<string, PropsComponent> = {
   'qti-hotspot-interaction': HotspotAccessibility,
+  // ---- 3b order ----
+  'qti-graphic-order-interaction': GraphicOrderAccessibility,
+  'qti-graphic-associate-interaction': GraphicAssociateAccessibility,
+  'qti-graphic-gap-match-interaction': GraphicGapMatchAccessibility, // ---- 3b graphic-gap ----
+  // ---- 3b graphic ----
+  'qti-select-point-interaction': ({ ctx }) => <PointAccessibility ctx={ctx} kind="select-point" />,
+  'qti-position-object-stage': ({ ctx }) => <PointAccessibility ctx={ctx} kind="position-object" />,
 };
 
 export function InteractionAccessibility({ sel }: { sel: Selected }): ReactNode {

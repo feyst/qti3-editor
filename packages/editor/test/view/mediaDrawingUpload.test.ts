@@ -93,7 +93,9 @@ describe('media on the page', () => {
     page.run('insert.interaction', { kind: 'media', src: 'media/rain.mp4' });
     mount.querySelector<HTMLButtonElement>('[data-ix="add-track"]')?.click();
     const name = field(mount, 'track-name');
-    change(name, 'English');
+    // A row is edited while typing: `input`, not `change`.
+    name.value = 'English';
+    name.dispatchEvent(new Event('input', { bubbles: true }));
     mount.querySelector<HTMLButtonElement>('[data-ix="track-default"]')?.click();
     expect(xml(page)).toContain('label="English"');
     expect(xml(page)).toContain('default="default"');

@@ -4,11 +4,14 @@
  * `power-form`, `field`, `delimiter` and `mapping-indicator`, for single, ordered, multiple and
  * record values. Shared by the editor (live preview of the printed value) and the preview engine.
  *
- * Readings where the specification is silent or loose (to be confirmed by the spec analyst,
- * docs/besluiten/0035-printed-variable.md):
- * 1. Without `format`: an integer is formatted as `%i` (so `base` works), a float as `%g`.
+ * Readings where the specification is silent or loose are those of ADR 0035
+ * (docs/besluiten/0035-printed-variable-opmaak.md):
+ * 1. Without `format`: an integer is formatted as `%i` (so `base` works), a float as the shortest
+ *    text that reads back as the same double (ECMAScript Number::toString: plain for
+ *    1e-6 <= |x| < 1e21, otherwise `1.5e+21`); `%g` would silently lose digits. This is also the
+ *    fallback for a bad format (2) and for a float with an integer conversion (6).
  * 2. `format` is one conversion specifier, optionally with literal text around it and `%%` for a
- *    percent sign. Anything else is reported and the default format is used.
+ *    percent sign. No specifier or more than one is reported and the default format is used.
  * 3. `i` (info§2.3.4): decimal digits in `base` (2 to 36, lower case); flags and width apply as for
  *    the C integer conversions, the precision is the minimum number of digits.
  * 4. `o`, `x`, `X` of a negative integer: sign and magnitude (`-ff`), not a C unsigned wrap-around.
@@ -17,16 +20,21 @@
  *    `r R` are `g G` except that scientific form is only used when the number of significant
  *    figures is less than the number of digits left of the decimal point (info§2.3.4): small numbers
  *    stay in fixed form.
- * 6. A float with an integer conversion (`i o x X`), or an integer with `r`/`R` etc., is reported
- *    (`rp.printed-variable-format-type`); a float then uses `%g`, an integer is formatted as float.
- * 7. `power-form` applies to the scientific results: `1.5e+06` becomes `1.5 × 10⁶`; `parts` carries
- *    the exponent separately so a UI can render it as superscript.
- * 8. `index` is 1-based (as `qti-index`); out of range is ignored and reported.
+ * 6. A float with an integer conversion (`i o x X`) is reported
+ *    (`rp.printed-variable-format-type`) and uses the default of 1. An integer with `e E f g G r R`
+ *    is formatted as a float without a message (info§7.30 only restricts floats). A duration is a
+ *    float. Width and precision above 100 are limited to 100 and reported
+ *    (`rp.printed-variable-size-limit`), so a template cannot make the preview hang.
+ * 7. `power-form` applies to every result with an exponent: `1.5e+06` becomes `1.5 × 10⁶`, `e-03`
+ *    becomes `× 10⁻³`; `parts` carries the exponent separately so a UI can render it as superscript.
+ * 8. `index` is 1-based (as `qti-index`); out of range is ignored and reported. On a multiple
+ *    container it is ignored and reported (`index` exists only for ordered, info§7.30.9).
  * 9. Containers and records: every value uses the same format; the values are joined with the
  *    delimiter exactly as written (no extra space); a record without `field` prints
  *    `name<mapping-indicator>value` pairs joined with the delimiter.
  * 10. Not numbers: string and identifier as they are, boolean `true`/`false`, uri and file as
- *    their text, pair and directedPair `A B`, point `x y`. NULL (and an empty string) is ignored:
+ *    their text, pair and directedPair `A B`, point `x y`. A uri or file is a control in the
+ *    specification: its part has `kind` `uri` or `file` so a UI can make a link. NULL (and an empty string) is ignored:
  *    `text` is `null` (info§7.30: "if the variable's value is NULL then the element is ignored").
  */
 import type { ModelMessage } from '../messages';
@@ -52,6 +60,8 @@ export interface PrintedVariableOptions {
 
 export interface PrintedPart {
   readonly text: string;
+  /** The text is a uri or a file name: the specification renders it as a control to open it. */
+  readonly kind?: 'uri' | 'file';
   /** The text is an exponent of `power-form`: render it as superscript. */
   readonly superscript?: true;
 }
@@ -133,6 +143,11 @@ function sci(x: number, prec: number, upper: boolean, alt: boolean, strip: boole
 function floatBody(x: number, conv: string, prec: number, alt: boolean): Body {
   const upper = conv === conv.toUpperCase();
   switch (conv.toLowerCase()) {
+    case 's': {
+      const text = String(x);
+      const m = /^(.*)e([+-]\d+)$/.exec(text);
+      return m ? { text, sci: { mantissa: m[1] ?? text, exp: Number(m[2]) } } : { text };
+    }
     case 'f':
       return { text: fixed(x, prec) + (prec === 0 && alt ? '.' : '') };
     case 'e':
@@ -196,8 +211,19 @@ function parseFormat(format: string): Spec | undefined {
   return spec ? { before, after, ...spec } : undefined;
 }
 
+/** Largest width and precision; more is limited and reported. */
+const MAX_SIZE = 100;
+
 const DEFAULT_INTEGER = parseFormat('%i') as Spec;
-const DEFAULT_FLOAT = parseFormat('%g') as Spec;
+/** Conversion `S` is internal: the shortest text that reads back as the same double. */
+const DEFAULT_FLOAT: Spec = {
+  before: '',
+  after: '',
+  flags: '',
+  width: 0,
+  precision: undefined,
+  conv: 'S',
+};
 
 const SUPERSCRIPT: Readonly<Record<string, string>> = {
   '-': '⁻',
@@ -212,7 +238,11 @@ const SUPERSCRIPT: Readonly<Record<string, string>> = {
   '8': '⁸',
   '9': '⁹',
 };
-const superscript = (n: number): string => String(n).split('').map((c) => SUPERSCRIPT[c] ?? c).join('');
+const superscript = (n: number): string =>
+  String(n)
+    .split('')
+    .map((c) => SUPERSCRIPT[c] ?? c)
+    .join('');
 
 function pad(sign: string, body: string, spec: Spec, zeros: boolean): string {
   const length = sign.length + body.length;
@@ -289,8 +319,6 @@ function numberText(type: BaseType, v: number, c: Context, powerForm: boolean): 
       params: { conversion: spec.conv, baseType: type },
     });
     spec = DEFAULT_FLOAT;
-  } else if (isInt && !intConv && 'rR'.includes(spec.conv)) {
-    // r and R are float conversions (info§2.3.4), but an integer with a precision is fine as a float.
   }
   return isInt && intConv ? formatInteger(v, spec, c.base) : formatFloat(v, spec, powerForm);
 }
@@ -314,6 +342,9 @@ function scalarParts(type: BaseType, v: Scalar, c: Context): PrintedPart[] | nul
     case 'directedPair':
     case 'point':
       return [{ text: (v as readonly unknown[]).map(String).join(' ') }];
+    case 'uri':
+    case 'file':
+      return [{ text: String(v), kind: type }];
     default:
       return [{ text: String(v) }];
   }
@@ -346,6 +377,15 @@ export function formatPrintedVariable(
     format = parseFormat(options.format);
     if (!format)
       messages.push({ code: 'rp.printed-variable-bad-format', params: { format: options.format } });
+    else if (format.width > MAX_SIZE || (format.precision ?? 0) > MAX_SIZE) {
+      messages.push({ code: 'rp.printed-variable-size-limit', params: { limit: MAX_SIZE } });
+      format = {
+        ...format,
+        width: Math.min(format.width, MAX_SIZE),
+        precision:
+          format.precision === undefined ? undefined : Math.min(format.precision, MAX_SIZE),
+      };
+    }
   }
   let base = options.base ?? 10;
   if (!Number.isInteger(base) || base < 2 || base > 36) {
@@ -388,6 +428,8 @@ export function formatPrintedVariable(
     }
     return done(scalarParts(value.baseType, item, c));
   }
+  if (value.cardinality === 'multiple' && options.index !== undefined)
+    messages.push({ code: 'rp.printed-variable-index-ignored', params: { index: options.index } });
   const lists = value.value.map((s) => scalarParts(value.baseType, s, c) ?? []);
   return done(join(lists, delimiter));
 }

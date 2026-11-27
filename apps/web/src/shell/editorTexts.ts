@@ -9,7 +9,10 @@ import {
   PROBLEM_TEXTS,
   MATCH_TEXTS,
   GRAPHIC_CANVAS_TEXTS,
+  GRAPHIC_GAP_TEXTS, // ---- 3b graphic-gap ----
   GRAPHIC_TEXTS,
+  GRAPHIC_ORDER_TEXTS, // ---- 3b order ----
+  POINT_TEXTS, // ---- 3b point ----
   TEXT_TEXTS,
   INSERT_REASONS,
   OVERIGE_TEXTS,
@@ -331,7 +334,10 @@ export const EDITOR_RESOURCES: Record<string, string> = {
   ...MATCH_TEXTS,
   ...TEXT_TEXTS,
   ...GRAPHIC_CANVAS_TEXTS,
+  ...GRAPHIC_GAP_TEXTS, // ---- 3b graphic-gap ----
   ...GRAPHIC_TEXTS,
+  ...GRAPHIC_ORDER_TEXTS, // ---- 3b order ----
+  ...POINT_TEXTS, // ---- 3b point ----
   ...OVERIGE_TEXTS,
   ...COMMAND_TEXTS,
   ...APP_TEXTS,
