@@ -80,7 +80,7 @@ for (let i = 0; i < 3; i++) {
 const struct = await page.evaluate(() => { const r = qte.item().rp.rules; return r.length + ':' + r[0].br.map((b) => b.t + b.rules.length).join(','); });
 t.log('  ' + struct + ' ' + JSON.stringify(await rowsText()));
 t.expect(struct === '1:if1,else3', 'structure: one If (3 points) with an Otherwise holding the three standard rules');
-t.expect((await page.textContent('.rulesumm')).includes('If question 1 is correct and question 2 is correct: SCORE becomes 3; otherwise'), 'plain-language summary reads the rule aloud');
+t.expect((await page.textContent('.rulesumm')).replace(/\s+/g, ' ').includes('If question 1 is correct and question 2 is correct:SCORE becomes 3.Otherwise:SCORE becomes 0.If question 1 is correct:SCORE becomes SCORE + 1.'), 'plain-language summary reads the rules as nested sentences');
 const rowLabel = await page.$eval('tr[data-row]', (r) => r.getAttribute('aria-label'));
 t.expect(rowLabel.includes('If question 1 is correct and question 2 is correct, then'), 'the treegrid row has the sentence as its name (screen reader reads the rule)');
 // tester: both correct gives 3, above MAXSCORE 2
@@ -104,10 +104,11 @@ t.expect(await score() === '1.0', 'tester: question 2 wrong gives 1.0 (the sum)'
 tc = await testCol(); t.log('  ' + JSON.stringify(tc));
 t.expect(tc[0].includes('FALSE') && tc[0].includes('skipped') && tc[2].includes('taken'), 'Test column: If FALSE → skipped, Otherwise taken');
 await t.focus('t-save'); await t.key('Enter', 'save second test');
+await t.focus('t-RESPONSE_2'); await page.fill('[data-k="t-RESPONSE_2"]', '12'); await t.key('Tab');
 await t.focus('t-RESPONSE_1-none'); await t.key('Space', 'no answer to question 1');
 tc = await testCol(); t.log('  ' + JSON.stringify(tc));
 t.expect(tc[0].includes('NULL') && tc[0].includes('NULL counts as not true'), 'NULL is explained where it happens: the If is skipped');
-await t.focus('t-RESPONSE_1-AMS'); await t.key('Space');
+await t.focus('t-RESPONSE_1-AMS'); await t.key('Space'); await t.focus('t-RESPONSE_2'); await page.fill('[data-k="t-RESPONSE_2"]', '11'); await t.key('Tab');
 await t.focus('row-' + await page.evaluate(() => qte.item().rp.rules[0].br[0].u));
 await t.focus('t-eval'); await t.key('Enter', 'Evaluate selected rule');
 t.expect(await page.$('#evalbox') !== null, 'Evaluate formula dialog opens');

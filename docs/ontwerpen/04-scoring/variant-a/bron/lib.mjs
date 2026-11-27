@@ -65,7 +65,8 @@ export async function open(engine, { width = 1400, height = 1000 } = {}) {
     async type(s) { await page.keyboard.type(s, { delay: 2 }); return t.check('type ' + s); },
     async focus(k) { await page.focus(`[data-k="${k}"]`); return t.check('focus ' + k); },
     async click(sel) { await page.click(sel); return t.check('click ' + sel); },
-    async axe(name) { const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze(); log(`AXE ${name}: ${r.violations.length ? r.violations.map((v) => `${v.id} (${v.nodes.length}) ${v.nodes[0].target}`).join('; ') : 'clean'}`); },
+    async axe(name) { if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name.replace(/[^\w]+/g, '-') + '.png') });
+      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze(); log(`AXE ${name}: ${r.violations.length ? r.violations.map((v) => `${v.id} (${v.nodes.length}) ${v.nodes[0].target}`).join('; ') : 'clean'}`); },
     expect(cond, msg) { if (!cond) { log('○ FAILED: ' + msg); t.fails++; } else log('  ✓ ' + msg); },
     fails: 0,
     async done() { const paths = await page.evaluate(() => [...document.querySelectorAll('#paths li')].map((l) => (l.classList.contains('done') ? '✓ ' : '· ') + l.textContent)); log(paths.join('\n')); log(`BODY ${body}`); log(`errors: ${errors.length}${errors.length ? '\n' + errors.join('\n') : ''}`); await browser.close(); srv.close(); },

@@ -59,27 +59,11 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.7% (673/7705)*
 ## Spec-bound tests
 
 - Tests that name a spec reference: 1731; linked to at least one matrix row: 1678.
-- References to a section without a matrix row: 30.
+- References to a section without a matrix row, in tests that link to no row at all: 21.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 14.
 - References that match no matrix row (typo or stale anchor): 0.
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute): 87 test refs, 17 distinct anchors.
-  - `impl§3.7.9.3#audio-and-video-tracks` (4 tests)
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 3 test refs, 1 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (3 tests)
-  - `info§2.11#Main2p11` (13 tests)
-  - `info§2.2.1#Lifecycle` (4 tests)
-  - `info§2.2.2#Variables` (9 tests)
-  - `info§2.4#Main2p4` (4 tests)
-  - `info§2.5.1#RPTemplate` (6 tests)
-  - `info§2.7#Main2p7` (2 tests)
-  - `info§2.8.2#Main2p8p2` (2 tests)
-  - `info§2.8.3#Main2p8p3` (2 tests)
-  - `info§2.8#Main2p8` (2 tests)
-  - `info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration` (2 tests)
-  - `info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response` (16 tests)
-  - `info§6.50#Abstract_TemplateRuleGroup` (3 tests)
-  - `info§7.9#Derived_Coords` (7 tests)
-  - `info§8.13#Enumerated_BaseTypeEnum` (3 tests)
-  - `info§8.29#Enumerated_ShapeEnum` (5 tests)
 
 ## Exceptions
 

@@ -214,6 +214,8 @@ function ensureOutcome(it, id, b, c = 'single') { let d = outcome(it, id); if (!
 function syncAuto(it) {
   if (it.rp.mode !== 'auto') return;
   it._auto = autoRp(it);
+  // ADR 0014: a template address as read (any known spelling) is kept until the author changes the scoring
+  if (it.rp.readTemplate && it._auto.template && it.rp.readTemplate.replace(/\.xml$/, '').endsWith(it._auto.template.replace(/.*\//, '').replace('.xml', ''))) it._auto = { ...it._auto, template: it.rp.readTemplate };
   const ext = it.qs.filter((q) => q.score.how === 'external');
   const auto = it.qs.filter(scored);
   const score = ensureOutcome(it, 'SCORE', 'float');

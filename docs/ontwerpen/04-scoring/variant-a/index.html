@@ -431,7 +431,7 @@ table.vt tr.builtin td, table.vt tr.builtin th { color: var(--qe-text-muted); }
 .fbar { display: grid; grid-template-columns: 170px auto minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 6px 10px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule-strong); flex: none; position: relative; }
 .namebox { height: var(--qe-h-ctrl); }
 .fx { font: italic 600 14px/1 var(--qe-font-page); }
-.finput { width: 100%; height: 30px; font: 14px/1 var(--qe-font-mono); background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 0 8px; }
+.finput { width: 100%; height: 30px; font: 14px/normal var(--qe-font-mono); background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 0 8px; }
 .finput[readonly] { background: var(--qe-panel); color: var(--qe-text-muted); }
 .finput:focus-visible { outline-offset: -1px; box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-accent); }
 .fbtns { display: flex; gap: 2px; }
@@ -446,6 +446,7 @@ table.vt tr.builtin td, table.vt tr.builtin th { color: var(--qe-text-muted); }
 .rulesumm { margin: 0 0 12px; border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); background: var(--qe-panel); }
 .rulesumm > summary { padding: 6px 10px; font-weight: var(--qe-weight-semibold); cursor: default; }
 .rulesumm ol { margin: 0 0 8px; padding: 0 12px 0 34px; }
+.rulesumm ul { margin: 2px 0; padding-left: 20px; list-style: none; }
 .rulesumm li { margin: 2px 0; }
 table.tg { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); table-layout: fixed; }
 table.tg th { text-align: left; font-weight: var(--qe-weight-semibold); color: var(--qe-text-muted); font-size: var(--qe-fs-s); padding: 4px 8px; border-bottom: 1px solid var(--qe-rule-strong); background: var(--qe-panel); }
@@ -525,6 +526,8 @@ pre.xml { margin: 0; padding: 12px 16px; font: 12px/1.45 var(--qe-font-mono); wh
   .badge, .tbtn[aria-pressed="true"], .views button[aria-pressed="true"], .sheettab[aria-selected="true"], table.tg tbody tr[aria-selected="true"] td, table.vt tbody tr[aria-selected="true"] td { border: 1px solid CanvasText; forced-color-adjust: auto; }
   .pic .area { stroke: CanvasText; }
   .evalbox u { text-decoration-color: Highlight; }
+  .btn.primary { background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; }
+  .obj.is-sel > .otab { background: Canvas; color: CanvasText; border-color: CanvasText; }
 }
 </style>
 </head>
@@ -1199,6 +1202,8 @@ function ensureOutcome(it, id, b, c = 'single') { let d = outcome(it, id); if (!
 function syncAuto(it) {
   if (it.rp.mode !== 'auto') return;
   it._auto = autoRp(it);
+  // ADR 0014: a template address as read (any known spelling) is kept until the author changes the scoring
+  if (it.rp.readTemplate && it._auto.template && it.rp.readTemplate.replace(/\.xml$/, '').endsWith(it._auto.template.replace(/.*\//, '').replace('.xml', ''))) it._auto = { ...it._auto, template: it.rp.readTemplate };
   const ext = it.qs.filter((q) => q.score.how === 'external');
   const auto = it.qs.filter(scored);
   const score = ensureOutcome(it, 'SCORE', 'float');
@@ -1380,7 +1385,7 @@ const ui = (it = cur()) => (it.ui ||= { selRule: null, selDecl: 'SCORE', openQ: 
 
 // ---- undo: a snapshot of what is written to QTI (plus editor-only drafts and test cases) -------------------------
 const snap = (it) => JSON.stringify({ qs: it.qs, decls: it.decls, rp: it.rp, grade: it.grade, tests: it.tests, title: it.title });
-function change(fn, msg) { const it = cur(); S.undo.push({ i: S.cur, s: snap(it) }); S.redo = []; fn(it); delete it._auto; syncAuto(it); if (msg) say(msg); later(); }
+function change(fn, msg) { const it = cur(); S.undo.push({ i: S.cur, s: snap(it) }); S.redo = []; delete it.rp.readTemplate; fn(it); delete it._auto; syncAuto(it); if (msg) say(msg); later(); }
 function undo() { const u = S.undo.pop(); if (!u) return say('Nothing to undo'); const it = S.items[u.i]; S.redo.push({ i: u.i, s: snap(it) }); Object.assign(it, JSON.parse(u.s)); delete it._auto; S.cur = u.i; say('Undone'); render(); }
 function redo() { const u = S.redo.pop(); if (!u) return; const it = S.items[u.i]; S.undo.push({ i: u.i, s: snap(it) }); Object.assign(it, JSON.parse(u.s)); delete it._auto; say('Redone'); render(); }
 function say(msg) { S.toast = msg; const l = $('#live'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); } }
@@ -1402,6 +1407,7 @@ function renderAll() {
   const it = cur(); ui(it);
   document.querySelector('#app').classList.toggle('show-qn', S.showQn);
   $('#wtitle').textContent = `${it.file} — QTI Editor`;
+  if (S.view === 'scoring') LAST_RUN = { file: it.file, res: runScoring(it, answersOf(it)) };
   renderMenubar(); renderToolbar(); renderTabs(); renderBody(); renderSide(); renderStatus();
 }
 
@@ -1419,7 +1425,7 @@ function renderMenubar() {
   mb.innerHTML = MENUS().map(([t, items], i) => `<li role="none"><button class="mtop" role="menuitem" aria-haspopup="menu" aria-expanded="${S.menu === i}" data-k="menu-${i}" data-menu="${i}" tabindex="${i === 0 ? 0 : -1}">${t}</button>${S.menu === i ? `<ul class="menu" role="menu" aria-label="${t}">${items.map((x, j) => (x === '-' ? '<li role="separator" class="msep"></li>' : `<li role="none"><button class="mi" role="menuitem" tabindex="-1" data-mi="${i}:${j}" data-k="mi-${i}-${j}">${h(x[0])}${x[2] ? `<span class="k">${x[2]}</span>` : ''}</button></li>`)).join('')}</ul>` : ''}</li>`).join('');
 }
 function openMenu(i, focusFirst = true) { S.menu = i; renderMenubar(); if (focusFirst) $('#menubar .menu .mi')?.focus(); }
-function closeMenu(refocus = true) { const i = S.menu; S.menu = null; renderMenubar(); if (refocus && i !== null) $(`[data-k="menu-${i}"]`)?.focus(); }
+function closeMenu(refocus = true) { const i = S.menu; S.menu = null; renderMenubar(); const back = S.menuReturn && $(`[data-k="${S.menuReturn}"]`); S.menuReturn = null; if (refocus && back) back.focus(); else if (refocus && i !== null) $(`[data-k="menu-${i}"]`)?.focus(); }
 
 // ---- toolbar ----------------------------------------------------------------------------------------------------
 function tb(label, act, o = {}) { return `<button class="tbtn" type="button" data-act="${act}" data-k="tb-${act}"${o.pressed !== undefined ? ` aria-pressed="${o.pressed}"` : ''}${o.dis ? ' aria-disabled="true"' : ''}${o.title ? ` title="${h(o.title)}"` : ''}${o.lbl ? ` aria-label="${h(o.lbl)}"` : ''}>${o.icon || ''}${o.icon && o.lbl ? '' : h(label)}</button>`; }
@@ -1441,6 +1447,8 @@ function renderToolbar() {
     html = `<span class="tb-lbl">${it.rp.mode === 'auto' ? 'Standard scoring' : 'Custom rules'}</span>${it.rp.mode === 'auto' ? tb('Edit rules myself…', 'tocustom') : tb('Show rules', 'gorules')}`;
   } else html = `<span class="tb-lbl">QTI as it would be saved (read-only)</span>`;
   $('#toolbar').innerHTML = html;
+  const btns = [...document.querySelectorAll('#toolbar .tbtn')]; const keep = btns.find((b) => b.dataset.k === S.tbFocus) || btns[0];
+  btns.forEach((b) => { b.tabIndex = b === keep ? 0 : -1; });
 }
 
 // ---- document tabs, body, side ------------------------------------------------------------------------------------
@@ -1540,9 +1548,10 @@ function usedBy(it, rid) {
 }
 function modeBanner(it, where) {
   const rp = effectiveRp(it); const custom = it.rp.mode === 'custom';
+  if (custom && it.rp.templateName) return `<div class="mode custom" role="note"><div class="txt"><b>The 1EdTech template ${h(it.rp.templateName)} decides the score</b> (read from the file and kept exactly, also its address). It is not one the standard scoring writes, so the editor leaves it alone. Its rules are shown on the Rules sheet.</div><div class="acts"><button type="button" class="btn" data-act="tocustom" data-k="b-tocustom-${where}">Edit rules myself…</button><button type="button" class="btn" data-act="toauto" data-k="b-toauto-${where}">Back to standard…</button></div></div>`;
   if (custom) {
     const back = canGoBack(it);
-    return `<div class="mode custom" role="note"><div class="txt"><b>Your own rules decide the score</b> (Rules sheet). ${where === 'points' ? 'The tables below still say how many points each answer is worth wherever a rule uses them, but new questions are not added to the score automatically.' : 'The editor no longer rewrites these rules when questions change.'} ${back ? '<br><span class="ok-t">These rules give exactly the standard scoring, so you can go back without losing anything.</span>' : ''}</div><div class="acts">${where !== 'rules' ? '<button type="button" class="btn" data-act="gorules" data-k="b-gorules">Show rules</button>' : ''}<button type="button" class="btn" data-act="toauto" data-k="b-toauto-${where}">Back to standard${back ? '' : '…'}</button></div></div>`;
+    return `<div class="mode custom" role="note"><div class="txt"><b>Your own rules decide the score</b> (Rules sheet). ${where === 'points' ? 'The tables below still say how many points each answer is worth wherever a rule uses them, but new questions are not added to the score automatically.' : 'The editor no longer rewrites these rules when questions change.'} ${back ? '<br><span class="ok-t">These rules give exactly the standard scoring, so you can go back without losing anything.</span>' : ''}${it.rp.template ? `<br><span class="warn-t">The file also names the template ${h(it.rp.template.replace(/.*\//, ''))}; your rules take precedence (RPT-02). Both are kept until you change the scoring.</span>` : ''}</div><div class="acts">${where !== 'rules' ? '<button type="button" class="btn" data-act="gorules" data-k="b-gorules">Show rules</button>' : ''}<button type="button" class="btn" data-act="toauto" data-k="b-toauto-${where}">Back to standard${back ? '' : '…'}</button></div></div>`;
   }
   const what = rp.kind === 'template' ? `the 1EdTech template <b>${h(rp.template.replace(/.*\//, '').replace('.xml', ''))}</b> (every player knows it by name)` : rp.kind === 'standard' ? 'rules the editor writes out from this sheet (standard form, ADR 0029)' : 'nothing yet: no question has a correct answer or points';
   return `<div class="mode" role="note"><div class="txt"><b>Standard scoring.</b> The item score <span class="mono">SCORE</span> is the sum of the points per question; the editor keeps it up to date. Written as ${what}.</div><div class="acts"><button type="button" class="btn" data-act="tocustom" data-k="b-tocustom-${where}">Edit rules myself…</button></div></div>`;
@@ -1609,7 +1618,7 @@ function areaEditor(it, q) {
   const key = q.correct[0] ? q.correct[0].split(/\s+/).map(Number) : null;
   return `<div class="areabox"><div class="pic" tabindex="0" data-pic="${R}" data-k="pic-${R}" role="application" aria-roledescription="drawing area" aria-label="Areas on the picture of question ${q.n}. Area ${sel + 1} of ${a.entries.length} selected: ${h(a.entries[sel]?.shape || '')} ${h(a.entries[sel]?.coords || '')}. Arrow keys move it by 1 pixel, Shift+arrows by 10, Alt+arrows change its size, Tab moves on." style="width:${q.w}px;height:${q.h}px"><img src="${h(q.img)}" alt="" width="${q.w}" height="${q.h}"><svg class="ov" width="${q.w}" height="${q.h}" viewBox="0 0 ${q.w} ${q.h}" aria-hidden="true">${a.entries.map(shape).join('')}${key ? `<circle class="key" cx="${key[0]}" cy="${key[1]}" r="4"/>` : ''}</svg></div>
     <div><table class="t"><caption class="sr">Areas with points for question ${q.n}</caption><thead><tr><th scope="col">#</th><th scope="col">Shape</th><th scope="col">Coordinates (pixels)</th><th scope="col" class="n">Points</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>
-    ${a.entries.map((e, i) => `<tr${i === sel ? ' aria-current="true"' : ''}><th scope="row"><button type="button" class="btn small" data-asel="${R}|${i}" data-k="asel-${R}-${i}" aria-pressed="${i === sel}">${i + 1}</button></th><td>${h(e.shape)}</td><td><input class="inp mono" style="width:170px" type="text" value="${h(e.coords)}" data-acoords="${R}|${i}" data-k="acoords-${R}-${i}" aria-label="Coordinates of area ${i + 1}"></td><td class="n"><input class="num" type="text" value="${h(e.val)}" data-aval="${R}|${i}" data-k="aval-${R}-${i}" aria-label="Points for area ${i + 1}"></td><td><button type="button" class="btn small" data-adel="${R}|${i}" data-k="adel-${R}-${i}" aria-label="Remove area ${i + 1}">${I.x}</button></td></tr>`).join('')}</tbody></table>
+    ${a.entries.map((e, i) => `<tr${i === sel ? ' aria-current="true"' : ''}><th scope="row"><button type="button" class="btn small" data-asel="${R}|${i}" data-k="asel-${R}-${i}" aria-pressed="${i === sel}">${i + 1}</button></th><td>${h(e.shape)}${e.shape === 'default' ? '<div class="help">whole picture</div>' : /%/.test(e.coords) ? '<div class="warn-t">percent: written as pixels only (ADR 0030, COORDS-01)</div>' : ''}</td><td><input class="inp mono" style="width:170px" type="text" value="${h(e.coords)}" data-acoords="${R}|${i}" data-k="acoords-${R}-${i}" aria-label="Coordinates of area ${i + 1}"></td><td class="n"><input class="num" type="text" value="${h(e.val)}" data-aval="${R}|${i}" data-k="aval-${R}-${i}" aria-label="Points for area ${i + 1}"></td><td><button type="button" class="btn small" data-adel="${R}|${i}" data-k="adel-${R}-${i}" aria-label="Remove area ${i + 1}">${I.x}</button></td></tr>`).join('')}</tbody></table>
     <div class="row-flex"><button type="button" class="btn small" data-aadd="${R}|circle" data-k="aadd-c-${R}">${I.plus}Circle</button><button type="button" class="btn small" data-aadd="${R}|rect" data-k="aadd-r-${R}">${I.plus}Rectangle</button><span class="help">Drawing works as for hotspots (ADR 0027): drag on the picture, or use the keys.</span></div>
     ${boundsRow(q, a, 'area')}</div></div>`;
 }
@@ -1777,17 +1786,17 @@ function rulesSheet(it) {
 }
 function summaryList(it, rules) {
   const env = envOf(it); const s = (n) => { try { return sayExpr(n, env); } catch { return '…'; } };
+  const list = (rs) => (rs.length ? `<ul>${rs.map((r) => `<li>${one(r)}</li>`).join('')}</ul>` : '<ul><li>nothing</li></ul>');
   const one = (r) => {
-    if (r.t === 'cond') return r.br.map((b) => `${b.t === 'if' ? 'If' : b.t === 'else-if' ? 'otherwise, if' : 'otherwise'} ${b.x ? s(b.x) : ''}${b.t === 'else' ? '' : ''}: ${b.rules.map(one).join('; ') || 'nothing'}`).join('; ');
-    if (r.t === 'set') return `${r.id} becomes ${r.x ? s(r.x) : '…'}`;
-    if (r.t === 'lookup') return `${r.id} is looked up from ${r.x ? s(r.x) : '…'}`;
-    if (r.t === 'exit') return 'stop';
-    if (r.t === 'frag') return r.rules.map(one).join('; ');
-    return `rules from ${r.href}`;
+    if (r.t === 'cond') return r.br.map((b) => `${b.t === 'if' ? 'If' : b.t === 'else-if' ? 'Otherwise, if' : 'Otherwise'}${b.t === 'else' ? '' : ' ' + (b.x ? h(s(b.x)) : '…')}:${list(b.rules)}`).join('');
+    if (r.t === 'set') return `${h(r.id)} becomes ${r.x ? h(s(r.x)) : '…'}.`;
+    if (r.t === 'lookup') return `${h(r.id)} is looked up in its table with ${r.x ? h(s(r.x)) : '…'}.`;
+    if (r.t === 'exit') return 'Stop.';
+    if (r.t === 'frag') return `Group:${list(r.rules)}`;
+    return `Rules from ${h(r.href)}.`;
   };
-  return rules.map((r) => `<li>${h(one(r))}.</li>`).join('');
+  return rules.map((r) => `<li>${one(r)}</li>`).join('');
 }
-
 // ---- formula bar -------------------------------------------------------------------------------------------------------
 function selectedRow(it) { const { rows } = rowsOf(it); return rows.find((r) => r.u === ui(it).selRule) || null; }
 function formulaBar(it) {
@@ -1870,7 +1879,7 @@ function acceptAc() {
 function commitFormula(it, opts = {}) {
   const inp = $('#finput'); const row = selectedRow(it); if (!inp || !editableRow(it, row)) return true;
   const text = inp.value; const t = rowTarget(row); const before = formulaOf(row);
-  if (text === before && t.draft === undefined && !t.draftNew) return true;
+  if (text === before && t.draft === undefined && !t.draftNew) { if (opts.back) { S.focusAfter = 'row-' + row.u; render(); } return true; }
   let node = null; let msg = '';
   try { node = parseFormula(text); } catch (e) { msg = e.message; }
   let errs = [];
@@ -1969,8 +1978,8 @@ function standardTwin(it) {
 const canGoBack = (it) => it.rp.mode === 'custom' && !!standardTwin(it);
 function toCustom() {
   const it = cur();
-  if (it.rp.mode === 'custom') return;
-  const rp = effectiveRp(it);
+  if (it.rp.mode === 'custom' && !it.rp.templateName) return;
+  const rp = it.rp.templateName ? { template: it.rp.template, rules: [], kind: 'template' } : effectiveRp(it);
   openDialog({ title: 'Edit the rules yourself?', body: `<p>From now on you decide how the score is calculated, on the Rules sheet.</p><ul class="plain">
       <li>The editor writes the rules it uses now as your starting point${rp.kind === 'template' ? ` (the template ${h(rp.template.replace(/.*\//, '').replace('.xml', ''))}, written out)` : ''}. <b>The score does not change.</b></li>
       <li>New questions are <b>no longer added</b> to the score automatically.</li>
@@ -2064,6 +2073,7 @@ function openInsertFunction() {
       return false;
     } });
 }
+const OPND = { and: 'true/false', or: 'true/false', not: 'true/false', 'any-n': 'true/false', match: 'any value (both the same kind)', equal: 'number', 'equal-rounded': 'number', lt: 'number', lte: 'number', gt: 'number', gte: 'number', 'duration-lt': 'time (seconds)', 'duration-gte': 'time (seconds)', 'string-match': 'text', substring: 'text', 'pattern-match': 'text', 'is-null': 'any value', inside: 'point or list of points', sum: 'number or list of numbers', product: 'number or list of numbers', subtract: 'number', divide: 'number', power: 'number', 'integer-divide': 'whole number', 'integer-modulus': 'whole number', 'integer-to-float': 'whole number', round: 'number', 'round-to': 'number', truncate: 'number', min: 'number or list of numbers', max: 'number or list of numbers', gcd: 'whole number or list', lcm: 'whole number or list', 'math-operator': 'number', 'stats-operator': 'list of numbers', multiple: 'value or list (same kind)', ordered: 'value or ordered list', 'container-size': 'list', member: ['single value', 'list'], contains: ['list', 'list of the same kind'], delete: ['single value', 'list'], index: 'ordered list', random: 'list', repeat: 'value or ordered list', 'field-value': 'record', 'custom-operator': 'any value' };
 /** Function arguments: one field per value and setting, with the expected type and the value with the current test answers. */
 function innermostCall(n, caret) {
   let best = null;
@@ -2083,7 +2093,8 @@ function openArguments(text, caret) {
   const vars = (kind) => [...it.qs.map((q) => [q.rid, `Question ${q.n}`]), ...(kind === 'any' ? it.decls.map((d) => [d.id, KIND_LABEL[d.kind]]) : [])];
   const draw = (dl) => {
     const opn = (i) => (f.opn[i] || (f.opn[0] ? `${f.opn[0]} ${f.ops[1] === Infinity ? i + 1 : ''}` : `Value ${i + 1}`)).trim();
-    const argHtml = st.args.map((a, i) => `<div class="argrow"><label for="arg-${i}">${h(opn(i))}</label><input class="inp mono" id="arg-${i}" type="text" value="${h(a)}" data-arg="${i}" spellcheck="false"><span class="val" id="argv-${i}">${h(valueOf(a))}</span>${f.ops[1] === Infinity && st.args.length > f.ops[0] ? `<button type="button" class="btn small" data-argdel="${i}" aria-label="Remove ${h(opn(i))}">${I.x}</button>` : '<span></span>'}</div>`).join('');
+    const otype = (i) => { const o = OPND[f.q]; return Array.isArray(o) ? o[i] || o[o.length - 1] : o || 'value'; };
+    const argHtml = st.args.map((a, i) => `<div class="argrow"><label for="arg-${i}">${h(opn(i))}<span class="help" style="display:block">${h(otype(i))}</span></label><input class="inp mono" id="arg-${i}" type="text" value="${h(a)}" data-arg="${i}" spellcheck="false"><span class="val" id="argv-${i}">${h(valueOf(a))}</span>${f.ops[1] === Infinity && st.args.length > f.ops[0] ? `<button type="button" class="btn small" data-argdel="${i}" aria-label="Remove ${h(opn(i))}">${I.x}</button>` : '<span></span>'}</div>`).join('');
     const attrHtml = f.attrs.filter(([, , x = {}]) => !x.test || !f.item || true).map(([a, kind, x = {}]) => {
       const v = st.at[a] ?? '';
       const ctl = kind === 'enum' ? `<select class="sel" id="at-${a}" data-at="${a}"><option value="">${x.def ? `(default: ${x.def})` : x.req ? '(choose)' : '(none)'}</option>${x.v.map((o) => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select>` : kind === 'bool' ? `<select class="sel" id="at-${a}" data-at="${a}"><option value="">${x.def ? `(default: ${x.def})` : '(choose)'}</option><option${v === 'true' ? ' selected' : ''}>true</option><option${v === 'false' ? ' selected' : ''}>false</option></select>` : `<input class="inp mono" id="at-${a}" type="text" value="${h(v)}" data-at="${a}" placeholder="${x.def ? 'default ' + x.def : x.req ? 'required' : ''}">`;
@@ -2185,7 +2196,7 @@ function openKeys() {
 // ---- Try scoring (score tester) -------------------------------------------------------------------------------------
 function answersOf(it) { return (S.answers[it.file] ||= {}); }
 function tryPane(it) {
-  const A = answersOf(it); const res = runScoring(it, A); LAST_RUN = { file: it.file, res };
+  const A = answersOf(it); const res = LAST_RUN.res;
   const seen = (S.seen['max-' + it.file] ||= 0); const sc = res.outcomes.SCORE; const scv = sc && sc.cardinality === 'single' ? sc.value : null;
   if (typeof scv === 'number' && scv > seen) S.seen['max-' + it.file] = scv;
   const mx = outcome(it, 'MAXSCORE'); const mxv = mx?.def?.[0] ? +mx.def[0].text : null;
@@ -2194,7 +2205,7 @@ function tryPane(it) {
     const a = A[q.rid]; let inp = '';
     if (q.kind === 'choice' && q.card === 'single') inp = [...q.choices.map((c) => `<label class="opt"><input type="radio" name="t-${q.rid}" value="${h(c.id)}" data-ans="${q.rid}" data-k="t-${q.rid}-${h(c.id)}"${a === c.id ? ' checked' : ''}>${h(c.text)}</label>`), `<label class="opt"><input type="radio" name="t-${q.rid}" value="" data-ans="${q.rid}" data-k="t-${q.rid}-none"${!a ? ' checked' : ''}><span class="muted">No answer</span></label>`].join('');
     else if (q.kind === 'choice') inp = q.choices.map((c) => `<label class="opt"><input type="checkbox" value="${h(c.id)}" data-ansm="${q.rid}" data-k="t-${q.rid}-${h(c.id)}"${(a || []).includes(c.id) ? ' checked' : ''}>${h(c.text)}</label>`).join('');
-    else if (q.kind === 'select-point') { const [x, y] = (a || '').split(' '); inp = `<span class="row-flex" style="margin:0"><label>x <input class="num" type="text" value="${h(x || '')}" data-ansx="${q.rid}" data-k="t-${q.rid}-x"></label><label>y <input class="num" type="text" value="${h(y || '')}" data-ansy="${q.rid}" data-k="t-${q.rid}-y"></label></span>`; }
+    else if (q.kind === 'select-point') { const [x0, y0] = (a || '').split(' '); const x = A['_x_' + q.rid] ?? x0; const y = A['_y_' + q.rid] ?? y0; inp = `<span class="row-flex" style="margin:0"><label>x <input class="num" type="text" value="${h(x || '')}" data-ansx="${q.rid}" data-k="t-${q.rid}-x"></label><label>y <input class="num" type="text" value="${h(y || '')}" data-ansy="${q.rid}" data-k="t-${q.rid}-y"></label></span>`; }
     else inp = `<input class="inp" type="text" value="${h(a ?? '')}" data-ans="${q.rid}" data-k="t-${q.rid}" aria-label="Answer to question ${q.n}"${q.kind === 'slider' ? ` inputmode="numeric" placeholder="${q.lo}–${q.hi}"` : ''}>`;
     return `<fieldset><legend>Question ${q.n}</legend><div class="help" style="margin-bottom:4px">${h(q.prompt)}</div>${inp}${res.bad.includes(q) ? `<div class="err">Not ${art(plainType({ b: q.bt, c: 'single' }))}: a player would not accept this.</div>` : ''}</fieldset>`;
   }).join('');
@@ -2205,7 +2216,7 @@ function tryPane(it) {
   const drafts = countDrafts(it.rp.rules);
   if (drafts) warn.push(`<div class="warnbox">${drafts} draft rule${drafts > 1 ? 's are' : ' is'} not run: drafts are not in the file.</div>`);
   const tests = it.tests || [];
-  const testRows = tests.map((t, i) => { const r = runScoring(it, t.answers).outcomes.SCORE; const now = fmtVal(r); return `<tr><td>${h(Object.entries(t.answers).map(([k, v]) => `${k.replace('RESPONSE', 'Q').replace('Q_', 'Q')}: ${Array.isArray(v) ? v.join('+') : v || '—'}`).join(', '))}</td><td class="n mono">${h(t.expect)}</td><td class="n mono">${h(now)}</td><td>${now === t.expect ? '<span class="ok-t">✓ same</span>' : '<span class="err-t">✗ changed</span>'}</td><td><button type="button" class="btn small" data-tdel="${i}" data-k="tdel-${i}" aria-label="Remove test ${i + 1}">${I.x}</button></td></tr>`; }).join('');
+  const testRows = tests.map((t, i) => { const r = runScoring(it, t.answers).outcomes.SCORE; const now = fmtVal(r); return `<tr><td>${h(Object.entries(t.answers).filter(([k]) => !k.startsWith('_')).map(([k, v]) => `${k.replace('RESPONSE', 'Q').replace('Q_', 'Q')}: ${Array.isArray(v) ? v.join('+') : v || '—'}`).join(', '))}</td><td class="n mono">${h(t.expect)}</td><td class="n mono">${h(now)}</td><td>${now === t.expect ? '<span class="ok-t">✓ same</span>' : '<span class="err-t">✗ changed</span>'}</td><td><button type="button" class="btn small" data-tdel="${i}" data-k="tdel-${i}" aria-label="Remove test ${i + 1}">${I.x}</button></td></tr>`; }).join('');
   return `<div class="try"><p class="help" style="margin-top:0">Answer as a student would. The score is worked out at once by the scoring engine, rule by rule; the Rules sheet shows what each rule did.</p>
     ${qset}<div class="row-flex" style="margin:0"><button type="button" class="btn" data-act="t-correct" data-k="t-correct">Use correct answers</button><button type="button" class="btn" data-act="t-clear" data-k="t-clear">Clear</button></div>
     <div class="result" role="status" aria-live="polite" aria-label="Result"><table><tbody>${outs.map(([k, v]) => `<tr data-out="${h(k)}"${k === 'SCORE' ? ' class="big"' : ''}><th scope="row">${h(k)}</th><td>${h(fmtVal(v))}</td></tr>`).join('')}</tbody></table></div>
@@ -2302,7 +2313,7 @@ function act(a, t) {
   if (a === 'newvar') return openNewVariable();
   if (a === 'grade') return openGrade();
   if (a === 'delvar') { const id = ui(it).selDecl; const d = it.decls.find((x) => x.id === id); if (!d || (it.rp.mode === 'auto' && (id === 'SCORE' || id === 'MAXSCORE'))) { say('This variable cannot be deleted here'); render(); return; } change(() => { it.decls = it.decls.filter((x) => x !== d); it.grade = (it.grade || []).filter((g) => g !== id); }, `Deleted ${id}; rules that use it now show an error (Ctrl+Z undoes)`); ui(it).selDecl = 'SCORE'; S.focusAfter = 'decl-SCORE'; render(); return; }
-  if (a === 't-correct') { const A = answersOf(it); for (const q of it.qs) A[q.rid] = q.card === 'single' ? q.correct[0] ?? '' : [...q.correct]; say('Correct answers filled in'); render(); return; }
+  if (a === 't-correct') { const A = answersOf(it); for (const q of it.qs) { A[q.rid] = q.card === 'single' ? q.correct[0] ?? '' : [...q.correct]; delete A['_x_' + q.rid]; delete A['_y_' + q.rid]; } say('Correct answers filled in'); render(); return; }
   if (a === 't-clear') { S.answers[it.file] = {}; say('Answers cleared'); render(); return; }
   if (a === 't-save') { const res = runScoring(it, answersOf(it)); change(() => (it.tests ||= []).push({ answers: JSON.parse(JSON.stringify(answersOf(it))), expect: fmtVal(res.outcomes.SCORE) }), 'Saved as a test'); return; }
 }
@@ -2354,7 +2365,7 @@ function onChange(e) {
   const A = answersOf(it);
   if (d.ans) { A[d.ans] = t.value; return later(); }
   if (d.ansm) { const set = new Set(A[d.ansm] || []); t.checked ? set.add(t.value) : set.delete(t.value); A[d.ansm] = q(d.ansm).choices.map((c) => c.id).filter((c) => set.has(c)); return later(); }
-  if (d.ansx || d.ansy) { const R = d.ansx || d.ansy; const [x, y] = (A[R] || ' ').split(' '); A[R] = d.ansx ? `${t.value.trim()} ${y || ''}`.trim() : `${x || ''} ${t.value.trim()}`.trim(); if (!/^\d+ \d+$/.test(A[R])) A[R] = A[R].includes(' ') ? A[R] : ''; return later(); }
+  if (d.ansx || d.ansy) { const R = d.ansx || d.ansy; A['_x_' + R] = d.ansx ? t.value.trim() : A['_x_' + R] ?? ''; A['_y_' + R] = d.ansy ? t.value.trim() : A['_y_' + R] ?? ''; A[R] = A['_x_' + R] !== '' && A['_y_' + R] !== '' ? `${A['_x_' + R]} ${A['_y_' + R]}` : ''; return later(); }
 }
 function renameVar(rules, a, b) { const fix = (n) => { if (!n) return; for (const k of ['identifier']) if (n.a[k] === a) n.a[k] = b; n.k.forEach(fix); }; for (const r of rules) { if (r.id === a) r.id = b; fix(r.x); (r.br || []).forEach((x) => { fix(x.x); renameVar(x.rules, a, b); }); if (r.rules) renameVar(r.rules, a, b); } }
 
@@ -2368,7 +2379,7 @@ function onKey(e) {
   if (S.dlg) {
     if (k === 'Escape') { e.preventDefault(); dlgAct('cancel'); return; }
     if (k === 'Tab') { const f = $$('#dlgroot button, #dlgroot input, #dlgroot select, #dlgroot [tabindex="0"]').filter((x) => !x.disabled && x.offsetParent); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } return; }
-    if (k === 'Enter' && !t.closest('button') && t.tagName !== 'SELECT' && t.tagName !== 'TEXTAREA') { e.preventDefault(); dlgAct('ok'); }
+    if (k === 'Enter' && !t.closest('button') && t.tagName !== 'SELECT' && t.tagName !== 'TEXTAREA') { e.preventDefault(); dlgAct(S.dlg.buttons.find((b) => b.primary)?.act || 'ok'); }
     return;
   }
   if (k === 'F6') { e.preventDefault(); focusRegion(e.shiftKey ? -1 : 1); return; }
@@ -2391,6 +2402,10 @@ function onKey(e) {
   // tablists
   if (t.getAttribute('role') === 'tab' && (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Home' || k === 'End')) {
     e.preventDefault(); const tabs = $$('[role="tab"]', t.parentElement); let i = tabs.indexOf(t); i = k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : (i + (k === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length; tabs[i].click(); S.focusAfter = tabs[i].dataset.k; render(); return;
+  }
+  if (t.closest('#toolbar') && (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Home' || k === 'End')) {
+    e.preventDefault(); const bs = [...document.querySelectorAll('#toolbar .tbtn')]; let i = bs.indexOf(t); i = k === 'Home' ? 0 : k === 'End' ? bs.length - 1 : (i + (k === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length;
+    bs.forEach((b) => { b.tabIndex = -1; }); bs[i].tabIndex = 0; bs[i].focus(); S.tbFocus = bs[i].dataset.k; return;
   }
   // formula bar
   if (t.id === 'finput') {
@@ -2415,7 +2430,7 @@ function onKey(e) {
     if (k === 'ArrowLeft') { e.preventDefault(); if (r.kids && !S.collapsed.has(r.u)) { S.collapsed.add(r.u); render(); } else { const p = rows.findIndex((x) => x.u === r.parentU); if (p >= 0) go(p); } return; }
     if (k === 'Enter' || k === 'F2') { e.preventDefault(); if (editableRow(it, r)) { $('#finput').focus(); const inp = $('#finput'); inp.setSelectionRange(inp.value.length, inp.value.length); updateFbar(it); } else { say(rulesReadOnly(it) ? 'Standard scoring: choose “Edit rules myself…” to change the rules' : 'This row has no formula to edit'); render(); } return; }
     if (k === 'Delete') { e.preventDefault(); return deleteRule(); }
-    if (k === 'Insert') { e.preventDefault(); return addRule(r.b && r.b.t !== 'else' && !rowTarget(r).x ? 'set' : 'set'); }
+    if (k === 'Insert') { e.preventDefault(); S.menuReturn = 'row-' + r.u; openMenu(3); return; }
     if (k === ' ' ) { e.preventDefault(); say(rowSentence(it, r)); render(); return; }
     return;
   }

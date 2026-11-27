@@ -352,7 +352,9 @@ function linkTests(
   const byRow = new Map<string, Set<string>>();
   const linked = new Set<string>();
   const dangling = new Set<string>();
-  const unmatchedAnchors = new Set<string>();
+  // Refs that link to no row. They only count when no other ref of the same test links to a row:
+  // a section next to a row says why the row is tested (spec-analist, ADR 0025 follow-up).
+  const unmatched: { ref: string; testId: string; kind: 'anchor' | 'section' }[] = [];
   const sectionRefs = new Set<string>();
   const notSpecRefs = new Set<string>();
   const add = (row: MatrixRow, testId: string): void => {
@@ -378,14 +380,21 @@ function linkTests(
       linked.add(testId);
       for (const row of hits) add(row, testId);
     } else if (isRef(ref)) {
-      (specAnchorExists(ref) ? unmatchedAnchors : dangling).add(`${ref}  (${testId})`);
+      if (specAnchorExists(ref)) unmatched.push({ ref, testId, kind: 'anchor' });
+      else dangling.add(`${ref}  (${testId})`);
     } else if (/^[\w-]+§/.test(ref)) {
-      sectionRefs.add(ref);
+      unmatched.push({ ref, testId, kind: 'section' });
     } else {
       notSpecRefs.add(ref); // an ADR number, a rule id, free text in a title
     }
   }
   for (const row of rows) for (const t of row.tests ?? []) add(row, t);
+  const unmatchedAnchors = new Set<string>();
+  for (const u of unmatched) {
+    if (linked.has(u.testId)) continue;
+    if (u.kind === 'anchor') unmatchedAnchors.add(`${u.ref}  (${u.testId})`);
+    else sectionRefs.add(u.ref);
+  }
   return {
     byRow,
     linked,
@@ -560,11 +569,11 @@ export function renderReport(r: CoverageReport): string {
     '## Spec-bound tests',
     '',
     `- Tests that name a spec reference: ${String(r.specTestCount)}; linked to at least one matrix row: ${String(r.specTestsLinked)}.`,
-    `- References to a section without a matrix row: ${String(r.sectionRefs.length)}.`,
+    `- References to a section without a matrix row, in tests that link to no row at all: ${String(r.sectionRefs.length)}.`,
     `- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): ${String(r.notSpecRefs.length)}.`,
     `- References that match no matrix row (typo or stale anchor): ${String(r.dangling.length)}.`,
     ...r.dangling.slice(0, 50).map((d) => `  - \`${d}\``),
-    `- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute): ${String(r.unmatchedAnchors.length)} test refs, ${String(distinctRefs(r.unmatchedAnchors).length)} distinct anchors.`,
+    `- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: ${String(r.unmatchedAnchors.length)} test refs, ${String(distinctRefs(r.unmatchedAnchors).length)} distinct anchors.`,
     ...distinctRefs(r.unmatchedAnchors).map(([ref, n]) => `  - \`${ref}\` (${String(n)} tests)`),
     '',
     '## Exceptions',

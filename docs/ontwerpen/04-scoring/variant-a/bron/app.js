@@ -12,7 +12,7 @@ const ui = (it = cur()) => (it.ui ||= { selRule: null, selDecl: 'SCORE', openQ: 
 
 // ---- undo: a snapshot of what is written to QTI (plus editor-only drafts and test cases) -------------------------
 const snap = (it) => JSON.stringify({ qs: it.qs, decls: it.decls, rp: it.rp, grade: it.grade, tests: it.tests, title: it.title });
-function change(fn, msg) { const it = cur(); S.undo.push({ i: S.cur, s: snap(it) }); S.redo = []; fn(it); delete it._auto; syncAuto(it); if (msg) say(msg); later(); }
+function change(fn, msg) { const it = cur(); S.undo.push({ i: S.cur, s: snap(it) }); S.redo = []; delete it.rp.readTemplate; fn(it); delete it._auto; syncAuto(it); if (msg) say(msg); later(); }
 function undo() { const u = S.undo.pop(); if (!u) return say('Nothing to undo'); const it = S.items[u.i]; S.redo.push({ i: u.i, s: snap(it) }); Object.assign(it, JSON.parse(u.s)); delete it._auto; S.cur = u.i; say('Undone'); render(); }
 function redo() { const u = S.redo.pop(); if (!u) return; const it = S.items[u.i]; S.undo.push({ i: u.i, s: snap(it) }); Object.assign(it, JSON.parse(u.s)); delete it._auto; say('Redone'); render(); }
 function say(msg) { S.toast = msg; const l = $('#live'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); } }
@@ -34,6 +34,7 @@ function renderAll() {
   const it = cur(); ui(it);
   document.querySelector('#app').classList.toggle('show-qn', S.showQn);
   $('#wtitle').textContent = `${it.file} — QTI Editor`;
+  if (S.view === 'scoring') LAST_RUN = { file: it.file, res: runScoring(it, answersOf(it)) };
   renderMenubar(); renderToolbar(); renderTabs(); renderBody(); renderSide(); renderStatus();
 }
 
@@ -51,7 +52,7 @@ function renderMenubar() {
   mb.innerHTML = MENUS().map(([t, items], i) => `<li role="none"><button class="mtop" role="menuitem" aria-haspopup="menu" aria-expanded="${S.menu === i}" data-k="menu-${i}" data-menu="${i}" tabindex="${i === 0 ? 0 : -1}">${t}</button>${S.menu === i ? `<ul class="menu" role="menu" aria-label="${t}">${items.map((x, j) => (x === '-' ? '<li role="separator" class="msep"></li>' : `<li role="none"><button class="mi" role="menuitem" tabindex="-1" data-mi="${i}:${j}" data-k="mi-${i}-${j}">${h(x[0])}${x[2] ? `<span class="k">${x[2]}</span>` : ''}</button></li>`)).join('')}</ul>` : ''}</li>`).join('');
 }
 function openMenu(i, focusFirst = true) { S.menu = i; renderMenubar(); if (focusFirst) $('#menubar .menu .mi')?.focus(); }
-function closeMenu(refocus = true) { const i = S.menu; S.menu = null; renderMenubar(); if (refocus && i !== null) $(`[data-k="menu-${i}"]`)?.focus(); }
+function closeMenu(refocus = true) { const i = S.menu; S.menu = null; renderMenubar(); const back = S.menuReturn && $(`[data-k="${S.menuReturn}"]`); S.menuReturn = null; if (refocus && back) back.focus(); else if (refocus && i !== null) $(`[data-k="menu-${i}"]`)?.focus(); }
 
 // ---- toolbar ----------------------------------------------------------------------------------------------------
 function tb(label, act, o = {}) { return `<button class="tbtn" type="button" data-act="${act}" data-k="tb-${act}"${o.pressed !== undefined ? ` aria-pressed="${o.pressed}"` : ''}${o.dis ? ' aria-disabled="true"' : ''}${o.title ? ` title="${h(o.title)}"` : ''}${o.lbl ? ` aria-label="${h(o.lbl)}"` : ''}>${o.icon || ''}${o.icon && o.lbl ? '' : h(label)}</button>`; }
@@ -73,6 +74,8 @@ function renderToolbar() {
     html = `<span class="tb-lbl">${it.rp.mode === 'auto' ? 'Standard scoring' : 'Custom rules'}</span>${it.rp.mode === 'auto' ? tb('Edit rules myself…', 'tocustom') : tb('Show rules', 'gorules')}`;
   } else html = `<span class="tb-lbl">QTI as it would be saved (read-only)</span>`;
   $('#toolbar').innerHTML = html;
+  const btns = [...document.querySelectorAll('#toolbar .tbtn')]; const keep = btns.find((b) => b.dataset.k === S.tbFocus) || btns[0];
+  btns.forEach((b) => { b.tabIndex = b === keep ? 0 : -1; });
 }
 
 // ---- document tabs, body, side ------------------------------------------------------------------------------------
@@ -172,9 +175,10 @@ function usedBy(it, rid) {
 }
 function modeBanner(it, where) {
   const rp = effectiveRp(it); const custom = it.rp.mode === 'custom';
+  if (custom && it.rp.templateName) return `<div class="mode custom" role="note"><div class="txt"><b>The 1EdTech template ${h(it.rp.templateName)} decides the score</b> (read from the file and kept exactly, also its address). It is not one the standard scoring writes, so the editor leaves it alone. Its rules are shown on the Rules sheet.</div><div class="acts"><button type="button" class="btn" data-act="tocustom" data-k="b-tocustom-${where}">Edit rules myself…</button><button type="button" class="btn" data-act="toauto" data-k="b-toauto-${where}">Back to standard…</button></div></div>`;
   if (custom) {
     const back = canGoBack(it);
-    return `<div class="mode custom" role="note"><div class="txt"><b>Your own rules decide the score</b> (Rules sheet). ${where === 'points' ? 'The tables below still say how many points each answer is worth wherever a rule uses them, but new questions are not added to the score automatically.' : 'The editor no longer rewrites these rules when questions change.'} ${back ? '<br><span class="ok-t">These rules give exactly the standard scoring, so you can go back without losing anything.</span>' : ''}</div><div class="acts">${where !== 'rules' ? '<button type="button" class="btn" data-act="gorules" data-k="b-gorules">Show rules</button>' : ''}<button type="button" class="btn" data-act="toauto" data-k="b-toauto-${where}">Back to standard${back ? '' : '…'}</button></div></div>`;
+    return `<div class="mode custom" role="note"><div class="txt"><b>Your own rules decide the score</b> (Rules sheet). ${where === 'points' ? 'The tables below still say how many points each answer is worth wherever a rule uses them, but new questions are not added to the score automatically.' : 'The editor no longer rewrites these rules when questions change.'} ${back ? '<br><span class="ok-t">These rules give exactly the standard scoring, so you can go back without losing anything.</span>' : ''}${it.rp.template ? `<br><span class="warn-t">The file also names the template ${h(it.rp.template.replace(/.*\//, ''))}; your rules take precedence (RPT-02). Both are kept until you change the scoring.</span>` : ''}</div><div class="acts">${where !== 'rules' ? '<button type="button" class="btn" data-act="gorules" data-k="b-gorules">Show rules</button>' : ''}<button type="button" class="btn" data-act="toauto" data-k="b-toauto-${where}">Back to standard${back ? '' : '…'}</button></div></div>`;
   }
   const what = rp.kind === 'template' ? `the 1EdTech template <b>${h(rp.template.replace(/.*\//, '').replace('.xml', ''))}</b> (every player knows it by name)` : rp.kind === 'standard' ? 'rules the editor writes out from this sheet (standard form, ADR 0029)' : 'nothing yet: no question has a correct answer or points';
   return `<div class="mode" role="note"><div class="txt"><b>Standard scoring.</b> The item score <span class="mono">SCORE</span> is the sum of the points per question; the editor keeps it up to date. Written as ${what}.</div><div class="acts"><button type="button" class="btn" data-act="tocustom" data-k="b-tocustom-${where}">Edit rules myself…</button></div></div>`;
@@ -241,7 +245,7 @@ function areaEditor(it, q) {
   const key = q.correct[0] ? q.correct[0].split(/\s+/).map(Number) : null;
   return `<div class="areabox"><div class="pic" tabindex="0" data-pic="${R}" data-k="pic-${R}" role="application" aria-roledescription="drawing area" aria-label="Areas on the picture of question ${q.n}. Area ${sel + 1} of ${a.entries.length} selected: ${h(a.entries[sel]?.shape || '')} ${h(a.entries[sel]?.coords || '')}. Arrow keys move it by 1 pixel, Shift+arrows by 10, Alt+arrows change its size, Tab moves on." style="width:${q.w}px;height:${q.h}px"><img src="${h(q.img)}" alt="" width="${q.w}" height="${q.h}"><svg class="ov" width="${q.w}" height="${q.h}" viewBox="0 0 ${q.w} ${q.h}" aria-hidden="true">${a.entries.map(shape).join('')}${key ? `<circle class="key" cx="${key[0]}" cy="${key[1]}" r="4"/>` : ''}</svg></div>
     <div><table class="t"><caption class="sr">Areas with points for question ${q.n}</caption><thead><tr><th scope="col">#</th><th scope="col">Shape</th><th scope="col">Coordinates (pixels)</th><th scope="col" class="n">Points</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>
-    ${a.entries.map((e, i) => `<tr${i === sel ? ' aria-current="true"' : ''}><th scope="row"><button type="button" class="btn small" data-asel="${R}|${i}" data-k="asel-${R}-${i}" aria-pressed="${i === sel}">${i + 1}</button></th><td>${h(e.shape)}</td><td><input class="inp mono" style="width:170px" type="text" value="${h(e.coords)}" data-acoords="${R}|${i}" data-k="acoords-${R}-${i}" aria-label="Coordinates of area ${i + 1}"></td><td class="n"><input class="num" type="text" value="${h(e.val)}" data-aval="${R}|${i}" data-k="aval-${R}-${i}" aria-label="Points for area ${i + 1}"></td><td><button type="button" class="btn small" data-adel="${R}|${i}" data-k="adel-${R}-${i}" aria-label="Remove area ${i + 1}">${I.x}</button></td></tr>`).join('')}</tbody></table>
+    ${a.entries.map((e, i) => `<tr${i === sel ? ' aria-current="true"' : ''}><th scope="row"><button type="button" class="btn small" data-asel="${R}|${i}" data-k="asel-${R}-${i}" aria-pressed="${i === sel}">${i + 1}</button></th><td>${h(e.shape)}${e.shape === 'default' ? '<div class="help">whole picture</div>' : /%/.test(e.coords) ? '<div class="warn-t">percent: written as pixels only (ADR 0030, COORDS-01)</div>' : ''}</td><td><input class="inp mono" style="width:170px" type="text" value="${h(e.coords)}" data-acoords="${R}|${i}" data-k="acoords-${R}-${i}" aria-label="Coordinates of area ${i + 1}"></td><td class="n"><input class="num" type="text" value="${h(e.val)}" data-aval="${R}|${i}" data-k="aval-${R}-${i}" aria-label="Points for area ${i + 1}"></td><td><button type="button" class="btn small" data-adel="${R}|${i}" data-k="adel-${R}-${i}" aria-label="Remove area ${i + 1}">${I.x}</button></td></tr>`).join('')}</tbody></table>
     <div class="row-flex"><button type="button" class="btn small" data-aadd="${R}|circle" data-k="aadd-c-${R}">${I.plus}Circle</button><button type="button" class="btn small" data-aadd="${R}|rect" data-k="aadd-r-${R}">${I.plus}Rectangle</button><span class="help">Drawing works as for hotspots (ADR 0027): drag on the picture, or use the keys.</span></div>
     ${boundsRow(q, a, 'area')}</div></div>`;
 }

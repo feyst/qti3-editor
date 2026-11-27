@@ -93,17 +93,17 @@ function rulesSheet(it) {
 }
 function summaryList(it, rules) {
   const env = envOf(it); const s = (n) => { try { return sayExpr(n, env); } catch { return '…'; } };
+  const list = (rs) => (rs.length ? `<ul>${rs.map((r) => `<li>${one(r)}</li>`).join('')}</ul>` : '<ul><li>nothing</li></ul>');
   const one = (r) => {
-    if (r.t === 'cond') return r.br.map((b) => `${b.t === 'if' ? 'If' : b.t === 'else-if' ? 'otherwise, if' : 'otherwise'} ${b.x ? s(b.x) : ''}${b.t === 'else' ? '' : ''}: ${b.rules.map(one).join('; ') || 'nothing'}`).join('; ');
-    if (r.t === 'set') return `${r.id} becomes ${r.x ? s(r.x) : '…'}`;
-    if (r.t === 'lookup') return `${r.id} is looked up from ${r.x ? s(r.x) : '…'}`;
-    if (r.t === 'exit') return 'stop';
-    if (r.t === 'frag') return r.rules.map(one).join('; ');
-    return `rules from ${r.href}`;
+    if (r.t === 'cond') return r.br.map((b) => `${b.t === 'if' ? 'If' : b.t === 'else-if' ? 'Otherwise, if' : 'Otherwise'}${b.t === 'else' ? '' : ' ' + (b.x ? h(s(b.x)) : '…')}:${list(b.rules)}`).join('');
+    if (r.t === 'set') return `${h(r.id)} becomes ${r.x ? h(s(r.x)) : '…'}.`;
+    if (r.t === 'lookup') return `${h(r.id)} is looked up in its table with ${r.x ? h(s(r.x)) : '…'}.`;
+    if (r.t === 'exit') return 'Stop.';
+    if (r.t === 'frag') return `Group:${list(r.rules)}`;
+    return `Rules from ${h(r.href)}.`;
   };
-  return rules.map((r) => `<li>${h(one(r))}.</li>`).join('');
+  return rules.map((r) => `<li>${one(r)}</li>`).join('');
 }
-
 // ---- formula bar -------------------------------------------------------------------------------------------------------
 function selectedRow(it) { const { rows } = rowsOf(it); return rows.find((r) => r.u === ui(it).selRule) || null; }
 function formulaBar(it) {
@@ -186,7 +186,7 @@ function acceptAc() {
 function commitFormula(it, opts = {}) {
   const inp = $('#finput'); const row = selectedRow(it); if (!inp || !editableRow(it, row)) return true;
   const text = inp.value; const t = rowTarget(row); const before = formulaOf(row);
-  if (text === before && t.draft === undefined && !t.draftNew) return true;
+  if (text === before && t.draft === undefined && !t.draftNew) { if (opts.back) { S.focusAfter = 'row-' + row.u; render(); } return true; }
   let node = null; let msg = '';
   try { node = parseFormula(text); } catch (e) { msg = e.message; }
   let errs = [];
@@ -285,8 +285,8 @@ function standardTwin(it) {
 const canGoBack = (it) => it.rp.mode === 'custom' && !!standardTwin(it);
 function toCustom() {
   const it = cur();
-  if (it.rp.mode === 'custom') return;
-  const rp = effectiveRp(it);
+  if (it.rp.mode === 'custom' && !it.rp.templateName) return;
+  const rp = it.rp.templateName ? { template: it.rp.template, rules: [], kind: 'template' } : effectiveRp(it);
   openDialog({ title: 'Edit the rules yourself?', body: `<p>From now on you decide how the score is calculated, on the Rules sheet.</p><ul class="plain">
       <li>The editor writes the rules it uses now as your starting point${rp.kind === 'template' ? ` (the template ${h(rp.template.replace(/.*\//, '').replace('.xml', ''))}, written out)` : ''}. <b>The score does not change.</b></li>
       <li>New questions are <b>no longer added</b> to the score automatically.</li>
@@ -380,6 +380,7 @@ function openInsertFunction() {
       return false;
     } });
 }
+const OPND = { and: 'true/false', or: 'true/false', not: 'true/false', 'any-n': 'true/false', match: 'any value (both the same kind)', equal: 'number', 'equal-rounded': 'number', lt: 'number', lte: 'number', gt: 'number', gte: 'number', 'duration-lt': 'time (seconds)', 'duration-gte': 'time (seconds)', 'string-match': 'text', substring: 'text', 'pattern-match': 'text', 'is-null': 'any value', inside: 'point or list of points', sum: 'number or list of numbers', product: 'number or list of numbers', subtract: 'number', divide: 'number', power: 'number', 'integer-divide': 'whole number', 'integer-modulus': 'whole number', 'integer-to-float': 'whole number', round: 'number', 'round-to': 'number', truncate: 'number', min: 'number or list of numbers', max: 'number or list of numbers', gcd: 'whole number or list', lcm: 'whole number or list', 'math-operator': 'number', 'stats-operator': 'list of numbers', multiple: 'value or list (same kind)', ordered: 'value or ordered list', 'container-size': 'list', member: ['single value', 'list'], contains: ['list', 'list of the same kind'], delete: ['single value', 'list'], index: 'ordered list', random: 'list', repeat: 'value or ordered list', 'field-value': 'record', 'custom-operator': 'any value' };
 /** Function arguments: one field per value and setting, with the expected type and the value with the current test answers. */
 function innermostCall(n, caret) {
   let best = null;
@@ -399,7 +400,8 @@ function openArguments(text, caret) {
   const vars = (kind) => [...it.qs.map((q) => [q.rid, `Question ${q.n}`]), ...(kind === 'any' ? it.decls.map((d) => [d.id, KIND_LABEL[d.kind]]) : [])];
   const draw = (dl) => {
     const opn = (i) => (f.opn[i] || (f.opn[0] ? `${f.opn[0]} ${f.ops[1] === Infinity ? i + 1 : ''}` : `Value ${i + 1}`)).trim();
-    const argHtml = st.args.map((a, i) => `<div class="argrow"><label for="arg-${i}">${h(opn(i))}</label><input class="inp mono" id="arg-${i}" type="text" value="${h(a)}" data-arg="${i}" spellcheck="false"><span class="val" id="argv-${i}">${h(valueOf(a))}</span>${f.ops[1] === Infinity && st.args.length > f.ops[0] ? `<button type="button" class="btn small" data-argdel="${i}" aria-label="Remove ${h(opn(i))}">${I.x}</button>` : '<span></span>'}</div>`).join('');
+    const otype = (i) => { const o = OPND[f.q]; return Array.isArray(o) ? o[i] || o[o.length - 1] : o || 'value'; };
+    const argHtml = st.args.map((a, i) => `<div class="argrow"><label for="arg-${i}">${h(opn(i))}<span class="help" style="display:block">${h(otype(i))}</span></label><input class="inp mono" id="arg-${i}" type="text" value="${h(a)}" data-arg="${i}" spellcheck="false"><span class="val" id="argv-${i}">${h(valueOf(a))}</span>${f.ops[1] === Infinity && st.args.length > f.ops[0] ? `<button type="button" class="btn small" data-argdel="${i}" aria-label="Remove ${h(opn(i))}">${I.x}</button>` : '<span></span>'}</div>`).join('');
     const attrHtml = f.attrs.filter(([, , x = {}]) => !x.test || !f.item || true).map(([a, kind, x = {}]) => {
       const v = st.at[a] ?? '';
       const ctl = kind === 'enum' ? `<select class="sel" id="at-${a}" data-at="${a}"><option value="">${x.def ? `(default: ${x.def})` : x.req ? '(choose)' : '(none)'}</option>${x.v.map((o) => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select>` : kind === 'bool' ? `<select class="sel" id="at-${a}" data-at="${a}"><option value="">${x.def ? `(default: ${x.def})` : '(choose)'}</option><option${v === 'true' ? ' selected' : ''}>true</option><option${v === 'false' ? ' selected' : ''}>false</option></select>` : `<input class="inp mono" id="at-${a}" type="text" value="${h(v)}" data-at="${a}" placeholder="${x.def ? 'default ' + x.def : x.req ? 'required' : ''}">`;
@@ -501,7 +503,7 @@ function openKeys() {
 // ---- Try scoring (score tester) -------------------------------------------------------------------------------------
 function answersOf(it) { return (S.answers[it.file] ||= {}); }
 function tryPane(it) {
-  const A = answersOf(it); const res = runScoring(it, A); LAST_RUN = { file: it.file, res };
+  const A = answersOf(it); const res = LAST_RUN.res;
   const seen = (S.seen['max-' + it.file] ||= 0); const sc = res.outcomes.SCORE; const scv = sc && sc.cardinality === 'single' ? sc.value : null;
   if (typeof scv === 'number' && scv > seen) S.seen['max-' + it.file] = scv;
   const mx = outcome(it, 'MAXSCORE'); const mxv = mx?.def?.[0] ? +mx.def[0].text : null;
@@ -510,7 +512,7 @@ function tryPane(it) {
     const a = A[q.rid]; let inp = '';
     if (q.kind === 'choice' && q.card === 'single') inp = [...q.choices.map((c) => `<label class="opt"><input type="radio" name="t-${q.rid}" value="${h(c.id)}" data-ans="${q.rid}" data-k="t-${q.rid}-${h(c.id)}"${a === c.id ? ' checked' : ''}>${h(c.text)}</label>`), `<label class="opt"><input type="radio" name="t-${q.rid}" value="" data-ans="${q.rid}" data-k="t-${q.rid}-none"${!a ? ' checked' : ''}><span class="muted">No answer</span></label>`].join('');
     else if (q.kind === 'choice') inp = q.choices.map((c) => `<label class="opt"><input type="checkbox" value="${h(c.id)}" data-ansm="${q.rid}" data-k="t-${q.rid}-${h(c.id)}"${(a || []).includes(c.id) ? ' checked' : ''}>${h(c.text)}</label>`).join('');
-    else if (q.kind === 'select-point') { const [x, y] = (a || '').split(' '); inp = `<span class="row-flex" style="margin:0"><label>x <input class="num" type="text" value="${h(x || '')}" data-ansx="${q.rid}" data-k="t-${q.rid}-x"></label><label>y <input class="num" type="text" value="${h(y || '')}" data-ansy="${q.rid}" data-k="t-${q.rid}-y"></label></span>`; }
+    else if (q.kind === 'select-point') { const [x0, y0] = (a || '').split(' '); const x = A['_x_' + q.rid] ?? x0; const y = A['_y_' + q.rid] ?? y0; inp = `<span class="row-flex" style="margin:0"><label>x <input class="num" type="text" value="${h(x || '')}" data-ansx="${q.rid}" data-k="t-${q.rid}-x"></label><label>y <input class="num" type="text" value="${h(y || '')}" data-ansy="${q.rid}" data-k="t-${q.rid}-y"></label></span>`; }
     else inp = `<input class="inp" type="text" value="${h(a ?? '')}" data-ans="${q.rid}" data-k="t-${q.rid}" aria-label="Answer to question ${q.n}"${q.kind === 'slider' ? ` inputmode="numeric" placeholder="${q.lo}–${q.hi}"` : ''}>`;
     return `<fieldset><legend>Question ${q.n}</legend><div class="help" style="margin-bottom:4px">${h(q.prompt)}</div>${inp}${res.bad.includes(q) ? `<div class="err">Not ${art(plainType({ b: q.bt, c: 'single' }))}: a player would not accept this.</div>` : ''}</fieldset>`;
   }).join('');
@@ -521,7 +523,7 @@ function tryPane(it) {
   const drafts = countDrafts(it.rp.rules);
   if (drafts) warn.push(`<div class="warnbox">${drafts} draft rule${drafts > 1 ? 's are' : ' is'} not run: drafts are not in the file.</div>`);
   const tests = it.tests || [];
-  const testRows = tests.map((t, i) => { const r = runScoring(it, t.answers).outcomes.SCORE; const now = fmtVal(r); return `<tr><td>${h(Object.entries(t.answers).map(([k, v]) => `${k.replace('RESPONSE', 'Q').replace('Q_', 'Q')}: ${Array.isArray(v) ? v.join('+') : v || '—'}`).join(', '))}</td><td class="n mono">${h(t.expect)}</td><td class="n mono">${h(now)}</td><td>${now === t.expect ? '<span class="ok-t">✓ same</span>' : '<span class="err-t">✗ changed</span>'}</td><td><button type="button" class="btn small" data-tdel="${i}" data-k="tdel-${i}" aria-label="Remove test ${i + 1}">${I.x}</button></td></tr>`; }).join('');
+  const testRows = tests.map((t, i) => { const r = runScoring(it, t.answers).outcomes.SCORE; const now = fmtVal(r); return `<tr><td>${h(Object.entries(t.answers).filter(([k]) => !k.startsWith('_')).map(([k, v]) => `${k.replace('RESPONSE', 'Q').replace('Q_', 'Q')}: ${Array.isArray(v) ? v.join('+') : v || '—'}`).join(', '))}</td><td class="n mono">${h(t.expect)}</td><td class="n mono">${h(now)}</td><td>${now === t.expect ? '<span class="ok-t">✓ same</span>' : '<span class="err-t">✗ changed</span>'}</td><td><button type="button" class="btn small" data-tdel="${i}" data-k="tdel-${i}" aria-label="Remove test ${i + 1}">${I.x}</button></td></tr>`; }).join('');
   return `<div class="try"><p class="help" style="margin-top:0">Answer as a student would. The score is worked out at once by the scoring engine, rule by rule; the Rules sheet shows what each rule did.</p>
     ${qset}<div class="row-flex" style="margin:0"><button type="button" class="btn" data-act="t-correct" data-k="t-correct">Use correct answers</button><button type="button" class="btn" data-act="t-clear" data-k="t-clear">Clear</button></div>
     <div class="result" role="status" aria-live="polite" aria-label="Result"><table><tbody>${outs.map(([k, v]) => `<tr data-out="${h(k)}"${k === 'SCORE' ? ' class="big"' : ''}><th scope="row">${h(k)}</th><td>${h(fmtVal(v))}</td></tr>`).join('')}</tbody></table></div>
@@ -618,7 +620,7 @@ function act(a, t) {
   if (a === 'newvar') return openNewVariable();
   if (a === 'grade') return openGrade();
   if (a === 'delvar') { const id = ui(it).selDecl; const d = it.decls.find((x) => x.id === id); if (!d || (it.rp.mode === 'auto' && (id === 'SCORE' || id === 'MAXSCORE'))) { say('This variable cannot be deleted here'); render(); return; } change(() => { it.decls = it.decls.filter((x) => x !== d); it.grade = (it.grade || []).filter((g) => g !== id); }, `Deleted ${id}; rules that use it now show an error (Ctrl+Z undoes)`); ui(it).selDecl = 'SCORE'; S.focusAfter = 'decl-SCORE'; render(); return; }
-  if (a === 't-correct') { const A = answersOf(it); for (const q of it.qs) A[q.rid] = q.card === 'single' ? q.correct[0] ?? '' : [...q.correct]; say('Correct answers filled in'); render(); return; }
+  if (a === 't-correct') { const A = answersOf(it); for (const q of it.qs) { A[q.rid] = q.card === 'single' ? q.correct[0] ?? '' : [...q.correct]; delete A['_x_' + q.rid]; delete A['_y_' + q.rid]; } say('Correct answers filled in'); render(); return; }
   if (a === 't-clear') { S.answers[it.file] = {}; say('Answers cleared'); render(); return; }
   if (a === 't-save') { const res = runScoring(it, answersOf(it)); change(() => (it.tests ||= []).push({ answers: JSON.parse(JSON.stringify(answersOf(it))), expect: fmtVal(res.outcomes.SCORE) }), 'Saved as a test'); return; }
 }
@@ -670,7 +672,7 @@ function onChange(e) {
   const A = answersOf(it);
   if (d.ans) { A[d.ans] = t.value; return later(); }
   if (d.ansm) { const set = new Set(A[d.ansm] || []); t.checked ? set.add(t.value) : set.delete(t.value); A[d.ansm] = q(d.ansm).choices.map((c) => c.id).filter((c) => set.has(c)); return later(); }
-  if (d.ansx || d.ansy) { const R = d.ansx || d.ansy; const [x, y] = (A[R] || ' ').split(' '); A[R] = d.ansx ? `${t.value.trim()} ${y || ''}`.trim() : `${x || ''} ${t.value.trim()}`.trim(); if (!/^\d+ \d+$/.test(A[R])) A[R] = A[R].includes(' ') ? A[R] : ''; return later(); }
+  if (d.ansx || d.ansy) { const R = d.ansx || d.ansy; A['_x_' + R] = d.ansx ? t.value.trim() : A['_x_' + R] ?? ''; A['_y_' + R] = d.ansy ? t.value.trim() : A['_y_' + R] ?? ''; A[R] = A['_x_' + R] !== '' && A['_y_' + R] !== '' ? `${A['_x_' + R]} ${A['_y_' + R]}` : ''; return later(); }
 }
 function renameVar(rules, a, b) { const fix = (n) => { if (!n) return; for (const k of ['identifier']) if (n.a[k] === a) n.a[k] = b; n.k.forEach(fix); }; for (const r of rules) { if (r.id === a) r.id = b; fix(r.x); (r.br || []).forEach((x) => { fix(x.x); renameVar(x.rules, a, b); }); if (r.rules) renameVar(r.rules, a, b); } }
 
@@ -684,7 +686,7 @@ function onKey(e) {
   if (S.dlg) {
     if (k === 'Escape') { e.preventDefault(); dlgAct('cancel'); return; }
     if (k === 'Tab') { const f = $$('#dlgroot button, #dlgroot input, #dlgroot select, #dlgroot [tabindex="0"]').filter((x) => !x.disabled && x.offsetParent); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } return; }
-    if (k === 'Enter' && !t.closest('button') && t.tagName !== 'SELECT' && t.tagName !== 'TEXTAREA') { e.preventDefault(); dlgAct('ok'); }
+    if (k === 'Enter' && !t.closest('button') && t.tagName !== 'SELECT' && t.tagName !== 'TEXTAREA') { e.preventDefault(); dlgAct(S.dlg.buttons.find((b) => b.primary)?.act || 'ok'); }
     return;
   }
   if (k === 'F6') { e.preventDefault(); focusRegion(e.shiftKey ? -1 : 1); return; }
@@ -707,6 +709,10 @@ function onKey(e) {
   // tablists
   if (t.getAttribute('role') === 'tab' && (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Home' || k === 'End')) {
     e.preventDefault(); const tabs = $$('[role="tab"]', t.parentElement); let i = tabs.indexOf(t); i = k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : (i + (k === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length; tabs[i].click(); S.focusAfter = tabs[i].dataset.k; render(); return;
+  }
+  if (t.closest('#toolbar') && (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Home' || k === 'End')) {
+    e.preventDefault(); const bs = [...document.querySelectorAll('#toolbar .tbtn')]; let i = bs.indexOf(t); i = k === 'Home' ? 0 : k === 'End' ? bs.length - 1 : (i + (k === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length;
+    bs.forEach((b) => { b.tabIndex = -1; }); bs[i].tabIndex = 0; bs[i].focus(); S.tbFocus = bs[i].dataset.k; return;
   }
   // formula bar
   if (t.id === 'finput') {
@@ -731,7 +737,7 @@ function onKey(e) {
     if (k === 'ArrowLeft') { e.preventDefault(); if (r.kids && !S.collapsed.has(r.u)) { S.collapsed.add(r.u); render(); } else { const p = rows.findIndex((x) => x.u === r.parentU); if (p >= 0) go(p); } return; }
     if (k === 'Enter' || k === 'F2') { e.preventDefault(); if (editableRow(it, r)) { $('#finput').focus(); const inp = $('#finput'); inp.setSelectionRange(inp.value.length, inp.value.length); updateFbar(it); } else { say(rulesReadOnly(it) ? 'Standard scoring: choose “Edit rules myself…” to change the rules' : 'This row has no formula to edit'); render(); } return; }
     if (k === 'Delete') { e.preventDefault(); return deleteRule(); }
-    if (k === 'Insert') { e.preventDefault(); return addRule(r.b && r.b.t !== 'else' && !rowTarget(r).x ? 'set' : 'set'); }
+    if (k === 'Insert') { e.preventDefault(); S.menuReturn = 'row-' + r.u; openMenu(3); return; }
     if (k === ' ' ) { e.preventDefault(); say(rowSentence(it, r)); render(); return; }
     return;
   }

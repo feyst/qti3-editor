@@ -530,9 +530,18 @@ input[data-invalid='true'] {
   white-space: pre-wrap;
 }
 
+/* An editable sheet is always focus-visible: the caret is its focus mark, a ring around the whole
+   page would read as a selection. Objects and controls inside keep their own ring. */
 .qe-sheet:focus-visible {
-  outline: 2px solid var(--qe-page-focus);
-  outline-offset: 6px;
+  outline: none;
+}
+
+/* A selected object is the blue frame; the browser's text highlight over its insides stays off. */
+.qe-sheet.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+.qe-sheet.ProseMirror-hideselection {
+  caret-color: transparent;
 }
 
 .qe-sheet p,

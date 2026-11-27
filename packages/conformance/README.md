@@ -163,6 +163,8 @@ Counting rules:
   - _anchor without a matrix row_: the anchor exists in the spec (a section heading, or a class such
     as Coords or ShapeEnum that is neither element nor attribute), so either a more precise row
     exists or the matrix lacks one (`unmatchedAnchors`, listed per distinct anchor);
+  - both of these count only for tests that link to no row at all: a section or class next to a
+    row ref explains why the row is tested and is fine;
   - _section without a matrix row_: a bare section such as `info§2.5` (no anchor): a paragraph
     reference that links to no row;
   - bracketed texts that are no spec reference at all (ADR numbers, rule ids) are counted and ignored.

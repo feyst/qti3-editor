@@ -80,3 +80,17 @@ test('screenshot: the selected question with keyboard focus, light', async ({
   await itemWithQuestion(page);
   await page.screenshot({ path: info.outputPath('item-keyboard-light.png') });
 });
+
+test('screenshot: the Paragraph style menu open, light', async ({ page, browserName }, info) => {
+  test.skip(browserName !== 'chromium', 'one engine is enough for the picture');
+  await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openApp(page);
+  await newItem(page);
+  await page.keyboard.type('A title');
+  await page.getByRole('button', { name: 'Paragraph style' }).click();
+  await page.screenshot({
+    path: info.outputPath('paragraph-style-light.png'),
+    clip: { x: 0, y: 0, width: 720, height: 300 },
+  });
+});
