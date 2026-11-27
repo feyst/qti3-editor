@@ -89,7 +89,7 @@ aside.side { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-s
 .btn.small { min-height: 22px; padding: 0 7px; font-size: var(--qe-fs-s); }
 .btn[aria-disabled="true"] { opacity: .55; }
 .link { border: 0; background: none; color: var(--qe-accent); text-decoration: underline; text-underline-offset: 2px; padding: 0 2px; font: inherit; }
-.chk { display: inline-flex; gap: 6px; align-items: center; }
+.chk { display: inline-flex; gap: 6px; align-items: center; min-height: 26px; }
 .chk input { margin: 0; accent-color: var(--qe-accent); width: 15px; height: 15px; }
 .field { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 3px 10px; align-items: center; margin-bottom: 8px; }
 .field > label, .field > .lbl { font-size: var(--qe-fs-m); }
@@ -251,14 +251,14 @@ tr[aria-selected="true"] .say { color: var(--qe-sel-text); }
 .tst.taken { color: var(--qe-ok); font-weight: var(--qe-weight-semibold); }
 .tst.skipped, .tst.notreached { color: var(--qe-text-muted); }
 .tst .v { font-family: var(--qe-font-mono); color: var(--qe-text); font-weight: var(--qe-weight-semibold); }
-tr.notreached td .fx-f { opacity: .65; }
+tr.notreached td .fx-f, tr.notreached td .fx-f .lit { color: var(--qe-text-muted); }
 .emptyrules { padding: 16px; border: 1px dashed var(--qe-rule-strong); border-radius: var(--qe-radius); color: var(--qe-text-muted); }
 
 /* try scoring */
 .try { padding: 10px 12px 20px; font-size: var(--qe-fs-m); }
 .try fieldset { border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); margin: 0 0 8px; padding: 6px 10px 8px; background: var(--qe-surface); }
 .try legend { font-weight: var(--qe-weight-semibold); padding: 0 4px; }
-.try .opt { display: flex; gap: 6px; align-items: center; margin: 2px 0; }
+.try .opt { display: flex; gap: 8px; align-items: center; margin: 0; min-height: 26px; }
 .try .opt input { accent-color: var(--qe-accent); margin: 0; }
 .result { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); background: var(--qe-surface); padding: 8px 10px; margin: 10px 0; }
 .result table { width: 100%; border-collapse: collapse; }

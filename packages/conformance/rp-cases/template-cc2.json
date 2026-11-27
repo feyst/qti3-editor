@@ -29,7 +29,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "cc2-match-incorrect",
@@ -57,7 +63,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "cc2-match-null",
@@ -79,7 +91,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "cc2-match-multiple-unordered",
@@ -107,7 +125,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "cc2-match-basic-correct",
@@ -142,7 +166,13 @@
           "baseType": "identifier",
           "value": "correct"
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "cc2-match-basic-incorrect",
@@ -177,7 +207,13 @@
           "baseType": "identifier",
           "value": "incorrect"
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "cc2-match-basic-null",
@@ -206,7 +242,13 @@
           "baseType": "identifier",
           "value": "incorrect"
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "cc2-match-basic-score-follows-maxscore",
@@ -241,7 +283,13 @@
           "baseType": "identifier",
           "value": "correct"
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "cc2-map-response-full-marks",
@@ -276,7 +324,16 @@
           "baseType": "identifier",
           "value": "correct"
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-mapping",
+        "asi-3.0.1:qti-map-entry",
+        "asi-3.0.1:qti-map-entry/@map-key",
+        "asi-3.0.1:qti-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "cc2-map-response-partial",
@@ -311,7 +368,16 @@
           "baseType": "identifier",
           "value": "incorrect"
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-mapping",
+        "asi-3.0.1:qti-map-entry",
+        "asi-3.0.1:qti-map-entry/@map-key",
+        "asi-3.0.1:qti-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "cc2-map-response-null",
@@ -340,7 +406,16 @@
           "baseType": "identifier",
           "value": "incorrect"
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-mapping",
+        "asi-3.0.1:qti-map-entry",
+        "asi-3.0.1:qti-map-entry/@map-key",
+        "asi-3.0.1:qti-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "cc2-map-response-exceeds-maxscore",
@@ -375,7 +450,16 @@
           "baseType": "identifier",
           "value": "incorrect"
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-mapping",
+        "asi-3.0.1:qti-map-entry",
+        "asi-3.0.1:qti-map-entry/@map-key",
+        "asi-3.0.1:qti-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "cc2-map-response-upper-bound-reaches-maxscore",
@@ -410,7 +494,17 @@
           "baseType": "identifier",
           "value": "correct"
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-mapping",
+        "asi-3.0.1:qti-mapping/@upper-bound",
+        "asi-3.0.1:qti-map-entry",
+        "asi-3.0.1:qti-map-entry/@map-key",
+        "asi-3.0.1:qti-map-entry/@mapped-value"
+      ]
     }
   ]
 }

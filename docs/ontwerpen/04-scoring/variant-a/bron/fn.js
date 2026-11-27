@@ -181,7 +181,8 @@ function tokenize(src) {
   return out;
 }
 const CMP = { '=': 'match', '<': 'lt', '<=': 'lte', '>': 'gt', '>=': 'gte' };
-function parseFormula(src) {
+/** loose: allow too few values (Function arguments fills them in). */
+function parseFormula(src, loose = false) {
   const tk = tokenize(src); let p = 0;
   const peek = () => tk[p], next = () => tk[p++];
   const expect = (t, msg) => { const x = next(); if (x.t !== t) throw new FormulaError(msg, x.s, x.e); return x; };
@@ -274,14 +275,14 @@ function parseFormula(src) {
     }
     if (f.idArg) {
       const id = args.shift();
-      if (!id || id.q !== 'variable' || id.paren) throw new FormulaError(`${f.f} needs the name of a variable first, e.g. ${f.f}(RESPONSE)`, n.s, n.e);
-      n.a[f.idArg] = id.a.identifier; n.idSpan = [id.s, id.e];
+      if (loose && !id) { /* filled in by Function arguments */ } else if (!id || id.q !== 'variable' || id.paren) throw new FormulaError(`${f.f} needs the name of a variable first, e.g. ${f.f}(RESPONSE)`, n.s, n.e);
+      if (id) { n.a[f.idArg] = id.a.identifier; n.idSpan = [id.s, id.e]; }
     }
     if (f.fixed) Object.assign(n.a, f.fixed);
     for (const [k, v] of Object.entries(at)) n.a[k] = v;
     n.k = args;
     if (f.q === 'variable' && args.length) throw new FormulaError('VARIABLE takes one name', n.s, n.e);
-    if (args.length < f.ops[0]) throw new FormulaError(`${f.f} needs ${f.ops[0] === f.ops[1] ? '' : 'at least '}${f.ops[0]} value${f.ops[0] > 1 ? 's' : ''} between the brackets`, n.s, n.e);
+    if (args.length < f.ops[0] && !loose) throw new FormulaError(`${f.f} needs ${f.ops[0] === f.ops[1] ? '' : 'at least '}${f.ops[0]} value${f.ops[0] > 1 ? 's' : ''} between the brackets`, n.s, n.e);
     if (args.length > f.ops[1]) throw new FormulaError(`${f.f} takes ${f.ops[1] === 0 ? 'no values' : 'at most ' + f.ops[1]} between the brackets`, args[f.ops[1]].s, args[args.length - 1].e);
     return n;
   }

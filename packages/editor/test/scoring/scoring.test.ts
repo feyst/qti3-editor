@@ -78,6 +78,19 @@ const outsideBody = (it: ItemDocument): string[] =>
   it.root.children
     .filter((c): c is XmlElement => c.kind === 'element' && c.name !== 'qti-item-body')
     .map((c) => JSON.stringify(c));
+/** JSON of an element without white-space-only text (the rewritten rules are not re-indented). */
+const compact = (n: XmlNode | undefined): string => {
+  const strip = (node: XmlNode): XmlNode =>
+    node.kind === 'element'
+      ? {
+          ...node,
+          children: node.children
+            .filter((c) => !(c.kind === 'text' && c.value.trim() === ''))
+            .map(strip),
+        }
+      : node;
+  return JSON.stringify(n ? strip(n) : n);
+};
 const valid = async (item: ItemDocument) => {
   const result = await validateXsd({ item: serializeItem(item) });
   expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
@@ -395,6 +408,108 @@ describe('adaptive items', () => {
       adaptive: true,
     });
     const written = writeItem(original, withNode(original, choiceNode('RESPONSE_2', ['B'])));
+    expect(el(written, 'qti-response-processing')).toBeUndefined();
+  });
+});
+
+describe('the other ADR 0029 examples are recognised and kept as read', () => {
+  const read = (name: string) =>
+    parseItem(
+      readFileSync(
+        new URL(`../../../../docs/besluiten/voorbeelden/${name}`, import.meta.url),
+        'utf8',
+      ),
+    );
+  const idsOf = (it: ItemDocument) =>
+    [...JSON.stringify(it.root).matchAll(/"response-identifier":"(\w+)"/g)].map(
+      (m) => m[1] as string,
+    );
+
+  /** The document with the key of one interaction replaced (the author marked something else). */
+  function withKey(original: ItemDocument, rid: string, key: string[]): PMNode {
+    const doc = initialDoc(original);
+    const kids: PMNode[] = [];
+    const patch = (n: PMNode): PMNode => {
+      const xml = n.attrs['xml'] as XmlElement | undefined;
+      if (xml?.attributes['response-identifier'] === rid)
+        return n.type.create({ ...n.attrs, key }, n.content, n.marks);
+      return n.isLeaf
+        ? n
+        : n.copy(
+            Fragment.fromArray(Array.from({ length: n.childCount }, (_, i) => patch(n.child(i)))),
+          );
+    };
+    doc.forEach((n) => kids.push(patch(n)));
+    return doc.type.create(doc.attrs, Fragment.fromArray(kids));
+  }
+
+  it('points, margin and lookup: opened and saved unchanged', () => {
+    const example = read('0029-punten-marge-lookup.xml');
+    const ids = [...new Set(idsOf(example))];
+    const known = recognise(example.root.children, ids);
+    expect(known.form).toBe('standard');
+    expect(known.rules.map((r) => [r.kind, r.n])).toEqual([
+      ['margin', 2],
+      ['margin', 1],
+      ['correct', 3],
+    ]);
+    expect(known.lookups).toHaveLength(1);
+    expect(outsideBody(writeItem(example, initialDoc(example)))).toEqual(outsideBody(example));
+  });
+
+  it('a changed key keeps the margin rules, the points n and the lookup literally; MAXSCORE adds the n', async () => {
+    const example = read('0029-punten-marge-lookup.xml');
+    const doc = withKey(example, 'RESPONSE_3', ['H']);
+    const written = writeItem(example, doc);
+    const rpBefore = el(example, 'qti-response-processing');
+    const rpAfter = el(written, 'qti-response-processing');
+    expect(compact(rpAfter)).toBe(compact(rpBefore));
+    const max = els(written, 'qti-outcome-declaration').find(
+      (o) => o.attributes['identifier'] === 'MAXSCORE',
+    );
+    expect(JSON.stringify(max)).toContain('"6"');
+    await valid(written);
+  });
+
+  it('a new question is added before the lookup; the n and the margin stay', () => {
+    const example = read('0029-punten-marge-lookup.xml');
+    const written = writeItem(example, withNode(example, choiceNode('RESPONSE_4', ['B'])));
+    const rp = el(written, 'qti-response-processing');
+    const names = (rp?.children ?? [])
+      .filter((c): c is XmlElement => c.kind === 'element')
+      .map((c) => c.name);
+    expect(names).toEqual([
+      'qti-set-outcome-value',
+      'qti-response-condition',
+      'qti-response-condition',
+      'qti-response-condition',
+      'qti-response-condition',
+      'qti-lookup-outcome-value',
+    ]);
+    expect(JSON.stringify(rp)).toContain('tolerance-mode');
+    const max = els(written, 'qti-outcome-declaration').find(
+      (o) => o.attributes['identifier'] === 'MAXSCORE',
+    );
+    expect(JSON.stringify(max)).toContain('"7"'); // 2 + 1 + 3 + 1
+  });
+
+  it('adaptive: hints, range and completion are kept as they are, even when a key changes', () => {
+    const example = read('0029-adaptief-bereik-extern.xml');
+    const ids = [...new Set(idsOf(example))];
+    const doc = withKey(example, ids.find((id) => /choice|RESPONSE_2/i.test(id)) ?? ids[0] ?? 'x', [
+      'A',
+    ]);
+    const written = writeItem(example, doc);
+    expect(JSON.stringify(el(written, 'qti-response-processing'))).toBe(
+      JSON.stringify(el(example, 'qti-response-processing')),
+    );
+  });
+
+  it('only external: opened and saved unchanged and reported as external', () => {
+    const example = read('0029-alleen-extern.xml');
+    const written = writeItem(example, initialDoc(example));
+    expect(outsideBody(written)).toEqual(outsideBody(example));
+    expect(scoringStatus(example, initialDoc(example)).form).toBe('external');
     expect(el(written, 'qti-response-processing')).toBeUndefined();
   });
 });

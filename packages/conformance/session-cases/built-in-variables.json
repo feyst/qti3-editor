@@ -6,7 +6,14 @@
     {
       "id": "numAttempts-duration-completionStatus",
       "title": "numAttempts goes up by one per attempt, duration accumulates, completionStatus becomes unknown",
-      "specRef": ["info§2.2.2", "info§4.1.8#RootCharacteristic_AssessmentItem.Attr_time-dependent"],
+      "specRef": [
+        "info§2.2.2",
+        "info§4.1.8#RootCharacteristic_AssessmentItem.Attr_time-dependent",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-assessment-item/@time-dependent"
+      ],
       "note": "info§2.2.2: numAttempts 'defaults to 0 initially and then increases by 1 at the start of each attempt'; duration is 'the accumulated time (in seconds) of all Candidate Sessions for all Attempts' (time-dependent items); completionStatus 'starts with not_attempted. At the start of the first attempt it changes to unknown. It remains with this value ... unless set ... by a setOutcomeValue rule'. ATTEMPTS and TIME copy the built-ins in response processing.",
       "adaptive": true,
       "timeDependent": true,
@@ -95,7 +102,12 @@
     {
       "id": "adaptive-completed-closes-the-session",
       "title": "an adaptive item that sets completionStatus to completed closes the session; later submits change nothing",
-      "specRef": ["info§2.2.2", "info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive"],
+      "specRef": [
+        "info§2.2.2",
+        "info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive"
+      ],
       "note": "info§2.2.2: 'If an Adaptive Item sets completionStatus to completed then the session must be placed into the closed state.' info§2.1: 'Once in the closed state the values of the response variables are fixed.' Response processing sets completed when RESPONSE is A; the third submit comes after the close and must not change the session.",
       "adaptive": true,
       "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",

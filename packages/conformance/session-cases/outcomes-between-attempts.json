@@ -6,7 +6,14 @@
     {
       "id": "non-adaptive-outcomes-reset",
       "title": "non-adaptive (no limit): outcomes go back to their default before each response processing; the first set is reported",
-      "specRef": ["info§2.2.2", "info§2.5"],
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive"
+      ],
       "note": "info§2.2.2: 'For Non-adaptive Items, the values of the outcome variables are reset to their default values prior to each invocation of response processing.' info§2.5: a Delivery Engine 'must only report the first set of outcomes produced'. N has default 10 and response processing adds 1.",
       "adaptive": false,
       "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
@@ -95,7 +102,14 @@
     {
       "id": "adaptive-outcomes-carry-over",
       "title": "adaptive: outcomes keep the value of the previous response processing; the last set is reported",
-      "specRef": ["info§2.2.2", "info§2.5"],
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive"
+      ],
       "note": "info§2.2.2: 'For Adaptive Items the outcome variables retain the values that were assigned to them during the previous invocation of response processing.' info§2.5: the Delivery Engine 'must only report the last set of outcomes'. Same item, adaptive.",
       "adaptive": true,
       "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
@@ -183,7 +197,14 @@
     {
       "id": "non-adaptive-reports-first-set-when-later-ones-differ",
       "title": "non-adaptive: the first set stays the reported one when later sets differ",
-      "specRef": ["info§2.2.2", "info§2.5"],
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive"
+      ],
       "note": "N = default + numAttempts: 11 after the first attempt, 12 after the second (reset to 10 first). Only the first set (11) is reported (info§2.5).",
       "adaptive": false,
       "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
@@ -252,7 +273,14 @@
     {
       "id": "adaptive-uses-numAttempts-and-carry-over",
       "title": "adaptive: N = N + numAttempts adds up over the attempts; the last set is reported",
-      "specRef": ["info§2.2.2", "info§2.5"],
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive"
+      ],
       "note": "N starts at 10: 10+1, then 11+2, then 13+3. numAttempts is 1, 2, 3 (info§2.2.2). Reported: the last set (info§2.5).",
       "adaptive": true,
       "itemBody": "<qti-item-body><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice><qti-simple-choice identifier='B'>b</qti-simple-choice></qti-choice-interaction></qti-item-body>",
@@ -343,7 +371,11 @@
       "specRef": [
         "info§2.2.2",
         "info§2.5",
-        "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts"
+        "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive"
       ],
       "note": "info§7.19.1: for a non-adaptive item max-attempts 'If it is unspecified it is treated as 1' (ADR 0033 point 4, info§2.1: no more attempts allowed means closed). The second submit is ignored: N stays 11 and numAttempts stays 1.",
       "adaptive": false,
@@ -395,7 +427,11 @@
       "specRef": [
         "info§2.2.2",
         "info§2.5",
-        "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts"
+        "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive"
       ],
       "note": "N = default + numAttempts over three attempts (11, 12, 13), the third closes the session. With a limit the spec names the limit as an alternative to reporting the first set and does not say which set then counts; our reading is the last (ADR 0033 point 3).",
       "adaptive": false,

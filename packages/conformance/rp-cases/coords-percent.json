@@ -9,7 +9,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "Image 200 x 100 pixels. rect 10%,20%,50%,80% is 20,20,100,80 pixels; (80,50) is inside. Read as pixels (10,20,50,80) it would miss, so this tells percent from pixels. Per-axis rule: info§7.9 and ADR 0030 section 2.",
       "ambiguity": {
@@ -46,7 +52,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "Image 200 x 100 pixels. rect 10%,20%,50%,80% is 20,20,100,80 pixels; (15,50) is left of it. Read as pixels (10,20,50,80) it would hit.",
       "ambiguity": {
@@ -83,7 +95,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "Image 200 x 100 pixels. rect 20,10%,60%,90 is x 20 to 120 (60% of 200), y 10 (10% of 100) to 90; (110,50) is inside.",
       "ambiguity": {
@@ -120,7 +138,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "Image 200 x 100 pixels. circle 50%,50%,40%: centre (100,50), radius 40% of min(200,100)=100, so 40 pixels (info§7.9: 'the radius should be the smaller value of the two'). (125,50) is 25 pixels from the centre.",
       "ambiguity": {
@@ -157,7 +181,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "Image 200 x 100 pixels. Same circle, radius 40 pixels. (160,50) is 60 pixels from the centre: outside. With the width as base the radius would be 80 and it would hit.",
       "ambiguity": {
@@ -194,7 +224,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "Image 100 x 300 pixels. circle 50%,50%,40%: centre (50,150), radius 40% of min(100,300)=100, so 40 pixels. (50,200) is 50 pixels away: outside (with the height as base it would hit).",
       "ambiguity": {
@@ -231,7 +267,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "Image 200 x 100 pixels. ellipse 50%,50%,25%,40%: centre (100,50), rx 25% of 200 = 50, ry 40% of 100 = 40. (140,50) is 40 pixels right: inside.",
       "ambiguity": {
@@ -268,7 +310,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "Image 200 x 100 pixels. Same ellipse: ry is 40 pixels. (100,95) is 45 below the centre: outside. With the width as base ry would be 100 and it would hit.",
       "ambiguity": {
@@ -305,7 +353,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "Image 200 x 100 pixels. poly 10%,10%,90%,10%,50%,90% is (20,10),(180,10),(100,90); (100,50) is inside. Read as pixels the triangle (10,10),(90,10),(50,90) would not contain it.",
       "ambiguity": {
@@ -342,7 +396,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "Image 200 x 100 pixels. Same triangle; at y=80 it spans only x 88 to 112, so (30,80) is outside.",
       "ambiguity": {
@@ -379,7 +439,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "The interaction's object has no width and height. The area cannot be evaluated: the entry counts as not hit (default 0), it is not read as pixels. Read as pixels, rect 10%,10%,90%,90% would be 10,10,90,90 and contain (50,50).",
       "ambiguity": {
@@ -416,7 +482,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "object width='100%' height='100%' is not a size in pixels; the area is not evaluated and does not match.",
       "ambiguity": {
@@ -453,7 +525,13 @@
       "specRef": [
         "info§7.9",
         "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-        "info§7.22#Derived_MapResponse"
+        "info§7.22#Derived_MapResponse",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing"
       ],
       "note": "A pixel area does not depend on the image: rect 10,10,90,90 contains (50,50) although the object has no size (ADR 0030 section 2: only percentages need it).",
       "ambiguity": {
@@ -487,7 +565,18 @@
     {
       "id": "template-map-response-point-percent-hit",
       "title": "template map_response_point: a percentage area is scored against the image",
-      "specRef": ["info§7.9", "info§2.5.1"],
+      "specRef": [
+        "info§7.9",
+        "info§2.5.1",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-mapping/@default-value",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template"
+      ],
       "note": "Image 200 x 100 pixels. rect 10%,20%,50%,80% is 20,20,100,80 pixels; (80,50) scores the mapped value 2.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -522,7 +611,18 @@
     {
       "id": "template-map-response-point-percent-no-size",
       "title": "template map_response_point: no image size, the area does not match (default value)",
-      "specRef": ["info§7.9", "info§2.5.1"],
+      "specRef": [
+        "info§7.9",
+        "info§2.5.1",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-mapping/@default-value",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template"
+      ],
       "note": "No size: the entry is not hit, so the point gets the area mapping's default-value 0.5, not the mapped value.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -557,7 +657,14 @@
     {
       "id": "inside-rect-percent-inside",
       "title": "qti-inside rect in percent: inside",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "Image 200 x 100 pixels. rect 10%,20%,50%,80% is 20,20,100,80 pixels; (80,50) is inside.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -590,7 +697,14 @@
     {
       "id": "inside-rect-percent-outside",
       "title": "qti-inside rect in percent: outside",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "Image 200 x 100 pixels. (15,50) is left of the rectangle; as pixels (10,20,50,80) it would be inside.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -623,7 +737,14 @@
     {
       "id": "inside-circle-percent-inside",
       "title": "qti-inside circle in percent: inside",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "Image 200 x 100 pixels. circle 50%,50%,40%: centre (100,50), radius 40 pixels (smaller side). (125,50) is inside.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -656,7 +777,14 @@
     {
       "id": "inside-circle-percent-outside",
       "title": "qti-inside circle in percent: outside, radius not from the width",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "Image 200 x 100 pixels. (160,50) is 60 pixels from the centre: outside a radius of 40.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -689,7 +817,14 @@
     {
       "id": "inside-ellipse-percent-inside",
       "title": "qti-inside ellipse in percent: inside",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "Image 200 x 100 pixels. ellipse 50%,50%,25%,40%: rx 50, ry 40. (140,50) is inside.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -722,7 +857,14 @@
     {
       "id": "inside-ellipse-percent-outside",
       "title": "qti-inside ellipse in percent: outside on the vertical axis",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "Image 200 x 100 pixels. (100,95) is 45 below the centre, ry is 40: outside.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -755,7 +897,14 @@
     {
       "id": "inside-poly-percent-inside",
       "title": "qti-inside poly in percent: inside",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "Image 200 x 100 pixels. poly 10%,10%,90%,10%,50%,90% is (20,10),(180,10),(100,90); (100,50) is inside.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -788,7 +937,14 @@
     {
       "id": "inside-poly-percent-outside",
       "title": "qti-inside poly in percent: outside",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "Image 200 x 100 pixels. (30,80) is outside the triangle.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -821,7 +977,14 @@
     {
       "id": "inside-percent-no-size-is-null",
       "title": "qti-inside in percent without a known image size is NULL",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "The interaction's object has no size: the area cannot be evaluated and qti-inside gives NULL (ADR 0030 section 2), not true or false.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -850,7 +1013,14 @@
     {
       "id": "inside-percent-size-is-percentage-is-null",
       "title": "qti-inside in percent when the image size is a percentage is NULL",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "object width='100%' height='100%': no size in pixels, qti-inside gives NULL.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
@@ -879,7 +1049,14 @@
     {
       "id": "inside-pixels-need-no-size",
       "title": "qti-inside in pixels needs no image size",
-      "specRef": ["info§7.9", "info§5.75.2#DataCharacteristic_Inside.Attr_coords"],
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords",
+        "asi-3.0.1:qti-response-processing"
+      ],
       "note": "rect 10,10,90,90 contains (50,50) with no image size: only percentages need the image.",
       "ambiguity": {
         "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",

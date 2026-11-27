@@ -23,7 +23,18 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-mapping/@default-value",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "empty-container-gives-zero",
@@ -51,7 +62,18 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-mapping/@default-value",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "single-point-in-rect",
@@ -79,7 +101,17 @@
           "baseType": "float",
           "value": 2.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "single-point-in-circle",
@@ -107,7 +139,17 @@
           "baseType": "float",
           "value": 3.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "single-point-outside-default-value",
@@ -135,7 +177,18 @@
           "baseType": "float",
           "value": 0.5
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-mapping/@default-value",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "single-point-outside-default-zero",
@@ -163,7 +216,17 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "multiple-points-sum",
@@ -195,7 +258,17 @@
           "baseType": "float",
           "value": 9.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "two-points-same-area-once",
@@ -226,7 +299,17 @@
           "baseType": "float",
           "value": 2.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "ordered-points-sum",
@@ -257,7 +340,17 @@
           "baseType": "float",
           "value": 7.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "upper-bound",
@@ -289,7 +382,18 @@
           "baseType": "float",
           "value": 6.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-mapping/@upper-bound",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "lower-bound",
@@ -320,7 +424,18 @@
           "baseType": "float",
           "value": -4.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-mapping/@lower-bound",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "overlap-first-listed-wins",
@@ -348,7 +463,17 @@
           "baseType": "float",
           "value": 2.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "overlap-reverse-listing",
@@ -376,7 +501,17 @@
           "baseType": "float",
           "value": 7.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     },
     {
       "id": "single-point-above-upper-bound",
@@ -409,7 +544,18 @@
           "baseType": "float",
           "value": 5.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-area-mapping",
+        "asi-3.0.1:qti-area-mapping/@upper-bound",
+        "asi-3.0.1:qti-area-map-entry",
+        "asi-3.0.1:qti-area-map-entry/@shape",
+        "asi-3.0.1:qti-area-map-entry/@coords",
+        "asi-3.0.1:qti-area-map-entry/@mapped-value"
+      ]
     }
   ]
 }

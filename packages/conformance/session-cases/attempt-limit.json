@@ -89,7 +89,15 @@
             "value": 11
           }
         }
-      }
+      },
+      "specRef": [
+        "info§2.1",
+        "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive"
+      ]
     }
   ]
 }

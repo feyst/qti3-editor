@@ -1,6 +1,6 @@
 {
   "rule": "TPL-02",
-  "specRef": "info§2.7",
+  "specRef": ["info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures", "info§2.7"],
   "cases": [
     {
       "id": "figures-names-a-response-variable",
@@ -14,7 +14,12 @@
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
       ],
       "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='decimalPlaces' figures='FIG'><qti-variable identifier='X'/><qti-variable identifier='Y'/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
-      "expect": [{ "rule": "TPL-02", "severity": "error" }]
+      "expect": [
+        {
+          "rule": "TPL-02",
+          "severity": "error"
+        }
+      ]
     },
     {
       "id": "figures-names-a-template-variable",

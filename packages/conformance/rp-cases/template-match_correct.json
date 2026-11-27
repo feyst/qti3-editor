@@ -29,7 +29,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-identifier-incorrect",
@@ -57,7 +63,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-identifier-null-response",
@@ -79,7 +91,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-identifier-case-differs",
@@ -107,7 +125,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-integer-correct",
@@ -135,7 +159,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-integer-incorrect",
@@ -163,7 +193,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-string-correct",
@@ -191,7 +227,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-string-different",
@@ -219,7 +261,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-boolean-correct",
@@ -247,7 +295,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-boolean-incorrect",
@@ -275,7 +329,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-point-correct",
@@ -303,7 +363,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-point-incorrect",
@@ -331,7 +397,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-same-order-correct",
@@ -359,7 +431,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-other-order-correct",
@@ -387,7 +465,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-subset-incorrect",
@@ -415,7 +499,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-superset-incorrect",
@@ -443,7 +533,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-different-values-incorrect",
@@ -471,7 +567,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-empty-container-is-null",
@@ -499,7 +601,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-null-response",
@@ -521,7 +629,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "ordered-same-order-correct",
@@ -549,7 +663,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "ordered-other-order-incorrect",
@@ -577,7 +697,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "ordered-prefix-incorrect",
@@ -605,7 +731,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "ordered-null-response",
@@ -627,7 +759,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-pair-same-order",
@@ -655,7 +793,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-pair-reversed-still-correct",
@@ -683,7 +827,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-pair-different",
@@ -711,7 +861,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-pairs-unordered-and-undirected",
@@ -742,7 +898,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-pairs-missing-one",
@@ -770,7 +932,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-directed-pair-same",
@@ -798,7 +966,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "single-directed-pair-reversed-incorrect",
@@ -826,7 +1000,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-directed-pairs-correct",
@@ -857,7 +1037,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "multiple-directed-pairs-one-reversed",
@@ -888,7 +1074,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "ordered-integers-correct",
@@ -916,7 +1108,13 @@
           "baseType": "float",
           "value": 1.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     },
     {
       "id": "ordered-integers-wrong-order",
@@ -944,7 +1142,13 @@
           "baseType": "float",
           "value": 0.0
         }
-      }
+      },
+      "specRef": [
+        "info§2.5.1",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-processing/@template",
+        "asi-3.0.1:qti-correct-response"
+      ]
     }
   ]
 }

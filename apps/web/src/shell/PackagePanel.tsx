@@ -29,7 +29,27 @@ function highlight(text: string, filter: string): ReactNode {
 export function PackagePanel() {
   const { t } = useTranslation();
   const { controller, env } = useShell();
-  const pkg = useShellState((s) => s.pkg);
+  const opened = useShellState((s) => s.pkg);
+  const docs = useShellState((s) => s.docs);
+  // Before a package is opened or saved, the open items form the new, unsaved package.
+  const pkg = useMemo(
+    () =>
+      opened ??
+      (docs.length > 0
+        ? {
+            name: t('package.untitled'),
+            where: '',
+            items: docs.map((d) => ({
+              id: d.id,
+              title: d.attrs.title.trim() || t('doc.untitledItem'),
+              folder: '',
+              draft: false,
+            })),
+            unsaved: true,
+          }
+        : null),
+    [opened, docs, t],
+  );
   const treeRef = useRef<TreeViewHandle>(null);
   const filterRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
@@ -65,6 +85,27 @@ export function PackagePanel() {
         const folderId = `folder:${folder}`;
         const inFolder = shown.filter((i) => i.folder === folder);
         const open = f !== '' || !collapsed.has(folderId);
+        if (folder === '') {
+          // Items without a folder stand directly under Items.
+          inFolder.forEach((item, ii) => {
+            out.push({
+              id: `item:${item.id}`,
+              level: 2,
+              parentId: itemsGroupId,
+              setSize: inFolder.length,
+              posInSet: ii + 1,
+              content: (
+                <>
+                  <span>{highlight(item.title, f)}</span>
+                  {item.draft ? (
+                    <span className="qe-treeitem-tag">{t('package.draft')}</span>
+                  ) : null}
+                </>
+              ),
+            });
+          });
+          return;
+        }
         out.push({
           id: folderId,
           level: 2,
@@ -148,7 +189,11 @@ export function PackagePanel() {
       {pkg ? (
         <>
           <p className="qe-pkg-where">
-            {env.canSaveInPlace ? pkg.where : t('package.where.browser')}
+            {'unsaved' in pkg
+              ? t('package.notSavedYet')
+              : env.canSaveInPlace
+                ? pkg.where
+                : t('package.where.browser')}
           </p>
           <div className="qe-filter">
             <input

@@ -6,7 +6,12 @@
     {
       "id": "single-identifier",
       "title": "single identifier correct response",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
@@ -25,7 +30,12 @@
     {
       "id": "single-integer-from-expression",
       "title": "single integer computed from template variables",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable. 3+4=7.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
@@ -48,7 +58,12 @@
     {
       "id": "single-float",
       "title": "single float",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='float'/>"
@@ -67,7 +82,12 @@
     {
       "id": "single-string",
       "title": "single string",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='string'/>"
@@ -86,7 +106,12 @@
     {
       "id": "single-point",
       "title": "single point",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='point'/>"
@@ -105,7 +130,12 @@
     {
       "id": "multiple-identifiers",
       "title": "multiple container",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
@@ -124,7 +154,12 @@
     {
       "id": "multiple-pairs",
       "title": "multiple container of pairs",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='multiple' base-type='pair'/>"
@@ -146,7 +181,12 @@
     {
       "id": "ordered-integers",
       "title": "ordered container keeps its order",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable. info§5.41.2/info§5.42: order is significant for ordered cardinality.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='ordered' base-type='integer'/>"
@@ -165,7 +205,12 @@
     {
       "id": "record",
       "title": "record correct response copied from a record template variable",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable.",
       "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
       "templateDeclarations": [
@@ -193,7 +238,12 @@
     {
       "id": "overwrites-declared-correct-response",
       "title": "a rule replaces the correct response of the declaration",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable. The declaration holds correct response A; the rule sets B.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>"
@@ -212,7 +262,12 @@
     {
       "id": "last-rule-wins",
       "title": "two rules for the same response: the last one stays",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50: rules are followed in the order given.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
@@ -231,7 +286,12 @@
     {
       "id": "inside-condition",
       "title": "set inside a template condition",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable. The false branch is not followed.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
@@ -250,7 +310,12 @@
     {
       "id": "random-integer-value",
       "title": "correct response from a random integer",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable. With info§7.34.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
@@ -284,7 +349,12 @@
     {
       "id": "random-pick-from-multiple",
       "title": "correct response picks one of several values",
-      "specRef": "info§6.50.5",
+      "specRef": [
+        "info§6.50.5",
+        "asi-3.0.1:qti-set-correct-response",
+        "asi-3.0.1:qti-set-correct-response/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.5 (qti-set-correct-response): the response variable to have its correct value set; info§5.130: the value is obtained from the expression and its base-type and cardinality must match the variable. With info§2.11.3.36.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"

@@ -6,7 +6,13 @@
     {
       "id": "range",
       "title": "result lies in [min,max]",
-      "specRef": "info§7.33",
+      "specRef": [
+        "info§7.33#Derived_RandomFloat",
+        "asi-3.0.1:qti-random-float",
+        "asi-3.0.1:qti-random-float/@min",
+        "asi-3.0.1:qti-random-float/@max",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§7.33 (RandomFloat): selects a random float from the specified range [min,max]; min defaults to 0.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='F' cardinality='single' base-type='float'/>"
@@ -28,7 +34,12 @@
     {
       "id": "default-min-is-zero",
       "title": "min defaults to 0",
-      "specRef": "info§7.33.1",
+      "specRef": [
+        "info§7.33.1#DerivedCharacteristic_RandomFloat.Attr_min",
+        "asi-3.0.1:qti-random-float",
+        "asi-3.0.1:qti-random-float/@max",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§7.33.1: min has Default = \"0\". With max=1 the result is in [0,1].",
       "templateDeclarations": [
         "<qti-template-declaration identifier='F' cardinality='single' base-type='float'/>"
@@ -50,7 +61,13 @@
     {
       "id": "negative-range",
       "title": "negative bounds",
-      "specRef": "info§7.33",
+      "specRef": [
+        "info§7.33#Derived_RandomFloat",
+        "asi-3.0.1:qti-random-float",
+        "asi-3.0.1:qti-random-float/@min",
+        "asi-3.0.1:qti-random-float/@max",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§7.33 (RandomFloat): selects a random float from the specified range [min,max]; min defaults to 0. Bounds are floats (Double), so negative values are allowed.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='F' cardinality='single' base-type='float'/>"
@@ -72,7 +89,13 @@
     {
       "id": "across-zero",
       "title": "range across zero",
-      "specRef": "info§7.33",
+      "specRef": [
+        "info§7.33#Derived_RandomFloat",
+        "asi-3.0.1:qti-random-float",
+        "asi-3.0.1:qti-random-float/@min",
+        "asi-3.0.1:qti-random-float/@max",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§7.33 (RandomFloat): selects a random float from the specified range [min,max]; min defaults to 0.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='F' cardinality='single' base-type='float'/>"
@@ -94,7 +117,13 @@
     {
       "id": "min-equals-max",
       "title": "min = max gives exactly that value",
-      "specRef": "info§7.33",
+      "specRef": [
+        "info§7.33#Derived_RandomFloat",
+        "asi-3.0.1:qti-random-float",
+        "asi-3.0.1:qti-random-float/@min",
+        "asi-3.0.1:qti-random-float/@max",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§7.33: the range [min,max] contains only one value.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='F' cardinality='single' base-type='float'/>"
@@ -114,7 +143,13 @@
     {
       "id": "narrow-range",
       "title": "very narrow range",
-      "specRef": "info§7.33",
+      "specRef": [
+        "info§7.33#Derived_RandomFloat",
+        "asi-3.0.1:qti-random-float",
+        "asi-3.0.1:qti-random-float/@min",
+        "asi-3.0.1:qti-random-float/@max",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§7.33 (RandomFloat): selects a random float from the specified range [min,max]; min defaults to 0.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='F' cardinality='single' base-type='float'/>"
@@ -136,7 +171,13 @@
     {
       "id": "min-max-variable-refs",
       "title": "min and max refer to float template variables",
-      "specRef": "info§2.7.2",
+      "specRef": [
+        "info§2.7.2",
+        "asi-3.0.1:qti-random-float",
+        "asi-3.0.1:qti-random-float/@min",
+        "asi-3.0.1:qti-random-float/@max",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.7.2: floatOrVariableRef attributes may be replaced by a reference to a template variable of base-type float and single cardinality. LO=2.5 and HI=4.5 give [2.5,4.5].",
       "templateDeclarations": [
         "<qti-template-declaration identifier='LO' cardinality='single' base-type='float'/>",
@@ -160,7 +201,12 @@
     {
       "id": "variable-ref-declared-default",
       "title": "max variable keeps its declared default",
-      "specRef": "info§2.7.2",
+      "specRef": [
+        "info§2.7.2",
+        "asi-3.0.1:qti-random-float",
+        "asi-3.0.1:qti-random-float/@max",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.7.2 and info§5.151.6: HI is not set by processing and keeps its declared default 0.5; min defaults to 0, so F in [0,0.5].",
       "templateDeclarations": [
         "<qti-template-declaration identifier='HI' cardinality='single' base-type='float'><qti-default-value><qti-value>0.5</qti-value></qti-default-value></qti-template-declaration>",
@@ -183,7 +229,13 @@
     {
       "id": "computed-bounds",
       "title": "bound computed from another variable with integer-to-float",
-      "specRef": "info§6.50",
+      "specRef": [
+        "info§6.50",
+        "asi-3.0.1:qti-random-float",
+        "asi-3.0.1:qti-random-float/@min",
+        "asi-3.0.1:qti-random-float/@max",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50: updated variables take their new value in following rules. HI = float(4) = 4.0; F in [1,4].",
       "templateDeclarations": [
         "<qti-template-declaration identifier='HI' cardinality='single' base-type='float'/>",

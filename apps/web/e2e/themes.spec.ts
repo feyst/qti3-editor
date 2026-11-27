@@ -54,11 +54,29 @@ for (const mode of MODES) {
 }
 
 for (const scheme of ['light', 'dark'] as const) {
-  test(`screenshot: a question selected, ${scheme}`, async ({ page, browserName }, info) => {
+  test(`screenshot: a question selected with the mouse, ${scheme}`, async ({
+    page,
+    browserName,
+  }, info) => {
     test.skip(browserName !== 'chromium', 'one engine is enough for the picture');
     await page.emulateMedia({ colorScheme: scheme, forcedColors: 'none' });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await itemWithQuestion(page);
+    await openApp(page);
+    await newItem(page);
+    await page.keyboard.type('Which pigment makes leaves green?');
+    await insertChoice(page);
+    await page.locator('.qe-sheet .qe-object-tab').click();
     await page.screenshot({ path: info.outputPath(`item-${scheme}.png`) });
   });
 }
+
+test('screenshot: the selected question with keyboard focus, light', async ({
+  page,
+  browserName,
+}, info) => {
+  test.skip(browserName !== 'chromium', 'one engine is enough for the picture');
+  await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await itemWithQuestion(page);
+  await page.screenshot({ path: info.outputPath('item-keyboard-light.png') });
+});

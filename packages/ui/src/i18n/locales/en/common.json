@@ -477,6 +477,8 @@
   },
   "package": {
     "title": "Package",
+    "untitled": "Untitled package",
+    "notSavedYet": "Not saved yet",
     "newInPackage": "New in this package",
     "filter": "Filter items",
     "filterPlaceholder": "Filter items",

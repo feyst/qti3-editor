@@ -1265,3 +1265,22 @@ span.qe-flagged.qe-flag-error {
 .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row.qe-ix-correct {
   background: var(--qe-page-ok-weak);
 }
+
+/* a list of checkboxes in Properties (Correct answer, keep in place): box, space, text, one line each */
+.qe-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--qe-space-1);
+}
+.qe-check {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+  min-height: var(--qe-h-ctrl);
+}
+.qe-check .qe-checkbox {
+  flex: none;
+  margin: 0;
+}

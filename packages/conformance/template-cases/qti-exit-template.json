@@ -6,7 +6,11 @@
     {
       "id": "exit-stops-processing",
       "title": "rules after exit are not followed",
-      "specRef": "info§6.50.2",
+      "specRef": [
+        "info§6.50.2#AbstractAttribute_TemplateRuleGroup_qti-exit-template",
+        "asi-3.0.1:qti-exit-template",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.2: the qti-exit-template rule terminates template processing immediately.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -25,7 +29,11 @@
     {
       "id": "exit-in-taken-branch",
       "title": "exit in a taken branch also skips the rules after the condition",
-      "specRef": "info§6.50.2",
+      "specRef": [
+        "info§6.50.2#AbstractAttribute_TemplateRuleGroup_qti-exit-template",
+        "asi-3.0.1:qti-exit-template",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.2: the qti-exit-template rule terminates template processing immediately.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -44,7 +52,11 @@
     {
       "id": "exit-in-skipped-branch",
       "title": "exit in a branch that is not taken has no effect",
-      "specRef": "info§6.50.2",
+      "specRef": [
+        "info§6.50.2#AbstractAttribute_TemplateRuleGroup_qti-exit-template",
+        "asi-3.0.1:qti-exit-template",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.2: the qti-exit-template rule terminates template processing immediately.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"

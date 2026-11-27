@@ -6,7 +6,16 @@
     {
       "id": "example-submission-completes",
       "title": "one submission with the right answers: score 2, the item completes and closes",
-      "specRef": ["info§2.2.2", "info§2.5"],
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
+      ],
       "note": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml. The slider answer 85 is within 80 to 90 (1 point), GREEN is the correct choice (1 point); HINT_1 is NULL, so response processing sets completionStatus to completed and an adaptive item then closes (info§2.2.2).",
       "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
       "attempts": [
@@ -57,7 +66,16 @@
     {
       "id": "example-slider-upper-bound-counts",
       "title": "slider 90 is inside the range (bound included), a wrong choice scores 1; the item still completes",
-      "specRef": ["info§2.2.2", "info§2.5"],
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
+      ],
       "note": "Response processing: 80 <= RESPONSE_1 <= 90 gives 1 point; RED is wrong. The item completes whatever was answered (the hint was not used).",
       "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
       "attempts": [
@@ -101,7 +119,16 @@
     {
       "id": "example-slider-lower-bound-counts",
       "title": "slider 80 is inside the range (bound included): with GREEN the score is 2",
-      "specRef": ["info§2.2.2", "info§2.5"],
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
+      ],
       "note": "Response processing: 80 <= RESPONSE_1 <= 90.",
       "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
       "attempts": [
@@ -145,7 +172,16 @@
     {
       "id": "example-slider-outside-the-range",
       "title": "slider 95 is outside the range, a wrong choice scores 0; the item still completes",
-      "specRef": ["info§2.2.2", "info§2.5"],
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
+      ],
       "note": "Response processing: 95 is above 90, RED is wrong.",
       "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
       "attempts": [
@@ -189,7 +225,16 @@
     {
       "id": "example-hint-score-does-not-add-up",
       "title": "pressing the hint again and again: SCORE is recomputed per attempt and does not add up; the item stays open",
-      "specRef": ["info§2.2.2", "info§2.5"],
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
+      ],
       "note": "Each attempt submits slider 85 and presses the hint button (HINT_1 true). Response processing sets SCORE to 0 first and then adds 1 for the slider, so SCORE is 1 after every attempt, whatever the outcome carry-over of an adaptive item (info§2.2.2). The hint does not set completionStatus: the session stays interacting.",
       "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
       "attempts": [
@@ -277,7 +322,16 @@
     {
       "id": "example-hint-then-submission",
       "title": "hint first, then the submission: SCORE does not add up, FEEDBACK stays, the item completes",
-      "specRef": ["info§2.2.2", "info§2.5"],
+      "specRef": [
+        "info§2.2.2",
+        "info§2.5",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-default-value",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
+      ],
       "note": "Attempt 1: slider 85 and the hint button (count-attempt='false'): SCORE 1, FEEDBACK holds HINT_HINT_1; numAttempts is 1 during this attempt and the attempt does not count (ADR 0033 point 1). Attempt 2: only the choice GREEN is submitted: the slider value 85 is still there, so SCORE is 2 (not 3); FEEDBACK keeps HINT_HINT_1 because the item is adaptive and outcomes carry over (info§2.2.2); completionStatus becomes completed and the session closes; numAttempts stays 1 because the attempt after a non-counting one does not raise it. Decided in ADR 0033 (count-attempt, responses between attempts).",
       "itemFile": "docs/besluiten/voorbeelden/0029-adaptief-bereik-extern.xml",
       "attempts": [

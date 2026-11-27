@@ -154,7 +154,9 @@ function questionRule(q) {
   return { cond: E('match', [V(R), E('correct', [], { identifier: R })]), then: add(pts) };
 }
 /** What the editor writes in auto mode: a template, the standard form, or nothing. */
-function autoRp(it) {
+/** Rows of the standard form get fixed ids, so a selection survives a rewrite. */
+function autoRp(it) { const keep = UID; UID = 900000; try { return autoRp0(it); } finally { UID = keep; } }
+function autoRp0(it) {
   const qs = it.qs.filter(scored); const grade = it.grade && it.grade.length;
   if (!qs.length) return { rules: [] };
   if (it.qs.length === 1 && qs[0].rid === 'RESPONSE' && !it.adaptive && !grade) {
@@ -311,6 +313,14 @@ function fmtVal(v) {
   const f = (s) => { const t = QtiRp.formatScalar(v.baseType, s); return v.baseType === 'float' && /^-?\d+$/.test(t) ? t + '.0' : v.baseType === 'string' ? `“${t}”` : t; };
   return v.cardinality === 'single' ? f(v.value) : (v.cardinality === 'ordered' ? '⟨' : '{') + v.value.map(f).join(', ') + (v.cardinality === 'ordered' ? '⟩' : '}');
 }
+/** A value in formula notation: TRUE/FALSE, #option, "text", 1.0, NULL. */
+function fmtValF(v) {
+  if (v === null || v === undefined) return 'NULL';
+  if (v.cardinality === 'single' && v.baseType === 'boolean') return v.value ? 'TRUE' : 'FALSE';
+  if (v.cardinality === 'single' && v.baseType === 'identifier') return '#' + v.value;
+  if (v.cardinality === 'single' && v.baseType === 'string') return '"' + String(v.value).replace(/"/g, '""') + '"';
+  return fmtVal(v);
+}
 const wrapNs = (inner) => `<x xmlns="${QTI_NS}">${inner}</x>`;
 const elOf = (xml) => QtiRp.parseXml(wrapNs(xml)).root.children.find((c) => c.kind === 'element');
 /** Runs response processing on the current item with the answers; returns outcomes and a trace per rule uid. */
@@ -331,7 +341,7 @@ function runScoring(it, answers, opts = {}) {
       if (!ruleOk(r)) { trace.set(r.u, { st: 'draft' }); continue; }
       snaps.set(r.u, new Map(ctx.values));
       try {
-        if (r.t === 'set' || r.t === 'lookup') { QtiRp.executeRules(elOf(rulesXml([r], '')), ctx); trace.set(r.u, { st: 'done', v: ctx.values.get(r.id) }); }
+        if (r.t === 'set' || r.t === 'lookup') { QtiRp.executeRules(QtiRp.parseXml(wrapNs(rulesXml([r], ''))).root, ctx); trace.set(r.u, { st: 'done', v: ctx.values.get(r.id) }); }
         else if (r.t === 'exit') { trace.set(r.u, { st: 'exit' }); exited = true; }
         else if (r.t === 'include') trace.set(r.u, { st: 'skip', why: 'rules from another file are not run in the preview' });
         else if (r.t === 'frag') { trace.set(r.u, { st: 'done' }); walk(r.rules); }

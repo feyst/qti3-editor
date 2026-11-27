@@ -230,6 +230,8 @@ test.describe('chip, word and row menus', () => {
     await page.getByRole('button', { name: 'Insert question' }).click();
     await page.getByRole('menuitem', { name: /Match/ }).first().click();
     const rows = page.locator('.qe-ix-row');
+    // The menu runs its action a frame after it closed: wait for the object before counting.
+    await expect(rows.first()).toBeVisible();
     const before = await rows.count();
     await rows.first().locator('input').focus();
     await press(page, 'Shift+F10');

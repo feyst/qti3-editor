@@ -6,7 +6,12 @@
     {
       "id": "scalar-integer-float-string-boolean",
       "title": "integer, float, string and boolean values",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='A' cardinality='single' base-type='integer'/>",
@@ -43,7 +48,12 @@
     {
       "id": "scalar-identifier-uri-duration",
       "title": "identifier, uri and duration values",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='A' cardinality='single' base-type='identifier'/>",
@@ -74,7 +84,12 @@
     {
       "id": "scalar-point-pair-directed-pair",
       "title": "point, pair and directedPair values",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='A' cardinality='single' base-type='point'/>",
@@ -105,7 +120,12 @@
     {
       "id": "multiple-container",
       "title": "a multiple container value",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='M' cardinality='multiple' base-type='identifier'/>"
@@ -124,7 +144,12 @@
     {
       "id": "ordered-container",
       "title": "an ordered container value keeps its order",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable. info§5.41.2: order is significant for ordered cardinality.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='O' cardinality='ordered' base-type='integer'/>"
@@ -143,7 +168,12 @@
     {
       "id": "record-from-default",
       "title": "a record template variable is copied to another",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='R1' cardinality='record'><qti-default-value><qti-value field-identifier='n' base-type='integer'>4</qti-value><qti-value field-identifier='s' base-type='string'>x</qti-value></qti-default-value></qti-template-declaration>",
@@ -171,7 +201,12 @@
     {
       "id": "overwrite",
       "title": "a later rule overwrites an earlier value",
-      "specRef": "info§6.50",
+      "specRef": [
+        "info§6.50",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50: template rules are followed in the order given, so the last assignment is the final value.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -190,7 +225,12 @@
     {
       "id": "overwrite-declared-default",
       "title": "a rule overwrites the declared default",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-template-declaration>"
@@ -209,7 +249,12 @@
     {
       "id": "self-reference",
       "title": "variable updated with reference to its previous value",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable. A variable can be updated with reference to a previously assigned value: X=X+10 with default 1 gives 11.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-template-declaration>"
@@ -228,7 +273,12 @@
     {
       "id": "rule-order-reads-old-value",
       "title": "a rule reads the value as of that point in the order",
-      "specRef": "info§6.50",
+      "specRef": [
+        "info§6.50",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50: rules are followed in the order given; variables updated by a rule take their new value in following rules. Y=X+10 reads X=1, then X=5.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-template-declaration>",
@@ -253,7 +303,12 @@
     {
       "id": "swap-through-temp",
       "title": "three rules swap two variables",
-      "specRef": "info§6.50",
+      "specRef": [
+        "info§6.50",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50: sequential evaluation. T=A; A=B; B=T swaps 1 and 2.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='A' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-template-declaration>",
@@ -279,7 +334,12 @@
     {
       "id": "convert-float-to-integer",
       "title": "explicit type conversion with qti-truncate / qti-integer-to-float",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable. The truncate, round or integerToFloat operators must be used to achieve numeric type conversion. truncate(6.8)=6, integerToFloat(3)=3.0.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>",
@@ -304,7 +364,12 @@
     {
       "id": "set-from-random-integer",
       "title": "assign the result of a random operator",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 with info§7.34.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"
@@ -326,7 +391,12 @@
     {
       "id": "value-assigned-to-null-variable-with-default",
       "title": "assigning NULL replaces the default",
-      "specRef": "info§5.130",
+      "specRef": [
+        "info§5.130#Data_SetValue",
+        "asi-3.0.1:qti-set-template-value",
+        "asi-3.0.1:qti-set-template-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.130 (SetValue): sets the value of a variable (response, outcome or template) to the value obtained from the associated expression; the expression's base-type and cardinality must match those of the variable. The value of the expression is NULL, so the variable becomes NULL (it has default 99).",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>99</qti-value></qti-default-value></qti-template-declaration>"

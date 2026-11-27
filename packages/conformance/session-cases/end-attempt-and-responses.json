@@ -11,7 +11,10 @@
       "title": "an attempt that ends with count-attempt='false' does not count: the next attempt does not raise numAttempts",
       "specRef": [
         "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
-        "info§2.2.2"
+        "info§2.2.2",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
       ],
       "note": "Attempt 1 presses the hint (count-attempt false) and chooses A: numAttempts is 1 during it and it does not count (counted false). Attempt 2 is an ordinary submission: it counts and numAttempts stays 1. Attempt 3 raises it to 2.",
       "ambiguity": {
@@ -73,7 +76,9 @@
       "title": "an attempt that ends with an end-attempt button without count-attempt counts",
       "specRef": [
         "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
-        "info§2.2.2"
+        "info§2.2.2",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction"
       ],
       "note": "The end-attempt button has no count-attempt attribute: the attempt counts like any other.",
       "ambiguity": {
@@ -127,7 +132,10 @@
       "title": "a non-counting attempt does not use up max-attempts",
       "specRef": [
         "info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt",
-        "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts"
+        "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction",
+        "asi-3.0.1:qti-end-attempt-interaction/@count-attempt"
       ],
       "note": "Non-adaptive, max-attempts 1. Attempt 1 ends with a hint (count-attempt false): the session stays open. Attempt 2 is an ordinary submission, counts, and closes the session (ADR 0033 point 1: the limit only counts attempts that count).",
       "ambiguity": {
@@ -183,7 +191,14 @@
     {
       "id": "end-attempt-response-true-when-pressed-false-otherwise",
       "title": "the response of an end-attempt button is true when it ends the attempt and false in every other response processing",
-      "specRef": ["info§5.45#Data_EndAttemptInteraction", "info§2.2.2"],
+      "specRef": [
+        "info§5.45#Data_EndAttemptInteraction",
+        "info§2.2.2",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive",
+        "asi-3.0.1:qti-end-attempt-interaction"
+      ],
       "note": "info§5.45: 'If the candidate invokes response processing using an endAttemptInteraction then the associated response variable is set to true. If response processing is invoked in any other way ... then the associated response variable is set to false.' PRESSED copies HINT: attempt 1 presses the button, attempt 2 is an ordinary submission (false, not NULL).",
       "adaptive": true,
       "itemBody": "<qti-item-body><p><qti-end-attempt-interaction response-identifier='HINT' title='Hint'/></p><qti-choice-interaction response-identifier='RESPONSE' max-choices='1'><qti-simple-choice identifier='A'>a</qti-simple-choice></qti-choice-interaction></qti-item-body>",
@@ -241,7 +256,12 @@
     {
       "id": "responses-stay-between-attempts",
       "title": "a response that is not submitted again keeps its value in the next attempt",
-      "specRef": ["info§2.2.2"],
+      "specRef": [
+        "info§2.2.2",
+        "asi-3.0.1:qti-outcome-declaration",
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-assessment-item/@adaptive"
+      ],
       "note": "Adaptive item: SEEN copies the response X. Attempt 1 submits X=5; attempt 2 submits nothing: X is still 5 (ADR 0033 point 2).",
       "ambiguity": {
         "question": "Does a response value submitted in an earlier attempt stay in place in a later attempt of the same item session when the candidate does not submit it again (a slider left at 85)? The spec says the closed state fixes the response variables (info§2.1) but not what happens between two attempts.",

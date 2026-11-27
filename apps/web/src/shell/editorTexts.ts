@@ -25,6 +25,9 @@ import { i18n } from '../i18n';
  */
 export const APP_TEXTS = {
   'page.label': 'Item text',
+  'page.style.heading1': 'Heading 1',
+  'page.style.heading2': 'Heading 2',
+  'page.style.heading3': 'Heading 3',
   'page.checkFailed': "Couldn't check this item",
   'page.keyboardHelp':
     'Esc selects the block around the cursor. Enter goes back into the text. Arrow keys go to the next block, Alt+Shift+arrows move it, Shift+F10 opens its actions.',

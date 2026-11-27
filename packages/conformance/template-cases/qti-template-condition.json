@@ -6,7 +6,13 @@
     {
       "id": "if-true",
       "title": "true condition: qti-template-if rules are followed",
-      "specRef": "info§5.149",
+      "specRef": [
+        "info§5.149#Data_TemplateCondition",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.149 (TemplateCondition): if the expression in the qti-template-if or qti-template-else-if is true, its sub-rules are followed and any following else-if or else parts are ignored; if it does not evaluate to true, consideration passes to the next else-if or, if there are none, to the qti-template-else (if specified).",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -25,7 +31,13 @@
     {
       "id": "if-false-else",
       "title": "false condition: qti-template-else rules are followed",
-      "specRef": "info§5.149",
+      "specRef": [
+        "info§5.149#Data_TemplateCondition",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.149 (TemplateCondition): if the expression in the qti-template-if or qti-template-else-if is true, its sub-rules are followed and any following else-if or else parts are ignored; if it does not evaluate to true, consideration passes to the next else-if or, if there are none, to the qti-template-else (if specified).",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -44,7 +56,14 @@
     {
       "id": "else-if-true",
       "title": "if false, else-if true: else-if rules, else ignored",
-      "specRef": "info§5.149",
+      "specRef": [
+        "info§5.149#Data_TemplateCondition",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.149 (TemplateCondition): if the expression in the qti-template-if or qti-template-else-if is true, its sub-rules are followed and any following else-if or else parts are ignored; if it does not evaluate to true, consideration passes to the next else-if or, if there are none, to the qti-template-else (if specified).",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -63,7 +82,14 @@
     {
       "id": "first-true-wins",
       "title": "several true branches: only the first true one is followed",
-      "specRef": "info§5.149",
+      "specRef": [
+        "info§5.149#Data_TemplateCondition",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.149 (TemplateCondition): if the expression in the qti-template-if or qti-template-else-if is true, its sub-rules are followed and any following else-if or else parts are ignored; if it does not evaluate to true, consideration passes to the next else-if or, if there are none, to the qti-template-else (if specified). Following else-if and else parts are ignored.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -82,7 +108,14 @@
     {
       "id": "else-if-chain",
       "title": "chain of else-ifs: the first true else-if wins",
-      "specRef": "info§5.149",
+      "specRef": [
+        "info§5.149#Data_TemplateCondition",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.149 (TemplateCondition): if the expression in the qti-template-if or qti-template-else-if is true, its sub-rules are followed and any following else-if or else parts are ignored; if it does not evaluate to true, consideration passes to the next else-if or, if there are none, to the qti-template-else (if specified).",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -101,7 +134,14 @@
     {
       "id": "all-false-else",
       "title": "all conditions false: else",
-      "specRef": "info§5.149",
+      "specRef": [
+        "info§5.149#Data_TemplateCondition",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.149 (TemplateCondition): if the expression in the qti-template-if or qti-template-else-if is true, its sub-rules are followed and any following else-if or else parts are ignored; if it does not evaluate to true, consideration passes to the next else-if or, if there are none, to the qti-template-else (if specified).",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -120,7 +160,14 @@
     {
       "id": "no-else-nothing-happens",
       "title": "false condition without else: no rule is followed",
-      "specRef": "info§5.149",
+      "specRef": [
+        "info§5.149#Data_TemplateCondition",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.149 (TemplateCondition): if the expression in the qti-template-if or qti-template-else-if is true, its sub-rules are followed and any following else-if or else parts are ignored; if it does not evaluate to true, consideration passes to the next else-if or, if there are none, to the qti-template-else (if specified). X keeps its declared default 9.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'><qti-default-value><qti-value>9</qti-value></qti-default-value></qti-template-declaration>"
@@ -139,7 +186,13 @@
     {
       "id": "null-if-condition-is-false",
       "title": "NULL in qti-template-if is not true: skipped, else considered",
-      "specRef": "info§5.154",
+      "specRef": [
+        "info§5.154#Data_TemplateIf",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.154: if the expression is true the sub-rules are processed, otherwise they are skipped (including if the expression is NULL) and the following qti-template-else-if or qti-template-else parts (if any) are considered.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -158,7 +211,14 @@
     {
       "id": "null-else-if-condition-is-false",
       "title": "NULL in qti-template-else-if is not true",
-      "specRef": "info§5.154",
+      "specRef": [
+        "info§5.154#Data_TemplateIf",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.154: if the expression is true the sub-rules are processed, otherwise they are skipped (including if the expression is NULL) and the following qti-template-else-if or qti-template-else parts (if any) are considered.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -177,7 +237,13 @@
     {
       "id": "null-from-null-variable",
       "title": "condition on a variable that was never set is not true",
-      "specRef": "info§5.154",
+      "specRef": [
+        "info§5.154#Data_TemplateIf",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.154: if the expression is true the sub-rules are processed, otherwise they are skipped (including if the expression is NULL) and the following qti-template-else-if or qti-template-else parts (if any) are considered. Y is never set and has no default: whether its initial value is NULL or 0 is not stated (see qti-template-declaration), but both give a not-true condition here (NULL, resp. 0>0 false), so the else branch runs either way.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>",
@@ -197,7 +263,12 @@
     {
       "id": "rules-inside-branch-in-order",
       "title": "several sub-rules in a branch are followed in order",
-      "specRef": "info§6.50",
+      "specRef": [
+        "info§6.50",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if"
+      ],
       "note": "info§6.50: template rules are followed in the order given and updated variables take their new value in following rules. X=1, then X=X+1 gives 2.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -216,7 +287,13 @@
     {
       "id": "condition-sees-updated-value",
       "title": "a later condition sees the value assigned by an earlier rule",
-      "specRef": "info§6.50",
+      "specRef": [
+        "info§6.50",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§6.50: variables updated by a rule take their new value when evaluated as part of any following rules.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>",
@@ -236,7 +313,13 @@
     {
       "id": "nested-condition",
       "title": "condition nested in a branch",
-      "specRef": "info§6.50",
+      "specRef": [
+        "info§6.50",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§6.50: a template rule is either a qti-template-condition or a simple action, so a condition may occur inside a branch. Outer true, inner false gives inner else.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>"
@@ -255,7 +338,13 @@
     {
       "id": "boolean-variable-as-condition",
       "title": "a boolean template variable as condition",
-      "specRef": "info§5.149",
+      "specRef": [
+        "info§5.149#Data_TemplateCondition",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.149 (TemplateCondition): if the expression in the qti-template-if or qti-template-else-if is true, its sub-rules are followed and any following else-if or else parts are ignored; if it does not evaluate to true, consideration passes to the next else-if or, if there are none, to the qti-template-else (if specified).",
       "templateDeclarations": [
         "<qti-template-declaration identifier='B' cardinality='single' base-type='boolean'/>",
@@ -275,7 +364,13 @@
     {
       "id": "two-consecutive-conditions",
       "title": "consecutive conditions are independent; the second sees the first",
-      "specRef": "info§5.149",
+      "specRef": [
+        "info§5.149#Data_TemplateCondition",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if",
+        "asi-3.0.1:qti-template-else"
+      ],
       "note": "info§5.149 and info§6.50: each qti-template-condition is one rule; X set by the first is read by the second. First sets X=1; second tests X=1, sets Y=10.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='X' cardinality='single' base-type='integer'/>",
@@ -300,7 +395,12 @@
     {
       "id": "random-driven",
       "title": "branch chosen on a random value",
-      "specRef": "info§5.149",
+      "specRef": [
+        "info§5.149#Data_TemplateCondition",
+        "asi-3.0.1:qti-template-condition",
+        "asi-3.0.1:qti-template-processing",
+        "asi-3.0.1:qti-template-if"
+      ],
       "note": "info§5.149 with info§7.34. N random 1..10; if N>5 then N=N-5 else N unchanged: N always ends in 1..5, and takes several values.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='N' cardinality='single' base-type='integer'/>"

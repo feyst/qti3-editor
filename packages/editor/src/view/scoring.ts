@@ -125,11 +125,12 @@ const num = (v: string | undefined, fallback = 0): number => {
  * cannot be computed (a positive default value without `upper-bound`).
  */
 export function maxOf(
-  kind: RuleKind | 'range',
+  kind: RuleKind | 'range' | 'margin',
   decl: XmlElement | undefined,
   interaction: XmlElement,
+  points = 1,
 ): number | null {
-  if (kind === 'correct' || kind === 'range') return 1;
+  if (kind === 'correct' || kind === 'range' || kind === 'margin') return points;
   const mapping = decl
     ? (elementsOf(decl, kind === 'area' ? 'qti-area-mapping' : 'qti-mapping')[0] ?? null)
     : null;
@@ -154,13 +155,19 @@ export function maxOf(
 
 // ---- recognising the response processing --------------------------------------------------------
 
-type Known = { kind: RuleKind | 'range'; id: string; element: XmlElement };
+/**
+ * A scoring rule the editor knows. `n` is the number of points of a match, range or margin rule
+ * (ADR 0029: float n > 0; the editor writes 1 itself and keeps any other n it reads).
+ */
+type Known = { kind: RuleKind | 'range' | 'margin'; id: string; element: XmlElement; n: number };
 
 interface Recognised {
   form: 'none' | 'template' | 'standard' | 'custom';
   template?: TemplateName;
   rules: Known[];
-  /** Feedback conditions after the scoring rules (kept as they are). */
+  /** `qti-lookup-outcome-value` rules after the scoring rules (kept as they are, not in MAXSCORE). */
+  lookups: XmlNode[];
+  /** Feedback conditions after the lookups (kept as they are). */
   tail: XmlNode[];
 }
 
@@ -175,68 +182,135 @@ const mentionsScore = (n: XmlNode): boolean =>
   ((n.name === 'qti-set-outcome-value' && n.attributes['identifier'] === RULE_SCORE) ||
     n.children.some(mentionsScore));
 
+const POINTS_TYPES = new Set(['float', 'integer']);
+
+/** The points `n` of a `qti-base-value` (float or integer, n > 0), else `null`. */
+function pointsOf(el: XmlElement | undefined): number | null {
+  if (!el || el.name !== 'qti-base-value' || !POINTS_TYPES.has(el.attributes['base-type'] ?? ''))
+    return null;
+  const n = Number(
+    el.children
+      .map((c) => (c.kind === 'text' ? c.value : ''))
+      .join('')
+      .trim(),
+  );
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+const idOfVariable = (el: XmlNode | undefined, name = 'qti-variable'): string | undefined =>
+  el && isEl(el, name) ? el.attributes['identifier'] : undefined;
+
+/**
+ * One scoring condition of the standard form (ADR 0029 section 2): match (with n points), mapping,
+ * area mapping, range and tolerance. Anything else is not a scoring rule of the editor.
+ */
 function knownRule(el: XmlElement, ids: readonly string[]): Known | null {
-  const s = sig(el);
-  for (const id of ids) {
-    for (const kind of ['correct', 'mapping', 'area'] as const) {
-      if (sig(rule(kind, id)) === s) return { kind, id, element: el };
+  if (el.name !== 'qti-response-condition') return null;
+  const parts = meaningful(el);
+  const only = parts[0];
+  if (parts.length !== 1 || !only || !isEl(only, 'qti-response-if')) return null;
+  const [test, action] = meaningful(only);
+  if (!test || !action || !isEl(test) || !isEl(action, 'qti-set-outcome-value')) return null;
+  if (action.attributes['identifier'] !== RULE_SCORE) return null;
+  const sum = meaningful(action)[0];
+  if (!sum || !isEl(sum, 'qti-sum')) return null;
+  const [self, term] = meaningful(sum);
+  if (!self || sig(self) !== sig(variable(RULE_SCORE)) || !term || !isEl(term)) return null;
+
+  const operands = meaningful(test).filter((c): c is XmlElement => isEl(c));
+  const known = (kind: Known['kind'], id: string | undefined, n = 1): Known | null =>
+    id !== undefined && ids.includes(id) ? { kind, id, element: el, n } : null;
+
+  if (test.name === 'qti-match') {
+    const id = idOfVariable(operands[0]);
+    const n = pointsOf(term);
+    if (id !== undefined && n !== null && idOfVariable(operands[1], 'qti-correct') === id)
+      return known('correct', id, n);
+  }
+  if (test.name === 'qti-not') {
+    const inner = operands[0];
+    const id =
+      inner && isEl(inner, 'qti-is-null')
+        ? idOfVariable(meaningful(inner)[0])
+        : undefined;
+    for (const [mapName, kind] of [
+      ['qti-map-response', 'mapping'],
+      ['qti-map-response-point', 'area'],
+    ] as const) {
+      if (id !== undefined && term.name === mapName && term.attributes['identifier'] === id)
+        return known(kind, id);
     }
   }
-  // The range rule (slider): and(gte(R, lo), lte(R, hi)) adds 1; kept as it is.
-  const ifs = el.name === 'qti-response-condition' ? meaningful(el) : [];
-  const first = ifs[0];
-  if (ifs.length === 1 && first && isEl(first, 'qti-response-if')) {
-    const [test, action] = meaningful(first);
-    if (test && isEl(test, 'qti-and')) {
-      const [gte, lte] = meaningful(test);
-      const id =
-        gte && isEl(gte)
-          ? (meaningful(gte)[0] as XmlElement | undefined)?.attributes['identifier']
-          : undefined;
-      if (
-        id !== undefined &&
-        ids.includes(id) &&
-        gte &&
-        lte &&
-        isEl(gte, 'qti-gte') &&
-        isEl(lte, 'qti-lte') &&
-        action &&
-        sig(action) === sig(sumScore(float('1'))) &&
-        (meaningful(lte)[0] as XmlElement | undefined)?.attributes['identifier'] === id
-      )
-        return { kind: 'range', id, element: el };
-    }
+  if (test.name === 'qti-and') {
+    const [gte, lte] = operands;
+    const id = gte ? idOfVariable(meaningful(gte)[0]) : undefined;
+    const n = pointsOf(term);
+    if (
+      id !== undefined &&
+      n !== null &&
+      gte &&
+      lte &&
+      gte.name === 'qti-gte' &&
+      lte.name === 'qti-lte' &&
+      idOfVariable(meaningful(lte)[0]) === id
+    )
+      return known('range', id, n);
+  }
+  if (test.name === 'qti-equal' && test.attributes['tolerance-mode'] !== undefined) {
+    const id = idOfVariable(operands[1]);
+    const n = pointsOf(term);
+    if (id !== undefined && n !== null && idOfVariable(operands[0], 'qti-correct') === id)
+      return known('margin', id, n);
   }
   return null;
 }
 
+/** A lookup of the score: exactly one child, `qti-variable SCORE`; the outcome has a table. */
+function isLookup(el: XmlElement, children: readonly XmlNode[]): boolean {
+  if (el.name !== 'qti-lookup-outcome-value') return false;
+  const id = el.attributes['identifier'];
+  const kids = meaningful(el);
+  const target = outcomeDecl(children, id ?? '');
+  return (
+    id !== undefined &&
+    id !== RULE_SCORE &&
+    id !== 'MAXSCORE' &&
+    kids.length === 1 &&
+    sig(kids[0] as XmlNode) === sig(variable(RULE_SCORE)) &&
+    target !== undefined &&
+    target.attributes['external-scored'] === undefined &&
+    elementsOf(target, 'qti-interpolation-table').length > 0
+  );
+}
+
 /** What the response processing is, against the response identifiers of the item. */
 export function recognise(children: readonly XmlNode[], ids: readonly string[]): Recognised {
+  const none: Recognised = { form: 'none', rules: [], lookups: [], tail: [] };
+  const custom: Recognised = { ...none, form: 'custom' };
   const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
-  if (!rpEl) return { form: 'none', rules: [], tail: [] };
+  if (!rpEl) return none;
   if (rpEl.attributes['template'] !== undefined) {
     const template = templateOf(rpEl);
-    return template
-      ? { form: 'template', template, rules: [], tail: [] }
-      : { form: 'custom', rules: [], tail: [] };
+    return template ? { ...none, form: 'template', template } : custom;
   }
-  const parts = meaningful(rpEl);
-  const [first, ...rest] = parts;
-  if (!first || sig(first) !== sig(zeroing())) return { form: 'custom', rules: [], tail: [] };
+  const [first, ...rest] = meaningful(rpEl);
+  if (!first || sig(first) !== sig(zeroing())) return custom;
   const rules: Known[] = [];
+  const lookups: XmlNode[] = [];
   const tail: XmlNode[] = [];
   const seen = new Set<string>();
   for (const part of rest) {
-    if (!isEl(part)) return { form: 'custom', rules: [], tail: [] };
-    const known = tail.length === 0 ? knownRule(part, ids) : null;
+    if (!isEl(part)) return custom;
+    const known = lookups.length === 0 && tail.length === 0 ? knownRule(part, ids) : null;
     if (known) {
-      if (seen.has(known.id)) return { form: 'custom', rules: [], tail: [] };
+      if (seen.has(known.id)) return custom;
       seen.add(known.id);
       rules.push(known);
-    } else if (part.name === 'qti-response-condition' && !mentionsScore(part)) tail.push(part);
-    else return { form: 'custom', rules: [], tail: [] };
+    } else if (tail.length === 0 && isLookup(part, children)) lookups.push(part);
+    else if (part.name === 'qti-response-condition' && !mentionsScore(part)) tail.push(part);
+    else return custom;
   }
-  return { form: 'standard', rules, tail };
+  return { form: 'standard', rules, lookups, tail };
 }
 
 // ---- writing ------------------------------------------------------------------------------------
@@ -377,13 +451,21 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
 
   const external = interactions.filter((i) => EXTERNAL.has(i.xml.name));
   const automatic = interactions.filter((i) => !EXTERNAL.has(i.xml.name));
-  const keptRange = new Map(before.rules.filter((r) => r.kind === 'range').map((r) => [r.id, r]));
-  const planned = automatic.flatMap((i): { i: ScoredInteraction; kind: RuleKind | 'range' }[] => {
-    const range = keptRange.get(i.id);
-    if (range) return [{ i, kind: 'range' }];
-    const kind = ruleKindOf(responseDecl(children, i.id));
-    return kind ? [{ i, kind }] : [];
-  });
+  // Rules the editor cannot make itself (a range, a margin, other points than 1) are kept as read.
+  const keptRules = new Map(
+    before.rules
+      .filter((r) => r.kind === 'range' || r.kind === 'margin' || r.n !== 1)
+      .map((r) => [r.id, r]),
+  );
+  const planned = automatic.flatMap(
+    (i): { i: ScoredInteraction; kind: RuleKind | 'range' | 'margin'; n: number }[] => {
+      const kept = keptRules.get(i.id);
+      const kind = ruleKindOf(responseDecl(children, i.id));
+      if (kept && (kept.kind === 'range' || kind === 'correct'))
+        return [{ i, kind: kept.kind, n: kept.n }];
+      return kind ? [{ i, kind, n: 1 }] : [];
+    },
+  );
 
   // ---- external scoring (section 5) ----
   const scoreBefore = outcomeDecl(children, RULE_SCORE);
@@ -463,7 +545,11 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
     interactions[0]?.id === 'RESPONSE' &&
     external.length === 0 &&
     before.tail.length === 0 &&
-    planned.every((p) => p.kind !== 'range');
+    before.lookups.length === 0 &&
+    // A template does exactly what one rule says: match with 1 point, mapping, area mapping.
+    planned.every(
+      (p) => p.kind === 'mapping' || p.kind === 'area' || (p.kind === 'correct' && p.n === 1),
+    );
 
   if (interactions.length === 0) {
     if (before.form === 'standard' || before.form === 'template') setRp(children, null);
@@ -475,7 +561,7 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
   };
 
   if (single) {
-    const kind = planned[0]?.kind as RuleKind | undefined;
+    const kind = planned[0]?.kind;
     const name: TemplateName =
       kind === 'area'
         ? 'map_response_point'
@@ -491,18 +577,21 @@ export function syncScoring(children: XmlNode[], options: SyncOptions): ScoringI
 
   // The standard form: zeroing, one rule per keyed response in document order, then feedback.
   const rules = planned.map((p) => {
-    const kept = keptRange.get(p.i.id);
-    return kept && p.kind === 'range' ? kept.element : rule(p.kind as RuleKind, p.i.id);
+    const kept = keptRules.get(p.i.id);
+    return kept && p.kind === kept.kind ? kept.element : rule(p.kind as RuleKind, p.i.id);
   });
-  if (rules.length === 0 && before.tail.length === 0) {
+  if (rules.length === 0 && before.tail.length === 0 && before.lookups.length === 0) {
     if (before.form === 'standard' || before.form === 'template') setRp(children, null);
     ensureMaxScoreOff(children);
     return finish();
   }
   if (before.form === 'template') info.notices.push('editor.scoring.notice.templateToStandard');
-  setRp(children, q('qti-response-processing', {}, [zeroing(), ...rules, ...before.tail]));
+  setRp(
+    children,
+    q('qti-response-processing', {}, [zeroing(), ...rules, ...before.lookups, ...before.tail]),
+  );
 
-  const sizes = planned.map((p) => maxOf(p.kind, responseDecl(children, p.i.id), p.i.xml));
+  const sizes = planned.map((p) => maxOf(p.kind, responseDecl(children, p.i.id), p.i.xml, p.n));
   const numbers = sizes.filter((s): s is number => s !== null);
   const total = numbers.length === sizes.length ? fmt(numbers.reduce((a, b) => a + b, 0)) : null;
   ensureScore((d) => {

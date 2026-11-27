@@ -255,7 +255,6 @@ export function allCommandDefs(
   for (const menu of menuSpecs(null)) walk(menu.items);
   for (const entry of keymap) if (!defs.has(entry.id)) defs.set(entry.id, entry.i18n);
   const extras: [string, I18nKey][] = [
-    ['toolbar.paragraphStyle', 'toolbar.paragraphStyle'],
     ['context.markCorrect', 'context.markCorrect'],
     ['context.addAnswer', 'context.addAnswer'],
   ];

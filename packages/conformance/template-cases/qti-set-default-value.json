@@ -6,7 +6,12 @@
     {
       "id": "response-single-integer",
       "title": "default of a single integer response",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
@@ -25,7 +30,12 @@
     {
       "id": "response-single-identifier",
       "title": "default of a single identifier response",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='identifier'/>"
@@ -44,7 +54,12 @@
     {
       "id": "response-float-from-expression",
       "title": "float default computed from a template variable",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable. 1.5+2.0=3.5.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='float'/>"
@@ -66,7 +81,12 @@
     {
       "id": "response-multiple",
       "title": "default of a multiple response",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='multiple' base-type='identifier'/>"
@@ -85,7 +105,12 @@
     {
       "id": "response-ordered",
       "title": "default of an ordered response keeps its order",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable. info§5.41.2: the order of the values is significant only for ordered cardinality.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"
@@ -104,7 +129,12 @@
     {
       "id": "response-record",
       "title": "default of a record response from a record template variable",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
       "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
       "templateDeclarations": [
@@ -132,7 +162,12 @@
     {
       "id": "response-point",
       "title": "default of a point response",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='point'/>"
@@ -151,7 +186,12 @@
     {
       "id": "overwrites-declared-default",
       "title": "a rule replaces the declared default value",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable. The declaration has default 1; the rule sets 9.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-response-declaration>"
@@ -170,7 +210,12 @@
     {
       "id": "last-rule-wins",
       "title": "two rules for the same variable: the last one stays",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50: rules are followed in the order given.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
@@ -189,7 +234,12 @@
     {
       "id": "outcome-variable",
       "title": "default of an outcome variable",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
@@ -208,7 +258,12 @@
     {
       "id": "outcome-float",
       "title": "default of a float outcome variable",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
@@ -227,7 +282,12 @@
     {
       "id": "inside-condition",
       "title": "set inside a template condition",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"
@@ -246,7 +306,12 @@
     {
       "id": "random-integer-value",
       "title": "default from a random integer",
-      "specRef": "info§6.50.4",
+      "specRef": [
+        "info§6.50.4",
+        "asi-3.0.1:qti-set-default-value",
+        "asi-3.0.1:qti-set-default-value/@identifier",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§6.50.4 (qti-set-default-value) and info§5.130: sets the default value of a response or outcome variable to the value obtained from the expression; base-type and cardinality must match the variable. With info§7.34.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='integer'/>"

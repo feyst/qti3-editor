@@ -6,7 +6,12 @@
     {
       "id": "single-expression-literal-count",
       "title": "one single-valued sub-expression repeated 3 times",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='L' cardinality='ordered' base-type='identifier'/>"
@@ -25,7 +30,12 @@
     {
       "id": "two-expressions-in-turn",
       "title": "sub-expressions are evaluated in turn, each round",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL. Two sub-expressions A, B repeated twice give A,B,A,B.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='L' cardinality='ordered' base-type='identifier'/>"
@@ -44,7 +54,12 @@
     {
       "id": "count-one",
       "title": "number-repeats 1 evaluates the sub-expressions once",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='L' cardinality='ordered' base-type='identifier'/>"
@@ -63,7 +78,12 @@
     {
       "id": "ordered-subexpression",
       "title": "an ordered sub-expression adds its values in order",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL. Ordered cardinality is allowed for sub-expressions; the resulting single values are added in order: (A,B) then C, twice.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='L' cardinality='ordered' base-type='identifier'/>"
@@ -82,7 +102,12 @@
     {
       "id": "count-from-variable",
       "title": "number-repeats refers to an integer template variable",
-      "specRef": "info§5.113.1",
+      "specRef": [
+        "info§5.113.1#DataCharacteristic_Repeat.Attr_number-repeats",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.113.1: number-repeats is an IntOrIdentifier. info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='K' cardinality='single' base-type='integer'/>",
@@ -102,7 +127,12 @@
     {
       "id": "count-from-declared-default",
       "title": "number-repeats variable keeps its declared default",
-      "specRef": "info§5.113.1",
+      "specRef": [
+        "info§5.113.1#DataCharacteristic_Repeat.Attr_number-repeats",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§5.113.1 and info§5.151.6. K has declared default 2.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='K' cardinality='single' base-type='integer'><qti-default-value><qti-value>2</qti-value></qti-default-value></qti-template-declaration>",
@@ -122,7 +152,12 @@
     {
       "id": "variable-zero-is-null",
       "title": "number-repeats variable with value 0 gives NULL",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL. K=0 is less than 1, so the whole expression is NULL. L has default A, so a NULL result proves the rule assigned NULL. (A literal 0 is invalid, EXPR-04, so only the variable form is a runtime case.)",
       "templateDeclarations": [
         "<qti-template-declaration identifier='K' cardinality='single' base-type='integer'/>",
@@ -138,7 +173,12 @@
     {
       "id": "variable-negative-is-null",
       "title": "number-repeats variable with a negative value gives NULL",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL. K=-2 is less than 1.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='K' cardinality='single' base-type='integer'/>",
@@ -154,7 +194,12 @@
     {
       "id": "null-subexpression-ignored",
       "title": "a NULL sub-expression is ignored",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL. A, NULL, B repeated twice give A,B,A,B.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='L' cardinality='ordered' base-type='identifier'/>"
@@ -173,7 +218,12 @@
     {
       "id": "all-null-is-null",
       "title": "all sub-expressions NULL gives NULL",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='L' cardinality='ordered' base-type='identifier'><qti-default-value><qti-value>A</qti-value></qti-default-value></qti-template-declaration>"
@@ -188,7 +238,12 @@
     {
       "id": "count-from-random-integer",
       "title": "number-repeats variable set by qti-random-integer",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL. K in 2..4, so L is A repeated 2, 3 or 4 times.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='K' cardinality='single' base-type='integer'/>",
@@ -224,7 +279,12 @@
     {
       "id": "random-subexpression",
       "title": "random sub-expression in a repeat: container of integers within range",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL. Two repetitions of random 1..2 give a 2-element ordered container with each element in {1,2}. The spec does not say whether the iterations draw independently; only the set of possible results is checked.",
       "templateDeclarations": [
         "<qti-template-declaration identifier='L' cardinality='ordered' base-type='integer'/>"
@@ -264,7 +324,12 @@
     {
       "id": "build-ordered-correct-response",
       "title": "repeat builds an ordered correct response",
-      "specRef": "info§2.11.3.42",
+      "specRef": [
+        "info§2.11.3.42",
+        "asi-3.0.1:qti-repeat",
+        "asi-3.0.1:qti-repeat/@number-repeats",
+        "asi-3.0.1:qti-template-processing"
+      ],
       "note": "info§2.11.3.42: the qti-repeat operator takes 0 or more sub-expressions, all single or ordered cardinality and the same base-type. The result is an ordered container with that base-type. The container is filled sequentially by evaluating each sub-expression in turn and adding the resulting single values, iterating this process number-repeats times in total. If number-repeats refers to a variable whose value is less than 1, the whole expression is NULL. Sub-expressions evaluating to NULL are ignored. If all sub-expressions are NULL the result is NULL. Used with qti-set-correct-response on an ordered response declaration.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='ordered' base-type='identifier'/>"

@@ -167,7 +167,16 @@ export function ToolMenuButton({
           className="qe-menu-list"
           disabledKeys={items.filter((i) => i.disabled).map((i) => i.id)}
           onAction={(key) => {
-            items.find((i) => i.id === key)?.onAction();
+            const item = items.find((i) => i.id === key);
+            if (!item) return;
+            // The menu gives the focus back to its button when it has closed, a frame later. An action
+            // that moves the focus itself (it puts it on what it made) must come after that, or the
+            // button takes the focus back.
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                item.onAction();
+              });
+            });
           }}
         >
           {items.map((item) => (

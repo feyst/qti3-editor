@@ -392,6 +392,26 @@ export function Shell() {
       },
     };
   };
+  const styleItem = (id: string, label: string, run: () => void) => ({
+    id,
+    label,
+    disabled: toolbarDisabled || doc === null,
+    onAction: run,
+  });
+  const paragraphStyleItems = [
+    styleItem('style.normal', t('menu.format.styleMenu.normal'), () => {
+      controller.runPage('paragraph');
+    }),
+    styleItem('style.heading1', editorT('page.style.heading1'), () => {
+      controller.runPage('heading.1');
+    }),
+    styleItem('style.heading2', editorT('page.style.heading2'), () => {
+      controller.runPage('heading.2');
+    }),
+    styleItem('style.heading3', editorT('page.style.heading3'), () => {
+      controller.runPage('heading.3');
+    }),
+  ];
   const questionItems = [
     galleryItem('insert.multipleChoice', t('menu.insert.question.multipleChoice')),
     galleryItem('insert.shortAnswer', t('menu.insert.question.shortAnswer')),
@@ -508,12 +528,12 @@ export function Shell() {
             })}
           />
           <ToolSeparator className={secondary} />
-          <ToolButton
-            {...commandButton('toolbar.paragraphStyle', t('toolbar.paragraphStyle'), null, {
-              text: t('toolbar.paragraphStyle'),
-              hasMenu: true,
-              className: secondary,
-            })}
+          <ToolMenuButton
+            label={t('toolbar.paragraphStyle')}
+            text={t('toolbar.paragraphStyle')}
+            controlId="toolbar.paragraphStyle"
+            className={secondary}
+            items={paragraphStyleItems}
           />
           <ToolButton
             {...commandButton('format.bold', t('toolbar.bold'), <IconBold />, {

@@ -12,7 +12,7 @@ const ui = (it = cur()) => (it.ui ||= { selRule: null, selDecl: 'SCORE', openQ: 
 
 // ---- undo: a snapshot of what is written to QTI (plus editor-only drafts and test cases) -------------------------
 const snap = (it) => JSON.stringify({ qs: it.qs, decls: it.decls, rp: it.rp, grade: it.grade, tests: it.tests, title: it.title });
-function change(fn, msg) { const it = cur(); S.undo.push({ i: S.cur, s: snap(it) }); S.redo = []; fn(it); delete it._auto; syncAuto(it); if (msg) say(msg); render(); }
+function change(fn, msg) { const it = cur(); S.undo.push({ i: S.cur, s: snap(it) }); S.redo = []; fn(it); delete it._auto; syncAuto(it); if (msg) say(msg); later(); }
 function undo() { const u = S.undo.pop(); if (!u) return say('Nothing to undo'); const it = S.items[u.i]; S.redo.push({ i: u.i, s: snap(it) }); Object.assign(it, JSON.parse(u.s)); delete it._auto; S.cur = u.i; say('Undone'); render(); }
 function redo() { const u = S.redo.pop(); if (!u) return; const it = S.items[u.i]; S.undo.push({ i: u.i, s: snap(it) }); Object.assign(it, JSON.parse(u.s)); delete it._auto; say('Redone'); render(); }
 function say(msg) { S.toast = msg; const l = $('#live'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); } }
@@ -278,7 +278,7 @@ function declDetail(it, id) {
   const probs = declProblems(it, d);
   const ro = (k) => (auto && ((d.id === 'MAXSCORE' && k === 'def') || (k === 'normal-maximum') || (d.managed && (k === 'external-scored')) || k === 'id' || k === 'type') ? ' readonly aria-readonly="true"' : '');
   const bt = `<select class="sel" id="v-bt" data-df="b" data-k="v-bt"${auto ? ' disabled' : ''}>${['', ...BASETYPES].map((b) => `<option value="${b}"${(d.b || '') === b ? ' selected' : ''}>${b ? plainType({ b, c: 'single' }) : '(record: none)'} </option>`).join('')}</select>`;
-  const card = `<select class="sel" id="v-card" data-df="c" data-k="v-card"${auto ? ' disabled' : ''}>${[['single', 'One value'], ['multiple', 'List'], ['ordered', 'Ordered list'], ['record', 'Record']].map(([v, t]) => `<option value="${v}"${d.c === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  const card = `<select class="sel" id="v-card" aria-label="How many values" data-df="c" data-k="v-card"${auto ? ' disabled' : ''}>${[['single', 'One value'], ['multiple', 'List'], ['ordered', 'Ordered list'], ['record', 'Record']].map(([v, t]) => `<option value="${v}"${d.c === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
   let html = `<h3>${h(d.id)} — ${KIND_LABEL[d.kind].toLowerCase()}${auto ? ' <span class="badge acc">kept up to date by standard scoring</span>' : ''}</h3>
     ${probs.length ? `<ul class="probs">${probs.map((p) => `<li><span class="${p.sev === 'warning' ? 'warn-t' : 'err-t'}">${p.sev === 'warning' ? 'Warning' : 'Error'}</span> ${h(p.msg)} <span class="qn">${p.rule}</span></li>`).join('')}</ul>` : ''}
     <div class="cols2"><div>
