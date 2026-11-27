@@ -937,13 +937,13 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## AUTH-02
 
-**Lege keuze.** Een keuze zonder inhoud: geen tekst na witruimte en geen img, picture, object, m:math, audio, video, svg, xi:include. De kandidaat ziet een leeg antwoord. Niet voor elementen die per definitie leeg zijn (qti-gap, qti-hotspot-choice, qti-associable-hotspot).
+**Lege keuze.** Een keuze zonder inhoud. Inhoud is: tekst na witruimte, of een img, picture, object, m:math, audio, video, svg, xi:include of qti-printed-variable, op welke diepte ook; dus ook binnen qti-template-inline of qti-template-block (een template-element zonder zulke inhoud telt niet). Een keuze die alleen een printed variable toont (bijvoorbeeld de uitkomst van a × b) is dus niet leeg. De kandidaat ziet een leeg antwoord. Niet voor elementen die per definitie leeg zijn (qti-gap, qti-hotspot-choice, qti-associable-hotspot). Dezelfde maatstaf als AUTH-07 en AUTH-08; interacties kunnen in een keuze niet voorkomen. Of een template-element voor een bepaalde templatewaarde verborgen is, toetst deze regel niet.
 
 - Context: qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap-text, qti-hottext
-- Controle: `normalize-space(.) = '' and geen img, picture, object, m:math, audio, video, svg, xi:include ⇒ warning.`
+- Controle: `normalize-space(.) = '' en geen descendant img, picture, object, m:math, audio, video, svg, xi:include of qti-printed-variable ⇒ warning.`
 - Categorie: authoring
 - Ernst: warning
-- specRef: `info§5.132#Data_SimpleChoice`, `info§5.131#Data_SimpleAssociableChoice`
+- specRef: `info§5.132#Data_SimpleChoice`, `info§5.131#Data_SimpleAssociableChoice`, `info§7.30#Derived_PrintedVariable`
 - Bron: editor (ADR 0013, 0022)
 
 ## AUTH-03
@@ -992,10 +992,10 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## AUTH-07
 
-**Lege item body of stimulus body.** De item body of stimulus body heeft geen zichtbare inhoud: geen tekst na witruimte, geen interactie, geen img, picture, object, m:math, audio, video, svg, xi:include. De XSD vraagt minstens één blok, dus de editor bewaart een lege p. Voor de kandidaat is er niets: error, blokkeert export.
+**Lege item body of stimulus body.** De item body of stimulus body heeft geen zichtbare inhoud: geen tekst na witruimte, geen interactie, geen qti-printed-variable, geen img, picture, object, m:math, audio, video, svg, xi:include (op welke diepte ook, ook binnen template-elementen). De XSD vraagt minstens één blok, dus de editor bewaart een lege p. Voor de kandidaat is er niets: error, blokkeert export.
 
 - Context: qti-item-body, qti-stimulus-body
-- Controle: `normalize-space(.) = '' and geen interactie of img, picture, object, m:math, audio, video, svg, xi:include ⇒ error.`
+- Controle: `normalize-space(.) = '' and geen interactie, qti-printed-variable of img, picture, object, m:math, audio, video, svg, xi:include ⇒ error.`
 - Categorie: authoring
 - Ernst: error
 - specRef: `info§5.79#Data_ItemBody`
