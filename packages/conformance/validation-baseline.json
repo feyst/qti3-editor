@@ -165,8 +165,11 @@
   },
   "FB-01": {
     "status": "warning-confirmed",
-    "note": "Correct warning, confirmed by the spec-analist; the XSD allows the example.",
-    "documents": ["qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_102016.xml"]
+    "note": "Correct warning, confirmed by the spec-analist; the XSD allows the example. packaging/feedbackTest/assessment.xml (new with the qti-multiple extension of FB-01, ADR 0029 2b): outcome processing sets TEST_FB1, S1_END_FB..S4_END_FB and TEST_FB2, but the last qti-test-feedback has identifier TEST_FB, so it can never show; looks like a typo in the example, to be confirmed by the spec-analist.",
+    "documents": [
+      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_102016.xml",
+      "qti-examples/qtiv3-examples/packaging/feedbackTest/assessment.xml"
+    ]
   },
   "LABEL-01": {
     "status": "example-violates-spec",

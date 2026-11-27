@@ -522,6 +522,59 @@ export const processingCases: RuleCase[] = [
     severities: ['warning', 'warning'],
   },
   {
+    rule: 'FB-01',
+    polarity: 'positive',
+    name: 'a mark appended with qti-multiple(FEEDBACK, base-value) counts as set (ADR 0029 2b)',
+    xml: item(
+      outc('FEEDBACK', 'identifier', 'multiple') +
+        body(
+          '<qti-feedback-block outcome-identifier="FEEDBACK" identifier="Q1_RIGHT" show-hide="show"><qti-content-body><p>x</p></qti-content-body></qti-feedback-block>',
+        ) +
+        rp(
+          setOut(
+            'FEEDBACK',
+            '<qti-multiple><qti-variable identifier="FEEDBACK"/><qti-base-value base-type="identifier">Q1_RIGHT</qti-base-value></qti-multiple>',
+          ),
+        ),
+    ),
+  },
+  {
+    rule: 'FB-01',
+    polarity: 'positive',
+    name: 'a container with a non-constant operand cannot be judged statically',
+    xml: item(
+      outc('FEEDBACK', 'identifier', 'multiple') +
+        body(
+          '<qti-feedback-block outcome-identifier="FEEDBACK" identifier="Q1_RIGHT" show-hide="show"><qti-content-body><p>x</p></qti-content-body></qti-feedback-block>',
+        ) +
+        rp(
+          setOut(
+            'FEEDBACK',
+            '<qti-multiple><qti-variable identifier="FEEDBACK"/><qti-variable identifier="OTHER"/></qti-multiple>',
+          ),
+        ),
+    ),
+  },
+  {
+    rule: 'FB-01',
+    polarity: 'negative',
+    name: 'a mark that is never appended: only other marks are set through qti-multiple',
+    xml: item(
+      outc('FEEDBACK', 'identifier', 'multiple') +
+        body(
+          '<qti-feedback-block outcome-identifier="FEEDBACK" identifier="Q1_RIGHT" show-hide="show"><qti-content-body><p>x</p></qti-content-body></qti-feedback-block>',
+        ) +
+        rp(
+          setOut(
+            'FEEDBACK',
+            '<qti-multiple><qti-variable identifier="FEEDBACK"/><qti-base-value base-type="identifier">Q1_WRONG</qti-base-value></qti-multiple>',
+          ),
+        ),
+    ),
+    expect: ['identifier-never-set'],
+    severities: ['warning'],
+  },
+  {
     rule: 'ADAPT-01',
     polarity: 'positive',
     name: 'adaptive item that completes',

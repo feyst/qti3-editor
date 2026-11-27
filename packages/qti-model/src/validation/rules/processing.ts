@@ -417,6 +417,26 @@ function setters(ctx: RuleContext, identifier: string): XmlElement[] {
   );
 }
 
+/**
+ * The identifiers an expression can assign to outcome `id`, or `undefined` when that cannot be
+ * told statically. `qti-variable id` inside a container only keeps what was already there.
+ */
+function constantsOf(expr: XmlElement, id: string): string[] | undefined {
+  if (isQ(expr, 'qti-base-value')) return [textOf(expr).trim()];
+  if (isQ(expr, 'qti-null')) return [];
+  if (isQ(expr, 'qti-variable') && attr(expr, 'identifier') === id) return [];
+  if (isQ(expr, 'qti-multiple', 'qti-ordered')) {
+    const out: string[] = [];
+    for (const o of operands(expr)) {
+      const c = constantsOf(o, id);
+      if (c === undefined) return undefined;
+      out.push(...c);
+    }
+    return out;
+  }
+  return undefined;
+}
+
 export const FB_01 = defineRule({
   id: 'FB-01',
   scopes: ['item', 'test'],
@@ -457,16 +477,17 @@ export const FB_01 = defineRule({
         );
         continue;
       }
-      // Static approximation: when every assignment is a constant, the feedback's identifier
-      // must be one of them.
-      const constants = sets.map((s) => {
-        const e = operands(s)[0];
-        return e && isQ(e, 'qti-base-value') ? textOf(e).trim() : undefined;
+      // Static approximation: when every assignment yields known constants, the feedback's
+      // identifier must be one of them. Containers (qti-multiple, qti-ordered) count by their
+      // base-values; the outcome itself as an operand adds nothing new (ADR 0029 2b).
+      const constants = sets.map((x) => {
+        const e = operands(x)[0];
+        return e ? constantsOf(e, id) : undefined;
       });
       if (
         shown !== undefined &&
-        constants.every((c) => c !== undefined) &&
-        !constants.includes(shown.trim())
+        constants.every((c): c is string[] => c !== undefined) &&
+        !constants.some((c) => c.includes(shown.trim()))
       ) {
         report(
           el,
