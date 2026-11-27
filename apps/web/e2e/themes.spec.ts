@@ -53,9 +53,12 @@ for (const mode of MODES) {
   });
 }
 
-test('screenshot: a question selected, light', async ({ page }, info) => {
-  await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none' });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await itemWithQuestion(page);
-  await page.screenshot({ path: info.outputPath('question-selected-light.png') });
-});
+for (const scheme of ['light', 'dark'] as const) {
+  test(`screenshot: a question selected, ${scheme}`, async ({ page, browserName }, info) => {
+    test.skip(browserName !== 'chromium', 'one engine is enough for the picture');
+    await page.emulateMedia({ colorScheme: scheme, forcedColors: 'none' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await itemWithQuestion(page);
+    await page.screenshot({ path: info.outputPath(`item-${scheme}.png`) });
+  });
+}

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Other interactions C</title>
-<link rel="stylesheet" href="../../../00-visuele-richtlijn/definitief/tokens.css">
+<title>Other interactions</title>
+<link rel="stylesheet" href="../../../00b-visuele-herziening/definitief/bron/src/tokens/tokens.css">
 <style>
-/* Step 3c, variant C (shell and base styles taken from 3b/definitief). Shell = ADR 0012, page = ADR 0019, interaction pattern = ADR 0023, tokens = ADR 0005. */
+/* Step 3c, final (shell and base styles taken from 3b/definitief). Shell = ADR 0012, page = ADR 0019, interaction pattern = ADR 0023, tokens = ADR 0005. */
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { background: var(--qe-panel); color: var(--qe-text); font: var(--qe-fs-ui)/1.45 var(--qe-font-ui); }
@@ -89,7 +89,7 @@ aside.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-
 .prompt { margin: 0 0 6px; min-height: 1.5em; }
 
 /* the picture: one pen, no tools */
-.pic { position: relative; display: block; width: fit-content; max-width: 100%; line-height: 0; border: 1px solid var(--qe-page-object-rule); background: #FBFAF7; cursor: crosshair; touch-action: none; user-select: none; }
+.pic { position: relative; display: block; width: fit-content; max-width: 100%; line-height: 0; border: 1px solid var(--qe-page-object-rule); background: #F7F8FA; cursor: crosshair; touch-action: none; user-select: none; }
 .pic:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
 .pic > svg { display: block; max-width: 100%; height: auto; }
 .pic.zoomed { overflow: auto; max-height: 520px; }
@@ -148,7 +148,7 @@ aside.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-
 .rowinfo { font: var(--qe-fs-m)/1.3 var(--qe-font-ui); color: var(--qe-page-text); padding: 0 4px; }
 .key { display: flex; gap: 4px; align-items: center; }
 .kbtn { font: var(--qe-fs-m) var(--qe-font-ui); height: 24px; padding: 0 8px; border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); color: var(--qe-page-text); border-radius: var(--qe-radius); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.kbtn:hover { background: #F1EEE8; }
+.kbtn:hover { background: #EEF0F3; }
 .kbtn[aria-pressed="true"].ok { border-color: var(--qe-page-ok); color: var(--qe-page-ok); font-weight: 600; }
 .kbtn[aria-disabled="true"] { color: var(--qe-page-muted); border-style: dashed; }
 .kbtn .i { width: 13px; height: 13px; }
@@ -172,7 +172,7 @@ aside.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-
 .grid input:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 3px; }
 
 /* try it (object preview, in place) */
-.try { background: #FBFAF7; }
+.try { background: #F7F8FA; }
 .try .pic { cursor: pointer; }
 .hs { fill: rgba(255, 255, 255, .01); stroke: #6F6A60; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; cursor: pointer; }
 .hs:hover { fill: rgba(28, 90, 97, .1); }
@@ -274,7 +274,7 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
 .sev-w { color: var(--qe-warn); } .sev-e { color: var(--qe-error); } .sev-ok { color: var(--qe-ok); }
 
 /* ===== step 3c ===== */
-.sentence { margin: 8px 0 0; padding: 7px 9px; background: #F4F6F5; border-left: 3px solid var(--qe-page-accent); font: var(--qe-fs-ui)/2.05 var(--qe-font-ui); color: var(--qe-page-text); }
+.sentence { margin: 8px 0 0; padding: 7px 9px; background: #F5F7FA; border-left: 3px solid var(--qe-page-accent); font: var(--qe-fs-ui)/2.05 var(--qe-font-ui); color: var(--qe-page-text); }
 .sentence .sf { font: inherit; height: 24px; border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); background: var(--qe-page-bg); color: var(--qe-page-text); padding: 0 4px; vertical-align: baseline; }
 .sentence input.sf[type="number"] { width: 62px; }
 .sentence input.sf[type="text"] { width: 150px; }
@@ -291,13 +291,13 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
 .track .thumb { position: absolute; top: 5px; width: 14px; height: 24px; margin-left: -7px; background: var(--qe-page-ok); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--qe-page-ok); }
 .track .thumb.none { background: var(--qe-page-bg); box-shadow: 0 0 0 1px var(--qe-page-warn); border-color: var(--qe-page-warn); border-style: dashed; }
 .track .val { position: absolute; top: -12px; transform: translateX(-50%); font: 600 11px var(--qe-font-ui); color: var(--qe-page-ok); white-space: nowrap; }
-.player { display: flex; align-items: center; gap: 10px; border: 1px solid var(--qe-page-control); background: #FBFAF7; padding: 6px 10px; font: var(--qe-fs-m) var(--qe-font-ui); color: var(--qe-page-text); margin-top: 4px; }
+.player { display: flex; align-items: center; gap: 10px; border: 1px solid var(--qe-page-control); background: #F7F8FA; padding: 6px 10px; font: var(--qe-fs-m) var(--qe-font-ui); color: var(--qe-page-text); margin-top: 4px; }
 .player .bar { flex: 1; height: 4px; background: var(--qe-page-rule); position: relative; }
 .player .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--qe-page-accent); }
 .player .vid { width: 160px; height: 90px; background: #2b2a27; color: #fff; display: grid; place-items: center; font-size: 11px; }
-.dropzone { border: 1px dashed var(--qe-page-control); padding: 14px; text-align: center; font: var(--qe-fs-ui) var(--qe-font-ui); color: var(--qe-page-muted); margin-top: 4px; background: #FBFAF7; }
-.eabtn { font: var(--qe-fs-ui) var(--qe-font-ui); padding: 3px 12px; border: 1px solid var(--qe-page-control); background: #F1EEE8; color: var(--qe-page-text); border-radius: var(--qe-radius); }
-.pcicard { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; border: 1px solid var(--qe-page-control); background: #FBFAF7; padding: 10px 12px; font: var(--qe-fs-m)/1.45 var(--qe-font-ui); color: var(--qe-page-text); margin-top: 4px; }
+.dropzone { border: 1px dashed var(--qe-page-control); padding: 14px; text-align: center; font: var(--qe-fs-ui) var(--qe-font-ui); color: var(--qe-page-muted); margin-top: 4px; background: #F7F8FA; }
+.eabtn { font: var(--qe-fs-ui) var(--qe-font-ui); padding: 3px 12px; border: 1px solid var(--qe-page-control); background: #EEF0F3; color: var(--qe-page-text); border-radius: var(--qe-radius); }
+.pcicard { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; border: 1px solid var(--qe-page-control); background: #F7F8FA; padding: 10px 12px; font: var(--qe-fs-m)/1.45 var(--qe-font-ui); color: var(--qe-page-text); margin-top: 4px; }
 .pcicard .big { grid-row: span 4; width: 44px; height: 44px; border: 1px solid var(--qe-page-control); display: grid; place-items: center; background: var(--qe-page-bg); }
 .pcicard .big .i { width: 24px; height: 24px; }
 .pcicard code, .rowinfo code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); overflow-wrap: anywhere; }
@@ -305,10 +305,78 @@ details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--
 .row.two { grid-template-columns: auto minmax(90px, 2fr) minmax(90px, 3fr) auto; }
 .fb { border-left: 3px solid var(--qe-page-control); }
 .fbtext { min-height: 1.5em; }
-.rawxml { margin: 4px 0 0; padding: 8px 10px; background: #FBFAF7; border: 1px solid var(--qe-page-rule); font: 11.5px/1.45 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }
+.rawxml { margin: 4px 0 0; padding: 8px 10px; background: #F7F8FA; border: 1px solid var(--qe-page-rule); font: 11.5px/1.45 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }
 .tryline { font: var(--qe-fs-m)/1.5 var(--qe-font-ui); color: var(--qe-page-text); }
 canvas.draw { display: block; border: 1px solid var(--qe-page-control); touch-action: none; cursor: crosshair; max-width: 100%; }
 .ta.code { font: 11.5px/1.45 var(--qe-font-mono); height: 90px; white-space: pre; }
+
+/* ===== ADR 0032: what the final design adds ===== */
+/* the slider: thumbs are the focusable parts; a range has two more */
+.track .thumb { cursor: grab; z-index: 2; border-radius: 3px; }
+.track .thumb:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.track .rthumb { top: 9px; width: 10px; height: 16px; margin-left: -5px; background: var(--qe-page-bg); border: 2px solid var(--qe-page-ok); box-shadow: none; z-index: 1; }
+.track .band { background: var(--qe-page-ok-weak); }
+/* the hint button stands in the line of text; its fields open under the paragraph */
+.eachip { display: inline-block; font: var(--qe-fs-ui)/1.3 var(--qe-font-ui); padding: 1px 10px; margin: 0 2px; border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); background: #EEF0F3; color: var(--qe-page-text); cursor: default; user-select: none; }
+.eachip.is-sel { border-color: var(--qe-page-accent); box-shadow: 0 0 0 1px var(--qe-page-accent); }
+.eachip:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.obj.inpop { margin: 26px 0 14px 18px; background: var(--qe-page-bg); box-shadow: var(--qe-page-shadow); }
+.popline { margin: 6px 0 0; font: var(--qe-fs-m)/1.45 var(--qe-font-ui); color: var(--qe-page-text); }
+.popline.muted { color: var(--qe-page-muted); }
+/* PCI: the markup shown but not run, what changed since opening, where the module files are */
+.inertbox { border: 1px dashed var(--qe-page-control); border-radius: var(--qe-radius); padding: 6px 10px; background: #F7F8FA; font: var(--qe-fs-m)/1.45 var(--qe-font-ui); color: var(--qe-page-muted); pointer-events: none; max-height: 120px; overflow: hidden; }
+.inertbox p { margin: 0; }
+.row.changed { box-shadow: inset 3px 0 0 var(--qe-page-warn); }
+.pcicard .klist { font-size: var(--qe-fs-m); }
+.pcicard > * { grid-column: 2; }
+.pcicard > .big { grid-column: 1; grid-row: 1 / span 5; }
+.fstat { display: block; font-size: var(--qe-fs-xs); margin: 0 0 3px; }
+.fstat.pkg { color: var(--qe-ok); } .fstat.net { color: var(--qe-warn); } .fstat.missing { color: var(--qe-error); }
+.modtab td { vertical-align: top; }
+.difflines { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); background: var(--qe-surface); font: 11.5px/1.5 var(--qe-font-mono); max-height: 200px; overflow: auto; }
+.difflines .dl div { padding: 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.difflines .was { background: var(--qe-error-weak); color: var(--qe-error); }
+.difflines .now { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.dialog .offer, .props .offer { color: var(--qe-text); background: var(--qe-warn-weak); border-left-color: var(--qe-warn); }
+
+/* ===== ADR 0031: the modern style (tokens from 00b-visuele-herziening/definitief) ===== */
+html { font-size: 13px; }
+:focus-visible { border-radius: var(--qe-radius); }
+.titlebar { height: var(--qe-h-titlebar); }
+.menubar { height: var(--qe-h-bar); align-items: center; }
+.menubar .top { font-weight: var(--qe-weight-medium); }
+.toolbar { min-height: 38px; }
+.tbtn { height: 28px; min-width: 28px; font-weight: var(--qe-weight-medium); }
+.tbtn:hover { border-color: var(--qe-rule-strong); }
+.tbtn[aria-pressed="true"] { box-shadow: none; border-color: var(--qe-accent); }
+.statusbar { height: var(--qe-h-status); }
+/* underline tabs for documents and Properties */
+.doctabs { height: 30px; border-bottom-color: var(--qe-rule); }
+.doctab { margin-top: 0; border: 0; border-bottom: var(--qe-bar) solid transparent; border-radius: var(--qe-radius) var(--qe-radius) 0 0; background: transparent; box-shadow: none; font-weight: var(--qe-weight-semibold); }
+.doctab[aria-selected="true"] { background: var(--qe-panel); border-bottom-color: var(--qe-accent); }
+.doctab[aria-selected="false"] { color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.ptabs { height: 30px; background: var(--qe-panel); }
+.ptab { border-bottom: var(--qe-bar) solid transparent; font-weight: var(--qe-weight-medium); }
+.ptab[aria-selected="true"] { background: transparent; box-shadow: none; border-bottom-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+/* Fluent fields: quiet sides, a bottom edge of at least 3:1; controls 26px */
+.inp, .sel, .num, .ta { height: 26px; border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); }
+.ta { height: auto; }
+.btn { min-height: 26px; border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); font-weight: var(--qe-weight-medium); }
+.btn.primary { border-color: var(--qe-accent); }
+.btn.primary:hover { background: var(--qe-accent-hover); }
+.kbtn { height: 26px; font-weight: var(--qe-weight-medium); }
+.sentence { border-radius: 0 var(--qe-radius) var(--qe-radius) 0; }
+.sentence .sf { height: 26px; }
+.obj { border-radius: var(--qe-radius); }
+.otab { border-radius: var(--qe-radius) var(--qe-radius) 0 0; }
+.declbox, .pcicard, .rawxml, .player, .dropzone { border-radius: var(--qe-radius); }
+/* what floats gets the large radius, a hairline and the soft shadow; nothing else has a shadow */
+.rowmenu, .gallery { border-radius: var(--qe-radius-l); border-color: var(--qe-rule-strong); padding: 4px; box-shadow: var(--qe-menu-shadow); }
+.rowmenu [role^="menuitem"], .gallery [role="menuitem"] { border-radius: var(--qe-radius); }
+.rowmenu [role^="menuitem"]:focus, .gallery [role="menuitem"]:focus { box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.dialog { border-radius: var(--qe-radius-l); border-color: var(--qe-rule-strong); box-shadow: var(--qe-dialog-shadow); overflow: hidden; }
+.dialog .dh { background: var(--qe-panel); height: 36px; }
+.scrim { background: var(--qe-scrim); }
 </style>
 </head>
 <body>
@@ -348,7 +416,7 @@ canvas.draw { display: block; border: 1px solid var(--qe-page-control); touch-ac
 </defs></svg>
 
 <header class="demo">
-  <h1>Step 3c · Other interactions · variant C</h1>
+  <h1>Step 3c · Other interactions · final (ADR 0032)</h1>
   <span class="note" style="margin:0"><b>The sentence is the form.</b> Under each question one sentence says what happens to the student; the words you can change are fields. Properties holds the same settings and all the rare ones.</span>
   <button class="btn" type="button" id="fill-all">Fill in the first five, plus an outdated custom question</button>
   <button class="btn" type="button" id="open-pci">Open shaded-grid.xml (item with a PCI)</button>
@@ -401,8 +469,8 @@ canvas.draw { display: block; border: 1px solid var(--qe-page-control); touch-ac
   <div id="live" class="sr" role="status" aria-live="polite"></div>
   <div class="scrim" id="scrim" hidden></div>
 </div>
-<p class="note"><b>Everywhere:</b> <kbd>Esc</kbd> selects the question · <kbd>Enter</kbd> goes into it · <kbd>Tab</kbd> walks the fields of the sentence · <kbd>Ctrl+Shift+F2</kbd> Try it · <kbd>F8</kbd> next problem · <kbd>Ctrl+Z</kbd> undo · <kbd>Ctrl+S</kbd> save (on the opened PCI item it reports what changed).<br>
-<b>Slider:</b> arrows move the correct value one step, <kbd>Page Up</kbd>/<kbd>Page Down</kbd> ten steps, <kbd>Home</kbd>/<kbd>End</kbd> the ends, <kbd>Delete</kbd> clears it. <b>Rows</b> (subtitles, file types, settings of a PCI): <kbd>Enter</kbd> next / new row · <kbd>Alt+Shift+↑/↓</kbd> move · <kbd>Shift+F10</kbd> row menu · <kbd>Ctrl+Enter</kbd> (⌘↩) “shown by default” on a subtitle row.</p>
+<p class="note"><b>Everywhere:</b> <kbd>Esc</kbd> selects the question · <kbd>Enter</kbd> goes into it · <kbd>Tab</kbd> walks the fields of the sentence · <kbd>Ctrl+Shift+F2</kbd> Try it · <kbd>F8</kbd> next problem · <kbd>Ctrl+Z</kbd> undo · <kbd>Ctrl+S</kbd> save (on the opened PCI item it first shows what changes).<br>
+<b>Slider:</b> arrows move the correct value one step, <kbd>Page Up</kbd>/<kbd>Page Down</kbd> ten steps, <kbd>Home</kbd>/<kbd>End</kbd> the ends, <kbd>Delete</kbd> clears it. If a range counts, its two ends are two more thumbs on the same line: <kbd>Tab</kbd> to reach them, arrows to move them. <b>Hint button:</b> it stands in the line of text; <kbd>Enter</kbd> on it opens its sentence, <kbd>Esc</kbd> closes it. <b>Rows</b> (subtitles, file types, settings of a PCI): <kbd>Enter</kbd> next / new row · <kbd>Alt+Shift+↑/↓</kbd> move · <kbd>Shift+F10</kbd> row menu · <kbd>Ctrl+Enter</kbd> (⌘↩) “shown by default” on a subtitle row.</p>
 </div>
 
 <script>

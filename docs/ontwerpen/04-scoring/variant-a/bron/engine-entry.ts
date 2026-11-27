@@ -1,8 +1,13 @@
-// The real RP engine of packages/qti-model, bundled for the prototype's score tester (ADR 0018).
+// The real RP engine of packages/qti-model, bundled by build.mjs for the score tester (ADR 0018 semantics).
 export { parseXml } from '../../../../../packages/qti-model/src/xml/parse';
 export {
   createContext,
   executeRules,
   evaluateExpression,
   formatScalar,
+  parseScalar,
+  single,
+  container,
+  standardTemplate,
+  rpTemplateName,
 } from '../../../../../packages/qti-model/src/rp/index';

@@ -2,7 +2,6 @@ import {
   createElement,
   type ItemDocument,
   type QtiChild,
-  rp,
   text,
   type XmlElement,
   type XmlNode,
@@ -13,10 +12,11 @@ import { applyDocToItem, interactionNodeXml, itemToDoc } from '../page/mapping';
 import { nodeType } from '../page/schemaAccess';
 import { type PageProblem, pageProblems } from '../page/problems';
 import { bodyOf, interactionIdentifiers } from './choice';
-import { editorProblems } from './interactions/problems';
+import { editorProblems, scoringProblems } from './interactions/problems';
 import { kindOf } from './interactions/registry';
 import { elementsOf, sameList, textOf } from './interactions/model';
 import './interactions';
+import { type ScoredInteraction, type ScoringInfo, syncScoring } from './scoring';
 
 /** The document of the item body, or one empty paragraph when the item has none. */
 export function initialDoc(item: ItemDocument): PMNode {
@@ -264,13 +264,14 @@ function syncStringDeclarations(
  * BIND-01 and scoring follow the interactions (vlak.md section 2): a declaration is created for an
  * interaction that has none, and removed when its interaction was in the item body that was read
  * and is gone from the document. Declarations nobody touched stay as they are. With one fresh
- * `RESPONSE` and no response processing yet, `SCORE` and the match-correct template are added.
+ * `RESPONSE` and no response processing yet, `SCORE` and the match-correct template are added
+ * (see `scoring.ts`).
  */
 function syncDeclarations(
   written: ItemDocument,
   original: ItemDocument,
   doc: PMNode,
-): ItemDocument {
+): { item: ItemDocument; scoring: ScoringInfo } {
   const inDoc = interactionsIn(doc);
   const originalBody = bodyOf(original);
   const before = new Set(originalBody ? interactionIdentifiers(originalBody) : []);
@@ -305,7 +306,6 @@ function syncDeclarations(
       .filter((c): c is XmlElement => isEl(c, 'qti-response-declaration'))
       .map((c) => c.attributes['identifier'] ?? ''),
   );
-  let added = false;
   for (const [id, { xml, state }] of inDoc) {
     const binding = kindOf(xml.name)?.declare(xml, [], state) ?? bindingOf(xml);
     if (declared.has(id) || !binding) continue;
@@ -317,7 +317,6 @@ function syncDeclarations(
         'base-type': binding.baseType as 'identifier',
       }),
     );
-    added = true;
     changed = true;
   }
   // Declarations follow their interactions: binding and correct response (E4, E5).
@@ -339,35 +338,48 @@ function syncDeclarations(
     }
   });
   if (syncStringDeclarations(children, originals, inDoc)) changed = true;
-  const hasRp = children.some((c) => isEl(c, 'qti-response-processing'));
-  if (added && !hasRp && inDoc.size === 1 && inDoc.has('RESPONSE')) {
-    if (
-      !children.some(
-        (c) => isEl(c, 'qti-outcome-declaration') && c.attributes['identifier'] === 'SCORE',
-      )
-    ) {
-      insertInOrder(
-        children,
-        createElement(
-          'qti-outcome-declaration',
-          { identifier: 'SCORE', cardinality: 'single', 'base-type': 'float' },
-          [
-            createElement('qti-default-value', {}, [
-              createElement('qti-value', {}, [text('0')] as QtiChild<'qti-value'>[]),
-            ] as QtiChild<'qti-default-value'>[]),
-          ] as QtiChild<'qti-outcome-declaration'>[],
-        ),
-      );
-    }
-    insertInOrder(
-      children,
-      createElement('qti-response-processing', {
-        template: `${rp.RPTEMPLATE_BASE}match_correct.xml`,
-      }),
+  // Scoring follows the interactions (ADR 0029); only when they or their declarations changed.
+  const ordered: ScoredInteraction[] = [...inDoc].map(([id, { xml }]) => ({ id, xml }));
+  const scoring = syncScoring(children, {
+    adaptive: written.root.attributes['adaptive'] === 'true',
+    interactions: ordered,
+    previousIds: [...originals.keys()],
+    changed: interactionsChanged(original, children, ordered, originals),
+  });
+  if (JSON.stringify(children) !== JSON.stringify(written.root.children)) changed = true;
+  if (!changed) return { item: written, scoring };
+  return { item: { ...written, root: { ...written.root, children } }, scoring };
+}
+
+/**
+ * The interactions or their response declarations differ from the item that was opened: ids in
+ * order, the XML of an interaction, or its declaration (key, mapping, binding).
+ */
+function interactionsChanged(
+  original: ItemDocument,
+  children: readonly XmlNode[],
+  now: readonly ScoredInteraction[],
+  originals: ReadonlyMap<string, XmlElement>,
+): boolean {
+  if (
+    !sameList(
+      [...originals.keys()],
+      now.map((i) => i.id),
+    )
+  )
+    return true;
+  for (const { id, xml } of now) {
+    const old = originals.get(id);
+    if (!old || JSON.stringify(withoutBlanks(old)) !== JSON.stringify(withoutBlanks(xml)))
+      return true;
+    const before = declarationOf(original.root, id);
+    const after = children.find(
+      (c): c is XmlElement =>
+        isEl(c, 'qti-response-declaration') && c.attributes['identifier'] === id,
     );
+    if (JSON.stringify(before) !== JSON.stringify(after)) return true;
   }
-  if (!changed) return written;
-  return { ...written, root: { ...written.root, children } };
+  return false;
 }
 
 /**
@@ -376,7 +388,12 @@ function syncDeclarations(
  * are listed by {@link pageProblemsFor}.
  */
 export function writeItem(item: ItemDocument, doc: PMNode): ItemDocument {
-  return syncDeclarations(applyDocToItem(item, doc), item, doc);
+  return syncDeclarations(applyDocToItem(item, doc), item, doc).item;
+}
+
+/** What the scoring of the item is and what changed in it compared with the opened item. */
+export function scoringStatus(item: ItemDocument, doc: PMNode): ScoringInfo {
+  return syncDeclarations(applyDocToItem(item, doc), item, doc).scoring;
 }
 
 /**
@@ -385,5 +402,6 @@ export function writeItem(item: ItemDocument, doc: PMNode): ItemDocument {
  * `category` of each problem is kept.
  */
 export function pageProblemsFor(item: ItemDocument, doc: PMNode): PageProblem[] {
-  return [...pageProblems(writeItem(item, doc), doc), ...editorProblems(doc)];
+  const { item: written, scoring } = syncDeclarations(applyDocToItem(item, doc), item, doc);
+  return [...pageProblems(written, doc), ...editorProblems(doc), ...scoringProblems(scoring)];
 }

@@ -391,7 +391,9 @@ test.describe('dark theme', () => {
   }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await itemWithBlocks(page);
-    const sheetBg = await sheet(page).evaluate((el) => getComputedStyle(el.closest('.qe-page') ?? el).backgroundColor);
+    const sheetBg = await sheet(page).evaluate(
+      (el) => getComputedStyle(el.closest('.qe-page') ?? el).backgroundColor,
+    );
     const input = page.locator('.qe-sheet .qe-ix-row input').first();
     await expect(input).toBeVisible();
     const inputBg = await input.evaluate((el) => getComputedStyle(el).backgroundColor);

@@ -1246,3 +1246,22 @@ span.qe-flagged.qe-flag-error {
 .qe-doc:has(.qe-start) {
   background: var(--qe-panel);
 }
+
+/* choice and order rows on the sheet: a gutter, the answer text and Mark correct on one line */
+.qe-sheet .qe-ix > .qe-ix-rows {
+  list-style: none;
+  margin: 0 0 var(--qe-space-2);
+  padding: 0;
+  display: grid;
+  gap: var(--qe-space-1);
+}
+.qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--qe-space-2);
+  padding: 0 var(--qe-space-2);
+}
+.qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row.qe-ix-correct {
+  background: var(--qe-page-ok-weak);
+}

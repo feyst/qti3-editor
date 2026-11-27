@@ -293,7 +293,11 @@ test.describe('shell layout', () => {
     // The status bar sits at the bottom edge of the window.
     expect(Math.round(status.y + status.height)).toBe(viewport.height);
     const tab = await page.locator('.qe-doctab-wrap').nth(1).locator('[role="tab"]').boundingBox();
-    const close = await page.locator('.qe-doctab-wrap').nth(1).locator('.qe-doctab-close').boundingBox();
+    const close = await page
+      .locator('.qe-doctab-wrap')
+      .nth(1)
+      .locator('.qe-doctab-close')
+      .boundingBox();
     if (!tab || !close) throw new Error('no tab boxes');
     // The close button shares the line of the tab: their vertical ranges overlap.
     expect(close.y).toBeLessThan(tab.y + tab.height);

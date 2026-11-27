@@ -1,6 +1,7 @@
 import type { Problem } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { PageProblem } from '../../page/problems';
+import type { ScoringInfo } from '../scoring';
 import { PLACEHOLDER_AFTER as GAP_AFTER, PLACEHOLDER_BEFORE as GAP_BEFORE } from './gapMatch';
 import { PLACEHOLDER_AFTER as HOT_AFTER, PLACEHOLDER_BEFORE as HOT_BEFORE } from './hottext';
 
@@ -31,11 +32,12 @@ function problem(
   node: string,
   messageKey: string,
   params: Record<string, string | number> = {},
+  severity: Problem['severity'] = 'warning',
 ): Problem {
   return {
     ruleId,
     category: 'authoring',
-    severity: 'warning',
+    severity,
     kind: 'incomplete',
     path: '',
     location: { steps: [{ name: ELEMENT[node] ?? node, index: 0 }] },
@@ -88,5 +90,25 @@ export function editorProblems(doc: PMNode): PageProblem[] {
     }
     return true;
   });
+  return out;
+}
+
+/**
+ * Notes about the scoring (ADR 0029): what changed in it, that it is custom, that its maximum is
+ * unknown. They belong to the item, not to a place on the page (`pos: null`).
+ */
+export function scoringProblems(info: ScoringInfo): PageProblem[] {
+  const note = (ruleId: string, key: string, params: Record<string, string | number> = {}) => ({
+    problem: problem(ruleId, 'qti-response-processing', key, params, 'note'),
+    pos: null,
+  });
+  const out: PageProblem[] = info.notices.map((key) => note('EDITOR-SCORING-CHANGED', key));
+  if (info.unreferenced.length > 0) {
+    out.push(note('EDITOR-SCORING-CUSTOM', 'editor.scoring.custom'));
+    for (const rid of info.unreferenced)
+      out.push(note('EDITOR-SCORING-CUSTOM', 'editor.scoring.customHint', { rid }));
+  }
+  if ((info.form === 'standard' || info.form === 'external') && !info.maxKnown)
+    out.push(note('EDITOR-MAX-UNKNOWN', 'editor.scoring.maxUnknown'));
   return out;
 }

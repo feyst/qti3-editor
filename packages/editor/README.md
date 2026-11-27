@@ -11,9 +11,23 @@ ADR 0022: authoring rules that follow from the QTI itself belong in `spec/rules/
 QTI) stays here, with an id of its own. The validation layer never sees them: `pageProblemsFor`
 (`src/view/itemBridge.ts`) adds them to the list, with `category: 'authoring'`.
 
-| Id | Severity | Goes off when | Why it is not in the catalog |
-|---|---|---|---|
-| `EDITOR-PLACEHOLDER` | warning | the text of a gap match or hottext still is the placeholder sentence the gallery inserted (compared with the placeholder in the UI languages) | The placeholder sentence is not a QTI concept; the XML is a valid gap match. It is derived from the text, so it survives save and open. |
-| `EDITOR-CHECK-ORDER` | warning | an order interaction made from a choice (`editor.checkOrder`) until *The order is right* or a move | `checkOrder` is editor state, never written; the key itself is valid QTI. |
+| Id                   | Severity | Goes off when                                                                                                                                 | Why it is not in the catalog                                                                                                            |
+| -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `EDITOR-PLACEHOLDER` | warning  | the text of a gap match or hottext still is the placeholder sentence the gallery inserted (compared with the placeholder in the UI languages) | The placeholder sentence is not a QTI concept; the XML is a valid gap match. It is derived from the text, so it survives save and open. |
+| `EDITOR-CHECK-ORDER` | warning  | an order interaction made from a choice (`editor.checkOrder`) until _The order is right_ or a move                                            | `checkOrder` is editor state, never written; the key itself is valid QTI.                                                               |
 
 Texts: `editor.interaction.problem.*` in `src/view/interactions/texts-problems.ts`.
+
+### Scoring notes (ADR 0029, `src/view/scoring.ts`)
+
+All three are `note`s, item level (`pos: null`), added by `pageProblemsFor`. They come from how the
+scoring was written for this item, which is editor behaviour and not a QTI fact.
+
+| Id                       | Severity | Goes off when                                                                                                                                                                       | Why it is not in the catalog                                                                                           |
+| ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `EDITOR-SCORING-CHANGED` | note     | the editor rewrote the scoring compared with the opened item: template to standard form and back, or `external-scored` moved between `SCORE` and `SCORE_<rid>`                      | It reports an editor action on the item, not a property of the QTI.                                                    |
+| `EDITOR-SCORING-CUSTOM`  | note     | the response processing is not recognised (own rules) and an interaction has no rule in it: "Scoring is custom; new questions are not added to the score", plus a hint per question | "Custom" is relative to the shapes this editor writes; the QTI is valid. AUTH-01/AUTH-05 cover a missing key or score. |
+| `EDITOR-MAX-UNKNOWN`     | note     | the standard form has no `MAXSCORE` (a positive `default-value` without `upper-bound`, or a key from template processing)                                                           | The maximum is derived by the editor's rules (ADR 0029 section 3).                                                     |
+
+Scoring is only rewritten when the interactions or their response declarations differ from the
+opened item; adaptive items and unrecognised response processing are never touched.
