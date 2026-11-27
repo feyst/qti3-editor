@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varying question</title>
+<link rel="stylesheet" href="../../00b-visuele-herziening/definitief/bron/src/tokens/tokens.css">
+<style>
+/* Step 6, variant C (shell and base styles taken from 3b/definitief). Shell = ADR 0012, page = ADR 0019, interaction pattern = ADR 0023, tokens = ADR 0005. */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--qe-panel); color: var(--qe-text); font: var(--qe-fs-ui)/1.45 var(--qe-font-ui); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: 1px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; vertical-align: -3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--qe-text-muted); }
+.qn { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); display: none; }
+.show-qn .qn { display: inline; }
+kbd { font: var(--qe-fs-s) var(--qe-font-mono); border: 1px solid var(--qe-rule-strong); border-bottom-width: 2px; border-radius: 2px; padding: 0 3px; background: var(--qe-surface); }
+
+.demo { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 16px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); }
+.demo h1 { margin: 0; font-size: var(--qe-fs-l); }
+.path { list-style: none; margin: 0; padding: 6px 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--qe-fs-m); color: var(--qe-text-muted); border-bottom: 1px solid var(--qe-rule); }
+.path li::before { content: "○ "; } .path li.done { color: var(--qe-ok); } .path li.done::before { content: "✓ "; }
+.stage { padding: 12px 16px 28px; overflow-x: auto; }
+.note { font-size: var(--qe-fs-m); color: var(--qe-text-muted); max-width: 120ch; margin: 8px 0 0; }
+
+.window { min-width: 1240px; height: 900px; display: flex; flex-direction: column; background: var(--qe-chrome); border: 1px solid var(--qe-rule-strong); position: relative; overflow: hidden; }
+.titlebar { height: 32px; display: flex; align-items: center; gap: 8px; padding-left: 10px; border-bottom: 1px solid var(--qe-rule); font-size: var(--qe-fs-m); flex: none; }
+.titlebar .grow { flex: 1; }
+.commands { flex: none; }
+.menubar { height: 26px; display: flex; margin: 0; padding: 0 4px; list-style: none; }
+.menubar .top { border: 0; background: transparent; padding: 0 9px; border-radius: var(--qe-radius); height: 26px; }
+.menubar .top:hover { background: var(--qe-hover); }
+.toolbar { min-height: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--qe-rule-strong); }
+.tbtn { background: transparent; border: 1px solid transparent; border-radius: var(--qe-radius); height: 26px; min-width: 26px; padding: 0 6px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tbtn:hover { background: var(--qe-hover); border-color: var(--qe-rule-strong); }
+.tbtn[aria-pressed="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 0 -2px 0 var(--qe-accent); }
+.tbtn .g { font: 600 14px/1 var(--qe-font-page); }
+.tb-sep { width: 1px; height: 20px; background: var(--qe-rule-strong); margin: 0 5px; }
+.ctx { display: flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--qe-rule-strong); min-width: 250px; flex-wrap: wrap; }
+.ctx .nm { font-size: var(--qe-fs-s); color: var(--qe-text-muted); margin-right: 4px; }
+.toolbar .grow { flex: 1; }
+.work { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 348px; }
+main.doc { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.doctabs { height: 26px; display: flex; padding: 0 4px; border-bottom: 1px solid var(--qe-rule-strong); flex: none; }
+.doctab[aria-selected="false"] { box-shadow: none; background: transparent; font-weight: 400; }
+.doctab { cursor: default; }
+.doctab { display: flex; align-items: center; gap: 6px; padding: 0 10px; margin-top: 3px; border: 1px solid var(--qe-rule-strong); border-bottom: 0; background: var(--qe-canvas); font-size: var(--qe-fs-m); font-weight: 600; box-shadow: inset 0 2px 0 var(--qe-accent); }
+.desk { flex: 1; min-height: 0; overflow: auto; background: var(--qe-canvas); padding: 22px 16px 60px; }
+#altview { max-width: 900px; margin: 0 auto; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); }
+#altview pre { margin: 0; padding: 10px 12px; font: 11.5px/1.45 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+aside.props { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-strong); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.ptabs { height: 26px; display: flex; border-bottom: 1px solid var(--qe-rule); background: var(--qe-chrome); flex: none; }
+.ptab { border: 0; background: transparent; padding: 0 10px; font-size: var(--qe-fs-m); font-weight: 600; color: var(--qe-text-muted); }
+.ptab[aria-selected="true"] { color: var(--qe-text); background: var(--qe-panel); box-shadow: inset 0 2px 0 var(--qe-accent); }
+.ptab:focus-visible { outline-offset: -2px; }
+.pbody { flex: 1; overflow: auto; overflow-x: hidden; min-height: 0; }
+.statusbar { height: 22px; display: flex; align-items: stretch; border-top: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-s); flex: none; }
+.statusbar > * { display: flex; align-items: center; gap: 4px; padding: 0 10px; border: 0; border-right: 1px solid var(--qe-rule); background: transparent; white-space: nowrap; font-size: var(--qe-fs-s); }
+.statusbar .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.statusbar button:hover { background: var(--qe-hover); }
+.views button { border: 0; border-left: 1px solid var(--qe-rule); background: transparent; padding: 0 10px; font-size: var(--qe-fs-s); }
+.views { padding: 0 !important; }
+.views button[aria-pressed="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); font-weight: 600; box-shadow: inset 0 2px 0 var(--qe-accent); }
+
+/* ===== page ===== */
+.paper { background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); max-width: 720px; margin: 0 auto; padding: 36px 52px 60px; font: var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page); }
+.paper h2 { font-size: 1.3em; margin: 0 0 12px; }
+.paper p { margin: 0 0 12px; }
+.paper [contenteditable="true"] { outline: none; }
+.ph:empty::before { content: attr(data-ph); color: var(--qe-page-muted); font-style: italic; }
+.blk:focus-visible { box-shadow: -3px 0 0 var(--qe-page-accent); }
+
+/* interaction object: the anatomy of ADR 0023 — tab · picture · rows (gutter | name | key) · footer */
+.obj { position: relative; margin: 28px -14px 18px; padding: 10px 14px 8px; border: 1px dashed var(--qe-page-object-rule); font-size: 1rem; }
+.obj:hover { border-style: solid; }
+.obj.is-sel { border: 2px solid var(--qe-page-accent); padding: 9px 13px 7px; }
+.obj:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 4px; }
+.otab { position: absolute; left: -1px; top: -19px; height: 18px; padding: 0 6px; display: flex; align-items: center; gap: 4px; font: var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-muted); background: var(--qe-page-bg); border: 1px dashed var(--qe-page-object-rule); border-bottom: 0; white-space: nowrap; user-select: none; }
+.obj.is-sel > .otab { background: var(--qe-page-accent); color: var(--qe-page-on-accent); border: 1px solid var(--qe-page-accent); left: -2px; top: -20px; }
+.otab .i { width: 13px; height: 13px; }
+.flag { position: absolute; right: -1px; top: -19px; height: 18px; padding: 0 6px; display: flex; gap: 4px; align-items: center; font: var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-warn); background: var(--qe-page-warn-weak); border: 1px solid var(--qe-page-warn); border-bottom: 0; }
+.flag.err { color: var(--qe-page-error); background: var(--qe-page-error-weak); border-color: var(--qe-page-error); }
+.flag .i { width: 12px; height: 12px; }
+.prompt { margin: 0 0 6px; min-height: 1.5em; }
+
+/* the picture: one pen, no tools */
+.pic { position: relative; display: block; width: fit-content; max-width: 100%; line-height: 0; border: 1px solid var(--qe-page-object-rule); background: #F7F8FA; cursor: crosshair; touch-action: none; user-select: none; }
+.pic:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.pic > svg { display: block; max-width: 100%; height: auto; }
+.pic.zoomed { overflow: auto; max-height: 520px; }
+.pic.zoomed > svg { max-width: none; }
+.pic .art { pointer-events: none; }
+.ar { fill: rgba(28, 90, 97, .13); stroke: var(--qe-page-accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: move; }
+.ar.ok { fill: rgba(43, 102, 49, .2); stroke: var(--qe-page-ok); stroke-width: 2; }
+.ar.cur { stroke-width: 3; }
+.ar.unplaced { stroke: var(--qe-page-warn); stroke-dasharray: 5 4; fill: rgba(122, 80, 0, .07); pointer-events: none; }
+.phtxt { font: 12px var(--qe-font-ui); fill: var(--qe-page-warn); pointer-events: none; }
+.cpt circle { fill: var(--qe-page-ok); stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.cpt path { stroke: var(--qe-page-ok); stroke-width: 1.5; vector-effect: non-scaling-stroke; fill: none; }
+.cpt { pointer-events: none; }
+.hd.cph { fill: rgba(255, 255, 255, .6); stroke: var(--qe-page-ok); stroke-width: 2; }
+.hd.cph.on { fill: var(--qe-page-ok); }
+.ar.map { stroke-dasharray: 2 3; }
+.ar.whole { fill: none; stroke-dasharray: 8 4; pointer-events: stroke; }
+.bdg rect { fill: var(--qe-page-accent); }
+.bdg.ok rect { fill: var(--qe-page-ok); }
+.bdg.unplaced rect { fill: var(--qe-page-warn); }
+.bdg text { fill: #fff; font: 600 11px/1 var(--qe-font-ui); pointer-events: none; }
+.bdg { pointer-events: none; }
+.hd { fill: #fff; stroke: var(--qe-page-accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: grab; }
+.hd.on { fill: var(--qe-page-accent); }
+.mid { fill: #fff; stroke: var(--qe-page-accent); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 2 1; cursor: copy; }
+.pen line, .pen circle { stroke: var(--qe-page-error); stroke-width: 1.5; fill: none; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rub { fill: rgba(161, 40, 29, .07); stroke: var(--qe-page-error); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rubpt { fill: var(--qe-page-error); pointer-events: none; }
+.gridl { stroke: rgba(31, 30, 27, .13); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.pairl { stroke: var(--qe-page-ok); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.tol { fill: rgba(43, 102, 49, .14); stroke: var(--qe-page-ok); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.pobj { cursor: move; }
+.pobj.cur .pfr { stroke: var(--qe-page-accent); stroke-width: 2; }
+.pfr { fill: rgba(255, 255, 255, .01); stroke: var(--qe-page-object-rule); stroke-dasharray: 3 2; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.penbar { display: flex; gap: 4px 10px; align-items: center; flex-wrap: wrap; font: var(--qe-fs-s)/1.4 var(--qe-font-ui); color: var(--qe-page-muted); padding: 4px 0 6px; }
+.penbar .pos { font-family: var(--qe-font-mono); color: var(--qe-page-text); min-width: 9ch; }
+.penbar .hint { flex: 1; min-width: 240px; }
+.penbar select { height: 22px; font-size: var(--qe-fs-s); border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); color: var(--qe-page-text); border-radius: var(--qe-radius); }
+.penbar label { display: inline-flex; gap: 4px; align-items: center; }
+
+.setlabel { font: 600 var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-muted); margin: 8px 0 3px; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; min-height: 32px; gap: 6px; padding: 1px 4px; border-radius: 1px; }
+.row.correct { background: var(--qe-page-ok-weak); }
+.row.focus-row { box-shadow: inset 3px 0 0 var(--qe-page-accent); background: #F1F5F4; }
+.row.correct.focus-row { background: var(--qe-page-ok-weak); }
+.gut { display: flex; align-items: center; gap: 4px; font: 600 var(--qe-fs-m)/1 var(--qe-font-ui); color: var(--qe-page-muted); user-select: none; }
+.gut .pos { min-width: 20px; height: 18px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; background: var(--qe-page-accent); color: #fff; font-size: 11px; }
+.row.correct .gut .pos { background: var(--qe-page-ok); }
+.row.unplaced .gut .pos { background: var(--qe-page-warn); }
+.gut .thumb { width: 30px; height: 30px; border: 1px solid var(--qe-page-rule); background: #fff; }
+.lab { font: 1rem/1.4 var(--qe-font-page); height: 28px; width: 100%; min-width: 0; border: 1px solid transparent; border-bottom: 1px dotted var(--qe-page-rule); background: transparent; color: var(--qe-page-text); padding: 0 4px; }
+.lab:hover { border-bottom-color: var(--qe-page-control); }
+.lab:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: -1px; background: var(--qe-page-bg); }
+.lab::placeholder { color: var(--qe-page-warn); font-style: italic; opacity: 1; }
+.rowinfo { font: var(--qe-fs-m)/1.3 var(--qe-font-ui); color: var(--qe-page-text); padding: 0 4px; }
+.key { display: flex; gap: 4px; align-items: center; }
+.kbtn { font: var(--qe-fs-m) var(--qe-font-ui); height: 24px; padding: 0 8px; border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); color: var(--qe-page-text); border-radius: var(--qe-radius); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.kbtn:hover { background: #EEF0F3; }
+.kbtn[aria-pressed="true"].ok { border-color: var(--qe-page-ok); color: var(--qe-page-ok); font-weight: 600; }
+.kbtn[aria-disabled="true"] { color: var(--qe-page-muted); border-style: dashed; }
+.kbtn .i { width: 13px; height: 13px; }
+.kbtn.sq { padding: 0 5px; min-width: 26px; justify-content: center; }
+.kbtn.quiet { border-color: transparent; }
+.keytxt { font: var(--qe-fs-m)/1 var(--qe-font-ui); color: var(--qe-page-muted); white-space: nowrap; }
+.ofoot { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dotted var(--qe-page-rule); font: var(--qe-fs-m)/1.35 var(--qe-font-ui); color: var(--qe-page-muted); }
+.ofoot .sum { flex: 1; min-width: 220px; }
+.ofoot .sum b { color: var(--qe-page-text); font-weight: 600; }
+.ok-t { color: var(--qe-page-ok); } .warn-t { color: var(--qe-page-warn); } .err-t { color: var(--qe-page-error); }
+.offer { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; padding: 6px 8px; background: var(--qe-page-warn-weak); border-left: 3px solid var(--qe-page-warn); font: var(--qe-fs-m)/1.35 var(--qe-font-ui); color: var(--qe-page-text); }
+.grid { border-collapse: collapse; margin-top: 4px; font: var(--qe-fs-m) var(--qe-font-ui); }
+.grid th, .grid td { border: 1px solid var(--qe-page-rule); padding: 3px 8px; text-align: center; }
+.grid th { font-weight: 600; background: #F4F2ED; }
+.grid caption { text-align: left; font: 600 var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-muted); padding: 8px 0 3px; }
+.grid th[scope="row"] { text-align: left; }
+.grid td { min-width: 64px; }
+.grid td.na { background: #F4F2ED; }
+.grid td.on { background: var(--qe-page-ok-weak); }
+.grid input { accent-color: var(--qe-page-ok); width: 16px; height: 16px; margin: 0; vertical-align: middle; }
+.grid input:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 3px; }
+
+/* try it (object preview, in place) */
+.try { background: #F7F8FA; }
+.try .pic { cursor: pointer; }
+.hs { fill: rgba(255, 255, 255, .01); stroke: #6F6A60; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; cursor: pointer; }
+.hs:hover { fill: rgba(28, 90, 97, .1); }
+.hs.on { fill: rgba(28, 90, 97, .3); stroke: var(--qe-page-accent); stroke-width: 2.5; stroke-dasharray: none; }
+.hs:focus-visible { outline: none; stroke: var(--qe-page-focus); stroke-width: 3.5; stroke-dasharray: none; }
+.rpt { fill: var(--qe-page-accent); stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
+.trybar { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; font: var(--qe-fs-m)/1.35 var(--qe-font-ui); color: var(--qe-page-text); }
+.tryres { font: 600 var(--qe-fs-m)/1.35 var(--qe-font-ui); flex-basis: 100%; min-height: 1.4em; }
+.bank { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0; }
+.piece { border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); padding: 2px; line-height: 0; border-radius: var(--qe-radius); }
+.piece[aria-pressed="true"] { border: 2px solid var(--qe-page-accent); padding: 1px; background: #E3EEED; }
+.piece.used { opacity: .35; }
+.srlist { margin: 6px 0 0; padding: 6px 10px; border: 1px solid var(--qe-page-rule); background: var(--qe-page-bg); font: var(--qe-fs-m)/1.5 var(--qe-font-ui); }
+.srlist ol { margin: 2px 0 0; padding-left: 22px; }
+
+/* properties */
+.crumbs { padding: 6px 10px 0; font-size: var(--qe-fs-s); }
+.crumbs button { border: 0; background: none; padding: 0 2px; color: var(--qe-accent); text-decoration: underline; text-underline-offset: 2px; font-size: var(--qe-fs-s); }
+.ptitle { padding: 2px 10px 8px; border-bottom: 1px solid var(--qe-rule); }
+.ptitle b { display: block; font-size: var(--qe-fs-l); }
+details.sec { border-bottom: 1px solid var(--qe-rule); }
+details.sec > summary { list-style: none; min-height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 8px; font-weight: 600; font-size: var(--qe-fs-m); }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary:hover { background: var(--qe-hover); }
+details.sec > summary:focus-visible { outline-offset: -2px; }
+details.sec[open] > summary .chev { transform: rotate(90deg); }
+details.sec > summary .hint { margin-left: auto; font-weight: 400; color: var(--qe-text-muted); max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fields { padding: 4px 10px 10px; display: grid; gap: 8px; font-size: var(--qe-fs-m); }
+.field { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 2px 8px; align-items: center; }
+.field.top { align-items: start; }
+.field > * { min-width: 0; }
+.field .help, .field .qn, .field .err { grid-column: 2; }
+.field .help { color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.field .err { color: var(--qe-error); font-size: var(--qe-fs-s); }
+.show-qn .field .qn { display: block; }
+.sub { font-weight: 600; font-size: var(--qe-fs-s); color: var(--qe-text-muted); border-top: 1px dotted var(--qe-rule-strong); padding-top: 6px; }
+.inp, .sel, .num, .ta { height: 24px; width: 100%; font-size: var(--qe-fs-m); background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 0 6px; min-width: 0; }
+.num { width: 62px; }
+.ta { height: 48px; padding: 3px 6px; resize: vertical; }
+.inp:focus-visible, .sel:focus-visible, .num:focus-visible, .ta:focus-visible { outline-offset: -1px; }
+.inp[aria-invalid="true"], .num[aria-invalid="true"], .ta[aria-invalid="true"] { border: 2px solid var(--qe-error); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); }
+.seg button { border: 0; background: var(--qe-surface); height: 24px; padding: 0 8px; font-size: var(--qe-fs-m); }
+.seg button + button { border-left: 1px solid var(--qe-rule-strong); }
+.seg button[aria-checked="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 0 -2px 0 var(--qe-accent); font-weight: 600; }
+.seg button:focus-visible { outline-offset: -3px; }
+.chkl { display: inline-flex; gap: 6px; align-items: flex-start; }
+.chkl input { margin: 2px 0 0; accent-color: var(--qe-accent); }
+.btn { font: var(--qe-fs-m) var(--qe-font-ui); background: var(--qe-surface); min-height: 24px; padding: 2px 10px; border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); display: inline-flex; align-items: center; gap: 4px; color: var(--qe-text); text-align: left; }
+.btn:hover { background: var(--qe-hover); }
+.btn.primary { background: var(--qe-accent); border-color: var(--qe-accent); color: var(--qe-on-accent); }
+.btn.link { border: 0; background: none; color: var(--qe-accent); text-decoration: underline; text-underline-offset: 2px; padding: 0 2px; }
+.btn.sq { padding: 2px 6px; }
+.range { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.declbox { font: var(--qe-fs-s)/1.45 var(--qe-font-ui); background: var(--qe-surface); border: 1px solid var(--qe-rule); padding: 6px 8px; }
+.declbox code, code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); }
+.ctab { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); }
+.ctab th { font-weight: 600; color: var(--qe-text-muted); text-align: left; padding: 0 4px 2px 0; }
+.ctab td { padding: 1px 4px 1px 0; }
+.ctab .num { width: 58px; }
+.klist { margin: 0; padding-left: 18px; }
+
+/* dialogs, menus, problems */
+.scrim { position: absolute; inset: 0; z-index: 80; background: rgba(30,28,24,.28); display: grid; place-items: center; }
+.dialog { background: var(--qe-panel); border: 1px solid var(--qe-ctrl-border); box-shadow: 0 8px 24px rgba(0,0,0,.25); width: 600px; max-width: calc(100% - 40px); }
+.dialog .dh { height: 30px; display: flex; align-items: center; padding: 0 12px; font-weight: 600; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule); }
+.dialog .db { padding: 12px 16px; display: grid; gap: 10px; font-size: var(--qe-fs-m); max-height: 600px; overflow: auto; }
+.dialog .df { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--qe-rule); }
+.dialog fieldset { border: 1px solid var(--qe-rule-strong); margin: 0; padding: 6px 10px 8px; }
+.dialog legend { font-weight: 600; padding: 0 4px; }
+.pk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pk label { display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; align-items: center; border: 1px solid var(--qe-rule); background: var(--qe-surface); padding: 4px 6px; }
+.pk label:has(input:checked) { border-color: var(--qe-accent); box-shadow: inset 0 0 0 1px var(--qe-accent); }
+.pk label:has(input:focus-visible) { outline: 2px solid var(--qe-focus); outline-offset: 1px; }
+.pk .th { grid-column: 1 / -1; height: 54px; background: #fff; border: 1px solid var(--qe-rule); line-height: 0; display: grid; place-items: center; }
+.pk small { grid-column: 2; color: var(--qe-text-muted); }
+.pk input { margin: 0; accent-color: var(--qe-accent); }
+.carry { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); }
+.carry th, .carry td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--qe-rule); vertical-align: top; }
+.carry th { color: var(--qe-text-muted); font-weight: 600; }
+.gallery { position: absolute; z-index: 60; width: 560px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+.gallery .gh { grid-column: 1 / -1; margin: 6px 4px 2px; font-size: var(--qe-fs-s); font-weight: 600; color: var(--qe-text-muted); }
+.gallery [role="menuitem"] { display: grid; grid-template-columns: 22px 1fr; align-items: center; padding: 3px 6px; cursor: default; }
+.gallery [role="menuitem"]:focus { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 2px 0 0 var(--qe-accent); outline: none; }
+.gallery [role="menuitem"] small { grid-column: 2; color: var(--qe-text-muted); }
+.gallery [aria-disabled="true"] { color: var(--qe-text-muted); }
+.rowmenu { position: absolute; z-index: 75; min-width: 250px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); padding: 4px 0; margin: 0; list-style: none; font: var(--qe-fs-ui) var(--qe-font-ui); color: var(--qe-text); }
+.rowmenu [role^="menuitem"] { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 3px 12px; cursor: default; }
+.rowmenu [role^="menuitem"]:focus { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 2px 0 0 var(--qe-accent); outline: none; }
+.rowmenu [aria-disabled="true"] { color: var(--qe-text-muted); }
+.rowmenu .sc { color: var(--qe-text-muted); font-size: var(--qe-fs-m); }
+.rowmenu .sep { height: 1px; background: var(--qe-rule); margin: 3px 0; }
+.dock { border-top: 1px solid var(--qe-rule-strong); max-height: 120px; overflow: auto; background: var(--qe-panel); flex: none; }
+.problems { list-style: none; margin: 0; padding: 0; font-size: var(--qe-fs-m); }
+.problems li { display: grid; grid-template-columns: 78px 1fr auto; align-items: baseline; gap: 6px; padding: 3px 10px; border-bottom: 1px solid var(--qe-rule); }
+.problems button { border: 0; background: none; padding: 0; text-align: left; color: var(--qe-text); }
+.problems button:hover { text-decoration: underline; }
+.sev { font-weight: 600; display: inline-flex; gap: 4px; align-items: center; }
+.sev-w { color: var(--qe-warn); } .sev-e { color: var(--qe-error); } .sev-ok { color: var(--qe-ok); }
+
+/* ===== step 3c ===== */
+.sentence { margin: 8px 0 0; padding: 7px 9px; background: #F5F7FA; border-left: 3px solid var(--qe-page-accent); font: var(--qe-fs-ui)/2.05 var(--qe-font-ui); color: var(--qe-page-text); }
+.sentence .sf { font: inherit; height: 24px; border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); background: var(--qe-page-bg); color: var(--qe-page-text); padding: 0 4px; vertical-align: baseline; }
+.sentence input.sf[type="number"] { width: 62px; }
+.sentence input.sf[type="text"] { width: 150px; }
+.sentence .sf:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 1px; }
+.sentence .fix { color: var(--qe-page-muted); }
+.sl { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin: 14px 4px 6px; font: var(--qe-fs-ui) var(--qe-font-ui); }
+.sl .end { min-width: 30px; text-align: center; color: var(--qe-page-text); }
+.track { position: relative; height: 34px; cursor: pointer; touch-action: none; }
+.track:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 3px; }
+.track .line { position: absolute; left: 0; right: 0; top: 15px; height: 4px; background: var(--qe-page-control); }
+.track .tick { position: absolute; top: 11px; width: 1px; height: 12px; background: var(--qe-page-control); }
+.track .tlab { position: absolute; top: 24px; transform: translateX(-50%); font-size: 10px; color: var(--qe-page-muted); }
+.track .band { position: absolute; top: 12px; height: 10px; background: rgba(43, 102, 49, .3); border: 1px solid var(--qe-page-ok); }
+.track .thumb { position: absolute; top: 5px; width: 14px; height: 24px; margin-left: -7px; background: var(--qe-page-ok); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--qe-page-ok); }
+.track .thumb.none { background: var(--qe-page-bg); box-shadow: 0 0 0 1px var(--qe-page-warn); border-color: var(--qe-page-warn); border-style: dashed; }
+.track .val { position: absolute; top: -12px; transform: translateX(-50%); font: 600 11px var(--qe-font-ui); color: var(--qe-page-ok); white-space: nowrap; }
+.player { display: flex; align-items: center; gap: 10px; border: 1px solid var(--qe-page-control); background: #F7F8FA; padding: 6px 10px; font: var(--qe-fs-m) var(--qe-font-ui); color: var(--qe-page-text); margin-top: 4px; }
+.player .bar { flex: 1; height: 4px; background: var(--qe-page-rule); position: relative; }
+.player .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--qe-page-accent); }
+.player .vid { width: 160px; height: 90px; background: #2b2a27; color: #fff; display: grid; place-items: center; font-size: 11px; }
+.dropzone { border: 1px dashed var(--qe-page-control); padding: 14px; text-align: center; font: var(--qe-fs-ui) var(--qe-font-ui); color: var(--qe-page-muted); margin-top: 4px; background: #F7F8FA; }
+.eabtn { font: var(--qe-fs-ui) var(--qe-font-ui); padding: 3px 12px; border: 1px solid var(--qe-page-control); background: #EEF0F3; color: var(--qe-page-text); border-radius: var(--qe-radius); }
+.pcicard { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; border: 1px solid var(--qe-page-control); background: #F7F8FA; padding: 10px 12px; font: var(--qe-fs-m)/1.45 var(--qe-font-ui); color: var(--qe-page-text); margin-top: 4px; }
+.pcicard .big { grid-row: span 4; width: 44px; height: 44px; border: 1px solid var(--qe-page-control); display: grid; place-items: center; background: var(--qe-page-bg); }
+.pcicard .big .i { width: 24px; height: 24px; }
+.pcicard code, .rowinfo code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); overflow-wrap: anywhere; }
+.lab.mono { font: 12px/1.4 var(--qe-font-mono); }
+.row.two { grid-template-columns: auto minmax(90px, 2fr) minmax(90px, 3fr) auto; }
+.fb { border-left: 3px solid var(--qe-page-control); }
+.fbtext { min-height: 1.5em; }
+.rawxml { margin: 4px 0 0; padding: 8px 10px; background: #F7F8FA; border: 1px solid var(--qe-page-rule); font: 11.5px/1.45 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }
+.tryline { font: var(--qe-fs-m)/1.5 var(--qe-font-ui); color: var(--qe-page-text); }
+canvas.draw { display: block; border: 1px solid var(--qe-page-control); touch-action: none; cursor: crosshair; max-width: 100%; }
+.ta.code { font: 11.5px/1.45 var(--qe-font-mono); height: 90px; white-space: pre; }
+
+/* ===== ADR 0032: what the final design adds ===== */
+/* the slider: thumbs are the focusable parts; a range has two more */
+.track .thumb { cursor: grab; z-index: 2; border-radius: 3px; }
+.track .thumb:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.track .rthumb { top: 9px; width: 10px; height: 16px; margin-left: -5px; background: var(--qe-page-bg); border: 2px solid var(--qe-page-ok); box-shadow: none; z-index: 1; }
+.track .band { background: var(--qe-page-ok-weak); }
+/* the hint button stands in the line of text; its fields open under the paragraph */
+.eachip { display: inline-block; font: var(--qe-fs-ui)/1.3 var(--qe-font-ui); padding: 1px 10px; margin: 0 2px; border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); background: #EEF0F3; color: var(--qe-page-text); cursor: default; user-select: none; }
+.eachip.is-sel { border-color: var(--qe-page-accent); box-shadow: 0 0 0 1px var(--qe-page-accent); }
+.eachip:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.obj.inpop { margin: 26px 0 14px 18px; background: var(--qe-page-bg); box-shadow: var(--qe-page-shadow); }
+.popline { margin: 6px 0 0; font: var(--qe-fs-m)/1.45 var(--qe-font-ui); color: var(--qe-page-text); }
+.popline.muted { color: var(--qe-page-muted); }
+/* PCI: the markup shown but not run, what changed since opening, where the module files are */
+.inertbox { border: 1px dashed var(--qe-page-control); border-radius: var(--qe-radius); padding: 6px 10px; background: #F7F8FA; font: var(--qe-fs-m)/1.45 var(--qe-font-ui); color: var(--qe-page-muted); pointer-events: none; max-height: 120px; overflow: hidden; }
+.inertbox p { margin: 0; }
+.row.changed { box-shadow: inset 3px 0 0 var(--qe-page-warn); }
+.pcicard .klist { font-size: var(--qe-fs-m); }
+.pcicard > * { grid-column: 2; }
+.pcicard > .big { grid-column: 1; grid-row: 1 / span 5; }
+.fstat { display: block; font-size: var(--qe-fs-xs); margin: 0 0 3px; }
+.fstat.pkg { color: var(--qe-ok); } .fstat.net { color: var(--qe-warn); } .fstat.missing { color: var(--qe-error); }
+.modtab td { vertical-align: top; }
+.difflines { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); background: var(--qe-surface); font: 11.5px/1.5 var(--qe-font-mono); max-height: 200px; overflow: auto; }
+.difflines .dl div { padding: 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.difflines .was { background: var(--qe-error-weak); color: var(--qe-error); }
+.difflines .now { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.dialog .offer, .props .offer { color: var(--qe-text); background: var(--qe-warn-weak); border-left-color: var(--qe-warn); }
+
+/* ===== ADR 0031: the modern style (tokens from 00b-visuele-herziening/definitief) ===== */
+html { font-size: 13px; }
+:focus-visible { border-radius: var(--qe-radius); }
+.titlebar { height: var(--qe-h-titlebar); }
+.menubar { height: var(--qe-h-bar); align-items: center; }
+.menubar .top { font-weight: var(--qe-weight-medium); }
+.toolbar { min-height: 38px; }
+.tbtn { height: 28px; min-width: 28px; font-weight: var(--qe-weight-medium); }
+.tbtn:hover { border-color: var(--qe-rule-strong); }
+.tbtn[aria-pressed="true"] { box-shadow: none; border-color: var(--qe-accent); }
+.statusbar { height: var(--qe-h-status); }
+/* underline tabs for documents and Properties */
+.doctabs { height: 30px; border-bottom-color: var(--qe-rule); }
+.doctab { margin-top: 0; border: 0; border-bottom: var(--qe-bar) solid transparent; border-radius: var(--qe-radius) var(--qe-radius) 0 0; background: transparent; box-shadow: none; font-weight: var(--qe-weight-semibold); }
+.doctab[aria-selected="true"] { background: var(--qe-panel); border-bottom-color: var(--qe-accent); }
+.doctab[aria-selected="false"] { color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.ptabs { height: 30px; background: var(--qe-panel); }
+.ptab { border-bottom: var(--qe-bar) solid transparent; font-weight: var(--qe-weight-medium); }
+.ptab[aria-selected="true"] { background: transparent; box-shadow: none; border-bottom-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+/* Fluent fields: quiet sides, a bottom edge of at least 3:1; controls 26px */
+.inp, .sel, .num, .ta { height: 26px; border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); }
+.ta { height: auto; }
+.btn { min-height: 26px; border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); font-weight: var(--qe-weight-medium); }
+.btn.primary { border-color: var(--qe-accent); }
+.btn.primary:hover { background: var(--qe-accent-hover); }
+.kbtn { height: 26px; font-weight: var(--qe-weight-medium); }
+.sentence { border-radius: 0 var(--qe-radius) var(--qe-radius) 0; }
+.sentence .sf { height: 26px; }
+.obj { border-radius: var(--qe-radius); }
+.otab { border-radius: var(--qe-radius) var(--qe-radius) 0 0; }
+.declbox, .pcicard, .rawxml, .player, .dropzone { border-radius: var(--qe-radius); }
+/* what floats gets the large radius, a hairline and the soft shadow; nothing else has a shadow */
+.rowmenu, .gallery { border-radius: var(--qe-radius-l); border-color: var(--qe-rule-strong); padding: 4px; box-shadow: var(--qe-menu-shadow); }
+.rowmenu [role^="menuitem"], .gallery [role="menuitem"] { border-radius: var(--qe-radius); }
+.rowmenu [role^="menuitem"]:focus, .gallery [role="menuitem"]:focus { box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.dialog { border-radius: var(--qe-radius-l); border-color: var(--qe-rule-strong); box-shadow: var(--qe-dialog-shadow); overflow: hidden; }
+.dialog .dh { background: var(--qe-panel); height: 36px; }
+.scrim { background: var(--qe-scrim); }
+
+/* ===== Step 4, variant C: the score sheet ===== */
+.desk { display: block; overflow: auto; padding: 14px 18px 24px; background: var(--qe-canvas); }
+#sheetview, #pageview { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 14px 16px 18px; max-width: 1040px; margin: 0 auto; box-shadow: var(--qe-page-shadow); }
+#pageview { max-width: 660px; font-family: var(--qe-font-page); } #pageview h2 { margin: 0 0 6px; font-size: var(--qe-fs-l); }
+.shead { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 10px; background: var(--qe-accent-weak); border-left: var(--qe-bar) solid var(--qe-accent); border-radius: 0 var(--qe-radius) var(--qe-radius) 0; }
+.shead .layer { flex: 1 1 380px; }
+.shead code, .vartab code, .line code { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); }
+h2.sh { margin: 16px 0 4px; font-size: var(--qe-fs-ui); font-weight: var(--qe-weight-semibold); }
+.extab, .vartab { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); }
+.extab caption { text-align: left; font-weight: var(--qe-weight-semibold); padding: 0 0 4px; }
+.extab th, .extab td, .vartab th, .vartab td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--qe-rule); font-weight: 400; vertical-align: middle; }
+.extab thead th, .vartab thead th { color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.extab th[scope="row"] { max-width: 300px; }
+.extab .sf { width: 150px; } .extab thead .sf { width: 130px; font-weight: var(--qe-weight-semibold); }
+.vartab .vgroup th { padding-top: 10px; font-weight: var(--qe-weight-semibold); border-bottom-color: var(--qe-rule-strong); }
+.vartab tr.is-sel { background: var(--qe-accent-weak); box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.vname { border: 0; background: none; padding: 2px 4px; border-radius: var(--qe-radius); text-decoration: underline; text-underline-offset: 2px; color: var(--qe-accent); }
+.sf { font: inherit; height: 26px; border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); border-radius: var(--qe-radius); background: var(--qe-surface); color: var(--qe-text); padding: 0 5px; }
+input.sf[type="number"] { width: 64px; } input.sf.mono { font-family: var(--qe-font-mono); font-size: var(--qe-fs-s); width: 170px; }
+.sf.bad, .sf[aria-invalid="true"] { border: 2px solid var(--qe-error); }
+.fix { color: var(--qe-text-muted); }
+/* the sheet: lines on the left, one column per example student on the right */
+.sgrid { display: grid; grid-template-columns: 34px minmax(380px, 1fr) repeat(var(--cols), minmax(104px, 150px)); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); overflow: hidden; font-size: var(--qe-fs-ui); }
+.srow { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+.srow > span { padding: 5px 8px; border-bottom: 1px solid var(--qe-rule); min-height: 36px; line-height: 2; }
+.srow > .c-n { color: var(--qe-text-muted); text-align: right; font-variant-numeric: tabular-nums; background: var(--qe-panel); }
+.srow > .c-x { border-left: 1px solid var(--qe-rule); background: var(--qe-panel); font-variant-numeric: tabular-nums; line-height: 1.5; padding-top: 9px; }
+.srow.ghead > span { background: var(--qe-chrome); font-weight: var(--qe-weight-semibold); min-height: 0; line-height: 1.5; border-bottom-color: var(--qe-rule-strong); padding: 4px 8px; }
+.srow.sub > .c-w { background: var(--qe-panel); }
+.srow.total > span { background: var(--qe-chrome); border-bottom-color: var(--qe-rule); line-height: 1.5; min-height: 0; padding-top: 6px; }
+.srow.total:first-of-type > span { border-top: 2px solid var(--qe-rule-strong); }
+.srow.is-sel > .c-w { background: var(--qe-accent-weak); box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.srow.is-sel > .c-n { background: var(--qe-accent); color: var(--qe-on-accent); }
+.srow:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: -2px; border-radius: 0; }
+.srow.draft > .c-w { background-image: repeating-linear-gradient(135deg, transparent 0 8px, var(--qe-warn-weak) 8px 16px); }
+.fold { display: inline-block; width: 16px; color: var(--qe-text-muted); }
+.kw { font-weight: var(--qe-weight-semibold); }
+.flag { position: static; display: inline-block; font-size: var(--qe-fs-xs); color: var(--qe-warn); border: 1px solid var(--qe-warn); border-radius: var(--qe-radius); padding: 0 5px; line-height: 1.5; background: var(--qe-surface); }
+/* the parts of an expression */
+.tok { font: inherit; border: 1px solid transparent; border-radius: var(--qe-radius); background: none; color: var(--qe-text); padding: 1px 5px; line-height: 1.45; }
+.tok.leaf { background: var(--qe-surface); border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); }
+.tok.op { font-weight: var(--qe-weight-medium); color: var(--qe-sel-text); text-decoration: underline dotted; text-underline-offset: 3px; }
+.tok.hole { border: 1px dashed var(--qe-warn); color: var(--qe-warn); background: var(--qe-warn-weak); font-style: italic; }
+.tok.bad { border: 2px solid var(--qe-error); } .tok.warn { border-color: var(--qe-warn); }
+.tok.cur { background: var(--qe-accent-weak); border-color: var(--qe-accent); }
+.tok:hover { border-color: var(--qe-ctrl-border); }
+.grp { white-space: normal; } .tw { color: var(--qe-text); }
+.addbar { margin: 8px 0 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: var(--qe-fs-s); }
+.kbtn { border-color: var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); background: var(--qe-surface); color: var(--qe-text); }
+.kbtn:hover { background: var(--qe-hover); }
+.ok-t { color: var(--qe-ok); } .warn-t { color: var(--qe-warn); } .err-t, .err { color: var(--qe-error); }
+/* the picker */
+.picker { position: absolute; z-index: 80; width: 430px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); box-shadow: var(--qe-menu-shadow); padding: 8px; display: grid; gap: 6px; font-size: var(--qe-fs-m); }
+.picker .pk-h { color: var(--qe-text-muted); }
+.picker ul { list-style: none; margin: 0; padding: 0; max-height: 250px; overflow: auto; }
+.picker li[role="option"] { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 3px 8px; border-radius: var(--qe-radius); cursor: default; }
+.picker li[role="option"] small { color: var(--qe-text-muted); font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); }
+.picker li[aria-selected="true"] { background: var(--qe-accent-weak); box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.picker li[aria-disabled="true"] > span { color: var(--qe-text-muted); }
+.picker .pk-g { font-weight: var(--qe-weight-semibold); color: var(--qe-text-muted); font-size: var(--qe-fs-s); padding: 6px 8px 2px; }
+.picker .pk-f { min-height: 2.6em; color: var(--qe-text-muted); font-size: var(--qe-fs-s); border-top: 1px solid var(--qe-rule); padding-top: 5px; }
+.inp.num { width: 76px; }
+#altview pre { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 12px 14px; margin: 0 auto; max-width: 1040px; font: 12px/1.5 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ===== Step 5, variant C: write it where the student sees it ===== */
+#pagewrap { max-width: 760px; margin: 0 auto; }
+.sitbar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px 8px; margin-bottom: 10px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); position: sticky; top: -14px; z-index: 5; }
+.sitbar .sb-l { font-weight: var(--qe-weight-semibold); margin-right: 4px; }
+.chip { font: inherit; height: 26px; padding: 0 10px; border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); border-radius: 13px; background: var(--qe-surface); color: var(--qe-text); display: inline-flex; align-items: center; gap: 5px; }
+.chip:hover { background: var(--qe-hover); }
+.chip[aria-checked="true"] { background: var(--qe-accent); border-color: var(--qe-accent); color: var(--qe-on-accent); font-weight: var(--qe-weight-semibold); }
+.chip .cnt { font-size: var(--qe-fs-xs); min-width: 16px; text-align: center; border-radius: 8px; background: var(--qe-accent-weak); color: var(--qe-sel-text); padding: 0 4px; }
+.chip.add { border-style: dashed; color: var(--qe-text-muted); }
+.chip .i { width: 12px; height: 12px; }
+#page { background: var(--qe-page-bg); color: var(--qe-page-text); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-page-shadow); padding: 22px 34px 30px; font: var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page); min-height: 420px; }
+.ptitle2 { margin: 0 0 8px; font-size: var(--qe-fs-l); }
+.banner { font: var(--qe-fs-m)/1.45 var(--qe-font-ui); background: var(--qe-accent-weak); border-left: var(--qe-bar) solid var(--qe-accent); padding: 6px 10px; margin: -6px -14px 12px; border-radius: 0 var(--qe-radius) var(--qe-radius) 0; color: var(--qe-text); }
+.blk { margin: 0 0 8px; } .blk:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; box-shadow: none; }
+.choices { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.choices li { display: grid; grid-template-columns: 22px 1fr; align-items: baseline; padding: 2px 4px; border-radius: var(--qe-radius); }
+.choices li.on { background: var(--qe-accent-weak); }
+.abox { display: inline-block; min-width: 70px; min-height: 26px; border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); padding: 0 6px; vertical-align: middle; font-family: var(--qe-font-ui); }
+.fbo { border-style: solid; border-color: var(--qe-page-rule); border-left: 3px solid var(--qe-page-accent); margin-top: 26px; }
+.fbo.modal { background: #F7F8FA; }
+.fbo.shown { margin-top: 10px; border: 1px solid var(--qe-page-accent); border-left-width: 3px; background: var(--qe-accent-weak); }
+.fbo.shown.modal { box-shadow: var(--qe-menu-shadow); background: var(--qe-page-bg); max-width: 420px; }
+.fbo .sentence { margin: 0 0 6px; font-size: var(--qe-fs-m); line-height: 2.1; background: #F5F7FA; }
+.fbo .sentence .sf { font-size: var(--qe-fs-m); }
+.fbo .mrow { margin: 0 0 6px; font: var(--qe-fs-m)/1.6 var(--qe-font-ui); } .fbo .mrow .sf { width: 220px; }
+.mtitle { font: var(--qe-weight-semibold) var(--qe-fs-ui)/1.5 var(--qe-font-ui); }
+.fbtext { min-height: 1.5em; border-radius: var(--qe-radius); }
+.fbtext:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.fbtext.ph:empty::before { content: attr(data-ph); color: var(--qe-page-muted); font-style: italic; }
+.fbi { border-bottom: 2px solid var(--qe-page-accent); padding: 0 2px; }
+.fbi.is-sel { background: var(--qe-accent-weak); }
+.fbi.shown { background: var(--qe-accent-weak); border-radius: var(--qe-radius); border-bottom: 0; padding: 1px 6px; }
+.fbi .fbtag { font: var(--qe-fs-xs)/1 var(--qe-font-ui); color: var(--qe-page-muted); margin-right: 4px; white-space: nowrap; }
+.fbi .fbtag .i { width: 11px; height: 11px; vertical-align: -1px; }
+.fbi .fbtext { display: inline-block; min-width: 90px; }
+.hiddenline { margin: 6px 0; font: var(--qe-fs-s)/1.4 var(--qe-font-ui); }
+.hiddenline .kbtn { height: auto; min-height: 24px; white-space: normal; text-align: left; color: var(--qe-page-muted); border: 1px dashed var(--qe-page-rule); }
+.msec { font: var(--qe-weight-semibold) var(--qe-fs-m)/1.4 var(--qe-font-ui); margin: 22px 0 0; padding-top: 10px; border-top: 1px solid var(--qe-page-rule); }
+.eachip.pressed { background: var(--qe-accent-weak); border-color: var(--qe-page-accent); }
+.tq { border: 1px solid var(--qe-page-rule); border-radius: var(--qe-radius); margin: 10px 0; padding: 6px 12px 10px; display: grid; gap: 4px; }
+.tq legend { padding: 0 4px; }
+#rulesview { background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 14px 16px 18px; max-width: 980px; margin: 0 auto; box-shadow: var(--qe-page-shadow); }
+.wtabs { display: flex; gap: 2px; margin: 12px 0 0; border-bottom: 1px solid var(--qe-rule-strong); }
+.wtab { font: inherit; border: 0; border-bottom: var(--qe-bar) solid transparent; background: none; padding: 4px 12px; color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.wtab[aria-selected="true"] { color: var(--qe-text); border-bottom-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+.rtab, .fbtab { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); }
+.rtab th, .rtab td, .fbtab th, .fbtab td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--qe-rule); font-weight: 400; vertical-align: top; }
+.rtab thead th, .fbtab thead th { color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.rtab .rgroup th { padding-top: 12px; font-weight: var(--qe-weight-semibold); border-bottom-color: var(--qe-rule-strong); }
+.rtab tr.is-sel td { background: var(--qe-accent-weak); }
+.dtabs { display: flex; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--qe-rule); background: var(--qe-panel); }
+.dtab { font: inherit; font-size: var(--qe-fs-m); border: 0; border-bottom: var(--qe-bar) solid transparent; background: none; padding: 3px 10px; color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.dtab[aria-selected="true"] { color: var(--qe-text); border-bottom-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+.dock { max-height: 190px; overflow: auto; }
+.dialog .err { color: var(--qe-error); grid-column: 2; }
+
+/* ===== Step 6, variant C: write one example, then let it vary ===== */
+.pv { border-bottom: 2px dotted var(--qe-page-accent); padding: 0 2px; border-radius: 3px 3px 0 0; background: var(--qe-accent-weak); cursor: default; white-space: nowrap; }
+.pv::after { content: attr(data-name); font: var(--qe-fs-xs)/1 var(--qe-font-mono); color: var(--qe-page-muted); margin-left: 2px; vertical-align: sub; }
+.pv.is-sel { outline: 2px solid var(--qe-page-accent); outline-offset: 1px; }
+.pv:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 2px; }
+.obj.inpop { margin: 24px 0 14px 18px; background: var(--qe-page-bg); box-shadow: var(--qe-page-shadow); border: 2px solid var(--qe-page-accent); }
+.sentence { font: var(--qe-fs-ui)/2.1 var(--qe-font-ui); margin: 6px 0 0; padding: 5px 9px; background: #F5F7FA; border-left: 3px solid var(--qe-page-accent); border-radius: 0 var(--qe-radius) var(--qe-radius) 0; }
+.sentence .sf { vertical-align: baseline; }
+.sf.n { width: 58px; } .sf.nm { width: 54px; font-weight: var(--qe-weight-semibold); } .sf.mono { font-family: var(--qe-font-mono); font-size: var(--qe-fs-s); width: 170px; } .sf.wide { width: 210px; }
+.sentence.csen { display: block; font-size: var(--qe-fs-m); margin-top: 3px; }
+.sentence.psen { margin: 0 0 6px; font-size: var(--qe-fs-m); grid-column: 1 / -1; }
+.sentence.cons { margin: 0; display: inline-block; font-size: var(--qe-fs-m); line-height: 2; }
+.crow { grid-template-columns: auto 1fr auto; align-items: start; padding: 3px 4px; } .crow.off > span:nth-child(2) { color: var(--qe-page-muted); }
+.tbo { border-left: 3px solid var(--qe-page-accent); } .tbo.off .blk { color: var(--qe-page-muted); }
+.blk[data-ph]:empty::before { content: attr(data-ph); color: var(--qe-page-muted); font-style: italic; }
+.arow { margin: 4px 0 0; }
+.consbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--qe-rule); background: var(--qe-surface); }
+.consbar .dbtns { display: inline-flex; gap: 6px; margin-left: auto; }
+.consbar kbd { margin-left: 4px; }
+.dtab2 { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); font-variant-numeric: tabular-nums; }
+.dtab2 th, .dtab2 td { text-align: left; padding: 3px 10px; border-bottom: 1px solid var(--qe-rule); font-weight: 400; vertical-align: middle; }
+.dtab2 thead th { vertical-align: bottom; color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.dtab2 .vdef { display: block; font: var(--qe-fs-xs)/1.3 var(--qe-font-mono); }
+.dtab2 tr.is-sel td, .dtab2 tr.is-sel th { background: var(--qe-accent-weak); } .dtab2 tr.is-sel th { box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.dtab2 tr:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: -2px; }
+.dtab2 tr.locked td { font-weight: var(--qe-weight-semibold); }
+.dock { max-height: 290px; }
+.rtab .qn { margin-left: 8px; }
+.kbtn.ok { color: var(--qe-ok); border-color: var(--qe-ok); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-hotspot" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M4.25 5.25h4v3h-4z"/><circle cx="11" cy="10" r="1.75"/></symbol>
+  <symbol id="i-point" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M8 5.25v5.5M5.25 8h5.5"/></symbol>
+  <symbol id="i-gorder" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M4.75 6v4M4.25 6.5l.5-.5M8 6h1.5v2H8v2h1.5M11.5 6H13v4h-1.5M11.75 8H13"/></symbol>
+  <symbol id="i-gassoc" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><circle cx="5" cy="6" r="1.5"/><circle cx="11" cy="10" r="1.5"/><path d="M6.25 6.75l3.5 2.5"/></symbol>
+  <symbol id="i-ggap" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v7.5h-12.5z"/><path d="M4.25 5h3v3h-3z" stroke-dasharray="1.5 1.5"/><path d="M3.25 12.25h3v2h-3zM8.75 12.25h3v2h-3z"/></symbol>
+  <symbol id="i-pos" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M8 5.25c-1.4 0-2.25 1-2.25 2.1 0 1.5 2.25 3.4 2.25 3.4s2.25-1.9 2.25-3.4c0-1.1-.85-2.1-2.25-2.1z"/></symbol>
+  <symbol id="i-rect" viewBox="0 0 16 16"><path d="M2.75 4.25h10.5v7.5H2.75z"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/></symbol>
+  <symbol id="i-poly" viewBox="0 0 16 16"><path d="M3.25 12.25l1.5-8 7 1.5 1 5.5-5.5 2z"/></symbol>
+  <symbol id="i-ellipse" viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="5.75" ry="3.5"/></symbol>
+  <symbol id="i-default" viewBox="0 0 16 16"><path d="M2.25 2.75h11.5v10.5H2.25z" stroke-dasharray="2.5 1.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 16 16"><path d="M3.5 8h.5M7.75 8h.5M12 8h.5" stroke-width="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.75 8.25l3.5 3.5 7-7.5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5"/><path d="M8 11.5v.5" stroke-width="1.75"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z" fill="currentColor"/><path d="M8 4.75v4M8 10.75v.5" stroke="#fff"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.25 2.75l9 5.25-9 5.25z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-insert" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M8 5.25v5.5M5.25 8h5.5"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 16 16"><path d="M6.25 3.75l4.25 4.25-4.25 4.25"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 16 16"><path d="M3.75 6.25l4.25 4.25 4.25-4.25"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 16 16"><path d="M2.25 5.25h10l-2.5-2.5M13.75 10.75h-10l2.5 2.5"/></symbol>
+  <symbol id="i-score" viewBox="0 0 16 16"><path d="M2.25 13.75h11.5"/><path d="M3.75 13.75v-4h2v4M7 13.75v-7h2v7M10.25 13.75V3.75h2v10"/></symbol>
+  <symbol id="i-slider" viewBox="0 0 16 16"><path d="M1.75 8h12.5"/><path d="M9.25 4.75h2.5v6.5h-2.5z" fill="currentColor"/></symbol>
+  <symbol id="i-media" viewBox="0 0 16 16"><path d="M1.75 2.75h12.5v10.5h-12.5z"/><path d="M6.5 5.5l4 2.5-4 2.5z"/></symbol>
+  <symbol id="i-draw" viewBox="0 0 16 16"><path d="M2.5 13.5l1-3.5 7-7 2.5 2.5-7 7z"/><path d="M9 4.5l2.5 2.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10.5v-8M4.75 5.5L8 2.25l3.25 3.25M2.75 10.5v3h10.5v-3"/></symbol>
+  <symbol id="i-end" viewBox="0 0 16 16"><path d="M1.75 4.75h12.5v6.5h-12.5z"/><path d="M5 8h6"/></symbol>
+  <symbol id="i-pci" viewBox="0 0 16 16"><path d="M2.75 2.75h4.5v4.5h-4.5zM8.75 8.75h4.5v4.5h-4.5zM2.75 8.75h4.5v4.5h-4.5z"/><path d="M11 2.5v5M8.5 5h5"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 16 16"><path d="M1.75 3.75h12.5v8.5h-12.5z"/><path d="M7 6.75H5v2.5h2M11.5 6.75h-2v2.5h2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 16 16"><path d="M3.75 1.75h5.5l3 3v9.5h-8.5z"/><path d="M9.25 1.75v3h3"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M8 1.75v4.5M8 9.75v4.5M1.75 8h4.5M9.75 8h4.5"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 16 16"><path d="M2.25 2.75h11.5v8h-6l-3 2.5v-2.5h-2.5z"/><path d="M5 5.75h6M5 8h4"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 16 16"><path d="M2.75 2.75h10.5v10.5H2.75z"/><path d="M5.5 5.5v.5M10.5 5.5v.5M8 8v.5M5.5 10.5v.5M10.5 10.5v.5" stroke-width="1.75"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 6 · Varying questions · variant C</h1>
+  <span class="note" style="margin:0"><b>Write one example, then let it vary.</b> Type the question with real numbers. Select a number and make it vary: it gets a name and a range. The page keeps showing a real draw; the table below has the values as columns and the draws as rows.</span>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 Two numbers from 2 to 9, the answer as a formula</li><li data-s="p2">2 Only draws where a is not b</li><li data-s="p3">3 A value printed with 2 decimals</li><li data-s="p4">4 An answer that shows only when a is even</li><li data-s="p5">5 Five draws, keep one, draw again</li><li data-s="p6">6 Try a draw and see the score</li>
+</ol>
+
+<div class="stage">
+<div class="window" id="win">
+  <div class="titlebar"><span>Multiplying — Arithmetic unit 4 — QTI Editor</span><span class="grow"></span><span class="muted" style="padding-right:12px">– □ ×</span></div>
+  <div class="commands" role="region" aria-label="Commands">
+    <ul class="menubar" role="menubar" aria-label="Main menu">
+      <li role="none"><button class="top" role="menuitem" type="button" tabindex="0">File</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Edit</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">View</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Insert</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Item</button></li><li role="none"><button class="top" role="menuitem" type="button" tabindex="-1">Help</button></li>
+    </ul>
+    <div class="toolbar" role="toolbar" aria-label="View, values and try" id="toolbar">
+      <span class="views" role="group" aria-label="View of the item"><button class="tbtn" type="button" tabindex="0" data-view="page" aria-pressed="true">Page</button><button class="tbtn" type="button" tabindex="-1" data-view="rules" id="view-rules" aria-pressed="false">Scoring</button><button class="tbtn" type="button" tabindex="-1" data-view="xml" aria-pressed="false">XML</button></span>
+      <span class="tb-sep"></span>
+      <span class="ctx" id="ctx" role="group" aria-label="Values that vary"></span>
+      <span class="grow"></span>
+      <button class="tbtn" type="button" tabindex="-1" id="showqn" aria-pressed="false">QTI names</button>
+    </div>
+  </div>
+  <div class="work">
+    <main class="doc" aria-label="Document">
+      <div class="desk" id="desk">
+        <div id="pagewrap"><div id="page" role="document" aria-label="Item text" lang="en"></div></div>
+        <div id="rulesview" hidden></div>
+        <div id="altview" hidden></div>
+      </div>
+      <section class="dock" aria-label="Draws and problems">
+        <div class="dtabs" role="tablist" aria-label="Lists"><button class="dtab" role="tab" type="button" id="dt-dr" data-dock="draws" aria-controls="drawpanel" aria-selected="true">Draws</button><button class="dtab" role="tab" type="button" id="dt-pr" data-dock="problems" aria-controls="probpanel" aria-selected="false" tabindex="-1">Problems</button></div>
+        <div id="drawpanel" role="tabpanel" aria-labelledby="dt-dr"></div>
+        <div id="probpanel" role="tabpanel" aria-labelledby="dt-pr" hidden><ul class="problems" id="problems"></ul></div>
+      </section>
+    </main>
+    <aside class="props" aria-label="Properties">
+      <h2 class="sr">Properties</h2>
+      <div class="ptabs" role="tablist" aria-label="Properties of the selection">
+        <button class="ptab" role="tab" type="button" id="pt-p" aria-selected="true" aria-controls="pb-p">Properties</button>
+      </div>
+      <div class="pbody" id="pb-p" role="tabpanel" aria-labelledby="pt-p"></div>
+    </aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar">
+    <button type="button" id="sb-probs"></button>
+    <span class="grow" id="sb-msg"></span>
+  </footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note"><b>In the text:</b> select a number (<kbd>Shift</kbd>+arrows) and press <kbd>Ctrl+Alt+V</kbd> to make it vary · <kbd>Enter</kbd> on a value opens its sentence · <kbd>Esc</kbd> closes it. <b>Correct answer:</b> type <kbd>=</kbd> and a formula, as in a spreadsheet.<br>
+<b>Draws:</b> <kbd>↑</kbd> <kbd>↓</kbd> shows a draw on the page · <kbd>Space</kbd> keeps it · <kbd>F9</kbd> draws again · <kbd>Delete</kbd> removes it. <b>Everywhere:</b> <kbd>Ctrl+Shift+F2</kbd> Try it · <kbd>F8</kbd> next problem · <kbd>Ctrl+Z</kbd> undo.</p>
+</div>
+
+<script>
+/* engine of packages/qti-model (MIT), bundled */
+var QtiRp=(function(e){Object.defineProperty(e,Symbol.toStringTag,{value:`Module`});var t=class extends Error{code;params;line;column;constructor(e,t={},n){let r=n?` at ${String(n.line)}:${String(n.column)}`:``;super(`${e}${r} ${JSON.stringify(t)}`),this.name=`QtiParseError`,this.code=e,this.params=t,this.line=n?.line,this.column=n?.column}};let n=[`qti-associate-interaction`,`qti-choice-interaction`,`qti-custom-interaction`,`qti-drawing-interaction`,`qti-end-attempt-interaction`,`qti-extended-text-interaction`,`qti-gap-match-interaction`,`qti-graphic-associate-interaction`,`qti-graphic-gap-match-interaction`,`qti-graphic-order-interaction`,`qti-hotspot-interaction`,`qti-hottext-interaction`,`qti-inline-choice-interaction`,`qti-match-interaction`,`qti-media-interaction`,`qti-order-interaction`,`qti-portable-custom-interaction`,`qti-position-object-interaction`,`qti-select-point-interaction`,`qti-slider-interaction`,`qti-text-entry-interaction`,`qti-upload-interaction`];function r(e){return e.kind===`text`?e.value:e.kind===`element`?e.children.map(r).join(``):``}function i(e){return new c(e).parseDocument()}let a=/[\p{L}_:][\p{L}\p{N}_:.\-·]*/uy,o=/[ \t\n\r]*/y,s={lt:`<`,gt:`>`,amp:`&`,quot:`"`,apos:`'`};var c=class{src;pos=0;constructor(e){let t=e.charCodeAt(0)===65279?e.slice(1):e;this.src=t.includes(`\r`)?t.replace(/\r\n?/g,`
+`):t}fail(e,n={},r=this.pos){let i=1,a=-1;for(let e=this.src.indexOf(`
+`);e!==-1&&e<r;e=this.src.indexOf(`
+`,e+1))i++,a=e;throw new t(e,n,{line:i,column:r-a})}skipWs(){o.lastIndex=this.pos,o.exec(this.src),this.pos=o.lastIndex}startsWith(e){return this.src.startsWith(e,this.pos)}readName(e){a.lastIndex=this.pos;let t=a.exec(this.src);return t||this.fail(`xml.expected-name`,{what:e}),this.pos=a.lastIndex,t[0]}readUntil(e,t){let n=this.src.indexOf(e,this.pos);n===-1&&this.fail(`xml.unterminated`,{what:t});let r=this.src.slice(this.pos,n);return this.pos=n+e.length,r}parseDocument(){let e=null;this.startsWith(`<?xml`)&&/[ \t\n]/.test(this.src.charAt(5))&&(e=this.parseDeclaration());let t=[],n=null,r=[];for(;this.skipWs(),!(this.pos>=this.src.length);)if(this.startsWith(`<!--`)){let e=this.parseComment();(n?r:t).push(e)}else if(this.startsWith(`<?`)){let e=this.parseProcessingInstruction();(n?r:t).push(e)}else this.startsWith(`<!DOCTYPE`)?((n||t.some(e=>e.kind===`doctype`))&&this.fail(`xml.misplaced-doctype`),t.push(this.parseDoctype())):this.startsWith(`<`)?(n&&this.fail(`xml.multiple-roots`),n=this.parseElementTree()):this.fail(`xml.text-outside-root`);return n||this.fail(`xml.no-root`),{declaration:e,prologue:t,root:n,epilogue:r}}parseDeclaration(){let e=this.pos;this.pos+=5;let t=this.readUntil(`?>`,`xml-declaration`),n=/* @__PURE__ */ new Map,r=/\s+([A-Za-z]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y,i=` `+t;for(;;){r.lastIndex=0;let e=r.exec(i);if(!e)break;n.set(e[1]??``,e[2]??e[3]??``),i=i.slice(r.lastIndex)}i.trim()===``&&n.has(`version`)||this.fail(`xml.bad-declaration`,{},e);let a=n.get(`standalone`);a!==void 0&&a!==`yes`&&a!==`no`&&this.fail(`xml.bad-declaration`,{},e);let o={version:n.get(`version`)??`1.0`},s=n.get(`encoding`);return s!==void 0&&(o.encoding=s),a!==void 0&&(o.standalone=a),o}parseComment(){this.pos+=4;let e=this.readUntil(`-->`,`comment`);return e.includes(`--`)&&this.fail(`xml.bad-comment`),{kind:`comment`,value:e}}parseProcessingInstruction(){this.pos+=2;let e=this.readName(`pi-target`);return e.toLowerCase()===`xml`&&this.fail(`xml.misplaced-declaration`),{kind:`pi`,target:e,data:this.readUntil(`?>`,`processing-instruction`).replace(/^[ \t\n]+/,``)}}parseDoctype(){let e=this.pos,t=0,n=``;for(;this.pos<this.src.length;this.pos++){let r=this.src.charAt(this.pos);if(n)r===n&&(n=``);else if(r===`"`||r===`'`)n=r;else if(r===`[`)t++;else if(r===`]`)t--;else if(r===`>`&&t===0){let t=this.src.slice(e+9,this.pos).trim();return this.pos++,{kind:`doctype`,value:t}}}return this.fail(`xml.unterminated`,{what:`doctype`},e)}decode(e,t){return e.includes(`&`)?e.replace(/&(#x[0-9A-Fa-f]+|#[0-9]+|[^;&\s]*);?/g,(e,n,r)=>{if(e.endsWith(`;`)||this.fail(`xml.bad-reference`,{reference:e},t+r),n.startsWith(`#`)){let i=n.startsWith(`#x`)?parseInt(n.slice(2),16):parseInt(n.slice(1),10);return i===9||i===10||i===13||i>=32&&i<=55295||i>=57344&&i<=65533&&i!==65534||i>=65536&&i<=1114111||this.fail(`xml.bad-character-reference`,{reference:e},t+r),String.fromCodePoint(i)}let i=s[n];return i===void 0&&this.fail(`xml.undefined-entity`,{entity:n},t+r),i}):e}parseAttributeValue(){let e=this.src.charAt(this.pos);e!==`"`&&e!==`'`&&this.fail(`xml.expected-quote`),this.pos++;let t=this.pos,n=this.src.indexOf(e,t);n===-1&&this.fail(`xml.unterminated`,{what:`attribute-value`},t);let r=this.src.slice(t,n),i=r.indexOf(`<`);return i!==-1&&this.fail(`xml.lt-in-attribute`,{},t+i),this.pos=n+1,this.decode(r.replace(/[\t\n]/g,` `),t)}parseElementTree(){let e=[],t=/* @__PURE__ */ new Map([[`xml`,`http://www.w3.org/XML/1998/namespace`]]);for(;;){let n=e[e.length-1];if(n&&this.pos>=this.src.length&&this.fail(`xml.unterminated`,{what:`element`,name:n.qname}),this.startsWith(`</`)){let t=this.pos;this.pos+=2;let r=this.readName(`end-tag`);if(this.skipWs(),this.src.charAt(this.pos)!==`>`&&this.fail(`xml.expected-end-of-tag`),this.pos++,n&&n.qname===r||this.fail(`xml.mismatched-end-tag`,{expected:n?.qname??``,found:r},t),e.pop(),e.length===0)return n.el;continue}if(this.startsWith(`<!--`)){let e=this.parseComment();n||this.fail(`xml.internal`),n.el.children.push(e);continue}if(this.startsWith(`<![CDATA[`)){this.pos+=9;let e=this.readUntil(`]]>`,`cdata`);n||this.fail(`xml.internal`),n.el.children.push({kind:`text`,value:e,cdata:!0});continue}if(this.startsWith(`<?`)){let e=this.parseProcessingInstruction();n||this.fail(`xml.internal`),n.el.children.push(e);continue}if(this.startsWith(`<!`)&&this.fail(`xml.unexpected-markup`),this.startsWith(`<`)){let r=this.parseStartTag(n?.scope??t);if(n&&n.el.children.push(r.el),!r.selfClosing)e.push(r.open);else if(e.length===0)return r.el;continue}n||this.fail(`xml.internal`);let r=this.pos,i=this.src.indexOf(`<`,r);i===-1&&(i=this.src.length);let a=this.src.slice(r,i),o=a.indexOf(`]]>`);o!==-1&&this.fail(`xml.cdata-end-in-text`,{},r+o),this.pos=i,n.el.children.push({kind:`text`,value:this.decode(a,r)})}}parseStartTag(e){let t=this.pos;this.pos++;let n=this.readName(`element`),r=[],i=!1;for(;;){let e=this.pos;this.skipWs();let a=this.src.charAt(this.pos);if(a===`>`){this.pos++;break}if(a===`/`&&this.src.charAt(this.pos+1)===`>`){this.pos+=2,i=!0;break}this.pos===e&&this.fail(`xml.expected-whitespace`),this.pos>=this.src.length&&this.fail(`xml.unterminated`,{what:`start-tag`,name:n},t);let o=this.readName(`attribute`);this.skipWs(),this.src.charAt(this.pos)!==`=`&&this.fail(`xml.expected-equals`,{attribute:o}),this.pos++,this.skipWs(),r.some(([e])=>e===o)&&this.fail(`xml.duplicate-attribute`,{attribute:o}),r.push([o,this.parseAttributeValue()])}let a={},o={},s=e;for(let[t,n]of r)if(t===`xmlns`||t.startsWith(`xmlns:`)){s===e&&(s=new Map(e));let r=t===`xmlns`?``:t.slice(6);a[r]=n,s.set(r,n)}else o[t]=n;for(let e of Object.keys(o)){let n=e.indexOf(`:`);n>0&&!s.has(e.slice(0,n))&&this.fail(`xml.unbound-prefix`,{prefix:e.slice(0,n)},t)}let c=n.indexOf(`:`),l=c>0?n.slice(0,c):null,u=c>0?n.slice(c+1):n,d;if(l===null)d=s.get(``)||null;else{let e=s.get(l);e===void 0&&this.fail(`xml.unbound-prefix`,{prefix:l},t),d=e}let f={kind:`element`,name:u,prefix:l,ns:d,namespaces:a,attributes:o,children:[]};return{el:f,open:{el:f,qname:n,scope:s},selfClosing:i}}};function l(e,n){let r=i(e);if(r.root.ns!==`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`||r.root.name!==n)throw new t(`qti.unexpected-root`,{expected:n,found:r.root.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`?r.root.name:`{${r.root.ns??``}}${r.root.name}`});return r}function u(e){return l(e,`qti-assessment-item`)}new Set(n);var d=class extends Error{code;params;constructor(e,t={}){super(`${e} ${JSON.stringify(t)}`),this.name=`QtiProcessingError`,this.code=e,this.params=t}};let f={orderedContains:`contiguous`,durationWindow:0,integerRange:`safe`,mapBounds:`containers`,mapNullResponse:`null`,lookupNullSource:`default`,roundInfinity:`inf`,floatToInteger:`reject`,maxTemplateAttempts:100};function p(e,t,n={}){e.messages.push({code:t,params:n})}let ee=[`identifier`,`boolean`,`integer`,`float`,`string`,`point`,`pair`,`directedPair`,`duration`,`uri`,`file`],m=e=>e!==void 0&&ee.includes(e),h=e=>e===`integer`||e===`float`;function g(e,t){return{cardinality:`single`,baseType:e,value:t}}let _=e=>g(`boolean`,e),v=e=>g(`integer`,e),y=e=>g(`float`,e);function b(e,t,n){return n.length===0?null:{cardinality:e,baseType:t,value:n}}function x(e){return Object.keys(e).length===0?null:{cardinality:`record`,value:e}}function S(e){return e===null?!0:e.cardinality===`single`?e.baseType===`string`&&e.value===``:e.cardinality===`record`?Object.keys(e.value).length===0:e.value.length===0}function C(e){return e===null||e.cardinality===`record`?[]:e.cardinality===`single`?[e.value]:e.value}function w(e){return Array.isArray(e)}function T(e,t,n){if(w(t)&&w(n)){let[r,i]=t,[a,o]=n;return e===`pair`?r===a&&i===o||r===o&&i===a:r===a&&i===o}return t===n}function te(e,t){if(e===null||t===null)return e===t;if(e.cardinality!==t.cardinality)return!1;if(e.cardinality===`record`&&t.cardinality===`record`){let n=Object.keys(e.value);return n.length===Object.keys(t.value).length&&n.every(n=>{let r=e.value[n],i=t.value[n];return r!==void 0&&i!==void 0&&r.baseType===i.baseType&&T(r.baseType,r.value,i.value)})}if(e.cardinality===`record`||t.cardinality===`record`||e.baseType!==t.baseType)return!1;let n=C(e),r=C(t);if(n.length!==r.length)return!1;if(e.cardinality===`ordered`||e.cardinality===`single`)return n.every((t,n)=>T(e.baseType,t,r[n]));let i=[...r];for(let t of n){let n=i.findIndex(n=>T(e.baseType,t,n));if(n<0)return!1;i.splice(n,1)}return!0}function E(e,t){let n=t.trim(),r=()=>{throw new d(`rp.invalid-value`,{baseType:e,text:t})};switch(e){case`integer`:return/^[+-]?\d+$/.test(n)?Number(n):r();case`float`:case`duration`:return n===`INF`||n===`+INF`?1/0:n===`-INF`?-1/0:n===`NaN`?NaN:/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(n)?Number(n):r();case`boolean`:return n===`true`||n===`1`?!0:n===`false`||n===`0`?!1:r();case`point`:{let e=/^([+-]?\d+)\s+([+-]?\d+)$/.exec(n);return e?[Number(e[1]),Number(e[2])]:r()}case`pair`:case`directedPair`:{let e=/^(\S+)\s+(\S+)$/.exec(n);return e?[e[1]??``,e[2]??``]:r()}case`string`:return t;default:return n}}let D=(e,t)=>e.children.filter(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`&&e.name===t),O=(e,t)=>{let n=e.attributes[t];if(n===void 0||n.trim()===``)return;let r=n.trim();if(r===`INF`)return 1/0;if(r===`-INF`)return-1/0;let i=Number(r);return Number.isNaN(i)?void 0:i};function ne(e,t,n){if(!e)return null;let i=D(e,`qti-value`);if(t===`record`){let e={};for(let t of i){let n=t.attributes[`field-identifier`],i=t.attributes[`base-type`];n!==void 0&&m(i)&&(e[n]={baseType:i,value:E(i,r(t))})}return x(e)}if(!n)return null;let a=i.map(e=>E(n,r(e)));if(t===`single`){let e=a[0];return e===void 0?null:g(n,e)}return b(t,n,a)}function re(e){if(e)return{lowerBound:O(e,`lower-bound`),upperBound:O(e,`upper-bound`),defaultValue:O(e,`default-value`)??0,entries:D(e,`qti-map-entry`).map(e=>({key:e.attributes[`map-key`]??``,mappedValue:O(e,`mapped-value`)??0,caseSensitive:e.attributes[`case-sensitive`]?.trim()===`true`||e.attributes[`case-sensitive`]?.trim()===`1`}))}}function ie(e){return e.split(/[\s,]+/).filter(Boolean).map(e=>({value:Number(e.replace(`%`,``)),percent:e.includes(`%`)}))}function ae(e){if(e)return{lowerBound:O(e,`lower-bound`),upperBound:O(e,`upper-bound`),defaultValue:O(e,`default-value`)??0,entries:D(e,`qti-area-map-entry`).map(e=>({shape:e.attributes.shape??`default`,coords:ie(e.attributes.coords??``),mappedValue:O(e,`mapped-value`)??0}))}}function oe(e){let t=D(e,`qti-match-table`)[0];if(t)return{kind:`match`,defaultValue:t.attributes[`default-value`],entries:D(t,`qti-match-table-entry`).map(e=>({source:O(e,`source-value`)??NaN,target:e.attributes[`target-value`]??``}))};let n=D(e,`qti-interpolation-table`)[0];if(n)return{kind:`interpolation`,defaultValue:n.attributes[`default-value`],entries:D(n,`qti-interpolation-table-entry`).map(e=>({source:O(e,`source-value`)??NaN,includeBoundary:![`false`,`0`].includes(e.attributes[`include-boundary`]?.trim()??``),target:e.attributes[`target-value`]??``}))}}let se=[[`qti-response-declaration`,`response`],[`qti-outcome-declaration`,`outcome`],[`qti-template-declaration`,`template`],[`qti-context-declaration`,`context`]];function ce(e,t){let n=/* @__PURE__ */ new Map;for(let[r,i]of se)for(let a of D(e,r)){let e=a.attributes.identifier,o=a.attributes.cardinality,s=a.attributes[`base-type`];if(!e||!o){t.push({code:`rp.declaration-incomplete`,params:{element:r}});continue}if(o!==`record`&&!m(s)){t.push({code:`rp.declaration-without-base-type`,params:{identifier:e}});continue}let c=m(s)?s:void 0;try{n.set(e,{identifier:e,kind:i,cardinality:o,baseType:c,defaultValue:ne(D(a,`qti-default-value`)[0],o,c),correctResponse:ne(D(a,`qti-correct-response`)[0],o,c),mapping:re(D(a,`qti-mapping`)[0]),areaMapping:ae(D(a,`qti-area-mapping`)[0]),lookup:oe(a)})}catch(n){t.push({code:`rp.declaration-invalid-value`,params:{identifier:e,detail:n instanceof Error?n.message:String(n)}})}}return n}function le(e,t){return e===`circle`&&t===2?`min`:e===`ellipse`&&t>=2?t===2?`x`:`y`:t%2==0?`x`:`y`}function ue(e,t,n){let r=[];for(let[i,a]of t.entries()){if(!a.percent){r.push(a.value);continue}if(!n)return;let t=le(e,i),o=t===`x`?n.width:t===`y`?n.height:Math.min(n.width,n.height);r.push(a.value*o/100)}return r}function de(e,t,n){return(n[0]-t[0])*(e[1]-t[1])-(n[1]-t[1])*(e[0]-t[0])===0&&e[0]>=Math.min(t[0],n[0])&&e[0]<=Math.max(t[0],n[0])&&e[1]>=Math.min(t[1],n[1])&&e[1]<=Math.max(t[1],n[1])}function fe(e,t){let n=[];for(let e=0;e+1<t.length;e+=2)n.push([t[e],t[e+1]]);if(n.length<3)return!1;let r=!1;for(let t=0,i=n.length-1;t<n.length;i=t++){let a=n[t],o=n[i];if(de(e,a,o))return!0;a[1]>e[1]!=o[1]>e[1]&&e[0]<(o[0]-a[0])*(e[1]-a[1])/(o[1]-a[1])+a[0]&&(r=!r)}return r}function pe(e,t,n){switch(e){case`default`:return!0;case`rect`:{let[e=NaN,r=NaN,i=NaN,a=NaN]=t;return n[0]>=Math.min(e,i)&&n[0]<=Math.max(e,i)&&n[1]>=Math.min(r,a)&&n[1]<=Math.max(r,a)}case`circle`:{let[e=NaN,r=NaN,i=NaN]=t;return(n[0]-e)**2+(n[1]-r)**2<=i*i}case`ellipse`:{let[e=NaN,r=NaN,i=NaN,a=NaN]=t;return i===0||a===0?n[0]===e&&n[1]===r&&i===0&&a===0:((n[0]-e)/i)**2+((n[1]-r)/a)**2<=1}case`poly`:return fe(n,t);default:return!1}}function me(e,t,n,r){let i=ue(e,ie(t),r);return i===void 0?void 0:pe(e,i,n)}function he(e,t,n){if(t===`string`)return e.caseSensitive?e.key===n:e.key.toLowerCase().toUpperCase().toLowerCase()===String(n).toLowerCase().toUpperCase().toLowerCase();if(t===`identifier`||t===`uri`)return e.key.trim()===n;try{return T(t,E(t,e.key),n)}catch{return!1}}function ge(e,t,n,r){if(n&&r.policy.mapBounds===`containers`)return e;let i=e;return t.upperBound!==void 0&&i>t.upperBound&&(i=t.upperBound),t.lowerBound!==void 0&&i<t.lowerBound&&(i=t.lowerBound),i}function _e(e,t){let n=e.attributes.identifier??``,r=t.values.get(n);return r===void 0||!t.declarations.has(n)?(p(t,`rp.undeclared-variable`,{identifier:n,element:e.name}),null):{id:n,value:r}}function ve(e,t){let n=_e(e,t);if(!n)return null;let r=t.declarations.get(n.id)?.mapping;if(!r)return p(t,`rp.missing-mapping`,{identifier:n.id}),null;let i=n.value;if(i===null)return t.policy.mapNullResponse===`zero`?y(r.defaultValue):null;if(i.cardinality===`record`)return p(t,`rp.type-mismatch`,{element:e.name,expected:`not record`}),null;let a=/* @__PURE__ */ new Set,o=[],s=0;for(let e of C(i)){let t=r.entries.findIndex(t=>he(t,i.baseType,e));t>=0?a.has(t)||(a.add(t),s+=r.entries[t]?.mappedValue??0):o.some(t=>T(i.baseType,t,e))||(o.push(e),s+=r.defaultValue)}return y(ge(s,r,i.cardinality===`single`,t))}function ye(e,t){let n=_e(e,t);if(!n)return null;let r=t.declarations.get(n.id)?.areaMapping;if(!r)return p(t,`rp.missing-mapping`,{identifier:n.id}),null;let i=n.value;if(i===null)return t.policy.mapNullResponse===`zero`?y(r.defaultValue):null;if(i.cardinality===`record`||i.baseType!==`point`)return p(t,`rp.type-mismatch`,{element:e.name,expected:`point`}),null;let a=/* @__PURE__ */ new Set,o=0,s=t.imageSizes.get(n.id),c=r.entries.map((e,r)=>{let i=ue(e.shape,e.coords,s);return i===void 0&&p(t,`rp.coords-percent-no-size`,{element:`qti-area-map-entry`,response:n.id,entry:r+1}),i});for(let e of C(i)){let t=e,n=r.entries.findIndex((e,n)=>{let r=c[n];return r!==void 0&&pe(e.shape,r,t)});n>=0?a.has(n)||(a.add(n),o+=r.entries[n]?.mappedValue??0):o+=r.defaultValue}return y(ge(o,r,i.cardinality===`single`,t))}function be(e,t){let[n=`0`,r=`0`]=String(e).split(`e`);return Number(`${n}e${String(Number(r)+t)}`)}function xe(e,t){let n=Math.round(be(Math.abs(e),t));return(e<0?-1:1)*be(n,-t)+0}function k(e,t,n){if(!Number.isInteger(n)||(t===`significantFigures`?n<1:n<0))return;if(!Number.isFinite(e)||e===0)return e;if(t===`decimalPlaces`)return xe(e,n);let r=Number(Math.abs(e).toExponential().split(`e`)[1]);return xe(e,n-1-r)}function Se(e){for(let t of e.children){if(t.kind!==`element`)continue;if(t.name===`qti-variable`)return t.attributes.identifier;let e=Se(t);if(e!==void 0)return e}}function Ce(e){return e.children.filter(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`)}function we(e,t){let n=e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`?Fe[e.name]:void 0;if(!n)return p(t,`rp.unknown-expression`,{element:e.name}),t.trace?.expression(e,null),null;let r=()=>Ce(e).map(e=>we(e,t));try{let i=n.lazy?[]:r(),a=n.run({el:e,ctx:t,args:i},r);return t.trace?.expression(e,a),a}catch(n){if(n instanceof d)return p(t,n.code,{...n.params,element:e.name}),t.trace?.expression(e,null),null;throw n}}function A(e,t){return p(e.ctx,`rp.type-mismatch`,{element:e.el.name,expected:t}),null}function j(e,t){return t==null?null:t.cardinality!==`single`||!h(t.baseType)?A(e,`single integer|float`):t.value}function Te(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`boolean`?A(e,`single boolean`):t.value}function M(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`string`?A(e,`single string`):t.value===``?null:t.value}function N(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`duration`?A(e,`single duration`):t.value}function P(e,t=!1){let n=[],r=!0;for(let i of e.args){if(i===null)return null;if(i.cardinality===`record`||!h(i.baseType)||t&&i.baseType!==`integer`)return A(e,t?`integer`:`integer|float`);i.baseType!==`integer`&&(r=!1);for(let e of C(i))n.push(e)}return n.length===0||n.some(Number.isNaN)?null:{nums:n,allInt:r}}function F(e,t,n){if(Number.isNaN(n))return null;if(!t)return y(n);let r=e.policy.integerRange===`int32`?2147483648:2**53-1+1;return n>=r||n<=-r?null:v(n)}let Ee=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;function I(e,t,n){let r=e.el.attributes[t]?.trim();if(r===void 0||r===``)return null;if(n===`integer`?/^[+-]?\d+$/.test(r):Ee.test(r)||/^[+-]?INF$/.test(r))return r.endsWith(`INF`)?r.startsWith(`-`)?-1/0:1/0:Number(r);let i=e.ctx.values.get(r);return i===void 0?(p(e.ctx,`rp.undeclared-variable`,{identifier:r,element:e.el.name}),null):i===null?null:i.cardinality!==`single`||!h(i.baseType)?A(e,`variable of base type ${n}`):i.value}function De(e,t){let n=e.el.attributes[t];if(n===void 0)return null;let r=/^\{(.+)\}$/.exec(n)?.[1];if(r!==void 0){let t=e.ctx.values.get(r);if(t!==void 0)return t===null?null:t.cardinality===`single`&&t.baseType===`string`?t.value:A(e,`variable of base type string`)}return n}let L=(e,t,n)=>[e,{specRef:t,run(e){let t=j(e,e.args[0]),r=j(e,e.args[1]);return t===null||r===null||Number.isNaN(t)||Number.isNaN(r)?null:_(n(t,r))}}];function Oe(e,t){return{specRef:t,run(t){let n=!1;for(let r of t.args){let i=Te(t,r);if(i===null)n=!0;else if(i!==e)return _(!e)}return n?null:_(e)}}}function ke(e,t,n){return t===null||n===null||t.cardinality===`record`||n.cardinality===`record`?null:t.baseType===n.baseType?t.baseType:A(e,`same base type`)}let Ae=(e,t)=>{let n=Math.abs(e),r=Math.abs(t);for(;r!==0;)[n,r]=[r,n%r];return n};function je(e,t,n,r){if(t.length===0)return!0;if(!r){let r=0;for(let i of e)r<t.length&&T(n,i,t[r])&&r++;return r===t.length}for(let r=0;r+t.length<=e.length;r++)if(t.every((t,i)=>T(n,e[r+i],t)))return!0;return!1}let R=e=>e.normalize(`NFC`).toLowerCase().toUpperCase().toLowerCase();function Me(e){let t=`A-Za-z_:\\u00C0-\\u02FF\\u0370-\\u1FFF\\u2C00-\\uD7FF`,n=`${t}0-9.\\-\\u00B7`,r=``,i=0,a=0;for(let o=0;o<e.length;o++){let s=e.charAt(o);if(s===`\\`){let a=e.charAt(o+1);o++,r+=a===`i`?i?t:`[${t}]`:a===`c`?i?n:`[${n}]`:a===`I`&&!i?`[^${t}]`:a===`C`&&!i?`[^${n}]`:s+a}else i?s===`[`?(i++,r+=`[`):s===`]`?(i--,r+=`]`):s===`-`&&e.charAt(o+1)===`[`&&i===1?r=`${r.slice(0,a)}[${r.slice(a)}]--`:r+=s:s===`[`?(i=1,r+=`[`,a=r.length):r+=s===`^`||s===`$`?`\\${s}`:s}for(let e of[`v`,`u`])try{return RegExp(`^(?:${r})$`,e)}catch{}return null}let z=e=>Number.isFinite(e)?y(e):null;function B(e){return Number.isNaN(e)||e===0?null:Number.isFinite(e)?z(1/e):y(0)}let Ne={sin:e=>z(Math.sin(e)),cos:e=>z(Math.cos(e)),tan:e=>z(Math.tan(e)),sec:e=>B(Math.cos(e)),csc:e=>B(Math.sin(e)),cot:e=>B(Math.tan(e)),asin:e=>z(Math.asin(e)),acos:e=>z(Math.acos(e)),atan:e=>z(Math.atan(e)),asec:e=>z(Math.acos(1/e)),acsc:e=>z(Math.asin(1/e)),acot:e=>z(Math.atan(1/e)),sinh:e=>z(Math.sinh(e)),cosh:e=>z(Math.cosh(e)),tanh:e=>z(Math.tanh(e)),sech:e=>B(Math.cosh(e)),csch:e=>B(Math.sinh(e)),coth:e=>B(Math.tanh(e)),log:e=>z(Math.log10(e)),ln:e=>z(Math.log(e)),exp:e=>z(Math.exp(e)),abs:e=>z(Math.abs(e)),signum:e=>v(Math.sign(e)+0),floor:e=>v(Math.floor(e)),ceil:e=>v(Math.ceil(e)+0),toDegrees:e=>z(e*180/Math.PI),toRadians:e=>z(e*Math.PI/180),atan2:(e,t)=>t===void 0?null:z(Math.atan2(e,t))},Pe=[[`qti-base-value`,{specRef:`info§2.11.1.1`,run({el:e,ctx:t}){let n=e.attributes[`base-type`];if(!m(n))return p(t,`rp.invalid-base-type`,{element:e.name}),null;let i=r(e);return n===`string`&&i===``?null:g(n,E(n,i))}}],[`qti-variable`,{specRef:`info§2.11.1.2`,run({el:e,ctx:t}){let n=e.attributes.identifier??``,r=t.values.get(n);if(r!==void 0)return r;let i=n.indexOf(`.`);if(i>0&&t.environment?.itemVariable){let r=t.environment.itemVariable(n.slice(0,i),n.slice(i+1));if(r!==void 0){let a=e.attributes[`weight-identifier`];if(a!==void 0){let e=t.environment.weight?.(n.slice(0,i),a);if(e!==void 0&&r!==null&&r.cardinality===`single`&&h(r.baseType))return y(r.value*e)}return r}}return p(t,`rp.undeclared-variable`,{identifier:n}),null}}],[`qti-default`,{specRef:`info§2.11.1.3`,run({el:e,ctx:t}){let n=e.attributes.identifier??``,r=t.declarations.get(n);return r?t.defaults.get(n)??r.defaultValue:(p(t,`rp.undeclared-variable`,{identifier:n}),null)}}],[`qti-correct`,{specRef:`info§2.11.1.4`,run({el:e,ctx:t}){let n=e.attributes.identifier??``,r=t.declarations.get(n);return r?t.correctResponses.get(n)??r.correctResponse:(p(t,`rp.undeclared-variable`,{identifier:n}),null)}}],[`qti-map-response`,{specRef:`info§2.11.1.5`,run:({el:e,ctx:t})=>ve(e,t)}],[`qti-map-response-point`,{specRef:`info§2.11.1.6`,run:({el:e,ctx:t})=>ye(e,t)}],[`qti-math-constant`,{specRef:`info§2.11.1.7`,run({el:e,ctx:t}){let n=e.attributes.name;return n===`pi`?y(Math.PI):n===`e`?y(Math.E):(p(t,`rp.unknown-constant`,{name:n??``}),null)}}],[`qti-null`,{specRef:`info§6.9.19`,run:()=>null}],[`qti-any-n`,{specRef:`info§2.11.3.1`,run(e){let t=I(e,`min`,`integer`),n=I(e,`max`,`integer`);if(t===null||n===null)return null;let r=0,i=0;for(let t of e.args){let n=Te(e,t);n===null?i++:n&&r++}return r>n||r+i<t?_(!1):r>=t&&r+i<=n?_(!0):null}}],[`qti-multiple`,{specRef:`info§2.11.3.8`,run(e){let t,n=[];for(let r of e.args)if(r!==null){if(r.cardinality===`record`||r.cardinality===`ordered`)return A(e,`single|multiple`);if(t!==void 0&&t!==r.baseType)return A(e,`same base type`);t=r.baseType,n.push(...C(r))}return t===void 0?null:b(`multiple`,t,n)}}],[`qti-ordered`,{specRef:`info§2.11.3.9`,run(e){let t,n=[];for(let r of e.args)if(r!==null){if(r.cardinality===`record`||r.cardinality===`multiple`)return A(e,`single|ordered`);if(t!==void 0&&t!==r.baseType)return A(e,`same base type`);t=r.baseType,n.push(...C(r))}return t===void 0?null:b(`ordered`,t,n)}}],[`qti-and`,Oe(!0,`info§2.11.3.10`)],[`qti-or`,Oe(!1,`info§2.11.3.15`)],[`qti-not`,{specRef:`info§2.11.3.35`,run(e){let t=Te(e,e.args[0]);return t===null?null:_(!t)}}],[`qti-is-null`,{specRef:`info§2.11.3.34`,run:e=>_(S(e.args[0]??null))}],[`qti-match`,{specRef:`info§2.11.3.28`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];return t===null||n===null?null:t.cardinality===n.cardinality?t.cardinality!==`record`&&n.cardinality!==`record`&&t.baseType!==n.baseType?A(e,`same base type`):_(te(t,n)):A(e,`same cardinality`)}}],[`qti-member`,{specRef:`info§2.11.3.29`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];if(t===null||n===null)return null;if(t.cardinality!==`single`||n.cardinality===`single`||n.cardinality===`record`)return A(e,`single, multiple|ordered`);let r=ke(e,t,n);return r===null?null:_(C(n).some(e=>T(r,e,t.value)))}}],[`qti-contains`,{specRef:`info§2.11.3.17`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];if(t===null||n===null)return null;if(t.cardinality!==n.cardinality||t.cardinality!==`multiple`&&t.cardinality!==`ordered`)return A(e,`both multiple or both ordered`);let r=ke(e,t,n);if(r===null)return null;let i=C(t),a=C(n);if(t.cardinality===`ordered`)return _(je(i,a,r,e.ctx.policy.orderedContains===`contiguous`));let o=[...i];for(let e of a){let t=o.findIndex(t=>T(r,t,e));if(t<0)return _(!1);o.splice(t,1)}return _(!0)}}],[`qti-delete`,{specRef:`info§2.11.3.18`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null];if(t===null||n===null)return null;if(t.cardinality!==`single`||n.cardinality===`single`||n.cardinality===`record`)return A(e,`single, multiple|ordered`);let r=ke(e,t,n);return r===null?null:b(n.cardinality,r,C(n).filter(e=>!T(r,e,t.value)))}}],[`qti-index`,{specRef:`info§2.11.3.6`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`ordered`)return A(e,`ordered`);let n=I(e,`n`,`integer`);return n===null||n<1||n>t.value.length?null:g(t.baseType,t.value[n-1])}}],[`qti-container-size`,{specRef:`info§2.11.3.32`,run(e){let t=e.args[0]??null;return t===null?v(0):t.cardinality!==`multiple`&&t.cardinality!==`ordered`?A(e,`multiple|ordered`):v(t.value.length)}}],[`qti-field-value`,{specRef:`info§2.11.3.5`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`record`)return A(e,`record`);let n=e.el.attributes[`field-identifier`]??``,r=Object.hasOwn(t.value,n)?t.value[n]:void 0;return r?g(r.baseType,r.value):null}}],[`qti-random`,{specRef:`info§2.11.3.36`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`multiple`&&t.cardinality!==`ordered`)return A(e,`multiple|ordered`);let n=Math.min(t.value.length-1,Math.floor(e.ctx.random()*t.value.length));return g(t.baseType,t.value[n])}}],[`qti-repeat`,{specRef:`info§2.11.3.42`,lazy:!0,run(e,t){let n=I(e,`number-repeats`,`integer`);if(n===null||n<1)return null;let r,i=[];for(let a=0;a<n;a++)for(let n of t())if(n!==null){if(n.cardinality!==`single`&&n.cardinality!==`ordered`)return A(e,`single|ordered`);if(r!==void 0&&r!==n.baseType)return A(e,`same base type`);r=n.baseType,i.push(...C(n))}return r===void 0?null:b(`ordered`,r,i)}}],[`qti-sum`,{specRef:`info§2.11.3.40`,run(e){let t=P(e);return t?F(e.ctx,t.allInt,t.nums.reduce((e,t)=>e+t,0)):null}}],[`qti-product`,{specRef:`info§2.11.3.16`,run(e){let t=P(e);return t?F(e.ctx,t.allInt,t.nums.reduce((e,t)=>e*t,1)):null}}],[`qti-subtract`,{specRef:`info§2.11.3.31`,run(e){let[t,n]=[e.args[0]??null,e.args[1]??null],r=j(e,t),i=j(e,n);if(r===null||i===null)return null;let a=t?.cardinality===`single`&&n?.cardinality===`single`&&t.baseType===`integer`&&n.baseType===`integer`;return F(e.ctx,a,r-i)}}],[`qti-divide`,{specRef:`info§2.11.3.19`,run(e){let t=j(e,e.args[0]),n=j(e,e.args[1]);return t===null||n===null||n===0?null:z(t/n)}}],[`qti-integer-divide`,{specRef:`info§2.11.3.24`,run(e){let t=V(e,e.args[0]),n=V(e,e.args[1]);return t===null||n===null||n===0?null:F(e.ctx,!0,Math.floor(t/n))}}],[`qti-integer-modulus`,{specRef:`info§2.11.3.25`,run(e){let t=V(e,e.args[0]),n=V(e,e.args[1]);return t===null||n===null||n===0?null:F(e.ctx,!0,t-Math.floor(t/n)*n)}}],[`qti-power`,{specRef:`info§2.11.3.30`,run(e){let t=j(e,e.args[0]),n=j(e,e.args[1]);return t===null||n===null?null:z(t**+n)}}],[`qti-gcd`,{specRef:`info§2.11.3.11`,run(e){let t=P(e,!0);return t?F(e.ctx,!0,t.nums.reduce(Ae,0)):null}}],[`qti-lcm`,{specRef:`info§2.11.3.12`,run(e){let t=P(e,!0);return t?t.nums.some(e=>e===0)?F(e.ctx,!0,0):F(e.ctx,!0,t.nums.reduce((e,t)=>Math.abs(e/Ae(e,t)*t),1)):null}}],[`qti-min`,{specRef:`info§2.11.3.13`,run(e){let t=P(e);return!t||t.nums.some(Number.isNaN)?null:F(e.ctx,t.allInt,Math.min(...t.nums))}}],[`qti-max`,{specRef:`info§2.11.3.14`,run(e){let t=P(e);return!t||t.nums.some(Number.isNaN)?null:F(e.ctx,t.allInt,Math.max(...t.nums))}}],[`qti-round`,{specRef:`info§2.11.3.37`,run(e){let t=j(e,e.args[0]);return t===null||Number.isNaN(t)?null:Number.isFinite(t)?F(e.ctx,!0,Math.floor(t+.5)+0):e.ctx.policy.roundInfinity===`inf`?v(t):null}}],[`qti-truncate`,{specRef:`info§2.11.3.38`,run(e){let t=j(e,e.args[0]);return t===null||Number.isNaN(t)?null:Number.isFinite(t)?F(e.ctx,!0,Math.trunc(t)+0):e.ctx.policy.roundInfinity===`inf`?v(t):null}}],[`qti-round-to`,{specRef:`info§2.11.3.43`,run(e){let t=j(e,e.args[0]),n=I(e,`figures`,`integer`);if(t===null||n===null||Number.isNaN(t))return null;let r=k(t,e.el.attributes[`rounding-mode`]===`decimalPlaces`?`decimalPlaces`:`significantFigures`,n);return r===void 0?(p(e.ctx,`rp.invalid-figures`,{figures:n}),null):y(r)}}],[`qti-integer-to-float`,{specRef:`info§2.11.3.33`,run(e){let t=e.args[0]??null;return t===null?null:t.cardinality!==`single`||t.baseType!==`integer`?A(e,`single integer`):y(t.value)}}],[`qti-math-operator`,{specRef:`info§2.11.3.39`,run(e){let t=e.el.attributes.name??``,n=Object.hasOwn(Ne,t)?Ne[t]:void 0;if(!n)return p(e.ctx,`rp.unknown-function`,{name:t}),null;let r=e.args.map(t=>j(e,t)),i=t===`atan2`?2:1;return r.length===i?r.some(e=>e===null||Number.isNaN(e))?null:n(r[0],r[1]??void 0):(p(e.ctx,`rp.wrong-argument-count`,{name:t,expected:i,found:r.length}),null)}}],[`qti-stats-operator`,{specRef:`info§2.11.3.44`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality!==`multiple`&&t.cardinality!==`ordered`||!h(t.baseType))return A(e,`numeric multiple|ordered`);let n=t.value,r=n.length,i=n.reduce((e,t)=>e+t,0)/r,a=n.reduce((e,t)=>e+(t-i)**2,0);switch(e.el.attributes.name){case`mean`:return z(i);case`popVariance`:return z(a/r);case`popSD`:return z(Math.sqrt(a/r));case`sampleVariance`:return r<2?null:z(a/(r-1));case`sampleSD`:return r<2?null:z(Math.sqrt(a/(r-1)));default:return p(e.ctx,`rp.unknown-function`,{name:e.el.attributes.name??``}),null}}}],[`qti-equal`,{specRef:`info§2.11.3.3`,run(e){let t=j(e,e.args[0]),n=j(e,e.args[1]);if(t===null||n===null||Number.isNaN(t)||Number.isNaN(n))return null;let r=e.el.attributes[`tolerance-mode`]??`exact`;if(r===`exact`)return _(t===n);let i=(e.el.attributes.tolerance??``).trim().split(/[\s,]+/).filter(Boolean).map(t=>{if(Ee.test(t))return Number(t);let n=e.ctx.values.get(t);return n&&n.cardinality===`single`&&h(n.baseType)?n.value:NaN}),a=i[0],o=i[1]??a;if(a===void 0||Number.isNaN(a)||o===void 0||Number.isNaN(o))return p(e.ctx,`rp.missing-tolerance`,{mode:r}),null;let s=r===`relative`?t*(1-a/100):t-a,c=r===`relative`?t*(1+o/100):t+o;s>c&&([s,c]=[c,s]);let l=![`false`,`0`].includes(e.el.attributes[`include-lower-bound`]?.trim()??``),u=![`false`,`0`].includes(e.el.attributes[`include-upper-bound`]?.trim()??``);return _((l?n>=s:n>s)&&(u?n<=c:n<c))}}],[`qti-equal-rounded`,{specRef:`info§2.11.3.4`,run(e){let t=j(e,e.args[0]),n=j(e,e.args[1]),r=I(e,`figures`,`integer`);if(t===null||n===null||r===null||Number.isNaN(t)||Number.isNaN(n))return null;let i=e.el.attributes[`rounding-mode`]===`decimalPlaces`?`decimalPlaces`:`significantFigures`,a=k(t,i,r),o=k(n,i,r);return a===void 0||o===void 0?(p(e.ctx,`rp.invalid-figures`,{figures:r}),null):_(a===o)}}],L(`qti-gt`,`info§2.11.3.22`,(e,t)=>e>t),L(`qti-gte`,`info§2.11.3.23`,(e,t)=>e>=t),L(`qti-lt`,`info§2.11.3.26`,(e,t)=>e<t),L(`qti-lte`,`info§2.11.3.27`,(e,t)=>e<=t),[`qti-duration-lt`,{specRef:`info§2.11.3.21`,run(e){let t=N(e,e.args[0]),n=N(e,e.args[1]);return t===null||n===null?null:_(t<n-e.ctx.policy.durationWindow)}}],[`qti-duration-gte`,{specRef:`info§2.11.3.20`,run(e){let t=N(e,e.args[0]),n=N(e,e.args[1]);return t===null||n===null?null:_(t>=n-e.ctx.policy.durationWindow)}}],[`qti-string-match`,{specRef:`info§2.11.3.45`,run(e){let t=M(e,e.args[0]),n=M(e,e.args[1]);if(t===null||n===null)return null;let r=[`true`,`1`].includes(e.el.attributes[`case-sensitive`]?.trim()??``),i=r?t:R(t),a=r?n:R(n);return[`true`,`1`].includes(e.el.attributes.substring?.trim()??``)?_(i.includes(a)):_(i===a)}}],[`qti-substring`,{specRef:`info§2.11.3.46`,run(e){let t=M(e,e.args[0]),n=M(e,e.args[1]);if(t===null||n===null)return null;let r=[`true`,`1`].includes(e.el.attributes[`case-sensitive`]?.trim()??``);return _((r?n:R(n)).includes(r?t:R(t)))}}],[`qti-pattern-match`,{specRef:`info§2.11.3.41`,run(e){let t=M(e,e.args[0]);if(t===null)return null;let n=De(e,`pattern`);if(n===null)return null;let r=Me(n);return r?_(r.test(t)):(p(e.ctx,`rp.invalid-pattern`,{pattern:n}),null)}}],[`qti-inside`,{specRef:`info§2.11.3.7`,run(e){let t=e.args[0]??null;if(t===null)return null;if(t.cardinality===`record`||t.baseType!==`point`)return A(e,`point`);let n=e.el.attributes.shape??`default`,r=e.el.attributes.coords??``,i=Se(e.el),a=i===void 0?void 0:e.ctx.imageSizes.get(i),o=C(t).map(e=>me(n,r,e,a)),s=o.includes(!0);return!s&&o.includes(void 0)?(p(e.ctx,`rp.coords-percent-no-size`,{element:`qti-inside`,response:i??``,entry:1}),null):_(s)}}],[`qti-random-integer`,{specRef:`info§7.34`,run(e){let t=e.el.attributes.min===void 0?0:I(e,`min`,`integer`),n=I(e,`max`,`integer`),r=e.el.attributes.step===void 0?1:I(e,`step`,`integer`);if(t===null||n===null||r===null||r<1||n<t)return null;let i=Math.floor((n-t)/r);return v(t+r*Math.min(i,Math.floor(e.ctx.random()*(i+1))))}}],[`qti-random-float`,{specRef:`info§7.33`,run(e){let t=e.el.attributes.min===void 0?0:I(e,`min`,`float`),n=I(e,`max`,`float`);return t===null||n===null||n<t?null:y(t+e.ctx.random()*(n-t))}}],[`qti-custom-operator`,{specRef:`info§2.11.3.2`,run({el:e,ctx:t}){return p(t,`rp.custom-operator-unsupported`,{definition:e.attributes.definition??``}),null}}]];for(let[e,t]of[[`qti-number-correct`,`info§2.11.2.1`],[`qti-number-incorrect`,`info§2.11.2.2`],[`qti-number-presented`,`info§2.11.2.3`],[`qti-number-responded`,`info§2.11.2.4`],[`qti-number-selected`,`info§2.11.2.5`],[`qti-outcome-minimum`,`info§2.11.2.6`],[`qti-outcome-maximum`,`info§2.11.2.7`],[`qti-test-variables`,`info§2.11.2.8`]])Pe.push([e,{specRef:t,run({el:e,ctx:t}){let n=t.environment?.evaluate?.(e,t);return n===void 0?(p(t,`rp.no-test-context`,{element:e.name}),null):n}}]);let Fe=Object.fromEntries(Pe);function V(e,t){return t==null?null:t.cardinality!==`single`||t.baseType!==`integer`?A(e,`single integer`):t.value}function Ie(e){let t=e.steps.map(e=>`/${e.name}[${String(e.index+1)}]`).join(``);return e.attribute===void 0?t:`${t}@${e.attribute}`}function Le(e){return e.prefix?`${e.prefix}:${e.name}`:e.name}function Re(e){let t=/* @__PURE__ */ new Map,n=(e,r)=>{t.set(e,r);let i=/* @__PURE__ */ new Map;for(let t of e.children){if(t.kind!==`element`)continue;let e=Le(t),a=i.get(e)??0;i.set(e,a+1),n(t,[...r,{name:e,index:a}])}};return n(e,[{name:Le(e),index:0}]),t}function ze(e){return e===null?{cardinality:`null`}:e.cardinality===`record`?{cardinality:`record`}:{cardinality:e.cardinality,baseType:e.baseType}}var Be=class{sink;phase=`response`;attempt;seq=0;dead=!1;roots=[];constructor(e,t){this.sink=e,this.roots.push({root:t,source:void 0,paths:void 0})}addRoot(e,t){this.roots.some(t=>t.root===e)||this.roots.push({root:e,source:t,paths:void 0})}locate(e){for(let t of this.roots){t.paths??=new Map([...Re(t.root)].map(([e,t])=>[e,Ie({steps:t})]));let n=t.paths.get(e);if(n!==void 0)return{path:n,source:t.source}}return{path:`/${e.name}[1]`,source:void 0}}pathOf(e){return this.locate(e).path}emit(e,t){if(this.dead)return;let{path:n,source:r}=this.locate(e),i={...t,seq:this.seq++,phase:this.phase,path:n,element:e.name,...r===void 0?{}:{source:r},...this.attempt===void 0?{}:{attempt:this.attempt}};try{this.sink(i)}catch{this.dead=!0}}expression(e,t){this.emit(e,{kind:`expression`,value:t,type:ze(t)})}},Ve=class extends Error{constructor(){super(`template constraint not met`),this.name=`TemplateRestart`}};let H=e=>e.children.filter(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`),He=/^qti-(response|outcome|template)-(if|else-if)$/,Ue=/^qti-(response|outcome|template)-else$/,We=/^qti-(response|outcome|template)-condition$/,Ge=/^qti-(response|outcome)-processing-fragment$/;function Ke(e,t){for(let n of H(e))if(qe(n,t)===`exit`)return`exit`;return`continue`}function qe(e,t){let n=e.name;try{if(We.test(n))return Je(e,t);if(Ge.test(n))return Ke(e,t);switch(n){case`qti-set-outcome-value`:return U(e,t,Xe(e,t,`outcome`));case`qti-set-template-value`:return U(e,t,Xe(e,t,`template`));case`qti-set-correct-response`:return U(e,t,Ze(e,t));case`qti-set-default-value`:return U(e,t,Qe(e,t));case`qti-lookup-outcome-value`:return U(e,t,$e(e,t));case`qti-exit-response`:case`qti-exit-test`:case`qti-exit-template`:return t.trace?.emit(e,{kind:`exit`}),`exit`;case`qti-template-constraint`:{let n=G(e,t);if(n?.cardinality!==`single`||n.baseType!==`boolean`||n.value!==!0){if(t.state.restarts+1<t.policy.maxTemplateAttempts)throw t.state.restarts++,t.trace?.emit(e,{kind:`template-restart`}),new Ve;t.state.exhausted=!0,p(t,`rp.template-constraint-exhausted`,{attempts:t.policy.maxTemplateAttempts});for(let e of t.declarations.values())e.kind===`template`&&t.values.set(e.identifier,e.defaultValue)}return U(e,t,void 0)}default:return p(t,`rp.unsupported-rule`,{element:n}),`continue`}}catch(e){if(e instanceof d)return p(t,e.code,{...e.params,element:n}),`continue`;throw e}}function U(e,t,n){return t.trace?.emit(e,{kind:`rule`,...n?{assigned:n}:{}}),`continue`}function W(e,t,n){return{target:e,variable:t,value:n,type:ze(n)}}function G(e,t){let n=H(e)[0];return n?we(n,t):void 0}function Je(e,t){let n=n=>{if(!t.trace)return;let r=n?He.test(n.name)?n.name.endsWith(`-else-if`)?`else-if`:`if`:`else`:null;t.trace.emit(e,{kind:`branch`,taken:r,takenPath:n?t.trace.pathOf(n):null})};for(let r of H(e)){let e=H(r);if(He.test(r.name)){let[i,...a]=e;if(!i)continue;let o=we(i,t);if(o?.cardinality===`single`&&o.baseType===`boolean`&&o.value===!0){n(r);for(let e of a)if(qe(e,t)===`exit`)return`exit`;return`continue`}}else if(Ue.test(r.name)){n(r);for(let n of e)if(qe(n,t)===`exit`)return`exit`;return`continue`}}return n(void 0),`continue`}function Ye(e,t,n){if(e===null)return null;if(e.cardinality!==t.cardinality)return;if(e.cardinality===`record`||e.baseType===t.baseType)return e;let r=t.baseType;if(r===`float`&&e.baseType===`integer`)return e.cardinality===`single`?y(e.value):b(e.cardinality,`float`,e.value);if(r===`integer`&&e.baseType===`float`&&n.policy.floatToInteger===`truncate`){let t=e=>Math.trunc(e)+0;return e.cardinality===`single`?g(`integer`,t(e.value)):b(e.cardinality,`integer`,e.value.map(t))}}function K(e,t,n){let r=e.attributes.identifier??``,i=t.declarations.get(r);if(!i)p(t,`rp.undeclared-variable`,{identifier:r,element:e.name});else if(!n.includes(i.kind))p(t,`rp.wrong-variable-kind`,{identifier:r,element:e.name,kind:i.kind});else return i}function Xe(e,t,n){let r=K(e,t,[n,`builtin`]);if(!r)return;let i=G(e,t);if(i===void 0)return;let a=Ye(i,r,t);if(a===void 0)p(t,`rp.assignment-type-mismatch`,{identifier:r.identifier});else return t.values.set(r.identifier,a),t.trace?W(`value`,r.identifier,a):void 0}function Ze(e,t){let n=K(e,t,[`response`]);if(!n)return;let r=G(e,t);if(r===void 0)return;let i=Ye(r,n,t);if(i===void 0)p(t,`rp.assignment-type-mismatch`,{identifier:n.identifier});else return t.correctResponses.set(n.identifier,i),t.trace?W(`correct-response`,n.identifier,i):void 0}function Qe(e,t){let n=K(e,t,[`response`,`outcome`,`template`,`context`]);if(!n)return;let r=G(e,t);if(r===void 0)return;let i=Ye(r,n,t);if(i===void 0)p(t,`rp.assignment-type-mismatch`,{identifier:n.identifier});else return t.defaults.set(n.identifier,i),t.trace?W(`default-value`,n.identifier,i):void 0}function $e(e,t){let n=K(e,t,[`outcome`]);if(!n)return;let r=n.lookup;if(!r||!n.baseType||n.cardinality!==`single`){p(t,`rp.missing-lookup-table`,{identifier:n.identifier});return}let i=n.baseType,a=e=>e===void 0?null:g(i,E(i,e)),o=G(e,t);if(o===void 0)return;if(o===null){let e=t.policy.lookupNullSource==="default"?a(r.defaultValue):null;return t.values.set(n.identifier,e),t.trace?W(`value`,n.identifier,e):void 0}if(o.cardinality!==`single`||!h(o.baseType)||r.kind===`match`&&o.baseType!==`integer`){p(t,`rp.type-mismatch`,{element:e.name,expected:r.kind===`match`?`single integer`:`single integer|float`});return}let s=o.value,c=r.kind===`match`?r.entries.find(e=>e.source===s):r.entries.find(e=>e.includeBoundary?s>=e.source:s>e.source),l=a(c?c.target:r.defaultValue);return t.values.set(n.identifier,l),t.trace?W(`value`,n.identifier,l):void 0}let et=/* @__PURE__ */ new Set([`object`,`img`,`picture`]),q=e=>e.children.filter(e=>e.kind===`element`);function tt(e){let t=/^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/.exec(e??``),n=t?Number(t[1]):void 0;return n!==void 0&&n>0?n:void 0}function nt(e){let t=e.name===`picture`?q(e).find(e=>e.name===`img`):e;if(!t)return;let n=tt(t.attributes.width),r=tt(t.attributes.height);return n!==void 0&&r!==void 0?{width:n,height:r}:void 0}function rt(e){let t=q(e).find(e=>et.has(e.name));if(t)return t;for(let t of q(e)){let e=rt(t);if(e)return e}}function it(e){let t=/* @__PURE__ */ new Map,n=(e,r)=>{let i=e.attributes[`response-identifier`];if(i!==void 0&&e.name.endsWith(`-interaction`)&&!t.has(i)){let n=e.name===`qti-position-object-interaction`?r:e,a=n?rt(n):void 0,o=a?nt(a):void 0;o&&t.set(i,o)}for(let t of q(e))n(t,e)};return n(e,void 0),t}let J=e=>`<qti-response-processing xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0">${e}</qti-response-processing>`,Y=(e,t)=>`<qti-set-outcome-value identifier="${e}">${t}</qti-set-outcome-value>`,X=(e,t)=>`<qti-base-value base-type="${e}">${t}</qti-base-value>`,Z=e=>`<qti-variable identifier="${e}"/>`,Q=(e,t,n)=>`<qti-response-condition><qti-response-if>${e}${t}</qti-response-if><qti-response-else>${n}</qti-response-else></qti-response-condition>`,at=`<qti-match>${Z(`RESPONSE`)}<qti-correct identifier="RESPONSE"/></qti-match>`,ot=`<qti-is-null>${Z(`RESPONSE`)}</qti-is-null>`,st={match_correct:{specRef:`info§2.5.1`,xml:J(Q(at,Y(`SCORE`,X(`float`,`1`)),Y(`SCORE`,X(`float`,`0`))))},CC2_match:{specRef:`info§2.5.1`,xml:J(Q(at,Y(`SCORE`,X(`float`,`1`)),Y(`SCORE`,X(`float`,`0`))))},CC2_match_basic:{specRef:`info§2.5.1`,xml:J(Q(at,Y(`SCORE`,Z(`MAXSCORE`))+Y(`FEEDBACKBASIC`,X(`identifier`,`correct`)),Y(`FEEDBACKBASIC`,X(`identifier`,`incorrect`))))},map_response:{specRef:`info§2.5.1`,xml:J(Q(ot,Y(`SCORE`,X(`float`,`0.0`)),Y(`SCORE`,`<qti-map-response identifier="RESPONSE"/>`)))},CC2_map_response:{specRef:`info§2.5.1`,xml:J(Q(ot,Y(`SCORE`,X(`float`,`0.0`)),Y(`SCORE`,`<qti-map-response identifier="RESPONSE"/>`))+Q(`<qti-equal tolerance-mode="exact">${Z(`MAXSCORE`)}${Z(`SCORE`)}</qti-equal>`,Y(`FEEDBACK`,X(`identifier`,`correct`)),Y(`FEEDBACK`,X(`identifier`,`incorrect`))))},map_response_point:{specRef:`info§2.5.1`,xml:J(Q(ot,Y(`SCORE`,X(`float`,`0`)),Y(`SCORE`,`<qti-map-response-point identifier="RESPONSE"/>`)))}},ct=/(?:^|\/)(match_correct|map_response_point|map_response|CC2_match_basic|CC2_match|CC2_map_response)(?:\.xml)?$/;function lt(e){return ct.exec(e.trim())?.[1]}Object.keys(st);function ut(e){let t=lt(e),n=t===void 0?void 0:st[t];return n?i(n.xml).root:void 0}let dt=(e,t)=>({identifier:e,kind:`builtin`,cardinality:`single`,baseType:t,defaultValue:null,correctResponse:null,mapping:void 0,areaMapping:void 0,lookup:void 0});function ft(e,t={}){let n=[],r=ce(e,n);for(let e of[dt(`numAttempts`,`integer`),dt(`duration`,`float`),dt(`completionStatus`,`identifier`)])r.has(e.identifier)||r.set(e.identifier,e);let i={declarations:r,values:/* @__PURE__ */ new Map,correctResponses:new Map(Object.entries(t.correctResponses??{})),defaults:new Map(Object.entries(t.defaults??{})),random:t.random??Math.random,policy:{...f,...t.policy},messages:n,environment:t.environment,trace:t.trace?new Be(t.trace,e):void 0,imageSizes:new Map([...it(e),...Object.entries(t.imageSizes??{})]),state:{restarts:0,exhausted:!1}};return mt(i,t),i}function pt(e){return e===null?null:e.cardinality===`single`?e.baseType===`string`&&e.value===``?null:e:e.cardinality===`record`?Object.keys(e.value).length===0?null:e:e.value.length===0?null:e}let $=e=>Object.fromEntries(Object.entries(e??{}).map(([e,t])=>[e,pt(t)]));function mt(e,t){let n=$(t.responses),r=$(t.templateValues),i=$(t.variables),a=$(t.outcomes);for(let t of e.declarations.values()){let o=e.defaults.get(t.identifier)??t.defaultValue,s;switch(t.kind){case`response`:s=Object.hasOwn(n,t.identifier)?n[t.identifier]??null:o;break;case`template`:s=Object.hasOwn(r,t.identifier)?r[t.identifier]??null:o;break;case`context`:s=Object.hasOwn(i,t.identifier)?i[t.identifier]??null:o;break;case`builtin`:s=Object.hasOwn(i,t.identifier)?i[t.identifier]??null:t.identifier===`numAttempts`?v(1):t.identifier===`duration`?y(0):g(`identifier`,`unknown`);break;default:s=Object.hasOwn(a,t.identifier)?a[t.identifier]??null:e.defaults.get(t.identifier)??t.defaultValue??(t.cardinality===`single`&&t.baseType!==void 0&&h(t.baseType)?g(t.baseType,0):null)}e.values.set(t.identifier,s)}e.values.has(`QTI_CONTEXT`)||e.values.set(`QTI_CONTEXT`,i.QTI_CONTEXT??null)}function ht(e,t){let n={};for(let t of e.declarations.values())(t.kind===`outcome`||t.identifier===`completionStatus`)&&(n[t.identifier]=e.values.get(t.identifier)??null);return{outcomes:n,messages:e.messages,exited:t,values:e.values}}let gt=(e,t)=>e.children.find(e=>e.kind===`element`&&e.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`&&e.name===t);function _t(e,t,n){if(e.children.some(e=>e.kind===`element`))return e;let r=e.attributes.template;if(r===void 0)return e;let a=ut(r);if(a)return t.trace?.addRoot(a,r),a;if(!n.resolveTemplate)p(t,`rp.template-unavailable`,{template:r});else try{let e=i(n.resolveTemplate(r)).root;return t.trace?.addRoot(e,r),e}catch(e){p(t,`rp.template-unavailable`,{template:r,detail:e instanceof Error?e.message:String(e)});return}}function vt(e,t={}){let n=ft(e,t),r=gt(e,`qti-response-processing`);n.trace&&(n.trace.phase=`response`);let i=r?_t(r,n,t):void 0;return ht(n,(i?Ke(i,n):`continue`)===`exit`)}function yt(e,t={}){let n=ft(e,t),r=gt(e,`qti-template-processing`);if(n.trace&&(n.trace.phase=`template`),r)for(;;)try{Ke(r,n);break}catch(e){if(!(e instanceof Ve))throw e;n.correctResponses.clear(),n.defaults.clear(),mt(n,t)}let i={};for(let e of n.declarations.values())e.kind===`template`&&(i[e.identifier]=n.values.get(e.identifier)??null);return{templateValues:i,correctResponses:Object.fromEntries(n.correctResponses),defaults:Object.fromEntries(n.defaults),attempts:n.state.restarts+1,constraintsFailed:n.state.exhausted,messages:n.messages}}let bt=e=>e!=null&&e.cardinality===`single`&&(e.value===!0||e.value===`true`);function xt(e){let t=[],n=e=>{for(let r of e.children)r.kind===`element`&&(r.ns===`http://www.imsglobal.org/xsd/imsqtiasi_v3p0`&&r.name===`qti-end-attempt-interaction`&&t.push(r),n(r))};return n(e),t}let St=e=>e?.trim()===`true`||e?.trim()===`1`;function Ct(e,t={}){let n=St(e.attributes.adaptive),r=0,{trace:i,...a}=t,o={...a,...i?{trace:e=>{i({...e,attempt:r})}}:{}},s=t.templateValues===void 0&&t.correctResponses===void 0&&t.defaults===void 0?yt(e,o):void 0,c=t.templateValues??s?.templateValues??{},l=t.correctResponses??s?.correctResponses??{},u=t.defaults??s?.defaults??{},d=ce(e,[]),f=xt(e),p=new Set(f.map(e=>e.attributes[`response-identifier`]??``)),ee=(n,r,i,a,s)=>vt(e,{...o,responses:n,templateValues:c,correctResponses:l,defaults:u,...r?{outcomes:r}:{},variables:{...t.variables,numAttempts:{cardinality:`single`,baseType:`integer`,value:i},duration:y(a),completionStatus:g(`identifier`,s)}}),m=ft(e,{...o,templateValues:c,correctResponses:l,defaults:u}),h={};for(let e of m.declarations.values())e.kind===`outcome`&&(h[e.identifier]=m.values.get(e.identifier)??null);let v=`initial`,b=0,x=0,S=`not_attempted`,C={},w={...h},T=[],te,E=0,D=!1,O=t.maxAttempts??1;return{adaptive:n,get state(){return v},get numAttempts(){return b},get duration(){return x},get completionStatus(){return S},get responses(){return C},templateValues:c,correctResponses:l,get outcomes(){return w},get reportedOutcomes(){return(n||O>1?w:te)??w},attempts:T,submit(e={},t={}){if(v===`closed`)return{attempt:T.length+1,counted:!1,outcomes:{...w,completionStatus:g(`identifier`,S)},messages:[{code:`rp.session-closed`,params:{}}],closed:!0};let i=f.filter(t=>bt(e[t.attributes[`response-identifier`]??``])),a=!(i.length>0&&i.every(e=>e.attributes[`count-attempt`]?.trim()===`false`));v===`initial`&&(v=`interacting`,S=`unknown`),D?D=!1:b+=1,a?E+=1:D=!0,x+=t.duration??0;let o=Object.fromEntries(Object.entries(C).filter(([e])=>!p.has(e))),s=Object.fromEntries([...p].map(t=>[t,_(bt(e[t]))]));r=T.length+1;let c=ee({...o,...e,...s},n?{...w}:void 0,b,x,S),{completionStatus:l,...u}=c.outcomes;w=u,l&&l.cardinality===`single`&&typeof l.value==`string`&&(S=l.value),te??={...w},C={};for(let e of d.values())e.kind===`response`&&(C[e.identifier]=c.values.get(e.identifier)??null);n&&S===`completed`&&(v=`closed`),!n&&O>0&&E>=O&&(v=`closed`);let m={attempt:T.length+1,counted:a,outcomes:{...w,completionStatus:g(`identifier`,S)},messages:c.messages,closed:v===`closed`};return T.push(m),m}}}let wt={INF:1/0,"-INF":-1/0,NaN:NaN},Tt=e=>e===`float`||e===`duration`,Et=(e,t)=>Tt(e)&&typeof t==`string`&&t in wt?wt[t]:t,Dt=(e,t)=>{if(Tt(e)&&typeof t==`number`){if(t===1/0)return`INF`;if(t===-1/0)return`-INF`;if(Number.isNaN(t))return`NaN`}return t};function Ot(e){return e===null?null:e.cardinality===`record`?{cardinality:`record`,value:Object.fromEntries(Object.entries(e.value).map(([e,t])=>[e,{baseType:t.baseType,value:Et(t.baseType,t.value)}]))}:e.cardinality===`single`?{...e,value:Et(e.baseType,e.value)}:{...e,value:e.value.map(t=>Et(e.baseType,t))}}function kt(e){return e===null?null:e.cardinality===`record`?{cardinality:`record`,value:Object.fromEntries(Object.entries(e.value).map(([e,t])=>[e,{baseType:t.baseType,value:Dt(t.baseType,t.value)}]))}:e.cardinality===`single`?{...e,value:Dt(e.baseType,e.value)}:{...e,value:e.value.map(t=>Dt(e.baseType,t))}}function At(e){let t=e|0;return()=>{t=t+1831565813|0;let e=Math.imul(t^t>>>15,1|t);return e=e+Math.imul(e^e>>>7,61|e)^e,((e^e>>>14)>>>0)/4294967296}}return e.createItemSession=Ct,e.decodeValue=Ot,e.encodeValue=kt,e.parseItem=u,e.runTemplateProcessing=yt,e.seededRandom=At,e})({});
+</script>
+<script>
+/* Formulas in the notation of the scoring workbook (ADR 0034): a small reader and writer for what this prototype needs.
+   A formula becomes a tree of QTI expressions {q, at, ops}; the XML is written from the tree. No evaluation here: values come from the engine. */
+function X(q, at, ops) { return { q: q, at: at || {}, ops: ops || [] }; }
+var FUNCS = {
+  RANDBETWEEN: function (a) { return X('qti-random-integer', { min: lit(a[0]), max: lit(a[1]), step: a[2] ? lit(a[2]) : null }); },
+  RANDFLOAT: function (a) { return X('qti-random-float', { min: lit(a[0]), max: lit(a[1]) }); },
+  RANDOMOF: function (a) { return X('qti-random', {}, [X('qti-multiple', {}, a)]); },
+  MOD: function (a) { return X('qti-integer-modulus', {}, a); }, DIV: function (a) { return X('qti-integer-divide', {}, a); },
+  ROUND: function (a) { return X('qti-round', {}, a); }, TRUNC: function (a) { return X('qti-truncate', {}, a); }, TOFLOAT: function (a) { return X('qti-integer-to-float', {}, a); },
+  ROUNDTO: function (a) { return X('qti-round-to', { 'rounding-mode': 'decimalPlaces', figures: lit(a[1]) }, [a[0]]); },
+  MIN: function (a) { return X('qti-min', {}, a); }, MAX: function (a) { return X('qti-max', {}, a); }, SUM: function (a) { return X('qti-sum', {}, a); }, PRODUCT: function (a) { return X('qti-product', {}, a); },
+  ABS: function (a) { return X('qti-math-operator', { name: 'abs' }, a); }, POWER: function (a) { return X('qti-power', {}, a); },
+  AND: function (a) { return X('qti-and', {}, a); }, OR: function (a) { return X('qti-or', {}, a); }, NOT: function (a) { return X('qti-not', {}, a); }, ISNULL: function (a) { return X('qti-is-null', {}, a); }
+};
+var ARITY = { RANDBETWEEN: [2, 3], RANDFLOAT: [2, 2], MOD: [2, 2], DIV: [2, 2], ROUND: [1, 1], TRUNC: [1, 1], TOFLOAT: [1, 1], ROUNDTO: [2, 2], ABS: [1, 1], POWER: [2, 2], NOT: [1, 1], ISNULL: [1, 1] };
+/* an attribute takes a number or the name of a variable (TPL-02) */
+function lit(n) { if (n.q === 'qti-base-value') return n.at.value; if (n.q === 'qti-variable') return n.at.identifier; throw new Error('Here a number or the name of a variable is needed, not a calculation.'); }
+function parseFormula(src) {
+  var toks = [], m, re = /\s*(?:(\d+\.\d+|\d+)|("(?:[^"]*)")|(#[A-Za-z_][\w.-]*)|([A-Za-z_][\w.]*)|(<>|<=|>=|[-+*\/×÷=<>(),;]))/y, pos = 0;
+  src = String(src).replace(/^\s*=/, '');
+  while (pos < src.length) { if (/^\s*$/.test(src.slice(pos))) break; re.lastIndex = pos; m = re.exec(src); if (!m) throw new Error('This cannot be read: “' + src.slice(pos).trim().slice(0, 12) + '”.'); pos = re.lastIndex; toks.push(m[1] ? { t: 'num', v: m[1] } : m[2] ? { t: 'str', v: m[2].slice(1, -1) } : m[3] ? { t: 'id', v: m[3].slice(1) } : m[4] ? { t: 'name', v: m[4] } : { t: m[5] === '×' ? '*' : m[5] === '÷' ? '/' : m[5] === ';' ? ',' : m[5] }); }
+  var i = 0, peek = function () { return toks[i] || { t: 'end' }; }, eat = function (t) { if (peek().t !== t) throw new Error(t === ')' ? 'A closing bracket is missing.' : 'Expected ' + t + '.'); return toks[i++]; };
+  function cmp() { var a = add(), t = peek().t, map = { '<': 'qti-lt', '<=': 'qti-lte', '>': 'qti-gt', '>=': 'qti-gte' }; if (t === '=' || t === '<>') { i++; var b = add(), e = X('qti-match', { op: 1 }, [a, b]); return t === '=' ? e : X('qti-not', {}, [e]); } if (map[t]) { i++; return X(map[t], {}, [a, add()]); } return a; }
+  function add() { var a = mul(); while (peek().t === '+' || peek().t === '-') { var t = toks[i++].t, b = mul(); a = t === '+' ? (a.q === 'qti-sum' && !a.par ? (a.ops.push(b), a) : X('qti-sum', {}, [a, b])) : X('qti-subtract', {}, [a, b]); } return a; }
+  function mul() { var a = un(); while (peek().t === '*' || peek().t === '/') { var t = toks[i++].t, b = un(); a = t === '*' ? (a.q === 'qti-product' && !a.par ? (a.ops.push(b), a) : X('qti-product', {}, [a, b])) : X('qti-divide', {}, [a, b]); } return a; }
+  function un() { if (peek().t === '-') { i++; var n = un(); if (n.q === 'qti-base-value') { n.at.value = '-' + n.at.value; return n; } return X('qti-subtract', {}, [X('qti-base-value', { 'base-type': 'integer', value: '0' }), n]); } return prim(); }
+  function prim() {
+    var t = toks[i++]; if (!t) throw new Error('The formula stops too early.');
+    if (t.t === 'num') return X('qti-base-value', { 'base-type': t.v.indexOf('.') >= 0 ? 'float' : 'integer', value: t.v });
+    if (t.t === 'str') return X('qti-base-value', { 'base-type': 'string', value: t.v });
+    if (t.t === 'id') return X('qti-base-value', { 'base-type': 'identifier', value: t.v });
+    if (t.t === '(') { var e = cmp(); eat(')'); e.par = 1; return e; }
+    if (t.t === 'name') {
+      if (/^(TRUE|FALSE)$/.test(t.v)) return X('qti-base-value', { 'base-type': 'boolean', value: t.v.toLowerCase() });
+      if (peek().t !== '(') return X('qti-variable', { identifier: t.v });
+      var f = t.v.toUpperCase(), args = []; if (!FUNCS[f]) throw new Error('There is no function ' + t.v + '. Known here: ' + Object.keys(FUNCS).join(', ') + '.'); i++;
+      if (peek().t !== ')') { args.push(cmp()); while (peek().t === ',') { i++; args.push(cmp()); } } eat(')');
+      var ar = ARITY[f]; if (ar && (args.length < ar[0] || args.length > ar[1])) throw new Error(f + ' takes ' + (ar[0] === ar[1] ? ar[0] : ar[0] + ' or ' + ar[1]) + ' value' + (ar[1] === 1 ? '' : 's') + '.'); if (!args.length) throw new Error(f + ' needs at least one value.');
+      return FUNCS[f](args);
+    }
+    throw new Error('Unexpected “' + t.t + '”.');
+  }
+  var out = cmp(); if (i < toks.length) throw new Error('Unexpected “' + (toks[i].v || toks[i].t) + '” after the formula.'); return out;
+}
+/* kind of value a tree gives: {bt, card}; vars = {name: {bt, card}}. Throws with plain words when the parts do not go together (EXPR-01). */
+function typeOf(n, vars) {
+  var T = function (bt, card) { return { bt: bt, card: card || 'single' }; }, ts = n.ops.map(function (o) { return typeOf(o, vars); }), num = function (t) { return t.card === 'single' && (t.bt === 'integer' || t.bt === 'float'); }, allNum = function (what) { ts.forEach(function (t) { if (!num(t)) throw new Error(what + ' needs numbers, and one part is a ' + words(t) + '.'); }); }, ints = function () { return ts.every(function (t) { return t.bt === 'integer'; }); };
+  switch (n.q) {
+    case 'qti-base-value': return T(n.at['base-type']);
+    case 'qti-variable': if (!vars[n.at.identifier]) throw new Error('There is no value called ' + n.at.identifier + '.'); return vars[n.at.identifier];
+    case 'qti-random-integer': return T('integer'); case 'qti-random-float': return T('float');
+    case 'qti-multiple': if (ts.some(function (t) { return t.bt !== ts[0].bt; })) throw new Error('The values of a list must all be of one kind.'); return T(ts[0].bt, 'multiple');
+    case 'qti-random': return T(ts[0].bt);
+    case 'qti-sum': case 'qti-product': case 'qti-subtract': case 'qti-min': case 'qti-max': allNum('A calculation'); return T(ints() ? 'integer' : 'float');
+    case 'qti-divide': case 'qti-power': allNum('A calculation'); return T('float');
+    case 'qti-integer-modulus': case 'qti-integer-divide': allNum('MOD and DIV'); if (!ints()) throw new Error('MOD and DIV work on whole numbers only; use ROUND or TRUNC first.'); return T('integer');
+    case 'qti-round': case 'qti-truncate': allNum('Rounding'); return T('integer');
+    case 'qti-integer-to-float': if (ts[0].bt !== 'integer') throw new Error('TOFLOAT needs a whole number.'); return T('float');
+    case 'qti-round-to': allNum('Rounding'); return T('float');
+    case 'qti-math-operator': allNum('ABS'); return T('float');
+    case 'qti-lt': case 'qti-lte': case 'qti-gt': case 'qti-gte': allNum('Comparing'); return T('boolean');
+    case 'qti-match': if (ts[0].bt !== ts[1].bt && !(num(ts[0]) && num(ts[1]))) throw new Error('A ' + words(ts[0]) + ' cannot be compared with a ' + words(ts[1]) + '.'); return T('boolean');
+    case 'qti-and': case 'qti-or': case 'qti-not': ts.forEach(function (t) { if (t.bt !== 'boolean') throw new Error('AND, OR and NOT need conditions (yes or no), and one part is a ' + words(t) + '.'); }); return T('boolean');
+    case 'qti-is-null': return T('boolean');
+  }
+  throw new Error('Unknown part ' + n.q);
+}
+function words(t) { var b = { integer: 'whole number', float: 'number with decimals', boolean: 'yes or no', identifier: 'name', string: 'text' }[t.bt] || t.bt; return t.card === 'single' ? b : 'list of ' + b + 's'; }
+/* the formula again, as the workbook shows it */
+var INFIX = { 'qti-sum': ' + ', 'qti-product': ' * ', 'qti-subtract': ' - ', 'qti-divide': ' / ', 'qti-lt': ' < ', 'qti-lte': ' <= ', 'qti-gt': ' > ', 'qti-gte': ' >= ', 'qti-match': ' = ', 'qti-equal': ' = ' }, PREC = { 'qti-product': 3, 'qti-divide': 3, 'qti-sum': 2, 'qti-subtract': 2 };
+function fmt(n, parent) {
+  var a = n.at, fn = function (name, args) { return name + '(' + args.join(', ') + ')'; }, ops = function () { return n.ops.map(function (o) { return fmt(o, n); }); }, s;
+  if (n.q === 'qti-base-value') return a['base-type'] === 'identifier' ? '#' + a.value : a['base-type'] === 'string' ? '"' + a.value + '"' : a['base-type'] === 'boolean' ? a.value.toUpperCase() : a.value;
+  if (n.q === 'qti-variable') return a.identifier;
+  if (n.q === 'qti-not' && INFIX[n.ops[0].q] === ' = ') return n.ops[0].ops.map(function (o) { return fmt(o, n.ops[0]); }).join(' <> ');
+  if (INFIX[n.q]) { s = ops().join(INFIX[n.q]); return parent && (PREC[parent.q] || 1) >= (PREC[n.q] || 1) && PREC[n.q] && parent.q !== n.q ? '(' + s + ')' : s; }
+  if (n.q === 'qti-random-integer') return fn('RANDBETWEEN', [a.min, a.max].concat(a.step && a.step !== '1' ? [a.step] : []));
+  if (n.q === 'qti-random-float') return fn('RANDFLOAT', [a.min, a.max]);
+  if (n.q === 'qti-random') return fn('RANDOMOF', n.ops[0].ops.map(function (o) { return fmt(o); }));
+  if (n.q === 'qti-round-to') return fn('ROUNDTO', [fmt(n.ops[0]), a.figures]);
+  var name = { 'qti-integer-modulus': 'MOD', 'qti-integer-divide': 'DIV', 'qti-round': 'ROUND', 'qti-truncate': 'TRUNC', 'qti-integer-to-float': 'TOFLOAT', 'qti-min': 'MIN', 'qti-max': 'MAX', 'qti-math-operator': 'ABS', 'qti-power': 'POWER', 'qti-and': 'AND', 'qti-or': 'OR', 'qti-not': 'NOT', 'qti-is-null': 'ISNULL', 'qti-multiple': 'LIST' }[n.q];
+  return fn(name || n.q, ops());
+}
+function xe(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+/* XML; a comparison of numbers with decimals is written as qti-equal, everything else as qti-match (EXPR-03) */
+function exprXml(n, ind, vars) {
+  var q = n.q, at = '';
+  if (q === 'qti-match') { var t = n.ops.map(function (o) { try { return typeOf(o, vars).bt; } catch (e) { return ''; } }); if (t.indexOf('float') >= 0) { q = 'qti-equal'; if (t[0] !== t[1]) n = X('qti-match', {}, n.ops.map(function (o, i) { return t[i] === 'integer' ? X('qti-integer-to-float', {}, [o]) : o; })); } }
+  Object.keys(n.at).forEach(function (k) { if (k !== 'value' && k !== 'op' && n.at[k] != null && !(k === 'base-type' && q !== 'qti-base-value')) at += ' ' + k + '="' + xe(n.at[k]) + '"'; });
+  if (q === 'qti-base-value') return ind + '<qti-base-value' + at + '>' + xe(n.at.value) + '</qti-base-value>';
+  if (!n.ops.length) return ind + '<' + q + at + '/>';
+  return ind + '<' + q + at + '>\n' + n.ops.map(function (o) { return exprXml(o, ind + '  ', vars); }).join('\n') + '\n' + ind + '</' + q + '>';
+}
+/* Step 6, variant C: "Write one example, then let it vary". The page always shows a real draw; a number in the text becomes a value
+   that varies; the table under the page has the values as columns and the draws as rows. Every draw and score comes from the engine
+   of packages/qti-model (QtiRp), run on the XML this editor writes. */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function svg(id) { return '<svg class="i" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+function byId(id) { return document.getElementById(id); }
+var win = $('#win'), page = $('#page');
+function sayLive(t) { var l = $('#live'); l.textContent = ''; setTimeout(function () { l.textContent = t; }, 30); }
+function tell(t) { sayLive(t); $('#sb-msg').textContent = t; }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+var DONE = {}; function done(k) { DONE[k] = 1; $$('#path li').forEach(function (l) { l.classList.toggle('done', !!DONE[l.dataset.s]); }); }
+
+/* ---------- updating in place ---------- */
+function nodeKey(n) { return n.nodeType === 1 ? (n.id || '') : ''; }
+function morph(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.parentNode.replaceChild(b, a); return; }
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  var i, n; for (i = a.attributes.length - 1; i >= 0; i--) { n = a.attributes[i].name; if (!b.hasAttribute(n)) a.removeAttribute(n); }
+  for (i = 0; i < b.attributes.length; i++) if (a.getAttribute(b.attributes[i].name) !== b.attributes[i].value) a.setAttribute(b.attributes[i].name, b.attributes[i].value);
+  var typing = a === document.activeElement && S.dirty;
+  if (a.tagName === 'INPUT') { if (a.type === 'checkbox' || a.type === 'radio') a.checked = b.hasAttribute('checked'); else if (!typing && a.value !== (b.getAttribute('value') || '')) a.value = b.getAttribute('value') || ''; return; }
+  if (a.isContentEditable && typing) return;
+  morphKids(a, b);
+  if (a.tagName === 'SELECT') { var so = $('option[selected]', b); a.value = so ? so.value : a.options[0] ? a.options[0].value : ''; }
+}
+function morphKids(a, b) {
+  var list = Array.prototype.slice.call(b.childNodes), need = {}; list.forEach(function (n) { var k = nodeKey(n); if (k) need[k] = 1; });
+  var same = function (x, y) { return x.nodeType === y.nodeType && x.nodeName === y.nodeName && nodeKey(x) === nodeKey(y); };
+  list.forEach(function (bc, i) { var ac = a.childNodes[i], k = nodeKey(bc), m = null, j;
+    while (ac && !same(ac, bc) && !(nodeKey(ac) && need[nodeKey(ac)])) { a.removeChild(ac); ac = a.childNodes[i]; }
+    if (ac && same(ac, bc)) m = ac; else if (k) { for (j = i + 1; j < a.childNodes.length; j++) if (same(a.childNodes[j], bc)) { m = a.childNodes[j]; break; } if (m) while (a.childNodes[i] !== m) a.appendChild(a.childNodes[i]); }
+    if (m) morph(m, bc); else a.insertBefore(bc, ac || null); if (k) delete need[k]; });
+  while (a.childNodes.length > list.length) a.removeChild(a.lastChild);
+}
+function setHtml(root, html) { var t = document.createElement(root.tagName); t.innerHTML = html; morphKids(root, t); }
+
+/* ---------- model ---------- */
+var M, S = { sel: null, pop: null, view: 'page', undo: null, dirty: false, dock: 'draws', tryOn: null }, H = {};
+function uid(p) { M.n = (M.n || 0) + 1; return p + M.n; }
+function snap() { S.undo = JSON.stringify(M); }
+function v(id) { return M.vars.filter(function (x) { return x.id === id; })[0]; }
+function qs() { return M.blocks.filter(function (b) { return b.k === 'q'; }); }
+function conds() { var out = []; M.blocks.forEach(function (b) { if (b.k === 'tb' && b.when) out.push({ id: b.id, when: b.when }); if (b.choices) b.choices.forEach(function (c) { if (c.when) out.push({ id: c.id, when: c.when }); }); }); return out; }
+var KINDS = [['randint', 'a random whole number'], ['randfloat', 'a random number with decimals'], ['oneof', 'one of a list'], ['formula', 'worked out from other values'], ['fixed', 'always the same']];
+/* the formula that sets a value, in workbook notation */
+function varFormula(x) { return x.kind === 'randint' ? 'RANDBETWEEN(' + x.lo + ', ' + x.hi + (+x.step > 1 ? ', ' + x.step : '') + ')' : x.kind === 'randfloat' ? 'RANDFLOAT(' + x.lo + ', ' + x.hi + ')' : x.kind === 'oneof' ? 'RANDOMOF(' + x.list.split(/\s*;\s*/).filter(Boolean).map(function (s) { return isNaN(+s) ? (/^[A-Za-z_][\w.-]*$/.test(s) ? '#' + s : '"' + s + '"') : s; }).join(', ') + ')' : x.kind === 'formula' ? x.f : (isNaN(+x.f) ? '"' + x.f + '"' : x.f); }
+var OPS = [['even', 'is even'], ['odd', 'is odd'], ['ne', 'is not equal to'], ['eq', 'is equal to'], ['lt', 'is less than'], ['gt', 'is more than'], ['lte', 'is at most'], ['gte', 'is at least'], ['formula', 'fits the formula']];
+function condFormula(c) { return c.op === 'formula' ? c.f : c.op === 'even' ? 'MOD(' + c.l + ', 2) = 0' : c.op === 'odd' ? 'MOD(' + c.l + ', 2) = 1' : c.l + { ne: ' <> ', eq: ' = ', lt: ' < ', gt: ' > ', lte: ' <= ', gte: ' >= ' }[c.op] + c.r; }
+function condWords(c) { return c.op === 'formula' ? c.f : c.l + ' ' + OPS.filter(function (o) { return o[0] === c.op; })[0][1] + (c.op === 'even' || c.op === 'odd' ? '' : ' ' + c.r); }
+/* kinds of every value, in order: a value can only use the ones above it. errs: what is wrong with which one */
+function typesOf() {
+  var vars = {}, errs = {};
+  M.vars.forEach(function (x) { try { vars[x.id] = typeOf(parseFormula(varFormula(x)), vars); } catch (e) { errs[x.id] = e.message; vars[x.id] = { bt: 'integer', card: 'single' }; } });
+  qs().forEach(function (q) { vars[q.rid] = { bt: q.bt, card: 'single', resp: 1 }; });
+  return { vars: vars, errs: errs };
+}
+function showVar(id) { return 'SHOW_' + id; }
+
+/* ---------- XML: declarations, template processing, body, scoring ---------- */
+function isF(s) { return /^\s*=/.test(String(s)); }
+function xmlItem() {
+  var ty = typesOf(), vars = ty.vars, I = '    ', o = '<?xml version="1.0" encoding="UTF-8"?>\n<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd" identifier="' + M.ident + '" title="' + xe(M.title) + '" adaptive="false" time-dependent="false" xml:lang="en">\n';
+  var scored = qs().filter(function (q) { return q.correct !== ''; }), tp = [], ex = function (f, ind) { return exprXml(parseFormula(f), ind, vars); };
+  qs().forEach(function (q) { var kids = (q.def !== '' && !isF(q.def) ? '    <qti-default-value><qti-value>' + xe(q.def) + '</qti-value></qti-default-value>\n' : '') + (q.correct !== '' && !isF(q.correct) ? '    <qti-correct-response><qti-value>' + xe(q.correct) + '</qti-value></qti-correct-response>\n' : ''); o += '  <qti-response-declaration identifier="' + q.rid + '" cardinality="single" base-type="' + q.bt + '"' + (kids ? '>\n' + kids + '  </qti-response-declaration>' : '/>') + '\n'; });
+  o += '  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="' + scored.length + '">\n    <qti-default-value><qti-value>0</qti-value></qti-default-value>\n  </qti-outcome-declaration>\n  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">\n    <qti-default-value><qti-value>' + scored.length + '</qti-value></qti-default-value>\n  </qti-outcome-declaration>\n';
+  M.vars.forEach(function (x) { var t = vars[x.id]; o += '  <qti-template-declaration identifier="' + x.id + '" cardinality="' + t.card + '" base-type="' + t.bt + '"' + (x.paramVar ? ' param-variable="true"' : '') + (x.mathVar ? ' math-variable="true"' : '') + (x.def !== '' && x.def != null ? '>\n    <qti-default-value><qti-value>' + xe(x.def) + '</qti-value></qti-default-value>\n  </qti-template-declaration>' : '/>') + '\n'; });
+  conds().forEach(function (c) { o += '  <qti-template-declaration identifier="' + showVar(c.id) + '" cardinality="single" base-type="identifier"/>\n'; });
+  M.vars.forEach(function (x) { if (!ty.errs[x.id]) tp.push(I + '<qti-set-template-value identifier="' + x.id + '">\n' + ex(varFormula(x), I + '  ') + '\n' + I + '</qti-set-template-value>'); });
+  M.cons.forEach(function (c) { try { tp.push(I + '<qti-template-constraint>\n' + ex(condFormula(c), I + '  ') + '\n' + I + '</qti-template-constraint>'); } catch (e) { /* a draft: said in Problems */ } });
+  conds().forEach(function (c) { try { tp.push(I + '<qti-template-condition>\n' + I + '  <qti-template-if>\n' + ex(condFormula(c.when), I + '    ') + '\n' + I + '    <qti-set-template-value identifier="' + showVar(c.id) + '">\n' + I + '      <qti-base-value base-type="identifier">' + c.id + '</qti-base-value>\n' + I + '    </qti-set-template-value>\n' + I + '  </qti-template-if>\n' + I + '</qti-template-condition>'); } catch (e) { /* draft */ } });
+  qs().forEach(function (q) { try { if (isF(q.correct)) tp.push(I + '<qti-set-correct-response identifier="' + q.rid + '">\n' + ex(q.correct, I + '  ') + '\n' + I + '</qti-set-correct-response>'); if (isF(q.def)) tp.push(I + '<qti-set-default-value identifier="' + q.rid + '">\n' + ex(q.def, I + '  ') + '\n' + I + '</qti-set-default-value>'); } catch (e) { /* draft */ } });
+  if (tp.length) o += '  <qti-template-processing>\n' + tp.join('\n') + '\n  </qti-template-processing>\n';
+  var th = function (c) { return c.when ? ' template-identifier="' + showVar(c.id) + '"' + (c.when.sh === 'hide' ? ' show-hide="hide"' : ' show-hide="show"') : ''; };
+  var inline = function (html) { return html.replace(/<br>/g, '').replace(/&nbsp;/g, ' ').replace(/<span data-pv="(\w+)"><\/span>/g, function (m, id) { return '\u0001' + id + '\u0001'; }).replace(/<[^>]+>/g, '').replace(/\u0001(\w+)\u0001/g, function (m, id) { var p = M.pvs[id]; if (!p || !v(p.v)) return ''; var f = p.dec !== '' && p.dec != null ? '%.' + p.dec + 'f' : p.format; return '<qti-printed-variable identifier="' + p.v + '"' + (f ? ' format="' + xe(f) + '"' : '') + (p.base && p.base !== '10' ? ' base="' + xe(p.base) + '"' : '') + (p.index ? ' index="' + xe(p.index) + '"' : '') + (p.power ? ' power-form="true"' : '') + (p.field ? ' field="' + xe(p.field) + '"' : '') + (p.delimiter && p.delimiter !== ';' ? ' delimiter="' + xe(p.delimiter) + '"' : '') + (p.mapping && p.mapping !== '=' ? ' mapping-indicator="' + xe(p.mapping) + '"' : '') + '/>'; }); };
+  o += '  <qti-item-body>\n';
+  M.blocks.forEach(function (b) {
+    if (b.k === 'p') o += I + '<p>' + inline(b.html) + '</p>\n';
+    if (b.k === 'tb') o += I + '<qti-template-block' + th(b).replace(' show-hide', ' identifier="' + b.id + '" show-hide') + '>\n' + I + '  <qti-content-body><p>' + inline(b.html) + '</p></qti-content-body>\n' + I + '</qti-template-block>\n';
+    if (b.k === 'q' && b.choices) o += I + '<qti-choice-interaction response-identifier="' + b.rid + '" max-choices="1">\n' + I + '  <qti-prompt>' + inline(b.html) + '</qti-prompt>\n' + b.choices.map(function (c) { return I + '  <qti-simple-choice identifier="' + c.id + '"' + th(c) + '>' + xe(c.text) + '</qti-simple-choice>'; }).join('\n') + '\n' + I + '</qti-choice-interaction>\n';
+    if (b.k === 'q' && !b.choices) o += I + '<p>' + inline(b.html) + ' <qti-text-entry-interaction response-identifier="' + b.rid + '" expected-length="6"/></p>\n';
+  });
+  o += '  </qti-item-body>\n';
+  if (scored.length) o += '  <qti-response-processing>\n' + I + '<qti-set-outcome-value identifier="SCORE">\n' + I + '  <qti-base-value base-type="float">0</qti-base-value>\n' + I + '</qti-set-outcome-value>\n' + scored.map(function (q) { var t = q.bt === 'float' ? 'qti-equal' : 'qti-match'; return I + '<qti-response-condition>\n' + I + '  <qti-response-if>\n' + I + '    <' + t + '>\n' + I + '      <qti-variable identifier="' + q.rid + '"/>\n' + I + '      <qti-correct identifier="' + q.rid + '"/>\n' + I + '    </' + t + '>\n' + I + '    <qti-set-outcome-value identifier="SCORE">\n' + I + '      <qti-sum>\n' + I + '        <qti-variable identifier="SCORE"/>\n' + I + '        <qti-base-value base-type="float">1</qti-base-value>\n' + I + '      </qti-sum>\n' + I + '    </qti-set-outcome-value>\n' + I + '  </qti-response-if>\n' + I + '</qti-response-condition>'; }).join('\n') + '\n  </qti-response-processing>\n';
+  return o + '</qti-assessment-item>\n';
+}
+
+/* ---------- draws: the engine runs the template processing of the XML above, with a seed per draw ---------- */
+var CACHE = { xml: '', root: null, d: {} };
+function itemRoot() { var x = xmlItem(); if (CACHE.xml !== x) { CACHE = { xml: x, d: {}, root: null }; try { CACHE.root = QtiRp.parseItem(x).root; } catch (e) { CACHE.err = String(e.message || e); } } return CACHE.root; }
+function draw(seed) {
+  var root = itemRoot(); if (!root) return { vals: {}, correct: {}, tries: 0, failed: false, err: CACHE.err };
+  if (!CACHE.d[seed]) { try { var r = QtiRp.runTemplateProcessing(root, { random: QtiRp.seededRandom(seed) }); CACHE.d[seed] = { raw: r, vals: r.templateValues, correct: r.correctResponses, defaults: r.defaults, tries: r.attempts, failed: r.constraintsFailed, msgs: r.messages.map(function (m) { return m.code || m.message; }) }; } catch (e) { CACHE.d[seed] = { vals: {}, correct: {}, tries: 0, failed: false, err: String(e.message || e) }; } }
+  return CACHE.d[seed];
+}
+function cur() { return draw(M.draws[M.cur].seed); }
+function scalar(val) { return val == null ? null : val.value; }
+function plain(val) { var s = scalar(val); return s == null ? '–' : Array.isArray(s) ? s.join('; ') : typeof s === 'number' ? String(+s.toFixed(6)) : String(s); }
+/* how a value is printed in the text (qti-printed-variable): done by the player, shown here the same way */
+function printed(p, val) {
+  var s = scalar(val); if (s == null) return ''; if (Array.isArray(s)) { if (p.index) s = s[+p.index - 1]; else return s.join(p.delimiter || ';'); } if (typeof s !== 'number') return String(s);
+  if (p.dec !== '' && p.dec != null) return s.toFixed(+p.dec); if (p.base && p.base !== '10' && Number.isInteger(s)) return s.toString(+p.base);
+  var m = /^%(?:\.(\d+))?([dfiexX])$/.exec(p.format || ''); if (m) return m[2] === 'e' ? s.toExponential(m[1] ? +m[1] : 6) : /[xX]/.test(m[2]) ? Math.round(s).toString(16) : m[2] === 'f' ? s.toFixed(m[1] ? +m[1] : 6) : String(Math.round(s));
+  if (p.power) { var e = s.toExponential().split('e'); return e[0] + ' × 10^' + (+e[1]); } return String(+s.toFixed(6));
+}
+function condTrue(c, d) { var val = d.vals[showVar(c.id)], on = scalar(val) === c.id; return c.when.sh === 'hide' ? !on : on; }
+function newSeed() { M.seedN = (M.seedN || 100) + 37; return M.seedN; }
+function redraw() { M.draws.forEach(function (d) { if (!d.locked) d.seed = newSeed(); }); }
+/* your own example: look for the draw that gives exactly the numbers you typed, and lock it as draw 1 */
+function keepExample() {
+  var ids = Object.keys(M.example || {}).filter(function (id) { return v(id); }); if (!ids.length) return '';
+  for (var s = 1; s <= 4000; s++) { var d = draw(s); if (ids.every(function (id) { return String(scalar(d.vals[id])) === String(M.example[id]); })) { M.draws[0] = { seed: s, locked: true, mine: true }; return ' Draw 1 is your own example, locked.'; } }
+  M.draws[0].mine = false; return ' Your own example no longer fits; draw 1 is another one.';
+}
+
+/* ---------- problems ---------- */
+function problems() {
+  var out = [], ty = typesOf(), used = {}, all = JSON.stringify([M.vars.map(varFormula), M.cons.map(condFormula), conds().map(function (c) { return condFormula(c.when); }), qs().map(function (q) { return [q.correct, q.def]; })]);
+  Object.keys(M.pvs).forEach(function (id) { if (blockOfPv(id)) used[M.pvs[id].v] = 1; });
+  M.vars.forEach(function (x) { if (ty.errs[x.id]) out.push({ sev: 'e', rule: 'EXPR-01', text: 'The value ' + x.id + ' cannot be worked out: ' + ty.errs[x.id] + ' It is a draft and not in the file.', sel: 'v:' + x.id }); else if (!used[x.id] && !new RegExp('\\b' + x.id + '\\b').test(all.replace(new RegExp('"' + x.id + '"', 'g'), ''))) out.push({ sev: 'h', rule: '', text: 'The value ' + x.id + ' is not used in the text, in a formula or in a condition.', sel: 'v:' + x.id });
+    if (x.kind !== 'fixed' && x.kind !== 'formula' && +x.hi < +x.lo && x.kind !== 'oneof') out.push({ sev: 'e', rule: '', text: x.id + ' runs from ' + x.lo + ' to ' + x.hi + ': the end lies before the start.', sel: 'v:' + x.id }); });
+  var fails = M.draws.filter(function (d) { return draw(d.seed).failed; }).length, e0 = cur().err;
+  if (e0) out.push({ sev: 'e', rule: '', text: 'The engine cannot run this item: ' + e0, sel: null });
+  if (fails) out.push({ sev: 'w', rule: 'ADR 0014', text: 'For ' + fails + ' of the ' + M.draws.length + ' draws no values fit the conditions after 100 tries. A student then gets the starting values. Loosen a condition, or give the values a starting value.', sel: 'cons' });
+  M.cons.forEach(function (c, i) { try { if (typeOf(parseFormula(condFormula(c)), ty.vars).bt !== 'boolean') throw new Error('It gives a ' + words(typeOf(parseFormula(condFormula(c)), ty.vars)) + ', not yes or no.'); } catch (e) { out.push({ sev: 'e', rule: 'RP-03', text: 'The condition “' + condWords(c) + '” cannot be used: ' + e.message, sel: 'cons' }); } });
+  qs().forEach(function (q) { if (q.correct !== '' && !isF(q.correct) && M.vars.some(function (x) { return x.kind !== 'fixed'; })) out.push({ sev: 'w', rule: '', text: 'The correct answer of “' + q.label + '” is ' + q.correct + ' in every draw, while the numbers in the text change. Type = and a formula.', sel: q.id });
+    if (isF(q.correct)) { try { var t = typeOf(parseFormula(q.correct), ty.vars); if (t.bt !== q.bt) out.push({ sev: 'e', rule: 'TPL-01', text: 'The formula of the correct answer gives a ' + words(t) + ', but the answer box takes a ' + words({ bt: q.bt, card: 'single' }) + '.', sel: q.id }); } catch (e) { out.push({ sev: 'e', rule: 'EXPR-01', text: 'The formula of the correct answer cannot be read: ' + e.message, sel: q.id }); } } });
+  var rank = { e: 0, w: 1, n: 2, h: 3 }; return out.sort(function (a, b) { return rank[a.sev] - rank[b.sev]; });
+}
+
+/* ---------- the page ---------- */
+function fS(id, val, opts, label, fn) { H[id] = fn; return '<select class="sf" id="' + id + '" aria-label="' + esc(label) + '">' + opts.map(function (p) { return '<option value="' + esc(p[0]) + '"' + (String(val) === String(p[0]) ? ' selected' : '') + '>' + esc(p[1]) + '</option>'; }).join('') + '</select>'; }
+function fT(id, val, label, fn, cls, ph) { H[id] = fn; return '<input class="sf ' + (cls || '') + '" type="text" id="' + id + '" value="' + esc(val) + '" aria-label="' + esc(label) + '" autocomplete="off" spellcheck="false"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>'; }
+var SENT = { 'tpl.value.range': '{name} is {kind} from {from} to {to}.', 'tpl.value.list': '{name} is {kind}: {list}.', 'tpl.value.formula': '{name} is {kind}: = {formula}', 'tpl.value.fixed': '{name} is {kind}: {value}.', 'tpl.print': 'Here it is shown {decimals}.', 'tpl.answer': 'The correct answer is {answer} {now}', 'tpl.when': 'Show this {showHide} {value} {is} {other}', 'tpl.only': 'Only use draws where {value} {is} {other}' };
+function fill(key, parts) { return SENT[key].replace(/\{(\w+)\}/g, function (m, n) { return parts[n] == null ? '' : parts[n]; }); }
+function rename(x, nv) { nv = nv.trim(); if (!/^[A-Za-z_][\w]*$/.test(nv)) return { err: 'A name starts with a letter and has letters, digits and _ only.' }; if (nv !== x.id && (v(nv) || qs().some(function (q) { return q.rid === nv; }) || /^(SCORE|MAXSCORE|numAttempts|duration|completionStatus)$/.test(nv) || FUNCS[nv.toUpperCase()])) return { err: 'The name ' + nv + ' is already in use (DECL-01).' }; var re = new RegExp('\\b' + x.id + '\\b', 'g'), old = x.id; M.vars.forEach(function (y) { if (y.f) y.f = y.f.replace(re, nv); ['lo', 'hi', 'step'].forEach(function (k) { if (y[k] === old) y[k] = nv; }); }); M.cons.concat(conds().map(function (c) { return c.when; })).forEach(function (c) { ['l', 'r', 'f'].forEach(function (k) { if (typeof c[k] === 'string') c[k] = c[k].replace(re, nv); }); }); qs().forEach(function (q) { ['correct', 'def'].forEach(function (k) { if (isF(q[k])) q[k] = q[k].replace(re, nv); }); }); Object.keys(M.pvs).forEach(function (k) { if (M.pvs[k].v === old) M.pvs[k].v = nv; }); if (M.example && old in M.example) { M.example[nv] = M.example[old]; delete M.example[old]; } x.id = nv; if (S.sel === 'v:' + old) S.sel = 'v:' + nv; return 'Renamed to ' + nv + '. Formulas and conditions follow.'; }
+function numOrVar(s, what) { s = String(s).trim(); if (s === '' || (isNaN(+s) && !v(s))) return { err: what + ' is a number, or the name of another value.' }; return null; }
+function setKind(x, k) { x.kind = k; if (k === 'randint') { x.lo = Math.round(+x.lo) || 2; x.hi = Math.round(+x.hi) || 9; } if (k === 'randfloat') { x.lo = x.lo || 1; x.hi = x.hi || 10; } if (k === 'oneof' && !x.list) x.list = '2; 4; 6'; if (k === 'formula' && !x.f) x.f = M.vars.filter(function (y) { return y !== x; }).slice(0, 2).map(function (y) { return y.id; }).join(' * ') || '1'; if (k === 'fixed' && (x.f == null || isNaN(+x.f))) x.f = '1'; return { randint: 'A whole number between the two ends, both included.', randfloat: 'Any number between the two ends. In the text, choose how many decimals to show.', oneof: 'One of the values of the list, each as likely. Separate them with ;', formula: 'Worked out from the values above it. Type a formula, as in a spreadsheet.', fixed: 'The same in every draw.' }[k]; }
+function valueSentence(x, pre) {
+  var P = { name: fT(pre + 'nm-' + x.id, x.id, 'Name of the value', function (nv) { return rename(x, nv); }, 'mono nm'), kind: fS(pre + 'kd-' + x.id, x.kind, KINDS, 'What kind of value', function (k) { return setKind(x, k); }) };
+  if (x.kind === 'randint' || x.kind === 'randfloat') { P.from = fT(pre + 'lo-' + x.id, x.lo, 'From', function (s) { var e = numOrVar(s, 'The start'); if (e) return e; x.lo = s.trim(); }, 'n'); P.to = fT(pre + 'hi-' + x.id, x.hi, 'To', function (s) { var e = numOrVar(s, 'The end'); if (e) return e; x.hi = s.trim(); }, 'n'); return fill('tpl.value.range', P); }
+  if (x.kind === 'oneof') { P.list = fT(pre + 'li-' + x.id, x.list, 'The list, values separated by ;', function (s) { if (!s.split(';').filter(function (z) { return z.trim(); }).length) return { err: 'Give at least one value.' }; x.list = s.trim(); }, 'wide'); return fill('tpl.value.list', P); }
+  var fx = function (s) { s = s.replace(/^\s*=/, '').trim(); try { var others = {}, ty = typesOf().vars; M.vars.slice(0, M.vars.indexOf(x)).forEach(function (y) { others[y.id] = ty[y.id]; }); typeOf(parseFormula(s), others); } catch (e) { return { err: e.message + (v((/called (\w+)/.exec(e.message) || [])[1]) ? ' It stands below this one: a value can only use the values above it.' : '') }; } x.f = s; };
+  if (x.kind === 'formula') { P.formula = fT(pre + 'fx-' + x.id, x.f, 'Formula', fx, 'mono wide'); return fill('tpl.value.formula', P); }
+  P.value = fT(pre + 'fx-' + x.id, x.f, 'Value', function (s) { if (!s.trim()) return { err: 'Give the value.' }; x.f = s.trim(); }, 'n'); return fill('tpl.value.fixed', P);
+}
+function condSentence(c, id, key, subject) {
+  var names = M.vars.map(function (x) { return [x.id, x.id]; }), P = { showHide: key === 'tpl.when' ? fS('c-sh-' + id, c.sh || 'show', [['show', 'only when'], ['hide', 'except when']], 'Only when or except when', function (s) { c.sh = s; }) : '',
+    value: c.op === 'formula' ? '' : fS('c-l-' + id, c.l, names, 'Which value', function (s) { c.l = s; }), is: fS('c-op-' + id, c.op, OPS, 'Compared how', function (s) { c.op = s; if (s === 'formula' && !c.f) c.f = c.l + ' > 0'; if (!c.r) c.r = '0'; }),
+    other: c.op === 'even' || c.op === 'odd' ? '' : c.op === 'formula' ? '= ' + fT('c-f-' + id, c.f, 'Formula that gives yes or no', function (s) { s = s.replace(/^\s*=/, '').trim(); try { if (typeOf(parseFormula(s), typesOf().vars).bt !== 'boolean') return { err: 'This formula gives a value, not yes or no. Compare it with something, for example ' + s + ' > 0.' }; } catch (e) { return { err: e.message }; } c.f = s; }, 'mono wide') : fT('c-r-' + id, c.r, 'A number or another value', function (s) { var e = numOrVar(s, 'This'); if (e) return e; c.r = s.trim(); }, 'n') };
+  return fill(key, P).replace('Show this ', 'Show this ' + (subject || '') + ' ');
+}
+function blockOfPv(id) { return M.blocks.filter(function (b) { return b.html && b.html.indexOf('data-pv="' + id + '"') >= 0; })[0]; }
+function chips(html, d, student) { return html.replace(/<span data-pv="(\w+)"><\/span>/g, function (m, id) { var p = M.pvs[id], x = p && v(p.v); if (!x) return ''; var val = printed(p, d.vals[x.id]); return student ? esc(val) : '<span class="pv' + (S.sel === 'pv:' + id ? ' is-sel' : '') + '" contenteditable="false" id="pv-' + id + '" data-pv="' + id + '" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="' + (S.pop === id) + '" aria-label="' + esc('Value ' + x.id + ': ' + (val || 'empty') + ' in this draw. ' + cap(KINDS.filter(function (k) { return k[0] === x.kind; })[0][1]) + '. Enter to change it.') + '" data-name="' + esc(x.id) + '">' + esc(val || '–') + '</span>'; }); }
+function popHtml(id) {
+  var p = M.pvs[id], x = v(p.v), t = typesOf().vars[x.id];
+  return '<div class="obj inpop is-sel" id="pop-' + id + '" role="dialog" aria-label="' + esc('The value ' + x.id) + '"><span class="otab" aria-hidden="true">' + svg('i-dice') + 'A value that varies</span><p class="sentence" id="sen-' + id + '">' + valueSentence(x, 's-') + '</p>' + (t.bt === 'float' || t.bt === 'integer' ? '<p class="sentence" id="sen2-' + id + '">' + fill('tpl.print', { decimals: fS('s-dec-' + id, p.dec == null ? '' : p.dec, [['', 'as it is'], ['0', 'without decimals'], ['1', 'with 1 decimal'], ['2', 'with 2 decimals'], ['3', 'with 3 decimals']], 'How many decimals are shown here', function (s) { p.dec = s; if (s !== '') p.format = ''; }) }) + '</p>' : '') + '<div class="ofoot"><span class="sum">In this draw: ' + esc(plain(cur().vals[x.id])) + '</span><button class="kbtn" type="button" id="pvdone-' + id + '" data-pvdone="' + id + '">Done</button></div></div>';
+}
+function renderPage() {
+  var d = cur(), h = '';
+  if (S.tryOn) { setHtml(page, tryHtml()); return; }
+  h += '<div class="banner" id="banner" role="note"><b>' + (M.vars.length ? 'This is draw ' + (M.cur + 1) + ' of ' + M.draws.length + (M.draws[M.cur].mine ? ', your own example' : '') + '.' : 'A fixed question.') + '</b> ' + (M.vars.length ? 'The numbers with a dotted line differ per student. Select a number and choose Make it vary to add one.' : 'Select a number in the text and choose <b>Make it vary</b> (Ctrl+Alt+V): the question then gets other numbers for every student.') + '</div><h2 class="ptitle2" id="pt" tabindex="-1">' + esc(M.title) + '</h2>';
+  M.blocks.forEach(function (b) {
+    var pops = ''; (b.html || '').replace(/data-pv="(\w+)"/g, function (m, id) { if (S.pop === id && M.pvs[id]) pops += popHtml(id); });
+    if (b.k === 'p') h += '<p class="blk" id="' + b.id + '" data-blk="' + b.id + '" contenteditable="true">' + chips(b.html, d) + '</p>' + pops;
+    if (b.k === 'tb') h += '<div class="obj tbo' + (S.sel === b.id ? ' is-sel' : '') + (condTrue(b, d) ? '' : ' off') + '" id="o-' + b.id + '" data-obj="' + b.id + '" tabindex="0" role="group" aria-roledescription="text for some draws" aria-label="' + esc('Text shown ' + (b.when.sh === 'hide' ? 'except when ' : 'only when ') + condWords(b.when) + '. ' + (condTrue(b, d) ? 'Shown' : 'Not shown') + ' in this draw.') + '"><span class="otab" aria-hidden="true">Text for some draws · ' + (condTrue(b, d) ? 'shown in this draw' : 'not in this draw') + '</span><p class="sentence" id="sen-' + b.id + '">' + condSentence(b.when, b.id, 'tpl.when', 'text') + '</p><p class="blk" id="' + b.id + '" data-blk="' + b.id + '" contenteditable="true" data-ph="Type the text">' + chips(b.html, d) + '</p>' + pops + '</div>';
+    if (b.k === 'q') {
+      h += '<div class="obj' + (S.sel === b.id ? ' is-sel' : '') + '" id="o-' + b.id + '" data-obj="' + b.id + '" tabindex="0" role="group" aria-roledescription="question" aria-label="' + esc((b.choices ? 'Choice question' : 'Answer box') + ': ' + b.label + (b.choices ? '' : '. Correct answer ' + (isF(b.correct) ? b.correct + ', in this draw ' + plain(d.correct[b.rid]) : b.correct || 'not set'))) + '"><span class="otab" aria-hidden="true">' + (b.choices ? 'Choice' : 'Answer box') + '</span><p class="blk prompt" id="' + b.id + '" data-blk="' + b.id + '" contenteditable="true">' + chips(b.html, d) + '</p>' + pops;
+      if (b.choices) h += '<ol class="rows">' + b.choices.map(function (c, i) { var on = !c.when || condTrue(c, d); return '<li class="row crow' + (on ? '' : ' off') + '" id="cr-' + c.id + '"><span class="gut"><span class="pos" aria-hidden="true">' + (i + 1) + '</span></span><span>' + esc(c.text) + (on ? '' : ' <span class="muted">· not in this draw</span>') + (c.when ? '<span class="sentence csen" id="sen-' + c.id + '">' + condSentence(c.when, c.id, 'tpl.when', 'answer') + '</span>' : '') + '</span><span class="key"><button class="kbtn" type="button" id="cw-' + c.id + '" data-when="' + c.id + '" aria-pressed="' + !!c.when + '">' + (c.when ? 'Always show' : 'Only in some draws…') + '<span class="sr">, answer ' + esc(c.text) + '</span></button></span></li>'; }).join('') + '</ol>';
+      else h += '<p class="arow"><span class="abox" aria-hidden="true">' + esc(isF(b.def) ? plain((d.defaults || {})[b.rid]) : b.def) + '</span></p><p class="sentence" id="sen-' + b.id + '">' + fill('tpl.answer', { answer: fT('q-co-' + b.id, b.correct, 'Correct answer: a number, or = and a formula', function (s) { return setCorrect(b, s); }, 'mono', 'a number, or = a formula'), now: isF(b.correct) ? '<span class="fix" id="now-' + b.id + '">→ ' + esc(plain(d.correct[b.rid])) + ' in this draw.</span>' : '<span class="fix">in every draw.</span>' }) + '</p>';
+      h += '</div>';
+    }
+  });
+  setHtml(page, h);
+}
+function setCorrect(q, s) { s = s.trim(); if (isF(s)) { try { var t = typeOf(parseFormula(s), typesOf().vars); if (t.card !== 'single' || !/integer|float/.test(t.bt)) return { err: 'The formula gives a ' + words(t) + '; an answer box needs a number.' }; var was = q.bt; q.bt = t.bt; q.correct = '=' + s.replace(/^\s*=\s*/, ''); return 'The correct answer follows the draw: ' + fmt(parseFormula(s)) + '.' + (was !== t.bt ? ' The answer box now takes a ' + words(t) + '.' : ''); } catch (e) { return { err: e.message }; } } if (s !== '' && isNaN(+s.replace(',', '.'))) return { err: 'A number, or = and a formula (for example =a*b).' }; q.correct = s.replace(',', '.'); if (s !== '') q.bt = /\./.test(q.correct) ? 'float' : 'integer'; }
+
+/* ---------- the draws: values as columns, draws as rows ---------- */
+function renderDock() {
+  var all = problems(), e = all.filter(function (p) { return p.sev === 'e'; }).length, w = all.filter(function (p) { return p.sev === 'w'; }).length, name = { e: 'Error', w: 'Warning', n: 'Note', h: 'Hint' };
+  $$('.dtab').forEach(function (b) { var on = b.dataset.dock === S.dock; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  setHtml(byId('dt-dr'), 'Draws (' + M.draws.length + ')'); setHtml(byId('dt-pr'), 'Problems (' + (e + w) + ')'); $('#probpanel').hidden = S.dock !== 'problems'; $('#drawpanel').hidden = S.dock !== 'draws';
+  setHtml($('#problems'), all.length ? all.map(function (p, i) { return '<li><span class="sev sev-' + (p.sev === 'e' || p.sev === 'w' ? p.sev : 'ok') + '">' + svg(p.sev === 'e' ? 'i-error' : p.sev === 'w' ? 'i-warn' : 'i-ok') + name[p.sev] + '</span><button type="button" id="prob-' + i + '" data-prob="' + i + '">' + esc(p.text) + '</button><span class="muted">' + p.rule + '</span></li>'; }).join('') : '<li><span class="sev sev-ok">' + svg('i-ok') + 'OK</span><span>No problems.</span><span></span></li>');
+  setHtml($('#sb-probs'), (e ? svg('i-error') : w ? svg('i-warn') : svg('i-ok')) + (e + w ? e + (e === 1 ? ' error' : ' errors') + ', ' + w + (w === 1 ? ' warning' : ' warnings') : 'No problems'));
+  var h = '<div class="consbar" id="consbar">' + M.cons.map(function (c, i) { return '<p class="sentence cons" id="sen-con' + i + '">' + condSentence(c, 'con' + i, 'tpl.only') + ' <button class="kbtn sq quiet" type="button" id="cx-' + i + '" data-delcon="' + i + '" aria-label="Remove this condition">×</button></p>'; }).join('') + '<span class="dbtns"><button class="kbtn" type="button" id="add-con"' + (M.vars.length ? '' : ' aria-disabled="true"') + '>' + svg('i-plus') + 'Only draws where…</button><button class="kbtn" type="button" id="redraw">' + svg('i-dice') + 'Draw again <kbd>F9</kbd></button><button class="kbtn" type="button" id="add-draw">' + svg('i-plus') + 'Draw</button></span></div>';
+  if (!M.vars.length) h += '<p class="muted" style="margin:6px 10px">Nothing varies yet, so every student gets the same question.</p>';
+  else h += '<table class="dtab2" id="dtable" aria-label="Draws: one row per draw, one column per value"><thead><tr><th scope="col">Draw</th>' + M.vars.map(function (x) { return '<th scope="col"><button type="button" class="vname" id="vh-' + x.id + '" data-selvar="' + x.id + '" aria-pressed="' + (S.sel === 'v:' + x.id) + '"><code>' + esc(x.id) + '</code></button><span class="muted vdef">' + esc(varFormula(x)) + '</span></th>'; }).join('') + qs().filter(function (q) { return !q.choices; }).map(function (q) { return '<th scope="col">Correct answer<span class="muted vdef">' + esc(isF(q.correct) ? q.correct : 'fixed') + '</span></th>'; }).join('') + (conds().length ? '<th scope="col">Shown only now</th>' : '') + '<th scope="col">Tries</th><th scope="col">Kept</th></tr></thead><tbody>' + M.draws.map(function (dr, i) { var d = draw(dr.seed), on = i === M.cur;
+    return '<tr id="dr-' + i + '" data-draw="' + i + '" class="' + (on ? 'is-sel' : '') + (dr.locked ? ' locked' : '') + '" tabindex="' + (on ? 0 : -1) + '" aria-selected="' + on + '"><th scope="row">' + (i + 1) + (dr.mine ? ' <span class="muted">your example</span>' : '') + '</th>' + M.vars.map(function (x) { return '<td>' + esc(plain(d.vals[x.id])) + '</td>'; }).join('') + qs().filter(function (q) { return !q.choices; }).map(function (q) { return '<td>' + esc(isF(q.correct) ? plain(d.correct[q.rid]) : q.correct || '–') + '</td>'; }).join('') + (conds().length ? '<td>' + (conds().filter(function (c) { return condTrue(c, d); }).map(function (c) { var ch = null; M.blocks.forEach(function (b) { (b.choices || []).forEach(function (z) { if (z.id === c.id) ch = z.text; }); }); return esc(ch ? '“' + ch + '”' : 'the extra text'); }).join(', ') || '–') + '</td>' : '') + '<td>' + (d.failed ? '<span class="warn-t">' + svg('i-warn') + 'none fits</span>' : d.tries) + '</td><td><button class="kbtn sq' + (dr.locked ? ' ok' : ' quiet') + '" type="button" id="lk-' + i + '" data-lock="' + i + '" aria-pressed="' + !!dr.locked + '" tabindex="-1" aria-label="' + (dr.locked ? 'kept' : 'keep') + ': draw ' + (i + 1) + ' stays when drawing again">' + (dr.locked ? svg('i-check') + 'kept' : 'keep') + '</button></td></tr>'; }).join('') + '</tbody></table><p class="muted" style="margin:4px 10px 6px">↑ ↓ shows a draw on the page · Space keeps it · F9 draws the others again · Delete removes it. “Tries” is how often the engine had to draw before the conditions fitted.</p>';
+  setHtml($('#drawpanel'), h);
+}
+
+/* ---------- the Rules tab of the workbook: template rules before, scoring after; one column per draw ---------- */
+function renderRules() {
+  var ty = typesOf(), rows = [], n = 0, ds = M.draws.map(function (d) { return draw(d.seed); }), cell = function (fn) { return ds.map(function (d) { return '<td>' + fn(d) + '</td>'; }).join(''); };
+  M.vars.forEach(function (x) { rows.push(['Set ' + x.id, ty.errs[x.id] ? '<span class="err">draft: ' + esc(ty.errs[x.id]) + '</span>' : esc(varFormula(x)), 'qti-set-template-value', cell(function (d) { return esc(plain(d.vals[x.id])); })]); });
+  M.cons.forEach(function (c) { rows.push(['Only if', esc(condFormula(c)), 'qti-template-constraint', cell(function (d) { return d.failed ? '<span class="warn-t">never</span>' : 'yes, try ' + d.tries; })]); });
+  conds().forEach(function (c) { rows.push(['If', esc(condFormula(c.when)), 'qti-template-condition › qti-template-if', cell(function (d) { return scalar(d.vals[showVar(c.id)]) === c.id ? 'yes' : 'no'; })]); rows.push(['&nbsp;&nbsp;&nbsp;Set ' + showVar(c.id), '#' + c.id, 'qti-set-template-value', cell(function (d) { return esc(plain(d.vals[showVar(c.id)])); })]); });
+  qs().forEach(function (q) { if (isF(q.correct)) rows.push(['Correct answer of ' + q.rid, esc(q.correct.replace(/^=/, '')), 'qti-set-correct-response', cell(function (d) { return esc(plain(d.correct[q.rid])); })]); if (isF(q.def)) rows.push(['Start value of ' + q.rid, esc(q.def.replace(/^=/, '')), 'qti-set-default-value', cell(function (d) { return esc(plain((d.defaults || {})[q.rid])); })]); });
+  var head = '<tr><th scope="col">#</th><th scope="col">Rule</th><th scope="col">Formula</th>' + M.draws.map(function (d, i) { return '<th scope="col">Draw ' + (i + 1) + '</th>'; }).join('') + '</tr>';
+  setHtml($('#rulesview'), '<div class="shead"><div class="layer"><b>' + (rows.length ? 'This item varies.' : 'A fixed item.') + '</b> The rules under “Before the question” run once for every student, before they see the question; the editor writes them from what you set on the page. The columns are the draws, worked out by the engine.</div></div><div class="wtabs" role="tablist" aria-label="Scoring workbook"><button class="wtab" role="tab" type="button" aria-selected="false" tabindex="-1" id="wt-p" data-off="1">Points</button><button class="wtab" role="tab" type="button" aria-selected="false" tabindex="-1" id="wt-v" data-off="1">Variables</button><button class="wtab" role="tab" type="button" aria-selected="true" tabindex="0" id="wt-r">Rules</button></div><table class="rtab" aria-label="Rules, from top to bottom"><thead>' + head + '</thead><tbody><tr class="rgroup"><th colspan="' + (3 + M.draws.length) + '" scope="colgroup">Before the question <span class="muted">· template processing</span></th></tr>' + (rows.map(function (r) { n++; return '<tr id="rr-' + n + '"><td class="muted">' + n + '</td><td>' + r[0] + '<span class="qn">' + r[2] + '</span></td><td><code>' + r[1] + '</code></td>' + r[3] + '</tr>'; }).join('') || '<tr><td></td><td colspan="' + (2 + M.draws.length) + '" class="muted">No rules: nothing varies.</td></tr>') + '</tbody><tbody><tr class="rgroup"><th colspan="' + (3 + M.draws.length) + '" scope="colgroup">After handing in <span class="muted">· scoring, standard form (ADR 0029)</span></th></tr><tr><td class="muted">' + (n + 1) + '</td><td>Set SCORE</td><td><code>0.0</code></td>' + cell(function () { return ''; }) + '</tr>' + qs().filter(function (q) { return q.correct !== ''; }).map(function (q, i) { return '<tr><td class="muted">' + (n + 2 + i) + '</td><td>If ' + q.rid + ' is the correct answer: SCORE + 1</td><td><code>' + q.rid + ' = CORRECT(' + q.rid + ')</code></td>' + cell(function (d) { return 'correct = ' + esc(isF(q.correct) ? plain(d.correct[q.rid]) : q.correct); }) + '</tr>'; }).join('') + '</tbody></table><p class="muted" style="margin:8px 0 0">The same treegrid, formula bar and functions as the scoring workbook of step 4 (ADR 0034) edit these rules; there the other template rules are added too: “Otherwise, if”, “Otherwise” (qti-template-else-if, qti-template-else) and “Stop making values” (qti-exit-template). This prototype shows the tab read-only.</p>');
+}
+
+/* ---------- properties ---------- */
+function fld(id, label, control, qn, help) { return '<div class="field"><label for="' + id + '">' + label + '</label>' + control + (qn ? '<span class="qn">' + qn + '</span>' : '') + (help ? '<span class="help">' + help + '</span>' : '') + '</div>'; }
+function row2(label, html, qn, help) { return '<div class="field top"><span>' + label + '</span><div>' + html + '</div>' + (qn ? '<span class="qn">' + qn + '</span>' : '') + (help ? '<span class="help">' + help + '</span>' : '') + '</div>'; }
+function pI(id, val, fn, extra) { H[id] = fn; return '<input class="inp" id="' + id + '" value="' + esc(val == null ? '' : val) + '"' + (extra || '') + ' autocomplete="off" spellcheck="false">'; }
+function pC(id, on, label, fn) { H[id] = fn; return '<label class="chkl"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '>' + label + '</label>'; }
+function renderProps() {
+  var keep = {}; Object.keys(H).forEach(function (k) { if (!/^p-/.test(k)) keep[k] = H[k]; }); H = keep;
+  var sel = S.sel || '', pv = sel.indexOf('pv:') === 0 && M.pvs[sel.slice(3)], x = sel.indexOf('v:') === 0 ? v(sel.slice(2)) : pv ? v(pv.v) : null, b = M.blocks.filter(function (z) { return z.id === sel; })[0], h, ty = typesOf();
+  if (x) { var t = ty.vars[x.id];
+    h = '<div class="ptitle"><b>Value ' + esc(x.id) + '</b><span class="muted">differs per student</span><span class="qn">qti-template-declaration</span></div><div class="fields"><div class="sub">1 · What it is</div><p class="sentence psen" id="psen">' + valueSentence(x, 'p-') + '</p>' + row2('In the file', '<div class="declbox"><code>' + esc(x.id) + ' = ' + esc(varFormula(x)) + '</code><br>' + words(t) + ' · <code>base-type="' + t.bt + '" cardinality="' + t.card + '"</code></div>', 'qti-set-template-value · identifier · base-type · cardinality', 'The kind follows from the formula.') + (x.kind === 'randint' ? fld('p-step', 'In steps of', pI('p-step', x.step || 1, function (s) { var e = numOrVar(s, 'The step'); if (e) return e; x.step = s.trim(); }), 'qti-random-integer step', 'From, to and step take a number or the name of another value.') : '') +
+      fld('p-def', 'Starting value', pI('p-def', x.def, function (s) { x.def = s.trim(); }, ' placeholder="none (empty)"'), 'qti-default-value', 'Used when no draw fits the conditions after 100 tries, and overridden from a test (step 8). Without one the value is empty then.') +
+      '<div class="sub">2 · Where it is used</div>' + row2('In the text', (Object.keys(M.pvs).filter(function (k) { return M.pvs[k].v === x.id && blockOfPv(k); }).length || 'not') + ' printed', 'qti-printed-variable') + '<div class="field"><span></span>' + pC('p-mv', x.mathVar, 'Also fill it in inside formulas on the page (MathML)', function (on) { x.mathVar = on; return on ? 'In a formula on the page, the letter ' + x.id + ' is replaced by the value. This is the only way to get a value into a formula.' : ''; }) + '<span class="qn">math-variable</span></div><div class="field"><span></span>' + pC('p-pv', x.paramVar, 'Pass it to embedded objects (rare)', function (on) { x.paramVar = on; }) + '<span class="qn">param-variable</span><span class="help">Replaces the value of a param with the same name in an object.</span></div>' + row2('Elsewhere', 'A custom question (PCI) can receive this value: Properties of that question (step 3c). A test can give it another starting value (step 8).', 'qti-template-variable · qti-template-default');
+    if (pv) h += '<div class="sub">3 · How it is printed here</div>' + fld('p-dec', 'Decimals', pI('p-dec', pv.dec, function (s) { if (s.trim() !== '' && !/^\d$/.test(s.trim())) return { err: '0 to 9, or empty for “as it is”.' }; pv.dec = s.trim(); if (pv.dec !== '') pv.format = ''; }, ' placeholder="as it is" inputmode="numeric"'), 'format="%.nf"') + fld('p-fmt', 'Own format', pI('p-fmt', pv.format, function (s) { if (s.trim() && !/^%/.test(s.trim())) return { err: 'A format starts with %, for example %.2f, %d or %e.' }; pv.format = s.trim(); if (pv.format) pv.dec = ''; }, ' placeholder="for example %05.1f"'), 'format', 'For numbers; as in a spreadsheet function.') + fld('p-base', 'Number base', pI('p-base', pv.base || 10, function (s) { if (!(+s >= 2 && +s <= 36) && !v(s.trim())) return { err: '2 to 36, or the name of a value.' }; pv.base = s.trim(); }), 'base', 'Whole numbers only: 2 writes it in binary.') + '<div class="field"><span></span>' + pC('p-pow', pv.power, 'Write large numbers as × 10ⁿ', function (on) { pv.power = on; }) + '<span class="qn">power-form</span></div>' + fld('p-idx', 'Which one of a list', pI('p-idx', pv.index, function (s) { pv.index = s.trim(); }, ' placeholder="all"'), 'index', 'For a list in order: 1 is the first. A number or the name of a value.') + fld('p-del', 'Between the values of a list', pI('p-del', pv.delimiter == null ? ';' : pv.delimiter, function (s) { pv.delimiter = s; }), 'delimiter') + fld('p-fld', 'Field of a record', pI('p-fld', pv.field, function (s) { pv.field = s.trim(); }, ' placeholder="all fields"'), 'field') + fld('p-map', 'Between name and value of a field', pI('p-map', pv.mapping == null ? '=' : pv.mapping, function (s) { pv.mapping = s; }), 'mapping-indicator');
+    h += '<div class="field"><span></span><button class="btn" type="button" id="p-delv">Make ' + esc(x.id) + ' fixed again</button></div></div>'; H['p-delv'] = function () { return unvary(x); };
+  } else if (b && b.k === 'q') h = '<div class="ptitle"><b>' + (b.choices ? 'Choice question' : 'Answer box') + '</b><span class="qn">' + (b.choices ? 'qti-choice-interaction' : 'qti-text-entry-interaction') + '</span></div><div class="fields">' + (b.choices ? row2('Answers in some draws', b.choices.filter(function (c) { return c.when; }).map(function (c) { return esc(c.text) + ': ' + (c.when.sh === 'hide' ? 'except when ' : 'only when ') + esc(condWords(c.when)) + '<br><code>template-identifier="' + showVar(c.id) + '" show-hide="' + (c.when.sh || 'show') + '"</code>'; }).join('<br>') || 'All answers show in every draw.', 'template-identifier · show-hide', 'The editor makes a hidden value per answer (a name, not a number: only a name can switch something on) and the rule that sets it. The same works for options of a dropdown, gaps, draggable texts and pictures, hot texts and hotspots.') : fld('p-co', 'Correct answer', pI('p-co', b.correct, function (s) { return setCorrect(b, s); }, ' placeholder="a number, or = a formula"'), 'qti-correct-response | qti-set-correct-response', 'A number is the same in every draw. = and a formula follows the draw.') + fld('p-de', 'Filled in beforehand', pI('p-de', b.def, function (s) { s = s.trim(); if (isF(s)) { try { typeOf(parseFormula(s), ty.vars); } catch (e) { return { err: e.message }; } } b.def = s; }, ' placeholder="nothing"'), 'qti-default-value | qti-set-default-value', 'Also takes = and a formula. The starting value of an outcome is set the same way in the workbook.') + row2('Answer is', words({ bt: b.bt, card: 'single' }) + ', from the correct answer', 'base-type (TPL-01)')) + '</div>';
+  else if (b && b.k === 'tb') h = '<div class="ptitle"><b>Text for some draws</b><span class="qn">qti-template-block</span></div><div class="fields">' + row2('Shown', esc((b.when.sh === 'hide' ? 'except when ' : 'only when ') + condWords(b.when)), 'template-identifier="' + showVar(b.id) + '" identifier="' + b.id + '" show-hide="' + (b.when.sh || 'show') + '"', 'No questions inside (SHOW-02). The same inside a line of text is qti-template-inline; inside instructions for the scorer it works the same.') + '<div class="field"><span></span><button class="btn" type="button" id="p-deltb">Delete this text</button></div></div>';
+  else h = '<div class="ptitle"><b>Item</b><span class="muted">' + esc(M.title) + '</span></div><div class="fields">' + row2('Varies', M.vars.length ? M.vars.length + ' values: ' + M.vars.map(function (y) { return esc(y.id); }).join(', ') + '. Each student gets their own draw; it stays the same for all their attempts.' : 'No: every student gets the same question.', 'qti-template-declaration · qti-template-processing') + row2('Copies', 'A system that makes copies beforehand gives every copy its own identifier and records the values used.', '') + row2('In a test', 'A test can set starting values and link values between items: step 8.', 'qti-template-default') + '</div>';
+  H['p-deltb'] = function () { M.blocks.splice(M.blocks.indexOf(b), 1); S.sel = null; return { say: 'Text deleted. Ctrl+Z puts it back.', focus: 'pt' }; };
+  setHtml($('#pb-p'), h);
+}
+function render() {
+  H = {};
+  setHtml($('#ctx'), '<button class="tbtn" type="button" tabindex="-1" id="vary">' + svg('i-dice') + 'Make it vary</button><button class="tbtn" type="button" tabindex="-1" id="ins-tb">' + svg('i-plus') + 'Text for some draws</button><button class="tbtn" type="button" tabindex="-1" id="try-btn" aria-pressed="' + !!S.tryOn + '">' + svg('i-play') + 'Try it</button>');
+  renderPage(); renderRules(); renderProps(); renderDock(); checkPaths();
+  if (S.view === 'xml') $('#altview').innerHTML = '<pre tabindex="0" role="region" aria-label="Item XML, read-only">' + esc(xmlItem()) + '</pre>';
+}
+
+/* ---------- changes ---------- */
+function apply(fn, val, el) {
+  snap(); var r = fn(val, el); if (r === false) return;
+  if (r && r.err) { S.undo = null; if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } tell(r.err); return; }
+  var ex = M.example && Object.keys(M.example).length && M.draws[0].mine ? keepExample() : ''; if (M.cur >= M.draws.length) M.cur = 0;
+  S.dirty = false; render();
+  if (r && r.focus && !(el && el.tagName === 'SELECT')) { var f = byId(r.focus); if (f) { f.focus(); if (r.select && f.select) f.select(); } }
+  setTimeout(function () { if (!document.activeElement || document.activeElement === document.body) { var g = byId('pv-' + S.pop) || byId('o-' + S.sel) || byId('pt'); if (g) g.focus(); } }, 0);
+  var msg = (typeof r === 'string' ? r : (r && r.say) || '') + (/no longer fits/.test(ex) ? ex : ''); if (msg.trim()) tell(msg.trim());
+}
+function htmlOf(el) { return el.innerHTML.replace(/<span class="pv[^>]*data-pv="(\w+)"[^>]*>[^<]*<\/span>/g, '<span data-pv="$1"></span>').replace(/<span data-mark="1"><\/span>/, '\u0002'); }
+/* make the selected number vary: it becomes a value with a name, and what you typed stays as your own example */
+function makeVary() {
+  var sel = window.getSelection(), node = sel.rangeCount ? sel.getRangeAt(0).commonAncestorContainer : null, el = node && (node.nodeType === 1 ? node : node.parentNode).closest && (node.nodeType === 1 ? node : node.parentNode).closest('[data-blk]');
+  if (!el || !el.isContentEditable) { tell('Put the cursor in the text first: select a number, or the place where a value should come.'); return; }
+  var r = sel.getRangeAt(0), text = r.toString().trim();
+  apply(function () {
+    var blk = M.blocks.filter(function (b) { return b.id === el.dataset.blk; })[0], names = 'abcdefghkmnpqrstuvwxyz'.split(''), name = names.filter(function (n) { return !v(n); })[0], num = text !== '' && !isNaN(+text.replace(',', '.')), val = num ? +text.replace(',', '.') : null, mark = document.createElement('span'); mark.setAttribute('data-mark', '1');
+    r.deleteContents(); r.insertNode(mark); var id = uid('pv'), x = { id: name, kind: 'randint', lo: 2, hi: 9, step: 1, list: '', f: '', def: '', mathVar: false, paramVar: false };
+    if (num && !Number.isInteger(val)) { x.kind = 'randfloat'; x.lo = Math.floor(val); x.hi = Math.floor(val) + 1; } else if (num && val > 9) { var p = Math.pow(10, String(Math.round(val)).length - 1); x.lo = p; x.hi = p * 10 - 1; } else if (num && val < 2) { x.lo = 0; } else if (!num && text) { x.kind = 'oneof'; x.list = text; }
+    blk.html = htmlOf(el).replace('\u0002', '<span data-pv="' + id + '"></span>'); M.vars.push(x); M.pvs[id] = { v: name, dec: num && !Number.isInteger(val) ? String((text.split(/[.,]/)[1] || '').length) : '', format: '', base: '', index: '', delimiter: ';', field: '', mapping: '=', power: false };
+    M.example = M.example || {}; if (text && !(num && !Number.isInteger(val))) M.example[name] = num ? val : text; if (!M.draws.length || !M.draws.some(function (d) { return d.locked && !d.mine; })) M.draws = [0, 1, 2, 3, 4].map(function (i) { return M.draws[i] && M.draws[i].locked ? M.draws[i] : { seed: newSeed(), locked: false }; }); M.draws[0].mine = true; M.cur = 0; var ex = keepExample(); S.pop = id; S.sel = 'pv:' + id;
+    return { say: (text ? '“' + text + '” is now the value ' + name + ': ' : 'A new value ' + name + ': ') + KINDS.filter(function (k) { return k[0] === x.kind; })[0][1] + (x.kind === 'oneof' ? '' : ' from ' + x.lo + ' to ' + x.hi) + '. Change its name or its ends here.' + ex, focus: 's-lo-' + name, select: true };
+  });
+}
+function unvary(x) { var d = cur(), val = plain(d.vals[x.id]); Object.keys(M.pvs).forEach(function (k) { if (M.pvs[k].v === x.id) { var b = blockOfPv(k); if (b) b.html = b.html.replace('<span data-pv="' + k + '"></span>', esc(printed(M.pvs[k], d.vals[x.id]))); delete M.pvs[k]; } }); M.vars.splice(M.vars.indexOf(x), 1); if (M.example) delete M.example[x.id]; S.pop = null; S.sel = null; return { say: x.id + ' is fixed again: the text has ' + val + '. Formulas that used it are drafts now (Problems). Ctrl+Z puts it back.', focus: 'pt' }; }
+function toggleWhen(cid) { apply(function () { var c = null; qs().forEach(function (q) { (q.choices || []).forEach(function (z) { if (z.id === cid) c = z; }); }); if (c.when) { c.when = null; return { say: 'This answer shows in every draw again.', focus: 'cw-' + cid }; } if (!M.vars.length) return { err: 'Nothing varies yet. Make a number in the text vary first.' }; c.when = { sh: 'show', l: M.vars[0].id, op: 'even', r: '0', f: '' }; return { say: 'This answer now shows only when ' + condWords(c.when) + '. Change the condition in the sentence under it. The table of draws says in which draws it shows.', focus: 'c-l-' + cid }; }); }
+
+/* ---------- try it: the item session of the engine, on the draw you are looking at ---------- */
+function tryHtml() {
+  var t = S.tryOn, d = cur(), h = '<div class="banner" role="note"><b>Trying draw ' + (M.cur + 1) + ' as a student.</b> The values stay the same for every attempt. <button class="kbtn" type="button" id="try-again">Start again</button> <button class="kbtn" type="button" id="try-stop">Back to editing (Esc)</button></div><h2 class="ptitle2" id="pt" tabindex="-1">' + esc(M.title) + '</h2>', off = t.res ? ' disabled' : '';
+  M.blocks.forEach(function (b) {
+    if (b.k === 'p') h += '<p>' + chips(b.html, d, true) + '</p>';
+    if (b.k === 'tb' && condTrue(b, d)) h += '<p>' + chips(b.html, d, true) + '</p>';
+    if (b.k === 'q' && b.choices) h += '<fieldset class="tq"><legend>' + chips(b.html, d, true) + '</legend>' + b.choices.filter(function (c) { return !c.when || condTrue(c, d); }).map(function (c) { return '<label class="chkl"><input type="radio" name="tr-' + b.rid + '" id="tr-' + b.rid + '-' + c.id + '" data-ans="' + b.rid + '" value="' + c.id + '"' + (t.ans[b.rid] === c.id ? ' checked' : '') + off + '>' + esc(c.text) + '</label>'; }).join('') + '</fieldset>';
+    if (b.k === 'q' && !b.choices) h += '<p><label for="tr-' + b.rid + '">' + chips(b.html, d, true) + '</label> <input class="inp" style="width:110px" id="tr-' + b.rid + '" data-ans="' + b.rid + '" value="' + esc(t.ans[b.rid] == null ? (isF(b.def) ? plain((d.defaults || {})[b.rid]) : b.def) : t.ans[b.rid]) + '"' + off + '></p>';
+  });
+  return h + '<p><button class="btn primary" type="button" id="try-submit"' + off + '>Hand in</button> <span id="try-state" class="' + (t.res ? (t.res.score >= t.res.max ? 'ok-t' : 'err-t') : 'muted') + '">' + (t.res ? 'Score ' + t.res.score + ' of ' + t.res.max + ' · ' + t.res.text : 'Not handed in yet.') + '</span></p>';
+}
+function trySubmit() {
+  var t = S.tryOn, d = cur(), root = itemRoot(), resp = {};
+  qs().forEach(function (q) { var el = byId('tr-' + q.rid), raw = q.choices ? t.ans[q.rid] : (el ? el.value : '').trim().replace(',', '.'); resp[q.rid] = raw == null || raw === '' || (!q.choices && isNaN(+raw)) ? null : { cardinality: 'single', baseType: q.bt, value: q.choices ? raw : q.bt === 'integer' ? Math.round(+raw) : +raw }; if (!q.choices) t.ans[q.rid] = raw; });
+  try { var s = QtiRp.createItemSession(root, { templateValues: d.raw.templateValues, correctResponses: d.raw.correctResponses, defaults: d.raw.defaults }), r = s.submit(resp), sc = scalar(r.outcomes.SCORE), mx = scalar(r.outcomes.MAXSCORE);
+    t.res = { score: sc, max: mx, text: qs().filter(function (q) { return q.correct !== ''; }).map(function (q) { return 'the correct answer in this draw is ' + (isF(q.correct) ? plain(d.correct[q.rid]) : q.correct); }).join('; ') + '. The item is ' + (s.state === 'closed' ? 'finished' : 'not finished') + '.' }; } catch (e) { t.res = { score: 0, max: 0, text: 'The engine stopped: ' + (e.message || e) }; }
+  M.tried = true; render(); tell('Handed in. Score ' + t.res.score + ' of ' + t.res.max + ': ' + t.res.text); byId('try-again').focus();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('focusin', function () { S.dirty = false; });
+document.addEventListener('input', function (e) { S.dirty = true; var t = e.target; if (t.dataset.blk && !S.tryOn) { var b = M.blocks.filter(function (z) { return z.id === t.dataset.blk; })[0]; b.html = htmlOf(t); if (b.k === 'q') b.label = t.textContent; } });
+win.addEventListener('change', function (e) { var t = e.target; if (t.dataset.ans && S.tryOn) { S.tryOn.ans[t.dataset.ans] = t.value; return; } if (H[t.id]) apply(H[t.id], t.type === 'checkbox' ? t.checked : t.value, t); });
+page.addEventListener('focusin', function (e) { if (S.tryOn) return; var pvEl = e.target.closest('[data-pv]'), pop = e.target.closest('.inpop'), o = e.target.closest('[data-obj]'), id = pop ? 'pv:' + pop.id.slice(4) : pvEl ? 'pv:' + pvEl.dataset.pv : o ? o.dataset.obj : null; if (id !== S.sel) { S.sel = id; if (S.pop && id !== 'pv:' + S.pop) S.pop = null; render(); } });
+win.addEventListener('click', function (e) {
+  var b = e.target.closest('button, [data-pv], tr[data-draw]'); if (!b) return; var d = b.dataset;
+  if (d.pvdone) { S.pop = null; render(); byId('pv-' + d.pvdone).focus(); }
+  else if (d.pv && b.classList.contains('pv')) openPop(d.pv);
+  else if (b.id === 'vary') makeVary(); else if (b.id === 'try-btn') (S.tryOn ? stopTry : startTry)();
+  else if (b.id === 'ins-tb') apply(function () { if (!M.vars.length) return { err: 'Nothing varies yet. Make a number in the text vary first.' }; var id = uid('T'), i = M.blocks.findIndex(function (z) { return z.id === S.lastBlk; }); M.blocks.splice(i < 0 ? M.blocks.length : i + 1, 0, { k: 'tb', id: id, html: '', when: { sh: 'show', l: M.vars[0].id, op: 'even', r: '0', f: '' } }); S.sel = id; return { say: 'Text that shows only in some draws. Type it; set when in the sentence above it.', focus: id }; });
+  else if (d.when) toggleWhen(d.when);
+  else if (d.lock) { e.stopPropagation(); toggleLock(+d.lock); }
+  else if (d.draw && !e.target.closest('button')) { showDraw(+d.draw, true); }
+  else if (b.id === 'redraw') doRedraw(b); else if (b.id === 'add-draw') apply(function () { M.draws.push({ seed: newSeed(), locked: false }); M.cur = M.draws.length - 1; return { say: 'Draw ' + M.draws.length + ' added.', focus: 'dr-' + (M.draws.length - 1) }; });
+  else if (b.id === 'add-con') { if (!M.vars.length) { tell('Nothing varies yet, so there is nothing to put a condition on.'); return; } apply(function () { M.cons.push({ l: M.vars[0].id, op: 'ne', r: M.vars[1] ? M.vars[1].id : '0', f: '' }); redraw(); return { say: 'Only draws where ' + condWords(M.cons[M.cons.length - 1]) + ' are used now. The engine draws again until it fits (at most 100 times); the column Tries shows how often.', focus: 'c-l-con' + (M.cons.length - 1) }; }); }
+  else if (d.delcon) apply(function () { M.cons.splice(+d.delcon, 1); return { say: 'Condition removed.', focus: 'add-con' }; });
+  else if (d.selvar) { S.sel = 'v:' + d.selvar; S.pop = null; render(); byId('vh-' + d.selvar).focus(); tell('Value ' + d.selvar + ': ' + varFormula(v(d.selvar)) + '. Its fields are in Properties.'); }
+  else if (d.view) setView(d.view); else if (d.dock) { S.dock = d.dock; renderDock(); }
+  else if (d.prob) { var p = problems()[+d.prob]; goProblem(p); sayLive(p.text); }
+  else if (d.off) tell('The ' + b.textContent + ' tab is the scoring workbook of step 4; this prototype shows Rules.');
+  else if (b.id === 'try-submit') trySubmit(); else if (b.id === 'try-again') { S.tryOn = { ans: {} }; render(); ($('#page input') || byId('try-submit')).focus(); tell('Started again, with the same values.'); } else if (b.id === 'try-stop') stopTry();
+  else if (b.id === 'sb-probs') { S.dock = 'problems'; renderDock(); var f = $('#problems button'); if (f) f.focus(); }
+  else if (H[b.id]) apply(H[b.id], null, b);
+});
+function goProblem(p) { S.tryOn = null; if (p.sel === 'cons') { S.dock = 'draws'; render(); (byId('c-l-con0') || byId('c-f-con0') || byId('add-con')).focus(); return; } S.sel = p.sel; S.view = 'page'; syncView(); render(); var el = p.sel && p.sel.indexOf('v:') === 0 ? byId('p-nm-' + p.sel.slice(2)) : byId('q-co-' + p.sel) || byId('o-' + p.sel) || byId('pt'); if (el) el.focus(); }
+function openPop(id) { S.pop = id; S.sel = 'pv:' + id; render(); var f = byId('s-lo-' + M.pvs[id].v) || byId('s-li-' + M.pvs[id].v) || byId('s-fx-' + M.pvs[id].v); f.focus(); if (f.select) f.select(); }
+function showDraw(i, focus) { M.cur = i; S.tryOn = null; render(); if (focus) byId('dr-' + i).focus(); var d = cur(); tell('Draw ' + (i + 1) + ': ' + M.vars.map(function (x) { return x.id + ' = ' + plain(d.vals[x.id]); }).join(', ') + (qs().filter(function (q) { return isF(q.correct); }).map(function (q) { return ', correct answer ' + plain(d.correct[q.rid]); }).join('')) + (d.failed ? '. No values fitted the conditions.' : '.')); }
+function toggleLock(i) { var dr = M.draws[i]; dr.locked = !dr.locked; if (!dr.locked) dr.mine = false; M.cur = i; render(); byId('dr-' + i).focus(); tell('Draw ' + (i + 1) + (dr.locked ? ' is kept: Draw again leaves it as it is. Its seed is stored with the item in the editor, not in the QTI.' : ' is no longer kept.')); if (dr.locked) M.lockedOnce = true; }
+function doRedraw(back) { if (!M.vars.length) { tell('Nothing varies yet.'); return; } snap(); redraw(); M.redrawn = M.draws.some(function (d) { return d.locked; }); render(); if (back && document.contains(back)) back.focus(); var k = M.draws.filter(function (d) { return d.locked; }).length; tell('Drawn again: ' + (M.draws.length - k) + ' new draws' + (k ? ', ' + k + ' kept' : '') + '.'); }
+function startTry() { S.tryOn = { ans: {} }; S.view = 'page'; S.pop = null; syncView(); render(); ($('#page input') || byId('try-submit')).focus(); tell('Trying draw ' + (M.cur + 1) + ' as a student. Esc goes back to editing.'); }
+function stopTry() { S.tryOn = null; render(); byId('try-btn').focus(); tell('Back to editing.'); }
+$('#drawpanel').addEventListener('keydown', function (e) {
+  var tr = e.target.closest('tr[data-draw]'), k = e.key; if (e.target.tagName === 'INPUT' && k === 'Enter' && H[e.target.id]) { e.preventDefault(); apply(H[e.target.id], e.target.value, e.target); return; }
+  if (!tr || e.target !== tr) return; var i = +tr.dataset.draw;
+  if (k === 'ArrowDown' && M.draws[i + 1]) { e.preventDefault(); showDraw(i + 1, true); } else if (k === 'ArrowUp' && i > 0) { e.preventDefault(); showDraw(i - 1, true); }
+  else if (k === ' ' || k === 'Enter') { e.preventDefault(); toggleLock(i); }
+  else if ((k === 'Delete' || k === 'Backspace') && M.draws.length > 1) { e.preventDefault(); apply(function () { M.draws.splice(i, 1); M.cur = Math.min(i, M.draws.length - 1); return { say: 'Draw removed.', focus: 'dr-' + M.cur }; }); }
+});
+page.addEventListener('keydown', function (e) {
+  var t = e.target, k = e.key;
+  if (S.tryOn) { if (k === 'Escape') { e.preventDefault(); stopTry(); } if (k === 'Enter' && t.tagName === 'INPUT' && t.type !== 'radio') { e.preventDefault(); trySubmit(); } return; }
+  if (t.dataset.blk) S.lastBlk = t.dataset.blk;
+  if (t.classList.contains('pv')) { if (k === 'Enter' || k === ' ') { e.preventDefault(); openPop(t.dataset.pv); } else if (k === 'Escape' && S.pop) { e.preventDefault(); S.pop = null; render(); byId(t.id).focus(); } return; }
+  if (t.classList.contains('sf')) { var pop = t.closest('.inpop'); if (k === 'Escape') { e.preventDefault(); if (pop) { var id = pop.id.slice(4); S.pop = null; render(); byId('pv-' + id).focus(); } else (t.closest('[data-obj]') || byId('pt')).focus(); } if (k === 'Enter' && t.tagName === 'INPUT' && H[t.id]) { e.preventDefault(); apply(H[t.id], t.value, t); } return; }
+  if (t.dataset.blk && k === 'Escape') { e.preventDefault(); (t.closest('[data-obj]') || byId('pt')).focus(); return; }
+  var o = t.closest('[data-obj]'); if (o && t === o) { if (k === 'Enter') { e.preventDefault(); var f = $('.sf, .blk', o); if (f) f.focus(); } if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); var n = k === 'ArrowDown' ? o.nextElementSibling : o.previousElementSibling; if (n) n.focus(); } }
+});
+$('.props').addEventListener('keydown', function (e) { var t = e.target; if (e.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox' && H[t.id]) { e.preventDefault(); apply(H[t.id], t.value, t); } });
+document.addEventListener('keydown', function (e) {
+  var k = e.key;
+  if ((e.ctrlKey || e.metaKey) && e.altKey && (k === 'v' || k === 'V')) { e.preventDefault(); makeVary(); }
+  if (k === 'F9') { e.preventDefault(); doRedraw(document.activeElement); }
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'F2') { e.preventDefault(); (S.tryOn ? stopTry : startTry)(); }
+  if (k === 'F8') { var all = problems().filter(function (p) { return p.sev === 'e' || p.sev === 'w'; }); if (!all.length) { tell('No problems.'); return; } e.preventDefault(); S.pi = ((S.pi == null ? -1 : S.pi) + (e.shiftKey ? -1 : 1) + all.length) % all.length; goProblem(all[S.pi]); tell((all[S.pi].sev === 'e' ? 'Error ' : 'Warning ') + (S.pi + 1) + ' of ' + all.length + ': ' + all[S.pi].text); }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (k === 'z' || k === 'Z') && S.undo) { if ((e.target.isContentEditable || e.target.tagName === 'INPUT') && S.dirty) return; e.preventDefault(); M = JSON.parse(S.undo); S.undo = null; S.dirty = false; S.tryOn = null; S.pop = null; S.sel = null; render(); if (!document.activeElement || document.activeElement === document.body || !document.contains(document.activeElement)) byId('pt').focus(); tell('Undone.'); }
+});
+function syncView() { $$('.views button').forEach(function (y) { y.setAttribute('aria-pressed', String(y.dataset.view === S.view)); }); $('#pagewrap').hidden = S.view !== 'page'; $('#rulesview').hidden = S.view !== 'rules'; $('#altview').hidden = S.view !== 'xml'; }
+function setView(view) { S.view = view; S.tryOn = null; syncView(); render(); if (view === 'xml') $('#altview pre').focus(); else if (view === 'rules') byId('wt-r').focus(); else byId('pt').focus(); tell({ page: 'The page.', rules: 'The Rules tab of the scoring workbook, with the template rules first.', xml: 'The XML of the item, read-only.' }[view]); }
+$('#showqn').addEventListener('click', function () { var on = win.classList.toggle('show-qn'); this.setAttribute('aria-pressed', String(on)); tell(on ? 'QTI names are shown under each field.' : 'QTI names hidden.'); });
+(function () { [$('#toolbar'), $('.menubar'), $('.dtabs')].forEach(function (bar) { bar.addEventListener('keydown', function (e) { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; var b = $$('button', bar), i = b.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); var n = b[(i + (e.key === 'ArrowRight' ? 1 : -1) + b.length) % b.length]; n.focus(); if (n.dataset.dock) n.click(); }); }); $('.menubar').addEventListener('click', function () { tell('The menus are part of the shell (step 1) and are not built in this prototype.'); }); })();
+/* the toolbar must not take the selection away from the text */
+$('#toolbar').addEventListener('mousedown', function (e) { if (e.target.closest('#vary')) e.preventDefault(); });
+
+function checkPaths() {
+  var a = v('a'), b = v('b'), has = function (re) { return re.test(CACHE.xml || xmlItem()); };
+  if (M.vars.length >= 2 && M.vars.filter(function (x) { return x.kind === 'randint' && +x.lo === 2 && +x.hi === 9; }).length >= 2 && qs().some(function (q) { return isF(q.correct); })) done('p1');
+  if (M.cons.some(function (c) { return c.op === 'ne'; })) done('p2');
+  if (Object.keys(M.pvs).some(function (k) { return M.pvs[k].dec === '2' && blockOfPv(k); })) done('p3');
+  if (conds().some(function (c) { return c.when.op === 'even'; })) done('p4');
+  if (M.draws.length >= 5 && M.lockedOnce && M.redrawn) done('p5');
+  if (M.tried) done('p6');
+}
+function demo() {
+  M = { name: 'Multiplying', ident: 'multiplying', title: 'Multiplying', n: 10, vars: [], cons: [], pvs: {}, draws: [{ seed: 1, locked: false }], cur: 0, example: {},
+    blocks: [{ k: 'p', id: 'b1', html: 'A box holds 7 rows of 4 pencils.' }, { k: 'p', id: 'b1b', html: 'One pencil costs 0.35 euro.' }, { k: 'q', id: 'b2', rid: 'RESPONSE', bt: 'integer', html: 'How many pencils are in the box?', label: 'How many pencils are in the box?', correct: '28', def: '' }, { k: 'q', id: 'b3', rid: 'RESPONSE_2', bt: 'identifier', html: 'How did you work it out?', label: 'How did you work it out?', correct: '', def: '', choices: [{ id: 'MEM', text: 'From memory', when: null }, { id: 'ADD', text: 'By adding the rows', when: null }, { id: 'HALF', text: 'By halving the rows and doubling', when: null }] }] };
+}
+demo(); syncView(); render(); byId('b1').focus();
+window.__qe = { M: function () { return M; }, S: S, xml: xmlItem, problems: problems, draw: function (i) { var d = draw(M.draws[i].seed), o = {}; Object.keys(d.vals).forEach(function (k) { o[k] = scalar(d.vals[k]); }); Object.keys(d.correct).forEach(function (k) { o['correct:' + k] = scalar(d.correct[k]); }); o.tries = d.tries; o.failed = d.failed; return o; }, sentences: SENT };
+</script>
+</body>
+</html>
