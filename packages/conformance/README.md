@@ -261,7 +261,7 @@ Same principles, own directories and engine interfaces (`src/rp/extra-types.ts`)
   given findings of the validation layer (rule id + severity), per rule of `docs/validatieregels.md`.
   Cases that are invalid by rule rather than by runtime behaviour (ADR 0018, e.g. RP-02) live here.
 
-Wiring for all three is in `src/rp/rp.test.ts` (`null` until the engine exists). The RP engine of
+Wiring for all three is in `src/rp/rp.test.ts` (`null` until the engine exists). Like the RP and session cases, template, outcome and validation cases count as spec-bound tests for the coverage test once their runner is called with an engine (or the validation layer); skipped cases and open questions never count. The RP engine of
 `qti-model` is wired through `src/rp/qti-model-adapter.ts`.
 
 ### Item sessions over several attempts

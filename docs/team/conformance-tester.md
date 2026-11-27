@@ -23,7 +23,8 @@ van `@qti3-editor/qti-model` (ADR 0017), nooit andersom. Niet committen; de lead
   het percentage telt).
 - Item-sessies met meerdere pogingen: `session-cases/` (20 gevallen), `runSessionCases(engine)` met
   `rp.sessionEngine`, types en loader in `src/rp/session-*.ts`. De dekkingsscan telt ze mee zodra de runner met een
-  engine is aangeroepen. De open lezingen (count-attempt, responsen tussen pogingen, rapporteren bij een limiet)
+  engine is aangeroepen; hetzelfde geldt nu voor de template-, outcome- en validatiegevallen (`runTemplateCases`,
+  `runOutcomeCases`, `runValidationCases`). De open lezingen (count-attempt, responsen tussen pogingen, rapporteren bij een limiet)
   zijn door ADR 0033 beslist en staan met `decision` in `ambiguity`; er is geen open vraag meer. Let op: de default
   van `max-attempts` is 1 bij non-adaptief (info §7.19.1); gevallen met meer pogingen zetten `maxAttempts` expliciet.
 

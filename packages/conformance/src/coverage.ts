@@ -2,7 +2,9 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { COVERAGE_DIR, REPO_ROOT } from './paths';
 import { loadRpCaseFiles, refsOf } from './rp/load';
+import { loadOutcomeCaseFiles, loadTemplateCaseFiles } from './rp/extra-load';
 import { loadSessionCaseFiles, sessionRefsOf } from './rp/session-load';
+import { loadValidationCaseFiles } from './validation/load';
 
 /** The subset of a matrix row (spec/coverage, 04-qti3-scope) the coverage test needs. */
 export interface MatrixRow {
@@ -148,6 +150,9 @@ export function discoverSpecTests(
   const excluded = exclude.map((e) => resolve(REPO_ROOT, e));
   let wiresRpCases = false;
   let wiresSessionCases = false;
+  let wiresTemplateCases = false;
+  let wiresOutcomeCases = false;
+  let wiresValidationCases = false;
   const found: SpecTestRef[] = [];
   for (const root of roots) {
     const abs = resolve(REPO_ROOT, root);
@@ -159,6 +164,11 @@ export function discoverSpecTests(
       // 0017), so this check also looks at the excluded self-test directory.
       if (/\brunRpCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text)) wiresRpCases = true;
       if (/\brunSessionCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text)) wiresSessionCases = true;
+      if (/\brunTemplateCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text))
+        wiresTemplateCases = true;
+      if (/\brunOutcomeCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text)) wiresOutcomeCases = true;
+      if (/\brunValidationCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text))
+        wiresValidationCases = true;
       if (excluded.some((e) => file.startsWith(e + sep))) continue;
       for (const m of text.matchAll(SPEC_TEST_CALL)) {
         const first = m[1] ?? '';
@@ -198,6 +208,34 @@ export function discoverSpecTests(
         }
       }
     }
+  }
+  // Template, outcome and validation cases: the same rule (a runner wired to an engine or to the
+  // validation layer; cases that are skipped or have an open question do not count).
+  const refList = (
+    file: { specRef: string | readonly string[] },
+    c: { specRef?: string | readonly string[] },
+  ): string[] => ([] as string[]).concat(c.specRef ?? file.specRef);
+  const isRunnable = (c: { skip?: string; ambiguity?: { decision?: string } }): boolean =>
+    !(c.skip ?? (c.ambiguity && !c.ambiguity.decision));
+  if (wiresTemplateCases) {
+    for (const file of loadTemplateCaseFiles())
+      for (const c of file.cases)
+        if (isRunnable(c))
+          for (const ref of refList(file, c))
+            found.push({ ref, testId: `packages/conformance/template-cases/${file.file}#${c.id}` });
+  }
+  if (wiresOutcomeCases) {
+    for (const file of loadOutcomeCaseFiles())
+      for (const c of file.cases)
+        if (isRunnable(c))
+          for (const ref of refList(file, c))
+            found.push({ ref, testId: `packages/conformance/outcome-cases/${file.file}#${c.id}` });
+  }
+  if (wiresValidationCases) {
+    for (const file of loadValidationCaseFiles())
+      for (const c of file.cases)
+        for (const ref of refList(file, {}))
+          found.push({ ref, testId: `packages/conformance/validation-cases/${file.file}#${c.id}` });
   }
   return found;
 }

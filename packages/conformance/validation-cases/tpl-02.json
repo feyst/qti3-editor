@@ -1,6 +1,6 @@
 {
   "rule": "TPL-02",
-  "specRef": "info§2.7#Main2p7",
+  "specRef": "info§2.7",
   "cases": [
     {
       "id": "figures-names-a-response-variable",
