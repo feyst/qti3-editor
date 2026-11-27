@@ -78,4 +78,6 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     Toetsexpressies (ADR 0036): of een item dat door een pre-condition of branch rule is overgeslagen
     (wel geselecteerd, nooit getoond) meetelt in `qti-outcome-maximum`/`-minimum` en `qti-number-selected`;
     wij lezen letterlijk: ja, waardoor het maximum hoger is dan wat de kandidaat kon halen.
+    Branch rules (ADR 0037): wat "the current section" is bij `EXIT_SECTION` in een branch rule op een
+    sectie (§5.23.1); wij lezen de omvattende sectie, en bij een sectie direct in het test part niets.
     Lijst in `docs/spec-inventaris.md` en ADR 0007/0010/0011/0014/0015/0018/0021.

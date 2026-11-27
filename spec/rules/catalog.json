@@ -1215,9 +1215,9 @@
     {
       "id": "TEST-02",
       "title": "Branch target bestaat en wijst vooruit",
-      "requirement": "Het target van een branch rule is EXIT_SECTION, EXIT_TESTPART, EXIT_TEST, of de identifier van een item-ref of section verderop in dezelfde test part (bij item/section), of van een andere test part (bij een test part). Terugspringen (cycli) mag niet.",
+      "requirement": "Het target van een branch rule is EXIT_SECTION, EXIT_TESTPART, EXIT_TEST, of de identifier van een item-ref of section verderop in dezelfde test part (bij item/section), of van een andere test part (bij een test part). Terugspringen (cycli) mag niet. EXIT_SECTION in een branch rule op een sectie verlaat de omvattende sectie (ADR 0037); staat die sectie direct in het test part, dan is er niets om te verlaten: warning (gebruik EXIT_TESTPART of een sectie als target). De spec laat 'current section' hier open.",
       "context": "qti-branch-rule",
-      "check": "target ∈ {EXIT_SECTION, EXIT_TESTPART, EXIT_TEST} ∪ identifiers die in documentvolgorde ná de huidige komen binnen dezelfde test part (of andere test parts).",
+      "check": "target ∈ {EXIT_SECTION, EXIT_TESTPART, EXIT_TEST} ∪ identifiers die in documentvolgorde ná de huidige komen binnen dezelfde test part (of andere test parts). Branch rule op een qti-assessment-section die direct in qti-test-part staat met target EXIT_SECTION ⇒ warning.",
       "severity": "error",
       "specRef": [
         "info§5.23#Data_BranchRule"

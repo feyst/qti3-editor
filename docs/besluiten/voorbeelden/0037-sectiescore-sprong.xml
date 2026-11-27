@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="branching-test" title="Branching on section points">
+  <qti-outcome-declaration identifier="SCORE_S_A" cardinality="single" base-type="float" view="author">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-test-part identifier="P1" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="S_A" title="Section A" visible="true">
+      <qti-branch-rule target="S_C">
+        <qti-lt>
+          <qti-variable identifier="SCORE_S_A"/>
+          <qti-base-value base-type="float">2</qti-base-value>
+        </qti-lt>
+      </qti-branch-rule>
+      <qti-assessment-item-ref identifier="q01" href="items/q01.xml"/>
+      <qti-assessment-item-ref identifier="q02" href="items/q02.xml"/>
+      <qti-assessment-item-ref identifier="q03" href="items/q03.xml"/>
+    </qti-assessment-section>
+    <qti-assessment-section identifier="S_B" title="Section B" visible="true">
+      <qti-assessment-item-ref identifier="q04" href="items/q04.xml"/>
+    </qti-assessment-section>
+    <qti-assessment-section identifier="S_C" title="Section C" visible="true">
+      <qti-assessment-item-ref identifier="q05" href="items/q05.xml"/>
+    </qti-assessment-section>
+  </qti-test-part>
+  <qti-outcome-processing>
+    <qti-outcome-condition>
+      <qti-outcome-if>
+        <qti-not>
+          <qti-is-null>
+            <qti-test-variables section-identifier="S_A" variable-identifier="SCORE"/>
+          </qti-is-null>
+        </qti-not>
+        <qti-set-outcome-value identifier="SCORE_S_A">
+          <qti-sum>
+            <qti-test-variables section-identifier="S_A" variable-identifier="SCORE"/>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-outcome-if>
+    </qti-outcome-condition>
+    <qti-outcome-condition>
+      <qti-outcome-if>
+        <qti-not>
+          <qti-is-null>
+            <qti-test-variables variable-identifier="SCORE"/>
+          </qti-is-null>
+        </qti-not>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-test-variables variable-identifier="SCORE"/>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-outcome-if>
+    </qti-outcome-condition>
+  </qti-outcome-processing>
+</qti-assessment-test>
