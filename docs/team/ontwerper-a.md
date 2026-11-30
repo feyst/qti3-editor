@@ -3,25 +3,19 @@
 Stand: 2026-11-27. Dit bestand wordt telkens overschreven; het is geen logboek.
 
 ## Opdracht
-Ontwerpstap **7, toegankelijkheid en catalogus**, als variant A in `docs/ontwerpen/07-toegankelijkheid/variant-a/`
-(met `bron/`), volgens `07-toegankelijkheid/brief.md` en `spec-brief.md`. Stijl ADR 0031. Niet committen; andere
-varianten niet bekijken; richting rapporteren. Klaar en gerapporteerd.
+Ontwerpstap **8, toets-samensteller**, als variant A in `docs/ontwerpen/08-toets-samensteller/variant-a/` (met
+`bron/`), volgens `brief.md`; `spec-brief.md` is leidend. Let op ADR 0036 (overgeslagen items tellen mee als
+geselecteerd) en TEST-09 (sprong op punten in een simultaan part). Engine uit `packages/qti-model` voor elke
+berekening. Zes paden; `index.html`, `kaart.md`, `rationale.md`. Niet committen; andere varianten niet bekijken.
 
 ## Klaar
-- Stap 4 definitief opgeleverd en gerapporteerd.
-- Stap 7 variant A **"Review, as in Word"**: `index.html`, `kaart.md`, `rationale.md`, `media/` (wave.svg,
-  beaufort.svg, sign-p1.webm), `bron/` (shell, app.js, samples/wind.xml, make-media.mjs, build.mjs `--check`,
-  lib, run7a–d, test, README).
-  - Review-groep (Alternative… Alt+F2, Glossary…, Translate word…, Pronunciation…, Do not read aloud…, Read aloud
-    Ctrl+Alt+Space, Check accessibility, Preview as a student), Find (Ctrl+F) voor selectie met toetsenbord;
-  - alternatieven als ballonnen in de kantlijn met filter "Show only"; Accessibility-tab per element;
-  - check als in Word (fouten/waarschuwingen/tips met acties, statusbalk, F8); studentpreview met profiel en
-    "What changes for this student".
-- Tests: `test.mjs` groen in Chromium en WebKit (48 controles, 20 axe-staten per engine, ook donker en forced
-  colors); 6 XML geldig in libxml2 en Xerces; `build.mjs --check` slaagt.
+- Stap 7 variant A opgeleverd en gecommit.
+- Stap 8: brief, spec-brief, ADR 0036 gelezen; engine-primitieven bekeken (createItemSession,
+  createTestEnvironment, runOutcomeProcessing, evaluateRuleCondition, seededRandom). Er is geen test-sessie-API
+  (selectie/volgorde/sprongen): gevraagd aan model-dev, tot dan een gemarkeerde stand-in.
 
 ## Bezig
-Niets onaf.
+- Richting en prototype: nog te bouwen.
 
 ## Volgende stap
-Wachten op de jury van stap 7 of een nieuwe opdracht van de lead.
+Prototype bouwen (zes paden), testen, kaart en rationale, rapporteren.

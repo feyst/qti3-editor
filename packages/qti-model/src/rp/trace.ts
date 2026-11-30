@@ -55,6 +55,8 @@ interface TraceBase {
   /** Template URI when the element is in a response processing template. */
   readonly source?: string;
   readonly attempt?: number;
+  /** Set by a test session: what the run was for (`item:q1#1`, `outcome-processing`, `rule:S_A`). */
+  readonly context?: string;
 }
 
 export interface TraceAssignment {

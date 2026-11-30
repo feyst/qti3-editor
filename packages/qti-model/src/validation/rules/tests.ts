@@ -234,7 +234,6 @@ export const TEST_06 = defineRule({
 const ROOT_FOR: Readonly<Record<string, string>> = {
   'qti-assessment-item-ref': 'qti-assessment-item',
   'qti-assessment-section-ref': 'qti-assessment-section',
-  'qti-assessment-stimulus-ref': 'qti-assessment-stimulus',
 };
 
 export const TEST_07 = defineRule({
@@ -303,7 +302,7 @@ export const TEST_07 = defineRule({
 export const STIM_01 = defineRule({
   id: 'STIM-01',
   scopes: ['item'],
-  messages: ['duplicate', 'wrong-root', 'not-a-resource', 'wrong-resource-type'],
+  messages: ['duplicate', 'file-missing', 'wrong-root', 'not-a-resource', 'wrong-resource-type'],
   check(ctx, report) {
     const seen = new Set<string>();
     const pkg = ctx.options.package;
@@ -317,6 +316,12 @@ export const STIM_01 = defineRule({
       if (href === undefined || !pkg) continue;
       const path = resolvePackagePath(ctx.options.documentPath, href);
       if (path === undefined) continue;
+      // One cause, one report: a missing file is not also "not a resource" (STIM-01 owns the
+      // stimulus refs of an item; TEST-07 owns the item and section refs of a test).
+      if (!pkg.entries.includes(path)) {
+        report(el, 'file-missing', { href }, { attribute: 'href' });
+        continue;
+      }
       const target = pkg.documents?.get(path);
       if (target && !isQ(target.root, 'qti-assessment-stimulus')) {
         report(el, 'wrong-root', { href, found: target.root.name }, { attribute: 'href' });

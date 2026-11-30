@@ -32,6 +32,11 @@ export interface ComplexTypeInfo {
   readonly content?: string;
   /** The type accepts extension attributes (`anyAttribute`). */
   readonly anyAttribute?: true;
+  /**
+   * The wildcard is `##other`: only attributes of another namespace (prefixed) are accepted, an
+   * unprefixed unknown attribute is not. Without it (`##any`) unprefixed ones pass the XSD.
+   */
+  readonly anyAttributeOther?: true;
 }
 
 /**
@@ -4768,12 +4773,14 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     attributes: {},
     content: 'p253',
     anyAttribute: true,
+    anyAttributeOther: true,
   },
   CustomOperatorDType: {
     mixed: false,
     attributes: { class: { kind: 'identifier' }, definition: { kind: 'uri' } },
     content: 'p256',
     anyAttribute: true,
+    anyAttributeOther: true,
   },
   DDDType: {
     base: 'BaseSequenceXBaseDType',
@@ -5406,6 +5413,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     attributes: { shuffle: { kind: 'boolean', default: 'false' } },
     content: 'p255',
     anyAttribute: true,
+    anyAttributeOther: true,
   },
   OutcomeConditionDType: { mixed: false, attributes: {}, content: 'p338' },
   OutcomeDeclarationDType: {
@@ -5699,6 +5707,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     },
     content: 'p255',
     anyAttribute: true,
+    anyAttributeOther: true,
   },
   SetValueDType: {
     mixed: false,

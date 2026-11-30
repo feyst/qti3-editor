@@ -29,17 +29,24 @@ const elementInfo = ELEMENTS as Readonly<Record<string, { types: readonly string
 function mergedAttributes(typeName: string): {
   attrs: Map<string, AttributeInfo>;
   any: boolean;
+  /** The wildcard only admits prefixed attributes of another namespace (`##other`). */
+  anyOther: boolean;
   mixed: boolean;
   text: boolean;
   content: string | undefined;
 } {
   const attrs = new Map<string, AttributeInfo>();
   let any = false;
+  let anyOther = false;
   let content: string | undefined;
   const chain = typeChain(typeName);
   for (const t of [...chain].reverse()) {
     for (const [name, info] of Object.entries(t.attributes)) attrs.set(name, info);
-    if (t.anyAttribute) any = true;
+    if (t.anyAttribute) {
+      any = true;
+      // The most derived wildcard counts.
+      anyOther = t.anyAttributeOther === true;
+    }
   }
   for (const t of chain) {
     if (t.content !== undefined) {
@@ -51,6 +58,7 @@ function mergedAttributes(typeName: string): {
   return {
     attrs,
     any,
+    anyOther,
     mixed: own?.mixed ?? chain.some((t) => t.mixed),
     text: own?.text === true || chain.some((t) => t.text === true),
     content,
@@ -167,8 +175,42 @@ function checkContent(el: XmlElement, contentId: string | undefined, issues: Iss
   }
 }
 
+/** Whether `el` is a simple-typed element: text only, no attributes of its own (a named simple type). */
+function isSimpleElement(el: XmlElement, typeName: string | undefined): boolean {
+  const info = elementInfo[el.name] as
+    { simple?: true; simpleTypes?: readonly string[] } | undefined;
+  if (typeName === undefined) return info?.simple === true;
+  return COMPLEX_TYPES[typeName] === undefined && info?.simpleTypes?.includes(typeName) === true;
+}
+
+/** A simple type admits no attributes (apart from xml:* and xsi:*) and no child elements. */
+function checkSimple(el: XmlElement, issues: Issue[]): void {
+  for (const name of Object.keys(el.attributes)) {
+    const colon = name.indexOf(':');
+    const ns = colon > 0 ? el.namespaces[name.slice(0, colon)] : undefined;
+    if (name.startsWith('xml:') || ns === XML_NAMESPACE || ns === XSI_NAMESPACE) continue;
+    issues.push({
+      el,
+      variant: 'unknown-attribute',
+      params: { attribute: name, element: el.name },
+      attribute: name,
+    });
+  }
+  const child = el.children.find((c): c is XmlElement => c.kind === 'element');
+  if (child)
+    issues.push({
+      el: child,
+      variant: 'unexpected-child',
+      params: { child: child.name, parent: el.name },
+    });
+}
+
 function walk(el: XmlElement, typeName: string | undefined, issues: Issue[]): void {
   if (el.ns !== QTI_ASI_NAMESPACE) return;
+  if (isSimpleElement(el, typeName)) {
+    checkSimple(el, issues);
+    return;
+  }
   // The generated tables miss a few local elements (e.g. qti-resource-icon); the parent's content
   // model has already accepted the name, so what is inside is not checked.
   // (Simple-content types of the tables have no complex type: nothing structural to check.)
@@ -206,8 +248,8 @@ function walk(el: XmlElement, typeName: string | undefined, issues: Issue[]): vo
       // xml:* and xsi:* are always allowed; other namespaces need an anyAttribute wildcard.
       if (name.startsWith('xml:') || ns === XML_NAMESPACE || ns === XSI_NAMESPACE) continue;
       if (t.any) continue;
-    } else if (t.any) {
-      continue; // EXT-01 judges unprefixed extension attributes
+    } else if (t.any && !t.anyOther) {
+      continue; // EXT-01 judges unprefixed extension attributes (wildcard ##any)
     }
     issues.push({
       el,

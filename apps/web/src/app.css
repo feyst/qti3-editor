@@ -278,12 +278,21 @@
 }
 
 .qe-xml {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--qe-space-4));
+  height: calc(100% - 2 * var(--qe-space-4));
+  min-height: 70vh;
   margin: var(--qe-space-4);
   padding: var(--qe-space-4);
   background: var(--qe-surface);
+  color: var(--qe-text);
   border: 1px solid var(--qe-ctrl-border);
   font: var(--qe-fs-m)/1.5 var(--qe-font-mono);
-  white-space: pre-wrap;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  resize: none;
 }
 
 .qe-structure {

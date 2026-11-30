@@ -73,24 +73,21 @@ function open(kind: 'hotspot' | 'order' | 'associate', correct: string): PageEdi
 }
 
 const objectOf = (page: PageEditor) => {
-  let found: {
-    pos: number;
-    xml: XmlElement;
-    key: string[];
-    state: Record<string, unknown>;
-  } | null = null;
+  const found: { pos: number; xml: XmlElement; key: string[]; state: Record<string, unknown> }[] =
+    [];
   page.view.state.doc.descendants((n, pos) => {
     if (n.type.name === 'interaction')
-      found = {
+      found.push({
         pos,
         xml: n.attrs['xml'] as XmlElement,
         key: n.attrs['key'] as string[],
         state: n.attrs['editor'] as Record<string, unknown>,
-      };
+      });
     return true;
   });
-  if (!found) throw new Error('no object');
-  return found as { pos: number; xml: XmlElement; key: string[]; state: Record<string, unknown> };
+  const first = found[0];
+  if (!first) throw new Error('no object');
+  return first;
 };
 
 const convertTo = (page: PageEditor, to: string) =>
@@ -176,7 +173,7 @@ describe('graphic conversions (grafisch.md 4.5)', () => {
     }
   });
 
-  it('one transaction: Ctrl+Z gives back the old object and its declaration', async () => {
+  it('one transaction: Ctrl+Z gives back the old object and its declaration', () => {
     const page = open('hotspot', '<qti-value>A2</qti-value>');
     const before = serializeItem(page.currentItem());
     convertTo(page, 'graphic-order');

@@ -499,6 +499,19 @@ describe('validation rules (catalog cases)', () => {
       'FB-01 negative: feedback outcome that is never set, and one set to another identifier',
     );
   });
+  it('[info§5.93#Data_ModalFeedback] FB-01 positive: a mark appended with qti-multiple(FEEDBACK, base-value) counts as set (ADR 0029 2b)', () => {
+    runCase(
+      'FB-01 positive: a mark appended with qti-multiple(FEEDBACK, base-value) counts as set (ADR 0029 2b)',
+    );
+  });
+  it('[info§5.93#Data_ModalFeedback] FB-01 positive: a container with a non-constant operand cannot be judged statically', () => {
+    runCase('FB-01 positive: a container with a non-constant operand cannot be judged statically');
+  });
+  it('[info§5.93#Data_ModalFeedback] FB-01 negative: a mark that is never appended: only other marks are set through qti-multiple', () => {
+    runCase(
+      'FB-01 negative: a mark that is never appended: only other marks are set through qti-multiple',
+    );
+  });
   it('[info§2.2.1#Lifecycle | info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive] ADAPT-01 positive: adaptive item that completes', () => {
     runCase('ADAPT-01 positive: adaptive item that completes');
   });

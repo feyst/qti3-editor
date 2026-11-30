@@ -60,6 +60,11 @@ export interface ItemSessionOptions extends Pick<
   maxAttempts?: number;
   /** Trace of every run; events carry `attempt` (0 for template processing). See trace.ts. */
   trace?: TraceSink;
+  /**
+   * Overrides of the default value of template variables (`qti-template-default`, info§5.152): used
+   * as the starting point of template processing, which still runs.
+   */
+  templateDefaults?: Readonly<Record<string, Value>>;
 }
 
 export interface SubmitOptions {
@@ -135,7 +140,7 @@ export function createItemSession(
   const adaptive = asBool(item.attributes['adaptive']);
   // Trace events get the number of the attempt they belong to (0: template processing).
   let currentAttempt = 0;
-  const { trace, ...rest } = options;
+  const { trace, templateDefaults, ...rest } = options;
   const base: ProcessingOptions = {
     ...rest,
     ...(trace
@@ -151,7 +156,10 @@ export function createItemSession(
     options.templateValues === undefined &&
     options.correctResponses === undefined &&
     options.defaults === undefined
-      ? runTemplateProcessing(item, base)
+      ? runTemplateProcessing(
+          item,
+          templateDefaults ? { ...base, defaults: templateDefaults } : base,
+        )
       : undefined;
   const templateValues = options.templateValues ?? ownTemplate?.templateValues ?? {};
   const correctResponses = options.correctResponses ?? ownTemplate?.correctResponses ?? {};

@@ -267,6 +267,7 @@ export function runTemplateProcessing(
         if (!(e instanceof TemplateRestart)) throw e;
         ctx.correctResponses.clear();
         ctx.defaults.clear();
+        for (const [k, v] of Object.entries(options.defaults ?? {})) ctx.defaults.set(k, v);
         initialiseValues(ctx, options);
       }
     }

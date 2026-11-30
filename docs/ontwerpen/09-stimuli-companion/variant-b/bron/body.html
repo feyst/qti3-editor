@@ -1,0 +1,47 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z"/><path d="M8 4.75v4M8 10.75v.5"/></symbol>
+  <symbol id="i-q" viewBox="0 0 16 16"><path d="M3.25 2.25h7l2.5 2.5v9h-9.5z"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/></symbol>
+  <symbol id="i-shared" viewBox="0 0 16 16"><path d="M2.25 2.75h8.5v10.5h-8.5z"/><path d="M4.5 5.5h4M4.5 8h4M4.5 10.5h2.5"/><path d="M12.5 5v9.25H5"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 16 16"><path d="M3 2.75h7v10.5H3z"/><path d="M5 5h3M5 7.5h1M7 7.5h1M5 10h1M7 10h1"/><path d="M12 3v10"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 9 · Shared texts and materials · variant B — “A shared text works like a header in Word”</h1>
+  <span class="note" style="margin:0">A shared text (stimulus) sits <b>grey in the question</b>, like a header in Word. Press <b>Enter</b> on it to edit; the bar says which questions use it and you are warned before the first change. Select blocks and choose <b>Make shared text</b>. Select questions in the package for <b>Materials</b>: mixed values show as “Different”, as in Word.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" class="qe-input" style="width:auto" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="qe-btn" type="button" id="fillone">Do it for me</button>
+  <button class="qe-btn" type="button" id="fillall">Fill in all six</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 Make the reading text of a question a shared text and use it in three more questions</li><li data-s="p2">2 Place it left of the question in one question</li><li data-s="p3">3 Edit the shared text and see the four questions it changes</li><li data-s="p4">4 A second shared text (a table) in one question</li><li data-s="p5">5 The same scientific calculator in five questions, one brought in line</li><li data-s="p6">6 Find and repair a broken shared-text reference</li>
+</ol>
+
+<div class="stagew">
+<div class="window" id="win">
+  <div class="qe-commands">
+    <div class="tb"><div class="qe-menubar" role="menubar" aria-label="Main menu"><span class="qe-menutitle" role="menuitem" tabindex="0">File</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Edit</span><span class="qe-menutitle" role="menuitem" tabindex="-1">View</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Insert</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Item</span><span class="qe-menutitle" role="menuitem" tabindex="-1">Help</span></div><span class="grow"></span>
+      <button class="qe-btn" type="button" id="mkstim" title="Ctrl+Alt+S"><svg class="i" aria-hidden="true"><use href="#i-shared"/></svg> Make shared text…</button>
+      <button class="qe-btn" type="button" id="addstim" title="Ctrl+Alt+T">Insert shared text…</button>
+      <button class="qe-btn" type="button" id="matbtn"><svg class="i" aria-hidden="true"><use href="#i-tools"/></svg> Materials…</button>
+      <button class="qe-btn" type="button" id="qnbtn" aria-pressed="false">QTI names</button></div>
+  </div>
+  <div class="qe-doctabs" role="tablist" aria-label="Open documents" id="tabs"></div>
+  <div class="work">
+    <aside class="pkg" aria-labelledby="pkg-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="pkg-t">Package</h2></div><div id="pkgbody"></div></aside>
+    <div class="desk-wrap">
+      <div id="barhost"></div>
+      <main class="desk" id="desk" aria-label="Document"></main>
+      <section class="dock" aria-labelledby="pr-t"><h2 class="dockh" id="pr-t">Problems in the package</h2><ul class="qe-problems" id="problems"></ul></section>
+    </div>
+    <aside class="props" aria-labelledby="props-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="props-t">Properties</h2></div><div class="pbody" id="pbody"></div></aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar"><span id="sb-probs"></span><span class="grow" id="sb-msg"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="xml" aria-pressed="false">XML</button><button type="button" data-view="manifest" aria-pressed="false">Package</button></span></footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard: in the page <kbd>↑</kbd><kbd>↓</kbd> go from block to block, <kbd>Shift+↓</kbd> selects more · <kbd>Ctrl+Alt+S</kbd> make shared text · <kbd>Enter</kbd> on a shared text edits it, <kbd>Esc</kbd> closes it (Word: double-click a header) · in the package <kbd>Space</kbd>/<kbd>Shift+↓</kbd> select, <kbd>Enter</kbd> opens · <kbd>F6</kbd> moves between package, page, problems and Properties · <kbd>Ctrl+Z</kbd> undo.</p>
+</div>

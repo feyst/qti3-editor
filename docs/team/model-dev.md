@@ -48,6 +48,24 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
   recordveld), niet "field-separator"; het scheidingsteken is `delimiter`. Tests:
   `test/printed-variable.test.ts` (29).
 
+- `checkSerializable` ving onbekende attributen niet overal (stap 7, `unit` op `qti-minimum-length`).
+  Oorzaak: (1) elementen met een simple type (`qti-minimum-length`, `-description`, `-physical-material`,
+  `-calculator-type`, `qti-resource-icon`, `qti-file-href` in ItemFileInfo) werden overgeslagen
+  ("niets structureels te controleren"), terwijl zo'n element geen enkel attribuut heeft;
+  (2) een `##other`-wildcard (`qti-custom-operator`, `qti-selection`, `qti-ordering`) werd behandeld als
+  `##any`, dus een niet-geprefixt attribuut ging erdoor. Opgelost in `src/validation/serializable.ts`
+  (`isSimpleElement`, `checkSimple`, `anyOther`) en de generator (`anyAttributeOther` in
+  `src/generated/schema.ts`; `##any` blijft: EXT-01 oordeelt over `data-*`). Tests:
+  `test/unknown-attributes.test.ts` (alle elementen van de voorbeelden: wat de XSD weigert, weigert de
+  check ook) en `packages/conformance/src/serializable-unknown-attributes.test.ts`. Let op: libxml2
+  laat een niet-geprefixt attribuut op `qti-custom-operator` in een RP-positie door, Xerces niet; we
+  volgen Xerces/de XSD.
+
+## Volgende stap
+- `readAs` (PNP/voorlezen: welke inhoud een leerling met bepaalde supports krijgt en welke tekst gezegd
+  wordt) in een package. Wachten tot de jury van stap 7 heeft gekozen; prototype van ontwerper-c staat
+  in `docs/ontwerpen/07-toegankelijkheid/variant-c/bron/app.js`.
+
 ## Open
 - Voorbeeld 0029: `FEEDBACK` is `multiple`, dus twee hint-pogingen geven `HINT_HINT_1` twee keer
   in de container (adaptief neemt outcomes mee). Een speler toont dat eenmalig; de RP-regel kan

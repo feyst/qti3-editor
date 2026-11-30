@@ -293,6 +293,20 @@ export const testCases: RuleCase[] = [
   {
     rule: 'STIM-01',
     polarity: 'negative',
+    name: 'stimulus ref to a file that is not in the package: one report, owned by STIM-01',
+    pkg: {
+      files: {
+        'imsmanifest.xml':
+          '<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1"/>',
+        'i.xml': item('<qti-assessment-stimulus-ref identifier="r1" href="gone.xml"/>'),
+      },
+    },
+    target: 'i.xml',
+    expect: ['file-missing'],
+  },
+  {
+    rule: 'STIM-01',
+    polarity: 'negative',
     name: 'stimulus ref to an item, not a resource of its own',
     pkg: {
       files: {

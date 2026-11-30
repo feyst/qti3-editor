@@ -235,6 +235,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TEST-07.unknown-weight': 'There is no weight "{weight}" for this item.',
   'validation.TEST-07.unknown-source-variable': 'The item has no outcome "{identifier}".',
   'validation.STIM-01.duplicate': 'The stimulus reference "{identifier}" is used more than once.',
+  'validation.STIM-01.file-missing': 'The stimulus file "{href}" is not in the package.',
   'validation.STIM-01.wrong-root': 'The file "{href}" is a {found}, not a stimulus.',
   'validation.STIM-01.not-a-resource':
     'The stimulus "{href}" is not a resource of its own in the package.',

@@ -285,6 +285,11 @@ export interface ComplexTypeInfo {
   readonly content?: string;
   /** The type accepts extension attributes (\`anyAttribute\`). */
   readonly anyAttribute?: true;
+  /**
+   * The wildcard is \`##other\`: only attributes of another namespace (prefixed) are accepted, an
+   * unprefixed unknown attribute is not. Without it (\`##any\`) unprefixed ones pass the XSD.
+   */
+  readonly anyAttributeOther?: true;
 }
 
 /**
@@ -439,7 +444,10 @@ for (const name of typeNames) {
   if (r.text) t.text = true;
   t.attributes = attrs;
   if (r.content) t.content = internParticle(r.content);
-  if (r.wildcard) t.anyAttribute = true;
+  if (r.wildcard) {
+    t.anyAttribute = true;
+    if ((r.wildcard as { namespace?: string }).namespace === '##other') t.anyAttributeOther = true;
+  }
   emit(`  ${quote(name)}: ${JSON.stringify(t)},`);
 }
 emit('};\n');

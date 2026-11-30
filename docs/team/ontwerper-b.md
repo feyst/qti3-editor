@@ -1,12 +1,13 @@
 # Overdracht ontwerper B
 
 ## Opdracht
-Ontwerpstap 7 — toegankelijkheid en catalogus, variant B. Brief: `docs/ontwerpen/07-toegankelijkheid/brief.md`;
-leidend is `spec-brief.md` (qti-minimum-length zonder unit). Niet in variant-a/-c kijken. Map:
-`07-toegankelijkheid/variant-b/` met `bron/`. Zelfde opleverwijze als stap 8. Niet committen; melden aan de lead.
+Ontwerpstap 9 — stimuli en companion materials over items heen, variant B. Brief:
+`docs/ontwerpen/09-stimuli-companion/brief.md`; leidend is `spec-brief.md`. Niet in andere varianten kijken.
+Map: `09-stimuli-companion/variant-b/` met `bron/`. XML XSD-geldig met beide validators; engine en
+validatie uit `packages/qti-model`. Niet committen; melden aan de lead.
 
 ## Klaar
-- **Stap 7 variant B "Controleren, zoals in Word"**: opgeleverd en gemeld aan de lead.
+- **Stap 7 variant B "Controleren, zoals in Word"**: opgeleverd en gecommit; jury loopt.
   - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `paths.mjs`, `axe.mjs`.
   - Tests: 41 controles 0 fouten in Chromium en WebKit; axe schoon in 16 toestanden, licht en donker;
     XML XSD-geldig in libxml2 en Xerces; regelcatalogus: ALT-01 op de beginstand, CAT-03-warning op losse items.
@@ -30,7 +31,11 @@ leidend is `spec-brief.md` (qti-minimum-length zonder unit). Niet in variant-a/-
 - Eerdere stappen: 3b (ADR 0027), 3c (ADR 0032), 0b (ADR 0028/0031), 4 (ADR 0034) zijn besloten.
 
 ## Bezig
-- Niets.
+- Stap 9: begonnen. Richting "Gedeelde tekst als koptekst in Word": de stimulus staat grijs in het
+  item en wordt bewerkt zoals een koptekst (Enter/dubbelklik, balk "Shared text · used by 4
+  questions", waarschuwing vóór de eerste wijziging); "Make shared text" op geselecteerde blokken
+  (zoals Quick Parts); materialen voor een selectie met "Different" zoals Word bij gemengde opmaak;
+  problemen uit `validatePackage` met een oplossing.
 
 ## Volgende stap
 - Wachten op de lead of de jury (stap 5, 6, 7 en 8).

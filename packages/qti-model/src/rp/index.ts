@@ -99,3 +99,20 @@ export {
   type PrintedVariableOptions,
   type PrintedVariableResult,
 } from './printed-variable';
+export {
+  createTestSession,
+  type Decision,
+  type ItemControl,
+  type ItemRecord,
+  type ItemStatus,
+  type NavigationMode,
+  type NavigationResult,
+  type PlanNode,
+  type SubmissionMode,
+  type SubmitResult,
+  type TestPlan,
+  type TestPosition,
+  type TestSession,
+  type TestSessionOptions,
+  type TimeLimit,
+} from './test-session';

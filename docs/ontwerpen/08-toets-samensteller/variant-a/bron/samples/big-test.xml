@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="year-test" title="Year test (60 items)" tool-name="QTI 3 Editor" tool-version="0.1">
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-time-limits max-time="5400"/>
+  <qti-test-part identifier="part-1" navigation-mode="nonlinear" submission-mode="individual">
+    <qti-item-session-control max-attempts="1" allow-review="true"/>
+    <qti-assessment-section identifier="S1" title="Fractions" visible="true">
+      <qti-assessment-item-ref identifier="item-01" href="items/item-01.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-07" href="items/item-07.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-13" href="items/item-13.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-19" href="items/item-19.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-25" href="items/item-25.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-31" href="items/item-31.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-37" href="items/item-37.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-43" href="items/item-43.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-49" href="items/item-49.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-55" href="items/item-55.xml" category="arithmetic"/>
+    </qti-assessment-section>
+    <qti-assessment-section identifier="S2" title="Percentages" visible="true">
+      <qti-selection select="6"/>
+      <qti-ordering shuffle="true"/>
+      <qti-assessment-item-ref identifier="item-02" href="items/item-02.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-08" href="items/item-08.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-14" href="items/item-14.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-20" href="items/item-20.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-26" href="items/item-26.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-32" href="items/item-32.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-38" href="items/item-38.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-44" href="items/item-44.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-50" href="items/item-50.xml" category="arithmetic"/>
+      <qti-assessment-item-ref identifier="item-56" href="items/item-56.xml" category="arithmetic"/>
+    </qti-assessment-section>
+    <qti-assessment-section identifier="S3" title="Area" visible="true">
+      <qti-assessment-item-ref identifier="item-03" href="items/item-03.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-09" href="items/item-09.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-15" href="items/item-15.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-21" href="items/item-21.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-27" href="items/item-27.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-33" href="items/item-33.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-39" href="items/item-39.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-45" href="items/item-45.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-51" href="items/item-51.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-57" href="items/item-57.xml" category="geometry"/>
+    </qti-assessment-section>
+    <qti-assessment-section identifier="S4" title="Angles" visible="true">
+      <qti-selection select="6"/>
+      <qti-ordering shuffle="true"/>
+      <qti-assessment-item-ref identifier="item-04" href="items/item-04.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-10" href="items/item-10.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-16" href="items/item-16.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-22" href="items/item-22.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-28" href="items/item-28.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-34" href="items/item-34.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-40" href="items/item-40.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-46" href="items/item-46.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-52" href="items/item-52.xml" category="geometry"/>
+      <qti-assessment-item-ref identifier="item-58" href="items/item-58.xml" category="geometry"/>
+    </qti-assessment-section>
+    <qti-assessment-section identifier="S5" title="Graphs" visible="true">
+      <qti-assessment-item-ref identifier="item-05" href="items/item-05.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-11" href="items/item-11.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-17" href="items/item-17.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-23" href="items/item-23.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-29" href="items/item-29.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-35" href="items/item-35.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-41" href="items/item-41.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-47" href="items/item-47.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-53" href="items/item-53.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-59" href="items/item-59.xml" category="statistics"/>
+    </qti-assessment-section>
+    <qti-assessment-section identifier="S6" title="Averages" visible="true">
+      <qti-selection select="6"/>
+      <qti-ordering shuffle="true"/>
+      <qti-assessment-item-ref identifier="item-06" href="items/item-06.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-12" href="items/item-12.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-18" href="items/item-18.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-24" href="items/item-24.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-30" href="items/item-30.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-36" href="items/item-36.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-42" href="items/item-42.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-48" href="items/item-48.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-54" href="items/item-54.xml" category="statistics"/>
+      <qti-assessment-item-ref identifier="item-60" href="items/item-60.xml" category="statistics"/>
+    </qti-assessment-section>
+  </qti-test-part>
+  <qti-outcome-processing>
+    <qti-set-outcome-value identifier="SCORE">
+      <qti-sum>
+        <qti-test-variables variable-identifier="SCORE"/>
+      </qti-sum>
+    </qti-set-outcome-value>
+  </qti-outcome-processing>
+</qti-assessment-test>

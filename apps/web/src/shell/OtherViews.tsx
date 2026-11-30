@@ -2,6 +2,7 @@ import { TreeView, type TreeRow } from '@qti3-editor/ui';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { itemToXml } from './itemModel';
+import { prettyXml } from './prettyXml';
 import { useShell } from './context';
 import { STRUCTURE_NODES } from './structure';
 import type { Doc } from './store';
@@ -11,7 +12,7 @@ export function XmlView({ doc }: { doc: Doc }) {
   const { controller } = useShell();
   const xml = useMemo(() => {
     const item = controller.page.currentItem(doc.id);
-    return item ? itemToXml(item) : '';
+    return item ? prettyXml(itemToXml(item)) : '';
   }, [controller, doc.id]);
   return (
     <textarea
@@ -21,7 +22,6 @@ export function XmlView({ doc }: { doc: Doc }) {
       aria-readonly="true"
       aria-label={t('doc.xmlTitle')}
       value={xml}
-      rows={24}
     />
   );
 }
