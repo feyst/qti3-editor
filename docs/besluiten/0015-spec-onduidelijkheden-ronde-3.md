@@ -13,7 +13,7 @@ Bron: open punten in `docs/ontwerpen/{08,09,10,11}-*/spec-brief.md`.
 | 9 | Stimulus body met interacties: Information Model ja, XSD nee | De XSD volgen: geen interacties in stimuli; afwijkend materiaal geeft een validatiefout. Op de 1EdTech-lijst. |
 | 9 | Plaatsing van de stimulus in het item | "Place stimulus here" schrijft `data-stimulus-idref` en `class="qti-shared-stimulus"` (`impl` §3.7); zonder plaatsing beslist de player. |
 | 9 | Companion materials op toetsniveau bestaan niet | Hulpfunctie in de toets-samensteller die dezelfde companion materials naar elk item schrijft. |
-| 10 | AfA DRD alleen via `cpext:variant`, dat CP 3.0.1 verbiedt | Lezen en bewaren uit 3.0.0-pakketten, niet aanbieden in de UI. Uitzondering op "feature-compleet", vastgelegd in de dekkingsmatrix met deze ADR als reden. Op de 1EdTech-lijst. |
+| 10 | AfA DRD alleen via `cpext:variant`, dat CP 3.0.1 verbiedt | Lezen uit 3.0.0-pakketten en **in het geheugen** bewaren (niet in 3.0.1-output; zie de aanvulling hieronder), niet aanbieden in de UI. Uitzondering op "feature-compleet", vastgelegd in de dekkingsmatrix met deze ADR als reden. Op de 1EdTech-lijst. |
 | 10 | `schemaversion`: Implementation Guide eist 3.0.0, CP 3.0.1-XSD alleen 3.0.1 | 3.0.1 schrijven (ADR 0006); bij lezen beide accepteren. Op de 1EdTech-lijst. |
 | 10 | Resource-typenamen: `imsqti_responseprocessing_xmlv3p0`/`imsqti_usagedata_xmlv3p0` (Implementation Guide) vs `imsqti_resprocessing_xmlv3p0`/`qtiusagedata/xml` (XSD) | Schrijven volgens de XSD, beide herkennen bij lezen (regel PKG-02). Op de 1EdTech-lijst. |
 | 10 | QTI-metadata: genereren of bewerken | Genereren bij elke export uit het item (alleen `toolVendor` en `scoringMode` human/externalmachine handmatig); afwijkingen bij import als waarschuwing. |
@@ -23,3 +23,41 @@ Bron: open punten in `docs/ontwerpen/{08,09,10,11}-*/spec-brief.md`.
 | 11 | Toetspreview | Niet in stap 11; vervolg na stap 8, zonder CAT. |
 | 11 | Verschillen tussen `qti-components` en onze engine | Preview toont de score van onze engine; bij afwijking een melding "players can differ" en het verschil wordt gelogd voor de conformance-tester. |
 | 11 | Valideren tijdens typen of bij opslaan | XSD en regelcatalogus doorlopend op de achtergrond (F8 uit ADR 0005), volledige run bij opslaan en export. |
+
+## Aanvulling 2026-12-04: AfA DRD wordt niet geschreven, de editor meldt het verlies
+
+Ontwerper-c (stap 10, variant C, bevinding 10) wees erop dat "bewaren" hierboven te ruim is.
+**Dat klopt.**
+
+**Wat de spec zegt.**
+- In de 3.0.1-schema's staat `drd:accessForAllResource` alleen in `cpx:variant/cpx:metadata`
+  (`imsqtiv3p0p1_cpextv1p2_v1p0.xsd`, `Metadata.Type`).
+- `imscp:resource` staat `cpx:variant` toe met `maxOccurs="0"`
+  (`imsqtiv3p0p1_imscpv1p2_v1p0.xsd`).
+- `impl§6.6` beschrijft DRD alleen in die vorm.
+- Nagerekend: een manifest met `cpx:variant` in een resource is ongeldig in libxml2 en Xerces.
+
+**Eén plek die technisch wel kan.** `file/metadata` heeft een strikte `##other`-wildcard
+(`FileMetadataDType`, groep `grpStrict.any`). Een `drd:accessForAllResource` daarin, met de
+drd-XSD in `xsi:schemaLocation`, is geldig in beide validators (nagerekend). De spec beschrijft die
+plek niet, dus een player of afnamesysteem zoekt er niet. Bovendien hoort de variant-relatie zelf
+bij `cpx:variant`, en die gaat dan toch verloren. Die uitwijkplek gebruiken we daarom **niet**: het
+zou een eigen vorm zijn die er geldig uitziet, maar die niemand leest.
+
+**Besluit.** Dit vult ADR 0009 aan.
+1. **Lezen**: DRD en de variant-relatie uit een 3.0.0-pakket komen in het model. De
+   variant-resources en hun bestanden blijven gewone resources (ADR 0009).
+2. **Bij openen**: per betrokken resource een melding in Problems, soort "upgrade" (stap 11):
+   - "This package has a language/accessibility variant (AfA DRD). QTI 3.0.1 cannot store it;
+     it is lost when you save."
+   - Er staat geen spec-paragraaf in die melding als regel. De reden is deze ADR en ADR 0009.
+3. **Bij opslaan/export als 3.0.1**: de editor schrijft geen `cpx:variant` en geen DRD. In het
+   opslagverslag staat per resource wat vervalt: de relatie en de DRD-velden, met de
+   belangrijkste waarden zoals `languageOfAdaptation` en `isAdaptationOf`. Zo kan de auteur het
+   elders vastleggen.
+4. **Geen stille uitwijk**: niet naar `file/metadata`, niet naar LOM en niet naar `data-*`.
+5. **Zolang het document open is**, blijft de DRD in het geheugen. Ctrl+Z en "opnieuw openen
+   zonder opslaan" verliezen dus niets.
+6. Als 1EdTech `cpx:variant` in 3.0.1 weer toestaat, schrijft de editor de bewaarde relatie en de
+   DRD terug (ADR 0009, Gevolgen). De vraag staat op de 1EdTech-lijst.
+

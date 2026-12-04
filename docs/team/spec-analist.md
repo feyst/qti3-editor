@@ -29,9 +29,25 @@
   `rules.generated.test.ts` opnieuw gegenereerd (404 tests groen). Implementatie van het
   template-geval gevraagd aan model-validatie.
 
+- ADR 0044 (2026-12-04): AUTH-17 "vaste sleutel in variërende vraag" en AUTH-18 "keuzes in
+  verschillende vragen delen een zichtbaarheidsschakelaar" in de catalogus; ID-01 blijft per
+  interactie (spec laat reikwijdte open; 16 officiële voorbeelden hergebruiken keuze-id's over
+  interacties). Regels gerenderd/gegenereerd (91). catalog.test.ts is rood (3) tot model-validatie
+  AUTH-17/18 bouwt — gevraagd.
+- Stap 9-b na herstel nagekeken: breedtes col${n}/col${12-n} zonder offsets, terugvalmelding staat er. OK.
+
+- Stap 9-d nagekeken (2026-12-04), gemeld aan ontwerper-d: vorm klopt; punten: stille xml:lang="en"
+  (model.js r.91/124, ADR 0038), docking+kolomklasse op één element niet herkend (0040 p4), links en
+  rechts tegelijk bij twee stimuli.
+
+- Stap 8 (2026-12-04): spec-oordeel `docs/ontwerpen/08-toets-samensteller/jury-anon/spec-oordeel.md`
+  (jury gemeld): 2 volgt ADR 0036/0037 exact; 1 en 3 sectiescore zonder guard/view; 1 biedt
+  EXIT_SECTION op top-sectie; 3 telt overgeslagen items niet in maximum (strijd met 0036).
+- ADR 0015 aangevuld (AfA DRD): niet in 3.0.1-output; melding bij openen en in opslagverslag; geen
+  uitwijk naar file/metadata (XSD-geldig, nagerekend, maar door de spec niet beschreven).
+
 **Bezig**: niets.
 
-**Volgende stap**: stap 9 variant-d checken zodra die er staat
-(`docs/ontwerpen/09-stimuli-companion/variant-d/`); de herstelde b- en c-varianten nakijken als de
-ontwerpers dat melden; spec-oordeel stap 8 na het sein van de lead. Open voor de lead: AUTH-regel
-"vaste sleutel in variërende vraag" (spec-oordeel stap 6, A2) — nog niet in de catalogus.
+**Volgende stap**: herstelde c/d-varianten van stap 9
+nakijken als de ontwerpers dat melden; controleren dat model-validatie AUTH-17/18 en EXPR-03
+(templategeval) bouwt (catalog.test.ts tot dan rood). 
