@@ -25,6 +25,8 @@ vooraf met keuze "Solve it first" / "Save anyway" (markeert als draft).
 Niets.
 
 ## Volgende stap
-Wachten op de jury. Open: het antwoord van de spec-analist op de vraag of meertalige LOM als één
-record met een `string` per taal mag (zo is het nu opgeslagen; rationale, bevinding 11). De
-bevindingen voor model-dev en model-validatie staan in `rationale.md` onder "Bevindingen".
+Wachten op de jury. Stap 10 volgt ADR 0041 (meertalige LOM) en raadt geen pakkettaal meer (ADR 0038).
+Open, wacht op de lead: de spec-analist meldde vier afwijkingen van **stap 9 variant C** tegen ADR
+0040 (docking-div genest in de kolom-div schrijven, impl §3.7.7; bij Left/Right de hele rest van het
+item body in de vraagkolom; rationale r.39 klopt alleen voor links; ook 4/8, 5/7, 7/5, 8/4 in
+Properties). Niet aangepast: valt buiten de opdracht van stap 10.

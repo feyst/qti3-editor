@@ -92,9 +92,14 @@ Het prototype gebruikt `readPackage`, `writePackage`, `createPackage`, `addItem`
 10. ADR 0015 zegt dat AfA DRD "bewaard" blijft, maar in 3.0.1 kan het alleen in `cpext:variant`
     staan, en dat schrijven we niet. Het blijft dus alleen in het geheugen. Het verslag zegt dat
     eerlijk; de ADR zou het ook moeten zeggen.
-11. Open punt 1: CP 3.0.1 staat één `lom:lom` per resource toe. "Eén record per taal" is daarom
-    opgeslagen als één record met per veld een `string` per taal. De vraag of dat de bedoeling van
-    het profiel is, staat uit bij de spec-analist; de UI hoeft er niet voor te veranderen.
+11. Meertalige LOM is besloten in ADR 0041 en zo gebouwd: één `lom` met per veld een `string` per
+    taal, `general/language` één waarde per taal; de UI toont één etiket per taal. Losse
+    `resourcemetadata/xml`-bestanden worden gelezen en blijven in dat bestand tot je *Bring it into
+    this label* kiest; dan verdwijnen het bestand, zijn resource en de dependency erop (`impl` §6.3:
+    één van de twee manieren per resource).
+12. De taal van het pakket wordt nooit geraden (ADR 0038): staat hij niet in het manifest, dan is
+    het de `xml:lang` van de vragen; hebben die er ook geen, dan blijft `general/language` weg en
+    zegt het etiket "Not stated". Het model heeft nog geen regel die dat meldt (model-validatie).
 
 ## Spec-paragrafen
 

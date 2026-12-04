@@ -21,7 +21,7 @@ var SCHEMAS = ['QTI Package', 'QTI Item Bank', 'QTI Test Bank', 'QTI Object Bank
 
 /* ---------- state ---------- */
 var S, H = {}, IDX = null, PROBS = null;
-function fresh() { return { pkg: null, name: '', loose: null, labels: {}, pkgMeta: { title: '', lang: 'en' }, report: null, tabs: [{ t: 'list' }], cur: 0, open: {}, more: {}, ids: {}, nid: 0, filter: '', show: 'all', fold: {}, tick: {}, row: null, col: 'name', view: 'page', lang: {}, saved: null, changed: false, undo: null, rev: 0, added: {}, rename: null, confirm: null, navFilter: '', arr: {}, glm: {}, done: {}, solved: {}, limit: {}, exported: null, msg: '' }; }
+function fresh() { return { pkg: null, name: '', loose: null, labels: {}, pkgMeta: { title: '', lang: '' }, report: null, tabs: [{ t: 'list' }], cur: 0, open: {}, more: {}, ids: {}, nid: 0, filter: '', show: 'all', fold: {}, tick: {}, row: null, col: 'name', view: 'page', lang: {}, saved: null, changed: false, undo: null, rev: 0, added: {}, rename: null, confirm: null, navFilter: '', arr: {}, glm: {}, done: {}, solved: {}, limit: {}, exported: null, msg: '' }; }
 S = fresh();
 var QN = false, DONE = {};
 function done(k) { DONE[k] = 1; $$('#path li').forEach(function (l) { l.classList.toggle('done', !!DONE[l.dataset.s]); }); }
@@ -98,7 +98,9 @@ function autoOf(p) {
   if (k === 'item' || k === 'test' || k === 'stim') return { identifier: I.ident[p], title: I.title[p], language: I.lang[p] || undefined, format: k === 'item' ? 'text/x-imsqti-item-xml' : k === 'test' ? 'text/x-imsqti-test-xml' : 'application/xml' };
   return { identifier: r ? r.identifier : base(p), title: base(p), language: undefined, format: MIME[ext(p)] || 'application/octet-stream' };
 }
-function pkgAuto() { return { identifier: S.pkg.manifest.root.attributes.identifier, title: S.pkgMeta.title, language: S.pkgMeta.lang }; }
+function pkgAuto() { return { identifier: S.pkg.manifest.root.attributes.identifier, title: S.pkgMeta.title, language: S.pkgMeta.lang || undefined }; }
+/* the language of a package that does not state one: what its questions say (xml:lang), never a guess (ADR 0038, 0041) */
+function itemsLang() { var I = idx(), n = {}, best = ''; I.docs.forEach(function (d, p) { var l = I.lang[p]; if (l) { n[l] = (n[l] || 0) + 1; if (!best || n[l] > n[best]) best = l; } }); return best; }
 function labelOf(p) { if (!S.labels[p]) S.labels[p] = Label.empty(); return S.labels[p]; }
 function metaEl(el, create) {
   var m = kidsOf(el, 'metadata')[0];
@@ -194,7 +196,7 @@ function openPackage(name, map) {
   if (old) add(rep.adapted, [plural(old, 'file says', 'files say') + ' QTI 3.0.0 (questions, tests, shared texts). They will say 3.0.1. Nothing else in them changes.', 'xsi:schemaLocation → imsqti_asiv3p0p1_v1p0.xsd (ADR 0006)']);
   /* the label of the package and of every line */
   var lomOf = function (el) { var m = metaEl(el); return m ? m.children.filter(function (c) { return c.kind === 'element' && c.ns === LOM_NS; })[0] : null; }, plom = lomOf(root), gen = plom && Label.kids(plom, 'general')[0], t = gen && Label.kids(gen, 'title')[0], s = t && Label.kids(t, 'string')[0], lg = gen && Label.kids(gen, 'language')[0];
-  S.pkgMeta = { title: s ? Label.textOf(s) : name.replace(/\.zip$/i, ''), lang: lg ? Label.textOf(lg) : (s && s.attributes.language) || 'en' };
+  S.pkgMeta = { title: s ? Label.textOf(s) : name.replace(/\.zip$/i, ''), lang: lg ? Label.textOf(lg) : (s && s.attributes.language) || itemsLang() };
   S.labels[''] = Label.read(metaEl(root), pkgAuto());
   var keptOf = function (L, f) { L.kept.forEach(function (k) { add(rep.kept, [q(f) + ': a label line from another program (' + (k.el.prefix ? k.el.prefix + ':' : '') + k.el.name + (Label.textOf(k.el) ? ' = ' + Label.textOf(k.el) : '') + ').', 'lom extension']); }); };
   keptOf(S.labels[''], 'The package');
@@ -223,11 +225,11 @@ function packLoose(title) {
   var L = S.loose, pkg = QtiRp.createPackage({ identifier: slug(title) || 'package' }), main = L.name, moved = [];
   QtiRp.addItem(pkg, QtiRp.parseItem(QtiRp.bytesToText(L.files.get(main))), { path: main });
   L.files.forEach(function (b, p) { if (p !== main) QtiRp.addFile(pkg, p, b); });
-  S = fresh(); IDX = PROBS = null; S.pkg = pkg; S.name = slug(title) + '.zip'; S.pkgMeta = { title: title, lang: 'en' }; S.labels[''] = Label.empty();
+  S = fresh(); IDX = PROBS = null; S.pkg = pkg; S.name = slug(title) + '.zip'; S.pkgMeta = { title: title, lang: '' }; S.labels[''] = Label.empty();
   QtiRp.finalizePackage(pkg);
   /* the editor's own places: questions in items/, pictures in images/; the references move along */
   Array.from(pkg.files.keys()).forEach(function (p) { var to = (p === main ? 'items/' : MEDIA[ext(p)] ? 'images/' : 'files/') + p; QtiRp.renameFile(pkg, p, to); moved.push(to); });
-  S.pkgMeta.lang = idx().lang['items/' + main] || 'en'; QtiRp.getResources(pkg.manifest.root).forEach(function (r) { var p = hrefPath(r); S.labels[p] = Label.read(metaEl(r.element), autoOf(p)); });
+  S.pkgMeta.lang = idx().lang['items/' + main] || ''; QtiRp.getResources(pkg.manifest.root).forEach(function (r) { var p = hrefPath(r); S.labels[p] = Label.read(metaEl(r.element), autoOf(p)); });
   commit(); S.tabs = [{ t: 'list' }, { t: 'doc', path: 'items/' + main }]; S.cur = 0; return moved;
 }
 function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -241,9 +243,10 @@ function bigPackage() {
     QtiRp.addItem(pkg, QtiRp.parseItem(FIX.item({ id: 'q' + n, title: t + ' ' + Math.ceil(i / 10) + '.' + ((i - 1) % 10 + 1), stim: i % 20 < 3 ? ['text-' + ((i % 10) + 1), '../../stimuli/text-' + ((i % 10) + 1) + '.xml', 'Reading text'] : null, img: img ? [img, 'Figure with question ' + i] : null, prompt: 'Question ' + i + ' about ' + t.toLowerCase() + '.', choices: ['First answer', 'Second answer', 'Third answer', 'Fourth answer'], correct: 'ABCD'[i % 4] }, FIX.ASI301)), { path: 'items/' + t.toLowerCase() + '/q' + n + '.xml' }); }
   QtiRp.finalizePackage(pkg);
   /* media no question uses yet are kept on the list, as the editor does when you add a file */
-  S = fresh(); IDX = PROBS = null; S.pkg = pkg; S.name = 'Year-bank.zip'; S.pkgMeta = { title: 'Geography, year bank', lang: 'en' }; S.labels[''] = Label.empty();
+  S = fresh(); IDX = PROBS = null; S.pkg = pkg; S.name = 'Year-bank.zip'; S.pkgMeta = { title: 'Geography, year bank', lang: '' }; S.labels[''] = Label.empty();
   Array.from(pkg.files.keys()).forEach(function (p) { if (isStray(p) && !/00[1-2]\./.test(p)) listFile(p); }); S.rev++;
   QtiRp.getResources(pkg.manifest.root).forEach(function (r) { var p = hrefPath(r); S.labels[p] = Label.read(metaEl(r.element), autoOf(p)); });
+  S.pkgMeta.lang = itemsLang();
   S.rev++; syncLabels(); S.rev++; S.changed = false; S.saved = 'Year-bank.zip';
 }
 

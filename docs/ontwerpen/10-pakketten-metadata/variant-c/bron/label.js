@@ -49,7 +49,7 @@ var LINES = [
 ];
 var LINE = {}; LINES.forEach(function (d) { LINE[d.k] = d; });
 var LANGS = [['en', 'English'], ['nl', 'Nederlands'], ['de', 'Deutsch'], ['fr', 'Français'], ['fy', 'Frysk'], ['es', 'Español']];
-function langName(c) { var f = LANGS.filter(function (l) { return l[0] === c; })[0]; return f ? f[1] : c; }
+function langName(c) { if (!c) return 'not stated'; var f = LANGS.filter(function (l) { return l[0] === c; })[0]; return f ? f[1] : c; }
 
 var Label = (function () {
   function el(ns, prefix, name, children, attributes) { return { kind: 'element', name: name, prefix: prefix, ns: ns, namespaces: {}, attributes: attributes || {}, children: children || [] }; }
@@ -142,7 +142,7 @@ var Label = (function () {
     if (!d.fields) {
       if (d.kind === 'lang' || d.kind === 'langlist') {  /* a string per language */
         var strings = kids(e, 'string'); if (strings.length !== kids(e).length || !strings.length) return null;
-        return strings.map(function (s) { return { d: d.k, v: { '': textOf(s) }, lang: s.attributes.language || fallbackLang }; });
+        return strings.map(function (s) { return { d: d.k, v: { '': textOf(s) }, lang: s.attributes.language || fallbackLang || '' }; });
       }
       r = readLeaf(e, d.kind); if (!r || r.used.length !== count(e)) return null; line.v[''] = r.v; return [line];
     }

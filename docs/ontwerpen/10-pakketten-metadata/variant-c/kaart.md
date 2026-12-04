@@ -140,7 +140,7 @@ en wordt wel geschreven; komt het binnen, dan staat het als regel in het etiket 
 | `source` + `value` van elke vocabulaire | een keuzelijst; `source` is altijd `LOMv1.0` |
 | `string` · `@language` | *Texts of this label in* [taal] bovenaan het etiket; *Add Nederlands…* voegt een taal toe |
 | `@{##other}` en elementen uit een andere namespace | *Kept as it arrived* in het etiket (met *Remove*) en in het aankomstverslag |
-| Meertalig: één record per taal | in de UI één etiket per taal (de keuzelijst bovenaan); opgeslagen als één `lom` met per veld een `string` per taal, omdat CP 3.0.1 één `lom` per resource toestaat (zie rationale, open punt 1) |
+| Meertalig: één record per taal | in de UI één etiket per taal (de keuzelijst bovenaan); opgeslagen als één `lom` met per veld een `string` per taal, omdat CP 3.0.1 één `lom` per resource toestaat (ADR 0041) |
 | LOM in een eigen bestand (`resourcemetadata/xml`, `resourceextmetadata/xml`, §6) | wordt gelezen: het etiket toont *In a file of its own* met de inhoud en *Bring it into this label*; het bestand staat onder *Other files* als "a label in a file of its own" |
 
 ## 4. Curriculum-standaarden (`csm`, 7 elementen)
