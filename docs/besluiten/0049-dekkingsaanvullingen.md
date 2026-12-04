@@ -28,8 +28,8 @@ validators, getest in Chromium en WebKit).
 ## Gevolgen
 - Spec-analist: waarschuwingsregel voor `loop` op audio/video terwijl `qti-media-interaction/@loop`
   false is.
-- Overige audit-punten: 6 in ADR 0046; 7 en 8 in het besluit over stap 10; 9 en de twijfelrijen in
-  ADR 0047.
+- Overige audit-punten (rijnummers van `dekkingsaudit.md`): 7 in ADR 0046; 8 en 9 in het besluit
+  over stap 10; 6 en de twijfelrijen (13) in ADR 0047.
 
 ## Aanvulling: alt-tekst bij import (ALT-01)
 Bij import zet de editor `data-qte-needs-description="true"` (en bewaart `alt=""`) alleen op een
