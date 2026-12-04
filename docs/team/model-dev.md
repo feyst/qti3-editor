@@ -61,7 +61,17 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
   laat een niet-geprefixt attribuut op `qti-custom-operator` in een RP-positie door, Xerces niet; we
   volgen Xerces/de XSD.
 
+- Test-sessie (`src/rp/test-session.ts`, ADR 0036/0037) afgebouwd en getest: `test/test-session.test.ts`
+  (34 tests; testhelper `part()` laat attrs de defaults overschrijven; test over `qti-gt` op een
+  `qti-sum`). `rp.formatModelMessage` + `rp.testSessionMessagesEn` (`src/rp/messages.en.ts`) geven
+  Engelse tekst bij `plan.messages`/`messages` van de sessie; andere rp-codes vallen terug op de code.
+- `unknown-attributes.test.ts` is snel (~4 s, steekproef van 6 XSD-docs, deterministisch).
+
 ## Volgende stap
+- Volgorde van de lead: (b) `session.correctResponses` moet de `qti-correct-response` uit de
+  declaratie bevatten (solution-weergave); (a) functie "is dit antwoord geldig" (info§7.19.7:
+  min/max-choices, min-associations, min-strings, required, pattern-mask, match-min, min-plays, met
+  data-*-message); daarna `readAs` hieronder.
 - `readAs` (PNP/voorlezen: welke inhoud een leerling met bepaalde supports krijgt en welke tekst gezegd
   wordt) in een package. Wachten tot de jury van stap 7 heeft gekozen; prototype van ontwerper-c staat
   in `docs/ontwerpen/07-toegankelijkheid/variant-c/bron/app.js`.

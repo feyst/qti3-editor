@@ -7,7 +7,6 @@ import { repoRoot } from './helpers/examples';
 const NS = QTI_ASI_NAMESPACE;
 const id = (s: string): rp.Value => rp.single('identifier', s);
 const flt = (n: number): rp.Value => rp.float(n);
-const int = (n: number): rp.Value => rp.int(n);
 const RIGHT = { RESPONSE: id('A') };
 const WRONG = { RESPONSE: id('B') };
 
@@ -33,8 +32,15 @@ const ref = (name: string, attrs = '', inner = ''): string =>
   `<qti-assessment-item-ref identifier="${name}" href="items/${name}.xml" ${attrs}>${inner}</qti-assessment-item-ref>`;
 const section = (name: string, inner: string, attrs = ''): string =>
   `<qti-assessment-section identifier="${name}" title="${name}" visible="true" ${attrs}>${inner}</qti-assessment-section>`;
-const part = (name: string, inner: string, attrs = ''): string =>
-  `<qti-test-part identifier="${name}" navigation-mode="linear" submission-mode="individual" ${attrs}>${inner}</qti-test-part>`;
+const part = (name: string, inner: string, attrs = ''): string => {
+  // Defaults that the caller's attributes replace (a duplicate attribute is not well-formed XML).
+  const given = (a: string): boolean => attrs.includes(`${a}=`);
+  const defaults = [
+    given('navigation-mode') ? '' : 'navigation-mode="linear"',
+    given('submission-mode') ? '' : 'submission-mode="individual"',
+  ].join(' ');
+  return `<qti-test-part identifier="${name}" ${defaults} ${attrs}>${inner}</qti-test-part>`;
+};
 const testOf = (body: string, head = '', tail = ''): ReturnType<typeof parseDocument>['root'] =>
   parseDocument(
     `<qti-assessment-test xmlns="${NS}" identifier="t" title="t">${head}${body}${tail}</qti-assessment-test>`,
@@ -238,9 +244,10 @@ describe('test session: moving through the test', () => {
   });
 
   it('[info§2.9] outcome processing starts from the defaults each time', () => {
-    // N counts the presented items, but only while the first item is wrong: it flips back to default.
+    // TOTAL is set to 9 once the summed score is above 0; after a wrong first item it stays at its
+    // default, and it is reset to that default before outcome processing runs again (info§2.9).
     const op = `<qti-outcome-processing><qti-outcome-condition><qti-outcome-if>
-        <qti-gt><qti-test-variables variable-identifier="SCORE"/><qti-base-value base-type="float">0</qti-base-value></qti-gt>
+        <qti-gt><qti-sum><qti-test-variables variable-identifier="SCORE"/></qti-sum><qti-base-value base-type="float">0</qti-base-value></qti-gt>
         <qti-set-outcome-value identifier="TOTAL"><qti-base-value base-type="float">9</qti-base-value></qti-set-outcome-value>
       </qti-outcome-if></qti-outcome-condition></qti-outcome-processing>`;
     const test = testOf(part('P', section('S', ref('a') + ref('b'))), BASIC_HEAD, op);
@@ -690,6 +697,16 @@ describe('test session: repeated items and trace', () => {
     s.submit(RIGHT);
     const contexts = [...new Set(events.map((e) => e.context))];
     expect(contexts).toEqual(['pre-condition:a', 'item:a#1', 'outcome-processing']);
+  });
+
+  it('[info§2.9] every code the test session produces has an English text', () => {
+    const src = readFileSync(join(__dirname, '../src/rp/test-session.ts'), 'utf8');
+    const codes = [...src.matchAll(/code: '(rp\.[a-z-]+)'/g)].map((m) => m[1] as string);
+    expect(codes.length).toBeGreaterThan(5);
+    for (const c of codes) expect(rp.testSessionMessagesEn[c], c).toBeDefined();
+    expect(rp.formatModelMessage({ code: 'rp.goto-unknown', params: { item: 'q9' } })).toBe(
+      'There is no item "q9" in the test.',
+    );
   });
 
   it('[info§2.9] a closed test refuses further moves', () => {
