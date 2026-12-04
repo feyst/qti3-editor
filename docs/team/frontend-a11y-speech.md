@@ -20,8 +20,10 @@ Shift+F10-uitspraakmenu, Read aloud-balk, SSML-elementen. Zie
   `apps/web/e2e/speech.spec.ts` (incl. axe licht/donker/forced colors).
 
 ## Bewust niet / open
-- `readAs` (model-dev): vervang de body van `readAloudParts` (speechRead.ts, HOOK-commentaar); de
-  "voice reads …"-kantlijn en Simulate PNP zijn niet gebouwd.
+- `ReadAloudBar` gebruikt nu `readAs` uit qti-model (per blok `spoken`, `quiet`). `readAloudParts` in
+  speechRead.ts (eigen adapter) wordt niet meer gebruikt door de balk; kan weg. Rate/pauze van
+  browserstemmen gaan hierdoor verloren (readAs geeft alleen tekst). NIET gebouwd: "the voice
+  reads …" in de kantlijn van de pagina en Simulate PNP.
 - Formule-uitspraak via kaart `spoken`: alleen gelezen (`spokenCardText`); schrijven is catalog-agent.
   Menu op formule biedt alleen "Don’t read the formula aloud".
 - SSML-elementen (ssml:speak enz.): gelezen en bewaard als `opaque_inline` (lossless, bestaand

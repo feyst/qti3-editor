@@ -39,7 +39,8 @@ export const CHECK_APP_TEXTS = {
   'page.a11y.fix.languageChoose': 'Choose a language',
   'page.a11y.announce.linkRemoved': 'The link to alternatives is removed.',
   'page.a11y.announce.languageSet': 'The language of the question is now {{language}}.',
-  'page.a11y.announce.formulaSkipped': 'Read-aloud tools skip the formula. Screen readers still read it.',
+  'page.a11y.announce.formulaSkipped':
+    'Read-aloud tools skip the formula. Screen readers still read it.',
   'page.a11y.announce.fixedLast': 'Fixed. Nothing else found.',
   // ---- export blocked ----
   'page.a11y.export.title': 'Fix these before exporting',

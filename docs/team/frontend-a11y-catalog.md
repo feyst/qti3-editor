@@ -24,9 +24,12 @@ Properties › Accessibility › Alternatives en companion materials ("With this
 - `uniqueCatalogId(item, preferred)`, `readCatalogs(item)`, `catalogOf(item, id)`, `upsertCard`, `removeCard`, `cardOf`.
 - Gebruik in een `editItem`-callback (daar is het item het huidige, met body), en zet de verwijzing op de inhoud pas daarna.
 
-**Bezig**: tabel "Alternatives in this item" (stap 5), e2e + axe.
+**Bezig**: niets.
 
-**Volgende stap**: `readAs` (model-dev) koppelt Simulate PNP en "the voice reads …"; haak: kaart `spoken` via `spokenCardOf`.
+**Niet gedaan**: tabel "Alternatives in this item" met filter (stap 5); Simulate PNP (`Simulate*.tsx`, vraag van frontend-overig, `readAs` staat in `packages/qti-model/src/read-as.ts`);
+catalog buiten het item (stimulus, feedback, PCI); vrije `data-*` bewerken op entries; meer bestanden op één kaart.
+
+**Volgende stap**: Simulate PNP bouwen op `readAs` (kaart.md, tabel Simulate PNP) en de tabel; haak voor kaart `spoken`: `spokenCardOf`.
+e2e: `apps/web/e2e/catalog.spec.ts` (Chromium + WebKit groen, axe licht/donker/forced colors).
 Bekende beperkingen: antwoorden en prompt van een interactie staan in de `xml`-attr van een atoom, niet in de PM-tekst, dus glossary
-werkt daar niet; geen pakketbestandenlijst in de shell (bestand = pad + type uit extensie); catalog in stimulus/feedback/PCI niet gedaan;
-vrije `data-*` op card-entries zijn behouden maar niet bewerkbaar; undo van item (catalog) en body (verwijzing) zijn twee stappen.
+werkt daar niet; geen pakketbestandenlijst in de shell (bestand = pad + type uit extensie); undo van item (catalog) en body (verwijzing) zijn twee stappen.

@@ -1,0 +1,157 @@
+import { expect, test, type Page } from './fixtures';
+import {
+  expectFocusNotBody,
+  expectNoAxeViolations,
+  newItem,
+  openApp,
+  press,
+  sheet,
+} from './helpers';
+
+/** Catalog and companion materials of the accessibility step (ADR 0043; info 5.26-5.29, 5.33). */
+
+async function selectText(page: Page, text: string, nth = 0): Promise<void> {
+  await sheet(page).focus();
+  await page.evaluate(
+    ({ wanted, which }) => {
+      const root = document.querySelector('#qe-doc-panel .qe-sheet');
+      if (!root) throw new Error('no sheet');
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let seen = 0;
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        let at = n.textContent?.indexOf(wanted) ?? -1;
+        while (at >= 0) {
+          if (seen === which) {
+            const range = document.createRange();
+            range.setStart(n, at);
+            range.setEnd(n, at + wanted.length);
+            const sel = window.getSelection();
+            sel?.removeAllRanges();
+            sel?.addRange(range);
+            return;
+          }
+          seen += 1;
+          at = n.textContent?.indexOf(wanted, at + 1) ?? -1;
+        }
+      }
+      throw new Error(`text "${wanted}" not found`);
+    },
+    { wanted: text, which: nth },
+  );
+  await page.waitForTimeout(80);
+}
+
+async function xmlView(page: Page): Promise<string> {
+  await press(page, 'Control+Shift+3');
+  const text = await page.locator('[data-xml-view]').inputValue();
+  await press(page, 'Control+Shift+1');
+  return text;
+}
+
+async function itemWithWords(page: Page): Promise<void> {
+  await openApp(page);
+  await newItem(page);
+  await page.keyboard.type('The average speed is not the speed. Average speed again.');
+}
+
+const MODES = [
+  { name: 'light', media: { colorScheme: 'light', forcedColors: 'none' } },
+  { name: 'dark', media: { colorScheme: 'dark', forcedColors: 'none' } },
+  { name: 'forced colors', media: { forcedColors: 'active' } },
+] as const;
+
+test('Shift+F10 on words: glossary, then focus is back in the page and the XML has one catalog', async ({
+  page,
+}) => {
+  await itemWithWords(page);
+  await selectText(page, 'average speed');
+  await press(page, 'Shift+F10');
+  await page.locator('[data-object-menu] [data-item-id="a11y.glossary"]').click();
+  const dialog = page.locator('[data-dialog-id="catalog-glossary"]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-control-id="catalog.glossary.definition"]')).toBeFocused();
+  await dialog
+    .locator('[data-control-id="catalog.glossary.definition"]')
+    .fill('How far you go in one hour.');
+  await dialog.locator('[data-button-id="ok"]').click();
+  await expect(dialog).toBeHidden();
+  await expectFocusNotBody(page, 'glossary dialog closed');
+  const xml = await xmlView(page);
+  expect(xml).toContain('<qti-catalog id="glossary-average-speed">');
+  expect(xml.match(/data-catalog-idref="glossary-average-speed"/g)).toHaveLength(2);
+});
+
+test('translate a word: one entry per language with xml:lang and one default', async ({ page }) => {
+  await itemWithWords(page);
+  await selectText(page, 'average speed');
+  await press(page, 'Shift+F10');
+  await page.locator('[data-object-menu] [data-item-id="a11y.translate"]').click();
+  const dialog = page.locator('[data-dialog-id="catalog-translate"]');
+  await dialog
+    .locator('[data-control-id="catalog.translate.text"]')
+    .first()
+    .fill('velocidad media');
+  await dialog.locator('[data-button-id="ok"]').click();
+  await expect(dialog).toBeHidden();
+  const xml = await xmlView(page);
+  expect(xml).toContain('<qti-card support="keyword-translation">');
+  expect(xml).toMatch(/xml:lang="es"/);
+  expect(xml).toContain('velocidad media');
+});
+
+test('a calculator in the tools line', async ({ page }) => {
+  await itemWithWords(page);
+  await page.locator('[data-materials-open]').click();
+  const tools = page.locator('[data-dialog-id="materials"]');
+  await tools.getByRole('button', { name: 'A calculator' }).click();
+  await tools.locator('[data-control-id="materials.calculator.kind"]').selectOption('scientific');
+  await tools.locator('[data-button-id="ok"]').click();
+  await expect(page.locator('[data-materials-list]')).toHaveText('Scientific calculator');
+  const xml = await xmlView(page);
+  expect(xml).toContain('<qti-calculator-type>scientific</qti-calculator-type>');
+});
+
+test('alternatives for a paragraph and the tools line', async ({ page }) => {
+  await itemWithWords(page);
+  await press(page, 'Shift+F10');
+  await page.locator('[data-object-menu] [data-item-id="a11y.alternatives"]').click();
+  const dialog = page.locator('[data-dialog-id="catalog-alternative"]');
+  await dialog.locator('[data-control-id="catalog.alt.support"]').selectOption('transcript');
+  await dialog.locator('[data-control-id="catalog.alt.text"]').fill('Anna cycles.');
+  await dialog.locator('[data-button-id="ok"]').click();
+  await expect(dialog).toBeHidden();
+  await page.locator('[data-materials-open]').click();
+  const tools = page.locator('[data-dialog-id="materials"]');
+  await tools.getByRole('button', { name: 'A ruler' }).click();
+  await tools.locator('[data-button-id="ok"]').click();
+  await expect(page.locator('[data-materials-list]')).toHaveText('Ruler');
+  const xml = await xmlView(page);
+  expect(xml).toContain('<qti-card support="transcript">');
+  expect(xml).toContain('<qti-rule-system-si>');
+});
+
+for (const mode of MODES) {
+  test(`axe, ${mode.name}: the catalog dialogs and the tools dialog`, async ({ page }) => {
+    await page.emulateMedia(mode.media);
+    await itemWithWords(page);
+    await selectText(page, 'average speed');
+    await press(page, 'Shift+F10');
+    await page.locator('[data-object-menu] [data-item-id="a11y.glossary"]').click();
+    await expectNoAxeViolations(page, `${mode.name}: glossary`);
+    await press(page, 'Escape');
+    await selectText(page, 'average speed');
+    await press(page, 'Shift+F10');
+    await page.locator('[data-object-menu] [data-item-id="a11y.translate"]').click();
+    await expectNoAxeViolations(page, `${mode.name}: translate`);
+    await press(page, 'Escape');
+    await press(page, 'Shift+F10');
+    await page.locator('[data-object-menu] [data-item-id="a11y.alternatives"]').click();
+    await expectNoAxeViolations(page, `${mode.name}: alternative`);
+    await press(page, 'Escape');
+    await page.locator('[data-materials-open]').click();
+    const tools = page.locator('[data-dialog-id="materials"]');
+    for (const name of ['A calculator', 'A ruler', 'A protractor', 'A file for students'])
+      await tools.getByRole('button', { name }).click();
+    await expectNoAxeViolations(page, `${mode.name}: tools`);
+  });
+}

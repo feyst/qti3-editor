@@ -100,7 +100,9 @@ export function AriaStateRows({ sel }: { sel: Selected }) {
             <option value="screen-reader-orientation">
               {editorT('page.aria.contentRole.orientation')}
             </option>
-            <option value="long-description">{editorT('page.aria.contentRole.longDescription')}</option>
+            <option value="long-description">
+              {editorT('page.aria.contentRole.longDescription')}
+            </option>
             {contentRole !== '' &&
             contentRole !== 'screen-reader-orientation' &&
             contentRole !== 'long-description' ? (
@@ -174,7 +176,15 @@ function CheckGroup({
   );
 }
 
-function AttributeRow({ sel, attribute, ids }: { sel: Selected; attribute: AriaAttribute; ids: string[] }) {
+function AttributeRow({
+  sel,
+  attribute,
+  ids,
+}: {
+  sel: Selected;
+  attribute: AriaAttribute;
+  ids: string[];
+}) {
   const { aria, data } = records(sel.node);
   const name = attribute.name;
   const id = controlId(name);
@@ -300,7 +310,8 @@ function AttributeRow({ sel, attribute, ids }: { sel: Selected; attribute: AriaA
         </Row>
       );
     default: {
-      const min = attribute.kind === 'positive' ? 1 : attribute.kind === 'nonNegative' ? 0 : undefined;
+      const min =
+        attribute.kind === 'positive' ? 1 : attribute.kind === 'nonNegative' ? 0 : undefined;
       return (
         <Row id={id} label={label}>
           {(f) => (

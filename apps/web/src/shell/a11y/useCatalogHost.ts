@@ -1,4 +1,3 @@
-import type { ItemDocument } from '@qti3-editor/qti-model';
 import type { DialogRequest } from '@qti3-editor/editor';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
@@ -13,7 +12,7 @@ export function useCatalogHost(doc: Doc): CatalogHost | null {
   if (!editor) return null;
   return {
     editor,
-    item: () => controller.page.currentItem(doc.id) as ItemDocument,
+    item: () => editor.currentItem(),
     edit: (change, key) => controller.page.editItem(doc.id, change, key),
   };
 }

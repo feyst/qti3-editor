@@ -389,7 +389,8 @@ describe('Read aloud bar', () => {
     expect(say()[0]).toContain('Drive kilometres per hour');
     expect(say()[1]).toContain('Not read');
     change('a11y.read.mode', 'reader');
-    expect(say()[0]).toContain('Drive km/h');
+    // readAs (qti-model) is the one truth: it says the alias for both kinds of reader.
+    expect(say()[0]).toContain('Drive kilometres per hour');
     expect(say()[1]).toContain('Not read');
   });
 });

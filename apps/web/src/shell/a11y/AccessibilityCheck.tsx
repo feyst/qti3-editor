@@ -47,7 +47,11 @@ const FIX_KEY: Record<FixId, AppTextKey> = {
 };
 
 /** The name of what a finding is about, to put in the accessible name of its buttons. */
-function objectName(finding: Finding, doc: Doc, node: import('@tiptap/pm/model').Node | null | undefined): string {
+function objectName(
+  finding: Finding,
+  doc: Doc,
+  node: import('@tiptap/pm/model').Node | null | undefined,
+): string {
   switch (finding.object) {
     case 'item':
       return editorT('page.a11y.object.item');
@@ -73,7 +77,13 @@ const sevLabel = (t: TFunction, finding: Finding): string =>
     : t(`problems.severity.${finding.severity}`);
 
 function SeverityIcon({ severity }: { severity: Finding['severity'] }) {
-  return severity === 'error' ? <IconError /> : severity === 'warning' ? <IconWarning /> : <IconNote />;
+  return severity === 'error' ? (
+    <IconError />
+  ) : severity === 'warning' ? (
+    <IconWarning />
+  ) : (
+    <IconNote />
+  );
 }
 
 export function AccessibilityCheck({
@@ -167,7 +177,10 @@ export function AccessibilityCheck({
           'attr-xml:lang',
         );
         const known = LANGUAGES.find(([v]) => v === language);
-        afterFix(index, editorT('page.a11y.announce.languageSet', { language: known ? t(known[1]) : language }));
+        afterFix(
+          index,
+          editorT('page.a11y.announce.languageSet', { language: known ? t(known[1]) : language }),
+        );
         return;
       }
     }
@@ -197,76 +210,66 @@ export function AccessibilityCheck({
         </h3>
         {findings.length === 0 ? (
           <p className="qe-empty">{editorT('page.a11y.check.none')}</p>
-        ) : (
-          <ul className="qe-problems">
-            {findings.map((finding, index) => {
-              const problem = shellProblem(finding);
-              const node = finding.pos === null ? null : pmDoc?.nodeAt(finding.pos);
-              const object = objectName(finding, doc, node);
-              return (
-                <li key={finding.id} className="qe-a11y-finding" data-finding={finding.ruleId}>
-                  <button
-                    type="button"
-                    className={`qe-problem qe-sev-${finding.severity}`}
-                    data-problem-id={finding.id}
-                    onClick={() => {
-                      controller.goToProblem(problem);
-                    }}
+        ) : null}
+        {/* One list for the findings and the other problems, so the panel has a single `.qe-problems`. */}
+        <ul className="qe-problems">
+          {findings.map((finding, index) => {
+            const problem = shellProblem(finding);
+            const node =
+              finding.pos === null || !pmDoc || finding.pos > pmDoc.content.size
+                ? null
+                : pmDoc.nodeAt(finding.pos);
+            const object = objectName(finding, doc, node);
+            return (
+              <li key={finding.id} className="qe-a11y-finding" data-finding={finding.ruleId}>
+                <button
+                  type="button"
+                  className={`qe-problem qe-sev-${finding.severity}`}
+                  data-problem-id={finding.id}
+                  onClick={() => {
+                    controller.goToProblem(problem);
+                  }}
+                >
+                  <span className="qe-problem-sev">
+                    <SeverityIcon severity={finding.severity} />
+                    <span>{sevLabel(t, finding)}</span>
+                  </span>
+                  <span className="qe-problem-msg">{problem.message}</span>
+                  <span className="qe-problem-place">{problem.place}</span>
+                </button>
+                {finding.fixes.length > 0 || finding.blocksExport ? (
+                  <div
+                    role="group"
+                    className="qe-a11y-fixes"
+                    aria-label={editorT('page.a11y.check.fixes', { message: problem.message })}
                   >
-                    <span className="qe-problem-sev">
-                      <SeverityIcon severity={finding.severity} />
-                      <span>{sevLabel(t, finding)}</span>
-                    </span>
-                    <span className="qe-problem-msg">{problem.message}</span>
-                    <span className="qe-problem-place">{problem.place}</span>
-                  </button>
-                  {finding.fixes.length > 0 || finding.blocksExport ? (
-                    <div
-                      role="group"
-                      className="qe-a11y-fixes"
-                      aria-label={editorT('page.a11y.check.fixes', { message: problem.message })}
-                    >
-                      {finding.fixes.map((fix) =>
-                        fix === 'setLanguage' ? (
-                          <span key={fix} className="qe-a11y-fixes">
-                            <label className="qe-sr" htmlFor={`${headId}-lang`}>
-                              {editorT('page.a11y.fix.languageLabel')}
-                            </label>
-                            <select
-                              id={`${headId}-lang`}
-                              className="qe-input"
-                              data-control-id="check.setLanguage"
-                              value={language}
-                              onChange={(e) => {
-                                setLanguage(e.target.value);
-                              }}
-                            >
-                              <option value="">{editorT('page.a11y.fix.languageChoose')}</option>
-                              {LANGUAGES.map(([v, key]) => (
-                                <option key={v} value={v}>
-                                  {t(key)}
-                                </option>
-                              ))}
-                            </select>
-                            <button
-                              type="button"
-                              className="qe-btn"
-                              disabled={language === ''}
-                              aria-label={editorT('page.a11y.fix.setLanguage.name', { object })}
-                              data-fix={fix}
-                              onClick={() => {
-                                run(finding, fix, index);
-                              }}
-                            >
-                              {editorT(FIX_KEY[fix])}
-                            </button>
-                          </span>
-                        ) : (
+                    {finding.fixes.map((fix) =>
+                      fix === 'setLanguage' ? (
+                        <span key={fix} className="qe-a11y-fixes">
+                          <label className="qe-sr" htmlFor={`${headId}-lang`}>
+                            {editorT('page.a11y.fix.languageLabel')}
+                          </label>
+                          <select
+                            id={`${headId}-lang`}
+                            className="qe-input"
+                            data-control-id="check.setLanguage"
+                            value={language}
+                            onChange={(e) => {
+                              setLanguage(e.target.value);
+                            }}
+                          >
+                            <option value="">{editorT('page.a11y.fix.languageChoose')}</option>
+                            {LANGUAGES.map(([v, key]) => (
+                              <option key={v} value={v}>
+                                {t(key)}
+                              </option>
+                            ))}
+                          </select>
                           <button
-                            key={fix}
                             type="button"
                             className="qe-btn"
-                            aria-label={editorT(`${FIX_KEY[fix]}.name` as AppTextKey, { object })}
+                            disabled={language === ''}
+                            aria-label={editorT('page.a11y.fix.setLanguage.name', { object })}
                             data-fix={fix}
                             onClick={() => {
                               run(finding, fix, index);
@@ -274,40 +277,53 @@ export function AccessibilityCheck({
                           >
                             {editorT(FIX_KEY[fix])}
                           </button>
-                        ),
-                      )}
-                      {finding.blocksExport ? (
-                        <span className="qe-a11y-blocks">{editorT('page.a11y.check.blocksExport')}</span>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                        </span>
+                      ) : (
+                        <button
+                          key={fix}
+                          type="button"
+                          className="qe-btn"
+                          aria-label={editorT(`${FIX_KEY[fix]}.name` as AppTextKey, { object })}
+                          data-fix={fix}
+                          onClick={() => {
+                            run(finding, fix, index);
+                          }}
+                        >
+                          {editorT(FIX_KEY[fix])}
+                        </button>
+                      ),
+                    )}
+                    {finding.blocksExport ? (
+                      <span className="qe-a11y-blocks">
+                        {editorT('page.a11y.check.blocksExport')}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+          {others.map((p) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                className={`qe-problem qe-sev-${p.severity}`}
+                data-problem-id={p.id}
+                onClick={() => {
+                  controller.goToProblem(p);
+                }}
+              >
+                <span className="qe-problem-sev">
+                  <SeverityIcon severity={p.severity === 'note' ? 'tip' : p.severity} />
+                  <span>{t(`problems.severity.${p.severity}`)}</span>
+                </span>
+                <span className="qe-problem-msg">{p.message}</span>
+                <span className="qe-problem-place">{p.place}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
-      {others.length > 0 ? (
-        <section aria-labelledby={`${headId}-other`}>
-          <h3 id={`${headId}-other`} className="qe-a11y-other-head">
-            {editorT('page.a11y.check.otherTitle')}
-          </h3>
-          <ProblemsList
-            emptyText=""
-            severityLabel={(sev) => t(`problems.severity.${sev}`)}
-            problems={others.map((p) => ({
-              id: p.id,
-              severity: p.severity,
-              message: p.message,
-              place: p.place,
-              onActivate: () => {
-                controller.goToProblem(p);
-              },
-            }))}
-          />
-        </section>
-      ) : null}
     </>
   );
 }
-

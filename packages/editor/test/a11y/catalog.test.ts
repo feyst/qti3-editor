@@ -159,7 +159,7 @@ describe(`catalog model (${CAT})`, () => {
         upsertCard(item(), 'c', {
           support: s,
           text: 'x',
-          files: s === 'sign-language' ? [] : undefined,
+          ...(s === 'sign-language' ? { files: [] } : {}),
         }),
       ).not.toBeNull();
     expect(cardProblem({ support: 'ext:bad name', text: 'x' })).toBe('support');

@@ -40,12 +40,7 @@ export type FindingSeverity = 'error' | 'warning' | 'tip';
  * - `dontRead`: `data-qti-suppress-tts="computer-read-aloud"` on the formula.
  */
 export type FixId =
-  | 'describe'
-  | 'decorative'
-  | 'setLanguage'
-  | 'removeLink'
-  | 'sayHowItSounds'
-  | 'dontRead';
+  'describe' | 'decorative' | 'setLanguage' | 'removeLink' | 'sayHowItSounds' | 'dontRead';
 
 export type FindingObject = 'picture' | 'formula' | 'block' | 'item';
 
@@ -69,7 +64,8 @@ export interface Finding {
 
 function objectAt(doc: PMNode | null, pos: number | null): FindingObject {
   if (pos === null) return 'item';
-  const node = doc?.nodeAt(pos);
+  // The positions come from the last validation run; the page may have changed since.
+  const node = doc && pos <= doc.content.size ? doc.nodeAt(pos) : null;
   if (node?.type.name === 'image') return 'picture';
   if (node?.type.name === 'math') return 'formula';
   return 'block';

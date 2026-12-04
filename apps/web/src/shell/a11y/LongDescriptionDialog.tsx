@@ -55,7 +55,9 @@ export function LongDescriptionDialog({ doc, request }: { doc: Doc; request: Lon
       if (written.idref !== null) next[CATALOG_REF] = written.idref;
       setAttrs(editor, request.pos, { data: next });
     }
-    controller.announce(editorT(value.trim() === '' ? 'page.a11y.long.removed' : 'page.a11y.long.saved'));
+    controller.announce(
+      editorT(value.trim() === '' ? 'page.a11y.long.removed' : 'page.a11y.long.saved'),
+    );
   };
 
   const buttons: DialogButton[] = [

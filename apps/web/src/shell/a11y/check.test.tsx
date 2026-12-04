@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import {
   createPageEditor,
   selectionInfo,
@@ -47,8 +48,7 @@ afterEach(() => {
 });
 
 async function xsdErrors(source: string): Promise<string[]> {
-  const { resolve } = await import('node:path');
-  const path = resolve(process.cwd(), '../../packages/editor/test/helpers.ts');
+  const path = new URL('../../../../../packages/editor/test/helpers.ts', import.meta.url).pathname;
   const mod = (await import(/* @vite-ignore */ path)) as {
     validateXsd: (
       x: Record<string, string>,
@@ -212,10 +212,7 @@ describe('alt text panel: UI to XML (info§5.69.2, ADR 0019)', () => {
     });
     cleanup();
     const dialog = render(
-      <LongDescriptionDialog
-        doc={s.sync()}
-        request={{ kind: 'longDescription', pos }}
-      />,
+      <LongDescriptionDialog doc={s.sync()} request={{ kind: 'longDescription', pos }} />,
       { wrapper: s.Wrapper },
     );
     fireEvent.change(control('page.image.longDescription') as HTMLTextAreaElement, {
@@ -252,7 +249,9 @@ describe('ARIA rows and the general list: UI to XML (info§5.2, vocab§1.1.1.4, 
     const s = setup(body);
     caretIn(s.editor, 'paragraph');
     const r = render(<PageAccessibility doc={s.sync()} />, { wrapper: s.Wrapper });
-    fireEvent.change(control('page.ariaLive') as HTMLSelectElement, { target: { value: 'polite' } });
+    fireEvent.change(control('page.ariaLive') as HTMLSelectElement, {
+      target: { value: 'polite' },
+    });
     r.rerender(<PageAccessibility doc={s.sync()} />);
     fireEvent.click(control('page.ariaHidden') as HTMLInputElement);
     r.rerender(<PageAccessibility doc={s.sync()} />);
@@ -274,10 +273,16 @@ describe('ARIA rows and the general list: UI to XML (info§5.2, vocab§1.1.1.4, 
     const s = setup(body);
     caretIn(s.editor, 'paragraph');
     const r = render(<PageAccessibility doc={s.sync()} />, { wrapper: s.Wrapper });
-    const again = () => r.rerender(<PageAccessibility doc={s.sync()} />);
-    fireEvent.change(control('page.aria.autocomplete') as HTMLSelectElement, { target: { value: 'list' } });
+    const again = () => {
+      r.rerender(<PageAccessibility doc={s.sync()} />);
+    };
+    fireEvent.change(control('page.aria.autocomplete') as HTMLSelectElement, {
+      target: { value: 'list' },
+    });
     again();
-    fireEvent.change(control('page.aria.atomic') as HTMLSelectElement, { target: { value: 'true' } });
+    fireEvent.change(control('page.aria.atomic') as HTMLSelectElement, {
+      target: { value: 'true' },
+    });
     again();
     fireEvent.change(control('page.aria.level') as HTMLInputElement, { target: { value: '2' } });
     again();
@@ -289,10 +294,15 @@ describe('ARIA rows and the general list: UI to XML (info§5.2, vocab§1.1.1.4, 
     fireEvent.click(within(relevant).getByRole('checkbox', { name: 'text', hidden: true }));
     again();
     fireEvent.click(
-      within(control('page.aria.labelledby') as HTMLElement).getByRole('checkbox', { name: 'intro', hidden: true }),
+      within(control('page.aria.labelledby') as HTMLElement).getByRole('checkbox', {
+        name: 'intro',
+        hidden: true,
+      }),
     );
     again();
-    fireEvent.change(control('page.aria.details') as HTMLSelectElement, { target: { value: 'intro' } });
+    fireEvent.change(control('page.aria.details') as HTMLSelectElement, {
+      target: { value: 'intro' },
+    });
     const out = s.out();
     expect(out).toMatch(/aria-autocomplete="list"/);
     expect(out).toMatch(/aria-atomic="true"/);
@@ -339,7 +349,7 @@ describe('ARIA rows and the general list: UI to XML (info§5.2, vocab§1.1.1.4, 
     const s = setup(`<h2>Title</h2>${body}`);
     caretIn(s.editor, 'heading');
     render(<PageAccessibility doc={s.sync()} />, { wrapper: s.Wrapper });
-    const options = [...((control('page.role') as HTMLSelectElement).options)].map((o) => o.value);
+    const options = [...(control('page.role') as HTMLSelectElement).options].map((o) => o.value);
     expect(options).toEqual(['', 'heading', 'tab', 'presentation']);
   });
 });
@@ -367,16 +377,21 @@ describe('Accessibility check dock', () => {
     expect(
       within(alt).getByRole('button', { name: /^Mark as decorative: picture plant\.png$/ }),
     ).toBeTruthy();
-    expect(within(alt).getByRole('button', { name: /^Add a description: picture plant\.png$/ })).toBeTruthy();
+    expect(
+      within(alt).getByRole('button', { name: /^Add a description: picture plant\.png$/ }),
+    ).toBeTruthy();
     expect(screen.getAllByText(editorT('page.a11y.check.blocksExport')).length).toBeGreaterThan(0);
   });
 
   it('Mark as decorative fixes ALT-01 in the XML, announces it and moves the focus on', async () => {
     const s = setup(body);
     const doc = s.sync();
-    const r = render(<AccessibilityCheck doc={doc} problems={computeProblems(doc)} emptyText="none" />, {
-      wrapper: s.Wrapper,
-    });
+    const r = render(
+      <AccessibilityCheck doc={doc} problems={computeProblems(doc)} emptyText="none" />,
+      {
+        wrapper: s.Wrapper,
+      },
+    );
     fireEvent.click(
       within(document.querySelector('[data-finding="ALT-01"]') as HTMLElement).getByRole('button', {
         name: /Mark as decorative/,
@@ -387,7 +402,9 @@ describe('Accessibility check dock', () => {
     expect(await xsdErrors(s.out())).toEqual([]);
     expect(s.announced).toContain(editorT('editor.a11y.announce.decorative'));
     const fresh = s.sync();
-    r.rerender(<AccessibilityCheck doc={fresh} problems={computeProblems(fresh)} emptyText="none" />);
+    r.rerender(
+      <AccessibilityCheck doc={fresh} problems={computeProblems(fresh)} emptyText="none" />,
+    );
     expect(document.querySelector('[data-finding="ALT-01"]')).toBeNull();
     // focus is on a row of the check, not on body
     expect(document.activeElement?.classList.contains('qe-problem')).toBe(true);
@@ -445,9 +462,12 @@ describe('Accessibility check dock', () => {
   it('with nothing to list it shows the panel text', () => {
     const s = setup('<p>Fine</p>');
     const doc = s.sync();
-    render(<AccessibilityCheck doc={doc} problems={computeProblems(doc)} emptyText="No problems" />, {
-      wrapper: s.Wrapper,
-    });
+    render(
+      <AccessibilityCheck doc={doc} problems={computeProblems(doc)} emptyText="No problems" />,
+      {
+        wrapper: s.Wrapper,
+      },
+    );
     expect(screen.getByText('No problems')).toBeTruthy();
   });
 });
@@ -461,8 +481,6 @@ describe('export is blocked while an error is open (ADR 0013, ADR 0030)', () => 
     expect(doc).toBeTruthy();
     expect(runtime.context.controller.guardExport()).toBe(true);
 
-    const item = parseItem(xml('<p><img src="a.png" alt="" data-qte-needs-description="true"/></p>'));
-    void item;
     const s = setup('<p><img src="a.png" alt="" data-qte-needs-description="true"/></p>');
     const withErrors = s.sync();
     // a store of its own: use the test runtime's controller with the problems of this page
@@ -474,6 +492,8 @@ describe('export is blocked while an error is open (ADR 0013, ADR 0030)', () => 
     render(<Dialogs />, { wrapper });
     const list = document.querySelector('[data-export-errors]') as HTMLElement;
     expect(list.textContent).toMatch(/not described yet/);
-    expect(screen.getByRole('button', { name: editorT('page.a11y.export.goToFirst') })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: editorT('page.a11y.export.goToFirst') }),
+    ).toBeTruthy();
   });
 });

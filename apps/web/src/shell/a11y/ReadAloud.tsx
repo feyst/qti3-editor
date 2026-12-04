@@ -1,10 +1,5 @@
-import {
-  readAloudParts,
-  utterancesOf,
-  type ReadMode,
-  type ReadPart,
-  type Utterance,
-} from '@qti3-editor/editor';
+import type { ReadMode, Utterance } from '@qti3-editor/editor';
+import { readAs, type ReadAsBlock } from '@qti3-editor/qti-model';
 import { useState } from 'react';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
@@ -13,20 +8,36 @@ import { speak, speechAvailable, stopSpeaking } from './webSpeech';
 
 const T = (key: string, params?: Record<string, string | number>) => editorT(key, params);
 
-/**
- * The parts of the item a voice reads, for the page of `doc` as it is now.
- * HOOK (model-dev `readAs`): replace `readAloudParts` in the editor package by the shared function
- * when it exists; nothing here needs to change.
- */
+/** One thing the voice reads: a block of the item body as `readAs` (qti-model) says it. */
+interface ReadPart {
+  key: number;
+  say: string;
+  skipped: boolean;
+  quiet: readonly string[];
+  fromCard: boolean;
+}
+
+/** The blocks a voice reads, from the item as it would be saved now, through the shared `readAs`. */
 function usePartsOf(doc: Doc, mode: ReadMode): ReadPart[] {
   const { controller } = useShell();
   useShellState((s) => s.docs);
-  const editor = controller.page.editor(doc.id);
-  if (!editor) return [];
-  return readAloudParts(editor.view.state.doc, controller.page.currentItem(doc.id) ?? null, mode);
+  const item = controller.page.currentItem(doc.id);
+  if (!item) return [];
+  const reader = mode === 'tool' ? 'computer-read-aloud' : 'screen-reader';
+  const result = readAs(item.root, { reader, supports: mode === 'tool' ? ['spoken'] : [] });
+  return result.blocks.map((b: ReadAsBlock) => ({
+    key: b.index,
+    say: b.spoken,
+    skipped: b.quietBlock,
+    quiet: b.quiet,
+    fromCard: b.cards.some((c) => c.support === 'spoken'),
+  }));
 }
 
-const utterancesOfParts = (parts: readonly ReadPart[]): Utterance[] => parts.flatMap(utterancesOf);
+const utterancesOfParts = (parts: readonly ReadPart[]): Utterance[] =>
+  parts
+    .filter((p) => !p.skipped && p.say !== '')
+    .map((p) => ({ text: p.say, rate: 1, pauseBefore: 0 }));
 
 /** Read aloud in the student view: one button that plays what a read-aloud tool says (Web Speech). */
 export function ReadAloudButton({ doc }: { doc: Doc }) {
@@ -160,28 +171,21 @@ export function ReadAloudBar({ doc }: { doc: Doc }) {
             </button>
           </div>
           {!voice ? <p className="qe-hint">{T('a11y.read.noVoice')}</p> : null}
-          {mode === 'reader' ? <p className="qe-hint">{T('a11y.read.note.toolOnly')}</p> : null}
           {parts.length === 0 ? <p className="qe-hint">{T('a11y.read.empty')}</p> : null}
           <ol className="qe-saylist" aria-label={T('a11y.read.parts')}>
             {parts.map((p) => (
-              <li key={p.pos} className={p.skipped ? 'qe-skipped' : undefined}>
+              <li key={p.key} className={p.skipped ? 'qe-skipped' : undefined}>
                 {p.skipped ? (
                   <i>{T('a11y.read.skipped', { why: T(`a11y.read.skippedWhy.${mode}`) })}</i>
                 ) : (
                   <>
                     <span data-say>{p.say === '' ? '…' : `“${p.say}”`}</span>{' '}
-                    {p.segments
-                      .filter((s) => s.skipped)
-                      .map((s, i) => (
-                        <small key={`s${String(i)}`} className="qe-skipped">
-                          {T('a11y.read.skippedPiece', {
-                            text: s.source === 'formula' ? T('a11y.read.formula') : s.text,
-                          })}
-                        </small>
-                      ))}
-                    {p.segments.some((s) => s.source === 'card') ? (
-                      <small>{T('a11y.read.fromCard')}</small>
-                    ) : null}
+                    {p.quiet.map((q, i) => (
+                      <small key={`q${String(i)}`} className="qe-skipped">
+                        {T('a11y.read.skippedPiece', { text: q })}
+                      </small>
+                    ))}
+                    {p.fromCard ? <small>{T('a11y.read.fromCard')}</small> : null}
                     {voice && p.say !== '' ? (
                       <button
                         type="button"

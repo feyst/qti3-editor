@@ -231,13 +231,13 @@ describe('the check shows what the validation layer finds (kaart.md "Accessibili
   });
 
   it('errors come before warnings before tips', () => {
-    const { editor } = rig(
-      xml(`${BODY}<p><math xmlns="${MATH}"><mi>y</mi></math></p>`, ''),
-    );
+    const { editor } = rig(xml(`${BODY}<p><math xmlns="${MATH}"><mi>y</mi></math></p>`, ''));
     const order = accessibilityFindings(editor.problems(), editor.view.state.doc).map(
       (f) => f.severity,
     );
-    expect(order).toEqual([...order].sort((a, b) => 'ewt'.indexOf(a[0] ?? '') - 'ewt'.indexOf(b[0] ?? '')));
+    expect(order).toEqual(
+      [...order].sort((a, b) => 'ewt'.indexOf(a[0] ?? '') - 'ewt'.indexOf(b[0] ?? '')),
+    );
     expect(order[0]).toBe('error');
     expect(order.at(-1)).toBe('tip');
   });
@@ -320,7 +320,12 @@ describe('long description of a picture (card long-description, info§5.26)', ()
       'A map of the river with three bridges.',
     );
     // the reference goes on the picture; XSD check with the reference in place
-    await valid(out.replace('<img src="a.png" alt="A map"/>', '<img src="a.png" alt="A map" data-catalog-idref="alt-img"/>'));
+    await valid(
+      out.replace(
+        '<img src="a.png" alt="A map"/>',
+        '<img src="a.png" alt="A map" data-catalog-idref="alt-img"/>',
+      ),
+    );
     const gone = writeLongDescription(first.item, first.idref, '  ');
     expect(gone.idref).toBeNull();
     expect(serializeItem(gone.item)).not.toContain('qti-catalog-info');

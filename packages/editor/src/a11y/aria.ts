@@ -30,11 +30,11 @@ export interface AriaAttribute {
   readonly options?: readonly string[];
 }
 
-const attr = (
-  name: string,
-  kind: AriaKind,
-  options?: readonly string[],
-): AriaAttribute => ({ name, kind, ...(options ? { options } : {}) });
+const attr = (name: string, kind: AriaKind, options?: readonly string[]): AriaAttribute => ({
+  name,
+  kind,
+  ...(options ? { options } : {}),
+});
 
 const TRI = ['true', 'false', 'undefined'] as const;
 
@@ -74,7 +74,16 @@ export const ARIA_ATTRIBUTES: readonly AriaAttribute[] = [
   attr('valuenow', 'decimal'),
   attr('valuetext', 'string'),
   attr('modal', 'boolean'),
-  attr('current', 'enum', ['page', 'step', 'location', 'date', 'time', 'true', 'false', 'undefined']),
+  attr('current', 'enum', [
+    'page',
+    'step',
+    'location',
+    'date',
+    'time',
+    'true',
+    'false',
+    'undefined',
+  ]),
   attr('placeholder', 'string'),
   attr('colcount', 'nonNegative'),
   attr('rowcount', 'nonNegative'),
@@ -88,13 +97,53 @@ export const ARIA_ATTRIBUTES: readonly AriaAttribute[] = [
   attr('details', 'idref'),
 ];
 
-export type AriaName = 'controls' | 'describedby' | 'flowto' | 'label' | 'labelledby' | 'level'
-  | 'live' | 'orientation' | 'owns' | 'hidden' | 'activedescendant' | 'atomic' | 'autocomplete'
-  | 'busy' | 'checked' | 'disabled' | 'expanded' | 'haspopup' | 'invalid' | 'multiline'
-  | 'multiselectable' | 'posinset' | 'pressed' | 'readonly' | 'relevant' | 'required' | 'selected'
-  | 'setsize' | 'sort' | 'valuemax' | 'valuemin' | 'valuenow' | 'valuetext' | 'modal' | 'current'
-  | 'placeholder' | 'colcount' | 'rowcount' | 'colindex' | 'rowindex' | 'colspan' | 'rowspan'
-  | 'keyshortcuts' | 'roledescription' | 'errormessage' | 'details';
+export type AriaName =
+  | 'controls'
+  | 'describedby'
+  | 'flowto'
+  | 'label'
+  | 'labelledby'
+  | 'level'
+  | 'live'
+  | 'orientation'
+  | 'owns'
+  | 'hidden'
+  | 'activedescendant'
+  | 'atomic'
+  | 'autocomplete'
+  | 'busy'
+  | 'checked'
+  | 'disabled'
+  | 'expanded'
+  | 'haspopup'
+  | 'invalid'
+  | 'multiline'
+  | 'multiselectable'
+  | 'posinset'
+  | 'pressed'
+  | 'readonly'
+  | 'relevant'
+  | 'required'
+  | 'selected'
+  | 'setsize'
+  | 'sort'
+  | 'valuemax'
+  | 'valuemin'
+  | 'valuenow'
+  | 'valuetext'
+  | 'modal'
+  | 'current'
+  | 'placeholder'
+  | 'colcount'
+  | 'rowcount'
+  | 'colindex'
+  | 'rowindex'
+  | 'colspan'
+  | 'rowspan'
+  | 'keyshortcuts'
+  | 'roledescription'
+  | 'errormessage'
+  | 'details';
 
 /** Attributes with a row of their own in Properties › Accessibility (label, describedby, live, hidden). */
 export const DEDICATED_ARIA: readonly AriaName[] = ['label', 'describedby', 'live', 'hidden'];
@@ -151,7 +200,9 @@ export function writeAria(
     if (value !== '') next[key] = value;
     return next;
   };
-  return place === 'data' ? { aria: { ...aria }, data: put(data) } : { aria: put(aria), data: { ...data } };
+  return place === 'data'
+    ? { aria: { ...aria }, data: put(data) }
+    : { aria: put(aria), data: { ...data } };
 }
 
 // ---- values ---------------------------------------------------------------------------------
