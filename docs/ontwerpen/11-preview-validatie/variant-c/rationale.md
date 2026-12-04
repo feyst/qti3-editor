@@ -70,30 +70,26 @@ stays after the last attempt · no support") en volledig in Properties. Het pakk
 ## Bevindingen voor het model en de spec
 
 Het prototype gebruikt `parseItem`, `serializeItem`, `asiVersionOf`, `validate`, `checkSerializable`,
-`formatMessage`, `buildPaths`, `createItemSession` (met trace), `previewSignals`, `readDeclarations`
-en `seededRandom`.
+`formatMessage`, `fixesFor`, `applyFix`, `formatFix`, `buildPaths`, `createItemSession` (met trace
+en `lockedTemplateValues`), `checkResponses`, `previewSignals`, `previewScenarios`,
+`readDeclarations` en `seededRandom`. Opnieuw gebouwd en getest tegen het model van 2026-12-04.
 
 **model-dev**
 
-1. *(Achterhaald: het model heeft sinds 2026-12-04 `checkResponses`; het prototype gebruikt nog het
-   eigen voorstel.)* Er is niets dat zegt of een antwoord geldig is (`validate-responses`, `info§7.19.7`). Voorstel
-   `responseValidity(item, responses)` met signatuur en gedrag in `bron/engine-entry.ts`; `match-min`
-   en `min-plays` ontbreken er nog in.
-2. Er is geen optie om één templatewaarde vast te zetten (ADR 0014 "Lock values"). Het prototype
-   schrijft in een kopie van de vraag de regel van die waarde om naar een vaste waarde en laat de
-   engine de rest trekken. Een optie `lockedTemplateValues` op `createItemSession` zou dat netter
-   doen.
-3. `previewSignals` heeft geen Engelse teksten in het model (de validatielaag wel); de zinnen staan
-   nu in `bron/core.js`. De code van een niet-getoonde feedback draagt de reden als achtervoegsel
-   (`preview.feedback-not-shown.outcome-null`); dat staat niet in de beschrijving.
+1. *(Opgelost: `checkResponses`; het prototype gebruikt het.)* Er was niets dat zegt of een antwoord
+   geldig is (`validate-responses`, `info§7.19.7`).
+2. *(Opgelost: `lockedTemplateValues`; het prototype gebruikt het.)* Er was geen optie om één
+   templatewaarde vast te zetten (ADR 0014 "Lock values").
+3. *(Deels opgelost: `previewMessagesEn` bestaat.)* Het prototype houdt zijn eigen zinnen voor de
+   signalen, omdat die zeggen wat een docent eraan heeft ("A student gets the starting values");
+   de teksten van het model zijn technischer. De keuze tussen die twee is voor de bouw.
 4. Bij een onhaalbare constraint zegt de melding 100 pogingen en `detail.constraints[].failures` 99.
 5. Na een mislukte constraint geeft de sessie de standaardwaarden terug, ook voor een waarde die
    vast stond. De kop van `preview-signals.ts` zegt dat ook; het commentaar bij `constraintsFailed`
    in `processing.ts` zegt "the values are those of the last attempt".
-6. `previewSignals` meldt met één lege poging elke feedback voor het goede antwoord als "niet
-   getoond". Voor de achtergrondcontrole draait het prototype daarom meerdere afnames (leeg, goed,
-   elke losse keuze) en telt alleen wat in alle voorkomt. Zo'n "nooit in welke afname ook" hoort in
-   het model.
+6. *(Opgelost: `previewScenarios`; het prototype gebruikt het.)* "Nooit getoond in welke afname
+   ook" zat in het prototype. Welke afnames geprobeerd worden (leeg, goed, elke losse keuze) kiest
+   het prototype nog zelf.
 
 **model-validatie / conformance**
 
@@ -102,8 +98,8 @@ en `seededRandom`.
    De editor zou zo'n bestand dus "geldig" opslaan. De voorbeeldvraag heeft die fout daarom niet.
 8. ALT-01 hangt aan het merkteken `data-qte-needs-description`. Een geïmporteerde vraag met `alt=""`
    krijgt de melding pas als de import dat merkteken zet; dat moet de import dus doen.
-9. Het model biedt geen oplossingen aan bij een regel. Het prototype heeft er elf in `bron/core.js`
-   (tabel in de kaart); in de bouw horen ze bij de regel of bij de editor van dat onderdeel.
+9. *(Opgelost: `fixesFor` en `applyFix`; het prototype gebruikt ze.)* De elf oplossingen komen nu
+   uit het model, met de teksten van het model.
 
 **spec-analist**
 

@@ -37,7 +37,8 @@ gaat. Typecheck, lint, de bestaande previewtest en de shell-tests zijn groen.
 - De build bevat `LICENSE.txt` (GPL-3.0), `LICENSE-MIT.txt`, `NOTICE.txt` en
   `THIRD-PARTY-NOTICES.txt` met Citolab, `lit`, `lit-html`, `lit-element`, `@lit/context` en
   `@lit/reactive-element`.
-- **Twee dingen om recht te zetten:**
+- **Twee dingen die op 2026-12-04 zijn rechtgezet** (RequireJS staat nu in de notices via
+  `licenses/bundled/`, en de notices gaan naar de echte uitvoermap):
   - Citolab heeft RequireJS 2.3.8 (MIT) in zijn eigen bundel zitten, voor PCI-modules. Dat is geen
     npm-afhankelijkheid en staat dus niet in `THIRD-PARTY-NOTICES.txt`.
   - `vite.config.ts` schrijft `THIRD-PARTY-NOTICES.txt` altijd naar `dist-e2e/`, ook als
@@ -59,7 +60,7 @@ versie en licentie; daar gaat alleen de pakketnaam mee.
   zonder omzetten op `scoreItem(item, given)` uit `packages/editor`.
 - **Score:** 37 van 37 gelijk op zes vragen (leeg, elke keuze apart, twee en drie keuzes samen,
   tekstantwoorden waaronder `abc` en `2,5`), in beide engines. Niet meegeteld: de templatevraag
-  (apart getest, zie hieronder) en de vraag met een custom operator (zie de tabel). `0.0` tegenover `0` is alleen notatie;
+  (apart getest, zie hieronder) en de vraag met een contextvariabele (zie de tabel). `0.0` tegenover `0` is alleen notatie;
   de vergelijking is numeriek.
 - **Feedback:** elk feedback-element heeft `showStatus` (`on`/`off`). De player toont dezelfde
   feedback als onze engine verwacht, en bij de vraag met de FB-01-fout (identifier "incorrect")
@@ -82,13 +83,14 @@ versie en licentie; daar gaat alleen de pakketnaam mee.
 
 | Wat | Gevolg voor de bouw |
 |---|---|
-| `qti-custom-operator`: `processResponse()` gooit een TypeError en laat alle outcomes leeg, ook `completionStatus` | de adapter vangt het en meldt het; de bouw moet zo'n item vooraf herkennen (PREV-03) en de player niet laten scoren |
+| Een `qti-variable` naar een contextvariabele (`qti-context-declaration`, `QTI_CONTEXT`) of naar iets dat niet gedeclareerd is: `processResponse()` gooit een TypeError en laat de outcomes leeg, ook `completionStatus`. *(Verbeterd op 2026-12-04: eerder stond hier dat `qti-custom-operator` de oorzaak was. Dat klopt niet; een custom operator geeft netjes een lege waarde met een waarschuwing in de console.)* | de adapter vangt het en meldt het; "Values from outside" uit het ontwerp kan de player niet volgen, dus zo'n item vergelijken we niet |
+| `max-choices`: in WebKit verdwijnen eerder gekozen antwoorden bij een volgende keuze (bij `max-choices` 2 en 3 op drie keuzes; niet bij 0, en niet bij de voorbeeldvraag met `min-choices` 2 en `max-choices` 3 op vier keuzes) | nog met de hand in Safari te bevestigen; zie `citolab-issues.md` |
 | Catalog-kaarten (`qti-catalog-info`) staan als gewone tekst onder de vraag | de adapter haalt ze nu weg; "Simulate PNP" moet onze eigen laag worden, de player heeft er niets voor |
 | Afbeeldingen en ander media: relatieve paden worden tegen de pagina opgelost | bestanden uit het pakket in het geheugen moeten als blob-URL in de XML gezet worden voor het tekenen (`.fn` van de transformer). Niet gebouwd |
 | PCI-modules worden met RequireJS van een URL geladen | niet geprobeerd; hoort bij de PCI-stap |
-| `max-choices`: de player laat een vierde keuze aanvinken bij maximaal drie en zegt daarna dat het niet geldig is | verschil met een player die de vierde weigert; in het verslag van de poging benoemen |
+| `max-choices` in Chromium: de player laat een keuze boven het maximum aanvinken en zegt daarna dat het niet geldig is | verschil met een player die de vierde weigert; in het verslag van de poging benoemen |
 | `processResponse()` weigert een ongeldig antwoord niet | `validate-responses` moeten wij zelf afdwingen, met `checkResponses` uit het model |
-| `completionStatus`: begint op `unknown` (spec: `not_attempted`), en wordt `incomplete` bij een ongeldig antwoord | niet vergelijken met onze sessie; alleen tonen |
+| `completionStatus` wordt `incomplete` bij een ongeldig antwoord (de beginwaarde `unknown` klopt met een begonnen poging) | niet vergelijken met onze sessie; alleen tonen |
 | `numAttempts` is bij de player een responsevariabele, `duration` ontbreekt | de adapter filtert `numAttempts`; duur komt van ons |
 | Lege outcome: de player geeft `null`, onze `scoreItem` een lege tekst | bij vergelijken gelijkstellen |
 | Shuffle: `shuffleInteractions()` geeft zonder seed telkens dezelfde volgorde | seed van ons meegeven, dan is "Draw again" ook hier van ons |
@@ -118,7 +120,8 @@ In volgorde van nut. De schattingen zijn grof.
 3. **Het ontwerp van stap 11 eromheen** (groot, maar dat is de stap zelf): het verslag per poging,
    de sessieregels, review en solution. De adapter levert er al de gegevens voor: antwoorden,
    geldigheid, outcomes, getoonde feedback.
-4. **Niet-voorvertoonbare items afvangen** (klein): PREV-03 uit het model vóór het tekenen.
+4. **Items afvangen die de player niet aankan** (klein): PREV-03 uit het model, en items met
+   contextvariabelen, vóór het tekenen.
 5. **PNP en catalogs** (middel): eigen weergave bovenop de player.
 6. **Logboek bewaren en tonen** (klein): bij het document of in de statusbalk, zoals het ontwerp
    kiest.
@@ -129,3 +132,6 @@ In volgorde van nut. De schattingen zijn grof.
 Risico: 9.6.2 is de laatste stabiele versie, maar `next` zit al op 10.0.0. De adapter gebruikt vier
 dingen van de player (`variables`, `processResponse`, `validate`, `showStatus`) en de transformer;
 bij een overstap naar 10 zijn dat de plekken om na te lopen.
+
+De bevindingen die bij Citolab horen staan als concept-issues in
+[citolab-issues.md](citolab-issues.md).

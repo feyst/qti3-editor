@@ -1,7 +1,7 @@
 ## Opdracht
-Spike voor de echte preview met Citolab `qti-components` (ADR 0001, ADR 0003) in `apps/web` achter
-een vlag: één item tekenen, antwoorden terug, score van onze engine ernaast (spec-brief stap 11 open
-punt 3). Notitie: `docs/ontwerpen/11-preview-validatie/citolab-spike.md`. Niet committen.
+Na de Citolab-spike (ADR 0001, 0003): (1) licentie-eindjes in de build, (2) stap 11 C tegen het
+huidige model, (3) concept-issues voor Citolab in
+`docs/ontwerpen/11-preview-validatie/citolab-issues.md` (niet indienen). Niet committen.
 
 ## Klaar
 - Stap 11 variant C: `index.html`, `kaart.md`, `rationale.md`, `bron/` (opgeleverd, zie Bezig).
@@ -24,23 +24,18 @@ heeft een tab *Checkup* (per soort of per vraag, "Fix all").
 
 ## Bezig
 Niets. Opgeleverd aan de lead op 2026-12-04, niet gecommit:
-- Spike: `packages/preview-citolab/src/index.ts` (+ `css.d.ts`), `apps/web/src/shell/CitolabPreview.tsx`,
-  `playerLog.ts`, één regel in `Shell.tsx`, `apps/web/e2e/citolab-preview.spec.ts`, teksten
-  `preview.player.*` in `packages/ui/src/i18n/locales/en/common.json`, een blok in `apps/web/src/app.css`,
-  `apps/web/package.json` + `pnpm-lock.yaml` (workspace-link). Vlag: `qti3-editor.flag.citolabPreview`.
-  E2E groen in Chromium en WebKit (eigen poort: `E2E_PORT=4391 E2E_OUT=dist-e2e-citolab`).
-- Stap 10 C na de spec-check: AfA-meldingen volgens ADR 0015 (aanvulling 2026-12-04), elke taal van
-  de inhoud in `general/language` (PKG-06), vaste test voor "geen taal" (ADR 0038), volgorde van
-  problemen onafhankelijk van het model. Tests groen in beide engines, 74 bestanden geldig.
-- Stap 10 C, daarna nog (ADR 0038, aanvulling 2026-12-04): een etiket dat met het pakket binnenkwam
-  krijgt de talen van de inhoud pas via de oplossing van PKG-06 (*Add the languages the package uses*)
-  of als de auteur de taal instelt; pakkettaal eerst. Getest in beide engines.
-- Stap 11 C, na de commit van de lead: `show-feedback` volgens ADR 0033 (aanvulling 2026-12-04) in
-  `bron/try.js` en `bron/ui.js`, tests erbij, kaart en rationale bijgewerkt. Beide testscripts groen
-  in beide engines, 84 bestanden geldig met beide validators.
-- Stap 9 C: ADR 0040 (zie Klaar).
+- `apps/web/vite.config.ts`: `THIRD-PARTY-NOTICES.txt` gaat naar de echte uitvoermap (ook met
+  `--outDir`/`E2E_OUT`) en noemt RequireJS 2.3.8, dat in Citolab gebundeld zit
+  (`licenses/bundled/requirejs-2.3.8.txt`, de lijst `BUNDLED` in de config).
+- Stap 11 C gebruikt nu `fixesFor`/`applyFix`, `checkResponses`, `lockedTemplateValues` en
+  `previewScenarios` uit het model; geen eigen voorstel meer in `bron/engine-entry.ts`. Ook
+  `show-feedback` volgens ADR 0033. Beide testscripts groen in beide engines, 84 bestanden geldig.
+- `citolab-issues.md`: vier concept-issues met minimale items. De crash komt van een `qti-variable`
+  naar een contextvariabele, niet van `qti-custom-operator`; `citolab-spike.md` is daarop verbeterd.
+- Stap 10 C: talen in `general/language` alleen op verzoek bij een binnengekomen etiket (ADR 0038),
+  AFA-meldingen volgens ADR 0015. Groen in beide engines, 74 bestanden geldig.
 
 ## Volgende stap
-Wachten op de lead. Vervolg op de spike: de lijst "Wat het de bouw kost" in `citolab-spike.md`,
-bovenaan onze sessie leidend maken (`createItemSession`, templatewaarden en schudvolgorde in de
-player zetten). Proefscripts van de spike staan alleen in de scratchpad en zijn niet nodig.
+Wachten op de lead. Open: het WebKit-gedrag bij `max-choices` (issue 2) is alleen in Playwright
+gezien en moet iemand in Safari bevestigen; de paragraafnummers in de issues moet de spec-analist
+nalopen. Vervolg op de spike: "Wat het de bouw kost" in `citolab-spike.md`.

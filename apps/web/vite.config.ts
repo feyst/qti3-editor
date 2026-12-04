@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import license from 'rollup-plugin-license';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type PluginOption } from 'vite';
 
 const repoFile = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 
@@ -28,41 +28,77 @@ function licenseFiles(): Plugin {
   };
 }
 
+/**
+ * Components that a dependency carries inside its own bundle. They are not npm dependencies, so
+ * the license plugin does not see them; they are listed here by hand. Check this list when the
+ * dependency is updated.
+ */
+const BUNDLED = [
+  {
+    // In @citolab/qti-components 9.6.2 (dist/chunk-*.js, "@license RequireJS 2.3.8"), for PCI modules.
+    name: 'requirejs',
+    version: '2.3.8',
+    license: 'MIT',
+    within: '@citolab/qti-components',
+    text: 'licenses/bundled/requirejs-2.3.8.txt',
+  },
+];
+
+const SEPARATOR = `\n\n${'-'.repeat(78)}\n\n`;
+
+/**
+ * Writes THIRD-PARTY-NOTICES.txt into the directory the build really goes to (`--outDir` on the
+ * command line included, as the e2e runs of parallel agents use). The license plugin only
+ * collects the text; it knows the configured directory, not the real one.
+ */
+function thirdPartyNotices(): PluginOption[] {
+  let notices = '';
+  return [
+    license({
+      thirdParty: {
+        includePrivate: false,
+        output: (dependencies) => {
+          notices = [
+            ...dependencies.map((dep) =>
+              [
+                `${dep.name ?? 'unknown'}@${dep.version ?? ''}`,
+                `License: ${dep.license ?? 'UNKNOWN'}`,
+                dep.licenseText ?? '',
+                dep.noticeText ? `NOTICE:\n${dep.noticeText}` : '',
+              ]
+                .filter(Boolean)
+                .join('\n\n'),
+            ),
+            ...BUNDLED.filter((b) => dependencies.some((dep) => dep.name === b.within)).map((b) =>
+              [
+                `${b.name}@${b.version} (bundled inside ${b.within})`,
+                `License: ${b.license}`,
+                readFileSync(repoFile(b.text), 'utf8').trim(),
+              ].join('\n\n'),
+            ),
+          ].join(SEPARATOR);
+        },
+      },
+    }),
+    {
+      name: 'qti3-editor:third-party-notices',
+      apply: 'build',
+      generateBundle: {
+        order: 'post',
+        handler() {
+          this.emitFile({ type: 'asset', fileName: 'THIRD-PARTY-NOTICES.txt', source: notices });
+        },
+      },
+    },
+  ];
+}
+
 export default defineConfig(({ mode }) => {
   const isTauri = mode === 'tauri';
   const isE2e = mode === 'e2e';
   const platformDir = isTauri ? 'tauri' : isE2e ? 'e2e' : 'web';
   return {
-    plugins: [
-      react(),
-      licenseFiles(),
-      license({
-        thirdParty: {
-          includePrivate: false,
-          output: {
-            file: fileURLToPath(
-              new URL(
-                `./${isTauri ? 'dist-tauri' : isE2e ? 'dist-e2e' : 'dist'}/THIRD-PARTY-NOTICES.txt`,
-                import.meta.url,
-              ),
-            ),
-            template: (dependencies) =>
-              dependencies
-                .map((dep) =>
-                  [
-                    `${dep.name ?? 'unknown'}@${dep.version ?? ''}`,
-                    `License: ${dep.license ?? 'UNKNOWN'}`,
-                    dep.licenseText ?? '',
-                    dep.noticeText ? `NOTICE:\n${dep.noticeText}` : '',
-                  ]
-                    .filter(Boolean)
-                    .join('\n\n'),
-                )
-                .join(`\n\n${'-'.repeat(78)}\n\n`),
-          },
-        },
-      }),
-    ],
+    plugins: [react(), licenseFiles(), ...thirdPartyNotices()],
     resolve: {
       alias: {
         // Platform implementation chosen at build time (ADR 0004).

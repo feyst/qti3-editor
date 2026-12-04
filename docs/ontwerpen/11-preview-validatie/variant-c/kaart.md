@@ -112,6 +112,8 @@ ingevuld in *Rules of the sitting* in plaats van instelbaar.
 
 ### Oplossingen in het prototype
 
+De oplossingen komen uit het model (`fixesFor`, `applyFix`); het prototype toont en past ze toe.
+
 | Regel | Knop |
 |---|---|
 | ALT-01 | veld *What the picture shows* + *Save the description* · *It is decoration* (ook voor alle) |

@@ -1,5 +1,5 @@
 /* Step 11, variant C — the sitting: trying a question as a student. The item session of packages/qti-model runs every
-   attempt (`createItemSession`, with a trace); `previewSignals` says why a feedback did not show; `responseValidity`
+   attempt (`createItemSession`, with a trace); `previewSignals` says why a feedback did not show; `checkResponses`
    (the proposal in engine-entry.ts) says whether an answer may be handed in. This file keeps the scenario and the log. */
 var T = null, SITS = {};
 var VIEWS = [['candidate', 'a student'], ['scorer', 'the scorer'], ['author', 'the author'], ['proctor', 'the proctor'], ['tutor', 'the tutor'], ['testConstructor', 'the test constructor']];
@@ -22,19 +22,17 @@ function interactions(root) { var out = []; walk(root, function (e) { if (/-inte
 function supportsIn(root) { var out = []; all(root, 'qti-card').forEach(function (c) { if (out.indexOf(c.attributes.support) < 0) out.push(c.attributes.support); }); var tts = false, kw = false; walk(root, function (e) { if (e.attributes['data-qti-suppress-tts']) tts = true; if (/\bqti-keyword-emphasis\b/.test(e.attributes['class'] || '')) kw = true; }); if (tts || out.indexOf('spoken') >= 0) out.push('tts'); if (kw) out.push('keyword-emphasis'); return out; }
 function langsIn(root) { var out = []; all(root, 'qti-card-entry').forEach(function (c) { var l = c.attributes['xml:lang']; if (l && out.indexOf(l) < 0) out.push(l); }); return out; }
 
-/* the question as this sitting runs it: a value that is locked is written into its rule, so the model's own template
-   processing draws the rest around it */
-function sitRoot(d) {
-  var root = structuredClone(d.doc.root), tp = kidsE(root, 'qti-template-processing')[0];
-  Object.keys(T.locks).forEach(function (id) { var dc = declOf(root, id); if (!tp || !dc) return; all(tp, 'qti-set-template-value').forEach(function (r) { if (r.attributes.identifier !== id) return; var b = structuredClone(r); b.name = 'qti-base-value'; b.attributes = { 'base-type': dc.attributes['base-type'] }; b.children = [{ kind: 'text', value: String(T.locks[id]) }]; r.children = [b]; }); });
-  return root;
-}
+/* the question as this sitting runs it, and the values the author fixed: the model draws the rest around them */
+function sitRoot(d) { return structuredClone(d.doc.root); }
+function lockValues(root) { var out = {}, n = 0; Object.keys(T.locks).forEach(function (id) { var dc = declOf(root, id); if (!dc) return; var bt = dc.attributes['base-type']; out[id] = V1(bt, bt === 'integer' || bt === 'float' ? Number(T.locks[id]) : String(T.locks[id])); n++; }); return n ? out : undefined; }
+/* is the answer valid: the model's `checkResponses`, in the words this file uses */
+function validity(root, vals) { return QtiRp.checkResponses(root, vals).map(function (v) { return { response: v.response, constraint: v.kind, limit: v.params.limit, got: v.params.count, message: v.customMessage }; }); }
 function start(why) {
-  var d = S.by[T.path], root = T.root = sitRoot(d), vars = ctxValues();
+  var d = S.by[T.path], root = T.root = sitRoot(d), vars = ctxValues(), locked = lockValues(root);
   T.stale = false; T.events = []; T.log = []; T.resp = {}; T.attempts = []; T.msgs = {}; T.state = 'open'; T.hist = []; T.err = '';
-  try { T.ses = QtiRp.createItemSession(root, { random: QtiRp.seededRandom(T.seed), maxAttempts: T.sc.max, variables: vars, trace: function (e) { T.events.push(e); } }); } catch (e) { T.ses = null; T.err = e.message || String(e); }
+  try { T.ses = QtiRp.createItemSession(root, { random: QtiRp.seededRandom(T.seed), maxAttempts: T.sc.max, variables: vars, lockedTemplateValues: locked, trace: function (e) { T.events.push(e); } }); } catch (e) { T.ses = null; T.err = e.message || String(e); }
   T.first = T.ses ? Object.assign({}, T.ses.outcomes) : {};
-  var sig = []; try { sig = QtiRp.previewSignals(root, { attempts: [], random: QtiRp.seededRandom(T.seed), variables: vars }).filter(function (s) { return s.kind === 'template-constraint-unsatisfiable' || s.kind === 'not-previewable'; }); } catch (e) { /* said by T.err */ }
+  var sig = []; try { sig = QtiRp.previewSignals(root, { attempts: [], random: QtiRp.seededRandom(T.seed), variables: vars, lockedTemplateValues: locked }).filter(function (s) { return s.kind === 'template-constraint-unsatisfiable' || s.kind === 'not-previewable'; }); } catch (e) { /* said by T.err */ }
   T.unsat = sig.filter(function (s) { return s.kind === 'template-constraint-unsatisfiable'; })[0] || null;
   T.order = {}; var shuffled = [];
   all(root, 'qti-choice-interaction').forEach(function (it, i) { var cs = kidsE(it, 'qti-simple-choice'), ids = cs.map(function (c) { return c.attributes.identifier; });
@@ -83,7 +81,7 @@ function validityWords(x) {
 }
 function handIn(endRid) {
   if (!T.ses || T.state !== 'open') return 'This sitting is closed. Start again with Shift+F5.';
-  var d = S.by[T.path], vals = values(false), inv = endRid ? [] : QtiRp.responseValidity(T.root, values(true)), answers = answerWords();
+  var d = S.by[T.path], vals = values(false), inv = endRid ? [] : validity(T.root, values(true)), answers = answerWords();
   T.msgs = {};
   if (!endRid && T.sc.validate && inv.length) { inv.forEach(function (x) { T.msgs[x.response] = x; }); T.log.push({ k: 'refused', inv: inv, answers: answers }); if (inv.some(function (x) { return x.constraint === 'min-choices'; })) done('p5'); return 'Not handed in. ' + validityWords(inv[0]) + ' The student sees: ' + (inv[0].message ? q(inv[0].message) : 'the player’s own words') + '.'; }
   if (!endRid && !T.sc.skip && Object.keys(vals).every(function (k) { return vals[k] === null; })) { T.log.push({ k: 'refused', skip: true, answers: answers }); return 'Not handed in: this sitting does not allow skipping, and nothing is answered.'; }
@@ -92,7 +90,7 @@ function handIn(endRid) {
   var td = T.root.attributes['time-dependent'] === 'true', secs = Math.round((Date.now() - T.t0) / 100) / 10; T.t0 = Date.now();
   try { res = td ? T.ses.submit(vals, { duration: secs }) : T.ses.submit(vals); } catch (e) { T.log.push({ k: 'crash', text: e.message || String(e) }); return 'The rules of this question could not run: ' + (e.message || e); }
   T.attempts.push(vals);
-  var sig = []; try { sig = QtiRp.previewSignals(T.root, { attempts: T.attempts, random: QtiRp.seededRandom(T.seed), variables: ctxValues() }); } catch (e) { /* the attempt itself ran */ }
+  var sig = []; try { sig = QtiRp.previewSignals(T.root, { attempts: T.attempts, random: QtiRp.seededRandom(T.seed), variables: ctxValues(), lockedTemplateValues: lockValues(T.root) }); } catch (e) { /* the attempt itself ran */ }
   if (res.closed) T.state = 'closed';
   var fb = feedbacks(T.root).map(function (el) { var p = paths(d).of.get(elAt(d, pathIn(el))) || pathIn(el), s = sig.filter(function (x) { return x.kind === 'feedback-not-shown' && x.path === p; })[0]; return { path: p, kind: fbKind(el), text: shortText(el), shown: visible(el), outcome: el.attributes['outcome-identifier'], identifier: el.attributes.identifier, hide: el.attributes['show-hide'] === 'hide', sig: s || null }; });
   var score = res.outcomes.SCORE, right = score != null && score.value > 0;

@@ -142,7 +142,8 @@ export async function mountPreviewItem(host: HTMLElement, xml: string): Promise<
       try {
         item.processResponse();
       } catch (e) {
-        // Seen with qti-custom-operator: the player throws and leaves its outcomes empty.
+        // Seen with a qti-variable that points at a context variable or at nothing declared: the
+        // player throws and leaves its outcomes empty.
         ok = false;
         error = e instanceof Error ? e.message : String(e);
       }
