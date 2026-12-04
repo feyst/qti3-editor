@@ -543,3 +543,104 @@ function feedbackState(d) {
   return out;
 }
 const shownFeedback = (d) => feedbackState(d).filter((f) => f.vis);
+
+// Simulate PNP (ADR 0014, 0043): readAs from packages/qti-model; shown as notes in the margin,
+// like Word's comments in Print Preview with markup.
+function renderBalloons() {
+  const d = cur(); const pv = pvOf(d); const s = pv.set; const st = STUDENTS.find((x) => x[0] === s.student);
+  const box = $('#pvbal'); if (!box) return;
+  if (s.student === 'default') { box.innerHTML = ''; return; }
+  const r = T.readAs(d.x.root, { reader: st[2] || undefined, supports: st[3], lang: s.lang || '' });
+  const blockName = (b) => { const t = textOf(b.element).trim().replace(/\s+/g, ' '); return t.length > 40 ? t.slice(0, 39) + '…' : t; };
+  const notes = [];
+  for (const b of r.blocks) {
+    if (st[2] && (b.spoken || b.quietBlock)) notes.push(`<div class="bal${b.quietBlock ? ' quiet' : ''}"><small>Block ${b.index + 1} · ${esc(blockName(b))}</small>${b.quietBlock ? 'Not read aloud.' : `The voice reads: “${esc(b.spoken)}”`}${b.quiet.length ? `<br><span class="muted">Skipped: ${b.quiet.map((q) => `“${esc(q.trim())}”`).join(', ')}</span>` : ''}</div>`);
+    for (const c of b.cards) if (c.support !== 'spoken') notes.push(`<div class="bal"><small>${esc(c.support === 'glossary-on-screen' ? 'Glossary' : c.support)}${c.word ? ` · “${esc(c.word)}”` : ''}${c.lang ? ` · ${esc(langName(c.lang))}` : ''}</small>${esc(c.text || c.file)}</div>`);
+  }
+  for (const t of r.tools) notes.push(`<div class="bal"><small>Tool</small>${esc(t.kind)} ${esc(t.detail)}</div>`);
+  box.innerHTML = `<h2 class="sr">What ${esc(st[1].toLowerCase())} gets</h2>${notes.length ? notes.join('') : `<div class="bal quiet">Nothing changes for this student in this question.</div>`}`;
+}
+
+// What happened: the engine's result in plain words, with the details for constructors
+function renderWhat() {
+  const d = cur(); const pv = pvOf(d); const b = $('#whbody'); if (!b) return;
+  const ses = pv.session; const outs = ses.outcomes; const last = pv.log[pv.log.length - 1];
+  const np = T.previewSignals(d.x.root, { attempts: [] }).filter((s) => s.kind === 'not-previewable');
+  const decls = kids(d.x.root, 'qti-outcome-declaration').map((o) => o.attributes.identifier);
+  const builtins = ['numAttempts', 'completionStatus', ...(d.x.root.attributes['time-dependent'] === 'true' ? ['duration'] : [])];
+  const valOf = (id) => (id === 'numAttempts' ? String(ses.numAttempts) : id === 'completionStatus' ? ses.completionStatus : id === 'duration' ? String(ses.duration) : fmtV(outs[id] ?? null));
+  const STATUS = { not_attempted: 'not started', unknown: 'not said', incomplete: 'not finished', completed: 'finished' };
+  const rp = kid(d.x.root, 'qti-response-processing'); const rules = rpRules(d); const { m } = pathMap(d.x.root);
+  const lastN = last ? last.n : 0; const ev = pv.trace.filter((e) => e.attempt === lastN);
+  const ruleRes = (r) => { const p = m.get(r); if (r.name === 'qti-response-condition') { const br = ev.find((e) => e.kind === 'branch' && e.path === p); const as = ev.filter((e) => e.kind === 'rule' && e.assigned && e.path.startsWith(p + '/')); return br ? `<span class="r ${br.taken ? 'yes' : ''}">${br.taken ? `${br.taken === 'if' ? 'The test was true' : br.taken === 'else' ? 'Otherwise' : 'The second test was true'}${as.length ? `: ${as.map((a) => `${a.assigned.variable} = ${esc(fmtV(a.assigned.value))}`).join(', ')}` : ''}` : 'No test was true; nothing changed'}</span>` : '<span class="r">Did not run</span>'; }
+    const a = ev.find((e) => e.kind === 'rule' && e.path === p); return a ? `<span class="r yes">${a.assigned ? `${a.assigned.variable} = ${esc(fmtV(a.assigned.value))}` : 'ran'}</span>` : '<span class="r">Did not run</span>'; };
+  const fbs = feedbackState(d);
+  const fbWhy = (f) => { if (!pv.log.length) return 'Not answered yet.'; if (f.vis) return `${f.outcome} is ${esc(fmtV(outs[f.outcome] ?? null))}.`; const sg = f.sig; if (!sg) return ''; return sg.detail.reason === 'outcome-null' ? `Nothing gave ${esc(f.outcome)} a value in this attempt.` : sg.detail.reason === 'hidden-by-hide' ? `Hidden: ${esc(f.outcome)} contains ${esc(f.id)} and this feedback is set to hide then.` : `${esc(f.outcome)} is ${esc(fmtV(sg.detail.value))}, not ${esc(f.id)}.`; };
+  const hideAll = ses.state === 'closed' && !pv.set.showFeedback;
+  b.innerHTML = `${np.length ? `<div class="np">${ico('i-info')} Not shown in this preview: ${np.map((s) => esc(T.formatModelMessage(s.message, T.previewMessagesEn))).join(' ')}</div>` : ''}
+    <section aria-labelledby="wh-r"><h3 id="wh-r">Result</h3>
+    ${pv.log.length ? `<p class="pvbig">Score ${esc(valOf('SCORE'))}${decls.includes('MAXSCORE') ? ` of ${esc(valOf('MAXSCORE'))}` : ''}</p>` : '<p class="muted">Answer the question and press Submit answer. The editor\'s engine works out the result; it appears here.</p>'}
+    <p>${esc(attemptLine(d))} · ${esc(STATUS[ses.completionStatus] || ses.completionStatus)} <span class="qn">completionStatus = ${esc(ses.completionStatus)}</span></p>
+    ${pv.tpl ? `<p class="help">Values in this draw: ${Object.entries(pv.tpl.templateValues).map(([k, v]) => `${esc(k)} = ${esc(fmtV(v))}`).join(', ')}; right answer ${esc(Object.values(pv.tpl.correctResponses).map(fmtV).join(', ') || 'none')}.</p>` : ''}
+    <details class="det"${S.whOpen ? ' open' : ''} id="wh-outs"><summary>All results (${decls.length + builtins.length})</summary><table class="outs"><tbody>${[...decls, ...builtins].map((id) => `<tr><th scope="row">${esc(id)}</th><td class="v">${esc(valOf(id))}</td></tr>`).join('')}</tbody></table></details></section>
+    <section aria-labelledby="wh-f"><h3 id="wh-f">Feedback</h3>${fbs.length ? `<ul class="fbl">${fbs.map((f) => `<li><span class="st ${f.vis && !hideAll ? 'on' : 'off'}">${f.vis ? (hideAll ? 'Hidden by the setting “No feedback”' : 'Shown') : 'Not shown'}</span> · <b>${esc(f.id)}</b><div class="wtxt">“${esc(f.text.length > 60 ? f.text.slice(0, 59) + '…' : f.text)}”</div><div class="help">${fbWhy(f)}</div>${f.sig && pv.log.length ? `<details class="det"><summary>Details</summary><pre>${esc(`reason: ${f.sig.detail.reason}\nset by: ${(f.sig.detail.ran || []).map((r) => `${r.path.replace('/qti-assessment-item[1]', '')} → ${fmtV(r.value)}`).join('; ') || 'nothing'}\nnot run: ${(f.sig.detail.notRun || []).map((r) => r.path.replace('/qti-assessment-item[1]', '')).join('; ') || '–'}`)}</pre></details>` : ''}</li>`).join('')}</ul>` : '<p class="muted">This question has no feedback.</p>'}</section>
+    <section aria-labelledby="wh-s"><h3 id="wh-s">Scoring in the last attempt</h3>${rp && rp.attributes.template ? `<p>Standard scoring: ${esc(rp.attributes.template.split('/').pop().replace('.xml', '').replace(/_/g, ' '))}.${pv.log.length ? ` SCORE = ${esc(valOf('SCORE'))}.` : ''}</p>` : rules.length ? `<ol class="rules">${rules.map((r) => `<li>${esc(ruleText(r).w)}<span class="f">${esc(ruleText(r).f)}</span>${pv.log.length ? ruleRes(r) : ''}</li>`).join('')}</ol>` : '<p class="muted">No scoring.</p>'}</section>
+    ${pv.log.length ? `<section aria-labelledby="wh-l"><h3 id="wh-l">Attempts</h3><ol class="log">${pv.log.map((l) => `<li>${esc(l.answer)} → score ${esc(l.score)}${l.fb !== 'NULL' ? `, ${esc(l.fb)}` : ''}${l.counted ? '' : ' <span class="muted">(does not count)</span>'}</li>`).join('')}</ol></section>` : ''}
+    ${pv.phase === 'solution' && pv.noCorrect && pv.noCorrect.length ? `<p class="help">No right answer is given for ${esc(pv.noCorrect.join(', '))}: those stay empty.</p>` : ''}`;
+  const det = $('#wh-outs'); if (det) det.ontoggle = () => { S.whOpen = det.open; };
+}
+function moreSettings(d) {
+  const pv = pvOf(d); const s = pv.set; const sc = $('#scrim'); const back = document.activeElement;
+  const td = d.x.root.attributes['time-dependent'] === 'true';
+  sc.innerHTML = `<div class="qe-dialog" role="dialog" aria-modal="true" aria-labelledby="ms-t"><div class="qe-dialog-inner"><h2 class="qe-dialog-title" id="ms-t">More settings for trying</h2><div class="qe-dialog-body" style="display:grid;gap:10px">
+    <label class="chk"><input type="checkbox" id="ms-skip" ${s.allowSkipping ? 'checked' : ''}> The student may skip the question <span class="qn">allow-skipping</span></label>
+    <p class="help" style="margin-top:-8px">Only matters in a test with one question at a time; a single question shows no difference.</p>
+    <fieldset class="pset" style="border:1px solid var(--qe-rule);padding:6px 8px"><legend>Context <span class="qn">QTI_CONTEXT</span></legend>
+      <label for="ms-c1">Student number</label><input class="qe-input" id="ms-c1" value="${esc(s.ctx.candidateIdentifier)}">
+      <label for="ms-c2">Test</label><input class="qe-input" id="ms-c2" value="${esc(s.ctx.testIdentifier)}">
+      <label for="ms-c3">Environment</label><input class="qe-input" id="ms-c3" value="${esc(s.ctx.environmentIdentifier)}"></fieldset>
+    ${td ? `<label for="ms-time">Time per attempt, in seconds <span class="qn">duration</span></label><input class="qe-input" id="ms-time" type="number" min="0" value="${s.time}">` : '<p class="help">Time does not count in this question (not time-dependent).</p>'}
+    </div><div class="qe-dialog-buttons"><span class="grow"></span><button type="button" class="qe-btn qe-btn-default" id="ms-ok">OK</button><button type="button" class="qe-btn" id="ms-no">Cancel</button></div></div></div>`;
+  sc.hidden = false; $('#ms-skip').focus();
+  const close = () => { sc.hidden = true; sc.innerHTML = ''; if (back && document.contains(back)) back.focus(); };
+  $('#ms-no').onclick = close;
+  $('#ms-ok').onclick = () => { s.allowSkipping = $('#ms-skip').checked; s.ctx = { candidateIdentifier: $('#ms-c1').value, testIdentifier: $('#ms-c2').value, environmentIdentifier: $('#ms-c3').value }; if ($('#ms-time')) s.time = Number($('#ms-time').value) || 0; close(); say('Settings changed.'); };
+  sc.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } if (e.key === 'Tab') { const f = $$('input, button', sc); const i = f.indexOf(document.activeElement); if (e.shiftKey && i === 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } } };
+}
+
+// ---------- save: the full check (all three layers, every question); saving always goes on (ADR 0022) ----------
+function save() {
+  say('Saving: full check of every question…');
+  tryAll(() => {
+    const all = W.docs.flatMap((d) => problemsOf(d)); const c = counts(all);
+    const docs = W.docs.filter((d) => problemsOf(d).some((r) => r.sev === 'error')).length;
+    say(`Saved ${W.name}. Full check: ${plural(c.error, 'error')} in ${plural(docs, 'question')}, ${plural(c.warning, 'warning')}, ${c.tried} found when tried${c.update ? `, ${plural(c.update, 'question')} written as QTI 3.0.1` : ''}. Export waits for the errors; saving does not.`);
+    if (S.mode === 'edit' && S.scope === 'pkg') renderDock();
+  });
+}
+// for the tests: the saved XML of every question
+window.__savedXML = () => W.docs.map((d) => ({ id: d.id, xml: T.serializeItem(d.x) }));
+
+// ---------- keyboard and wiring ----------
+function f6() { const regions = S.mode === 'try' ? ['#pset', '#pvdesk', '#whbody'] : ['#pkglist', '#desk', '#plist', '#scbody']; const els = regions.map((s) => $(s)).filter(Boolean); const i = els.findIndex((e) => e.contains(document.activeElement)); const n = els[(i + 1) % els.length]; if (!n.hasAttribute('tabindex')) n.tabIndex = -1; n.focus(); }
+document.addEventListener('keydown', (e) => {
+  if (!$('#scrim').hidden) return;
+  if (e.key === 'F2' && e.ctrlKey) { e.preventDefault(); if (S.mode === 'try') leaveTry(); else enterTry(); return; }
+  if (e.key === 'Escape' && S.mode === 'try') { e.preventDefault(); leaveTry(); return; }
+  if (e.key === 'F8') { e.preventDefault(); nextProblem(e.shiftKey ? -1 : 1); return; }
+  if (e.key === 'F7') { e.preventDefault(); if (S.mode === 'try') leaveTry(true); S.scope = 'doc'; renderDock(); const f = $('.ptog') || $('#plist'); f.tabIndex = f.tabIndex; f.focus(); say(`Check: ${$('#proof').textContent.trim()}.`); return; }
+  if (e.key === 'F6') { e.preventDefault(); f6(); return; }
+  if (e.key === 'F9' && S.mode === 'try') { e.preventDefault(); drawAgain(cur()); return; }
+  if (e.key === 'Enter' && e.ctrlKey && S.mode === 'try') { e.preventDefault(); submit(cur()); return; }
+  if ((e.key === '8' || e.key === '*') && e.ctrlKey && e.shiftKey && S.mode === 'try') { e.preventDefault(); togglePil(cur()); return; }
+  if (e.key.toLowerCase() === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); return; }
+  if (e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey) && S.mode === 'edit' && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); }
+});
+// an end-attempt button in the player ends the attempt through the editor's engine
+window.addEventListener('end-attempt', (e) => { if (S.mode !== 'try') return; e.stopImmediatePropagation(); submit(cur(), { id: e.detail.responseIdentifier, count: e.detail.countAttempt }); }, true);
+document.addEventListener('click', (e) => { if (e.target.closest('#st-unlock')) { const d = cur(); pvOf(d).locks = {}; restart(d, 'st-draw', 'All values unlocked.'); } });
+$('#trybtn').onclick = () => (S.mode === 'try' ? leaveTry() : enterTry());
+$('#checkbtn').onclick = () => { if (S.mode === 'try') leaveTry(true); S.scope = 'doc'; renderDock(); const f = $('.ptog'); if (f) f.focus(); else { const p = $('#plist'); p.tabIndex = -1; p.focus(); } };
+$('#qnbtn').onclick = () => { S.qn = !S.qn; render(); $('#qnbtn').focus(); };
+$('#proof').onclick = () => $('#checkbtn').click();
+$('#tabs').onclick = (e) => { const t = e.target.closest('[data-tab]'); if (t) openDoc(Number(t.dataset.tab)); };

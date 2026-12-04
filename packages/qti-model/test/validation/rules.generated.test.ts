@@ -114,6 +114,16 @@ describe('validation rules (catalog cases)', () => {
       'IDREF-01 deviation: dangling IDREF that libxml2 does not catch: text entry response-identifier without declaration',
     );
   });
+  it('[info§5.20.9#DataCharacteristic_BaseSequenceXBase.Attr_data-qti-suppress-tts | info§8.34#Enumerated_SuppressTTSEnum] TTS-01 positive: same value, more suppression (all under one reader, both readers combined), and no attribute', () => {
+    runCase(
+      'TTS-01 positive: same value, more suppression (all under one reader, both readers combined), and no attribute',
+    );
+  });
+  it('[info§5.20.9#DataCharacteristic_BaseSequenceXBase.Attr_data-qti-suppress-tts | info§8.34#Enumerated_SuppressTTSEnum] TTS-01 negative: a value that does not cover an enclosing suppression: screen-reader under all, reader under another reader, and a middle all that does not save the innermost', () => {
+    runCase(
+      'TTS-01 negative: a value that does not cover an enclosing suppression: screen-reader under all, reader under another reader, and a middle all that does not save the innermost',
+    );
+  });
   it('[info§5.20.8#DataCharacteristic_BaseSequenceXBase.Attr_data-catalog-idref | info§5.28#Data_Catalog] CAT-01 positive: data-catalog-idref to an existing catalog', () => {
     runCase('CAT-01 positive: data-catalog-idref to an existing catalog');
   });

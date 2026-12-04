@@ -78,6 +78,10 @@
   data-vorm (lezen beide). PREV-03 uitgebreid met custom-interaction, PREV-02 noemt ADR 0033.
   Inventaris geregenereerd (406 vocab-rijen, 17 doubts); coverage-, schema- en validatietests groen.
 
+- TTS-01 (2026-12-04, verzoek model-validatie): catalogusregel + ADR 0048 (onderdrukking erft;
+  tegenspraak = nakomeling dekt niet alle lezers die voorouders samen onderdrukken; méér
+  onderdrukken mag). catalog.test.ts rood (2) tot model-validatie TTS-01 bouwt.
+
 **Bezig**: niets.
 
 **Volgende stap**: model-validatie past PREVIEW_SIGNALS aan (PREV-03 → note, FB-01-specRef uit

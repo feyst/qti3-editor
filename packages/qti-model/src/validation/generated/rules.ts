@@ -353,6 +353,14 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'spec',
     specRef: ['info§5.20.10#DataCharacteristic_BaseSequenceXBase.Attr_data-ssml'],
   },
+  'TTS-01': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: [
+      'info§5.20.9#DataCharacteristic_BaseSequenceXBase.Attr_data-qti-suppress-tts',
+      'info§8.34#Enumerated_SuppressTTSEnum',
+    ],
+  },
   'OUT-01': {
     severity: 'error',
     category: 'spec',

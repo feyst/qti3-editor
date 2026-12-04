@@ -380,6 +380,48 @@ export const CAT_02 = defineRule({
   },
 });
 
+// ---- TTS-01 -------------------------------------------------------------------------------------
+
+const TTS_READERS: Readonly<Record<string, readonly string[]>> = {
+  all: ['computer-read-aloud', 'screen-reader'],
+  'computer-read-aloud': ['computer-read-aloud'],
+  'screen-reader': ['screen-reader'],
+};
+
+/**
+ * TTS-01 (info§5.20.9, info§8.34, ADR 0048): suppression is inherited. An element contradicts its
+ * ancestors when its value does not cover every reader that an ancestor already suppresses.
+ * Suppressing more (`all` under one reader) is a refinement, not a contradiction.
+ */
+export const TTS_01 = defineRule({
+  id: 'TTS-01',
+  scopes: ['item', 'stimulus'],
+  messages: ['conflict'],
+  check(ctx, report) {
+    const walk = (el: XmlElement, above: ReadonlySet<string>): void => {
+      const v = attr(el, 'data-qti-suppress-tts');
+      const readers = v === undefined ? undefined : TTS_READERS[v.trim()];
+      let next = above;
+      if (readers) {
+        if (above.size > 0 && ![...above].every((r) => readers.includes(r))) {
+          report(
+            el,
+            'conflict',
+            {
+              value: v?.trim() ?? '',
+              'ancestor-value': above.size > 1 ? 'all' : ([...above][0] ?? ''),
+            },
+            { attribute: 'data-qti-suppress-tts' },
+          );
+        }
+        next = new Set([...above, ...readers]);
+      }
+      for (const c of el.children) if (c.kind === 'element') walk(c, next);
+    };
+    walk(ctx.root, new Set());
+  },
+});
+
 // ---- ALT-01 -------------------------------------------------------------------------------------
 
 /** Marker the editor writes on an image that still needs a description (ADR 0013, 0019). */

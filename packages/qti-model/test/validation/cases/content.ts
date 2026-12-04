@@ -298,6 +298,31 @@ export const contentCases: RuleCase[] = [
     xml: item(body('<qti-text-entry-interaction response-identifier="NOPE"/>')),
     expect: ['dangling'],
   },
+  // TTS-01
+  {
+    rule: 'TTS-01',
+    polarity: 'positive',
+    name: 'same value, more suppression (all under one reader, both readers combined), and no attribute',
+    xml: item(
+      body(
+        '<div data-qti-suppress-tts="screen-reader"><p data-qti-suppress-tts="all">a</p><p data-qti-suppress-tts="screen-reader">b</p><p>c</p></div>',
+      ),
+    ),
+  },
+  {
+    rule: 'TTS-01',
+    polarity: 'negative',
+    name: 'a value that does not cover an enclosing suppression: screen-reader under all, reader under another reader, and a middle all that does not save the innermost',
+    xml: item(
+      body(
+        '<div data-qti-suppress-tts="all"><p data-qti-suppress-tts="screen-reader">a</p></div>' +
+          '<div data-qti-suppress-tts="computer-read-aloud"><p data-qti-suppress-tts="screen-reader">b</p></div>' +
+          '<div data-qti-suppress-tts="computer-read-aloud"><div data-qti-suppress-tts="all"><p data-qti-suppress-tts="screen-reader">c</p></div></div>',
+      ),
+    ),
+    expect: ['conflict', 'conflict', 'conflict'],
+    severities: ['warning', 'warning', 'warning'],
+  },
   // CAT
   {
     rule: 'CAT-01',

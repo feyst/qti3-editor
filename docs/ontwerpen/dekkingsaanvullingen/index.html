@@ -1306,7 +1306,6 @@ function openObjectDialog() {
       const body = q(D.f1, 'qti-item-body')[0]; body.insertBefore(para, body.children[1] || null);
       S.objSel = true; S.focusAfter = 'f1-obj'; S.done.p1 = v.params.length >= 2; say(`Embedded object inserted with ${v.params.length} parameter${v.params.length === 1 ? '' : 's'}`); return true;
     } });
-  draw();
 }
 function paramEdit(store, e, pre) {
   const t = e.target; const i = +t.dataset[pre + 'p']; const f = t.dataset.f;
@@ -1350,7 +1349,6 @@ function openInsertFunction() {
   };
   openDialog({ title: 'Insert function', desc: true, body: '', wide: true, draw, st, buttons: [{ label: 'OK', act: 'ok', primary: true }, { label: 'Cancel', act: 'cancel' }],
     onAct(a) { if (a !== 'ok') return true; const f = FN.find((x) => x.f === st.f); if (f?.f === 'CUSTOM') { S.next = () => openCustomArgs(); return true; } say(`${f.label}: in the full app Function arguments opens next (step 4)`); return true; } });
-  draw();
 }
 function openCustomArgs() {
   const c = condEl(); const cur = c.localName === 'qti-custom-operator' ? readExpr(c) : null;
@@ -1378,7 +1376,6 @@ function openCustomArgs() {
       S.f2.fx = null; S.f2.err = ''; S.focusAfter = 'f2-fx'; S.done.p2 = !!(v.cls && v.def && kids2.length);
       say('Custom operator in row 1'); return true;
     } });
-  draw();
 }
 
 // =================================================================================================================
@@ -1430,8 +1427,8 @@ function f5() {
 function openDialog(d) {
   S.dlg = d; d.ret = document.activeElement?.dataset?.k;
   $('#dlgroot').innerHTML = `<div class="scrim"><div class="dlg ${d.wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"${d.desc ? ' aria-describedby="dlgdesc"' : ''}><h2 id="dlgtitle">${h(d.title)}</h2><div class="dlgbody" id="dlgbody">${d.body}</div><div class="dlgbtns">${d.buttons.map((b) => `<button type="button" class="btn ${b.primary ? 'primary' : ''}" data-dact="${b.act}">${h(b.label)}</button>`).join('')}</div></div></div>`;
-  $('#app').inert = true;
-  setTimeout(() => ($('#dlgroot .dlgbody input, #dlgroot .dlgbody select') || $('#dlgroot .btn.primary')).focus(), 0);
+  $('#app').inert = true; d.draw?.();
+  ($('#dlgroot .dlgbody input, #dlgroot .dlgbody select') || $('#dlgroot .btn.primary')).focus();
 }
 function closeDialog() { const d = S.dlg; S.dlg = null; $('#dlgroot').innerHTML = ''; $('#app').inert = false; S.focusAfter = S.focusAfter || d.ret; render(); if (S.next) { const n = S.next; S.next = null; n(); } }
 function dlgAct(a) { const d = S.dlg; if (!d) return; if (d.onAct(a) !== false) closeDialog(); }

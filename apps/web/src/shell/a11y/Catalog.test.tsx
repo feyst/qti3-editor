@@ -151,7 +151,7 @@ describe(`Shift+F10 › glossary (${CAT})`, () => {
     t.press('ok');
     t.select(7);
     t.menu('a11y.glossary');
-    expect((t.control('catalog.glossary.definition') as HTMLTextAreaElement).value).toBe('First');
+    expect(t.control('catalog.glossary.definition').value).toBe('First');
     change(t, 'catalog.glossary.definition', 'Second');
     t.press('ok');
     expect(t.xml()).toContain('Second');
@@ -308,7 +308,7 @@ describe(`Shift+F10 › alternatives for a paragraph (${CAT})`, () => {
         ),
       ),
     );
-    expect((t.control('catalog.alt.text') as HTMLTextAreaElement).value).toBe('one');
+    expect(t.control('catalog.alt.text').value).toBe('one');
     change(t, 'catalog.alt.text', 'two');
     t.press('ok');
     expect(t.xml()).toContain('two');

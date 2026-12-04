@@ -68,6 +68,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [CAT-02](#cat-02) | Eén kaart per support, één default per kaart | qti-catalog, qti-card | spec | error | – |
 | [CAT-03](#cat-03) | Bestanden van een kaart staan in het pakket | qti-file-href, qti-resource-icon | spec | error | – |
 | [SSML-01](#ssml-01) | data-ssml bevat geldige JSON volgens het data-ssml-model | elk element met @data-ssml | spec | error | – |
+| [TTS-01](#tts-01) | Voorleesinstelling spreekt die van een voorouder tegen | elementen met data-qti-suppress-tts in qti-assessment-item en qti-assessment-… | spec | warning | – |
 | [OUT-01](#out-01) | Vaste outcome-namen hebben een vast type | qti-outcome-declaration met identifier SCORE, MAXSCORE of PASSED | spec | error | opmerking |
 | [BIND-04](#bind-04) | Eén interactie per responsevariabele | alle interacties, qti-response-declaration | spec | error | – |
 | [TIME-01](#time-01) | duration alleen in tijdsafhankelijke items | qti-variable[@identifier='duration'] in items; ITEM.duration in outcome proce… | spec | error | – |
@@ -704,6 +705,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: error
 - specRef: `info§5.20.10#DataCharacteristic_BaseSequenceXBase.Attr_data-ssml`
 - Bron: info-model, data-ssml 1.0
+
+## TTS-01
+
+**Voorleesinstelling spreekt die van een voorouder tegen.** "Sub-elements should NOT contradict higher-level elements on whether the content should be read or not read out loud" (info §5.20.9, gelijk in §5.15.10–§5.21.9). Elke waarde van data-qti-suppress-tts zet voorlezen uit voor een soort lezer (info §8.34): computer-read-aloud, screen-reader, of all (beide). Een waarde om voorlezen weer aan te zetten bestaat niet. Lezing (de spec definieert "contradict" niet voor deze deelwaarden): onderdrukking erft; een nakomeling spreekt tegen als zijn waarde niet alle lezers dekt die een voorouder al onderdrukt, want dan suggereert hij dat die lezer de inhoud wel voorleest. Een nakomeling die meer onderdrukt (screen-reader onder computer-read-aloud wordt samen all; all onder één lezer) is een verfijning, geen tegenspraak. Warning: should NOT.
+
+- Context: elementen met data-qti-suppress-tts in qti-assessment-item en qti-assessment-stimulus
+- Controle: `lezers(all) = {computer-read-aloud, screen-reader}, lezers(v) = {v} anders. A = vereniging van lezers(v) over alle voorouders met een bekende waarde. Element met bekende waarde v en A ⊄ lezers(v) ⇒ warning "conflict" op het element, attribuut data-qti-suppress-tts (parameters: value = v, ancestor-value = A als waarde: all als A beide bevat). Onbekende waarden: niet beoordeeld (XSD). Een element zonder attribuut erft en geeft geen melding. Per document; een stimulus erft niets van het item.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `info§5.20.9#DataCharacteristic_BaseSequenceXBase.Attr_data-qti-suppress-tts`, `info§8.34#Enumerated_SuppressTTSEnum`
+- Bron: info-model, editor (ADR 0043, 0048)
 
 ## OUT-01
 

@@ -274,6 +274,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.LANG-01.conflict':
     'The language "{lang}" (lang) differs from "{xmlLang}" (xml:lang); lang is used.',
 
+  'validation.TTS-01.conflict':
+    'The read-aloud setting "{value}" does not cover what an enclosing element already turns off ("{ancestor-value}"); the inner content looks as if it is read to that reader.',
   'validation.ALT-01.needs-description':
     'Picture is not described yet. Saved with an empty description; export is blocked until you describe it or mark it decorative.',
 
