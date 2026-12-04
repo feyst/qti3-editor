@@ -55,9 +55,10 @@ Bron: stap 9, variant C (bevinding 1, "links/rechts plaatsen"); ADR 0015 nr. 9 (
    twee kolom-`div`'s die samen twaalf zijn, en één van de twee bevat alleen docking-elementen
    (een element met `data-stimulus-idref`, met of zonder `qti-shared-stimulus`). Dan toont de editor
    *Links* of *Rechts*. Ook herkend: de docking-`div` met de kolomklasse op hetzelfde element
-   (aangevuld 2026-12-04: die gelezen vorm blijft ongewijzigd staan tot de auteur plek of breedte
-   wijzigt; pas dan schrijft de editor de geneste vorm, zoals bij elke herkende vorm: geen stille
-   herschrijving bij opslaan). Al
+   (aangevuld 2026-12-04, besluit lead: de editor bewaart de gelezen vorm van links/rechts, ook
+   deze platte vorm, zolang de auteur de plaatsing (plek of breedte) niet wijzigt: lossless
+   round-trip, geen stille herschrijving bij opslaan. Pas bij een wijziging schrijft hij de
+   geneste standaardvorm). Al
    het andere is gewone lay-out (stap 2) met een of meer docking-elementen ("hier").
 5. **Meer stimuli**: de stimuluskolom mag meerdere docking-elementen bevatten, in de volgorde van
    de `qti-assessment-stimulus-ref`'s.
