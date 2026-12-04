@@ -18,8 +18,8 @@ WIP-commit "pause checkpoint" van 2026-11-30; zie per teamlid de sectie Bezig.
 | 6 Template-items | Besloten: ADR 0045 |
 | 7 Toegankelijkheid | Besloten: ADR 0043; bouw loopt (frontend-overig) |
 | 8 Toets-samensteller | Besloten: ADR 0046 |
-| 9 Stimuli | B, C, D binnen; jury-anon nog te maken → spec-oordeel → jury |
-| 10 Pakketten | B, C binnen; D (ontwerper-d) bezig |
+| 9 Stimuli | Besloten: ADR 0050 |
+| 10 Pakketten | B, C, D binnen; jury-anon klaar → spec-oordeel → jury |
 | 11 Preview/validatie | A, C binnen; B (ontwerper-b) bezig |
 
 Anonimisering: mapping ontwerp-n → variant staat alleen bij de lead (niet in de repo).
