@@ -92,7 +92,8 @@ var Label = (function () {
     if (!auto.format) rec.children = rec.children.filter(function (c) { return c.name !== 'technical'; });
     var general = kids(rec, 'general')[0], title = kids(general, 'title')[0];
     label.lines.filter(function (l) { return l.d === 'title' && l.lang !== auto.language && String(l.v['']).trim(); }).forEach(function (l) { title.children.push(lom('string', [txt(l.v[''].trim())], { language: l.lang })); });
-    label.langs.forEach(function (c) { if (c !== auto.language) general.children.push(lom('language', [txt(c)])); });
+    /* every language the content uses is named (md§2.7.1.3, rule PKG-06): read from the documents, never guessed */
+    var named = auto.language ? [auto.language.toLowerCase()] : []; label.langs.concat(auto.used || []).forEach(function (c) { if (!c || named.indexOf(c.toLowerCase()) >= 0) return; named.push(c.toLowerCase()); general.children.push(lom('language', [txt(c)])); });
     var cat = function (name) { var c = kids(rec, name)[0]; if (!c) { c = lom(name); rec.children.push(c); } return c; };
     CATS.forEach(function (c) {
       LINES.filter(function (d) { return d.cat === c[0] || (d.cat === '' && d.el === c[0]); }).forEach(function (d) {
@@ -165,7 +166,7 @@ var Label = (function () {
       kids(c).forEach(function (e) {
         if (c.name === 'general' && e.name === 'identifier' && textOf(kids(e, 'entry')[0] || e) === auto.identifier && !kids(e, 'catalog').length) return;
         if (c.name === 'general' && e.name === 'title') { kids(e, 'string').forEach(function (s) { var lg = s.attributes.language || auto.language; if (lg !== auto.language || textOf(s) !== auto.title) push(label, [{ d: 'title', v: { '': textOf(s) }, lang: lg }]); }); return; }
-        if (c.name === 'general' && e.name === 'language') { var lg = textOf(e); if (lg !== auto.language && label.langs.indexOf(lg) < 0) label.langs.push(lg); return; }
+        if (c.name === 'general' && e.name === 'language') { var lg = textOf(e); if (lg !== auto.language && (auto.used || []).indexOf(lg) < 0 && label.langs.indexOf(lg) < 0) label.langs.push(lg); return; }
         if (c.name === 'technical' && e.name === 'format') return;
         var done = LINES.filter(function (d) { return d.cat === c.name && d.el === e.name; }).some(function (d) { var got = e.ns === LOM_NS ? readLine(d, e, label, auto.language) : null; if (got) push(label, got); return !!got; });
         if (!done) label.kept.push({ cat: c.name, el: e });

@@ -70,7 +70,7 @@ function mapProblems(val, docs, title) {
     list.concat(docs.get(path) ? QtiRp.checkSerializable(docs.get(path)) : []).forEach(function (p) {
       var key = p.messageKey.replace('validation.', ''), o = { sev: p.severity === 'error' ? 'e' : p.severity === 'warning' ? 'w' : 'n', rule: p.ruleId, key: key, text: QtiRp.formatMessage(p), at: path === 'imsmanifest.xml' ? null : path, type: 'doc' }, pr = p.params || {};
       if (key === 'PKG-01.file-not-in-resource') { o.type = 'stray'; o.path = String(pr.path); o.text = q(base(o.path)) + ' is in the package, but nothing uses it and it is not on the list.'; }
-      else if (key === 'PKG-01.referenced-file-missing') { o.type = 'missing'; o.at = String(pr.document); o.path = String(pr.path); o.text = q(title(o.at)) + ' shows ' + q(base(o.path)) + ', which is not in the package.'; }
+      else if (key === 'PKG-01.referenced-file-missing') { o.type = 'missing'; o.at = pr.document !== undefined ? String(pr.document) : path; o.path = String(pr.path); o.text = q(title(o.at)) + ' shows ' + q(base(o.path)) + ', which is not in the package.'; }
       else if (key === 'PKG-01.file-missing') { o.type = 'listed'; o.path = String(pr.href); o.text = q(base(o.path)) + ' is on the list of the package, but the file is not there.'; }
       else if (/^(STIM-01|TEST-07|CAT-03)\.file-missing$/.test(key)) { o.type = 'missing'; o.path = QtiRp.resolvePackagePath(path, String(pr.href)) || String(pr.href); o.text = q(title(path)) + ' uses ' + q(base(o.path)) + ', which is not in the package.'; }
       else if (key === 'AUTH-11.unknown-or-reversed' && o.at) o.text = q(title(o.at)) + ': the right answer is set to ' + q(String(pr.value)) + ', and there is no such choice. No student can get it right.';
@@ -97,10 +97,12 @@ function probsAt(p) { return attention().filter(function (x) { return x.at === p
 /* ---------- labels and the manifest ---------- */
 function autoOf(p) {
   var I = idx(), k = I.kind[p], r = I.owner[p];
-  if (k === 'item' || k === 'test' || k === 'stim') return { identifier: I.ident[p], title: I.title[p], language: I.lang[p] || undefined, format: k === 'item' ? 'text/x-imsqti-item-xml' : k === 'test' ? 'text/x-imsqti-test-xml' : 'application/xml' };
+  if (k === 'item' || k === 'test' || k === 'stim') return { identifier: I.ident[p], title: I.title[p], language: I.lang[p] || undefined, used: usedLangs([p]), format: k === 'item' ? 'text/x-imsqti-item-xml' : k === 'test' ? 'text/x-imsqti-test-xml' : 'application/xml' };
   return { identifier: r ? r.identifier : base(p), title: base(p), language: undefined, format: MIME[ext(p)] || 'application/octet-stream' };
 }
-function pkgAuto() { return { identifier: S.pkg.manifest.root.attributes.identifier, title: S.pkgMeta.title, language: S.pkgMeta.lang || undefined }; }
+/* the languages a document uses: every xml:lang in it, as written */
+function usedLangs(paths) { var I = idx(), out = []; paths.forEach(function (p) { var d = I.docs.get(p); if (d) walk(d.root, function (e) { var v = (e.attributes['xml:lang'] || '').trim(); if (v && out.indexOf(v) < 0) out.push(v); }); }); return out; }
+function pkgAuto() { return { identifier: S.pkg.manifest.root.attributes.identifier, title: S.pkgMeta.title, language: S.pkgMeta.lang || undefined, used: usedLangs(Array.from(idx().docs.keys())) }; }
 /* the language of a package that does not state one: what its questions say (xml:lang), never a guess (ADR 0038, 0041) */
 function itemsLang() { var I = idx(), n = {}, best = ''; I.docs.forEach(function (d, p) { var l = I.lang[p]; if (l) { n[l] = (n[l] || 0) + 1; if (!best || n[l] > n[best]) best = l; } }); return best; }
 function labelOf(p) { if (!S.labels[p]) S.labels[p] = Label.empty(); return S.labels[p]; }

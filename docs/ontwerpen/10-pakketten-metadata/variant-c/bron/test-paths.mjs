@@ -68,13 +68,13 @@ try {
   ok('the goal points to the address; the code is taken from it', /Its code is 7b0f3a2e-1c44/.test(m4), m4);
   const mf = await manifest(), r3 = mf.slice(mf.indexOf('identifier="RES-q3"'), mf.indexOf('</resource>', mf.indexOf('identifier="RES-q3"')));
   ok('manifest: QTI metadata from the question, the goal as curriculum standard, LOM with identifier, title, language and format', /<qtim:interactionType>choiceInteraction<\/qtim:interactionType>/.test(r3) && /<csm:label>Names the seas around the Netherlands<\/csm:label>\s*<csm:caseItemURI>https:\/\/case\.example\.org\/uri\/7b0f3a2e-1c44<\/csm:caseItemURI>\s*<csm:GUID>7b0f3a2e-1c44<\/csm:GUID>/.test(r3) && /<lom:entry>q3<\/lom:entry>/.test(r3) && /<lom:string language="nl">The Wadden Sea<\/lom:string>/.test(r3) && /<lom:language>nl<\/lom:language>/.test(r3) && /<lom:format>text\/x-imsqti-item-xml<\/lom:format>/.test(r3), r3);
-  ok('the note another program put on the picture of this question is still in the manifest', /<file href="images\/wadden-map\.svg">\s*<metadata><lom:lom><lom:rights><lom:description><lom:string language="en">Drawn by the geography department/.test(r3));
+  ok('the note another program put on the picture of this question is still in the manifest', /<file href="images\/wadden-map\.svg">\s*<metadata>\s*<lom:lom>\s*<lom:rights>\s*<lom:description>\s*<lom:string language="en">Drawn by the geography department/.test(r3));
   console.log('  paths: ' + await done());
 
   // ---- 5 save as zip with one error, and choose
   await K('Control+Shift+S'); const d5 = await p.textContent('#dlg');
   ok('Ctrl+Shift+S checks first: one error, said in plain words; the default is to solve it', /1 error/.test(d5) && /“The flood of 1953”: the right answer is set to “E”, and there is no such choice/.test(d5) && /Solve it first, or save anyway\?/.test(d5) && (await act()) === 'ck-solve', d5);
-  ok('the dialog says per file what is lost in the zip: the variant relation and its AfA description (ADR 0015)', /Lost in this zip: QTI 3\.0\.1 cannot store it\s*That “dike-profile-large\.svg” is another version of “dike-profile\.svg”, and how it is described: accessMode = visual; displayTransformability = font-size/.test(d5), d5);
+  ok('the dialog says per file what is lost in the zip: the variant relation and its AfA description (ADR 0015)', /Lost in this zip: QTI 3\.0\.1 cannot store it\s*That “dike-profile-large\.svg” is another version of “sea-dike\.svg”, and how it is described: accessMode = visual; displayTransformability = font-size/.test(d5), d5);
   await K('Shift+Tab'); ok('the other choice', (await act()) === 'ck-any'); await K('Enter'); const m5 = await live();
   ok('“Save anyway”: the zip is saved, the question is marked as a draft; focus on the packing list', /Saved as the-wadden|Saved as tides-and-dikes-unit-5-\d{4}-\d\d-\d\d-\d{4}\.zip with 1 error\. The flood of 1953 is marked as a draft/.test(m5) && (await act()) === 'sv-go', m5 + ' ' + await act());
   let s = await save('with-error');

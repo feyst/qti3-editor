@@ -44,7 +44,7 @@ aangegeven.
 | `imscp:file` · `@href` | elk bestand dat een regel gebruikt; de editor houdt het bij. Kolom "uses …" op de regel, *Uses* in Properties, lijst *file* met QTI names. Bestand van één vraag: `file` van die vraag; van meer dan één: eigen regel (ADR 0015). |
 | `imscp:metadata` (file) | geen eigen veld; wordt bewaard en in het aankomstverslag onder *Kept* genoemd |
 | `imscp:dependency` · `@identifierref` | wie-gebruikt-wie: "used by 3 questions: …" op de regel, de links in de kaart, *Used by*/*Uses* in Properties, *dependency* met QTI names. De editor leidt ze af uit de documenten (`finalizePackage`); een ontbrekende staat na openen onder *Adapted*. |
-| `cpext:variant` · `@identifier` · `@identifierref` · `cpext:metadata` | niet te maken (ADR 0009). Uit een 3.0.0-pakket: de regel zegt "another version of …", het verslag zegt dat de koppeling niet geschreven wordt, de controle bij opslaan zegt het nog eens. |
+| `cpext:variant` · `@identifier` · `@identifierref` · `cpext:metadata` | niet te maken (ADR 0009). Uit een 3.0.0-pakket: de regel zegt "another version of …", het aankomstverslag zegt onder *Adapted* per bestand dat de variant bij opslaan verloren gaat (ADR 0015, aanvulling 2026-12-04); de controle bij opslaan noemt onder *Lost in this zip* per bestand de relatie en de kenmerken. |
 
 ### Bestanden beheren
 
@@ -106,7 +106,7 @@ en wordt wel geschreven; komt het binnen, dan staat het als regel in het etiket 
 | `general` | |
 | – `identifier` › `catalog`, `entry` | automatisch: *Identifier* (entry = identifier van de vraag). Extra: *Add a line* › *Number in another system* (System, Number) |
 | – `title` › `string` | *Title* (is de titel van het document zelf; PKG-04). In een tweede taal een eigen veld. |
-| – `language` | *Language* (is `xml:lang` van het document); elke taal van het etiket komt erbij |
+| – `language` | *Language* (is `xml:lang` van het document); elke taal van het etiket en elke taal die in het document voorkomt komt erbij, bij het pakket elke taal van elk document (`md§2.7.1.3`, regel PKG-06). Staat er nergens een taal, dan wordt er geen geschreven (ADR 0038). |
 | – `description` | *Description* |
 | – `keyword` | *Keywords* (komma's) |
 | – `coverage` | *Add a line* › *Time, place or culture it is about* |
@@ -161,7 +161,7 @@ Etiket › *Learning goals*, voor het pakket en voor elke regel.
 ## 5. AfA DRD (`afa`, 18 elementen)
 
 Niet aangeboden (ADR 0015): in CP 3.0.1 alleen uit te drukken in `cpext:variant`, dat 3.0.1 verbiedt.
-Uit een 3.0.0-pakket: het aankomstverslag noemt onder *Kept as it arrived* welke kenmerken er stonden
+Uit een 3.0.0-pakket: het aankomstverslag (onder *Adapted*) en de controle bij opslaan (*Lost in this zip*) noemen welke kenmerken er stonden
 (`accessMode`, `accessModeAdapted`, `adaptationType`, `adaptationDetail`, `adaptationMediaType`,
 `atInteroperable`, `apiInteroperable`, `controlFlexibility`, `displayTransformability`,
 `educationalComplexityOfAdaptation`, `educationalLevelOfAdaptation`, `hasAdaptation`, `hazard`,

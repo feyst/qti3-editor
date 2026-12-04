@@ -92,6 +92,8 @@ Het prototype gebruikt `readPackage`, `writePackage`, `createPackage`, `addItem`
 10. ADR 0015 zegt dat AfA DRD "bewaard" blijft, maar in 3.0.1 kan het alleen in `cpext:variant`
     staan, en dat schrijven we niet. Het blijft dus alleen in het geheugen. Het verslag zegt dat
     eerlijk; de ADR zou het ook moeten zeggen.
+    **Besloten** (ADR 0015, aanvulling 2026-12-04): niet schrijven, geen uitwijk; melding bij openen
+    en per bestand in het opslagverslag. Zo gebouwd.
 11. Meertalige LOM is besloten in ADR 0041 en zo gebouwd: één `lom` met per veld een `string` per
     taal, `general/language` één waarde per taal; de UI toont één etiket per taal. Losse
     `resourcemetadata/xml`-bestanden worden gelezen en blijven in dat bestand tot je *Bring it into
