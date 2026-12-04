@@ -133,6 +133,7 @@ details.sec > summary::-webkit-details-marker { display: none; }
 details.sec > summary:hover { background: var(--qe-hover); }
 details.sec > summary:focus-visible { outline-offset: -2px; }
 details.sec[open] > summary .chev { transform: rotate(90deg); }
+.more ul { margin: 0 10px 10px; padding-left: 16px; } .more li { margin: 0 0 4px; }
 .secbody { padding: 4px 12px 12px; font-size: var(--qe-fs-m); }
 .ptitle { padding: 10px 12px; border-bottom: 1px solid var(--qe-rule); }
 .ptitle b { display: block; font-size: var(--qe-fs-l); }
@@ -232,6 +233,9 @@ table.tg tbody tr:hover td { background: var(--qe-hover); }
 table.tg tbody tr[aria-selected="true"] td { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
 table.tg tbody tr[aria-selected="true"] td:first-child { box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
 table.tg tbody tr:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: -2px; }
+table.tg tr.drop-into td { background: var(--qe-accent-weak); box-shadow: inset 0 0 0 1px var(--qe-accent); }
+table.tg tr.drop-before td { box-shadow: inset 0 2px 0 var(--qe-accent); }
+table.tg tr.drop-after td { box-shadow: inset 0 -2px 0 var(--qe-accent); }
 table.tg tr.generated td { color: var(--qe-text-muted); }
 table.tg tr.generated td .fx-f { color: var(--qe-text); }
 .stepno { font-variant-numeric: tabular-nums; color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
@@ -387,5 +391,5 @@ table.tg tr.lv-test td { font-weight: var(--qe-weight-semibold); }
   <footer class="statusbar" id="status"></footer>
 </div>
 <div id="live" class="sr" role="status"></div>
-<p class="note">Prototype: the package holds 60 one-question items. Item scores, conditions, the random draw and the test score all come from the engine of packages/qti-model; the order of the draw and the jumps through the test are a stand-in until the engine has a test session (see the rationale). Keys: arrows in the outline, Alt+Shift+arrows move, Insert adds, Enter in the package adds the chosen items, F8 goes to the next problem, F9 runs the test.</p>
+<p class="note">Prototype: the package holds 60 one-question items. Item scores, the draw, the route through the test and the test score all come from the engine of packages/qti-model (createTestSession, still being built by model-dev). Keys: arrows in the outline, Alt+Shift+arrows move, Insert adds, Enter in the package adds the chosen items, F8 goes to the next problem, F9 runs the test.</p>
 </div>

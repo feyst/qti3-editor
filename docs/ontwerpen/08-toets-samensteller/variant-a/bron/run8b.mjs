@@ -14,15 +14,17 @@ t.log('path 4');
 await t.focus(await rowKey('Section Section A')); await t.focus('tb-addjump'); await t.key('Enter', 'Jump…');
 t.expect((await page.textContent('#dlgtitle')) === 'Jump after Section A', 'the dialog is about the section in focus');
 const say0 = await page.textContent('#r-say');
-t.expect(say0.includes('the score of section Section A is less than 3') && say0.includes('Skips: section Section B (5 items)'), 'the sentence and what it skips are shown before saving');
-t.expect((await page.$eval('#r-f', (e) => e.value)) === 'SECTION_A < 3.0', 'the formula in the step-4 notation reads an outcome (a jump may not use test functions, EXPR-02)');
+t.expect(say0.includes('the score of Section A is less than 3') && say0.includes('Skips: Section B (5 items)'), 'the sentence and what it skips are shown before saving');
+t.expect((await page.$eval('#r-f', (e) => e.value)) === 'SCORE_A < 3.0', 'the formula in the step-4 notation reads the outcome SCORE_A (ADR 0037; a jump may not use test functions, EXPR-02)');
+t.expect(!(await page.$$eval('#r-target option', (o) => o.map((x) => x.value))).includes('EXIT_SECTION'), 'section A sits directly in the part: “end of this section” is not offered (ADR 0037, TEST-02)');
 await t.axe('jump dialog');
 await page.focus('#r-n'); await t.key('Enter', 'OK');
 let x = await xml();
-t.expect(/<qti-assessment-section identifier="A"[^>]*>\s*<qti-branch-rule target="EXIT_TESTPART"><qti-lt><qti-variable identifier="SECTION_A"\/><qti-base-value base-type="float">3.0<\/qti-base-value><\/qti-lt><\/qti-branch-rule>/.test(x), 'QTI: qti-branch-rule target EXIT_TESTPART first in section A (XSD order), reading SECTION_A');
-t.expect(/<qti-set-outcome-value identifier="SECTION_A"><qti-sum><qti-test-variables variable-identifier="SCORE" section-identifier="A"\/>/.test(x), 'QTI: the outcome processing keeps SECTION_A (the sum of section A), so the jump can read it');
+t.expect(/<qti-assessment-section identifier="A"[^>]*>\s*<qti-branch-rule target="EXIT_TESTPART"><qti-lt><qti-variable identifier="SCORE_A"\/><qti-base-value base-type="float">3.0<\/qti-base-value><\/qti-lt><\/qti-branch-rule>/.test(x), 'QTI: qti-branch-rule target EXIT_TESTPART first in section A (XSD order), reading SCORE_A');
+t.expect(x.includes('<qti-outcome-declaration identifier="SCORE_A" cardinality="single" base-type="float" view="author"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>'), 'QTI (ADR 0037): SCORE_A is declared float, view author, default 0');
+t.expect(/<qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-not><qti-is-null><qti-test-variables variable-identifier="SCORE" section-identifier="A"\/><\/qti-is-null><\/qti-not><qti-set-outcome-value identifier="SCORE_A"><qti-sum><qti-test-variables variable-identifier="SCORE" section-identifier="A"\/><\/qti-sum><\/qti-set-outcome-value><\/qti-outcome-if><\/qti-outcome-condition>/.test(x), 'QTI (ADR 0037): the outcome processing keeps SCORE_A first, behind the NULL guard');
 const jr = await page.$$eval('tr.rule', (r) => r.map((x) => x.getAttribute('aria-label')));
-t.expect(jr.some((l) => l.startsWith('Jump: If the score of section Section A is less than 3, go to the end of the test part. Skips section Section B (5 items)')), 'the jump is a row in the outline, in words, with what it skips');
+t.expect(jr.some((l) => l.startsWith('Jump: If the score of Section A is less than 3, go to the end of the test part. Skips Section B (5 items)')), 'the jump is a row in the outline, in words, with what it skips');
 t.expect((await page.evaluate(() => qte.problems())).length === 0, 'no problems (linear, forward, individual)');
 
 // --- path 5 -------------------------------------------------------------------------------------------------------
@@ -40,7 +42,9 @@ t.expect(/<qti-outcome-if><qti-gte><qti-variable identifier="PERCENT"\/><qti-bas
 await t.axe('score sheet');
 await t.key('Control+PageDown', 'Rules sheet');
 const rr = await page.$$eval('#sheet-rules tr[data-k]', (r) => r.map((x) => x.getAttribute('aria-label')));
-t.expect(rr.length === 6 && rr[2].startsWith('Set PERCENT') && rr[3].startsWith('Set SECTION_A'), 'the Rules sheet shows the outcome processing in the step-4 notation (6 rows, SECTION_A included)');
+t.expect(rr.length === 7 && rr[0].startsWith('If') && rr[1].startsWith('Set SCORE_A') && rr[4].startsWith('Set PERCENT'), `the Rules sheet shows the outcome processing in the step-4 notation, SCORE_A first (${rr.length} rows)`);
+x = await xml();
+t.expect(x.includes('<qti-sum><qti-test-variables variable-identifier="SCORE" section-identifier="A" weight-identifier="WEIGHT"/></qti-sum>'), 'with weights in the test, SCORE_A takes the weight over (ADR 0037)');
 
 // --- path 6 -------------------------------------------------------------------------------------------------------
 t.log('path 6');
@@ -63,4 +67,17 @@ t.expect(notes7.join() !== notes.join(), 'another seed draws differently');
 const direct = await page.evaluate(() => { const test = QtiE.parseXml(qte.xml()).root; const items = {}; for (const k of Object.keys(SAMPLES).filter((x) => x.startsWith('items/'))) items[k] = QtiE.parseXml(SAMPLES[k]).root; const r = qte.flow.run(test, items, {}, 42); return r.outcomes.PERCENT.value; });
 t.expect(direct === 100, 'a run straight on the engine objects gives the same 100 %');
 writeFileSync(path.join(OUTDIR, `${engine}-test-b.xml`), await xml());
+// TEST-09 (ADR 0036): with "all at the end", the jump on section A cannot see the points of section A yet
+t.log('TEST-09');
+await t.key('Control+PageUp'); await t.key('Control+PageUp', 'back to the outline'); await t.focus(await rowKey('Part')); await t.key('Enter');
+await page.selectOption('[data-k="p-sub"]', 'simultaneous'); await t.check('submission all at the end');
+const pr = await page.evaluate(() => qte.problems());
+t.expect(pr.includes('warning:TEST-09'), `a part with submission at the end gives the TEST-09 warning for the jump (${pr.join(', ')})`);
+await page.selectOption('[data-k="p-sub"]', 'individual'); await t.check('per item again');
+t.expect((await page.evaluate(() => qte.problems())).length === 0, 'per item again: no problems');
+// ADR 0037: when the last jump that reads SCORE_A goes, SCORE_A and its condition go too
+t.log('remove the jump');
+const jk = await page.$eval('tr.rule', (r) => r.dataset.k); await t.focus(jk); await t.key('Delete', 'delete the jump');
+x = await xml();
+t.expect(!x.includes('qti-branch-rule') && !x.includes('SCORE_A') && x.includes('<qti-set-outcome-value identifier="PERCENT">'), 'jump deleted: SCORE_A and its condition are gone, the test score stays');
 await t.done();

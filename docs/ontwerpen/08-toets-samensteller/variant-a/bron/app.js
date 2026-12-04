@@ -1,7 +1,7 @@
 // ===== Step 8, variant A: "The test as an outline" ===================================================================
 // Model: the test's XML DOM (lossless); items come from the package. Every number is the engine's: item scores
 // (createItemSession), conditions (evaluateRuleCondition), maxima and the test score (runOutcomeProcessing), the
-// random draw (seededRandom), the problems (validate). The walk through the test is flow.js (a stand-in).
+// random draw and the walk through the test (createTestSession, via flow.js), the problems (validate).
 const SAMPLES = /*SAMPLES*/null; // path → XML
 const QTI_NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const $ = (s, r = document) => r.querySelector(s);
@@ -23,7 +23,7 @@ const xmlString = () => new XMLSerializer().serializeToString(S.doc);
 function load(x, file) { S.doc = new DOMParser().parseFromString(x, 'application/xml'); S.file = file; S.sel = root(); S.run = null; S.collapsed.clear(); }
 
 // ---- undo, messages, render (focus kept by data-k) --------------------------------------------------------------------
-function change(fn, msg) { S.undo.push(xmlString()); fn(); S.run = null; if (msg) say(msg); later(); }
+function change(fn, msg) { S.undo.push(xmlString()); fn(); pruneSecScores(); S.run = null; if (msg) say(msg); later(); }
 function undo() { const x = S.undo.pop(); if (!x) return say('Nothing to undo'); const p = pathOfEl(S.sel); S.doc = new DOMParser().parseFromString(x, 'application/xml'); S.sel = elOfPath(p) || root(); say('Undone'); render(); }
 function say(m) { S.toast = m; const l = $('#live'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = m; }, 30); } }
 let queued = false;
@@ -115,7 +115,7 @@ function skips(r) {
   else { const tgt = seqEls.findIndex((e) => e.getAttribute('identifier') === t); i1 = tgt >= 0 ? tgt : i0; }
   const out = seqEls.slice(i0, Math.max(i0, i1));
   const secs = out.filter((e) => e.localName === 'qti-assessment-section' && out.includes(lastDesc(e)));
-  return [...secs.map((s) => `section ${title(s)} (${refsIn(s).length} items)`), ...out.filter((e) => e.localName === 'qti-assessment-item-ref' && !secs.some((s) => s.contains(e))).map((e) => e.getAttribute('identifier'))];
+  return [...secs.map((s) => `${secName(title(s))} (${refsIn(s).length} items)`), ...out.filter((e) => e.localName === 'qti-assessment-item-ref' && !secs.some((s) => s.contains(e))).map((e) => e.getAttribute('identifier'))];
 }
 const closestPart = (el) => { for (let e = el; e; e = e.parentElement) if (e.localName === 'qti-test-part') return e; return null; };
 const lastDesc = (el) => { const d = [...el.querySelectorAll('*')].filter((e) => e.namespaceURI === QTI_NS && (e.localName === 'qti-assessment-item-ref' || e.localName === 'qti-assessment-section')); return d.length ? d[d.length - 1] : el; };
@@ -143,7 +143,7 @@ function outlineSheet() {
     const c = summaryCells(el); const k = KIND[el.localName];
     const lbl = `${k} ${title(el)}${el.localName === 'qti-assessment-item-ref' ? ` (${el.getAttribute('identifier')})` : ''}. ${c.sel}${c.att && c.att[0] ? `. Attempts ${c.att[0]}${c.att[2] ? ' ' + c.att[2] : ''}` : ''}${c.time[0] ? `. Time ${c.time[0]}` : ''}.`;
     const ex = row.kids ? ` aria-expanded="${!S.collapsed.has(el)}"` : '';
-    return `<tr role="row" class="lv-${el.localName === 'qti-assessment-test' ? 'test' : 'x'}" aria-level="${row.level}"${ex} aria-selected="${sel}" tabindex="${sel ? 0 : -1}" data-row="${i}" data-k="row-${h(pathOfEl(el))}" aria-label="${h(lbl)}">
+    return `<tr role="row" class="lv-${el.localName === 'qti-assessment-test' ? 'test' : 'x'}" aria-level="${row.level}"${ex}${el.localName === 'qti-assessment-item-ref' || el.localName === 'qti-assessment-section' ? ' draggable="true"' : ''} aria-selected="${sel}" tabindex="${sel ? 0 : -1}" data-row="${i}" data-k="row-${h(pathOfEl(el))}" aria-label="${h(lbl)}">
       <td role="gridcell"><div class="rk" style="padding-left:${(row.level - 1) * 18}px"><span class="tw" ${row.kids ? `data-tw="${i}"` : ''}>${row.kids ? I.chev : ''}</span><span class="kind">${k}</span><b>${h(title(el))}</b>${el.localName === 'qti-assessment-item-ref' ? ` <span class="qn" style="display:inline">${h(el.getAttribute('identifier'))}</span>` : ''}</div></td>
       <td role="gridcell">${h(c.sel)}</td>
       <td role="gridcell" class="${c.att && c.att[1] === 'own' ? 'own' : 'inh'}">${c.att && c.att[0] ? `${h(c.att[0])}${c.att[2] ? `<span class="sr"> (${h(c.att[2])})</span><span class="inhnote" aria-hidden="true">${h(c.att[2])}</span>` : ''}` : ''}</td>
@@ -178,16 +178,18 @@ const formulaOfRule = (r) => { const x = readExprDom(kids(r)[0]); try { return x
 function condEnv() { return { ...testEnv(), testLevel: false }; }
 function testEnv() {
   const outs = new Map(kids(root()).filter((d) => d.localName === 'qti-outcome-declaration').map((d) => [d.getAttribute('identifier'), d]));
-  return { testLevel: true, decl: (id) => { if (outs.has(id)) { const d = outs.get(id); return { kind: 'outcome', b: d.getAttribute('base-type'), c: d.getAttribute('cardinality') }; } if (/^[\w-]+(\.\d+)?\.(SCORE|MAXSCORE)$/.test(id)) return { kind: 'outcome', b: 'float', c: 'single' }; if (/\.(duration)$/.test(id) || id === 'duration') return { kind: 'builtin', b: 'duration', c: 'single' }; if (/\.\w+$/.test(id)) return { kind: 'outcome', b: 'any', c: 'any' }; return undefined; }, label: (id) => id };
+  return { testLevel: true, decl: (id) => { if (!outs.has(id) && secOfOut(id)) return { kind: 'outcome', b: 'float', c: 'single' }; if (outs.has(id)) { const d = outs.get(id); return { kind: 'outcome', b: d.getAttribute('base-type'), c: d.getAttribute('cardinality') }; } if (/^[\w-]+(\.\d+)?\.(SCORE|MAXSCORE)$/.test(id)) return { kind: 'outcome', b: 'float', c: 'single' }; if (/\.(duration)$/.test(id) || id === 'duration') return { kind: 'builtin', b: 'duration', c: 'single' }; if (/\.\w+$/.test(id)) return { kind: 'outcome', b: 'any', c: 'any' }; return undefined; }, label: (id) => id };
 }
 /** Plain language for test conditions (the step-4 sentences, plus the shapes of the test). */
 function sayTest(x) {
   const sec = (n) => (n.q === 'sum' && n.k.length === 1 && n.k[0].q === 'test-variables' ? n.k[0] : null);
-  const what = (n) => { const tv = sec(n); if (tv) return tv.a['section-identifier'] ? `the score of section ${titleOf(tv.a['section-identifier'])}` : 'the score of all items so far'; if (n.q === 'number-correct') return n.a['section-identifier'] ? `the number correct in section ${titleOf(n.a['section-identifier'])}` : 'the number correct'; if (n.q === 'variable') { const id = n.a.identifier; if (/^SECTION_/.test(id)) return `the score of section ${titleOf(id.slice(8))}`; if (id === 'SCORE') return 'the test score so far'; if (id === 'PERCENT') return 'the percentage so far'; return /\./.test(id) ? `${id.replace(/\.SCORE$/, '')}'s score` : id; } return null; };
+  const what = (n) => { const tv = sec(n); if (tv) return tv.a['section-identifier'] ? `the score of ${secName(titleOf(tv.a['section-identifier']))}` : 'the score of all items so far'; if (n.q === 'number-correct') return n.a['section-identifier'] ? `the number correct in ${secName(titleOf(n.a['section-identifier']))}` : 'the number correct'; if (n.q === 'variable') { const id = n.a.identifier; const sid = secOfOut(id); if (sid) return `the score of ${secName(titleOf(sid))}`; if (id === 'SCORE') return 'the test score so far'; if (id === 'PERCENT') return 'the percentage so far'; return /\./.test(id) ? `${id.replace(/\.SCORE$/, '')}'s score` : id; } return null; };
   const ops = { lt: 'is less than', lte: 'is at most', gt: 'is more than', gte: 'is at least', match: 'is' };
   if (ops[x.q] && x.k.length === 2 && what(x.k[0])) return `${what(x.k[0])} ${ops[x.q]} ${x.k[1].q === 'base-value' ? +x.k[1].text : sayExpr(x.k[1], testEnv())}`;
   return sayExpr(x, testEnv());
 }
+/** “section Fractions”, but “Section A” rather than “section Section A”. */
+const secName = (t) => (/^section\b/i.test(t) ? t : `section ${t}`);
 const titleOf = (id) => { const e = [...S.doc.querySelectorAll('[identifier]')].find((x) => x.getAttribute('identifier') === id); return e ? title(e) : id; };
 
 // ---- the standard test score (Score sheet) — generated outcome processing, recognised when read ----------------------------
@@ -196,7 +198,7 @@ function scoreModel() {
   const fb = kids(root()).filter((c) => c.localName === 'qti-test-feedback');
   const weighted = refsIn(root()).some((r) => [...r.children].some((c) => c.localName === 'qti-weight'));
   const outs = kids(root()).filter((d) => d.localName === 'qti-outcome-declaration').map((d) => d.getAttribute('identifier'));
-  const m = { mode: outs.includes('PERCENT') ? 'percent' : 'sum', weighted, secs: outs.filter((o) => o.startsWith('SECTION_')).map((o) => o.slice(8)), cats: outs.filter((o) => o.startsWith('SCORE_')).map((o) => o.slice(6)), feedback: fb.map((f) => ({ min: +f.getAttribute('identifier').replace(/^FB_/, '').replace('_', '.'), text: f.textContent.trim(), title: f.getAttribute('title') || '' })).sort((a, b) => b.min - a.min) };
+  const m = { mode: outs.includes('PERCENT') ? 'percent' : 'sum', weighted, secs: secScoresIn(op), cats: outs.filter((o) => o.startsWith('CATEGORY_')).map((o) => o.slice(9)), feedback: fb.map((f) => ({ min: +f.getAttribute('identifier').replace(/^FB_/, '').replace('_', '.'), text: f.textContent.trim(), title: f.getAttribute('title') || '' })).sort((a, b) => b.min - a.min) };
   m.std = !op || stdXml(m) === normOp(op);
   m.none = !op;
   return m;
@@ -206,12 +208,12 @@ function stdRules(m) {
   const w = m.weighted ? ', weight-identifier: WEIGHT' : '';
   const rules = [['SCORE', `SUM(TESTVARIABLES(variable-identifier: SCORE${w}))`], ['MAXSCORE', `SUM(OUTCOMEMAX(outcome-identifier: SCORE${w}))`]];
   if (m.mode === 'percent') rules.push(['PERCENT', '100.0 * SCORE / MAXSCORE']);
-  for (const c of m.cats) rules.push([`SCORE_${c}`, `SUM(TESTVARIABLES(variable-identifier: SCORE, include-category: ${c}${w}))`]);
-  for (const sid of m.secs) rules.push([`SECTION_${sid}`, `SUM(TESTVARIABLES(variable-identifier: SCORE, section-identifier: ${sid}))`]);
+  for (const c of m.cats) rules.push([`CATEGORY_${c}`, `SUM(TESTVARIABLES(variable-identifier: SCORE, include-category: ${c}${w}))`]);
   return rules;
 }
 function stdOp(m) {
   const op = mk('qti-outcome-processing');
+  for (const s of m.secs) op.appendChild(secScoreDom(s, m.weighted));
   for (const [id, f] of stdRules(m)) { const s = mk('qti-set-outcome-value', { identifier: id }); s.appendChild(exprDom(parseFormula(f))); op.appendChild(s); }
   if (m.feedback.length) {
     const cond = mk('qti-outcome-condition'); const v = m.mode === 'percent' ? 'PERCENT' : 'SCORE';
@@ -226,7 +228,7 @@ function writeScore(m) {
   const r = root();
   for (const c of kids(r).filter((c) => c.localName === 'qti-outcome-declaration' || c.localName === 'qti-outcome-processing' || c.localName === 'qti-test-feedback')) r.removeChild(c);
   const decl = (id, b) => insertOrdered(r, mk('qti-outcome-declaration', { identifier: id, cardinality: 'single', 'base-type': b }));
-  decl('SCORE', 'float'); decl('MAXSCORE', 'float'); if (m.mode === 'percent') decl('PERCENT', 'float'); for (const c of m.cats) decl(`SCORE_${c}`, 'float'); for (const sid of m.secs) decl(`SECTION_${sid}`, 'float'); if (m.feedback.length) decl('FEEDBACK', 'identifier');
+  decl('SCORE', 'float'); decl('MAXSCORE', 'float'); if (m.mode === 'percent') decl('PERCENT', 'float'); for (const c of m.cats) decl(`CATEGORY_${c}`, 'float'); for (const s of m.secs) insertOrdered(r, secScoreDecl(s)); if (m.feedback.length) decl('FEEDBACK', 'identifier');
   insertOrdered(r, stdOp(m));
   for (const f of m.feedback) { const tf = mk('qti-test-feedback', { access: 'atEnd', 'outcome-identifier': 'FEEDBACK', identifier: fbId(f.min), 'show-hide': 'show', title: f.title || undefined }); tf.appendChild(mk('qti-content-body', {}, [mk('p', {}, [f.text])])); insertOrdered(r, tf); }
 }
@@ -234,7 +236,7 @@ function writeScore(m) {
 function engineMax() {
   try {
     const test = QtiE.parseXml(xmlString()).root; const sessions = {};
-    const P = QtiFlow.plan(test, S.seed); const chosen = new Set(P.parts.flatMap((p) => p.seq.filter((x) => x.t === 'item').map((x) => x.el.attributes.identifier)));
+    const chosen = new Set(QtiFlow.selected(test, Object.fromEntries(Object.keys(ITEMS).map((k) => [k, itemRoot(k)])), S.seed));
     for (const ref of refsIn(root())) { const id = ref.getAttribute('identifier'); const it = itemRoot(ref.getAttribute('href')); if (it && chosen.has(id)) sessions[id] = { item: it, responses: {}, outcomes: {}, attempted: false, selected: true }; }
     const r = QtiE.runOutcomeProcessing(test, { environment: QtiE.createTestEnvironment(test, sessions) });
     return r.outcomes.MAXSCORE ? r.outcomes.MAXSCORE.value : null;
@@ -273,7 +275,7 @@ function renderPkg() {
   if (S.pkgActive >= list.length) S.pkgActive = Math.max(0, list.length - 1);
   const target = targetSection();
   $('#pkg').innerHTML = `<div class="sidehead">Package (${Object.keys(ITEMS).length} items)</div><input class="inp" type="search" placeholder="Filter: title or file" aria-label="Filter the package" value="${h(S.filter)}" data-pkgfilter="1" data-k="pkg-filter">
-    <ul class="pkglist" role="listbox" aria-multiselectable="true" aria-label="Items in the package" tabindex="0" data-k="pkg-list" aria-activedescendant="${list.length ? 'pk-' + S.pkgActive : ''}" aria-describedby="pkghelp">${list.map((k, i) => `<li role="option" id="pk-${i}" aria-selected="${S.pkgSel.has(k)}" class="${i === S.pkgActive ? 'active' : ''}" data-pk="${h(k)}"><span aria-hidden="true">${S.pkgSel.has(k) ? '☑' : '☐'}</span><span>${h(itemDoc(k).getAttribute('title'))}${used.has(k) ? ' <span class="in">in test</span>' : ''}</span><span class="id">${h(k.replace('items/', '').replace('.xml', ''))}</span></li>`).join('')}</ul>
+    <ul class="pkglist" role="listbox" aria-multiselectable="true" aria-label="Items in the package" tabindex="0" data-k="pkg-list" aria-activedescendant="${list.length ? 'pk-' + S.pkgActive : ''}" aria-describedby="pkghelp">${list.map((k, i) => `<li role="option" draggable="true" id="pk-${i}" aria-selected="${S.pkgSel.has(k)}" class="${i === S.pkgActive ? 'active' : ''}" data-pk="${h(k)}"><span aria-hidden="true">${S.pkgSel.has(k) ? '☑' : '☐'}</span><span>${h(itemDoc(k).getAttribute('title'))}${used.has(k) ? ' <span class="in">in test</span>' : ''}</span><span class="id">${h(k.replace('items/', '').replace('.xml', ''))}</span></li>`).join('')}</ul>
     <div class="pkgfoot"><span id="pkghelp">Space chooses, Enter adds the chosen items (or the one in focus) to: <b>${target ? h(title(target)) : '—'}</b>.</span><button type="button" class="btn" data-act="addpkg" data-k="pkg-add"${target ? '' : ' aria-disabled="true"'}>${I.plus}Add ${S.pkgSel.size || 1} to ${target ? h(title(target)) : '…'}</button></div>`;
 }
 function targetSection() { let e = S.sel; if (!e) return null; if (e.localName === 'qti-pre-condition' || e.localName === 'qti-branch-rule') e = e.parentElement; if (e.localName === 'qti-assessment-item-ref') return e.parentElement.localName === 'qti-assessment-section' ? e.parentElement : null; if (e.localName === 'qti-assessment-section') return e; if (e.localName === 'qti-test-part') return kids(e).filter((c) => c.localName === 'qti-assessment-section').pop() || null; return sectionsIn(root()).pop() || null; }
@@ -321,10 +323,22 @@ function propsPane() {
   if (t === 'qti-assessment-item-ref') html += `<div class="sec"><h3>Item</h3>${fld('File', `<span class="mono">${h(el.getAttribute('href'))}</span>`)}${fld('Category', `<input class="inp" id="p-cat" type="text" value="${h(el.getAttribute('category') || '')}" data-attr="category" data-k="p-cat">`, 'Words separated by spaces; used by scores per category.', 'p-cat')}${fld('Variable names', `<button type="button" class="btn small" data-act="mappings" data-k="p-map">${[...el.children].filter((c) => c.localName === 'qti-variable-mapping').length} mapping(s)…</button>`, 'qti-variable-mapping')}${fld('Template values', `<button type="button" class="btn small" data-act="tdefaults" data-k="p-tdef">${[...el.children].filter((c) => c.localName === 'qti-template-default').length} default(s)…</button>`, 'qti-template-default')}</div>`;
   html += `<div class="sec"><h3>Time</h3>${fld('At most', `<span style="display:flex;gap:6px;align-items:center"><input class="num" id="p-max" type="text" value="${h(tl?.getAttribute('max-time') ? +(+tl.getAttribute('max-time') / 60).toFixed(2) : '')}" placeholder="none" data-time="max-time" data-k="p-max"> minutes</span>`, '', 'p-max')}${fld('At least', `<span style="display:flex;gap:6px;align-items:center"><input class="num" id="p-min" type="text" value="${h(tl?.getAttribute('min-time') ? +(+tl.getAttribute('min-time') / 60).toFixed(2) : '')}" placeholder="none" data-time="min-time" data-k="p-min"> minutes</span>`, t === 'qti-assessment-section' || t === 'qti-assessment-item-ref' ? 'Only in linear parts (TEST-06).' : '', 'p-min')}${fld('', `<label class="chk"><input type="checkbox" data-late="1" data-k="p-late"${tl?.getAttribute('allow-late-submission') === 'true' ? ' checked' : ''}${tl ? '' : ' disabled'}>Accept answers after the time</label>`)}</div>`;
   if (t !== 'qti-assessment-test') html += `<div class="sec"><h3>Per item (session control)</h3><p class="help" style="margin:0 0 6px">“Same as above” shows what this level gets from above, and where from.</p>${SC.map(([a, l, d]) => scField(el, a, l, d)).join('')}</div>` + rulesBlock(el);
+  html += moreOptions(t);
   return html + '</div>';
 }
+/** Where the rest of each level lives (sketch; kaart.md has the full list). Not clickable in this prototype. */
+const MORE = {
+  'qti-assessment-test': [['Instructions for the student', 'Insert › Instructions: a text block above the test, per audience (qti-rubric-block, view; use optional)'], ['Feedback during the test', 'Test score sheet › Feedback: “show right after each answer” (qti-test-feedback access during)'], ['Variables from outside', 'Rules sheet › Variables: context values (qti-context-declaration)'], ['Own outcome variables and lookup tables', 'Rules sheet › Variables (qti-outcome-declaration, interpolation/match table)'], ['Style sheet', 'Test › Style sheet… (qti-stylesheet)'], ['Made with', 'File › Properties: tool name and version (tool-name, tool-version)']],
+  'qti-test-part': [['Instructions for the student', 'Insert › Instructions (qti-rubric-block on the part)'], ['Feedback for this part', 'Test score sheet › Feedback, “for part …” (qti-test-feedback in the part)'], ['Section from another file', 'Test › Insert section from file… (qti-assessment-section-ref)']],
+  'qti-assessment-section': [['Instructions for the student', 'Insert › Instructions (qti-rubric-block, with a printed variable)'], ['Adaptive selection (CAT)', 'Selection and order › “Chosen by an adaptive engine…”: four references (qti-adaptive-selection); replaces choose/shuffle; not simulated (ADR 0015)'], ['Section from another file', 'Test › Insert section from file… (qti-assessment-section-ref)'], ['Included XML', 'shown as a locked row “included from …” (xi:include), kept as is'], ['Extensions in selection/order', 'kept as is, shown as “extra settings from another tool” (ADR 0015)']],
+  'qti-assessment-item-ref': [],
+};
+function moreOptions(t) {
+  const m = MORE[t]; if (!m || !m.length) return '';
+  return `<details class="sec more"><summary data-k="p-more"><span class="chev">${I.chev}</span>More at this level</summary><ul class="plain">${m.map(([a, b]) => `<li><b>${h(a)}</b>: ${h(b)}</li>`).join('')}</ul></details>`;
+}
 
-// ---- try the test (stand-in flow over the engine) ----------------------------------------------------------------------
+// ---- try the test (createTestSession of the engine) ----------------------------------------------------------------------
 function tryPane() {
   const r = S.run; const refs = refsIn(root());
   const outs = r ? Object.entries(r.outcomes).filter(([k]) => k !== 'completionStatus') : [];
@@ -358,12 +372,12 @@ function openRule(kind, existing) {
   if (!el || el.localName === 'qti-assessment-test') { say('Choose a part, section or item first'); render(); return; }
   const part = closestPart(el); const secs = sectionsIn(part || root());
   const laterEls = part ? [...part.querySelectorAll('*')].filter((e) => e.namespaceURI === QTI_NS && (e.localName === 'qti-assessment-section' || e.localName === 'qti-assessment-item-ref') && (e.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING) && !el.contains(e)) : [];
-  const f0 = existing ? formulaOfRule(existing) : `SECTION_${(el.localName === 'qti-assessment-section' ? el : secs[0])?.getAttribute('identifier') || 'A'} < 3.0`;
+  const f0 = existing ? formulaOfRule(existing) : `${secOut((el.localName === 'qti-assessment-section' ? el : secs[0])?.getAttribute('identifier') || 'A')} < 3.0`;
   const st = { kind: existing ? (existing.localName === 'qti-branch-rule' ? 'jump' : 'pre') : kind };
-  const build = (dl) => { const w = dl.querySelector('#r-what').value; const op = dl.querySelector('#r-op').value; const n = dl.querySelector('#r-n').value.trim(); if (w === 'custom') return dl.querySelector('#r-f').value; const [k, id] = w.split(':'); const lhs = k === 'sec' ? `SECTION_${id}` : k === 'item' ? `${id}.SCORE` : 'SCORE'; const num = /\./.test(n) ? n : `${n || '0'}.0`; return `${lhs} ${op} ${num}`; };
+  const build = (dl) => { const w = dl.querySelector('#r-what').value; const op = dl.querySelector('#r-op').value; const n = dl.querySelector('#r-n').value.trim(); if (w === 'custom') return dl.querySelector('#r-f').value; const [k, id] = w.split(':'); const lhs = k === 'sec' ? secOut(id) : k === 'item' ? `${id}.SCORE` : 'SCORE'; const num = /\./.test(n) ? n : `${n || '0'}.0`; return `${lhs} ${op} ${num}`; };
   const refresh = (dl) => { const f = build(dl); if (dl.querySelector('#r-what').value !== 'custom') dl.querySelector('#r-f').value = f; let msg = ''; try { const n = parseFormula(f); const es = []; const t = checkExpr(n, condEnv(), es); const e = es.find((x) => x.sev === 'error'); msg = e ? `<span class="err-t">${h(e.msg)}</span>` : t.b !== 'boolean' && t.b !== 'any' ? '<span class="err-t">A condition must be true or false (RP-03)</span>' : `<span class="ok-t">${h(sayTest(n))}</span>`; } catch (e) { msg = `<span class="err-t">${h(e.message)}</span>`; } const tg = dl.querySelector('#r-target'); const fake = { getAttribute: () => tg?.value, parentElement: el }; dl.querySelector('#r-say').innerHTML = `${msg}${st.kind === 'jump' && tg ? `<br>Skips: ${h(skips({ ...fake, getAttribute: (a) => (a === 'target' ? tg.value : null) }).join(', ') || 'nothing')}` : ''}`; };
-  const whats = [...secs.map((s) => [`sec:${s.getAttribute('identifier')}`, `the score of section ${title(s)}`]), ['test', 'the test score so far'], ...refsIn(part || root()).filter((r) => r === el || (r.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)).map((r) => [`item:${r.getAttribute('identifier')}`, `the score of item ${r.getAttribute('identifier')}`]), ['custom', 'my own formula']];
-  const targets = [...laterEls.map((e) => [e.getAttribute('identifier'), `${KIND[e.localName].toLowerCase()} ${title(e)}`]), ...(el.localName !== 'qti-test-part' ? [['EXIT_SECTION', 'the end of this section'], ['EXIT_TESTPART', 'the end of the test part']] : []), ['EXIT_TEST', 'the end of the test'], ...(el.localName === 'qti-test-part' ? kids(root()).filter((p) => p.localName === 'qti-test-part' && (p.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)).map((p) => [p.getAttribute('identifier'), `part ${title(p)}`]) : [])];
+  const whats = [...secs.map((s) => [`sec:${s.getAttribute('identifier')}`, `the score of ${secName(title(s))}`]), ['test', 'the test score so far'], ...refsIn(part || root()).filter((r) => r === el || (r.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)).map((r) => [`item:${r.getAttribute('identifier')}`, `the score of item ${r.getAttribute('identifier')}`]), ['custom', 'my own formula']];
+  const targets = [...laterEls.map((e) => [e.getAttribute('identifier'), `${KIND[e.localName].toLowerCase()} ${title(e)}`]), ...(el.localName === 'qti-assessment-item-ref' || el.parentElement.localName === 'qti-assessment-section' ? [['EXIT_SECTION', el.localName === 'qti-assessment-section' ? `the end of ${secName(title(el.parentElement))}` : 'the end of this section']] : []), ...(el.localName !== 'qti-test-part' ? [['EXIT_TESTPART', 'the end of the test part']] : []), ['EXIT_TEST', 'the end of the test'], ...(el.localName === 'qti-test-part' ? kids(root()).filter((p) => p.localName === 'qti-test-part' && (p.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)).map((p) => [p.getAttribute('identifier'), `part ${title(p)}`]) : [])];
   const tsel = existing?.getAttribute('target') || 'EXIT_TESTPART';
   openDialog({ title: st.kind === 'jump' ? `Jump after ${title(el)}` : `Only show ${title(el)} if…`, wide: true, body: `<p class="help" style="margin-top:0">${st.kind === 'jump' ? 'Checked when the student is done with it; then the test goes on further ahead (qti-branch-rule). Only forward, only in linear parts.' : 'Checked before it starts; if not true, it is skipped (qti-pre-condition).'}</p>
       <div class="row-flex" style="margin:0 0 8px">If <select class="sel" id="r-what" aria-label="What" data-autofocus>${whats.map(([v, t]) => `<option value="${h(v)}">${h(t)}</option>`).join('')}</select><select class="sel" id="r-op" aria-label="Comparison">${[['<', 'is less than'], ['<=', 'is at most'], ['>=', 'is at least'], ['>', 'is more than'], ['=', 'is']].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select><input class="num" id="r-n" type="text" value="3" aria-label="Number"></div>
@@ -385,17 +399,62 @@ function openRule(kind, existing) {
     } });
 }
 
-/** A condition may only read outcomes (EXPR-02): the section scores and the test score it uses are kept by the standard
- * test score (SECTION_<id> = SUM(TESTVARIABLES(… section-identifier: id))); with own rules they are added at the top. */
+/** A condition may only read outcomes (EXPR-02). "The score of section S" is the standard form of ADR 0037 §2: an author-only
+ * outcome SCORE_<S> (float, default 0) that the outcome processing keeps, first, behind a NULL guard. The editor makes it
+ * when a jump needs it and removes it when the last jump that reads it is gone (pruneSecScores). */
+const secScoresIn = (op) => {
+  if (!op) return [];
+  const out = [];
+  for (const c of kids(op)) {
+    if (c.localName !== 'qti-outcome-condition' || kids(c).length !== 1) continue;
+    const x = readExprDom(kids(kids(c)[0])[0]); const set = kids(kids(c)[0])[1];
+    const sid = x?.q === 'not' && x.k[0]?.q === 'is-null' && x.k[0].k[0]?.q === 'test-variables' ? x.k[0].k[0].a['section-identifier'] : null;
+    if (sid && set?.localName === 'qti-set-outcome-value' && kids(kids(c)[0]).length === 2) out.push({ sid, id: set.getAttribute('identifier') });
+  }
+  return out;
+};
+function secScoreDom(s, weighted) {
+  const tv = `TESTVARIABLES(variable-identifier: SCORE, section-identifier: ${s.sid}${weighted ? ', weight-identifier: WEIGHT' : ''})`;
+  const set = mk('qti-set-outcome-value', { identifier: s.id }); set.appendChild(exprDom(parseFormula(`SUM(${tv})`)));
+  const br = mk('qti-outcome-if'); br.appendChild(exprDom(parseFormula(`NOT(ISNULL(${tv}))`))); br.appendChild(set);
+  return mk('qti-outcome-condition', {}, [br]);
+}
+const secScoreDecl = (s) => mk('qti-outcome-declaration', { identifier: s.id, cardinality: 'single', 'base-type': 'float', view: 'author' }, [mk('qti-default-value', {}, [mk('qti-value', {}, ['0'])])]);
+const isSectionId = (sid) => sectionsIn(root()).some((e) => e.getAttribute('identifier') === sid);
+/** The outcome that holds the score of section sid: the one there is, or SCORE_<sid> (with _2, _3 … when taken). */
+function secOut(sid) {
+  const have = scoreModel().secs.find((s) => s.sid === sid); if (have) return have.id;
+  let id = `SCORE_${sid}`; let i = 1; while (ids().has(id)) id = `SCORE_${sid}_${++i}`; return id;
+}
+/** Which section an outcome name is the score of, or null. */
+function secOfOut(id) {
+  const have = scoreModel().secs.find((s) => s.id === id); if (have) return have.sid;
+  const m = /^SCORE_(.+)$/.exec(id); if (!m || ids().has(id)) return null;
+  if (isSectionId(m[1])) return m[1];
+  const m2 = /^(.+)_\d+$/.exec(m[1]); return m2 && isSectionId(m2[1]) && secOut(m2[1]) === id ? m2[1] : null;
+}
+const ruleVars = () => { const names = new Set(); const walk = (x) => { if (!x) return; if (x.q === 'variable') names.add(x.a.identifier); (x.k || []).forEach(walk); }; for (const r of [...S.doc.getElementsByTagNameNS(QTI_NS, 'qti-branch-rule'), ...S.doc.getElementsByTagNameNS(QTI_NS, 'qti-pre-condition')]) walk(readExprDom(kids(r)[0])); return names; };
 function ensureOutcomes(n) {
   const names = new Set(); const walk = (x) => { if (x.q === 'variable') names.add(x.a.identifier); (x.k || []).forEach(walk); }; walk(n);
-  const m = scoreModel(); let touched = false;
-  for (const v of names) { const sid = /^SECTION_(.+)$/.exec(v)?.[1]; if (sid && !m.secs.includes(sid)) { m.secs.push(sid); touched = true; } if (v === 'SCORE' && m.none) touched = true; }
-  if (!touched) return;
-  if (m.std || m.none) { writeScore(m); return; }
+  const m = scoreModel(); const add = [];
+  for (const v of names) { const sid = m.secs.some((s) => s.id === v) ? null : secOfOut(v); if (sid) add.push({ sid, id: v }); }
+  const needScore = names.has('SCORE') && m.none;
+  if (!add.length && !needScore) return;
+  if (m.std || m.none) { m.secs.push(...add); writeScore(m); return; }
   const op = kid(root(), 'qti-outcome-processing');
-  for (const sid of m.secs.filter((x) => !kids(root()).some((d) => d.localName === 'qti-outcome-declaration' && d.getAttribute('identifier') === `SECTION_${x}`))) { insertOrdered(root(), mk('qti-outcome-declaration', { identifier: `SECTION_${sid}`, cardinality: 'single', 'base-type': 'float' })); const set = mk('qti-set-outcome-value', { identifier: `SECTION_${sid}` }); set.appendChild(exprDom(parseFormula(`SUM(TESTVARIABLES(variable-identifier: SCORE, section-identifier: ${sid}))`))); op.insertBefore(set, op.firstChild); }
+  for (const s of add.reverse()) { insertOrdered(root(), secScoreDecl(s)); op.insertBefore(secScoreDom(s, m.weighted), op.firstChild); }
 }
+/** ADR 0037: when no jump or condition reads a section score any more, its declaration and its condition go. */
+function pruneSecScores() {
+  const op = kid(root(), 'qti-outcome-processing'); if (!op) return;
+  const m = scoreModel(); const used = ruleVars(); const gone = m.secs.filter((s) => !used.has(s.id)); if (!gone.length) return;
+  if (m.std) { m.secs = m.secs.filter((s) => used.has(s.id)); writeScore(m); return; }
+  for (const s of gone) {
+    kids(op).filter((c) => secScoresIn(wrap(c))[0]?.id === s.id).forEach((c) => op.removeChild(c));
+    kids(root()).filter((d) => d.localName === 'qti-outcome-declaration' && d.getAttribute('identifier') === s.id).forEach((d) => root().removeChild(d));
+  }
+}
+const wrap = (c) => ({ children: [c] });
 // ---- dialogs (shared) --------------------------------------------------------------------------------------------------------
 function openDialog(d) {
   S.dlg = d; S.dlgReturn = d.ret || document.activeElement?.dataset?.k;
@@ -421,6 +480,57 @@ function openPairs(kind) {
       return true;
     } });
 }
+
+// ---- drag and drop (the mouse route; every move also has a key: Alt+Shift+arrows, Enter in the package) ----------------------
+let DRAG = null; // { el } from the outline, or { hrefs } from the package
+const DROP_CLS = ['drop-into', 'drop-before', 'drop-after'];
+const clearDrop = () => $$('tr.drop-into, tr.drop-before, tr.drop-after').forEach((x) => DROP_CLS.forEach((c) => x.classList.toggle(c, false)));
+const rowEl = (tr) => rowsOf()[+tr.dataset.row]?.el;
+/** Where a drop on this row would go: into a section or part, or before/after an item or section. */
+function dropPlace(tr, y) {
+  const el = rowEl(tr); if (!el || !STRUCT.includes(el.localName)) return null;
+  const r = tr.getBoundingClientRect(); const top = y < r.top + r.height / 3; const bottom = y > r.bottom - r.height / 3;
+  const isSec = el.localName === 'qti-assessment-section'; const isPart = el.localName === 'qti-test-part';
+  const moving = DRAG?.el; const item = !!DRAG?.hrefs || moving?.localName === 'qti-assessment-item-ref';
+  if (moving && (moving === el || moving.contains(el))) return null;
+  if (isPart) return item ? null : { el, how: 'into' };
+  if (isSec && !top && !bottom) return { el, how: 'into' };
+  if (el.parentElement.localName === 'qti-test-part' && item) return isSec ? { el, how: 'into' } : null; // items only in sections
+  return { el, how: top ? 'before' : 'after' };
+}
+const DND = {
+  dragstart(e) {
+    const li = e.target.closest?.('[data-pk]'); const tr = e.target.closest?.('tr[data-row]');
+    if (li) { const href = li.dataset.pk; DRAG = { hrefs: S.pkgSel.has(href) ? [...S.pkgSel] : [href] }; }
+    else if (tr) { const el = rowEl(tr); if (!el) return; DRAG = { el }; }
+    else return;
+    e.dataTransfer.effectAllowed = DRAG.el ? 'move' : 'copy'; e.dataTransfer.setData('text/plain', DRAG.el ? pathOfEl(DRAG.el) : DRAG.hrefs.join(' '));
+  },
+  dragover(e) {
+    const tr = e.target.closest?.('tr[data-row]'); if (!DRAG || !tr) return;
+    const p = dropPlace(tr, e.clientY); clearDrop();
+    if (!p) return; e.preventDefault(); tr.classList.add('drop-' + p.how);
+  },
+  dragend() { DRAG = null; clearDrop(); },
+  drop(e) {
+    const tr = e.target.closest?.('tr[data-row]'); const d = DRAG; if (!d || !tr) { DND.dragend(); return; }
+    const p = dropPlace(tr, e.clientY); DND.dragend(); if (!p) return; e.preventDefault();
+    if (d.hrefs) { // from the package: the same as Enter in the package, with the drop row as the place
+      S.pkgSel = new Set(d.hrefs);
+      if (p.how === 'into') S.sel = p.el;
+      else if (p.el.localName === 'qti-assessment-item-ref') S.sel = p.how === 'after' ? p.el : p.el.previousElementSibling?.localName === 'qti-assessment-item-ref' ? p.el.previousElementSibling : p.el.parentElement;
+      else S.sel = p.el.localName === 'qti-assessment-section' ? p.el : p.el.parentElement;
+      addFromPackage(); return;
+    }
+    const el = d.el; const tgt = p.el;
+    change(() => {
+      if (p.how === 'into') { if (tgt.localName === 'qti-test-part') tgt.insertBefore(el, kids(tgt).find((c) => c.localName === 'qti-test-feedback') || null); else tgt.appendChild(el); }
+      else tgt.parentElement.insertBefore(el, p.how === 'before' ? tgt : tgt.nextSibling);
+      S.sel = el;
+    }, `${KIND[el.localName]} moved ${p.how === 'into' ? 'into' : p.how} ${KIND[tgt.localName].toLowerCase()} ${title(tgt)}`);
+    setTimeout(() => { S.focusAfter = 'row-' + pathOfEl(el); render(); }, 0);
+  },
+};
 
 // ---- shell --------------------------------------------------------------------------------------------------------------------
 const MENUS = () => [
@@ -463,7 +573,7 @@ function addSection() {
   setTimeout(() => { S.sel = made; S.focusAfter = 'row-' + pathOfEl(made); render(); }, 0);
 }
 function addPart() { let made; change(() => { const id = newId('part-' + (kids(root()).filter((c) => c.localName === 'qti-test-part').length + 1)); made = insertOrdered(root(), mk('qti-test-part', { identifier: id, 'navigation-mode': 'linear', 'submission-mode': 'individual' })); made.appendChild(mk('qti-assessment-section', { identifier: newId(String.fromCharCode(65 + sectionsIn(root()).length)), title: 'New section', visible: 'true' })); }, 'Test part added'); setTimeout(() => { S.sel = made; S.focusAfter = 'row-' + pathOfEl(made); render(); }, 0); }
-function del() { const e = S.sel; if (!e || e === root()) return; const p = e.parentElement; const prevRow = rowsOf(); const i = prevRow.findIndex((r) => r.el === e); change(() => p.removeChild(e), `${KIND[e.localName] || 'Rule'} ${e.localName.startsWith('qti-assessment') || e.localName === 'qti-test-part' ? title(e) : ''} removed (Ctrl+Z brings it back)`); setTimeout(() => { const rows = rowsOf(); S.sel = (rows[Math.min(i, rows.length - 1)] || rows[0]).el; S.focusAfter = 'row-' + pathOfEl(S.sel); render(); }, 0); }
+function del() { const e = S.sel; if (!e || e === root()) return; const p = e.parentElement; const prevRow = rowsOf(); const i = prevRow.findIndex((r) => r.el === e); change(() => { p.removeChild(e); S.sel = p; }, `${KIND[e.localName] || 'Rule'} ${e.localName.startsWith('qti-assessment') || e.localName === 'qti-test-part' ? title(e) : ''} removed (Ctrl+Z brings it back)`); setTimeout(() => { const rows = rowsOf(); S.sel = (rows[Math.min(i, rows.length - 1)] || rows[0]).el; S.focusAfter = 'row-' + pathOfEl(S.sel); render(); }, 0); }
 function move(dir) {
   const e = S.sel; if (!e || e === root()) return; const p = e.parentElement; let msg = '';
   change(() => {
@@ -484,7 +594,7 @@ function checkPaths() {
     p1: parts.length === 1 && parts[0].getAttribute('navigation-mode') === 'linear' && secs.length === 2 && refsIn(root()).length === 8,
     p2: !!(B && kid(B, 'qti-selection')?.getAttribute('select') === '3' && kids(B).filter((c) => c.localName === 'qti-assessment-item-ref').length === 5 && kid(B, 'qti-ordering')?.getAttribute('shuffle') === 'true'),
     p3: kid(root(), 'qti-time-limits')?.getAttribute('max-time') === '1800' && !!(A && kid(A, 'qti-item-session-control')?.getAttribute('max-attempts') === '2'),
-    p4: !!(A && kids(A).some((c) => c.localName === 'qti-branch-rule' && /section-identifier: A\)\) < 3/.test(formulaOfRule(c)) && skips(c).some((s) => s.startsWith('section Section B')))),
+    p4: !!(A && kids(A).some((c) => c.localName === 'qti-branch-rule' && (() => { const x = readExprDom(kids(c)[0]); return x?.q === 'lt' && x.k[0]?.q === 'variable' && secOfOut(x.k[0].a.identifier) === 'A' && +x.k[1]?.text === 3; })() && skips(c).some((s) => s.startsWith('Section B')))),
     p5: scoreModel().mode === 'percent' && refsIn(root()).some((r) => [...r.children].some((c) => c.localName === 'qti-weight' && c.getAttribute('value') === '2')) && scoreModel().feedback.some((f) => f.min === 70),
     p6: !!(S.run && S.seen.run && S.run.outcomes.PERCENT),
   };
@@ -533,7 +643,7 @@ function onChange(e) {
   if (d.ans) { S.answers[d.ans] = t.value; S.run = null; later(); return; }
   if (d.smode) { const m = scoreModel(); m.mode = t.value; change(() => writeScore(m), t.value === 'percent' ? 'The test score is a percentage of the maximum' : 'The test score is the sum of the item scores'); return; }
   if (d.scat) { const m = scoreModel(); m.cats = t.checked ? [...m.cats, d.scat] : m.cats.filter((c) => c !== d.scat); change(() => writeScore(m), t.checked ? `Score for category ${d.scat}` : ''); return; }
-  if (d.weight) { const r = elOfPath(d.weight); const v = t.value.trim(); change(() => { for (const c of [...r.children].filter((c) => c.localName === 'qti-weight' && c.getAttribute('identifier') === 'WEIGHT')) r.removeChild(c); if (v && +v !== 1) insertOrdered(r, mk('qti-weight', { identifier: 'WEIGHT', value: v })); const m = scoreModel(); m.weighted = refsIn(root()).some((x) => [...x.children].some((c) => c.localName === 'qti-weight')); if (m.std && !m.none) writeScore(m); }, `Weight of ${r.getAttribute('identifier')}: ${v || 1}`); return; }
+  if (d.weight) { const r = elOfPath(d.weight); const v = t.value.trim(); const m = scoreModel(); change(() => { for (const c of [...r.children].filter((c) => c.localName === 'qti-weight' && c.getAttribute('identifier') === 'WEIGHT')) r.removeChild(c); if (v && +v !== 1) insertOrdered(r, mk('qti-weight', { identifier: 'WEIGHT', value: v })); m.weighted = refsIn(root()).some((x) => [...x.children].some((c) => c.localName === 'qti-weight')); if (m.std && !m.none) writeScore(m); }, `Weight of ${r.getAttribute('identifier')}: ${v || 1}`); return; }
   if (d.cat) { const r = elOfPath(d.cat); change(() => (t.value.trim() ? r.setAttribute('category', t.value.trim()) : r.removeAttribute('category'))); return; }
   if (d.opf) { const b = elOfPath(d.opf); let n; try { n = parseFormula(t.value); const es = []; checkExpr(n, testEnv(), es); const er = es.find((x) => x.sev === 'error'); if (er) throw new Error(er.msg); } catch (er) { t.setAttribute('aria-invalid', 'true'); say(`Not saved: ${er.message}`); return; } change(() => { const x = kids(b)[0]; x.replaceWith(exprDom(n)); }, 'Rule saved'); return; }
   if (!el) return;
@@ -596,12 +706,18 @@ function onKey(e) {
     if (k === 'Enter' || k === 'F2') { e.preventDefault(); if (r.rule) return openRule(null, r.el); S.side = 'props'; S.focusAfter = 'p-title'; render(); return; }
   }
 }
-function onFocusIn(e) { const tr = e.target.closest?.('tr[data-row]'); if (tr && e.target === tr) { const r = rowsOf()[+tr.dataset.row]; if (r && S.sel !== r.el) { S.sel = r.el; later(); } } }
+// A row that gets focus from a mouse press is selected at once, but the page is redrawn only when the button is up again:
+// redrawing under a pressed button would take the row away that a drag starts from.
+let pressed = false; let redraw = false;
+function onFocusIn(e) { const tr = e.target.closest?.('tr[data-row]'); if (tr && e.target === tr) { const r = rowsOf()[+tr.dataset.row]; if (r && S.sel !== r.el) { S.sel = r.el; if (pressed) redraw = true; else later(); } } }
+const released = () => { pressed = false; if (redraw) { redraw = false; later(); } };
 
 function start() {
   load(SAMPLES['new-test.xml'], 'new-test.xml');
   const app = $('#app');
   app.addEventListener('click', onClick); document.addEventListener('click', (e) => { if (e.target.closest('#dlgroot')) onClick(e); });
+  for (const [ev, fn] of Object.entries(DND)) app.addEventListener(ev, fn);
+  document.addEventListener('pointerdown', () => { pressed = true; }, true); document.addEventListener('pointerup', released, true); document.addEventListener('dragend', released, true);
   document.addEventListener('keydown', onKey); app.addEventListener('change', onChange); app.addEventListener('input', onInput); app.addEventListener('focusin', onFocusIn);
   window.qte = { S, xml: xmlString, problems: () => problems().map((p) => `${p.severity}:${p.ruleId}`), run: () => S.run && Object.fromEntries(Object.entries(S.run.outcomes).map(([k, v]) => [k, fmtV(v)])), steps: () => S.run?.steps.map((s) => s.text), flow: QtiFlow };
   render();

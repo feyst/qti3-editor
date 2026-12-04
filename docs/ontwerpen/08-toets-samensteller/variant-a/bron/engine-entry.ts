@@ -5,6 +5,7 @@ export {
   createContext,
   createItemSession,
   createTestEnvironment,
+  createTestSession,
   evaluateRuleCondition,
   evaluateExpression,
   runOutcomeProcessing,

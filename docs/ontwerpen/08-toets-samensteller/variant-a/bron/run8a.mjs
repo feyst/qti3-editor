@@ -21,7 +21,7 @@ t.expect((await page.textContent('#pkghelp')).includes('Section A'), 'the packag
 await t.key('Enter', 'add 3 items to section A');
 t.expect((await page.evaluate(() => qte.problems())).every((p) => p !== 'error:TEST-08'), 'with items in it, the TEST-08 error is gone');
 await t.focus(await rowKey('Section Section A')); await t.key('Insert', 'add section B');
-t.expect((await page.textContent('#live')).includes('Section added'), 'Insert adds a section after the current one');
+t.expect(await page.waitForFunction(() => document.querySelector('#live').textContent.includes('Section added'), null, { timeout: 2000 }).then(() => true, () => false), 'Insert adds a section after the current one');
 await t.focus('pkg-list'); for (let i = 0; i < 2; i++) await t.key('ArrowDown');
 for (let i = 0; i < 5; i++) { await t.key('ArrowDown'); await t.key('Space'); }
 await t.key('Enter', 'add 5 items to section B');
