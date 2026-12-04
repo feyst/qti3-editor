@@ -115,7 +115,13 @@
   nagerekend). Issue 4 is geen spec- of WCAG-eis (alleen APG). Gat gevonden: validate meldt een
   qti-variable naar een niet-gedeclareerde identifier niet (info§2.2.2); voorgelegd aan de lead.
 
+- Stap 11 (2026-12-04): spec-oordeel `docs/ontwerpen/11-preview-validatie/jury-anon/spec-oordeel.md`.
+  Ontwerp 2 volgt spec en ADR's het nauwst; 1 verbergt alle feedback na de laatste poging, lockt
+  via extra constraint, onderdrukt NULL-vs-0; 3 verbergt feedback bij elke poging en rekent
+  geldigheid zelf. ADR 0018 aanvulling (map-response op NULL: spec zwijgt, players can differ
+  tonen); ADR 0033 aanvulling (completionStatus blijft unknown, info§2.2.2.3; Citolab wijkt af).
+
 **Bezig**: niets.
 
-**Volgende stap**: spec-oordeel stap 11 zodra de lead seint (variant B van ontwerper-b); besluit van de lead over een regel voor niet-gedeclareerde variabelen; wachten op de lead (jury stap 10) en model-validatie (AUTH-19, CAT-04 bouwen;
+**Volgende stap**: besluit van de lead over een regel voor niet-gedeclareerde variabelen; wachten op de lead (jury stap 10) en model-validatie (AUTH-19, CAT-04 bouwen;
 catalog.test rood tot dan). Nummering: ADR 0049 noemt de dekkingsaudit-rijen 8/9 "7 en 8".

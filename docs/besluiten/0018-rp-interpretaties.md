@@ -106,3 +106,33 @@ gelden:
 | Datum | Geval | Besluit | Grond |
 |---|---|---|---|
 | 2026-11-26 | `qti-variable.json#outcome-without-default` | **Engine wint**: een integer- of float-outcome zonder default begint als **0**, niet NULL; andere base-types beginnen als NULL. Geval aanpassen, en een identifier-geval met NULL toevoegen. | `info§2.2.2#Variables` (2.2.2.3), letterlijk |
+
+## Aanvulling 2026-12-04: `qti-map-response` op NULL, onze engine tegenover `qti-components`
+
+**Vraag** (ontwerper, stap 11): bij een NULL-antwoord geeft `qti-map-response` bij ons NULL. Dat
+levert PREV-02 op. De Citolab-player rekent 0. Is dat een echt verschil tussen players, of is een
+van de twee fout?
+
+**Wat de spec zegt.**
+- `info§7.22#Derived_MapResponse` beschrijft het resultaat voor single ("simply the mapped target
+  value") en voor containers ("the sum of the mapped target values"). Een NULL-respons noemt de spec
+  niet.
+- `default-value` van de mapping geldt "when no explicit mapping for a source value is given"
+  (`info§5.88.3`). Een NULL-respons heeft geen bronwaarde.
+- `info§2.2.2#Variables`: "Empty containers and empty strings are always treated as NULL values".
+  Een lege som (0, daarna `lower-bound`) is dus niet vanzelfsprekend.
+- De standaardtemplates `map_response` en `map_response_point` vangen NULL zelf af: "If RESPONSE
+  was NULL the SCORE is set to 0.0" (`info§2.5.1#RPTemplate`). Met het template zijn beide players
+  het dus eens.
+
+**Besluit.**
+1. **Beide lezingen zijn verdedigbaar en geen van de twee is fout.** De spec zwijgt, zoals rij 36
+   en 41 hierboven al vastlegden. Ons antwoord blijft NULL.
+2. **Het is een echt verschil tussen players.** Volgens ADR 0015 (punt 11) toont de preview dan
+   *Players can differ*, met het verschil in de log voor de conformance-tester. Het verschil
+   **wordt dus getoond**, niet onderdrukt.
+   - Het verschijnt samen met PREV-02 als één melding: "With no answer the score is empty here;
+     other players may give 0".
+   - De oplossing is dezelfde als bij PREV-02: de vorm van het template (`qti-is-null` → 0). Daarna
+     zijn beide players het eens.
+3. Dit verschil hoort niet in de Citolab-issues: het is geen fout van `qti-components`.

@@ -95,3 +95,27 @@ zodra de sessie gesloten is en toont hem tijdens de pogingen daarvoor.
 6. **Testfeedback** (`qti-test-feedback`) valt hier niet onder. Die volgt `access` (`info§5.157`).
 7. ADR 0015 (punt 11) blijft gelden: de preview start met `show-feedback` aan, zichtbaar en om te
    zetten.
+
+## Aanvulling 2026-12-04: `completionStatus` na een poging
+
+**Vraag** (ontwerper, stap 11): na een niet-adaptieve poging zegt `qti-components` "incomplete"
+en onze engine "unknown". Wat hoort het te zijn?
+
+**Wat de spec zegt** (`info§2.2.2.3#IV_Outcome`):
+- "Delivery Engines must maintain the value of the built-in outcome variable completionStatus. …
+  It starts with the reserved value 'not_attempted'. At the start of the first attempt it changes to
+  the reserved value 'unknown'. It remains with this value for the duration of the item session
+  unless set to a different value by a setOutcomeValue rule in responseProcessing."
+- "Non-adaptive Items are not required to set a value for completionStatus, but they may do so."
+
+**Besluit.**
+1. **"unknown" is juist.** Dat geldt voor een poging waarin de response processing
+   `completionStatus` niet zet. Onze engine volgt de spec.
+2. **"incomplete" van `qti-components` is een afwijking van de spec**, geen toegestaan verschil
+   tussen players. Alleen de response processing van het item mag de waarde veranderen (MUST
+   "remains"). Dat geldt ook bij een ongeldig antwoord, waar de spike het zag.
+3. **De preview** toont de waarde van onze engine en geeft voor dit verschil geen *Players can
+   differ*. Het verschil komt in de log voor de conformance-tester. Het is een kandidaat voor de
+   Citolab-issues (`docs/ontwerpen/11-preview-validatie/citolab-issues.md`), na een minimaal item.
+4. **Adaptieve items:** daar sluit "completed" de sessie (`info§2.2.2.3`). Daar telt een verschil
+   wél voor wat de kandidaat ziet. Dan geldt ADR 0015, punt 11.
