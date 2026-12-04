@@ -81,11 +81,9 @@ export function createSearchSources(
             const current = activeDoc(store.getState());
             if (!current) return;
             if (info.where === 'scoring') {
-              useScoringStore
-                .getState()
-                .patch(current.id, {
-                  tab: id.startsWith('scoringview.rule') ? 'rules' : 'variables',
-                });
+              useScoringStore.getState().patch(current.id, {
+                tab: id.startsWith('scoringview.rule') ? 'rules' : 'variables',
+              });
               controller.setView('scoring');
               focusSoon(() => controlEl(id), controller.focusDocument);
               return;

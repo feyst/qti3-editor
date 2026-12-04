@@ -134,9 +134,7 @@
   "AUTH-11": {
     "status": "example-violates-spec",
     "note": "Correct response 'C1 squirrel' is reversed: in graphic gap match the choice is the source and the hotspot the target (info §5.60). The pair count without max-associations is not a violation (ADR 0026, correction). Confirmed by the spec-analist.",
-    "documents": [
-      "qti-examples/qtiv3-examples/packaging/items/media_coords.xml"
-    ]
+    "documents": ["qti-examples/qtiv3-examples/packaging/items/media_coords.xml"]
   },
   "AUTH-16": {
     "status": "authoring-expected",
@@ -415,9 +413,7 @@
   "EXPR-01": {
     "status": "example-violates-spec",
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",
-    "documents": [
-      "qti-examples/qtiv3-examples/packaging/items/feedback_adaptive.xml"
-    ]
+    "documents": ["qti-examples/qtiv3-examples/packaging/items/feedback_adaptive.xml"]
   },
   "EXPR-03": {
     "status": "warning-confirmed",
@@ -484,9 +480,7 @@
   "PKG-02": {
     "status": "example-violates-spec",
     "note": "BPIG types passages/unbelievableNight.xml (root qti-assessment-stimulus) as imsqti_test_xmlv3p0. Confirmed by the spec-analist.",
-    "documents": [
-      "qti-examples/QTI3_BPIG_Examples/imsmanifest.xml"
-    ]
+    "documents": ["qti-examples/QTI3_BPIG_Examples/imsmanifest.xml"]
   },
   "PKG-03": {
     "status": "warning-confirmed",
@@ -559,23 +553,17 @@
   "TEST-07": {
     "status": "example-violates-spec",
     "note": "feedbackTest/assessment.xml: item-ref href points at Example03-feedbackBlock-solution/..., but the package (zip and manifest resource Example03-feedbackBlock-solution) has the file at id-5e216df10030/. Broken link in the example; href must refer to the item's file (info§5.6.5). Confirmed by the spec-analist.",
-    "documents": [
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/assessment.xml"
-    ]
+    "documents": ["qti-examples/qtiv3-examples/packaging/feedbackTest/assessment.xml"]
   },
   "TEST-08": {
     "status": "example-violates-spec",
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",
-    "documents": [
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Test_976288596.xml"
-    ]
+    "documents": ["qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Test_976288596.xml"]
   },
   "TPL-01": {
     "status": "example-violates-spec",
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",
-    "documents": [
-      "qti-examples/qtiv3-examples/packaging/items/template.xml"
-    ]
+    "documents": ["qti-examples/qtiv3-examples/packaging/items/template.xml"]
   },
   "VAL-01": {
     "status": "example-violates-spec",

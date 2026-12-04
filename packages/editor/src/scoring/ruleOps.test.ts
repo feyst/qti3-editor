@@ -1,9 +1,21 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Expr } from './expr';
 import {
-  deleteRows, deviation, findByUid, insertRule, isOpError, moveRule, renameGroup, rowName, ruleSentence,
-  splitCondition, summarize, visibleRows, wrapInIf,
-  type OpOutcome, type OpResult,
+  deleteRows,
+  deviation,
+  findByUid,
+  insertRule,
+  isOpError,
+  moveRule,
+  renameGroup,
+  rowName,
+  ruleSentence,
+  splitCondition,
+  summarize,
+  visibleRows,
+  wrapInIf,
+  type OpOutcome,
+  type OpResult,
 } from './ruleOps';
 import { RULE_OPS_TEXTS } from './ruleOpsTexts';
 
@@ -15,9 +27,19 @@ const tr: Tr = (key, params) =>
   (RULE_OPS_TEXTS[key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => String(params?.[k] ?? ''));
 const sayExpr = (x: Expr): string => (x.q === 'variable' ? (x.a.identifier ?? '?') : x.q);
 const V = (id: string): Expr => ({ q: 'variable', a: { identifier: id }, k: [] });
-const num = (n: number): Expr => ({ q: 'base-value', a: { 'base-type': 'float' }, k: [], text: String(n) });
+const num = (n: number): Expr => ({
+  q: 'base-value',
+  a: { 'base-type': 'float' },
+  k: [],
+  text: String(n),
+});
 const set = (u: string, id = 'SCORE', x: Expr | null = num(1)): Rule => ({ u, t: 'set', id, x });
-const br = (u: string, t: Branch['t'], rules: Rule[] = [], x: Expr | null = t === 'else' ? null : V('c')): Branch => ({ u, t, x, rules });
+const br = (
+  u: string,
+  t: Branch['t'],
+  rules: Rule[] = [],
+  x: Expr | null = t === 'else' ? null : V('c'),
+): Branch => ({ u, t, x, rules });
 const cond = (u: string, ...b: Branch[]): Rule => ({ u, t: 'cond', br: b });
 const ok = (o: OpOutcome | null): OpResult => {
   if (!o || isOpError(o)) throw new Error('expected a result, got ' + JSON.stringify(o));
@@ -27,7 +49,7 @@ const err = (o: OpOutcome | null): string => {
   if (!o || !isOpError(o)) throw new Error('expected an error');
   return o.error;
 };
-const frozen = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+const frozen = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const uids = (rules: Rule[]): string[] => visibleRows(rules).map((r) => r.u);
 
 beforeEach(resetUidForTests);
@@ -56,7 +78,11 @@ describe('insertRule (scoring.md section 5, Toevoegen)', () => {
   });
 
   it('goes after a plain rule, but inside an If row (at the end) and inside a group', () => {
-    const rules = [set('a'), cond('c', br('b1', 'if', [set('s1')])), { u: 'g', t: 'frag', rules: [] } as Rule];
+    const rules = [
+      set('a'),
+      cond('c', br('b1', 'if', [set('s1')])),
+      { u: 'g', t: 'frag', rules: [] } as Rule,
+    ];
     const afterSet = ok(insertRule(rules, 'a', 'exit'));
     expect(afterSet.rules.map((r) => r.u)[0]).toBe('a');
     expect(afterSet.rules[1]?.t).toBe('exit');
@@ -175,8 +201,11 @@ describe('moveRule (scoring.md section 5, Alt+Shift+arrows)', () => {
   });
 
   it('moves Otherwise-if parts among each other, never the If or Otherwise', () => {
-    const rules = [cond('c', br('i', 'if'), br('e1', 'else-if'), br('e2', 'else-if'), br('el', 'else'))];
-    const order = (r: OpResult): string[] => (r.rules[0] as Extract<Rule, { t: 'cond' }>).br.map((b) => b.u);
+    const rules = [
+      cond('c', br('i', 'if'), br('e1', 'else-if'), br('e2', 'else-if'), br('el', 'else')),
+    ];
+    const order = (r: OpResult): string[] =>
+      (r.rules[0] as Extract<Rule, { t: 'cond' }>).br.map((b) => b.u);
     expect(order(ok(moveRule(rules, 'e2', 'up')))).toEqual(['i', 'e2', 'e1', 'el']);
     expect(order(ok(moveRule(rules, 'e1', 'down')))).toEqual(['i', 'e2', 'e1', 'el']);
     expect(err(moveRule(rules, 'e1', 'up'))).toBe('scoring.notice.branchCannotMove');
@@ -186,7 +215,12 @@ describe('moveRule (scoring.md section 5, Alt+Shift+arrows)', () => {
   });
 
   it('indents into the last part of the If above, or into a group above', () => {
-    const rules = [cond('c', br('i', 'if'), br('el', 'else', [set('x')])), set('a'), { u: 'g', t: 'frag', rules: [] } as Rule, set('b')];
+    const rules = [
+      cond('c', br('i', 'if'), br('el', 'else', [set('x')])),
+      set('a'),
+      { u: 'g', t: 'frag', rules: [] } as Rule,
+      set('b'),
+    ];
     const r = ok(moveRule(rules, 'a', 'in'));
     expect(r.rules.map((x) => x.u)).toEqual(['c', 'g', 'b']);
     expect(findByUid(r.rules, 'a')?.branch).toBeUndefined();
@@ -205,7 +239,9 @@ describe('moveRule (scoring.md section 5, Alt+Shift+arrows)', () => {
     const rules = [cond('c', br('i', 'if', [set('s1'), set('s2')])), set('z')];
     const r = ok(moveRule(rules, 's1', 'out'));
     expect(r.rules.map((x) => x.u)).toEqual(['c', 's1', 'z']);
-    expect((r.rules[0] as Extract<Rule, { t: 'cond' }>).br[0]?.rules.map((x) => x.u)).toEqual(['s2']);
+    expect((r.rules[0] as Extract<Rule, { t: 'cond' }>).br[0]?.rules.map((x) => x.u)).toEqual([
+      's2',
+    ]);
     expect(err(moveRule(rules, 'z', 'out'))).toBe('scoring.notice.atOuter');
   });
 
@@ -245,7 +281,10 @@ describe('wrapInIf (scoring.md section 5, Ctrl+Shift+I)', () => {
   it('wraps several rules together at the position of the first, in order', () => {
     const r = ok(wrapInIf([set('a'), set('b'), set('c'), set('d')], ['d', 'b']));
     expect(r.rules.map((x) => x.t)).toEqual(['set', 'cond', 'set']);
-    expect((r.rules[1] as Extract<Rule, { t: 'cond' }>).br[1]?.rules.map((x) => x.u)).toEqual(['b', 'd']);
+    expect((r.rules[1] as Extract<Rule, { t: 'cond' }>).br[1]?.rules.map((x) => x.u)).toEqual([
+      'b',
+      'd',
+    ]);
     expect(r.notice).toEqual({ key: 'scoring.notice.wrappedMany', params: { n: 2 } });
   });
 
@@ -289,31 +328,68 @@ describe('renameGroup (scoring.md section 12 item 3)', () => {
 describe('visibleRows (scoring.md section 5 and 12 item 1)', () => {
   const rules: Rule[] = [
     set('a'),
-    cond('c', br('i', 'if', [set('s1'), { u: 'g', t: 'frag', rules: [set('s2')] }]), br('el', 'else', [set('s3')])),
+    cond(
+      'c',
+      br('i', 'if', [set('s1'), { u: 'g', t: 'frag', rules: [set('s2')] }]),
+      br('el', 'else', [set('s3')]),
+    ),
     set('z'),
   ];
 
   it('lists rows with level, parent and set size', () => {
     const rows = visibleRows(rules);
     expect(rows.map((r) => [r.u, r.rowNumber, r.level, r.parent])).toEqual([
-      ['a', 1, 1, null], ['i', 2, 1, null], ['s1', 3, 2, 'i'], ['g', 4, 2, 'i'], ['s2', 5, 3, 'g'],
-      ['el', 6, 1, null], ['s3', 7, 2, 'el'], ['z', 8, 1, null],
+      ['a', 1, 1, null],
+      ['i', 2, 1, null],
+      ['s1', 3, 2, 'i'],
+      ['g', 4, 2, 'i'],
+      ['s2', 5, 3, 'g'],
+      ['el', 6, 1, null],
+      ['s3', 7, 2, 'el'],
+      ['z', 8, 1, null],
     ]);
     const i = rows.find((r) => r.u === 'i');
-    expect(i).toMatchObject({ kind: 'branch', hasChildren: true, expanded: true, childCount: 2, setSize: 4, posInSet: 2 });
-    expect(rows.find((r) => r.u === 'z')).toMatchObject({ setSize: 4, posInSet: 4, hasChildren: false });
+    expect(i).toMatchObject({
+      kind: 'branch',
+      hasChildren: true,
+      expanded: true,
+      childCount: 2,
+      setSize: 4,
+      posInSet: 2,
+    });
+    expect(rows.find((r) => r.u === 'z')).toMatchObject({
+      setSize: 4,
+      posInSet: 4,
+      hasChildren: false,
+    });
     expect(rows.find((r) => r.u === 's2')).toMatchObject({ setSize: 1, posInSet: 1 });
   });
 
   it('hides children of collapsed rows but keeps numbering continuing', () => {
     const rows = visibleRows(rules, new Set(['i']));
-    expect(rows.map((r) => [r.u, r.rowNumber])).toEqual([['a', 1], ['i', 2], ['el', 6], ['s3', 7], ['z', 8]]);
+    expect(rows.map((r) => [r.u, r.rowNumber])).toEqual([
+      ['a', 1],
+      ['i', 2],
+      ['el', 6],
+      ['s3', 7],
+      ['z', 8],
+    ]);
     expect(rows.find((r) => r.u === 'i')).toMatchObject({ expanded: false, childCount: 2 });
   });
 
   it('a collapsed group hides only its own children; nested collapsed state stays hidden', () => {
-    expect(visibleRows(rules, new Set(['g'])).map((r) => r.u)).toEqual(['a', 'i', 's1', 'g', 'el', 's3', 'z']);
-    expect(visibleRows(rules, new Set(['i', 'g'])).map((r) => r.rowNumber)).toEqual([1, 2, 6, 7, 8]);
+    expect(visibleRows(rules, new Set(['g'])).map((r) => r.u)).toEqual([
+      'a',
+      'i',
+      's1',
+      'g',
+      'el',
+      's3',
+      'z',
+    ]);
+    expect(visibleRows(rules, new Set(['i', 'g'])).map((r) => r.rowNumber)).toEqual([
+      1, 2, 6, 7, 8,
+    ]);
   });
 });
 
@@ -327,7 +403,12 @@ describe('findByUid', () => {
 });
 
 describe('splitCondition (scoring.md section 12 item 5)', () => {
-  const print = (x: Expr): string => (x.q === 'variable' ? x.a.identifier ?? '' : x.q === 'base-value' ? (x.text ?? '') : `${x.q}(${x.k.map(print).join(', ')})`);
+  const print = (x: Expr): string =>
+    x.q === 'variable'
+      ? (x.a.identifier ?? '')
+      : x.q === 'base-value'
+        ? (x.text ?? '')
+        : `${x.q}(${x.k.map(print).join(', ')})`;
   const longPart = V('X'.repeat(60));
   const longCond: Expr = { q: 'and', a: {}, k: [V('short'), longPart, V('Y'.repeat(40))] };
 
@@ -335,7 +416,13 @@ describe('splitCondition (scoring.md section 12 item 5)', () => {
     const rules = [set('a'), cond('c', br('i', 'if', [], longCond))];
     const r = splitCondition(rules, 'i', print, ['SCORE']);
     if (isOpError(r)) throw new Error('unexpected');
-    expect(r.declaration).toEqual({ kind: 'outcome', identifier: 'STEP_1', baseType: 'boolean', cardinality: 'single', view: 'author' });
+    expect(r.declaration).toEqual({
+      kind: 'outcome',
+      identifier: 'STEP_1',
+      baseType: 'boolean',
+      cardinality: 'single',
+      view: 'author',
+    });
     expect(r.rules.map((x) => x.t)).toEqual(['set', 'set', 'cond']);
     expect(r.rules[1]).toMatchObject({ t: 'set', id: 'STEP_1', x: longPart });
     const c = r.rules[2] as Extract<Rule, { t: 'cond' }>;
@@ -345,7 +432,10 @@ describe('splitCondition (scoring.md section 12 item 5)', () => {
   });
 
   it('picks the next free STEP_n', () => {
-    const r = splitCondition([cond('c', br('i', 'if', [], longCond))], 'i', print, ['STEP_1', 'STEP_2']);
+    const r = splitCondition([cond('c', br('i', 'if', [], longCond))], 'i', print, [
+      'STEP_1',
+      'STEP_2',
+    ]);
     if (isOpError(r)) throw new Error('unexpected');
     expect(r.declaration.identifier).toBe('STEP_3');
   });
@@ -355,32 +445,58 @@ describe('splitCondition (scoring.md section 12 item 5)', () => {
     const single: Expr = { q: 'and', a: {}, k: [longPart] };
     const other: Expr = { q: 'sum', a: {}, k: [longPart, longPart, longPart] };
     for (const x of [short, single, other]) {
-      expect(err(splitCondition([cond('c', br('i', 'if', [], x))], 'i', print, []))).toBe('scoring.notice.notLong');
+      expect(err(splitCondition([cond('c', br('i', 'if', [], x))], 'i', print, []))).toBe(
+        'scoring.notice.notLong',
+      );
     }
     expect(err(splitCondition([set('a')], 'a', print, []))).toBe('scoring.notice.notLong');
   });
 });
 
 describe('deviation (scoring.md section 2 item 4)', () => {
-  const std = (): Rule[] => [set('s0', 'SCORE', num(0)), cond('s1', br('s1b', 'if', [set('s1s', 'SCORE', num(1))]))];
+  const std = (): Rule[] => [
+    set('s0', 'SCORE', num(0)),
+    cond('s1', br('s1b', 'if', [set('s1s', 'SCORE', num(1))])),
+  ];
 
   it('is null for structurally equal rules, ignoring uids, draft flags and spans', () => {
     const mine: Rule[] = [
       set('x0', 'SCORE', { ...num(0), s: 0, e: 1 }),
-      { u: 'x1', t: 'cond', br: [{ ...br('x1b', 'if', [set('x1s', 'SCORE', num(1))]), draftNew: true }] },
+      {
+        u: 'x1',
+        t: 'cond',
+        br: [{ ...br('x1b', 'if', [set('x1s', 'SCORE', num(1))]), draftNew: true }],
+      },
     ];
     expect(deviation(mine, std())).toBeNull();
   });
 
   it('names the first top-level rule that differs, with its row number', () => {
-    const mine = [std()[0] as Rule, cond('c', br('cb', 'if', [set('q', 'SCORE', num(2))])), set('extra')];
+    const mine = [
+      std()[0] as Rule,
+      cond('c', br('cb', 'if', [set('q', 'SCORE', num(2))])),
+      set('extra'),
+    ];
     expect(deviation(mine, std())).toEqual({ index: 1, u: 'cb', rowNumber: 2, reason: 'differs' });
-    expect(deviation([set('a', 'SCORE', num(5))], std())).toMatchObject({ index: 0, u: 'a', rowNumber: 1 });
+    expect(deviation([set('a', 'SCORE', num(5))], std())).toMatchObject({
+      index: 0,
+      u: 'a',
+      rowNumber: 1,
+    });
   });
 
   it('reports extra and missing rules', () => {
-    expect(deviation([...std(), set('more')], std())).toMatchObject({ index: 2, reason: 'extra', u: 'more' });
-    expect(deviation([std()[0] as Rule], std())).toEqual({ index: 1, u: null, rowNumber: null, reason: 'missing' });
+    expect(deviation([...std(), set('more')], std())).toMatchObject({
+      index: 2,
+      reason: 'extra',
+      u: 'more',
+    });
+    expect(deviation([std()[0] as Rule], std())).toEqual({
+      index: 1,
+      u: null,
+      rowNumber: null,
+      reason: 'missing',
+    });
   });
 });
 
@@ -392,10 +508,14 @@ describe('sentences (scoring.md sections 5 and 12 item 2)', () => {
 
   it('names a row: row number, level, sentence, hidden count and draft', () => {
     const rows = visibleRows(rules, new Set(['i']));
-    expect(rowName(rows[0] as never, sayExpr, tr)).toBe('Row 1, level 1: If c, then: 1 rule hidden.');
+    expect(rowName(rows[0] as never, sayExpr, tr)).toBe(
+      'Row 1, level 1: If c, then: 1 rule hidden.',
+    );
     expect(rowName(rows[1] as never, sayExpr, tr)).toBe('Row 3, level 1: in every other case:');
     const draft = visibleRows([{ u: 'd', t: 'set', id: 'SCORE', x: null, draftNew: true }]);
-    expect(rowName(draft[0] as never, sayExpr, tr)).toBe('Row 1, level 1: SCORE becomes …. Draft, not in the file.');
+    expect(rowName(draft[0] as never, sayExpr, tr)).toBe(
+      'Row 1, level 1: SCORE becomes …. Draft, not in the file.',
+    );
   });
 
   it('summarizes as nested sentences, with a placeholder for empty parts', () => {
@@ -407,7 +527,9 @@ describe('sentences (scoring.md sections 5 and 12 item 2)', () => {
   });
 
   it('turns one rule into one sentence', () => {
-    expect(ruleSentence(rules[0] as Rule, sayExpr, tr)).toBe('If c: SCORE becomes q1. Otherwise: nothing');
+    expect(ruleSentence(rules[0] as Rule, sayExpr, tr)).toBe(
+      'If c: SCORE becomes q1. Otherwise: nothing',
+    );
   });
 
   it('does not throw when the expression sayer does', () => {

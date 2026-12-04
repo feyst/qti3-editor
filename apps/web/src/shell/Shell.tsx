@@ -756,7 +756,9 @@ export function Shell() {
                 <AccessibilityCheck
                   doc={doc}
                   problems={problems}
-                  emptyText={doc.page.checkFailed ? editorT('page.checkFailed') : t('problems.none')}
+                  emptyText={
+                    doc.page.checkFailed ? editorT('page.checkFailed') : t('problems.none')
+                  }
                 />
               ) : (
                 <ProblemsList

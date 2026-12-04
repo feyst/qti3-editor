@@ -22,7 +22,8 @@ export const RULE_OPS_TEXTS: Record<string, string> = {
   'scoring.row.lookup': '{id} is looked up in its conversion table with {x}.',
   'scoring.row.exit': 'Scoring stops here; later rules are skipped.',
   'scoring.row.group': 'A group of {n} rules (kept together, as qti-response-processing-fragment).',
-  'scoring.row.groupNamed': '“{label}”: A group of {n} rules (kept together, as qti-response-processing-fragment).',
+  'scoring.row.groupNamed':
+    '“{label}”: A group of {n} rules (kept together, as qti-response-processing-fragment).',
   'scoring.row.include': 'Rules from the file {f}; kept, not run in the preview.',
   'scoring.row.sumIf': 'If',
   'scoring.row.sumElseIf': 'otherwise, if',
@@ -91,7 +92,8 @@ export const RULE_OPS_TEXTS_NL: Record<string, string> = {
   'scoring.row.set': '{id} wordt {x}.',
   'scoring.row.lookup': '{id} wordt opgezocht in de omzettabel met {x}.',
   'scoring.row.exit': 'Het scoren stopt hier; latere regels worden overgeslagen.',
-  'scoring.row.group': 'Een groep van {n} regels (bij elkaar gehouden, als qti-response-processing-fragment).',
+  'scoring.row.group':
+    'Een groep van {n} regels (bij elkaar gehouden, als qti-response-processing-fragment).',
   'scoring.row.groupNamed':
     '“{label}”: Een groep van {n} regels (bij elkaar gehouden, als qti-response-processing-fragment).',
   'scoring.row.include': 'Regels uit het bestand {f}; bewaard, niet uitgevoerd in de preview.',
@@ -136,7 +138,8 @@ export const RULE_OPS_TEXTS_NL: Record<string, string> = {
   'scoring.notice.selectRule': 'Kies eerst een regel',
   'scoring.notice.sameLevel': 'Kies regels op hetzelfde niveau',
   'scoring.notice.wrapped': '1 regel staat nu onder “Anders” van een nieuwe Als: typ de voorwaarde',
-  'scoring.notice.wrappedMany': '{n} regels staan nu onder “Anders” van een nieuwe Als: typ de voorwaarde',
+  'scoring.notice.wrappedMany':
+    '{n} regels staan nu onder “Anders” van een nieuwe Als: typ de voorwaarde',
   'scoring.notice.notAGroup': 'Alleen een groep regels heeft een naam',
   'scoring.notice.renamed': 'Groep hernoemd',
   'scoring.notice.notLong': 'Deze voorwaarde is niet lang genoeg om te splitsen',

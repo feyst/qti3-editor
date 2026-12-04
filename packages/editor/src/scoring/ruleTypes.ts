@@ -21,7 +21,14 @@ export interface Branch {
 
 export type Rule =
   | { u: string; t: 'cond'; br: Branch[] }
-  | { u: string; t: 'set' | 'lookup'; id: string; x: Expr | null; draft?: string; draftNew?: boolean }
+  | {
+      u: string;
+      t: 'set' | 'lookup';
+      id: string;
+      x: Expr | null;
+      draft?: string;
+      draftNew?: boolean;
+    }
   | { u: string; t: 'exit' }
   /** `qti-response-processing-fragment`; `label` lives in a `<!--qte-label: ... -->` first child. */
   | { u: string; t: 'frag'; rules: Rule[]; label?: string }

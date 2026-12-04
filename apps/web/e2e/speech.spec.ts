@@ -111,9 +111,7 @@ for (const mode of [
   { name: 'dark', media: { colorScheme: 'dark', forcedColors: 'none' } },
   { name: 'forced colors', media: { forcedColors: 'active' } },
 ] as const) {
-  test(`axe, ${mode.name}: speech dialog and the Read aloud bar`, async ({
-    page,
-  }) => {
+  test(`axe, ${mode.name}: speech dialog and the Read aloud bar`, async ({ page }) => {
     await page.emulateMedia(mode.media);
     await itemWithWords(page);
     await selectText(page, 'km/h');

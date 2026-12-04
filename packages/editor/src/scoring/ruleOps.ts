@@ -92,7 +92,8 @@ export function cloneRules(rules: Rule[]): Rule[] {
   return rules.map(cloneRule);
 }
 
-const isDraftish = (t: { draft?: string; draftNew?: boolean }): boolean => t.draft !== undefined || !!t.draftNew;
+const isDraftish = (t: { draft?: string; draftNew?: boolean }): boolean =>
+  t.draft !== undefined || !!t.draftNew;
 
 export function countDrafts(rules: Rule[]): number {
   let n = 0;
@@ -145,8 +146,18 @@ export function visibleRows(rules: Rule[], collapsed: ReadonlySet<string> = new 
           const expanded = !collapsed.has(b.u);
           if (visible) {
             rows.push({
-              u: b.u, kind: 'branch', rule: r, branch: b, level, rowNumber: no, parent,
-              hasChildren: true, expanded, childCount: b.rules.length, setSize, posInSet: pos,
+              u: b.u,
+              kind: 'branch',
+              rule: r,
+              branch: b,
+              level,
+              rowNumber: no,
+              parent,
+              hasChildren: true,
+              expanded,
+              childCount: b.rules.length,
+              setSize,
+              posInSet: pos,
             });
           }
           walk(b.rules, level + 1, visible && expanded, b.u);
@@ -158,9 +169,17 @@ export function visibleRows(rules: Rule[], collapsed: ReadonlySet<string> = new 
         const expanded = !collapsed.has(r.u);
         if (visible) {
           rows.push({
-            u: r.u, kind: 'rule', rule: r, level, rowNumber: no, parent,
-            hasChildren: isFrag, expanded, childCount: r.t === 'frag' ? r.rules.length : 0,
-            setSize, posInSet: pos,
+            u: r.u,
+            kind: 'rule',
+            rule: r,
+            level,
+            rowNumber: no,
+            parent,
+            hasChildren: isFrag,
+            expanded,
+            childCount: r.t === 'frag' ? r.rules.length : 0,
+            setSize,
+            posInSet: pos,
           });
         }
         if (r.t === 'frag') walk(r.rules, level + 1, visible && expanded, r.u);
@@ -185,7 +204,12 @@ export interface InsertOptions {
  * row or a group the rule goes at the end inside it. Otherwise-if goes before an existing Otherwise;
  * Otherwise only once per If. A new If, Otherwise-if, Set or Look up is a draft (`draftNew`).
  */
-export function insertRule(rules: Rule[], sel: string | null, kind: InsertKind, opts: InsertOptions = {}): OpOutcome {
+export function insertRule(
+  rules: Rule[],
+  sel: string | null,
+  kind: InsertKind,
+  opts: InsertOptions = {},
+): OpOutcome {
   const out = cloneRules(rules);
   const loc = sel ? findByUid(out, sel) : null;
   const setId = opts.setId ?? 'SCORE';
@@ -193,14 +217,16 @@ export function insertRule(rules: Rule[], sel: string | null, kind: InsertKind, 
   if (kind === 'else-if' || kind === 'else') {
     const cond = loc ? (loc.branch ? loc.rule : loc.parent?.branch ? loc.parent.rule : null) : null;
     if (!cond || cond.t !== 'cond') return { error: 'scoring.notice.selectIf' };
-    if (kind === 'else' && cond.br.some((b) => b.t === 'else')) return { error: 'scoring.notice.hasElse' };
+    if (kind === 'else' && cond.br.some((b) => b.t === 'else'))
+      return { error: 'scoring.notice.hasElse' };
     const nb: Branch = { u: newUid(), t: kind, x: null, rules: [] };
     if (kind === 'else-if') nb.draftNew = true;
     const ei = cond.br.findIndex((b) => b.t === 'else');
     if (kind === 'else-if' && ei >= 0) cond.br.splice(ei, 0, nb);
     else cond.br.push(nb);
     return {
-      rules: out, select: [nb.u],
+      rules: out,
+      select: [nb.u],
       notice: { key: kind === 'else' ? 'scoring.notice.added' : 'scoring.notice.addedDraft' },
       focus: kind === 'else' ? 'row' : 'formula',
     };
@@ -244,7 +270,8 @@ export function insertRule(rules: Rule[], sel: string | null, kind: InsertKind, 
 
   const draft = kind === 'if' || kind === 'set' || kind === 'lookup';
   const res: OpResult = {
-    rules: out, select: [select],
+    rules: out,
+    select: [select],
     notice: { key: draft ? 'scoring.notice.addedDraft' : 'scoring.notice.added' },
     focus: draft ? 'formula' : 'row',
   };
@@ -258,7 +285,11 @@ export function insertRule(rules: Rule[], sel: string | null, kind: InsertKind, 
  * Delete the selected rows. An Otherwise(-if) row removes only that part; an If row removes the whole If
  * with all its parts; other rows remove the rule. Afterwards the row at the same position is selected.
  */
-export function deleteRows(rules: Rule[], sel: string[], collapsed: ReadonlySet<string> = new Set()): OpOutcome {
+export function deleteRows(
+  rules: Rule[],
+  sel: string[],
+  collapsed: ReadonlySet<string> = new Set(),
+): OpOutcome {
   if (!sel.length) return { error: 'scoring.notice.selectRule' };
   const before = visibleRows(rules, collapsed);
   const idx = Math.min(...sel.map((u) => before.findIndex((r) => r.u === u)).filter((i) => i >= 0));
@@ -282,7 +313,12 @@ export function deleteRows(rules: Rule[], sel: string[], collapsed: ReadonlySet<
     }
   }
   if (!n) return { error: 'scoring.notice.selectRule' };
-  const notice: Notice = n > 1 ? { key: 'scoring.notice.deleted.many', params: { n } } : params ? { key, params } : { key };
+  const notice: Notice =
+    n > 1
+      ? { key: 'scoring.notice.deleted.many', params: { n } }
+      : params
+        ? { key, params }
+        : { key };
   const rest = visibleRows(out, collapsed);
   const next = rest[Math.min(Number.isFinite(idx) ? idx : 0, rest.length - 1)];
   return { rules: out, select: next ? [next.u] : [], notice, focus: 'row' };
@@ -307,12 +343,18 @@ export function moveRule(rules: Rule[], u: string, dir: MoveDir): OpOutcome {
     const j = loc.j ?? 0;
     const k = dir === 'up' ? j - 1 : j + 1;
     const target = rule.br[k];
-    if (loc.branch.t === 'else' || k < 1 || !target || target.t === 'else') return { error: 'scoring.notice.branchCannotMove' };
+    if (loc.branch.t === 'else' || k < 1 || !target || target.t === 'else')
+      return { error: 'scoring.notice.branchCannotMove' };
     const a = rule.br[j];
     if (!a) return { error: 'scoring.notice.branchCannotMove' };
     rule.br[j] = target;
     rule.br[k] = a;
-    return { rules: out, select: [u], notice: { key: dir === 'up' ? 'scoring.notice.movedUp' : 'scoring.notice.movedDown' }, focus: 'row' };
+    return {
+      rules: out,
+      select: [u],
+      notice: { key: dir === 'up' ? 'scoring.notice.movedUp' : 'scoring.notice.movedDown' },
+      focus: 'row',
+    };
   }
 
   if (dir === 'up' || dir === 'down') {
@@ -321,19 +363,30 @@ export function moveRule(rules: Rule[], u: string, dir: MoveDir): OpOutcome {
     if (!other) return { error: dir === 'up' ? 'scoring.notice.atTop' : 'scoring.notice.atBottom' };
     list[k] = rule;
     list[i] = other;
-    return { rules: out, select: [u], notice: { key: dir === 'up' ? 'scoring.notice.movedUp' : 'scoring.notice.movedDown' }, focus: 'row' };
+    return {
+      rules: out,
+      select: [u],
+      notice: { key: dir === 'up' ? 'scoring.notice.movedUp' : 'scoring.notice.movedDown' },
+      focus: 'row',
+    };
   }
 
   if (dir === 'in') {
     const prev = list[i - 1];
-    if (!prev || (prev.t !== 'cond' && prev.t !== 'frag')) return { error: 'scoring.notice.noIntoTarget' };
+    if (!prev || (prev.t !== 'cond' && prev.t !== 'frag'))
+      return { error: 'scoring.notice.noIntoTarget' };
     const target = prev.t === 'cond' ? prev.br[prev.br.length - 1] : prev;
     if (!target) return { error: 'scoring.notice.noIntoTarget' };
     list.splice(i, 1);
     target.rules.push(rule);
     return {
-      rules: out, select: [u], expand: [target.u], focus: 'row',
-      notice: { key: prev.t === 'cond' ? 'scoring.notice.movedIntoIf' : 'scoring.notice.movedIntoGroup' },
+      rules: out,
+      select: [u],
+      expand: [target.u],
+      focus: 'row',
+      notice: {
+        key: prev.t === 'cond' ? 'scoring.notice.movedIntoIf' : 'scoring.notice.movedIntoGroup',
+      },
     };
   }
 
@@ -352,7 +405,9 @@ export function moveRule(rules: Rule[], u: string, dir: MoveDir): OpOutcome {
  */
 export function wrapInIf(rules: Rule[], sel: string[]): OpOutcome {
   const out = cloneRules(rules);
-  const locs = [...new Set(sel)].map((u) => findByUid(out, u)).filter((l): l is Location => l !== null);
+  const locs = [...new Set(sel)]
+    .map((u) => findByUid(out, u))
+    .filter((l): l is Location => l !== null);
   const first = locs[0];
   if (!first) return { error: 'scoring.notice.selectRule' };
   if (locs.some((l) => l.list !== first.list)) return { error: 'scoring.notice.sameLevel' };
@@ -361,11 +416,20 @@ export function wrapInIf(rules: Rule[], sel: string[]): OpOutcome {
   const moved = idx.map((i) => list[i]).filter((r): r is Rule => r !== undefined);
   for (let k = idx.length - 1; k >= 0; k--) list.splice(idx[k] as number, 1);
   const ifBranch: Branch = { u: newUid(), t: 'if', x: null, rules: [], draftNew: true };
-  const cond: Rule = { u: newUid(), t: 'cond', br: [ifBranch, { u: newUid(), t: 'else', x: null, rules: moved }] };
+  const cond: Rule = {
+    u: newUid(),
+    t: 'cond',
+    br: [ifBranch, { u: newUid(), t: 'else', x: null, rules: moved }],
+  };
   list.splice(idx[0] as number, 0, cond);
   return {
-    rules: out, select: [ifBranch.u], focus: 'formula',
-    notice: moved.length === 1 ? { key: 'scoring.notice.wrapped' } : { key: 'scoring.notice.wrappedMany', params: { n: moved.length } },
+    rules: out,
+    select: [ifBranch.u],
+    focus: 'formula',
+    notice:
+      moved.length === 1
+        ? { key: 'scoring.notice.wrapped' }
+        : { key: 'scoring.notice.wrappedMany', params: { n: moved.length } },
   };
 }
 
@@ -399,7 +463,8 @@ export interface SplitResult extends OpResult {
   declaration: StepDeclaration;
 }
 
-const isAndOr = (x: Expr | null): x is Expr => !!x && (x.q === 'and' || x.q === 'or') && x.k.length > 1;
+const isAndOr = (x: Expr | null): x is Expr =>
+  !!x && (x.q === 'and' || x.q === 'or') && x.k.length > 1;
 
 /** A condition with and/or of at least 2 parts whose printed form is longer than 90 characters. */
 export function isLongCondition(x: Expr | null, print: (x: Expr) => string): boolean {
@@ -411,11 +476,17 @@ export function isLongCondition(x: Expr | null, print: (x: Expr) => string): boo
  * of branch `u` becomes a new boolean outcome STEP_n (view author), set by a new Set rule directly before
  * the If; the condition refers to the step. `usedIds` are all identifiers already in the item.
  */
-export function splitCondition(rules: Rule[], u: string, print: (x: Expr) => string, usedIds: readonly string[]): SplitResult | OpError {
+export function splitCondition(
+  rules: Rule[],
+  u: string,
+  print: (x: Expr) => string,
+  usedIds: readonly string[],
+): SplitResult | OpError {
   const out = cloneRules(rules);
   const loc = findByUid(out, u);
   const b = loc?.branch;
-  if (!loc || !b || !isLongCondition(b.x, print) || !b.x) return { error: 'scoring.notice.notLong' };
+  if (!loc || !b || !isLongCondition(b.x, print) || !b.x)
+    return { error: 'scoring.notice.notLong' };
   const x = b.x;
   let best = 0;
   x.k.forEach((c, i) => {
@@ -425,13 +496,24 @@ export function splitCondition(rules: Rule[], u: string, print: (x: Expr) => str
   while (usedIds.includes(`STEP_${String(n)}`)) n++;
   const id = `STEP_${String(n)}`;
   const part = x.k[best] as Expr;
-  b.x = { ...x, k: x.k.map((c, i) => (i === best ? { q: 'variable', a: { identifier: id }, k: [] } : c)) };
+  b.x = {
+    ...x,
+    k: x.k.map((c, i) => (i === best ? { q: 'variable', a: { identifier: id }, k: [] } : c)),
+  };
   const setRule: Rule = { u: newUid(), t: 'set', id, x: part };
   loc.list.splice(loc.i, 0, setRule);
   return {
-    rules: out, select: [setRule.u], focus: 'row',
+    rules: out,
+    select: [setRule.u],
+    focus: 'row',
     notice: { key: 'scoring.notice.stepMade', params: { id } },
-    declaration: { kind: 'outcome', identifier: id, baseType: 'boolean', cardinality: 'single', view: 'author' },
+    declaration: {
+      kind: 'outcome',
+      identifier: id,
+      baseType: 'boolean',
+      cardinality: 'single',
+      view: 'author',
+    },
   };
 }
 
@@ -457,7 +539,10 @@ function normalizeExpr(x: Expr | null): unknown {
 function normalizeRule(r: Rule): unknown {
   switch (r.t) {
     case 'cond':
-      return { t: r.t, br: r.br.map((b) => ({ t: b.t, x: normalizeExpr(b.x), rules: b.rules.map(normalizeRule) })) };
+      return {
+        t: r.t,
+        br: r.br.map((b) => ({ t: b.t, x: normalizeExpr(b.x), rules: b.rules.map(normalizeRule) })),
+      };
     case 'set':
     case 'lookup':
       return { t: r.t, id: r.id, x: normalizeExpr(r.x) };
@@ -469,7 +554,8 @@ function normalizeRule(r: Rule): unknown {
       return { t: r.t, href: r.href };
   }
 }
-const sameRule = (a: Rule, b: Rule): boolean => JSON.stringify(normalizeRule(a)) === JSON.stringify(normalizeRule(b));
+const sameRule = (a: Rule, b: Rule): boolean =>
+  JSON.stringify(normalizeRule(a)) === JSON.stringify(normalizeRule(b));
 
 /**
  * Which row keeps the rules from being the standard scoring (scoring.md section 2 item 4): the first
@@ -478,7 +564,8 @@ const sameRule = (a: Rule, b: Rule): boolean => JSON.stringify(normalizeRule(a))
  */
 export function deviation(rules: Rule[], standardRules: Rule[]): Deviation | null {
   const rows = visibleRows(rules);
-  const rowOf = (r: Rule): Row | undefined => rows.find((x) => x.u === (r.t === 'cond' ? r.br[0]?.u : r.u));
+  const rowOf = (r: Rule): Row | undefined =>
+    rows.find((x) => x.u === (r.t === 'cond' ? r.br[0]?.u : r.u));
   const n = Math.max(rules.length, standardRules.length);
   for (let i = 0; i < n; i++) {
     const r = rules[i];
@@ -486,7 +573,12 @@ export function deviation(rules: Rule[], standardRules: Rule[]): Deviation | nul
     if (r && s && sameRule(r, s)) continue;
     if (!r) return { index: i, u: null, rowNumber: null, reason: 'missing' };
     const row = rowOf(r);
-    return { index: i, u: row?.u ?? r.u, rowNumber: row?.rowNumber ?? null, reason: s ? 'differs' : 'extra' };
+    return {
+      index: i,
+      u: row?.u ?? r.u,
+      rowNumber: row?.rowNumber ?? null,
+      reason: s ? 'differs' : 'extra',
+    };
   }
   return null;
 }
@@ -540,9 +632,19 @@ const isDraftRow = (row: Row): boolean => {
  * "Draft, not in the file." The caller appends problems and the example-student columns.
  */
 export function rowName(row: Row, sayExpr: SayExpr, tr: Tr): string {
-  const parts = [tr('scoring.row.name', { n: row.rowNumber, level: row.level, sentence: rowSentence(row, sayExpr, tr) })];
+  const parts = [
+    tr('scoring.row.name', {
+      n: row.rowNumber,
+      level: row.level,
+      sentence: rowSentence(row, sayExpr, tr),
+    }),
+  ];
   if (row.hasChildren && !row.expanded) {
-    parts.push(row.childCount === 1 ? tr('scoring.row.hiddenOne') : tr('scoring.row.hiddenMany', { n: row.childCount }));
+    parts.push(
+      row.childCount === 1
+        ? tr('scoring.row.hiddenOne')
+        : tr('scoring.row.hiddenMany', { n: row.childCount }),
+    );
   }
   if (isDraftRow(row)) parts.push(tr('scoring.row.draft'));
   return parts.join(' ');
@@ -567,15 +669,31 @@ export function summarize(rules: Rule[], sayExpr: SayExpr, tr: Tr): SummaryNode[
     switch (r.t) {
       case 'cond':
         for (const b of r.br) {
-          const head = tr(b.t === 'if' ? 'scoring.row.sumIf' : b.t === 'else-if' ? 'scoring.row.sumElseIf' : 'scoring.row.sumElse');
-          out.push({ u: b.u, text: b.t === 'else' ? `${head}:` : `${head} ${say(sayExpr, b.x, tr)}:`, children: list(b.u, b.rules) });
+          const head = tr(
+            b.t === 'if'
+              ? 'scoring.row.sumIf'
+              : b.t === 'else-if'
+                ? 'scoring.row.sumElseIf'
+                : 'scoring.row.sumElse',
+          );
+          out.push({
+            u: b.u,
+            text: b.t === 'else' ? `${head}:` : `${head} ${say(sayExpr, b.x, tr)}:`,
+            children: list(b.u, b.rules),
+          });
         }
         break;
       case 'set':
-        out.push({ u: r.u, text: tr('scoring.row.becomes', { id: r.id, x: say(sayExpr, r.x, tr) }) });
+        out.push({
+          u: r.u,
+          text: tr('scoring.row.becomes', { id: r.id, x: say(sayExpr, r.x, tr) }),
+        });
         break;
       case 'lookup':
-        out.push({ u: r.u, text: tr('scoring.row.lookedUp', { id: r.id, x: say(sayExpr, r.x, tr) }) });
+        out.push({
+          u: r.u,
+          text: tr('scoring.row.lookedUp', { id: r.id, x: say(sayExpr, r.x, tr) }),
+        });
         break;
       case 'exit':
         out.push({ u: r.u, text: tr('scoring.row.stop') });
@@ -596,7 +714,9 @@ export function summarize(rules: Rule[], sayExpr: SayExpr, tr: Tr): SummaryNode[
 }
 
 export function flattenSummary(nodes: SummaryNode[]): string {
-  return nodes.map((n) => (n.children ? `${n.text} ${flattenSummary(n.children)}` : n.text)).join(' ');
+  return nodes
+    .map((n) => (n.children ? `${n.text} ${flattenSummary(n.children)}` : n.text))
+    .join(' ');
 }
 
 /** One rule (with its children) as a single sentence with brackets: Ctrl+Shift+R. */
