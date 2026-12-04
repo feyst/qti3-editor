@@ -36,6 +36,13 @@ Niet committen (lead doet dat). `src/validation` is van model-validatie, test-se
    Gemeten: lezen 15 ms, documenten parsen 10-20 ms, validatePackage 0,5-0,75 s, checkPackageSerializable 0,14 s,
    finalize 60 ms, schrijven 30 ms (ook pretty), heap +10..70 MB. Test faalt bij open+valideer > 6 s of opslaan > 9 s (3x doel).
 
+10. Openen/opslaan via platform: `packages/platform` (web fs-access/download + Tauri, contracttests) bestond al.
+   Nieuw: de brug in `qti-model/src/cp/package-data.ts`: `cp.openPackageData(data)` (pakket of los item/stimulus/test
+   -> QtiPackage, los document in de root), `cp.toPackageData(pkg)` (finalize + write -> data voor `save`),
+   `cp.singleDocumentData(pkg)` (voor opslaan als los .xml; zip-data in een xml-document geeft `invalid-package`).
+   Tests: `packages/conformance/src/package-platform.test.ts` (native, fs-access, download). conformance-tsconfig
+   kreeg lib DOM. Tauri op Linux: `cargo build --offline` slaagt, desktop-tests 8 groen.
+
 ## Bewust niet
 - De standaardwaarden van `primary-configuration`/`secondary-configuration` (modules/module_resolution.js) worden
   niet gevolgd; alleen wat is geschreven telt.

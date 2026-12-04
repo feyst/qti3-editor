@@ -79,3 +79,11 @@ export {
   type MetadataOwner,
 } from './metadata';
 export { packageMessagesEn } from './messages.en';
+export {
+  openPackageData,
+  singleDocumentData,
+  toPackageData,
+  type OpenedKind,
+  type OpenedQtiPackage,
+  type PackageDataLike,
+} from './package-data';
