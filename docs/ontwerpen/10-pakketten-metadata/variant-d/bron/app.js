@@ -39,7 +39,7 @@ function bigPackage() {
   for (let i = 1; i <= 200; i++) {
     const id = `q-${String(i).padStart(3, '0')}`; const t = topics[i % 10];
     let x = base.replace('identifier="moss-item"', `identifier="${id}"`).replace('title="Moss"', `title="${t} ${Math.ceil(i / 10)}"`).replace('<qti-item-body>', `<qti-item-body>\n    <p><img src="../media/fig-${String(((i * 7) % 150) + 1).padStart(3, '0')}.png" alt="Figure for question ${i}"/></p>`);
-    if (i % 4 === 0) x = x.replace('  <qti-item-body>', `  <qti-assessment-stimulus-ref identifier="text-${(i % 10) + 1}" href="../texts/text-${(i % 10) + 1}.xml" title="About ${topics[i % 10].toLowerCase()}"/>\n  <qti-item-body>`);
+    if (i % 4 === 0) { const n = (i / 4) % 10; x = x.replace('  <qti-item-body>', `  <qti-assessment-stimulus-ref identifier="text-${n + 1}" href="../texts/text-${n + 1}.xml" title="About ${topics[n].toLowerCase()}"/>\n  <qti-item-body>`); }
     E.addItem(pkg, E.parseItem(x), { path: `items/${id}.xml` });
   }
   E.finalizePackage(pkg);
@@ -71,6 +71,7 @@ function problems() {
     if (p.id === 'PKG-01' && /unreferenced|unlisted|not-in-resource/.test(p.variant)) { q.kind = 'unused'; q.file = String(p.params.path ?? p.params.href ?? ''); q.msg = `${q.file} is in the package, but nothing uses it and the package list does not name it.`; }
     if (p.id === 'PKG-03' && p.variant === 'undeclared-dependency') { q.kind = 'dep'; }
     if (p.id === 'PKG-06' && p.variant === 'lom-language-incomplete') { q.kind = 'pkglang'; }
+    if (p.id === 'AUTH-16' && rows[0].lang) { q.kind = 'nolang'; q.fixLabel = `Set language: ${langName(rows[0].lang.split(', ')[0])}`; }
     out.push(q);
   }
   for (const r of rows) if (r.state === 'missing') out.push({ id: 'PKG-01', sev: 'error', kind: 'missing', file: r.path, path: r.usedBy[0], msg: `${r.path} is not in the package. ${plural(r.usedBy.length, 'file needs', 'files need')} it: ${r.usedBy.map(fileOf).join(', ')}.`, spec: 'impl§6' });
@@ -83,7 +84,7 @@ const sayVal = (v) => String(v).replace(/[[\]"]/g, '').replace(/Interaction\b/g,
 const probsOf = (path) => problems().filter((p) => p.file === path);
 
 // --- the register -------------------------------------------------------------------------------------------------
-const COLS = [['name', 'Name', 23], ['kind', 'Kind', 9], ['title', 'Title', 18], ['lang', 'Language', 8], ['kw', 'Keywords', 12], ['goals', 'Learning goals', 12], ['used', 'Used by', 9], ['state', 'State', 9]];
+const COLS = [['name', 'Name', 22], ['kind', 'Kind', 10], ['title', 'Title', 16], ['lang', 'Language', 8], ['kw', 'Keywords', 12], ['goals', 'Learning goals', 12], ['used', 'Used by', 10], ['state', 'State', 10]];
 const VIEWS = [['all', 'Everything', 'box', () => true], ['item', 'Items', 'doc', (r) => r.kind === 'item'], ['test', 'Tests', 'list', (r) => r.kind === 'test'], ['stim', 'Shared texts', 'text', (r) => r.kind === 'stim' && r.state !== 'missing'], ['media', 'Pictures and media', 'pic', (r) => ['pic', 'sound', 'video', 'style'].includes(r.kind) && r.state !== 'missing'], ['other', 'Other files', 'file', (r) => r.kind === 'data' || r.kind === 'other'], null,
   ['unused', 'Not used', 'info', (r) => r.state === 'unused'], ['missing', 'Missing', 'err', (r) => r.state === 'missing'], ['probs', 'With problems', 'warn', (r) => probsOf(r.path).some((p) => p.sev !== 'note')], ['new', 'Added today', 'plus', (r) => r.isNew]];
 const firstLom = (r) => (r.owner ? lomOf(W(), r.owner)[0]?.fields : null);
@@ -95,7 +96,7 @@ function cellText(r, k) {
   if (k === 'lang') return r.kind === 'pkg' || r.lang !== undefined ? (r.lang || '') : null;
   if (k === 'kw') { if (!r.owner) return null; const f = firstLom(r); return f ? Object.values(f.keywords).flat().join(', ') : ''; }
   if (k === 'goals') { if (!r.owner) return null; const g = goalsOf(W(), r.owner); return g.length ? `${g.length} · ${g[0].label || g[0].uri || g[0].guid}` : ''; }
-  if (k === 'used') { if (r.kind === 'pkg' || r.kind === 'item' || r.kind === 'test' || r.kind === 'data' || r.kind === 'other') return r.usedBy.length ? plural(r.usedBy.length, 'file') : null; return r.state === 'missing' ? `Needed by ${plural(r.usedBy.length, 'item')}` : r.usedBy.length ? plural(r.usedBy.length, 'item') : r.isNew ? 'Not used yet' : 'Not used'; }
+  if (k === 'used') { if (r.kind === 'pkg' || r.kind === 'item' || r.kind === 'test' || r.kind === 'data' || r.kind === 'other') return r.usedBy.length ? plural(r.usedBy.length, 'file') : null; return r.state === 'missing' ? `${plural(r.usedBy.length, 'item needs', 'items need')} it` : r.usedBy.length ? plural(r.usedBy.length, 'item') : r.isNew ? 'Not used yet' : 'Not used'; }
   if (k === 'state') { if (r.state === 'missing') return 'Missing'; const ps = probsOf(r.path).filter((p) => p.sev !== 'note'); const e = ps.filter((p) => p.sev === 'error').length; return e ? plural(e, 'error') : ps.length ? plural(ps.length, 'warning') : 'OK'; }
   return '';
 }
@@ -123,7 +124,10 @@ function regHtml() {
   const empty = total === 0 ? `<div class="emptyrules" id="emptyreg">${ico('open')} This package is empty. <button class="btn" data-act="open" data-k="empty-open">Open a package or an item…</button> <button class="btn" data-act="add" data-k="empty-add">Add files…</button></div>` : '';
   return `<div class="sheetview" id="sheetview"><div class="sheetbar"><span><b>${h(VIEWS.find((x) => x && x[0] === S.view)[1])}</b> · ${rows.filter((r) => r.kind !== 'pkg').length} of ${total}</span><span class="muted" id="reghint">${hint}</span></div><div class="gridwrap">${empty}<table class="share reg" id="grid" role="grid" aria-label="Register of the package" aria-describedby="reghint" aria-rowcount="${rows.length + 1}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
-function gridSet(r, c, extend) { const m = regModel(); r = Math.max(0, Math.min(m.rows.length - 1, r)); c = Math.max(0, Math.min(m.cols.length - 1, c)); if (extend) { S.g.r2 = r; } else { S.g.r = S.g.r2 = r; S.g.c = c; } render(`c-${extend ? S.g.r : r}-${S.g.c}`); if (extend) say(`${Math.abs(S.g.r2 - S.g.r) + 1} rows selected.`); }
+function gridSet(r, c, extend) { const m = regModel(); r = Math.max(0, Math.min(m.rows.length - 1, r)); c = Math.max(0, Math.min(m.cols.length - 1, c));
+  // a plain move touches two cells and Properties, not the whole register (200 items stay quick)
+  if (!extend && S.g.r === S.g.r2) { const old = $(`[data-k="c-${S.g.r}-${S.g.c}"]`); const nw = $(`[data-k="c-${r}-${c}"]`); if (old && nw) { old.classList.remove('insel'); old.tabIndex = -1; nw.classList.add('insel'); nw.tabIndex = 0; S.g = { r, c, r2: r }; nw.focus(); $('#side .sidebody').innerHTML = propsHtml(); return; } }
+  if (extend) { S.g.r2 = r; } else { S.g.r = S.g.r2 = r; S.g.c = c; } render(`c-${extend ? S.g.r : r}-${S.g.c}`); if (extend) say(`${Math.abs(S.g.r2 - S.g.r) + 1} rows selected.`); }
 
 // --- dialogs ------------------------------------------------------------------------------------------------------
 let dlgBack = null;
@@ -329,7 +333,7 @@ function propsHtml() {
   if (rs.length > 1) return `<div class="ptitle"><b>${rs.length} rows</b></div><p class="help" style="padding:0 10px">Enter in the register changes “${COLS[S.g.c][1]}” for all of them. ${KEY('Ctrl+D')} gives the rows below what the first one has.</p>`;
   const usedSec = r.usedBy.length ? sec('used', r.state === 'missing' ? 'Needed by' : 'Used by', `<ul class="plain">${r.usedBy.map((p, i) => `<li><button class="link" data-act="gorow" data-v="${h(p)}" data-k="ub-${i}">${h(fileOf(p))}</button></li>`).join('')}</ul>`) : '';
   if (r.state === 'missing') return `<div class="ptitle"><b>${h(r.name)}</b><span class="muted">Missing</span></div><p class="errbox" style="margin:0 10px 8px">${ico('err')} ${h(r.path)} is not in the package.</p>${usedSec}<p style="padding:0 10px"><button class="btn" data-act="missing" data-v="${h(r.path)}" data-k="pr-solve">Solve…</button></p>`;
-  const f = firstLom(r); const langs = f?.languages || []; const lang = S.mdLang && langs.includes(S.mdLang) ? S.mdLang : labelLang(r); const isDoc = ['item', 'stim', 'test'].includes(r.kind); const own = r.kind === 'pkg' ? langs[0] || '' : r.lang || langs[0] || '';
+  const f = firstLom(r); const langs = f?.languages || []; const lang = S.mdLang && langs.includes(S.mdLang) ? S.mdLang : labelLang(r); const isDoc = ['item', 'stim', 'test'].includes(r.kind); const own = labelLang(r); const docLang = r.kind === 'pkg' ? langs[0] || '' : r.lang || '';
   const ro = (id, label, val, q) => `<div class="field"><span class="lbl" id="${id}-l">${label}</span><span aria-labelledby="${id}-l">${val}</span>${q ? `<span class="qn">${q}</span>` : ''}</div>`;
   const inp = (id, label, val, q, help = '') => `<div class="field"><label for="${id}">${label}</label><input class="inp" id="${id}" data-k="${id}" value="${h(val)}">${help ? `<span class="help">${help}</span>` : ''}<span class="qn">${q}</span></div>`;
   let about = '';
@@ -337,7 +341,7 @@ function propsHtml() {
     const other = lang !== own;
     about = sec('about', 'About', `${langs.length > 1 || S.mdLang ? `<div class="field"><label for="md-lang">Label in</label><select class="sel" id="md-lang" data-k="md-lang">${[...new Set([own, ...langs])].map((c) => `<option value="${h(c)}" ${c === lang ? 'selected' : ''}>${h(langName(c) || 'no language')}</option>`).join('')}</select><span class="help">One label, with a text per language (ADR 0041).</span></div>` : ''}
       ${inp('md-title', other ? `Title in ${langName(lang)}` : 'Title', other ? f?.title[lang] || '' : cellText(r, 'title') || '', isDoc && !other ? 'title · lom:general/title' : 'lom:general/title', isDoc && !other ? 'Kept in the file; the label follows.' : '')}
-      ${!other && (isDoc || r.kind === 'pkg') ? `<div class="field"><label for="md-lg">Language</label><select class="sel" id="md-lg" data-k="md-lg"><option value="">(not set)</option>${LANGS.map(([c, n]) => `<option value="${c}" ${c === own ? 'selected' : ''}>${n} (${c})</option>`).join('')}${own && !LANGS.some((l) => l[0] === own) ? `<option selected>${h(own)}</option>` : ''}</select><span class="qn">xml:lang · lom:general/language</span></div>` : ''}
+      ${!other && (isDoc || r.kind === 'pkg') ? `<div class="field"><label for="md-lg">${r.kind === 'pkg' ? 'Content language' : 'Language'}</label><select class="sel" id="md-lg" data-k="md-lg"><option value="">(not set)</option>${LANGS.map(([c, n]) => `<option value="${c}" ${c === docLang ? 'selected' : ''}>${n} (${c})</option>`).join('')}${docLang && !LANGS.some((l) => l[0] === docLang) ? `<option selected>${h(docLang)}</option>` : ''}</select>${r.kind === 'pkg' ? `<span class="help">New items and shared texts get this language. ${langs.length > 1 ? `Also used in this package: ${langs.slice(1).map(langName).join(', ')} ${AUTO}` : 'Other languages the files use are added by themselves.'}</span>` : ''}<span class="qn">${r.kind === 'pkg' ? 'lom:general/language (first value, ADR 0038)' : 'xml:lang · lom:general/language'}</span></div>` : ''}
       ${inp('md-desc', 'Description', f?.description[lang] || '', 'lom:general/description')}${inp('md-kw', 'Keywords', (f?.keywords[lang] || []).join(', '), 'lom:general/keyword', 'With a comma between them.')}
       <p><button class="btn small" data-act="addlang" data-k="md-addlang">Add a label in another language…</button></p>`);
   }
@@ -371,7 +375,7 @@ function propsHtml() {
 // --- problems pane, views, menus, render ------------------------------------------------------------------------------
 function problemsHtml() {
   const ps = problems(); if (!ps.length) return `<p class="empty">${ico('ok')} No problems.</p>`;
-  return `<ul class="plist">${ps.map((p, i) => `<li class="${p.sev}"><span class="sev">${ico(p.sev === 'error' ? 'err' : p.sev === 'warning' ? 'warn' : 'info')}${p.sev === 'error' ? 'Error' : p.sev === 'warning' ? 'Warning' : 'Note'}</span><span class="pm"><b>${h(p.file ? fileOf(p.file) : 'Package list')}</b> · ${h(p.msg)} <span class="qn">${h(p.id)} · ${h(p.spec || '')}</span></span><button class="btn small" data-act="goto" data-v="${i}" data-k="pg-${i}">Go to</button>${p.kind === 'missing' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">Solve…</button>` : p.kind === 'unused' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">Keep it</button><button class="btn small" data-act="fix2" data-v="${i}" data-k="pr-${i}">Remove it</button>` : p.kind === 'dep' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">Complete the package list</button>` : p.kind === 'differs' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">Use what the item says</button>` : p.kind === 'pkglang' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">Add to the label of the package</button>` : p.kind === 'lost' ? `<button class="btn small" data-act="reporttab" data-k="pf-${i}">Read the report</button>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="plist">${ps.map((p, i) => `<li class="${p.sev}"><span class="sev">${ico(p.sev === 'error' ? 'err' : p.sev === 'warning' ? 'warn' : 'info')}${p.sev === 'error' ? 'Error' : p.sev === 'warning' ? 'Warning' : 'Note'}</span><span class="pm"><b>${h(p.file ? fileOf(p.file) : 'Package list')}</b> · ${h(p.msg)} <span class="qn">${h(p.id)} · ${h(p.spec || '')}</span></span><button class="btn small" data-act="goto" data-v="${i}" data-k="pg-${i}">Go to</button>${p.kind === 'missing' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">Solve…</button>` : p.kind === 'unused' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">Keep it</button><button class="btn small" data-act="fix2" data-v="${i}" data-k="pr-${i}">Remove it</button>` : p.kind === 'dep' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">Complete the package list</button>` : p.kind === 'differs' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">Use what the item says</button>` : p.kind === 'nolang' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">${h(p.fixLabel)}</button>` : p.kind === 'pkglang' ? `<button class="btn small" data-act="fix" data-v="${i}" data-k="pf-${i}">Add to the label of the package</button>` : p.kind === 'lost' ? `<button class="btn small" data-act="reporttab" data-k="pf-${i}">Read the report</button>` : ''}</li>`).join('')}</ul>`;
 }
 function gotoRow(path, col = 0) { S.tab = 'reg'; S.view = 'all'; S.filter = ''; const i = regModel().rows.findIndex((r) => r.path === path); if (i < 0) { say('That file is not in the register.'); return false; } S.g = { r: i, c: col, r2: i }; render(backK()); return true; }
 function fixProblem(i, second) {
@@ -380,6 +384,7 @@ function fixProblem(i, second) {
   if (p.kind === 'unused' && second) { change(() => E.removeFile(W().pkg, p.file)); S.did.unused = true; if (S.did.missing) mark(3); clampGrid(); render('tab-problems'); say(`${fileOf(p.file)} removed from the package.`); return; }
   if (p.kind === 'unused') { change(() => listFile(W(), p.file)); S.did.unused = true; if (S.did.missing) mark(3); render('tab-problems'); say(`${fileOf(p.file)} stays in the package. The register says “Not used”.`); return; }
   if (p.kind === 'dep') { let msgs; change(() => { msgs = E.finalizePackage(W().pkg, { prune: false }); }); render('tab-problems'); say(`The package list is complete again: ${plural(msgs.length, 'addition')}.`); return; }
+  if (p.kind === 'nolang') { const r = allRows().find((x) => x.path === p.file); const l = allRows()[0].lang.split(', ')[0]; change(() => setLang(r, l)); render('tab-problems'); say(`${r.name} is now in ${langName(l)}, the content language of the package.`); return; }
   if (p.kind === 'pkglang') { change(() => syncPackageLanguages(W())); render('tab-problems'); say(`The label of the package now names every language its files use: ${allRows()[0].lang}.`); return; }
   if (p.kind === 'differs') { change(() => syncAutomatic(W(), p.file)); render('tab-problems'); say(`The label of ${fileOf(p.file)} now says what the item says.`); }
 }
@@ -474,7 +479,7 @@ function onClick(e) {
 function onInput(e) { const t = e.target; if (t.dataset.k === 'pkgf') { S.filter = t.value; S.g = { r: 0, c: 0, r2: 0 }; S.tab = 'reg'; render('pkgf'); } }
 function onChange(e) {
   const t = e.target; const k = t.dataset.k || ''; if (t.closest('#scrim') || !k.startsWith('md-')) return;
-  const r = curRow(); const f = firstLom(r); const lang = S.mdLang && (f?.languages || []).includes(S.mdLang) ? S.mdLang : labelLang(r); const own = r.kind === 'pkg' ? f?.languages[0] || '' : r.lang || f?.languages[0] || ''; let msg = '';
+  const r = curRow(); const f = firstLom(r); const lang = S.mdLang && (f?.languages || []).includes(S.mdLang) ? S.mdLang : labelLang(r); const own = labelLang(r); let msg = '';
   const list = (s) => s.split(',').map((x) => x.trim()).filter(Boolean); const loc = (old, v) => { const o = { ...(old || {}) }; if (v) o[lang] = v; else delete o[lang]; return o; };
   if (k === 'md-lang') { S.mdLang = t.value; render('md-lang'); say(`The label in ${langName(t.value)}.`); return; }
   if (k === 'md-title') { const v = t.value.trim(); if (lang === own) { if (!v && r.title !== undefined) { t.setAttribute('aria-invalid', 'true'); say('An item needs a title.'); return; } change(() => setTitle(r, v)); if (r.kind === 'item') { S.did['t:' + r.path] = true; checkPath4(r); } } else change(() => E.setLom(W().pkg, r.owner, { title: loc(f?.title, v) })); msg = `Title: ${v}.`; }

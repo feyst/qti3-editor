@@ -29,5 +29,5 @@ paginafouten zijn, en beide validators "0 invalid" zeggen.
 
 Testhaak in de pagina: `window.qte` (`files`, `xml`, `problems`, `usedBy`, `stims`, `cols`, `rows`, `item`, `reread`).
 
-Stand 2026-12-04: per engine 122 controles en 40 axe-staten (61 + 61 controles; 10 + 12 + 18 axe), 138 geschreven
+Stand 2026-12-04: per engine 123 controles en 40 axe-staten (62 + 61 controles; 10 + 12 + 18 axe), 138 geschreven
 XML-bestanden (items, stimuli, manifesten; beide engines samen) geldig in libxml2 en Xerces.

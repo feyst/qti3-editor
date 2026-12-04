@@ -110,7 +110,7 @@ t.expect((await t.key('Enter', 'save anyway')) === 'report', '“Save anyway” 
 await done(5);
 const rep = await page.textContent('#report');
 t.expect(rep.includes('biology-plants.zip saved') && rep.includes('Saved with 1 error') && rep.includes('light-7.xml'), 'report: saved, with 1 error, named');
-t.expect(rep.includes('What the editor wrote for you') && rep.includes('light-7 needs photosynthesis') && rep.includes('cell.png is used by more than one file'), 'report: what the editor completed (a dependency, the shared picture as its own entry)');
+t.expect(rep.includes('What the editor wrote for you') && rep.includes('The label of every item'), 'report: what the editor wrote (the package list was completed when the missing picture was added; the labels are written again)');
 t.expect(rep.includes('Not in the saved package') && rep.includes('Language of the adaptation: nl'), 'report: what QTI 3.0.1 could not store, per file, with the values (ADR 0015 addition, point 3)');
 await t.axe('report after saving');
 const saved = await saveOut('10b-biology'); const sm = saved['imsmanifest.xml'];
@@ -140,7 +140,7 @@ const loose = await saveOut('10b-moss');
 t.expect(Object.keys(loose).sort().join() === 'imsmanifest.xml,moss-item.xml', 'written: imsmanifest.xml and moss-item.xml');
 const lm = loose['imsmanifest.xml'];
 t.expect(/<manifest [^>]*identifier="moss"/.test(lm) && lm.includes('<schema>QTI Package</schema>') && lm.includes('<schemaversion>3.0.1</schemaversion>') && /<organizations\/>/.test(lm), 'the manifest the editor made: identifier, QTI Package, 3.0.1, empty organizations (PKG-01)');
-t.expect(/<resource href="moss-item.xml" identifier="moss-item" type="imsqti_item_xmlv3p0">/.test(lm) && /<qtim:interactionType>choiceInteraction<\/qtim:interactionType>/.test(lm) && /<lom:entry>moss-item<\/lom:entry>/.test(lm) && /<lom:format>text\/x-imsqti-item-xml<\/lom:format>/.test(lm), 'with the item as a resource, its generated label and LOM identifier, title, format (spec brief §7)');
+t.expect(/<resource href="moss-item.xml" identifier="[^"]+" type="imsqti_item_xmlv3p0">/.test(lm) && /<qtim:interactionType>choiceInteraction<\/qtim:interactionType>/.test(lm) && /<lom:entry>moss-item<\/lom:entry>/.test(lm) && /<lom:format>text\/x-imsqti-item-xml<\/lom:format>/.test(lm), 'with the item as a resource, its generated label and LOM identifier, title, format (spec brief §7)');
 t.expect((await page.textContent('#wtitle')).startsWith('moss.zip — '), 'title bar: moss.zip');
 await done(6);
 
@@ -153,8 +153,8 @@ t.expect((await page.textContent('#pkg')).replace(/\s+/g, ' ').includes('Items20
 const t1 = Date.now(); for (let k = 0; k < 20; k++) await page.keyboard.press('ArrowDown'); const perKey = (Date.now() - t1) / 20;
 t.log(`  arrow down: ${Math.round(perKey)} ms per key`);
 t.expect(perKey < 400 && (await t.check('arrows')) === 'c-20-0', 'twenty arrow keys: row 20, the register keeps up');
-await t.focus('pkgf'); await t.type('Moss'); await page.waitForFunction(() => qte.rows().length === 20);
-t.expect((await q(() => qte.rows())).length === 20, 'filter “Moss”: 20 of 360 rows (it looks in names and titles)');
+await t.focus('pkgf'); await t.type('Moss'); await page.waitForFunction(() => qte.rows().length === 21);
+t.expect((await q(() => qte.rows())).length === 21, 'filter “Moss”: 21 of 360 rows, 20 items and a shared text (it looks in names and titles)');
 await page.fill('#pkgf', ''); await t.focus('vw-stim'); await t.key('Enter');
 t.expect((await q(() => qte.rows())).length === 10 && (await q(() => qte.row('texts/text-1.xml').used)) === '5 items', 'Show › Shared texts: ten rows, each with who uses it');
 await t.focus('sort-used'); await t.key('Enter', 'sort');

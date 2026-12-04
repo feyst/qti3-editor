@@ -75,13 +75,17 @@ function qtiMetaOf(W, row) { const md = el1(row.res?.element, 'metadata'); const
 function derivedOf(W, row) { const doc = docOf(W, row.path); return doc && row.kind === 'item' ? E.deriveQtiMetadata(doc.root) : null; }
 const FORMAT = { item: 'text/x-imsqti-item-xml', test: 'text/x-imsqti-test-xml', stim: 'application/xml' };
 /** The automatic part of the label of an item, test or shared text: identifier, title, language, format follow the file (PKG-04). */
-function syncAutomatic(W, path) {
+function syncAutomatic(W, path, prevLang) {
   const doc = docOf(W, path); const res = resOfPath(W, path); const kind = rootKind(doc); if (!doc || !res || !FORMAT[kind]) return;
   const owner = { resource: res.identifier }; const a = doc.root.attributes; const lang = a['xml:lang'] || '';
   const recs = E.readLomRecords(W.pkg, owner); if (recs.length && recs[0].source !== 'manifest') return; // ADR 0041 §3: external records stay as they are
-  const old = recs[0]?.fields; const title = { ...(old?.title || {}) }; for (const k of Object.keys(title)) if (k === lang || k === '' || !old.languages.includes(k)) delete title[k];
-  title[lang] = a.title || '';
-  E.setLom(W.pkg, owner, { identifiers: [{ entry: a.identifier || '' }], title, languages: [...new Set([lang, ...(old?.languages || [])].filter(Boolean))], format: FORMAT[kind] });
+  // the title in the language of the file is the title of the file; texts in other languages are translations and stay
+  const old = recs[0]?.fields; const title = { ...(old?.title || {}) }; let langs = [...(old?.languages || [])];
+  const was = prevLang !== undefined ? prevLang : lang; const own = lang || (was ? was : langs[0] || '');
+  for (const k of [was, '', lang]) if (k !== own) delete title[k];
+  if (prevLang !== undefined && prevLang !== lang) langs = langs.filter((l) => l !== prevLang);
+  title[own] = a.title || '';
+  E.setLom(W.pkg, owner, { identifiers: [{ entry: a.identifier || '' }], title, languages: [...new Set([lang, ...langs].filter(Boolean))], format: FORMAT[kind] });
   if (kind === 'item') E.refreshItemMetadata(W.pkg, res.identifier, doc.root);
 }
 /** `general/language` of the package: one value per language its files use (md§2.7.1.3). Automatic. */
@@ -92,8 +96,8 @@ function syncPackageLanguages(W) {
 }
 /** Title or language of an item, test or shared text: an attribute of the file; the label follows. */
 function setDocAttr(W, path, name, value) {
-  const doc = structuredClone(docOf(W, path)); if (value) doc.root.attributes[name] = value; else delete doc.root.attributes[name];
-  W.pkg.files.set(path, E.textToBytes(E.serializeXml(doc))); syncAutomatic(W, path);
+  const doc = structuredClone(docOf(W, path)); const prev = doc.root.attributes['xml:lang'] || ''; if (value) doc.root.attributes[name] = value; else delete doc.root.attributes[name];
+  W.pkg.files.set(path, E.textToBytes(E.serializeXml(doc))); syncAutomatic(W, path, name === 'xml:lang' ? prev : undefined);
 }
 
 // --- opening ----------------------------------------------------------------------------------------------------
@@ -181,7 +185,7 @@ function prepareSave(W) {
   const done = E.finalizePackage(pkg);
   for (const r of E.getResources(pkg.manifest.root)) { const p = E.resourceFilePaths(pkg.manifest.root, r)[0]; if (p && pkg.files.has(p)) syncAutomatic(tmp, p); }
   syncPackageLanguages(tmp);
-  const written = E.writePackage(pkg);
+  const written = E.writePackage(pkg, { pretty: true });
   const check = { pkg: { manifest: E.parseManifest(E.bytesToText(written.files.get(E.MANIFEST_PATH))), files: new Map([...written.files].filter(([p]) => p !== E.MANIFEST_PATH)) } };
   const problems = packageProblems(check, check.pkg);
   return { pkg, files: written.files, done, messages: written.messages, problems };

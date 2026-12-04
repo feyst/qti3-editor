@@ -89,7 +89,7 @@ await t.focus('pr-' + i); await t.key('Enter', 'remove');
 t.expect(!(await q(() => qte.files())).includes('media/old-diagram.png') && !(await probs()).some((p) => p.includes('unused')), '“Remove it”: the file is out of the package');
 // the missing file
 await t.focus('vw-missing'); await t.key('Enter', 'view missing');
-t.expect((await q(() => qte.rows())).join() === 'media/root.png' && (await q(() => qte.row('media/root.png'))).used === 'Needed by 1 item', 'Show › Missing: root.png, needed by 1 item');
+t.expect((await q(() => qte.rows())).join() === 'media/root.png' && (await q(() => qte.row('media/root.png'))).used === '1 item needs it', 'Show › Missing: root.png, 1 item needs it');
 await t.axe('missing view');
 await cell('media/root.png', 0);
 t.expect((await t.key('Enter', 'solve')) === 'ms-add', 'Enter on the row: “root.png is missing”, on “Add the file from this computer”');
@@ -107,6 +107,11 @@ await t.focus('vw-missing'); await t.key('Enter'); await cell('media/root.png', 
 t.expect((await q(() => qte.files())).includes('media/root.png') && !(await probs()).some((p) => p.includes('missing')) && /<resource [^>]*identifier="root-5"[^>]*>(?:(?!<\/resource>)[\s\S])*<file href="media\/root.png"\/>/.test(await q(() => qte.manifest())), '“Add the file”: root.png is in the package and listed with root-5');
 t.expect((await status()).includes('root.png added'), 'status says so');
 await done(3);
+// an item without a language: the content language of the package is the first proposal (ADR 0038)
+i = (await probs()).findIndex((p) => p.includes('AUTH-16')); t.expect((await page.textContent(`[data-k="pf-${i}"]`)) === 'Set language: English', 'Problems, item without a language: “Set language: English”, the content language of the package (ADR 0038)');
+await t.focus('pf-' + i); await t.key('Enter', 'set language');
+t.expect((await text('items/seed-8.xml')).includes('xml:lang="en"') && !(await probs()).some((p) => p.includes('AUTH-16')), 'one key: seed-8 has xml:lang="en"');
+await t.key('Control+z', 'undo');
 await t.focus('vw-all'); await t.key('Enter');
 // add files: not used yet is a state
 await t.focus('tb-add'); await t.key('Enter'); await t.axe('add files dialog'); await t.key('Enter', 'add');

@@ -141,7 +141,9 @@ t.expect((await page.evaluate(() => qte.problems())).length === 2, 'still the tw
 // review of the spec analyst (ADR 0038, ADR 0040 point 4)
 const src = await xml('items/wadden-2.xml');
 let pr = await page.evaluate((x) => qte.probe(x.replace(/ xml:lang="[^"]*"/, '')), src);
-t.expect(pr.lang === '' && !pr.out.includes('xml:lang'), 'ADR 0038: an item without xml:lang is written without it, never with a guessed language');
+t.expect(pr.lang === null && !pr.out.includes('xml:lang'), 'ADR 0038: an item without xml:lang is written without it, never with a guessed language');
+pr = await page.evaluate((x) => qte.probe(x.replace(/ xml:lang="[^"]*"/, ' xml:lang=""')), src);
+t.expect(pr.lang === '' && pr.out.includes('xml:lang=""'), 'ADR 0016: xml:lang="" (unknown, on purpose) is kept and written back');
 pr = await page.evaluate((x) => qte.probe(x.replace(/<qti-item-body>[\s\S]*?(<qti-choice-interaction[\s\S]*<\/qti-choice-interaction>)[\s\S]*<\/qti-item-body>/, '<qti-item-body><div class="qti-layout-row"><div class="qti-layout-col5 qti-shared-stimulus" data-stimulus-idref="the-wadden-sea"/><div class="qti-layout-col7">$1</div></div></qti-item-body>')), src);
 t.expect(pr.refs === 'the-wadden-sea:left' && pr.w === 5, 'ADR 0040 point 4: the docking div with the column class on the same element is read as Left, width 5');
 t.expect(/<div class="qti-layout-col5">\s*<div class="qti-shared-stimulus" data-stimulus-idref="the-wadden-sea"><\/div>\s*<\/div>/.test(pr.out), 'and written in the nested form of ADR 0040');
