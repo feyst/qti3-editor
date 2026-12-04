@@ -3,7 +3,8 @@
 Datum: 2026-11-26 · Status: besloten (spec-analist, op vraag van de lead). Aangevuld 2026-11-27
 volgens ADR 0032: regelvorm "bereik" (§2), adaptief-veilige variant (§2a), externe scoring (§5).
 Aangevuld 2026-11-27 op vraag van stap 4: punten n, regelvorm "marge" (§2) en lookup-regels
-(§2.3).
+(§2.3). Aangevuld 2026-12-04: "per gekozen antwoord" alleen voor identifier-responsen, en wat de
+editor bij order, associate, match en gap match doet (§2b).
 
 ## Context
 De standaardtemplates (`match_correct`, `map_response`, `map_response_point`) kennen alleen de
@@ -175,8 +176,29 @@ regel `if <voorwaarde>: FEEDBACK := qti-multiple(qti-variable FEEDBACK, base ide
   - Bestaat er voor R ook een EMPTY-regel, dan schrijft de editor de WRONG-voorwaarde als
     `qti-and(qti-not(qti-is-null(R)), qti-not(<toets>))`, de vorm van C.
   - Zo krijgt een lege respons alleen "leeg" en niet ook "fout". Beide vormen worden herkend.
-- **Per gekozen antwoord**: outcome `FEEDBACK_<R>` met de cardinality van R, en de regel
-  `FEEDBACK_<R> := qti-variable R` (C, punt 3).
+- **Per gekozen antwoord** (aangevuld 2026-12-04): de feedback in een keuze heeft
+  `outcome-identifier="FEEDBACK_<R>"` en als `identifier` de identifier van die keuze. De outcome
+  `FEEDBACK_<R>` is altijd **base-type identifier** en single of multiple, want een
+  feedback-outcome mag niets anders zijn (`info§5.93.1`, `§5.49.1`, `§5.52.1`; SHOW-01). De regel
+  hangt af van de respons R:
+
+  | R (interactie) | Outcome | Regel |
+  |---|---|---|
+  | identifier, single of multiple (choice, hottext, inline choice) | `FEEDBACK_<R>` met de cardinality van R | `FEEDBACK_<R> := qti-variable R` (C, punt 3) |
+  | identifier, **ordered** (order) | `FEEDBACK_<R>` multiple | per keuze X met feedback: if `qti-member(base identifier X, qti-variable R)`: `FEEDBACK_<R> := qti-multiple(qti-variable FEEDBACK_<R>, base identifier X)`. Alleen aangeboden als `min-choices` kleiner is dan het aantal keuzes; anders staat elke keuze altijd in de volgorde en is de keuze uitgeschakeld met reden ("Every answer is part of the order"). |
+  | **pair / directedPair** (associate, match, gap match) | — | Niet in de standaardlaag. *Feedback for this answer* is uitgeschakeld met reden ("In this kind of question an answer is part of a pair; use a rule of your own"). Er is geen operator die een identifier uit een paar haalt; alleen een opsomming van alle paren met X kan het, en die vorm wordt niet herkend. |
+
+  - Waarom: `qti-variable R` geeft het type van R door. Bij ordered of pair zou `FEEDBACK_<R>` geen
+    single/multiple identifier zijn (SHOW-01), of de regel zou een type-fout bevatten (RP-02).
+  - `qti-member` geeft NULL bij een lege respons (`info§2.11.3`, qti-member); dat telt als onwaar,
+    dus geen feedback. `qti-multiple` slaat de NULL-startwaarde over (`info§2.11.3.8`).
+  - In een adaptief item met hintknoppen staan ook deze regels binnen de guard hieronder.
+  - **Gelezen materiaal** met feedback in `qti-simple-associable-choice`, `qti-gap-text` of in een
+    order-keuze met een andere regel blijft ongewijzigd: de RP is dan "eigen regels" (§4).
+  - Herkennen: de member-vorm voor ordered hoort bij de herkende feedbackregels; één
+    `qti-response-condition` per keuze, in de volgorde van de keuzes.
+  - Bron: spec-oordeel stap 5, bevinding A1
+    (`docs/ontwerpen/05-feedback/jury-anon/spec-oordeel.md`).
 - **Op de score**: `SCORE_AT_LEAST_<n>` / `SCORE_BELOW_<n>` met `qti-gte`/`qti-lt` op SCORE. Een
   punt in n wordt `_`.
 
