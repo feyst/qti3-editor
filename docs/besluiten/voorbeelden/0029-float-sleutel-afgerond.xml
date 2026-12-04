@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="float-key-rounded" title="Three notebooks" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="float"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="1">
+    <qti-default-value><qti-value>0</qti-value></qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">
+    <qti-default-value><qti-value>1</qti-value></qti-default-value>
+  </qti-outcome-declaration>
+  <qti-template-declaration identifier="PRICE" cardinality="single" base-type="float"/>
+  <qti-template-processing>
+    <qti-set-template-value identifier="PRICE">
+      <qti-round-to rounding-mode="decimalPlaces" figures="2">
+        <qti-random-float min="1" max="5"/>
+      </qti-round-to>
+    </qti-set-template-value>
+    <qti-set-correct-response identifier="RESPONSE">
+      <qti-round-to rounding-mode="decimalPlaces" figures="2">
+        <qti-product>
+          <qti-variable identifier="PRICE"/>
+          <qti-base-value base-type="float">3</qti-base-value>
+        </qti-product>
+      </qti-round-to>
+    </qti-set-correct-response>
+  </qti-template-processing>
+  <qti-item-body>
+    <p>A notebook costs <qti-printed-variable identifier="PRICE" format="%.2f"/> euro.
+      What do three notebooks cost? <qti-text-entry-interaction response-identifier="RESPONSE" expected-length="6"/> euro</p>
+  </qti-item-body>
+  <qti-response-processing>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-equal-rounded rounding-mode="decimalPlaces" figures="2">
+          <qti-correct identifier="RESPONSE"/>
+          <qti-variable identifier="RESPONSE"/>
+        </qti-equal-rounded>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-base-value base-type="float">1</qti-base-value>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+  </qti-response-processing>
+</qti-assessment-item>

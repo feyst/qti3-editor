@@ -5,7 +5,8 @@ volgens ADR 0032: regelvorm "bereik" (§2), adaptief-veilige variant (§2a), ext
 Aangevuld 2026-11-27 op vraag van stap 4: punten n, regelvorm "marge" (§2) en lookup-regels
 (§2.3). Aangevuld 2026-12-04: "per gekozen antwoord" alleen voor identifier-responsen, en wat de
 editor bij order, associate, match en gap match doet (§2b). Aangevuld 2026-12-04 (ADR 0042): vorm
-"opnieuw proberen" (§2c).
+"opnieuw proberen" (§2c). Aangevuld 2026-12-04 (stap 6): regelvorm "afgerond" voor float-responsen
+(§2d).
 
 ## Context
 De standaardtemplates (`match_correct`, `map_response`, `map_response_point`) kennen alleen de
@@ -19,7 +20,8 @@ editorkeuze binnen de spec.
 ### 1. Wanneer welke vorm
 - **Template**: precies één interactie, met responsvariabele `RESPONSE`, `adaptive="false"`, geen
   feedback- of lookup-regels, en een regel die een template exact nadoet: match met n = 1,
-  mapping of area mapping. Bereik, marge en match met n ≠ 1 hebben geen template en gebruiken
+  mapping of area mapping. Bereik, marge, afgerond (§2d) en match met n ≠ 1 hebben geen template
+  en gebruiken
   altijd de standaardvorm, ook bij één interactie. Dat blijft zoals in ADR 0014 en ADR 0020 §3: de templates werken in elke
   conforme player.
 - **Standaardvorm (dit ADR)**: alle andere niet-adaptieve items. Dat zijn items met twee of meer
@@ -66,7 +68,8 @@ editorkeuze binnen de spec.
    | anders `qti-mapping` | if `not(isNull(R))`: SCORE := sum(SCORE, `qti-map-response` R) | `map_response` |
    | **bereik** (slider; de auteur koos "A range", ADR 0032 punt 2) | if `and(gte(R, lo), lte(R, hi))`: SCORE := sum(SCORE, float n) | — (eigen vorm) |
    | **marge** (integer/float met `qti-correct-response`; de auteur koos "± t" of "± t %") | if `equal[tolerance](correct(R), R)`: SCORE := sum(SCORE, float n) | — (eigen vorm) |
-   | anders `qti-correct-response` | if `match(R, correct(R))`: SCORE := sum(SCORE, float n) | `match_correct` (bij n = 1) |
+   | **afgerond** (R single **float** met een sleutel, zonder marge; §2d) | if `equalRounded[decimalPlaces, d](correct(R), R)`: SCORE := sum(SCORE, float n) | — (eigen vorm) |
+   | anders `qti-correct-response` (niet float) | if `match(R, correct(R))`: SCORE := sum(SCORE, float n) | `match_correct` (bij n = 1) |
    | geen van vijf | geen regel (AUTH-01 meldt het) | — |
 
    **Punten n** bij match, bereik en marge: de `qti-base-value` in de `qti-sum` is een float n > 0
@@ -167,7 +170,8 @@ elkaar. Hun voorstellen zijn inhoudelijk gelijk; dit is de gekozen vorm.
 **Markeringen.** FEEDBACK is `multiple identifier`. Per vraag R en per gekozen moment komt er één
 regel `if <voorwaarde>: FEEDBACK := qti-multiple(qti-variable FEEDBACK, base identifier <mark>)`.
 - **Goed**, mark `<R>_RIGHT`: dezelfde toets als de scoringsregel van R. Dat is `qti-match`
-  (correct), `qti-equal` (marge) of `qti-and(gte, lte)` (bereik). Bij mapping en area mapping
+  (correct), `qti-equal` (marge), `qti-equal-rounded` (afgerond, §2d) of `qti-and(gte, lte)`
+  (bereik). Bij mapping en area mapping
   bestaat geen goed/fout per vraag; daar werkt "score at least" op SCORE.
 - **Fout**, mark `<R>_WRONG`: standaard "fout of leeg", dus
   `qti-or(qti-is-null(R), qti-not(<toets>))`.
@@ -301,6 +305,74 @@ Xerces, en de regelcatalogus meldt niets. Met de item-sessie van `packages/qti-m
 | C | 1–3. VENUS, JUPITER, VENUS | elke poging één keer [RESPONSE_1_WRONG], na poging 3 completed (grens 3) |
 | D | 1–2. hint, hint; 3. leeg | [HINT_HINT_1] één keer; bij de lege inzending [RESPONSE_1_WRONG], niet af |
 
+### 2d. Float-responsen: regelvorm "afgerond" (2026-12-04, stap 6)
+**Probleem.** Een sleutel die template processing uitrekent, heeft vaak een afrondingsstaart:
+prijs 1,05 × 3 is als float `3.1500000000000004`. De kandidaat typt `3.15`. De vorm "match" uit
+§2 vergelijkt exact en geeft dan 0 punten voor het goede antwoord. Ontwerp 2 van stap 6 vond dit
+in de trekkingentabel (`7.109999999999999`).
+
+**Spec.**
+- `qti-match` "should not be used to compare subexpressions with base-types of float"
+  (`info§2.11.3.28`). Dat geldt ook voor `match_correct`, want dat template is een `qti-match`
+  (`info§2.5.1#RPTemplate`). Voor floats zijn `qti-equal` en `qti-equal-rounded` bedoeld
+  (`info§2.11.3.3`, `info§2.11.3.4`). EXPR-03 meldt het al bij een uitgeschreven `qti-match`.
+- `qti-equal-rounded` rondt **beide** operanden af en vergelijkt dan (`info§2.11.3.4`,
+  `info§5.47`). Het attribuut `rounding-mode` heeft als default `significantFigures` (XSD,
+  `EqualRoundedDType`). De editor moet `decimalPlaces` dus altijd uitschrijven.
+- `qti-round-to` levert de float die, als decimale tekst, de afgeronde waarde is
+  (`info§2.11.3.43`). `round-to(3.1500000000000004, 2)` is dus dezelfde float als `3.15`.
+- `qti-equal` zonder tolerantie (mode `exact`) lost het niet op: het vergelijkt even exact als
+  match.
+
+**Besluit.** Dit is een editorkeuze; de spec schrijft geen vorm voor.
+1. **Scoring.** Een responsvariabele R, single, base-type **float**, met een sleutel en zonder
+   marge, krijgt nooit `match` of `match_correct`. De regel wordt:
+   `qti-response-if` → `qti-equal-rounded rounding-mode="decimalPlaces" figures="d"` met de
+   operanden `qti-correct R` en `qti-variable R`. Daarna komt dezelfde
+   `qti-set-outcome-value SCORE` als bij match.
+   Dit geldt voor een vaste sleutel (`qti-correct-response`) en voor een berekende sleutel
+   (`qti-set-correct-response`).
+2. **Sleutel afronden.** Een berekende sleutel voor een float-respons schrijft de editor als
+   `qti-set-correct-response` → `qti-round-to rounding-mode="decimalPlaces" figures="d"` om de
+   formule. Dat is niet nodig voor de score (punt 1 rondt zelf af). Het zorgt wel dat de getoonde
+   oplossing (`show-solution`) `3.15` is en niet `3.1500000000000004`.
+3. **Aantal decimalen d.** De auteur ziet dit als *Decimals in the answer*. De standaard:
+   - bij een vaste sleutel: het aantal decimalen zoals de auteur de sleutel typte (`12.5` → 1;
+     `12` → 0);
+   - bij een berekende sleutel: 2.
+
+   De UI zegt wat het betekent: "Counts as right when it rounds to 3.15". Dus 3,145 tot en met
+   3,1549… telt goed.
+4. **Marge blijft.** Kiest de auteur "± t" of "± t %", dan blijft het de vorm "marge" van §2.
+   Afgerond is alleen de standaard zonder marge.
+5. **Integer-responsen** houden "match": hun rekenkunde is exact. Een float-formule voor een
+   integer-respons is een typefout (TPL-01).
+6. **Feedback** (§2b): de "goed"-toets van zo'n R is dezelfde `qti-equal-rounded`.
+7. **Bij openen** herkent de editor de vorm volgens §4. Een bestaande match-regel of
+   `match_correct` op een float-respons blijft herkend. De editor schrijft hem pas om bij de
+   eerstvolgende wijziging van de scoring van die vraag, met een melding. EXPR-03 meldt hem
+   intussen als warning.
+
+**Catalogus.** EXPR-03 is uitgebreid naar de standaardtemplates. `match_correct`, `CC2_match`
+en `CC2_match_basic` met een float-`RESPONSE` krijgen dezelfde warning als een uitgeschreven
+`qti-match`. Er komt geen aparte regel voor de afrondingsstaart: met de vorm "afgerond" kan hij
+geen 0 punten meer geven, en elke exacte vergelijking van floats valt onder EXPR-03.
+
+**Nagerekend.** Voorbeeld `voorbeelden/0029-float-sleutel-afgerond.xml`: prijs `round-to(random-float
+1–5, 2)`, sleutel `round-to(prijs × 3, 2)`, een text entry float, en de regel `equal-rounded` met
+d = 2. Het is geldig volgens libxml2 en Xerces, en de regelcatalogus meldt niets. Met de prijs vast op 1,05
+in `rp.createItemSession`:
+
+| Vorm | Sleutel | 3.15 | 3.154 | 3.145 | 3.155 | 3.16 | leeg | Catalogus |
+|---|---|---|---|---|---|---|---|---|
+| match, sleutel niet afgerond (oud) | 3.1500000000000004 | **0** | 0 | 0 | 0 | 0 | 0 | EXPR-03 |
+| equal-rounded, sleutel afgerond (dit besluit) | 3.15 | 1 | 1 | 1 | 0 | 0 | 0 | — |
+| equal-rounded, sleutel niet afgerond | 3.1500000000000004 | 1 | 1 | 1 | 0 | 0 | 0 | — |
+| match, sleutel afgerond | 3.15 | 1 | 0 | 0 | 0 | 0 | 0 | EXPR-03 |
+
+`match_correct` met een float-`RESPONSE` geeft vandaag geen melding; dat is het gat dat de
+uitbreiding van EXPR-03 dicht.
+
 ### 3. Declaraties
 - `SCORE`: float, single, `qti-default-value` 0, en `normal-maximum` = MAXSCORE. Dat laatste is
   nodig voor `qti-outcome-maximum` en normalisatie op toetsniveau (ADR 0021).
@@ -308,7 +380,7 @@ Xerces, en de regelcatalogus meldt niets. Met de item-sessie van `packages/qti-m
   in de RP gezet. Na de terugzetting houdt hij zijn default, dus AUTH-06 meldt niets bij een
   printed variable.
 - **Maximum per responsvariabele**:
-  - match, bereik en marge: n (de punten in de regel; standaard 1);
+  - match, bereik, marge en afgerond: n (de punten in de regel; standaard 1);
   - mapping of area mapping met `upper-bound`: die `upper-bound`;
   - mapping of area mapping zonder `upper-bound`, single: het grootste van de `mapped-value`'s en
     `default-value`, minstens 0;
@@ -331,6 +403,10 @@ Xerces, en de regelcatalogus meldt niets. Met de item-sessie van `packages/qti-m
   - een marge-regel geldt alleen als herkend als de mode `absolute` of `relative` is, de
     tolerantie geldig is (één of twee getallen ≥ 0), de operanden in de volgorde correct, variable
     staan en R single integer/float is met één sleutelwaarde;
+  - een afgerond-regel geldt alleen als herkend als hij exact de vorm van §2d heeft:
+    `rounding-mode="decimalPlaces"`, `figures` een geheel getal ≥ 0, de operanden in de volgorde
+    correct, variable, en R single float met één sleutelwaarde (of een sleutel uit
+    `qti-set-correct-response`);
   - de punten n moeten > 0 zijn;
   - daarna alleen lookup-regels volgens §2.3;
   - daarna alleen feedbackregels volgens §2b. Bij hintknoppen staan ze samen binnen precies één

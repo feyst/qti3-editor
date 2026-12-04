@@ -65,6 +65,31 @@ Valkuilen:
 - Zichtbaarheid via `template-identifier` werkt alleen met een templatevariabele van base-type
   **identifier**, single of multiple (SHOW-01). Getallen kun je dus niet direct gebruiken om iets te
   tonen; daarvoor zet je in template processing een identifier-variabele.
+- **Valkuil voor de bouw (aangevuld 2026-12-04): bij een keuze moet de templatevariabele de
+  identifier van de keuze zelf bevatten.** Met `show-hide="show"` is een keuze zichtbaar als de
+  variabele "matches, or contains, the identifier of the choice" (`info§5.132.4`; zelfde tekst
+  voor de andere keuze-elementen, bv. `info§5.55.3` voor `qti-gap`). Een schakelaar met een vaste
+  waarde als `YES`/`SHOW` toont de keuze dus **nooit** (en verbergt hem nooit bij `hide`); de
+  XSD en SHOW-01 vangen dat niet, want het type klopt.
+  - Een `qti-template-block`/`-inline` heeft wel een eigen `identifier` (`info§5.145.3`,
+    `info§5.155`): daar is de waarde die identifier, niet die van iets erbinnen.
+  - Juiste vormen: per element een variabele die de identifier krijgt of NULL blijft
+    (`If cond: SHOW_D := D`), of één `multiple`-variabele waar de identifiers aan worden
+    toegevoegd (`qti-multiple` negeert NULL, `info§2.11.3.8`). Een "else"-waarde als `NONE` mag,
+    zolang geen keuze of blok die identifier heeft.
+  - **Eén gedeelde lijst over interacties heen** is alleen veilig als keuze-identifiers in het hele
+    item uniek zijn. De spec eist dat ("must not be used by any other choice or item variable",
+    `info§5.132.1`), maar de XSD niet, ID-01 controleert het alleen binnen één interactie, en items
+    van elders hergebruiken vaak `A`, `B`, `C` per interactie. Dan toont "B alleen als a even is"
+    in vraag 1 ook B in vraag 2. De editor maakt per interactie een eigen variabele, of controleert
+    die uniekheid voordat hij een gedeelde lijst gebruikt.
+  - De naam van de hulpvariabele (`SHOW_D`) deelt de naamruimte met alle identifiers (DECL-01).
+- **Berekende sleutel bij een float-respons (aangevuld 2026-12-04).** `1.05 × 3` is als float
+  `3.1500000000000004`; `match`/`match_correct` geeft dan 0 voor het goede antwoord `3.15`.
+  `qti-match` hoort niet op floats (`info§2.11.3.28`, EXPR-03). De editor scoort een float-respons
+  met `qti-equal-rounded` (`rounding-mode="decimalPlaces"` expliciet, want de default is
+  `significantFigures`) en rondt de berekende sleutel af met `qti-round-to`: ADR 0029 §2d.
+  `qti-equal` zonder tolerantie lost het niet op (mode `exact`).
 - `qti-template-block`/`-inline` mogen **geen interacties** bevatten (SHOW-02).
 - Een verborgen hottext blijft als gewone tekst zichtbaar, alleen niet selecteerbaar
   (`info§5.65#Data_HotText`); andere verborgen keuzes verdwijnen.
