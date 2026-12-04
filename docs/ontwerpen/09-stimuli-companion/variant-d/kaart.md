@@ -44,7 +44,7 @@ andere stap, de ingang staat er wel.
 | plaats: hier (`data-stimulus-idref` + `class="qti-shared-stimulus"`, ADR 0015) | idem › *In the text, at a fixed spot*; Alt+↑/↓ verplaatst het kader tussen de alinea's. Een tekst die uit het item zelf komt (pad 1) blijft zo op zijn plek staan | gebouwd |
 | plaats: links / rechts (`qti-layout-row`, `qti-layout-colN`, ADR 0040) | idem › *Left of the question* / *Right of the question*; *Width of the text*: 4, 5, 6, 7 of 8 van 12; zin over de terugval zonder lay-out-CSS | gebouwd |
 | meer stimuli naast de vraag | één kolom met de docking-`div`'s in de volgorde van de refs (ADR 0040 punt 5); links en rechts mengen kan niet: de tweede volgt de eerste | gebouwd |
-| herkennen bij openen (ADR 0040 punt 4) | precies één rij, twee kolommen samen twaalf, één met alleen docking-elementen → *Left*/*Right*; anders gewone lay-out met "hier" | gebouwd (round-trip getest) |
+| herkennen bij openen (ADR 0040 punt 4) | precies één rij, twee kolommen samen twaalf, één met alleen docking-elementen (of de docking-`div` met de kolomklasse op hetzelfde element) → *Left*/*Right*; anders gewone lay-out met "hier" | gebouwd (round-trip getest) |
 | samen zien | het item toont de tekst altijd op de gekozen plek; *As the student sees it* verbergt de editor-labels | gebouwd |
 | apart bewerken | Enter op het kader, *Open the shared text*, kolomkop in het deelblad of het pakketpaneel → de stimulus als document | gebouwd |
 | welke items gebruiken deze stimulus | altijd zichtbaar: in het kader ("used by 4 items"), in de balk boven de stimulus (met links naar de items), in Properties (met de plaats per item), in de voet van de kolom ("4 of 6") en in het pakketpaneel ("used by 4") | gebouwd |

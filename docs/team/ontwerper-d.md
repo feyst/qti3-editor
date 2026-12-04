@@ -14,9 +14,9 @@ Twee varianten D, in opdracht van de lead (2026-12-04), niet committen:
   material) op pakketniveau; in het item is de gedeelde tekst een gekoppeld object dat je in de bron bewerkt
   (Enter), met de vraag "used by n items" bij de eerste toets en een kopie voor één item als uitweg; plaats per
   item volgens ADR 0015/0040; Problems met reparatie voor STIM-01 en PKG-03. `index.html`, `kaart.md`,
-  `rationale.md`, `bron/README.md`. Groen: per engine 119 controles, 40 axe-staten (ook donker en forced
+  `rationale.md`, `bron/README.md`. Groen: per engine 122 controles, 40 axe-staten (ook donker en forced
   colors), 138 XML (beide engines) geldig in libxml2 en Xerces, `build.mjs --check` OK.
-- Beide opgeleverd aan de lead.
+- Beide opgeleverd aan de lead. Review van spec-analist op stap 9 (ADR 0038 xml:lang niet raden; ADR 0040 punt 4 dock op het kolomelement herkennen; links/rechts is één kolom per item) is verwerkt en getest.
 
 ## Bezig
 Niets. Geen onaffe bestanden.

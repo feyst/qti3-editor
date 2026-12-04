@@ -88,16 +88,18 @@ const compKey = (c, col) => (c[col] ? JSON.stringify(c[col]) : '');
 // blocks; 'left'/'right' is the form of impl §3.7.7 (ADR 0040): one qti-layout-row with two columns, the docks in one.
 function readItem(xml, path) {
   const root = parse(xml, path);
-  const it = { kind: 'item', path, id: root.getAttribute('identifier'), title: root.getAttribute('title') || '', lang: root.getAttribute('xml:lang') || 'en', refs: [], w: 6, blocks: [], q: null, comp: readComp(root) };
+  const it = { kind: 'item', path, id: root.getAttribute('identifier'), title: root.getAttribute('title') || '', lang: root.getAttribute('xml:lang') || '', refs: [], w: 6, blocks: [], q: null, comp: readComp(root) };
   it.refs = kids(root, 'qti-assessment-stimulus-ref').map((r) => ({ id: r.getAttribute('identifier'), href: r.getAttribute('href'), title: r.getAttribute('title') || '', place: 'player' }));
   let body = kid(root, 'qti-item-body');
   const row = kids(body).length === 1 && kid(body, 'div') && /\bqti-layout-row\b/.test(kid(body, 'div').getAttribute('class') || '') ? kid(body, 'div') : null;
   if (row) {
     const cols = kids(row, 'div'); const wOf = (c) => +(/\bqti-layout-col(\d+)\b/.exec(c.getAttribute('class') || '') || [])[1];
-    const onlyDocks = (c) => kids(c).length > 0 && kids(c).every((d) => d.hasAttribute('data-stimulus-idref'));
+    // ADR 0040 point 4: a column with only docking elements, or the column that is the docking element itself
+    const docksOf = (c) => (c.hasAttribute('data-stimulus-idref') && kids(c).length === 0 ? [c] : kids(c).length > 0 && kids(c).every((d) => d.hasAttribute('data-stimulus-idref')) ? kids(c) : []);
+    const onlyDocks = (c) => docksOf(c).length > 0;
     if (cols.length === 2 && wOf(cols[0]) + wOf(cols[1]) === 12 && (onlyDocks(cols[0]) || onlyDocks(cols[1]))) {
       const si = onlyDocks(cols[0]) ? 0 : 1; it.w = wOf(cols[si]);
-      for (const d of kids(cols[si])) { const r = it.refs.find((r) => r.id === d.getAttribute('data-stimulus-idref')); if (r) r.place = si === 0 ? 'left' : 'right'; }
+      for (const d of docksOf(cols[si])) { const r = it.refs.find((r) => r.id === d.getAttribute('data-stimulus-idref')); if (r) r.place = si === 0 ? 'left' : 'right'; }
       body = cols[1 - si];
     }
   }
@@ -121,7 +123,7 @@ function writeItem(it) {
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="${QTI_NS} https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
     identifier="${esc(it.id)}" title="${esc(it.title)}"
-    adaptive="false" time-dependent="false" xml:lang="${esc(it.lang)}">
+    adaptive="false" time-dependent="false"${it.lang ? ` xml:lang="${esc(it.lang)}"` : ''}>
   <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
     <qti-correct-response>
       <qti-value>${esc(it.q.correct)}</qti-value>
@@ -140,14 +142,14 @@ ${body}
 function readStim(xml, path) {
   const root = parse(xml, path);
   const cat = kid(root, 'qti-catalog-info');
-  return { kind: 'stim', path, id: root.getAttribute('identifier'), title: root.getAttribute('title') || '', lang: root.getAttribute('xml:lang') || 'en', sheets: kids(root, 'qti-stylesheet').map((s) => s.getAttribute('href')), blocks: readBlocks(kid(root, 'qti-stimulus-body')), catalog: cat ? new XMLSerializer().serializeToString(cat).replace(/ xmlns="[^"]+"/, '') : '' };
+  return { kind: 'stim', path, id: root.getAttribute('identifier'), title: root.getAttribute('title') || '', lang: root.getAttribute('xml:lang') || '', sheets: kids(root, 'qti-stylesheet').map((s) => s.getAttribute('href')), blocks: readBlocks(kid(root, 'qti-stimulus-body')), catalog: cat ? new XMLSerializer().serializeToString(cat).replace(/ xmlns="[^"]+"/, '') : '' };
 }
 function writeStim(st) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-stimulus xmlns="${QTI_NS}"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="${QTI_NS} https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_stimulusv3p0p1_v1p0.xsd"
-    identifier="${esc(st.id)}" title="${esc(st.title)}" xml:lang="${esc(st.lang)}">
+    identifier="${esc(st.id)}" title="${esc(st.title)}"${st.lang ? ` xml:lang="${esc(st.lang)}"` : ''}>
 ${st.sheets.map((h) => `  <qti-stylesheet href="${esc(h)}" type="text/css"/>\n`).join('')}  <qti-stimulus-body>
 ${blocksXml(st.blocks, '    ')}
   </qti-stimulus-body>
