@@ -16,19 +16,21 @@ De items hebben alle dezelfde kop; die staat één keer onderaan.
 
 **Wat we zeker weten en wat niet**
 
-| # | Onderwerp | Zekerheid |
-|---|---|---|
-| 1 | `qti-variable` naar een contextvariabele of een niet-gedeclareerde variabele laat `processResponse()` crashen | zeker, beide engines |
-| 2 | `max-choices` wordt in Chromium niet afgedwongen; in WebKit verdwijnen eerdere keuzes | Chromium zeker; WebKit alleen in Playwright gezien, nog niet in Safari zelf |
-| 3 | Tekstinvoer heeft geen toegankelijke naam | zeker, beide engines |
-| 4 | Pijltjestoetsen doen niets in een radiogroep | zeker, beide engines |
+| # | Onderwerp | Zekerheid | Grond voor "expected" (spec-analist) |
+|---|---|---|---|
+| 1 | `qti-variable` naar een contextvariabele of een niet-gedeclareerde variabele laat `processResponse()` crashen | zeker, beide engines | **spec** voor `QTI_CONTEXT` (MUST NOT); spec, maar vaag, voor de default van een contextvariabele; **geen spec** voor een niet-gedeclareerde variabele (dat item is zelf ongeldig) |
+| 2 | `max-choices` wordt in Chromium niet afgedwongen; in WebKit verdwijnen eerdere keuzes | Chromium zeker; WebKit alleen in Playwright gezien, nog niet in Safari zelf | **spec** voor WebKit (een keuze binnen het maximum mag niet verdwijnen); de spec **laat open** of een keuze boven het maximum geweigerd of gemeld wordt |
+| 3 | Tekstinvoer heeft geen toegankelijke naam | zeker, beide engines | **spec** (Implementation Guide, SHOULD): `aria-label`/`aria-labelledby` zijn toegestaan en horen in de presentatie te komen. Onze eerdere bewering "geen `aria-label` in het schema" was **fout** |
+| 4 | Pijltjestoetsen doen niets in een radiogroep | zeker, beide engines | **geen spec-eis** en geen WCAG-fout; alleen WAI-ARIA APG (niet-normatief) |
 
 Eerder stond in de spike-notitie dat `qti-custom-operator` de crash van punt 1 veroorzaakte. Dat was
 fout: een custom operator zonder geregistreerde implementatie geeft een lege waarde en een
 waarschuwing in de console, en dat is goed gedrag. Daar is geen issue voor.
 
-De spec-verwijzingen zijn op elementnaam; de paragraafnummers moet de spec-analist nalopen voor we
-iets indienen.
+**Spec-verwijzingen nagelopen** door de spec-analist op 2026-12-04, tegen de ASI 3.0.1-XSD, het
+Information Model (`info`) en de Implementation Guide (`impl`). Onder elk issue staat een blok
+**Spec-toets** in het Nederlands. Dat blok is voor ons en hoort niet in de tekst die we indienen. Waar
+het "What we expected" niet klopte, is de Engelse tekst aangepast.
 
 ---
 
@@ -85,10 +87,45 @@ iets indienen.
 
 **What we expected**
 
-- A context variable takes the value the delivery system gives it, or else its default value
-  (`qti-context-declaration` with `qti-default-value`).
-- A variable the player cannot resolve evaluates to NULL; response processing goes on and the
-  item session ends in a defined state.
+- References to the built-in `QTI_CONTEXT` and its fields succeed: "any references within an item
+  or an assessment to the QTI_CONTEXT variable, or to the three built-in fields, must succeed i.e.
+  it MUST NOT result in a null pointer exception" (Information Model §2.2.2.1, also §4.1.10).
+- A declared context variable is an item variable (§2.2.2) and can be read in response processing
+  (§5.34). Without a value from the delivery system we would expect its `qti-default-value`; the
+  spec says only that "the point at which a variable is set to its default value varies depending
+  on the type of context variable" (§5.34.4).
+- For an identifier that is not declared we ask for robustness, not conformance: such an item is
+  invalid ("All variables must be declared", §2.2.2; §7.47.1). Reporting the problem instead of
+  throwing would help authoring tools.
+
+**Spec-toets** (niet indienen):
+- Paragrafen:
+  - `info§2.2.2#Variables`;
+  - `info§2.2.2.1#IV_Context` (QTI_CONTEXT, MUST NOT);
+  - `info§4.1.10#RootAttribute_AssessmentItem_qti-context-declaration` ("must be fully resolved
+    prior to any further processing");
+  - `info§5.34#Data_ContextDeclaration`;
+  - `info§5.34.4#DataAttribute_ContextDeclaration_qti-default-value`;
+  - `info§7.47#Derived_Variable` en `§7.47.1`.
+- Wat de spec eist en wat niet:
+  - De crash op `QTI_CONTEXT` is een **spec-schending**.
+  - Dat `LEVEL` niet als variabele bestaat, is dat ook: een contextvariabele is een itemvariabele.
+  - Dat de default gebruikt wordt, is een **redelijke lezing**. De spec zegt alleen dat het moment
+    "varies". Het is geen harde eis; daarom staat het in de tekst als "we would expect".
+  - "Evaluates to NULL" voor een niet-gedeclareerde variabele staat **niet in de spec**. Het item is
+    ongeldig, en de spec beschrijft geen gedrag voor ongeldige items. Daarom heb ik het
+    geherformuleerd als verzoek om robuustheid. Voorstel: haal "or an undeclared identifier" uit
+    de titel.
+- **Het voorbeeld voor `QTI_CONTEXT` is zelf ongeldig.** `<qti-variable identifier="QTI_CONTEXT"/>`
+  direct in `qti-match` vergelijkt een record met een identifier (`info§2.11`, EXPR-01).
+  - Test opnieuw met een geldige vorm: `<qti-match><qti-field-value
+    field-identifier="candidateIdentifier"><qti-variable identifier="QTI_CONTEXT"/></qti-field-value><qti-base-value
+    base-type="string">…</qti-base-value></qti-match>`.
+  - Neem die vorm op in het issue. De melding "reading 'QTI_CONTEXT'" komt waarschijnlijk vóór de
+    typecontrole, maar dat moeten we zien.
+- Eigen bevinding: onze `validate` meldt een `qti-variable` naar een niet-gedeclareerde identifier
+  **niet** (nagegaan met een item met `NOPE`: alleen AUTH-01). Dat is een gat in de catalogus;
+  gemeld aan de lead.
 
 **Why it matters to us:** an editor preview cannot let one item take the whole attempt down. We
 now catch the exception around `processResponse()`.
@@ -135,13 +172,36 @@ in WebKit
 
 **What we expected**
 
+- A choice made within the maximum stays selected. The candidate's task is "to select one or more
+  of the choices, up to a maximum of max-choices" (Implementation Guide §3.2.2). In WebKit a
+  second choice under `max-choices="2"` replaces the first, so the response no longer is what the
+  candidate selected.
 - The same response in both browsers for the same steps.
-- For the maximum, either of two behaviours, documented: the extra choice is refused, or it is
-  accepted and the interaction reports itself invalid. `max-choices` is "the maximum number of
-  choices that the candidate is allowed to select" (`qti-choice-interaction`).
+- For a choice above the maximum, either of two behaviours, documented. `max-choices` is "the
+  maximum number of choices that the candidate is allowed to select" (Information Model §5.30.2).
+  The spec does not say whether an extra choice is refused, or accepted and reported as invalid.
+  It does provide a message "upon violation of the max-choices constraint"
+  (`data-max-selections-message`, §5.30.6). With `validate-responses="false"` "invalid responses
+  may be accepted" (§7.19.7).
 
 **Not sure:** the WebKit result was seen in Playwright's WebKit build only, with the mouse and with
 the keyboard. We have not yet repeated it in Safari.
+
+**Spec-toets** (niet indienen):
+- Paragrafen:
+  - `info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices` (de cardinality multiple
+    in het voorbeeld klopt: "greater than 1 … must be bound to a response with multiple
+    cardinality");
+  - `info§5.30.6#DataCharacteristic_ChoiceInteraction.Attr_data-max-selections-message`;
+  - `info§7.19.7#DerivedCharacteristic_ItemSessionControl.Attr_validate-responses`;
+  - `impl§3.2.2#h.j9nu1oa1tu3b`.
+- **WebKit** is een spec-fout: een keuze binnen het maximum verdwijnt.
+- **Chromium** (accepteren, ongeldig melden, met melding) is een verdedigbare lezing.
+  - §5.30.6 gaat ervan uit dat het maximum overschreden kan worden.
+  - §7.19.7 staat ongeldige antwoorden toe zonder `validate-responses`.
+  - §5.30.2 ("allowed to select") kan ook gelezen worden als "weigeren".
+  - **De spec laat dit open.** Daarom vragen we in de tekst om documentatie, niet om één gedrag.
+- "Same response in both browsers" is geen spec-eis, maar wel een redelijke verwachting.
 
 ---
 
@@ -169,14 +229,48 @@ critical)
 - axe reports `label` (critical) for `qti-text-entry-interaction` › `input`.
 - The input in the shadow root is
   `<input part="input" spellcheck="false" autocomplete="off" name="RESPONSE" type="text" maxlength="1000">`.
-- `aria-label` or `data-aria-label` on `qti-text-entry-interaction` is not passed on to the input.
+- `aria-label="Water level in metres"` on `qti-text-entry-interaction` is not passed on to the
+  input. The same holds for `aria-labelledby` pointing at an element in the item body.
 - With `placeholder-text="metres"` the input gets `placeholder="metres"` and axe is silent, but a
-  placeholder is a weak name and the QTI attribute is meant as a hint.
+  placeholder is a weak name.
 
-**What we expected:** a way to give the input a name. The QTI 3.0.1 schema has no `aria-label` on
-`qti-text-entry-interaction`, so an author cannot supply one in valid QTI; the player would have
-to derive it (from the surrounding sentence, or a default such as "Answer") or accept one from the
-host page.
+**What we expected:** the author's label reaches the input.
+- In QTI 3.0.1 `qti-text-entry-interaction` may carry `aria-label` and `aria-labelledby` (class
+  ARIABaseEmpty, Information Model §7.1.5 and §7.1.6). The item below is valid against
+  `imsqti_asiv3p0p1_v1p0.xsd`:
+  `<qti-text-entry-interaction response-identifier="RESPONSE" aria-label="Water level in metres"/>`.
+- The Implementation Guide lists `aria-label` and `aria-labelledby` in the subset of ARIA used in
+  assessment content (§5.1). It says that "web-based text alternative content (like aria-label …)
+  should be delivered in the presentation markup, regardless of any specific PNP settings"
+  (§5.1.1).
+- `aria-labelledby` points at an element outside the shadow root, and an ID reference does not
+  cross that boundary. The player would have to resolve it itself, for instance by copying the
+  text into `aria-label` on the input, or by using `ElementInternals`.
+- Without an author's label a default name would still help (WCAG 2.2 SC 4.1.2 and 3.3.2).
+
+**Spec-toets** (niet indienen):
+- **De bewering in de vorige versie was fout.** In de 3.0.1-XSD erft
+  `TextEntryInteractionDType` van `BaseSequenceXBaseEmptyDType`, en die van `ARIABaseEmptyDType`.
+  Daarin staan `role`, `aria-label`, `aria-labelledby`, `aria-describedby` en andere.
+  - Nagerekend: een item met `aria-label` op de ene en `aria-labelledby` op de andere
+    text-entry-interactie is geldig in libxml2 en in Xerces.
+  - Paragrafen: `info§7.1.5#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-label`,
+    `info§7.1.6#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-labelledby`, `info§5.162#Data_TextEntryInteraction`,
+    `impl§5.1` (lijst van de ARIA-subset; het anker in het document is kapot: `#h.97nurriqqw6`),
+    `impl§5.1.1#h.fdgbnn6qmtpr` ("should be delivered").
+- De sterkte van de eis is **SHOULD** (Implementation Guide), geen MUST.
+- Andere wegen, en waarom ze niet werken:
+  - **Een prompt** kan niet. `qti-text-entry-interaction` is inline en heeft een lege
+    inhoud; `qti-prompt` hoort alleen bij blokinteracties (BasePromptInteraction).
+  - **Het QTI-attribuut `label`** is voor auteurssystemen ("application specific data",
+    `info§5.17.5`), niet voor de kandidaat.
+  - **`placeholder-text`** is bedoeld om de interactie "in speech based environments" te
+    verwoorden (`info§5.162.6#DataCharacteristic_TextEntryInteraction.Attr_placeholder-text`). Dat
+    is dus geen naam, maar het is meer dan een visuele hint. Daarom is "meant as a hint" uit de
+    tekst gehaald.
+- `data-aria-label` is geen QTI-attribuut. Ik heb het uit het issue gehaald.
+- Gevolg voor ons: onze editor kan een naam voor een tekstvak gewoon als `aria-label` schrijven.
+  De a11y-catalogus in de matrix behandelt dat al via de ARIA-lijst (ADR 0043).
 
 ---
 
@@ -210,9 +304,25 @@ a tab stop
 - Tab: focus on A. ArrowDown and ArrowRight: focus stays on A, nothing is selected.
 - Tab: focus on B. Space: B is selected. Tab: focus on C.
 
-**What we expected:** the keyboard pattern that goes with `radiogroup` (WAI-ARIA Authoring
-Practices): one tab stop for the group, arrow keys move the focus and the selection between the
-radios. A screen reader announces "radio button, 1 of 3", and its user will press the arrows.
+**What we expected:** the keyboard pattern that the WAI-ARIA Authoring Practices give for a radio
+group: one tab stop for the group, and arrow keys that move focus and selection between the radios.
+A screen reader announces "radio button, 1 of 3", and its users will press the arrows.
+
+This is a request, not a conformance report. The choices can be operated with Tab and Space, so
+WCAG 2.1.1 (Keyboard) is met. QTI itself says nothing about keyboard patterns. The Authoring
+Practices are guidance, not a standard.
+
+**Spec-toets** (niet indienen):
+- **Geen QTI-eis.** Information Model en Implementation Guide zeggen niets over toetsenbordgedrag
+  van een choice interaction. Er staat ook niets over pijltjestoetsen of tab stops (nagezocht op
+  "arrow", "keyboard" en "tab stop").
+  - `impl§5.1` verwijst algemeen naar WCAG 2.0 AA en ARIA 1.0. `radiogroup` staat alleen als
+    rolwaarde in de ARIA-enumeratie.
+- **Geen WCAG-fout.**
+  - SC 2.1.1 eist dat alles met het toetsenbord kan; Tab en Space doen dat.
+  - SC 2.4.3 (focusvolgorde) is ook in orde.
+- **Wel ARIA APG** ("Radio Group Pattern"). Die is niet-normatief. Daarom heb ik de tekst
+  herschreven als verzoek. De titel mag blijven.
 
 ---
 
@@ -234,3 +344,21 @@ Deze horen eerder in een vraag aan Citolab dan in een melding:
 - `processResponse()` geeft `true` terug bij een antwoord onder `min-choices` (en scoort de
   poging) en `false` bij een antwoord boven `max-choices`.
 - `shuffleInteractions()` zonder seed geeft telkens dezelfde volgorde.
+
+**Spec-toets bij de kleinere waarnemingen** (spec-analist):
+- **`qti-catalog-info` als gewone tekst.** Dit is eigenlijk een spec-punt. Catalogi bevatten inhoud
+  "that is presented to candidates based on their candidate profile (PNP) requirements"
+  (`impl§3.1.1.9`, uitgewerkt in `impl§5`). Alles zichtbaar tonen gaat daartegen in.
+  Het kan een issue worden als we het met een klein item laten zien.
+- **`true` onder `min-choices`.**
+  - Dat mag. `validate-responses` staat standaard op false. Dan "invalid responses may be
+    accepted" (`info§7.19.7#DerivedCharacteristic_ItemSessionControl.Attr_validate-responses`).
+  - Ook `min-choices` zelf (`info§5.30.3#DataCharacteristic_ChoiceInteraction.Attr_min-choices`)
+    eist geen weigering.
+  - Dat het onder `min-choices` `true` geeft en boven `max-choices` `false`, is inconsistent. Het
+    is wel geen schending. Hooguit een vraag.
+- **`shuffleInteractions()` zonder seed geeft telkens dezelfde volgorde.**
+  - De spec zegt dat de player "must randomize the order in which the choices are initially
+    presented" (`info§5.30.1#DataCharacteristic_ChoiceInteraction.Attr_shuffle`).
+  - Seeds kent de spec niet. Een vaste volgorde voor elke sessie is moeilijk "randomize" te noemen.
+  - Het is een vraag, tenzij blijkt dat de echte sessie wel schudt.

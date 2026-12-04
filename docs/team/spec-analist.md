@@ -109,7 +109,13 @@
   opslaan, 3 overschrijft de talenlijst). PKG-01-vraag: blijft error (impl§6.1 MUST); aanvulling op
   ADR 0025; catalogus ongewijzigd.
 
+- Citolab-issues (2026-12-04): `docs/ontwerpen/11-preview-validatie/citolab-issues.md` nagelopen;
+  per issue een blok "Spec-toets" en het "expected" gecorrigeerd. Issue 3 was fout: aria-label en
+  aria-labelledby mogen op qti-text-entry-interaction (ARIABaseEmpty, info§7.1.5/7.1.6; XSD-geldig
+  nagerekend). Issue 4 is geen spec- of WCAG-eis (alleen APG). Gat gevonden: validate meldt een
+  qti-variable naar een niet-gedeclareerde identifier niet (info§2.2.2); voorgelegd aan de lead.
+
 **Bezig**: niets.
 
-**Volgende stap**: wachten op de lead (jury stap 10) en model-validatie (AUTH-19, CAT-04 bouwen;
+**Volgende stap**: spec-oordeel stap 11 zodra de lead seint (variant B van ontwerper-b); besluit van de lead over een regel voor niet-gedeclareerde variabelen; wachten op de lead (jury stap 10) en model-validatie (AUTH-19, CAT-04 bouwen;
 catalog.test rood tot dan). Nummering: ADR 0049 noemt de dekkingsaudit-rijen 8/9 "7 en 8".
