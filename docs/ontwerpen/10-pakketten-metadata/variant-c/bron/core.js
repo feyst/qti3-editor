@@ -151,6 +151,8 @@ function unlink(p) {
       var only = c.name === 'p' && kidsOf(c).length === 1 && !textOf(c) && ['src', 'data'].some(function (a) { var k = kidsOf(c)[0]; return k.attributes[a] !== undefined && QtiRp.resolvePackagePath(u, k.attributes[a]) === p; }); return !only; });
   }); }); });
 }
+/* what an AfA DRD record in a variant says, as name = value; 3.0.1 cannot store it (ADR 0015, addition of 2026-12-04) */
+function afaOf(v) { var a = []; walk(v, function (e) { if (/accessForAllResource/.test(e.name)) kidsOf(e).forEach(function (c) { a.push(c.name + ' = ' + textOf(c)); }); }); return a; }
 function removePath(p, withRefs) { if (withRefs) unlink(p); QtiRp.removeFile(S.pkg, p); forget(p); }
 function listFile(p) {
   var used = {}; QtiRp.getResources(S.pkg.manifest.root).forEach(function (r) { used[r.identifier] = 1; }); used[S.pkg.manifest.root.attributes.identifier] = 1;
@@ -179,7 +181,7 @@ var REPORT = {
   'cp.upgraded.schemaversion': function (m) { return ['The package says it follows QTI ' + m.from + '. From now on it says 3.0.1.', 'imscp:schemaversion']; },
   'cp.upgraded.schema-location': function () { return ['The address of the rules the package follows now points to 3.0.1.', 'manifest/@xsi:schemaLocation']; },
   'cp.upgraded.resource-type': function (m, f) { return [q(f) + ' was listed under an old name for its kind. It gets the name that is used now.', m.from + ' → ' + m.to]; },
-  'cp.variant-dropped': function (m, f, extra) { return ['The note that ' + extra + ' is another version of ' + q(f) + ' is not written: QTI 3.0.1 has no place for it. Both files stay in the package; the note stays as long as this package is open.', 'cpext:variant · afa:accessForAllResource (ADR 0009, 0015)']; },
+  'cp.variant-dropped': function (m, f, extra) { return [q(f) + ' has another version: ' + extra + ' (a language or accessibility variant, AfA DRD). QTI 3.0.1 cannot store that; it is lost when you save. Both files stay in the package, and nothing is lost before you save.', 'cpext:variant · afa:accessForAllResource (ADR 0009, 0015)']; },
   'cp.dependency-added': function (m, f, extra) { return [q(f) + ' uses ' + extra + '. The list of the package did not say so; it does now.', 'imscp:dependency']; },
   'cp.file-added': function (m, f) { return [q(f) + ' uses ' + q(base(m.path)) + '. The list of the package did not say so; it does now.', 'imscp:file']; },
   'cp.shared-media-resource': function (m) { return [q(base(m.path)) + ' is used by more than one question. It gets a line of its own on the list.', 'imscp:resource type="webcontent"']; }
@@ -191,7 +193,7 @@ function openPackage(name, map) {
   var pkg = S.pkg, root = pkg.manifest.root, rep = S.report = { name: name, version: QtiRp.cpVersionOf(pkg.manifest) || 'not stated', adapted: [], kept: [], skipped: [] }, I = idx();
   var fileOf = function (id) { var res = I.byId[id]; return res ? titleOf(hrefPath(res)) : id; }, add = function (list, pair) { list.push({ text: pair[0], qn: pair[1] }); };
   r.messages.forEach(function (m) { if (m.code === 'cp.unsafe-path') add(rep.skipped, ['A file with an unsafe place in the zip was skipped: ' + m.params.path, 'PKG-05']); if (m.code === 'cp.case-conflict') add(rep.skipped, [q(m.params.path) + ' and ' + q(m.params.other) + ' differ only in capitals. On Windows and macOS they are one file.', 'PKG-05']); if (m.code === 'cp.nested-manifest') add(rep.skipped, ['There is a second package list inside the package (' + m.params.path + '). It is kept as a file and not read.', 'PKG-01']); });
-  QtiRp.upgradeManifest(pkg.manifest).messages.forEach(function (m) { var f = REPORT[m.code]; if (!f) return; var extra = ''; if (m.code === 'cp.variant-dropped') extra = I.byId[m.params.resource].variants.map(function (v) { return q(fileOf(v.attributes.identifierref)); }).join(', '); add(rep.adapted, f(m.params, fileOf(m.params.resource), extra)); });
+  QtiRp.upgradeManifest(pkg.manifest).messages.forEach(function (m) { var f = REPORT[m.code]; if (!f) return; var extra = ''; if (m.code === 'cp.variant-dropped') extra = I.byId[m.params.resource].variants.map(function (v) { var a = afaOf(v); return q(fileOf(v.attributes.identifierref)) + (a.length ? ', described as ' + a.join('; ') : ''); }).join(', '); add(rep.adapted, f(m.params, fileOf(m.params.resource), extra)); });
   var old = 0; I.docs.forEach(function (d) { if (QtiRp.asiVersionOf(d) === '3.0.0') old++; });
   if (old) add(rep.adapted, [plural(old, 'file says', 'files say') + ' QTI 3.0.0 (questions, tests, shared texts). They will say 3.0.1. Nothing else in them changes.', 'xsi:schemaLocation → imsqti_asiv3p0p1_v1p0.xsd (ADR 0006)']);
   /* the label of the package and of every line */
@@ -210,7 +212,6 @@ function openPackage(name, map) {
       L.external = { path: tp, label: Label.fromLom(d.root, autoOf(p)) }; add(rep.kept, ['Part of the label of ' + q(titleOf(p)) + ' is in a file of its own (' + base(tp) + '). It is read and shown, and it stays in that file until you bring it into the label.', 'resource type="resourcemetadata/xml"']); });
     Label.kids(res.element, 'file').forEach(function (f) { var fm = metaEl(f); if (fm && kidsOf(fm).length) add(rep.kept, [q(base(f.attributes.href)) + ': a note on the file from another program (' + kidsOf(fm).map(function (c) { return (c.prefix ? c.prefix + ':' : '') + c.name; }).join(', ') + ').', 'imscp:file/imscp:metadata']); });
     var ct = QtiRp.canonicalResourceType(res.type); if (ct === 'qtiusagedata/xml') add(rep.kept, [q(base(p)) + ': results of earlier use. Kept as it is; this editor does not open it.', 'resource type="qtiusagedata/xml"']);
-    if (res.variants.length) res.variants.forEach(function (v) { var afa = []; walk(v, function (e) { if (/accessForAllResource/.test(e.name)) kidsOf(e).forEach(function (c) { afa.push(c.name + ' = ' + textOf(c)); }); }); if (afa.length) add(rep.kept, ['The accessibility description of ' + q(fileOf(v.attributes.identifierref)) + ' (' + afa.join('; ') + ') is kept while the package is open. QTI 3.0.1 cannot hold it in the zip.', 'afa:accessForAllResource in cpext:variant']); });
     if (res.element.attributes['xml:base'] !== undefined) add(rep.kept, [q(titleOf(p)) + ': its files are listed from a folder of their own. Kept as it is.', 'resource/@xml:base']);
   });
   QtiRp.finalizePackage(pkg).forEach(function (m) { var f = REPORT[m.code]; if (!f || m.severity !== 'info') return; add(rep.adapted, f(m.params, fileOf(m.params.resource), m.params.on ? q(fileOf(m.params.on)) : '')); });
@@ -256,7 +257,7 @@ function buildExport() {
   w.files.forEach(function (b, p) { if (I.docs.has(p)) { var x = QtiRp.serializeItem(QtiRp.parseXml(QtiRp.bytesToText(b))); out.set(p, QtiRp.textToBytes(x)); docs.set(p, QtiRp.parseXml(x)); } else out.set(p, b); });
   var man = QtiRp.parseXml(QtiRp.bytesToText(out.get('imsmanifest.xml')));
   var list = mapProblems(QtiRp.validatePackage({ entries: Array.from(out.keys()), manifest: man, documents: docs }), docs, titleOf);
-  var notWritten = w.messages.filter(function (m) { return m.code === 'cp.variant-dropped'; }).length;
+  var notWritten = w.messages.filter(function (m) { return m.code === 'cp.variant-dropped'; }).map(function (m) { var r = I.byId[m.params.resource], fo = function (id) { var t = I.byId[id]; return t ? hrefPath(t) : id; }; return { file: fo(m.params.resource), variants: r.variants.map(function (v) { return { file: fo(v.attributes.identifierref), fields: afaOf(v) }; }) }; });
   return { files: out, docs: docs.size, problems: list, errors: list.filter(function (p) { return p.sev === 'e'; }), warnings: list.filter(function (p) { return p.sev === 'w'; }), notWritten: notWritten };
 }
 var CRC = (function () { var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return function (b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();

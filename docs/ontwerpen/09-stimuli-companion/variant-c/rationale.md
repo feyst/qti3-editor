@@ -9,7 +9,7 @@ Een stimulus staat in elke vraag die hem gebruikt als een gedeeld gebied, zoals 
 Word op elke pagina staat: je ziet hem bij de vraag zoals de leerling hem ziet, je stapt erin om
 hem te wijzigen, en zolang je erin staat zegt een band welke vragen meeveranderen. Maken is
 alinea's selecteren en *Make shared text*; koppelen is vragen aanvinken; de plaats is een zin op
-het gebied ("Shown to the left of what follows"). Hulpmiddelen over vragen heen zijn één tabel met
+het gebied ("Shown to the left of the question"). Hulpmiddelen over vragen heen zijn één tabel met
 een rij per vraag en een kolom per hulpmiddel, waarin afwijkingen gemarkeerd zijn en met één knop
 gelijk worden getrokken.
 
@@ -34,9 +34,10 @@ vraag 1 staan. Shift+↓ neemt alinea's mee, *Make shared text* vraagt alleen ee
 blijft de tekst op dezelfde plek tonen. *Use in more questions…* is een vinklijst.
 
 **Plaats als zin, met de lay-outklassen van QTI.** "Hier" is de `div` uit het Implementation
-Guide. "Links" en "rechts" bestonden nog niet als besluit: ik schrijf ze met `qti-layout-row` en
-`qti-layout-col6` uit de shared vocabulary, zodat het geldige, gedocumenteerde QTI blijft en een
-player zonder die klassen de tekst gewoon boven de vraag toont.
+Guide. "Links" en "rechts" volgen ADR 0040 (de vorm van `impl` §3.7.7): één `qti-layout-row` met
+twee kolommen; in de ene staat de lege docking-`div`, in de andere de hele rest van het item body.
+Een player zonder die lay-outklassen toont de tekst bij links boven de vraag en bij rechts eronder;
+Properties zegt dat erbij.
 
 **Hulpmiddelen: een tabel maakt "waar wijkt het af" zichtbaar.** Companion materials zitten per
 item in het bestand; over items heen is het een vergelijking. Een rij per vraag en een kolom per
@@ -52,12 +53,11 @@ prototype heeft geen eigen controles. Zes paden in 74 toetsaanslagen.
 
 ## Bevindingen en voorstellen
 
-1. **Links/rechts plaatsen (voorstel voor de ADR).** `div.qti-layout-row` met twee
-   `div.qti-layout-col6`; de ene is ook `qti-shared-stimulus` met `data-stimulus-idref`, de andere
-   bevat de rest van het item body. Bij openen herkent de editor deze vorm.
-2. **Eén oorzaak, twee meldingen.** Een verwijzing naar een stimulus die niet in het pakket zit
-   geeft STIM-01 ("is not a resource of its own") én TEST-07 ("is not in the package"). TEST-07
-   is een toetsregel-id op een item. Eén melding zou genoeg zijn. (model-validatie)
+1. **Links/rechts plaatsen.** Besloten in ADR 0040 en zo gebouwd: `div.qti-layout-row` met twee
+   kolom-`div`'s die samen twaalf zijn; de docking-`div` staat ín de stimuluskolom, de andere kolom
+   bevat de hele rest van het item body. Breedte 6/6 of in Properties 4/8, 5/7, 7/5, 8/4.
+2. **Eén oorzaak, twee meldingen.** Opgelost in het model: een verwijzing naar een stimulus die
+   niet in het pakket zit geeft nu alleen STIM-01.
 3. **Een bestand dat niets gebruikt is PKG-01.** De editor mag een bestand dus pas in het pakket
    zetten als iets het gebruikt, of moet "ongebruikte bestanden" als eigen, zachtere melding
    tonen. (architect / stap 10)
@@ -68,8 +68,8 @@ prototype heeft geen eigen controles. Zes paden in 74 toetsaanslagen.
 
 - **Lange teksten maken de vraag lang.** Een brontekst van een pagina staat in elke vraag. Het
   gebied zou moeten kunnen inklappen tot zijn titel; niet uitgewerkt.
-- **Links/rechts is half om half** en geldt voor alles wat na de tekst komt. Andere verhoudingen
-  of alleen de vraag ernaast vragen de lay-outklassen met de hand.
+- **Links/rechts geldt voor de hele vraag** (ADR 0040): alles wat niet de gedeelde tekst is, staat
+  in de andere kolom. Alleen een deel van de vraag ernaast vraagt de lay-outklassen met de hand.
 - **De hulpmiddelentabel kent alleen aan/uit** per soort (en het type rekenmachine). Twee vragen
   met een verschillend soort liniaal lijken gelijk; de details blijven per vraag (stap 7).
 - **Bij veel vragen is "used by 23 questions" een lange band.** Vanaf een aantal moet de lijst
@@ -92,13 +92,13 @@ prototype heeft geen eigen controles. Zes paden in 74 toetsaanslagen.
 `info§4.3` (assessment stimulus), `info§5.137` (stimulus body), `info§7.6` (stimulus ref),
 `impl` §3.7 (shared stimulus, plaatsing, stylesheets), `vocab` §1.1.3 (`qti-layout-row`,
 `qti-layout-col6`), `info§5.33`, `§5.24`, `§5.126`, `§5.110`, `§5.80` (companion materials),
-`info§5.29` (catalog info). ADR 0015, 0019, 0031. Regels: STIM-01, TEST-07, PKG-01, PKG-03,
+`info§5.29` (catalog info). ADR 0015, 0019, 0031. Regels: STIM-01, PKG-01, PKG-03,
 CAT-01, CAT-03.
 
 ## Hoe getest
 
 - `bron/test-paths.mjs`: de zes paden met alleen het toetsenbord, in Chromium en WebKit; de focus
-  valt nooit op `body`. Het model meldt aan het begin STIM-01 en TEST-07 voor vraag 6 en aan het
+  valt nooit op `body`. Het model meldt aan het begin STIM-01 voor vraag 6 en aan het
   eind niets meer; het manifest heeft na pad 1 vier dependencies op de stimulus en na pad 6 vijf.
 - `bron/test-extra.mjs`: rechts plaatsen en "de player beslist", de stimulus als eigen document,
   stylesheet en catalog alleen in de stimulus (met de bestanden in het manifest), titel en

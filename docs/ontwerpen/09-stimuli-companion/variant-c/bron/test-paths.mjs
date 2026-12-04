@@ -12,7 +12,7 @@ const save = async name => { for (const f of ['items/q1.xml', 'items/q2.xml', 'i
 try {
   ok('one role=status', await p.evaluate(() => document.querySelectorAll('[role="status"]').length) === 1);
   ok('starts in the text of question 1; packaging and validation of packages/qti-model are on the page', (await act()) === 'b1' && await p.evaluate(() => ['createPackage', 'addItem', 'addStimulus', 'finalizePackage', 'validatePackage'].every(f => typeof QtiRp[f] === 'function')));
-  ok('the model finds the broken link of question 6 (STIM-01 and TEST-07), in its own words', (await rules()) === 'STIM-01,TEST-07' && /Tide 6: from the old package: /.test(await p.textContent('#problems')), await p.textContent('#problems'));
+  ok('the model finds the broken link of question 6 (STIM-01; the model reports one cause per broken reference), in its own words', (await rules()) === 'STIM-01' && /Tide 6: from the old package: /.test(await p.textContent('#problems')), await p.textContent('#problems'));
 
   // ---- 1 make a shared text from a question, use it in three more
   await K('Shift+ArrowDown'); ok('Shift+Down takes the next paragraph along', /2 paragraphs selected/.test(await live()));
@@ -29,8 +29,8 @@ try {
   // ---- 2 put it to the left of the question
   await tabTo(id('/^pk-item-/'), true); await K('ArrowDown', 'Enter'); ok('the package panel opens question 2; focus on its shared text, which the player places for now', (await act()) === 'sh-the-tide' && /Shown where the test player decides/.test(await p.evaluate(() => document.activeElement.getAttribute('aria-label'))), await act());
   await K('Tab'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await K('Tab');
-  ok('“to the left of what follows”: said, and the page shows two columns', /to the left of what follows it, each half the width/.test(await live()) && await p.evaluate(() => { const c = document.querySelector('#page .cols'); return c && c.children.length === 2 && !!c.children[0].querySelector('.shared') && !!c.children[1].querySelector('.obj'); }));
-  x = await xml('items/q2.xml'); ok('XML: a layout row with the shared text in the left half and the question in the right half', /<div class="qti-layout-row">\s*<div class="qti-layout-col6 qti-shared-stimulus" data-stimulus-idref="the-tide"><\/div>\s*<div class="qti-layout-col6">\s*<qti-choice-interaction/.test(x));
+  ok('“to the left of the question”: said, and the page shows two columns', /to the left of the question, the whole question beside it\. Without the layout of the player it comes above the question/.test(await live()) && await p.evaluate(() => { const c = document.querySelector('#page .cols'); return c && c.children.length === 2 && !!c.children[0].querySelector('.shared') && !!c.children[1].querySelector('.obj'); }));
+  x = await xml('items/q2.xml'); ok('XML: a layout row the docking div inside the left column, the whole question in the right column (ADR 0040)', /<qti-item-body>\s*<div class="qti-layout-row">\s*<div class="qti-layout-col6">\s*<div class="qti-shared-stimulus" data-stimulus-idref="the-tide"><\/div>\s*<\/div>\s*<div class="qti-layout-col6">[\s\S]*<qti-choice-interaction[\s\S]*<\/div>\s*<\/div>\s*<\/qti-item-body>/.test(x));
   console.log('  paths: ' + await done());
 
   // ---- 3 edit it and see the four questions it changes

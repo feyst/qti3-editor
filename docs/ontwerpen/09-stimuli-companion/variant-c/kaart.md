@@ -43,7 +43,7 @@ Prototype: [index.html](index.html). Rationale: [rationale.md](rationale.md). Br
 | Meerdere stimuli in één item | *Insert shared text* nogmaals; elk een eigen gebied |
 | Dezelfde stimulus twee keer in één item (STIM-01) | wordt niet aangeboden; bij herstellen geweigerd |
 | De plaats: `div` met `data-stimulus-idref` en `class="qti-shared-stimulus"` | de zin op het gebied: *Shown [here, above what follows]* |
-| – links of rechts van de vraag | *[to the left / to the right of what follows]*: `qti-layout-row` met twee `qti-layout-col6`; de gedeelde tekst in de ene helft, de rest van de vraag in de andere |
+| – links of rechts van de vraag | *[to the left / to the right of the question]*: `qti-layout-row` met twee kolommen (ADR 0040, `impl` §3.7.7); de lege docking-`div` staat in de ene kolom, de hele rest van het item body in de andere. Properties › *Width of the shared text*: 6/6 (standaard), 4/8, 5/7, 7/5, 8/4, en wat een player zonder lay-out toont (links: boven, rechts: onder de vraag) |
 | – de player beslist | *[where the test player decides]*: alleen de verwijzing, geen `div` |
 | Welke items een stimulus gebruiken | het tabje van het gebied, de band bij bewerken, de band van het eigen document, het pakketpaneel, Properties › *Used by* |
 | Waarschuwing vóór een wijziging die alle items raakt | de knop heet *Edit for all 4 questions*; bij instappen noemt de band de vier; bij de eerste toetsaanslag zegt de statusregel het nog eens |
@@ -74,7 +74,6 @@ Prototype: [index.html](index.html). Rationale: [rationale.md](rationale.md). Br
 | Regel | Voorkomen | In Problems (tekst van het model) | Herstel |
 |---|---|---|---|
 | STIM-01 | de editor maakt de resource en de verwijzing | "The stimulus … is not a resource of its own in the package." | *Choose the shared text…* → het gebied met de lijst en *Use it*, of *remove the link* |
-| TEST-07 (bestand ontbreekt) | — | "The file … is not in the package." | idem |
 | PKG-03 | `finalizePackage` na elke wijziging | "The resource … uses …, which is not one of its files or dependencies." | *Add it to the list of the package* |
 | PKG-01 (bestand in geen resource) | een bestand gaat pas het pakket in als iets het gebruikt | — | — |
 | CAT-01, CAT-03 | catalog en bestand horen bij de stimulus | van het model | — |

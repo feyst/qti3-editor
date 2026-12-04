@@ -105,6 +105,18 @@ try {
   await axe('large package, a group open');
 
   await K('Control+o'); await p.click('#op-loose'); await axe('loose question'); await shot('loose'); await p.click('#tb-pack'); await axe('save as a package');
+  // ADR 0038: a package whose label and whose questions state no language gets none; nothing is guessed
+  await K('Escape');
+  ok('fixture: the loose question states a language', await p.evaluate(() => / xml:lang="/.test(FIX.loose['salt-marsh.xml'])));
+  await p.evaluate(() => { FIX.loose['salt-marsh.xml'] = FIX.loose['salt-marsh.xml'].replace(/ xml:lang="[^"]*"/g, ''); });
+  await K('Control+o'); await p.click('#op-loose'); await p.click('#tb-pack'); await p.fill('#pk-title', 'No language'); await K('Enter');
+  m = await manifest();
+  ok('no language anywhere: the manifest has no lom:language and no language on its strings, and the state holds none', /<lom:string>No language<\/lom:string>/.test(m) && !/<lom:language>/.test(m) && !/language="/.test(m) && await p.evaluate(() => window.__qe.S().pkgMeta.lang === ''), m.slice(0, 1500));
+  await axe('package without a language');
+  await K('Enter'); await save('nolang');
+  ok('saved without a language', Object.keys(await p.evaluate(() => window.__qe.exported())).includes('imsmanifest.xml'), await live());
+  await K('Escape'); await p.click('#lb-pkg').catch(() => {});
+  ok('the label of the package says the language is not stated', /not stated/.test(await p.textContent('#win')), (await p.textContent('#win')).slice(0, 600));
   ok('axe: ' + axeN + ' states without violations', axeBad === 0);
   ok('no script errors', errs.length === 0, errs.join(' | '));
 } catch (e) { st.fails++; console.log('FAIL (exception) ' + e.message + '\n  focus: ' + await act().catch(() => '?')); }

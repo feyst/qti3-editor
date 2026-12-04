@@ -18,7 +18,9 @@ try {
   ok('one paragraph made shared, used by three questions', await M('function (M) { return M.stims[1].blocks.length === 1 && M.items.filter(function (i) { return i.refs.length; }).length === 4; }'));
   await axe('question with a shared text'); await shot('question');
   // ---- places
-  await p.selectOption('#sh-pl-the-tide', 'right'); ok('to the right: the question first, the shared text in the second half', /<div class="qti-layout-row">\s*<div class="qti-layout-col6">[\s\S]*<\/div>\s*<div class="qti-layout-col6 qti-shared-stimulus" data-stimulus-idref="the-tide"><\/div>\s*<\/div>/.test(await xml('items/q1.xml')));
+  await p.selectOption('#sh-pl-the-tide', 'right'); ok('to the right: the question first, the shared text in the second half', /<qti-item-body>\s*<div class="qti-layout-row">\s*<div class="qti-layout-col6">[\s\S]*<qti-choice-interaction[\s\S]*<\/div>\s*<div class="qti-layout-col6">\s*<div class="qti-shared-stimulus" data-stimulus-idref="the-tide"><\/div>\s*<\/div>\s*<\/div>\s*<\/qti-item-body>/.test(await xml('items/q1.xml')), await xml('items/q1.xml'));
+  await p.selectOption('#pr-width', '4'); { const x1 = await xml('items/q1.xml'); ok('width a third: col8 for the question, col4 for the shared text; said what a player without layout does', /<div class="qti-layout-col8">[\s\S]*<div class="qti-layout-col4">\s*<div class="qti-shared-stimulus"/.test(x1) && /shows the shared text below the question/.test(await p.textContent('#pb-p')), await live()); }
+  await p.selectOption('#pr-width', '6');
   await axe('two columns'); await shot('columns');
   await p.selectOption('#sh-pl-the-tide', ''); ok('“where the test player decides”: no place is written, the reference stays', !/data-stimulus-idref/.test(await xml('items/q1.xml')) && /<qti-assessment-stimulus-ref identifier="the-tide"/.test(await xml('items/q1.xml')) && /Nothing about its place is written/.test(await live()));
   await p.selectOption('#sh-pl-the-tide', 'here');
