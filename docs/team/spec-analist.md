@@ -60,8 +60,16 @@
 - Stap 9-d herstel nagekeken (OK); ADR 0040 punt 4 aangevuld: gelezen docking+kolom-vorm blijft
   staan tot plek/breedte wijzigt. ontwerper-d gewezen op xml:lang="" vs ontbreekt.
 
+- Preview-signalen (2026-12-04, verzoek lead via model-validatie): PREV-01/02/03 in
+  `spec/rules/catalog.json` onder een eigen lijst `signals` (categorie `preview`), dus niet in
+  `rules`: generate-rules en catalog.test.ts lezen alleen `rules`. PREV-03 ernst `note` (niet
+  `info`). FB-01 specRef uitgebreid met FeedbackBlock/FeedbackInline/TestFeedback.
+  `render-rules.mjs` controleert signals (PREV-prefix, ernst, ankers) en rendert ze als aparte
+  tabel; ook ernstcontrole voor rules. Gegenereerd; qti-model 1471 tests groen.
+
 **Bezig**: niets.
 
-**Volgende stap**: spec-oordeel stap 9 zodra de lead jury-anon meldt; herstelde c/d-varianten van stap 9
-nakijken als de ontwerpers dat melden; controleren dat model-validatie AUTH-17/18 en EXPR-03
-(templategeval) bouwt (catalog.test.ts tot dan rood). 
+**Volgende stap**: model-validatie past PREVIEW_SIGNALS aan (PREV-03 → note, FB-01-specRef uit
+RULE_META, comment null-score); daarna eventueel een test dat PREVIEW_SIGNALS gelijk is aan
+catalog.signals. Spec-oordeel stap 9 zodra de lead jury-anon meldt; herstelde c/d-varianten van stap 9
+nakijken als de ontwerpers dat melden; catalog.test.ts is groen (AUTH-17/18, PKG-06 gebouwd). 

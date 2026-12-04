@@ -33,8 +33,20 @@ const checkRef = (r, where) => {
 for (const r of cat.rules) {
   if (!['spec', 'authoring'].includes(r.category)) problems.push(`${r.id}: category must be spec or authoring`);
   if (r.category === 'authoring' && !/^(AUTH-\d\d|ALT-01)$/.test(r.id)) problems.push(`${r.id}: authoring rules use the AUTH- prefix`);
+  if (!(r.severity in cat.severities)) problems.push(`${r.id}: unknown severity ${r.severity}`);
   for (const s of r.specRef) if (!(s === 'policy' && r.category === 'authoring')) checkRef(s, r.id);
   for (const b of r.bindings ?? []) checkRef(b.specRef, `${r.id}/${b.interaction}`);
+}
+// Preview signals (layer 3): reported by the engine during Try it/preview, not by validate().
+const signals = cat.signals ?? [];
+const ids = new Set(cat.rules.map((r) => r.id));
+for (const r of signals) {
+  if (r.category !== 'preview') problems.push(`${r.id}: signals have category preview`);
+  if (!/^PREV-\d\d$/.test(r.id)) problems.push(`${r.id}: preview signals use the PREV- prefix`);
+  if (ids.has(r.id)) problems.push(`${r.id}: id is used twice`);
+  ids.add(r.id);
+  if (!(r.severity in cat.severities)) problems.push(`${r.id}: unknown severity ${r.severity}`);
+  for (const s of r.specRef) checkRef(s, r.id);
 }
 if (problems.length) {
   console.error(problems.join('\n'));
@@ -43,6 +55,7 @@ if (problems.length) {
 
 // --- markdown ---------------------------------------------------------------------------
 const esc = (s) => String(s).replace(/\|/g, '\\|');
+const row = (r) => `| [${r.id}](#${r.id.toLowerCase()}) | ${esc(r.title)} | ${esc(r.context.length > 80 ? r.context.slice(0, 77) + '…' : r.context)} | ${r.category} | ${r.severity} | ${r.correction ? r.correction.kind : '–'} |`;
 const lines = [
   '# Validatieregels bovenop de XSD',
   '',
@@ -64,10 +77,23 @@ const lines = [
   '',
   '| Id | Regel | Context | Categorie | Ernst | Correctie |',
   '|---|---|---|---|---|---|',
-  ...cat.rules.map((r) => `| [${r.id}](#${r.id.toLowerCase()}) | ${esc(r.title)} | ${esc(r.context.length > 80 ? r.context.slice(0, 77) + '…' : r.context)} | ${r.category} | ${r.severity} | ${r.correction ? r.correction.kind : '–'} |`),
+  ...cat.rules.map(row),
   '',
 ];
-for (const r of cat.rules) {
+if (signals.length) {
+  lines.push(
+    '### Preview-signalen',
+    '',
+    'Geen regels van `validate()`: de engine meldt ze tijdens Try it en de preview (laag 3), in',
+    'dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.',
+    '',
+    '| Id | Signaal | Context | Categorie | Ernst | Correctie |',
+    '|---|---|---|---|---|---|',
+    ...signals.map(row),
+    '',
+  );
+}
+for (const r of [...cat.rules, ...signals]) {
   lines.push(`## ${r.id}`, '', `**${r.title}.** ${r.requirement}`, '');
   lines.push(`- Context: ${r.context}`);
   lines.push(`- Controle: \`${r.check}\``);
@@ -94,4 +120,4 @@ if (process.argv.includes('--check')) {
     process.exit(1);
   }
 } else writeFileSync(OUT, md);
-console.log(`${cat.rules.length} rules, all specRefs resolve`);
+console.log(`${cat.rules.length} rules, ${signals.length} preview signals, all specRefs resolve`);
