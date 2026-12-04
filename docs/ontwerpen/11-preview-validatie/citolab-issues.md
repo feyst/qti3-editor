@@ -22,6 +22,7 @@ De items hebben alle dezelfde kop; die staat één keer onderaan.
 | 2 | `max-choices` wordt in Chromium niet afgedwongen; in WebKit verdwijnen eerdere keuzes | Chromium zeker; WebKit alleen in Playwright gezien, nog niet in Safari zelf | **spec** voor WebKit (een keuze binnen het maximum mag niet verdwijnen); de spec **laat open** of een keuze boven het maximum geweigerd of gemeld wordt |
 | 3 | Tekstinvoer heeft geen toegankelijke naam | zeker, beide engines | **spec** (Implementation Guide, SHOULD): `aria-label`/`aria-labelledby` zijn toegestaan en horen in de presentatie te komen. Onze eerdere bewering "geen `aria-label` in het schema" was **fout** |
 | 4 | Pijltjestoetsen doen niets in een radiogroep | zeker, beide engines | **geen spec-eis** en geen WCAG-fout; alleen WAI-ARIA APG (niet-normatief) |
+| 5 | `qti-catalog-info` verschijnt als gewone tekst onder de vraag | zeker, beide engines (ontwerper B, 2026-12-04) | nog te toetsen door de spec-analist; zie de spec-toets bij de kleinere waarnemingen (`impl§3.1.1.9`, `impl§5`) |
 
 Eerder stond in de spike-notitie dat `qti-custom-operator` de crash van punt 1 veroorzaakte. Dat was
 fout: een custom operator zonder geregistreerde implementatie geeft een lege waarde en een
@@ -326,6 +327,61 @@ Practices are guidance, not a standard.
 
 ---
 
+## 5. `qti-catalog-info` is rendered as visible text
+
+Added by ontwerper B (step 11), 2026-12-04. This promotes the observation "`qti-catalog-info` wordt
+als gewone tekst onder de vraag getoond" below to an issue, with a minimal item.
+
+**Title:** The content of `qti-catalog-info` (all cards of all catalogs) is shown to every
+candidate as plain text after the item body
+
+**Version:** 9.6.2. Chromium 159 and WebKit 27.2.
+
+**Item** (valid against `imsqti_asiv3p0p1_v1p0.xsd` in libxml2 and Xerces)
+
+```xml
+<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string"/>
+<qti-item-body>
+  <p data-catalog-idref="c1">A bee has six legs.</p>
+  <p>How many legs? <qti-text-entry-interaction response-identifier="RESPONSE" aria-label="Number of legs"/></p>
+</qti-item-body>
+<qti-catalog-info>
+  <qti-catalog id="c1">
+    <qti-card support="glossary-on-screen"><qti-html-content>GLOSSARY: legs are limbs.</qti-html-content></qti-card>
+    <qti-card support="spoken"><qti-html-content>SPOKEN: A bee has six legs.</qti-html-content></qti-card>
+  </qti-catalog>
+</qti-catalog-info>
+```
+
+**Steps:** render the item as above (no PNP, no other setup) and read `host.innerText`. The same
+happens inside `item-container` (`ic.itemDoc = qtiTransformItem().parse(xml).htmlDoc()`).
+
+**What happens**
+
+- `innerText` is `"A bee has six legs.\n\nHow many legs? \n\nGLOSSARY: legs are limbs. SPOKEN: A bee
+  has six legs."` (Chromium; WebKit the same with one line break less).
+- `qti-catalog-info` has `display: inline` and a height of 17 px (Chromium) or 22 px (WebKit). It has
+  no `aria-hidden`, so a screen reader reads the cards too.
+- The text of every card is shown, whatever the support. The spoken text ends up on screen, and the
+  glossary is not attached to the paragraph that refers to it.
+
+**What we expected**
+
+- Without a PNP that asks for a support, the catalog content is not presented. Catalogs hold content
+  "that is presented to candidates based on their candidate profile (PNP) requirements"
+  (Implementation Guide §3.1.1.9; worked out in §5).
+- With a PNP: only the cards for the supports that are switched on, attached to the element with the
+  matching `data-catalog-idref`. If the player does not support catalogs yet, hiding
+  `qti-catalog-info` would be enough.
+
+**Workaround in our preview:** a stylesheet in the shadow root of `item-container` with
+`qti-catalog-info { display: none !important; }`. We show the catalog content ourselves, from our
+own model (`readAs`), as notes next to the question.
+
+**Spec-toets** (niet indienen): nog te doen door de spec-analist.
+
+---
+
 ## De kop van elk item
 
 ```xml
@@ -362,3 +418,46 @@ Deze horen eerder in een vraag aan Citolab dan in een melding:
     presented" (`info§5.30.1#DataCharacteristic_ChoiceInteraction.Attr_shuffle`).
   - Seeds kent de spec niet. Een vaste volgorde voor elke sessie is moeilijk "randomize" te noemen.
   - Het is een vraag, tenzij blijkt dat de echte sessie wel schudt.
+
+## Adapter notes
+
+Added by ontwerper B (step 11), 2026-12-04. These came up in the step 11 prototype (variant B). They
+are **not issues**: the app (the preview adapter) has to handle them itself. Each was checked again
+in a bare page with only the player (`cdn/index.global.js` and `dist/item.css`), in Chromium 159 and
+WebKit 27.2.
+
+1. **Label of a text entry.** This is issue 3. Until it is fixed, the adapter copies `aria-label`
+   from `qti-text-entry-interaction` to the `<input>` in its shadow root after every render. For
+   `aria-labelledby` it copies the text of the referenced element, since an ID reference does not
+   cross the shadow boundary.
+2. **Contrast of the end-attempt button.** In the prototype axe once reported `color-contrast` on
+   `qti-end-attempt-interaction` › `button[part="button"]`, in WebKit in dark mode only, after a
+   series of steps. It could not be reproduced with a minimal item: in a bare page the button is
+   black on grey (`rgb(192,192,192)` in WebKit, `rgb(239,239,239)` in Chromium), in light and dark,
+   and axe reports nothing. It is not an issue. The adapter still sets the button in the app's own
+   colours, so that it follows the app's theme:
+   `qti-end-attempt-interaction::part(button) { color: …; background: …; border: 1px solid …; }`.
+3. **Shuffling is the caller's job.** `qtiTransformItem().parse(xml).htmlDoc()` never shuffles, also
+   with `shuffle="true"`: four renders give `abcde`, and so does `item-container`.
+   - Only `shuffleInteractions(seed)` shuffles. It keeps the `fixed` choices in place.
+   - The same seed gives the same order. For five choices with `e` fixed: seed 0 gives `cbade`,
+     1 `abdce`, 2 `bacde`, 3 `adcbe`, 4 `adbce`.
+   - Without a seed the result is the same as seed 0 (see "Kleinere waarnemingen").
+
+   So the adapter calls `shuffleInteractions(seed)` itself. It draws a new seed per session, and per
+   "Shuffle again" in the preview. It keeps the seed with the session, so that review and
+   solution show the same order. Some seeds can give the original order for a given item. A preview
+   that says "shuffled" should check that and take the next seed.
+   (Correction to the step 11 variant B rationale: "seed 1 gives the original order" held only for
+   that one item.)
+4. **The text entry swallows every key.** While the focus is in the `<input>` of
+   `qti-text-entry-interaction`, no `keydown` bubbles out of the player: no letters, and also no Tab,
+   Esc, Ctrl+Enter or F8. A listener on `document` or `window` in the bubble phase gets nothing.
+   - Listeners in the capture phase of `window` get every key.
+   - A focused `qti-simple-choice` lets every key bubble.
+   - This is probably deliberate, so that typing an answer does not trigger the host's shortcuts.
+
+   The adapter registers its own shortcuts (submit, leave the preview, next problem) with
+   `window.addEventListener('keydown', …, true)`. It also leaves plain typing keys alone while the
+   focus is in a player input. Whether this should be documented is a question for Citolab, not an
+   issue.

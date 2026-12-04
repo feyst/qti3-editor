@@ -132,23 +132,27 @@ Voor de lead, om te verdelen:
    eigen stylesheet in de shadow root. Voor `preview-citolab` en de conformance-tester.
 2. **`qti-components` geeft de `aria-label` van een text entry niet door aan het invoerveld.** De
    preview kopieert hem. Zelfde adres.
-3. **Ook de knop van `qti-end-attempt-interaction` haalt het contrast niet.** In donker en in WebKit
-   is het contrast onvoldoende. De preview zet `::part(button)` op de tokens. Zelfde adres.
+3. **Contrast van de knop van `qti-end-attempt-interaction`.** Axe meldde het één keer in het
+   prototype, in WebKit in donker. Met een minimaal item is het niet te reproduceren, dus het is geen
+   issue. De preview zet `::part(button)` toch op de tokens. Zie de *Adapter notes* in
+   [citolab-issues.md](../citolab-issues.md).
 4. **`completionStatus` verschilt.** Na een niet-adaptieve poging zegt `qti-components` *incomplete*,
    onze engine *unknown*, en `info§2.2.1` steunt *unknown*. Dit is een kandidaat voor de lijst
    "players kunnen verschillen" (conformance-tester).
 5. **`map-response` op NULL geeft een NULL-score.** Op Bees 2 levert dat PREV-02 op ("With no answer
    the score is empty"), en de player rekent 0. De preview meldt *Players can differ* niet zolang
    alleen NULL tegenover 0 staat. Dat hoort de spec-analist te bevestigen.
-6. **`item-container` met `itemXML` schudt niet.** Je moet `qtiTransformItem().shuffleInteractions(seed)`
-   aanroepen, en seed 1 geeft de oorspronkelijke volgorde. Voor `preview-citolab`.
+6. **Schudden doet de aanroeper.** Zonder `shuffleInteractions(seed)` wordt nooit geschud. Bij
+   Bees 1 gaf seed 1 de oorspronkelijke volgorde, maar dat geldt alleen voor dat item. Een adapter-notitie, geen issue (zie
+   [citolab-issues.md](../citolab-issues.md)).
 7. **"Lock values" heeft geen modelfunctie.** Het prototype voegt op een kopie een extra
    `qti-template-constraint` per vastgezette waarde toe. `createItemSession` stopt dan na 100
    pogingen, en `previewSignals` geeft PREV-01. Een `lockTemplateValues` in `qti-model` (model-dev)
    zou die kopie overbodig maken.
-8. **De player slikt toetsaanslagen.** Ctrl+Enter en Esc in een invoerveld van de player bereiken de
-   editor niet. De preview luistert in de capture-fase van `window`. Dat moet de app ook doen
-   (frontend).
+8. **De tekstinvoer van de player slikt elke toets.** Geen `keydown` bereikt de bubble-fase van
+   `window`, ook Tab, Esc, Ctrl+Enter en F8 niet. De preview luistert daarom in de capture-fase. Dat moet
+   de app ook doen (frontend). Waarschijnlijk is dit opzet van de player; het staat als
+   adapter-notitie in [citolab-issues.md](../citolab-issues.md).
 
 ## QTI-paragrafen
 

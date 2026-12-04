@@ -7,7 +7,7 @@ Ontwerpstappen als ontwerper B (lead wijst toe). Laatste: stap 11 variant B, bri
 niet committen, melden aan de lead.
 
 ## Klaar
-- **Stap 11 variant B "Print Preview en de spellingcontrole, zoals in Word"**: opgeleverd aan de lead (2026-12-04).
+- **Stap 11 variant B "Print Preview en de spellingcontrole, zoals in Word"**: gecommit (afbef97). Daarna: issue 5 (catalog-info) en "Adapter notes" toegevoegd aan `docs/ontwerpen/11-preview-validatie/citolab-issues.md`; bevindingen 3, 6 en 8 in de rationale bijgesteld (2026-12-04).
   - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `build-engine.mjs` (engine.js
     plus player.js = qti-components 9.6.2 CDN, ingepakt), `paths.mjs`, `axe.mjs`.
   - Tests: 86 controles 0 fouten in Chromium en WebKit; axe schoon in 17 toestanden, licht en donker,
