@@ -4,7 +4,8 @@ import {
   type PageEditor,
   type PageEditorCallbacks,
 } from '@qti3-editor/editor';
-import { createItem, serializeItem } from '@qti3-editor/qti-model';
+import { createItem, parseItem, serializeItem, type ItemDocument } from '@qti3-editor/qti-model';
+import { NodeSelection } from '@tiptap/pm/state';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { CONTROLS } from '../controls';
@@ -38,11 +39,11 @@ const callbacks: PageEditorCallbacks = {
   requestLeave: () => undefined,
 };
 
-function setup(kind = 'extended-text') {
+function setup(kind = 'extended-text', opened?: ItemDocument) {
   const mount = document.createElement('div');
   document.body.append(mount);
   const editor: PageEditor = createPageEditor(mount, {
-    item: createItem({ identifier: 'i1', title: 'T', lang: 'en' }),
+    item: opened ?? createItem({ identifier: 'i1', title: 'T', lang: 'en' }),
     t: editorT,
     itemLanguage: 'en',
     callbacks,
@@ -53,12 +54,23 @@ function setup(kind = 'extended-text') {
     editor.destroy();
     mount.remove();
   });
-  editor.run('insert.interaction', {
-    kind,
-    ...(kind === 'hotspot'
-      ? { src: 'images/plant.png', alt: 'A plant', width: 600, height: 380 }
-      : {}),
-  });
+  if (!opened)
+    editor.run('insert.interaction', {
+      kind,
+      ...(kind === 'hotspot'
+        ? { src: 'images/plant.png', alt: 'A plant', width: 600, height: 380 }
+        : {}),
+    });
+  else {
+    let at = -1;
+    editor.view.state.doc.descendants((n, pos) => {
+      if (at < 0 && n.type.name.startsWith('interaction')) at = pos;
+      return at < 0;
+    });
+    editor.view.dispatch(
+      editor.view.state.tr.setSelection(NodeSelection.create(editor.view.state.doc, at)),
+    );
+  }
   const { runtime, wrapper } = createTestRuntime();
   const id = runtime.store.getState().newItem();
   const context = {
@@ -100,6 +112,21 @@ function setup(kind = 'extended-text') {
     view.rerender(ui());
   };
   return { editor, change, commit, click, control, xml: () => serializeItem(editor.currentItem()) };
+}
+
+/** An item that already has a key, so that a rule can be written. */
+function keyed(kind: string, baseType: string, key: string): ItemDocument {
+  const body =
+    kind === 'choice'
+      ? '<qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="ChoiceA">a</qti-simple-choice><qti-simple-choice identifier="ChoiceB">b</qti-simple-choice></qti-choice-interaction>'
+      : '<p>x <qti-text-entry-interaction response-identifier="RESPONSE"/></p>';
+  return parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i1" title="T" time-dependent="false" xml:lang="en">
+<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="${baseType}"><qti-correct-response><qti-value>${key}</qti-value></qti-correct-response></qti-response-declaration>
+<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>
+<qti-item-body>${body}</qti-item-body>
+<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`);
 }
 
 const ids = (prefix: string) => Object.keys(CONTROLS).filter((k) => k.startsWith(`${prefix}.`));
@@ -145,10 +172,33 @@ describe('The scoring choice in Properties sets the XML (overige.md section 3)',
     },
   );
 
+  it('points and margin of an automatically scored number write the rule (ADR 0029 section 2)', () => {
+    const t = setup('text-entry', keyed('text-entry', 'float', '12.5'));
+    t.change('scoring.autoPoints', '3');
+    expect(t.xml()).toMatch(/<qti-base-value base-type="float">3</);
+    expect(t.xml()).toContain('<qti-equal-rounded');
+    t.change('scoring.margin.mode', 'relative');
+    t.change('scoring.margin.tolerance', '5');
+    expect(t.xml()).toContain('<qti-equal tolerance="5" tolerance-mode="relative">');
+    t.click('scoring.margin.upper');
+    expect(t.xml()).toContain('include-upper-bound="false"');
+    t.change('scoring.margin.mode', 'none');
+    expect(t.xml()).not.toContain('tolerance-mode');
+    expect(t.xml()).toContain('<qti-equal-rounded');
+  });
+
+  it('a choice question has points but no margin', () => {
+    const t = setup('choice', keyed('choice', 'identifier', 'ChoiceA'));
+    t.change('scoring.autoPoints', '2');
+    expect(t.xml()).toMatch(/<qti-base-value base-type="float">2</);
+    expect(document.querySelector('[data-control-id="scoring.margin.mode"]')).toBeNull();
+  });
+
   it('has a control id for every control', () => {
     const t = setup();
+    // Rubric, points and margin only show for the modes they belong to (tested below).
     for (const id of ids('scoring'))
-      if (id !== 'scoring.rubric' || document.querySelector(`[data-control-id="${id}"]`))
+      if (!/^scoring\.(rubric|autoPoints|margin)/.test(id))
         expect(document.querySelector(`[data-control-id="${id}"]`), id).not.toBeNull();
     expect(t.editor).toBeDefined();
   });

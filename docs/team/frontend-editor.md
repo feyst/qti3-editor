@@ -1,6 +1,6 @@
 # Overdracht frontend-editor
 
-Bijgewerkt: 2026-12-04.
+Bijgewerkt: 2026-12-04 (na spec-punten 0029).
 
 ## Opdracht
 (1) Stap 3b (grafische interacties) bevestigen met volledige e2e. (2) Scoring-editor bouwen volgens ADR 0034 en `docs/ontwerpen/04-scoring/` (`definitief/scoring.md` is de bouwspec). Commits doet alleen de lead.
@@ -13,7 +13,9 @@ Bijgewerkt: 2026-12-04.
 - Tests: `apps/web/e2e/scoring-view.spec.ts` (12 per engine), `scoring/ScoringView.test.tsx` (control-ids en UI-naar-XML), editor-tests.
 
 ## Bezig
-Volledige e2e (beide engines, workers=2) loopt: `/tmp/.../e2e3.log` (kan weg zijn). Niets onaf in de code.
+Lead-lijst gebruikerstest (`docs/ontwerpen/gebruikerstest-2026-12-04.md`): 1 feedbackblok schrijft FEEDBACK zonder declaratie/regel (kritiek), 2 feedback-editor ADR 0042, 3 #7 "Edit rules myself" uitleg+terug, 4 #8 "Highest score: unknown", 5 #10 tegenstrijdige uitslagen preview, 6 #12 "If If", 7 export met errors (ADR 0005/0012). Nog niet begonnen.
+
+Af (spec-punten 0029, zie Klaar): `view/scoring.ts` herkent marge/bereik strikt, schrijft `qti-equal-rounded` voor een enkelvoudige float (decimalen van de sleutel), kent een berekende sleutel (`qti-set-correct-response`, `hasComputedKey`), punten n (`state.points`) en marge (`state.margin`); `readAutoState` leest ze terug bij openen. UI: `apps/web/src/shell/interactionProps/AutoScoring.tsx` (in `ScoringChoice`, modus Automatic), control-ids `scoring.autoPoints`, `scoring.margin.{mode,tolerance,lower,upper}`. Tests: `packages/editor/test/scoring/autorules.test.ts`, `ScoringChoice.test.tsx`. Niet gedaan: e2e voor Points/Margin, `=` tussen floats naar EQUAL (formula.ts), matrix-update door matrix-bijhouder.
 
 ## Niet gebouwd (scoring, in volgorde van belang)
 1. Points-tab bewerken (nu leesbaar + "Go to the page"; schrijven blijft in Properties, 3c).

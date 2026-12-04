@@ -29,6 +29,7 @@ import {
 import { hasHintRules, hintBlockId } from './scoringHints';
 import {
   isExternalInteraction,
+  readAutoState,
   readScoringState,
   type ScoredInteraction,
   type ScoringInfo,
@@ -62,6 +63,8 @@ function withReadState(
     // ---- 3c scoring ---- who scores this question, from `external-scored` of the opened item
     const read = xml ? readScoringState(root, xml, questions) : null;
     if (read) state = { ...state, ...read };
+    const auto = xml && !read ? readAutoState(root, xml) : null;
+    if (auto) state = { ...state, ...auto };
     // ---- 3c pci ----
     if (state && xml?.name === 'qti-portable-custom-interaction' && extra.pciCheck)
       state = { ...state, openCheck: extra.pciCheck };
@@ -87,8 +90,10 @@ function scoringStateChanged(
   const chosen = state['scoring'];
   if (typeof chosen === 'string' && chosen !== (read?.scoring ?? defaultScoring(old.name)))
     return true;
+  const auto = read ? null : readAutoState(root, old);
+  if (JSON.stringify(state['margin'] ?? null) !== JSON.stringify(auto?.margin ?? null)) return true;
   const points = state['points'];
-  return typeof points === 'number' && points !== read?.points;
+  return typeof points === 'number' && points !== (read?.points ?? auto?.points);
 }
 
 const declarationOf = (root: XmlElement, id: string): XmlElement | undefined =>

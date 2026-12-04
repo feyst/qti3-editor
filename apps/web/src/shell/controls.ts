@@ -743,6 +743,31 @@ export const CONTROLS = {
     labelKey: 'page.props.scoring.points',
     where: 'properties',
   },
+  'scoring.autoPoints': {
+    xsdPath: 'qti-base-value',
+    labelKey: 'page.props.scoring.autoPoints',
+    where: 'properties',
+  },
+  'scoring.margin.mode': {
+    xsdPath: 'qti-equal/@tolerance-mode',
+    labelKey: 'page.props.scoring.margin',
+    where: 'properties',
+  },
+  'scoring.margin.tolerance': {
+    xsdPath: 'qti-equal/@tolerance',
+    labelKey: 'page.props.scoring.margin.tolerance',
+    where: 'properties',
+  },
+  'scoring.margin.lower': {
+    xsdPath: 'qti-equal/@include-lower-bound',
+    labelKey: 'page.props.scoring.margin.lower',
+    where: 'properties',
+  },
+  'scoring.margin.upper': {
+    xsdPath: 'qti-equal/@include-upper-bound',
+    labelKey: 'page.props.scoring.margin.upper',
+    where: 'properties',
+  },
   'scoring.rubric': {
     xsdPath: 'qti-rubric-block/@view',
     labelKey: 'page.props.scoring.rubric',

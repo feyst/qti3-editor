@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
+import { AutoScoring } from './AutoScoring';
 import type { InteractionPropsContext } from '.';
 
 /**
@@ -88,6 +89,15 @@ export function ScoringChoice({ ctx }: { ctx: InteractionPropsContext }) {
             {editorT('editor.ix.scoring.storedHelp')}
           </p>
         </>
+      ) : null}
+      {mode === 'auto' && xml.name !== 'qti-slider-interaction' ? (
+        <AutoScoring
+          ctx={ctx}
+          numeric={
+            xml.name === 'qti-text-entry-interaction' &&
+            (state['baseType'] === 'integer' || state['baseType'] === 'float')
+          }
+        />
       ) : null}
       {mode === 'human' ? (
         <Row id="scoring.rubric" label={editorT('page.props.scoring.rubric')}>

@@ -98,13 +98,39 @@ const zeroing = () => setScore(float('0'));
 const condition = (test: XmlElement, action: XmlElement) =>
   q('qti-response-condition', {}, [q('qti-response-if', {}, [test, action])]);
 
-export type RuleKind = 'area' | 'mapping' | 'correct';
+export type RuleKind = 'area' | 'mapping' | 'correct' | 'rounded';
 
-function rule(kind: RuleKind, id: string): XmlElement {
+/** A tolerance the author chose (ADR 0029 section 2, "marge"): `exact` is no margin. */
+export interface MarginChoice {
+  mode: 'absolute' | 'relative';
+  /** One number (symmetric) or two, as written in `tolerance`. */
+  tolerance: string;
+  includeLower?: boolean;
+  includeUpper?: boolean;
+}
+
+/** Decimals of a typed key (`12.5` is 1, `12` is 0); 2 for a computed key (ADR 0029 section 2d). */
+export function decimalsOf(key: string | null): number {
+  if (key === null) return 2;
+  const m = /^\s*[-+]?\d*\.(\d+)\s*$/.exec(key);
+  return m?.[1] ? m[1].length : 0;
+}
+
+function rule(kind: RuleKind, id: string, n = 1, digits = 2): XmlElement {
   if (kind === 'correct') {
     return condition(
       q('qti-match', {}, [variable(id), q('qti-correct', { identifier: id })]),
-      sumScore(float('1')),
+      sumScore(float(fmt(n))),
+    );
+  }
+  if (kind === 'rounded') {
+    // info 2.11.3.4: compare floats rounded; `decimalPlaces` is written because the default is figures.
+    return condition(
+      q('qti-equal-rounded', { 'rounding-mode': 'decimalPlaces', figures: String(digits) }, [
+        q('qti-correct', { identifier: id }),
+        variable(id),
+      ]),
+      sumScore(float(fmt(n))),
     );
   }
   const map = kind === 'area' ? 'qti-map-response-point' : 'qti-map-response';
@@ -136,6 +162,12 @@ const explicitPoints = (i: ScoredInteraction): number | null => {
   return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null;
 };
 
+/** Points the author set for an automatically scored question (n of match, range, margin, rounded). */
+const autoPoints = (i: ScoredInteraction): number | null => {
+  const n = i.state?.['points'];
+  return typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null;
+};
+
 /** `[lo, hi]` of the slider range the author chose, or `null`. */
 function rangeOfState(i: ScoredInteraction): [number, number] | null {
   const r = i.state?.['range'];
@@ -158,6 +190,43 @@ function rangeRule(id: string, lo: number, hi: number, baseType: string, n: numb
       q('qti-lte', {}, [variable(id), bound(hi)]),
     ]),
     sumScore(float(fmt(n))),
+  );
+}
+
+/** The margin rule of ADR 0029 section 2: `equal[tolerance](correct(R), R)` adds `n` points. */
+function marginRule(id: string, m: MarginChoice, n: number): XmlElement {
+  const attrs: Record<string, string> = { 'tolerance-mode': m.mode, tolerance: m.tolerance };
+  if (m.includeLower === false) attrs['include-lower-bound'] = 'false';
+  if (m.includeUpper === false) attrs['include-upper-bound'] = 'false';
+  return condition(
+    q('qti-equal', attrs, [q('qti-correct', { identifier: id }), variable(id)]),
+    sumScore(float(fmt(n))),
+  );
+}
+
+/** The margin the author chose in Properties (`state.margin`), or `null` (no margin). */
+function marginOfState(i: ScoredInteraction): MarginChoice | null {
+  const m = i.state?.['margin'];
+  if (typeof m !== 'object' || m === null) return null;
+  const r = m as Record<string, unknown>;
+  const mode = r['mode'];
+  const tol = r['tolerance'];
+  if ((mode !== 'absolute' && mode !== 'relative') || typeof tol !== 'string') return null;
+  if (!validTolerance(tol)) return null;
+  return {
+    mode,
+    tolerance: tol.trim(),
+    ...(r['includeLower'] === false ? { includeLower: false } : {}),
+    ...(r['includeUpper'] === false ? { includeUpper: false } : {}),
+  };
+}
+
+/** One or two non-negative numbers separated by white space (ADR 0018 nr. 7-10). */
+export function validTolerance(t: string): boolean {
+  const parts = t.trim().split(/\s+/);
+  return (
+    (parts.length === 1 || parts.length === 2) &&
+    parts.every((p) => p !== '' && Number.isFinite(Number(p)) && Number(p) >= 0)
   );
 }
 
@@ -197,6 +266,36 @@ export function readScoringState(
   return { scoring, ...(known && (own || questions === 1) ? { points: n } : {}) };
 }
 
+/**
+ * What an opened item says about the points and the margin of an automatically scored question
+ * (the standard form, ADR 0029 section 2): `points` only when other than 1, `margin` when the
+ * rule is a tolerance. `null` when there is nothing to show.
+ */
+export function readAutoState(
+  root: XmlElement,
+  xml: XmlElement,
+): { points?: number; margin?: MarginChoice } | null {
+  const id = xml.attributes['response-identifier'];
+  if (id === undefined) return null;
+  const known = recognise(root.children, [id]);
+  if (known.form !== 'standard') return null;
+  const found = known.rules.find((r) => r.id === id);
+  if (!found || found.kind === 'mapping' || found.kind === 'area') return null;
+  const out: { points?: number; margin?: MarginChoice } = {};
+  if (found.n !== 1) out.points = found.n;
+  if (found.kind === 'margin') {
+    const test = meaningful(meaningful(found.element)[0] as XmlElement)[0];
+    const a = test && isEl(test) ? test.attributes : {};
+    out.margin = {
+      mode: a['tolerance-mode'] === 'relative' ? 'relative' : 'absolute',
+      tolerance: (a['tolerance'] ?? '').trim(),
+      ...(a['include-lower-bound'] === 'false' ? { includeLower: false } : {}),
+      ...(a['include-upper-bound'] === 'false' ? { includeUpper: false } : {}),
+    };
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
 // ---- reading the declarations -------------------------------------------------------------------
 
 const responseDecl = (children: readonly XmlNode[], id: string): XmlElement | undefined =>
@@ -211,14 +310,39 @@ const outcomeDecl = (children: readonly XmlNode[], id: string): XmlElement | und
   );
 
 /** The rule an interaction's declaration asks for (ADR 0029 section 2), or `null` without a key. */
-export function ruleKindOf(decl: XmlElement | undefined): RuleKind | null {
+export function ruleKindOf(decl: XmlElement | undefined, computedKey = false): RuleKind | null {
   if (!decl) return null;
   if (decl.attributes['base-type'] === 'point' && elementsOf(decl, 'qti-area-mapping').length > 0)
     return 'area';
   if (elementsOf(decl, 'qti-mapping').length > 0) return 'mapping';
   const correct = elementsOf(decl, 'qti-correct-response')[0];
-  if (correct && elementsOf(correct, 'qti-value').length > 0) return 'correct';
-  return null;
+  const keyed = (correct && elementsOf(correct, 'qti-value').length > 0) || computedKey;
+  if (!keyed) return null;
+  // ADR 0029 section 2d: a single float is compared rounded, never with match.
+  return decl.attributes['base-type'] === 'float' && decl.attributes['cardinality'] === 'single'
+    ? 'rounded'
+    : 'correct';
+}
+
+/** A key that template processing sets (`qti-set-correct-response`, ADR 0029 sections 2d and 3). */
+export function hasComputedKey(children: readonly XmlNode[], id: string): boolean {
+  const walk = (n: XmlNode): boolean =>
+    n.kind === 'element' &&
+    ((n.name === 'qti-set-correct-response' && n.attributes['identifier'] === id) ||
+      n.children.some(walk));
+  return children.some((c) => isEl(c, 'qti-template-processing') && walk(c));
+}
+
+/** The values of the typed key of a response declaration, `null` without a key. */
+export function typedKey(decl: XmlElement | undefined): string[] | null {
+  const correct = decl ? elementsOf(decl, 'qti-correct-response')[0] : undefined;
+  if (!correct) return null;
+  return elementsOf(correct, 'qti-value').map((v) =>
+    v.children
+      .map((c) => (c.kind === 'text' ? c.value : ''))
+      .join('')
+      .trim(),
+  );
 }
 
 const num = (v: string | undefined, fallback = 0): number => {
@@ -236,7 +360,8 @@ export function maxOf(
   interaction: XmlElement,
   points = 1,
 ): number | null {
-  if (kind === 'correct' || kind === 'range' || kind === 'margin') return points;
+  if (kind === 'correct' || kind === 'range' || kind === 'margin' || kind === 'rounded')
+    return points;
   const mapping = decl
     ? (elementsOf(decl, kind === 'area' ? 'qti-area-mapping' : 'qti-mapping')[0] ?? null)
     : null;
@@ -265,7 +390,14 @@ export function maxOf(
  * A scoring rule the editor knows. `n` is the number of points of a match, range or margin rule
  * (ADR 0029: float n > 0; the editor writes 1 itself and keeps any other n it reads).
  */
-type Known = { kind: RuleKind | 'range' | 'margin'; id: string; element: XmlElement; n: number };
+type Known = {
+  kind: RuleKind | 'range' | 'margin';
+  id: string;
+  element: XmlElement;
+  n: number;
+  /** Decimals of a `rounded` rule. */
+  d?: number;
+};
 
 interface Recognised {
   form: 'none' | 'template' | 'standard' | 'custom';
@@ -302,6 +434,12 @@ function pointsOf(el: XmlElement | undefined): number | null {
   );
   return Number.isFinite(n) && n > 0 ? n : null;
 }
+
+const textOfEl = (el: XmlElement): string =>
+  el.children
+    .map((c) => (c.kind === 'text' ? c.value : ''))
+    .join('')
+    .trim();
 
 const idOfVariable = (el: XmlNode | undefined, name = 'qti-variable'): string | undefined =>
   el && isEl(el, name) ? el.attributes['identifier'] : undefined;
@@ -348,22 +486,60 @@ function knownRule(el: XmlElement, ids: readonly string[]): Known | null {
     const [gte, lte] = operands;
     const id = gte ? idOfVariable(meaningful(gte)[0]) : undefined;
     const n = pointsOf(term);
-    if (
-      id !== undefined &&
-      n !== null &&
-      gte &&
-      lte &&
-      gte.name === 'qti-gte' &&
-      lte.name === 'qti-lte' &&
-      idOfVariable(meaningful(lte)[0]) === id
-    )
+    // Exactly `gte(R, lo)` and `lte(R, hi)` with constants: anything wider is the author's own.
+    const bounded = (op: XmlElement | undefined, name: string): boolean => {
+      const kids = op ? meaningful(op) : [];
+      const bound = kids[1];
+      return (
+        op?.name === name &&
+        operands.length === 2 &&
+        kids.length === 2 &&
+        idOfVariable(kids[0]) === id &&
+        bound !== undefined &&
+        isEl(bound, 'qti-base-value') &&
+        Number.isFinite(Number(textOfEl(bound)))
+      );
+    };
+    if (id !== undefined && n !== null && bounded(gte, 'qti-gte') && bounded(lte, 'qti-lte'))
       return known('range', id, n);
   }
   if (test.name === 'qti-equal' && test.attributes['tolerance-mode'] !== undefined) {
     const id = idOfVariable(operands[1]);
     const n = pointsOf(term);
-    if (id !== undefined && n !== null && idOfVariable(operands[0], 'qti-correct') === id)
+    const mode = test.attributes['tolerance-mode'];
+    const allowed = new Set([
+      'tolerance-mode',
+      'tolerance',
+      'include-lower-bound',
+      'include-upper-bound',
+    ]);
+    if (
+      id !== undefined &&
+      n !== null &&
+      operands.length === 2 &&
+      (mode === 'absolute' || mode === 'relative') &&
+      validTolerance(test.attributes['tolerance'] ?? '') &&
+      Object.keys(test.attributes).every((a) => allowed.has(a)) &&
+      idOfVariable(operands[0], 'qti-correct') === id
+    )
       return known('margin', id, n);
+  }
+  if (test.name === 'qti-equal-rounded') {
+    const id = idOfVariable(operands[1]);
+    const n = pointsOf(term);
+    const figures = Number(test.attributes['figures']);
+    if (
+      id !== undefined &&
+      n !== null &&
+      operands.length === 2 &&
+      test.attributes['rounding-mode'] === 'decimalPlaces' &&
+      Number.isInteger(figures) &&
+      figures >= 0 &&
+      idOfVariable(operands[0], 'qti-correct') === id
+    ) {
+      const k = known('rounded', id, n);
+      return k ? { ...k, d: figures } : null;
+    }
   }
   return null;
 }
@@ -728,21 +904,26 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
   // Rules the editor cannot make itself (a range, a margin, other points than 1) are kept as read.
   const keptRules = new Map(
     before.rules
-      .filter((r) => r.kind === 'range' || r.kind === 'margin' || r.n !== 1)
+      .filter((r) => r.kind === 'range' || r.kind === 'margin' || r.kind === 'rounded' || r.n !== 1)
       .map((r) => [r.id, r]),
   );
   const planned = automatic.flatMap(
     (i): { i: ScoredInteraction; kind: RuleKind | 'range' | 'margin'; n: number }[] => {
       const kept = keptRules.get(i.id);
-      const kind = ruleKindOf(responseDecl(children, i.id));
+      const decl = responseDecl(children, i.id);
+      const kind = ruleKindOf(decl, hasComputedKey(children, i.id));
       const chosenRange = rangeOfState(i);
-      if (chosenRange && kind === 'correct')
-        return [{ i, kind: 'range', n: kept?.kind === 'range' ? kept.n : 1 }];
+      const keyed = kind === 'correct' || kind === 'rounded';
+      // Points the author set, else those of the rule as read, else 1 (ADR 0029 section 2).
+      const n =
+        autoPoints(i) ?? (kept && kept.kind !== 'mapping' && kept.kind !== 'area' ? kept.n : 1);
+      if (marginOfState(i) && keyed) return [{ i, kind: 'margin', n }];
+      if (chosenRange && keyed) return [{ i, kind: 'range', n }];
       if (kept?.kind === 'range' && i.state?.['range'] !== null && !chosenRange)
-        return [{ i, kind: 'range', n: kept.n }];
-      if (kept && kept.kind !== 'range' && kind === 'correct')
-        return [{ i, kind: kept.kind, n: kept.n }];
-      return kind ? [{ i, kind, n: kept?.kind === 'range' ? kept.n : 1 }] : [];
+        return [{ i, kind: 'range', n }];
+      if (kept?.kind === 'margin' && i.state?.['margin'] !== null && keyed)
+        return [{ i, kind: 'margin', n }];
+      return kind ? [{ i, kind, n }] : [];
     },
   );
 
@@ -938,21 +1119,43 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
   // The standard form: zeroing, one rule per keyed response in document order, then feedback.
   const rules = planned.map((p) => {
     const kept = keptRules.get(p.i.id);
+    const decl = responseDecl(children, p.i.id);
     if (p.kind === 'range') {
       const chosen = rangeOfState(p.i);
       const old = kept?.kind === 'range' ? rangeBounds(kept.element) : null;
-      if (kept && old && (!chosen || (old[0] === chosen[0] && old[1] === chosen[1])))
+      if (
+        kept &&
+        old &&
+        p.n === kept.n &&
+        (!chosen || (old[0] === chosen[0] && old[1] === chosen[1]))
+      )
         return kept.element;
       if (chosen)
         return rangeRule(
           p.i.id,
           chosen[0],
           chosen[1],
-          responseDecl(children, p.i.id)?.attributes['base-type'] ?? 'integer',
+          decl?.attributes['base-type'] ?? 'integer',
           p.n,
         );
     }
-    return kept && p.kind === kept.kind ? kept.element : rule(p.kind as RuleKind, p.i.id);
+    if (p.kind === 'margin') {
+      const chosen = marginOfState(p.i);
+      if (chosen) return marginRule(p.i.id, chosen, p.n);
+      if (kept?.kind === 'margin' && kept.n === p.n) return kept.element;
+    }
+    const digits = decimalsOf(
+      hasComputedKey(children, p.i.id) ? null : (typedKey(decl)?.[0] ?? null),
+    );
+    if (
+      kept &&
+      p.kind === kept.kind &&
+      kept.n === p.n &&
+      (p.kind !== 'rounded' || kept.d === digits)
+    )
+      return kept.element;
+    const kind: RuleKind = p.kind === 'range' || p.kind === 'margin' ? 'correct' : p.kind;
+    return rule(kind, p.i.id, p.n, digits);
   });
   if (rules.length === 0 && before.tail.length === 0 && before.lookups.length === 0) {
     if (before.form === 'standard' || before.form === 'template') setRp(children, null);
