@@ -1,4 +1,4 @@
-# Stand van het team — 2026-11-30
+# Stand van het team — 2026-12-04
 
 Commits doet alleen de lead. Elk teamlid houdt `docs/team/<naam>.md` bij. Na een sessieherstart:
 WIP committen, teamleden opnieuw spawnen met hun overdrachtsbestand.
@@ -20,7 +20,7 @@ WIP-commit "pause checkpoint" van 2026-11-30; zie per teamlid de sectie Bezig.
 | 8 Toets-samensteller | B, C binnen; A (ontwerper-a) in WIP → daarna jury |
 | 9 Stimuli | Brief klaar; C binnen; B (ontwerper-b) in WIP; derde variant toe te wijzen |
 | 10 Pakketten | Brief klaar; C (ontwerper-c) net gestart |
-| 11 Preview/validatie | Spec-brief klaar, UX-brief nog te schrijven |
+| 11 Preview/validatie | Spec-brief en UX-brief klaar; varianten na stap 8–10 |
 
 Anonimisering: mapping ontwerp-n → variant staat alleen bij de lead (niet in de repo).
 
