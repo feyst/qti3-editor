@@ -34,16 +34,14 @@ const NOISE = new Set([
   'qti-expected-length',
   'qti-input-widths-1', // typo in 1.2.4.3 for the qti-input-width-* series
   'qti-layout-col', // only as substring in a CSS attribute selector [class*="qti-layout-col"]
+  'data-qti-aria-details', // example of the data-qti-aria-* pattern in 1.1.1.5 (ADR 0047 §4)
 ]);
 
 // Tokens whose status is doubtful after reading the document by hand (2026-11-26). The
 // reasons are in Dutch because they are read by the design team; see docs/spec-inventaris.md.
+// Resolved in ADR 0047 §4: data-qti-aria-details (noise), data-qti-media-player-pause-* (data- form).
 const DOUBTS = {
   'qti-gap-placement': 'Staat alleen in het overzicht van §1.2, wordt nergens gedefinieerd of uitgelegd.',
-  'data-qti-media-player-pause-count': 'Kop §1.2.11.4 noemt de naam zonder "data-", de tekst met; wij nemen de data-vorm.',
-  'data-qti-media-player-pause-delay': 'Kop §1.2.11.2 noemt de naam zonder "data-", de tekst met; wij nemen de data-vorm.',
-  'data-qti-media-player-pause-duration': 'Kop §1.2.11.3 noemt de naam zonder "data-", de tekst met; wij nemen de data-vorm.',
-  'data-qti-aria-details': 'Voorbeeld van het patroon data-qti-aria-* (§1.1.1.4/1.1.1.5), geen apart token.',
   'qti-writing-mode-vertical-tb': '§1.1.5.1 zegt dat deze klasse horizontaal zet; §2.13 noemt daarvoor qti-writing-mode-horizontal-tb. Vermoedelijk dezelfde bedoeling onder twee namen.',
   'qti-writing-mode-horizontal-tb': 'Alleen in §2.13; §1.1.5.1 gebruikt voor hetzelfde qti-writing-mode-vertical-tb.',
   'qti-writing-orientation-vertical-lr': 'Alleen in voorbeelden van §1.2 (choice, text entry, extended text); niet in de CSS-lijst van §2.',

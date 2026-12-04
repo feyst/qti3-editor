@@ -1943,7 +1943,7 @@
     {
       "id": "PREV-02",
       "title": "SCORE is leeg na de poging",
-      "requirement": "SCORE is na de gedane pogingen NULL. Een numerieke outcome zonder default begint op 0 (info§2.2.2.3), dus NULL ontstaat alleen als de response processing NULL toekent (bijvoorbeeld een som met een NULL-operand of een qti-null) of als SCORE geen numerieke base-type heeft. Een player toont dan geen score; de editor waarschuwt.",
+      "requirement": "SCORE is na de gedane pogingen NULL. Een numerieke outcome zonder default begint op 0 en wordt daarop teruggezet (info§2.2.2.3; info§2.5 zegt \"or NULL if no default\", ADR 0033 volgt §2.2.2.3). NULL ontstaat dus alleen als de response processing NULL toekent (bijvoorbeeld een som met een NULL-operand of een qti-null) of als SCORE geen numerieke base-type heeft. Een player toont dan geen score; de editor waarschuwt.",
       "context": "qti-outcome-declaration[@identifier=\"SCORE\"]",
       "check": "tijdens de preview: de waarde van SCORE is NULL na het einde van de poging(en).",
       "severity": "warning",
@@ -1953,7 +1953,7 @@
       ],
       "source": [
         "info-model",
-        "editor (ADR 0014)"
+        "editor (ADR 0014, 0033)"
       ],
       "correction": null,
       "category": "preview"
@@ -1961,19 +1961,21 @@
     {
       "id": "PREV-03",
       "title": "Niet voor te vertonen",
-      "requirement": "Een qti-custom-operator is een extensiemechanisme zonder vastgelegde betekenis; de engine kan hem niet uitvoeren en rekent met NULL. Een qti-portable-custom-interaction waarvan de module niet te laden is, kan niet getoond worden. De preview zegt dat deze delen niet te beoordelen zijn; dat is geen fout in het item.",
-      "context": "qti-custom-operator, qti-portable-custom-interaction",
-      "check": "tijdens de preview: het item bevat een qti-custom-operator, of een PCI waarvan de module (qti-interaction-modules) niet te laden is (canLoadModule).",
+      "requirement": "Een qti-custom-operator is een extensiemechanisme zonder vastgelegde betekenis; de engine kan hem niet uitvoeren en rekent met NULL. Een qti-custom-interaction (deprecated, eigen aan een afnamesysteem) kan de preview niet tonen, en een qti-portable-custom-interaction alleen als de module te laden is. De preview zegt dat deze delen niet te beoordelen zijn; dat is geen fout in het item.",
+      "context": "qti-custom-operator, qti-custom-interaction, qti-portable-custom-interaction",
+      "check": "tijdens de preview: het item bevat een qti-custom-operator of een qti-custom-interaction, of een PCI waarvan de module (qti-interaction-modules) niet te laden is (canLoadModule).",
       "severity": "note",
       "specRef": [
         "info§5.37#Data_CustomOperator",
         "info§2.11.3.2",
+        "info§5.36#Data_CustomInteraction",
         "info§5.106#Data_PortableCustomInteraction",
         "info§7.17#Derived_InteractionModule"
       ],
       "source": [
         "info-model",
-        "editor (ADR 0014)"
+        "impl (§3.2.22)",
+        "editor (ADR 0014, 0047)"
       ],
       "correction": null,
       "category": "preview"

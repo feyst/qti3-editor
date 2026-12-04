@@ -2501,20 +2501,6 @@
       "status": "todo"
     },
     {
-      "id": "vocab:data-qti-aria-details",
-      "kind": "vocabulary-attribute",
-      "category": "catalog-toegankelijkheid",
-      "xsdPath": null,
-      "token": "data-qti-aria-details",
-      "section": "1.1.1.5 Data-attribute = data-qti-a11y-content-role",
-      "doubt": "Voorbeeld van het patroon data-qti-aria-* (§1.1.1.4/1.1.1.5), geen apart token.",
-      "specRef": "vocab§1.1.1.5#data-attribute-data-qti-a11y-content-role",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "todo"
-    },
-    {
       "id": "vocab:qti-keyword-emphasis",
       "kind": "vocabulary-class",
       "category": "catalog-toegankelijkheid",

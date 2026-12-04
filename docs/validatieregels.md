@@ -120,7 +120,7 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 |---|---|---|---|---|---|
 | [PREV-01](#prev-01) | Template-constraint niet te halen | qti-template-processing/qti-template-constraint | preview | warning | – |
 | [PREV-02](#prev-02) | SCORE is leeg na de poging | qti-outcome-declaration[@identifier="SCORE"] | preview | warning | – |
-| [PREV-03](#prev-03) | Niet voor te vertonen | qti-custom-operator, qti-portable-custom-interaction | preview | note | – |
+| [PREV-03](#prev-03) | Niet voor te vertonen | qti-custom-operator, qti-custom-interaction, qti-portable-custom-interaction | preview | note | – |
 
 ## EXT-01
 
@@ -1184,25 +1184,25 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 
 ## PREV-02
 
-**SCORE is leeg na de poging.** SCORE is na de gedane pogingen NULL. Een numerieke outcome zonder default begint op 0 (info§2.2.2.3), dus NULL ontstaat alleen als de response processing NULL toekent (bijvoorbeeld een som met een NULL-operand of een qti-null) of als SCORE geen numerieke base-type heeft. Een player toont dan geen score; de editor waarschuwt.
+**SCORE is leeg na de poging.** SCORE is na de gedane pogingen NULL. Een numerieke outcome zonder default begint op 0 en wordt daarop teruggezet (info§2.2.2.3; info§2.5 zegt "or NULL if no default", ADR 0033 volgt §2.2.2.3). NULL ontstaat dus alleen als de response processing NULL toekent (bijvoorbeeld een som met een NULL-operand of een qti-null) of als SCORE geen numerieke base-type heeft. Een player toont dan geen score; de editor waarschuwt.
 
 - Context: qti-outcome-declaration[@identifier="SCORE"]
 - Controle: `tijdens de preview: de waarde van SCORE is NULL na het einde van de poging(en).`
 - Categorie: preview
 - Ernst: warning
 - specRef: `info§2.2.2.3`, `info§2.5`
-- Bron: info-model, editor (ADR 0014)
+- Bron: info-model, editor (ADR 0014, 0033)
 
 ## PREV-03
 
-**Niet voor te vertonen.** Een qti-custom-operator is een extensiemechanisme zonder vastgelegde betekenis; de engine kan hem niet uitvoeren en rekent met NULL. Een qti-portable-custom-interaction waarvan de module niet te laden is, kan niet getoond worden. De preview zegt dat deze delen niet te beoordelen zijn; dat is geen fout in het item.
+**Niet voor te vertonen.** Een qti-custom-operator is een extensiemechanisme zonder vastgelegde betekenis; de engine kan hem niet uitvoeren en rekent met NULL. Een qti-custom-interaction (deprecated, eigen aan een afnamesysteem) kan de preview niet tonen, en een qti-portable-custom-interaction alleen als de module te laden is. De preview zegt dat deze delen niet te beoordelen zijn; dat is geen fout in het item.
 
-- Context: qti-custom-operator, qti-portable-custom-interaction
-- Controle: `tijdens de preview: het item bevat een qti-custom-operator, of een PCI waarvan de module (qti-interaction-modules) niet te laden is (canLoadModule).`
+- Context: qti-custom-operator, qti-custom-interaction, qti-portable-custom-interaction
+- Controle: `tijdens de preview: het item bevat een qti-custom-operator of een qti-custom-interaction, of een PCI waarvan de module (qti-interaction-modules) niet te laden is (canLoadModule).`
 - Categorie: preview
 - Ernst: note
-- specRef: `info§5.37#Data_CustomOperator`, `info§2.11.3.2`, `info§5.106#Data_PortableCustomInteraction`, `info§7.17#Derived_InteractionModule`
-- Bron: info-model, editor (ADR 0014)
+- specRef: `info§5.37#Data_CustomOperator`, `info§2.11.3.2`, `info§5.36#Data_CustomInteraction`, `info§5.106#Data_PortableCustomInteraction`, `info§7.17#Derived_InteractionModule`
+- Bron: info-model, impl (§3.2.22), editor (ADR 0014, 0047)
 
 ## Weggelaten bronregels
 

@@ -1056,7 +1056,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:qti-associable-hotspot/@aria-roledescription",
@@ -8431,7 +8436,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:qti-end-attempt-interaction/@aria-roledescription",
@@ -11454,7 +11464,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:qti-gap/@aria-roledescription",
@@ -21802,7 +21817,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:qti-hotspot-choice/@aria-roledescription",
@@ -47348,7 +47368,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:qti-text-entry-interaction/@aria-roledescription",
@@ -50554,7 +50579,6 @@
       "xsdPath": null,
       "token": "data-qti-media-player-pause-count",
       "section": "1.2.11.4 Data-attribute = qti-media-player-pause-count",
-      "doubt": "Kop §1.2.11.4 noemt de naam zonder \"data-\", de tekst met; wij nemen de data-vorm.",
       "specRef": "vocab§1.2.11.4#data-attribute-qti-media-player-pause-count",
       "uiLocation": null,
       "modelPath": null,
@@ -50568,7 +50592,6 @@
       "xsdPath": null,
       "token": "data-qti-media-player-pause-delay",
       "section": "1.2.11.2 Data-attribute = qti-media-player-pause-delay",
-      "doubt": "Kop §1.2.11.2 noemt de naam zonder \"data-\", de tekst met; wij nemen de data-vorm.",
       "specRef": "vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay",
       "uiLocation": null,
       "modelPath": null,
@@ -50582,7 +50605,6 @@
       "xsdPath": null,
       "token": "data-qti-media-player-pause-duration",
       "section": "1.2.11.3 Data-attribute = qti-media-player-pause-duration",
-      "doubt": "Kop §1.2.11.3 noemt de naam zonder \"data-\", de tekst met; wij nemen de data-vorm.",
       "specRef": "vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration",
       "uiLocation": null,
       "modelPath": null,

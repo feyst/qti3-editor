@@ -61,3 +61,46 @@ zou een eigen vorm zijn die er geldig uitziet, maar die niemand leest.
 6. Als 1EdTech `cpx:variant` in 3.0.1 weer toestaat, schrijft de editor de bewaarde relatie en de
    DRD terug (ADR 0009, Gevolgen). De vraag staat op de 1EdTech-lijst.
 
+
+## Aanvulling 2026-12-04 (2): een AfA-variant niet omzetten naar een catalogus
+
+Vraag van ontwerper-b (stap 10, variant B, bevinding 7): moet de editor een AfA-variant bij het
+opslaan omzetten naar een toegankelijkheidscatalogus (`qti-catalog`), in plaats van hem te laten
+wegvallen?
+
+**Wat de spec zegt.**
+- Een variant is "a different version of what is essentially equivalent content (the same item)
+  but in a different representation", meestal een andere taal. De variant is een **volledige
+  eigen resource** met eigen toegankelijkheid. De player kiest de variant, of laat de kandidaat
+  wisselen (`impl§6.6`).
+- Een catalogus hangt aan een element van de item body, of aan `qti-item-body` zelf
+  (`data-catalog-idref`, `impl§3.7.10.2`). Elke `qti-card` heeft één `support` uit een vaste lijst
+  (`impl§3.7.10.1`) of een eigen `ext:`-support (`impl§3.7.10.3`). De inhoud is `qti-html-content`
+  of `qti-file-href` (XSD `CardDType`). `qti-html-content` kan geen interacties bevatten (XSD
+  `HTMLContentDType`).
+- Er bestaat geen predefined support voor "dit hele item in een andere taal".
+  `keyword-translation` geldt per trefwoord.
+- De spec beschrijft geen overgang van DRD naar catalogus.
+
+Er is dus een ander verschil in betekenis: de variant **vervangt** de resource, een kaart **vult
+een element aan** voor een kandidaat met die support.
+
+**Besluit** (komt overeen met de voorkeur van de lead):
+1. **Niet automatisch omzetten.** Bij het opslaan blijft het zoals in de vorige aanvulling (punt 3).
+2. **Taalvariant, of variant die zelf een QTI-item is** (het gewone geval): **geen omzetting
+   aanbieden.** Een volledig item met interacties past niet in een kaart, en een support voor een
+   heel item in een andere taal bestaat niet. Het variant-item blijft een gewoon item in het
+   pakket (vorige aanvulling, punt 1). Het verslag zegt dat alleen de relatie verloren gaat.
+3. **Variant als bestand zonder interacties** (audio, video, braille- of tactiel bestand,
+   webcontent): het opslagverslag **mag** de handmatige stap "Add as a catalog card…" aanbieden.
+   Dat levert een `qti-catalog` met een kaart met `qti-file-href` naar het bestand op, aan
+   `qti-item-body` van het originele item. `mime-type` is verplicht. Die vorm is geldig in
+   libxml2 en Xerces (nagerekend). Voorwaarden:
+   - De auteur kiest de `support`. De DRD-waarden mogen een voorstel geven, gemarkeerd als
+     voorstel: de koppeling van DRD-velden aan supports staat niet in de spec. De keuze hangt af
+     van wat het bestand werkelijk is (bijvoorbeeld `spoken`, `sign-language`, `braille`,
+     `audio-description`).
+   - Het verslag zegt erbij dat dit iets anders betekent: het bestand vervangt het item niet meer,
+     het wordt alleen aangeboden aan een kandidaat met die support in de PNP.
+   - Na de stap gelden de gewone regels voor catalogi (ADR 0043).
+4. Wat niet in punt 3 past, valt weg zoals in de vorige aanvulling, met de waarden in het verslag.

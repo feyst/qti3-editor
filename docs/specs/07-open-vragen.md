@@ -72,7 +72,9 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     §2.2.2.3 ("numeric initialized to 0").
     Mediaspeler-vocabulaire (VOCAB-01): of `data-qti-media-player-controls` één waarde of een lijst is,
     of seconden in pause-delay/-duration decimalen mogen hebben, en de koppen in vocab §1.2.11.2–4 die
-    de namen zonder `data-` noemen.
+    de namen zonder `data-` noemen (ADR 0047: wij schrijven de `data-`-vorm en lezen beide).
+    LOM (ADR 0038, aanvulling): of `general/language` een taal mag bevatten die geen document in het
+    pakket gebruikt (`md§2.7.1.3` eist een waarde per gebruikte taal en zegt niets over extra waarden).
     Printed variable (ADR 0035): de opmaak van een float zonder `format` is niet vastgelegd (`%g`
     verliest cijfers; wij schrijven de kortste exacte vorm).
     Toetsexpressies (ADR 0036): of een item dat door een pre-condition of branch rule is overgeslagen

@@ -67,6 +67,17 @@
   `render-rules.mjs` controleert signals (PREV-prefix, ernst, ankers) en rendert ze als aparte
   tabel; ook ernstcontrole voor rules. Gegenereerd; qti-model 1471 tests groen.
 
+- Stap 10 B-vragen (2026-12-04): ADR 0038 aangevuld (inhoudstaal = eerste waarde van
+  general/language in de manifest-LOM, rest afgeleid; extra talen: spec open, in 07-open-vragen).
+  ADR 0015 aanvulling (2): AfA-variant niet automatisch naar catalogus; alleen bij een bestand
+  zonder interacties handmatig "Add as a catalog card…" (qti-file-href op qti-item-body,
+  XSD-geldig nagerekend), support kiest de auteur.
+- Dekkingsaudit (2026-12-04): ADR 0047 — custom-interaction via XML-bronveld (geen uitzondering);
+  matrix-uitzonderingen op qti-selection/qti-ordering @{##other} (ADR 0015) en 11×
+  aria-keyshorts (ADR 0011); data-qti-aria-details naar ruis (vocab.mjs), pause-* aangenomen in
+  data-vorm (lezen beide). PREV-03 uitgebreid met custom-interaction, PREV-02 noemt ADR 0033.
+  Inventaris geregenereerd (406 vocab-rijen, 17 doubts); coverage-, schema- en validatietests groen.
+
 **Bezig**: niets.
 
 **Volgende stap**: model-validatie past PREVIEW_SIGNALS aan (PREV-03 → note, FB-01-specRef uit

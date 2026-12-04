@@ -18936,7 +18936,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:br/@aria-roledescription",
@@ -24681,7 +24686,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:col/@aria-roledescription",
@@ -52072,7 +52082,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:hr/@aria-roledescription",
@@ -54990,7 +55005,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:img/@aria-roledescription",
@@ -84517,7 +84537,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:source/@aria-roledescription",
@@ -103200,7 +103225,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0011",
+        "scope": "ui",
+        "reason": "aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3."
+      }
     },
     {
       "id": "asi-3.0.1:track/@aria-roledescription",

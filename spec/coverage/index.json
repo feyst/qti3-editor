@@ -72,7 +72,7 @@
     "elements": 426,
     "attributes": 7279,
     "constraints": 52,
-    "vocabulary": 407,
+    "vocabulary": 406,
     "withoutSpecRef": 0,
     "byCategory": {
       "item": {
@@ -136,7 +136,7 @@
         "elements": 42,
         "attributes": 21,
         "constraints": 1,
-        "vocabulary": 5
+        "vocabulary": 4
       },
       "packaging-metadata": {
         "label": "Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD)",
@@ -191,7 +191,7 @@
     {
       "category": "catalog-toegankelijkheid",
       "file": "catalog-toegankelijkheid.json",
-      "rows": 69
+      "rows": 68
     },
     {
       "category": "packaging-metadata",

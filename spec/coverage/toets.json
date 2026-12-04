@@ -1315,7 +1315,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "Uitbreidingen van een ander systeem (vreemde attributen en inhoud via ##other); geen QTI-feature. Lezen en bewaren (round-trip-test blijft verplicht), niet bewerkbaar. Zie ADR 0047 §2."
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-condition",
@@ -3228,7 +3233,12 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "todo",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "Uitbreidingen van een ander systeem (vreemde attributen en inhoud via ##other); geen QTI-feature. Lezen en bewaren (round-trip-test blijft verplicht), niet bewerkbaar. Zie ADR 0047 §2."
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-part",

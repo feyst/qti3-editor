@@ -292,15 +292,17 @@ De tekst hieronder is het oorspronkelijke advies.
    blijven? Door de verschillen hierboven kan output niet altijd beide zijn (bijv.
    `qti-modal-feedback` zonder `qti-content-body`). Vraagt een ADR.
 7. **Shared vocabulary is intern inconsistent.** `vocab` §1.2.11.2–4 noemt
-   `qti-media-player-pause-*` "data-attribute" terwijl de tekst `data-qti-media-player-pause-*`
-   gebruikt (wij nemen de `data-`-vorm); §1.1.5.1 beschrijft `qti-writing-mode-vertical-tb`
+   `qti-media-player-pause-*` "data-attribute" en de tekst noemt ze ook zonder `data-`; alleen
+   het overzicht in §1.2 heeft `data-qti-media-player-pause-*` (wij schrijven de `data-`-vorm en
+   lezen beide, ADR 0047 §4); §1.1.5.1 beschrijft `qti-writing-mode-vertical-tb`
    als "horizontal" terwijl §2.13 `qti-writing-mode-horizontal-tb` noemt;
    `qti-writing-orientation-vertical-*` (§1.2) staat niet in §2; `qti-gap-placement` komt
    alleen in het overzicht van §1.2 voor. Al deze tokens staan in de matrix; welke de
    editor aanbiedt is een ontwerpkeuze.
 8. **De vocabulaire-extractie is heuristisch** (tokens uit de HTML, met een kleine
-   ruislijst in `spec/tools/vocab.mjs`). De XSD-rijen zijn exact; de 407 vocabulaire-rijen
-   zijn met het oog nagelopen; 21 twijfelachtige hebben een `doubt`-veld met de reden.
+   ruislijst in `spec/tools/vocab.mjs`). De XSD-rijen zijn exact; de 406 vocabulaire-rijen
+   zijn met het oog nagelopen; 17 twijfelachtige hebben een `doubt`-veld met de reden
+   (`data-qti-aria-details` is ruis en de drie `pause`-rijen zijn opgelost: ADR 0047 §4).
 9. **PCI-moduleconfiguratie: XSD en Implementation Guide spreken elkaar tegen.** `impl`
    §3.7.12.4 ("Associating a PCI module to the interaction") zegt dat de auteur de fallback-configuratie zet met het attribuut
    `fallback-configuration`; de XSD (3.0.0 én 3.0.1) kent op `qti-interaction-modules`
