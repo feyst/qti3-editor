@@ -44,3 +44,8 @@ Anonimisering: mapping ontwerp-n → variant staat alleen bij de lead (niet in d
 - Echte schermlezertest (`docs/ontwerpen/02-item-documentvlak/schermlezer-spike.md`).
 - Echte Word/Google Docs-klembordopnames.
 - Vraag 15 en 16 in `docs/specs/07-open-vragen.md`.
+
+## Stand bij de usage limit (2026-12-04, ±22:50)
+- Stap 9 besloten (ADR 0050); stap 10 en 11: spec-oordeel klaar, jury bezig met 10, daarna 11 (mapping lead: 10 1=c 2=d 3=b; 11 1=b 2=c 3=a).
+- Gecommit vandaag laatst: e3bf3d6 (scoring punten/marge). Ongecommit in de werkmap: model-dev (rp/read-as/conformance test-session), model-pakket (retargetReference/removeReferences, wacht op usedBy van model-validatie, samen committen), DECL-03-catalogus (samen met implementatie van model-validatie), toets-samensteller-WIP ontwerper-b (incl. TEST_VIEW_TEXTS-regels in editorTexts.ts), preview-ombouw ontwerper-c, fixes ontwerper-a.
+- Bouwers: frontend-editor (feedback #1/#5, 0034-punten), frontend-overig (glossary in interacties, Simulate PNP), ontwerper-a (gebruikerstest-fixes, plaatje als pakketbestand), ontwerper-b (ADR 0046 plak 1), ontwerper-c (Citolab als standaardpreview), ontwerper-d (ADR 0045 plak 1).
