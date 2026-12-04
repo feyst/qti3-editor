@@ -12,6 +12,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import {
   canonicalXml,
+  mapLimit,
   REPO_ROOT,
   readExample,
   selectExamples,
@@ -43,16 +44,15 @@ async function failures(
   kind: 'item' | 'stimulus',
   check: (e: Example, source: string) => Promise<string | null>,
 ): Promise<string[]> {
-  const out: string[] = [];
-  for (const e of examples) {
+  const found = await mapLimit(examples, 6, async (e) => {
     try {
       const problem = await check(e, readExample(e));
-      if (problem) out.push(`${e.id}: ${problem}`);
+      return problem ? `${e.id}: ${problem}` : null;
     } catch (err) {
-      out.push(`${e.id} (${kind}): ${err instanceof Error ? err.message : String(err)}`);
+      return `${e.id} (${kind}): ${err instanceof Error ? err.message : String(err)}`;
     }
-  }
-  return out;
+  });
+  return found.filter((m): m is string => m !== null);
 }
 
 /**
@@ -144,11 +144,16 @@ describe.skipIf(skipWithoutSpec('examples'))('round-trip of the official example
         const list = selectExamples({ kind, valid: true });
         const outputs = list.map((e) => serializeXml(parseDocument(readExample(e))));
         const bad: string[] = [];
-        for (const [i, e] of list.entries()) {
-          const same =
-            (await canonicalXml(outputs[i] ?? '')) === (await canonicalXml(readExample(e)));
-          if (!same) bad.push(`${e.id}: differs`);
-        }
+        const same = await mapLimit(list, 6, async (e, i) => {
+          const [a, b] = await Promise.all([
+            canonicalXml(outputs[i] ?? ''),
+            canonicalXml(readExample(e)),
+          ]);
+          return a === b;
+        });
+        list.forEach((e, i) => {
+          if (!same[i]) bad.push(`${e.id}: differs`);
+        });
         const results = await Promise.all(
           list.map((e, i) =>
             validateQtiAll([outputs[i] ?? ''], { version: versionFor(e) }).then((r) => r[0]),

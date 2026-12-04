@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { repoRoot } from './helpers/examples';
 import { parseItem, QTI_ASI_NAMESPACE, rp } from '../src';
 
 const NS = QTI_ASI_NAMESPACE;
@@ -142,6 +145,17 @@ describe('preview signals (layer 3)', () => {
     expect(s[0]?.message.params).toEqual({ definition: 'urn:x' });
   });
 
+  it('[info§5.36#Data_CustomInteraction] not-previewable: qti-custom-interaction (deprecated)', () => {
+    const xml = item(
+      RESP + `<qti-item-body><qti-custom-interaction response-identifier="R"/></qti-item-body>`,
+    );
+    const s = ofKind(signals(xml), 'not-previewable');
+    expect(s.map((x) => x.message.code)).toEqual(['preview.custom-interaction']);
+    expect(rp.formatModelMessage(s[0]?.message ?? { code: '' }, rp.previewMessagesEn)).toContain(
+      'deprecated',
+    );
+  });
+
   it('[info§7.17#Derived_InteractionModule] not-previewable: PCI without a loadable module', () => {
     const pci = `<qti-item-body><qti-portable-custom-interaction response-identifier="R" custom-interaction-type-identifier="x" module="m"><qti-interaction-modules><qti-interaction-module id="m" primary-path="m.js"/></qti-interaction-modules></qti-portable-custom-interaction></qti-item-body>`;
     const xml = item(RESP + pci);
@@ -192,5 +206,20 @@ describe('preview signals (layer 3)', () => {
       'preview.pci-module',
     ])
       expect(rp.previewMessagesEn[code]).toBeDefined();
+  });
+
+  it('[info§5.93#Data_ModalFeedback] PREVIEW_SIGNALS agrees with the catalog (signals list and FB-01)', () => {
+    const catalog = JSON.parse(readFileSync(join(repoRoot, 'spec/rules/catalog.json'), 'utf8')) as {
+      signals: Array<{ id: string; severity: string; specRef: string[] }>;
+      rules: Array<{ id: string; severity: string; specRef: string[] }>;
+    };
+    const byId = new Map([...catalog.signals, ...catalog.rules].map((x) => [x.id, x]));
+    for (const meta of Object.values(rp.PREVIEW_SIGNALS)) {
+      const entry = byId.get(meta.ruleId);
+      expect(entry, meta.ruleId).toBeDefined();
+      expect([...meta.specRef], meta.ruleId).toEqual(entry?.specRef);
+      // FB-01 is a static rule (error scale differs); the PREV signals must match the catalog severity.
+      if (meta.ruleId.startsWith('PREV-')) expect(meta.severity, meta.ruleId).toBe(entry?.severity);
+    }
   });
 });

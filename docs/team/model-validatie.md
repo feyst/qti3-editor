@@ -35,6 +35,8 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - PKG-06 (md§2.7.1.3, warning, scope manifest): `lom-language-missing` / `lom-language-incomplete` voor manifest- en resource-LOM tegenover de xml:lang-waarden van de documenten (manifest-LOM: vereniging over het pakket; geen LOM: geen melding). Baseline: 3 manifests, example-violates-spec.
 - PKG-01 `referenced-file-missing` draait nu per document (scopes item/stimulus/test/section) en meldt bij het element (bijv. `qti-stylesheet@href`), params `href`+`path`; de rest van PKG-01 blijft op het manifest. Baseline PKG-01 verschoven (5 manifests naar 7 documenten). Opmerking: `test/package-api.test.ts` (niet van ons) gaf eerder tsc-fouten.
 - Preview: `rp.previewScenarios(item, scenarios[], opts)` neemt de doorsnede (feedback-not-shown alleen als in alle scenario's verborgen, `detail.scenarios`); `rp.previewMessagesEn` + `rp.formatModelMessage(msg, rp.previewMessagesEn)` geven Engelse teksten. Feedback-code is nu `preview.feedback-not-shown.<reason>`.
+- PKG-04 meldt nu bij het document (root, attribute identifier/title; params metadata+document); baseline PKG-04 verschoven. PREV-01..03 staan in catalog.signals (spec-analist); PREVIEW_SIGNALS volgt (PREV-03 `note`, specRef incl. custom-interaction, FB-01 uit RULE_META); `qti-custom-interaction` geeft `preview.custom-interaction`; test vergelijkt met de catalogus.
+- Conformance sneller (263s -> ~86s onder load 15): `validateGroup` valideert in tot 4 parallelle xmllint-chunks (min 40 docs), `mapLimit` (src/pool.ts) in roundtrip.test.ts voor de c14n-lussen. Zelfde tests, geen dekking verloren (2793 groen).
 - Stand: tsc, eslint en de volledige qti-model-suite groen (1226 tests).
 
 ## Werkwijze

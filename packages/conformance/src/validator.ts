@@ -165,23 +165,31 @@ async function runBatch(id: SchemaId, docs: readonly string[]): Promise<Validati
  * not well-formed) is retried one document at a time so the failure lands on the right file.
  */
 async function validateGroup(id: SchemaId, docs: readonly string[]): Promise<ValidationResult[]> {
-  const BATCH = 40;
+  // Every xmllint run compiles the schema (seconds for the ASI XSD) and is one child process, so
+  // the documents are cut into at most PARALLEL chunks of at least MIN_CHUNK that run side by side.
+  const MIN_CHUNK = 40;
+  const PARALLEL = 4;
+  const chunks: string[][] = [];
+  const size = Math.max(MIN_CHUNK, Math.ceil(docs.length / PARALLEL));
+  for (let i = 0; i < docs.length; i += size) chunks.push(docs.slice(i, i + size));
+  const results = await Promise.all(chunks.map((chunk) => validateChunk(id, chunk)));
+  return results.flat();
+}
+
+async function validateChunk(id: SchemaId, chunk: readonly string[]): Promise<ValidationResult[]> {
   const out: ValidationResult[] = [];
-  for (let i = 0; i < docs.length; i += BATCH) {
-    const chunk = docs.slice(i, i + BATCH);
-    try {
-      out.push(...(await runBatch(id, chunk)));
-    } catch (batchError) {
-      // A crashing xmllint is not a bad document: fail loudly instead of blaming the files.
-      if (batchError instanceof XmllintCrashError) throw batchError;
-      for (const doc of chunk) {
-        try {
-          out.push(...(await runBatch(id, [doc])));
-        } catch (e) {
-          if (e instanceof XmllintCrashError) throw e;
-          const message = e instanceof Error ? e.message : String(e);
-          out.push({ valid: false, schema: id, errors: [{ line: null, message: message.trim() }] });
-        }
+  try {
+    out.push(...(await runBatch(id, chunk)));
+  } catch (batchError) {
+    // A crashing xmllint is not a bad document: fail loudly instead of blaming the files.
+    if (batchError instanceof XmllintCrashError) throw batchError;
+    for (const doc of chunk) {
+      try {
+        out.push(...(await runBatch(id, [doc])));
+      } catch (e) {
+        if (e instanceof XmllintCrashError) throw e;
+        const message = e instanceof Error ? e.message : String(e);
+        out.push({ valid: false, schema: id, errors: [{ line: null, message: message.trim() }] });
       }
     }
   }

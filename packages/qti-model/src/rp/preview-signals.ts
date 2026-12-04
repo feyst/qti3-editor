@@ -4,7 +4,8 @@
  * the item session with a trace and explains what it saw. The model produces no sentences: the UI
  * translates `code` with `params` (ADR 0002). Every signal carries a `ruleId` and the `specRef`s
  * the way the catalog does (`PREVIEW_SIGNALS`); FB-01 is the static counterpart of
- * `feedback-not-shown`, the other ids (PREV-nn) are not in the catalog.
+ * `feedback-not-shown` (its specRef comes from `RULE_META`), PREV-01 to PREV-03 are in the
+ * `signals` list of the catalog.
  *
  * - `feedback-not-shown` (FB-01, info§5.93 modal feedback, info§5.49 block and info§5.52 inline feedback):
  *   a feedback element whose `outcome-identifier` value does not make it visible after the
@@ -17,14 +18,17 @@
  *   processing restarted `policy.maxTemplateAttempts` (100) times; `constraints` lists, per
  *   constraint, how often it failed. The template values are the declared defaults then.
  * - `null-score` (info§2.2.2.3 outcome variables, info§2.5 response processing): `SCORE` is NULL
- *   after the attempts (never assigned, assigned NULL, or no default and no processing).
- * - `not-previewable` (info§2.11.3.2 custom operator, PCI: info§7.17#Derived_InteractionModule): the
+ *   after the attempts. A numeric outcome without default starts at 0 (info§2.2.2.3), so NULL arises
+ *   only when response processing assigns NULL (a sum with a NULL operand, `qti-null`) or SCORE
+ *   is not numeric.
+ * - `not-previewable` (info§2.11.3.2 custom operator, `qti-custom-interaction` (deprecated, ADR 0047), PCI: info§7.17#Derived_InteractionModule): the
  *   item uses a `qti-custom-operator` (the engine cannot run it, its value is NULL) or a
  *   `qti-portable-custom-interaction` whose module cannot be loaded (`canLoadModule`).
  */
 import type { ModelMessage } from '../messages';
 import type { XmlElement } from '../xml/nodes';
 import { attr, qDescendants } from '../validation/context';
+import { RULE_META } from '../validation/generated/rules';
 import { buildPaths, pathToString } from '../validation/path';
 import { createItemSession, type ItemSessionOptions } from './item-session';
 import { DEFAULT_POLICY } from './context';
@@ -35,7 +39,7 @@ import { scalars, type Value } from './value';
 export type PreviewSignalKind =
   'feedback-not-shown' | 'template-constraint-unsatisfiable' | 'null-score' | 'not-previewable';
 
-export type PreviewSeverity = 'warning' | 'info';
+export type PreviewSeverity = 'warning' | 'note';
 
 interface SignalMeta {
   readonly ruleId: string;
@@ -48,11 +52,7 @@ export const PREVIEW_SIGNALS: Readonly<Record<PreviewSignalKind, SignalMeta>> = 
   'feedback-not-shown': {
     ruleId: 'FB-01',
     severity: 'warning',
-    specRef: [
-      'info§5.93#Data_ModalFeedback',
-      'info§5.49#Data_FeedbackBlock',
-      'info§5.52#Data_FeedbackInline',
-    ],
+    specRef: RULE_META['FB-01']?.specRef ?? [],
   },
   'template-constraint-unsatisfiable': {
     ruleId: 'PREV-01',
@@ -66,10 +66,12 @@ export const PREVIEW_SIGNALS: Readonly<Record<PreviewSignalKind, SignalMeta>> = 
   },
   'not-previewable': {
     ruleId: 'PREV-03',
-    severity: 'info',
+    severity: 'note',
     specRef: [
       'info§5.37#Data_CustomOperator',
       'info§2.11.3.2',
+      'info§5.36#Data_CustomInteraction',
+      'info§5.106#Data_PortableCustomInteraction',
       'info§7.17#Derived_InteractionModule',
     ],
   },
@@ -165,6 +167,8 @@ export const previewMessagesEn: Readonly<Record<string, string>> = {
     'The score is empty (NULL) after this attempt: response processing gave SCORE no value.',
   'preview.custom-operator':
     'This item uses a custom operator ({definition}) that the preview cannot run; its result is empty.',
+  'preview.custom-interaction':
+    'The custom interaction for "{identifier}" is deprecated and cannot be shown in the preview.',
   'preview.pci-module':
     'The custom interaction for "{identifier}" cannot be shown in the preview: its module could not be loaded.',
 };
@@ -224,6 +228,18 @@ export function previewSignals(
         'not-previewable',
         'preview.custom-operator',
         { definition: attr(el, 'definition') ?? '' },
+        {},
+        pathOf(el),
+      ),
+    );
+  }
+  for (const el of qDescendants(item, 'qti-custom-interaction')) {
+    // Deprecated, no module to load: the preview cannot show it (ADR 0047).
+    signals.push(
+      signal(
+        'not-previewable',
+        'preview.custom-interaction',
+        { identifier: attr(el, 'response-identifier') ?? '' },
         {},
         pathOf(el),
       ),

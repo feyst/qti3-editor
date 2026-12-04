@@ -2,6 +2,7 @@ export * from './canonical';
 export * from './corpus';
 export * from './coverage';
 export * from './paths';
+export * from './pool';
 export * from './spec-test';
 export * from './validator';
 export * from './rp/build';
