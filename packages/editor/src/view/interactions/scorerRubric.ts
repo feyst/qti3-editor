@@ -27,7 +27,7 @@ export function setScorerRubric(view: EditorView, pos: number, on: boolean): boo
   if (on) {
     if (isScorerRubric(next)) return true;
     const rubric = nodeType('rubric_block').create(
-      { view: 'scorer' },
+      { view: 'scorer', use: 'scoring' },
       nodeType('paragraph').create(),
     );
     view.dispatch(view.state.tr.insert(at, rubric));

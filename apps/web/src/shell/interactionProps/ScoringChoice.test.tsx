@@ -116,7 +116,9 @@ describe('The scoring choice in Properties sets the XML (overige.md section 3)',
     expect(t.xml()).toMatch(/external-scored="externalMachine"/);
     t.change('scoring.mode', 'human');
     t.click('scoring.rubric');
-    expect(t.xml()).toContain('<qti-rubric-block view="scorer"');
+    expect(t.xml()).toMatch(
+      /<qti-rubric-block[^>]*use="scoring"[^>]*view="scorer"|<qti-rubric-block[^>]*view="scorer"[^>]*use="scoring"/,
+    );
     t.click('scoring.rubric');
     expect(t.xml()).not.toContain('qti-rubric-block');
   });

@@ -174,10 +174,20 @@ export function readScoringState(
   const outcomes = elementsOf(root, 'qti-outcome-declaration').filter(
     (o) => o.attributes['external-scored'] !== undefined,
   );
-  const own = outcomes.find((o) => {
-    const name = o.attributes['identifier'] ?? '';
-    return name === `SCORE_${id}` || name.startsWith(`SCORE_${id}_`);
-  });
+  const others = elementsOf(root, 'qti-response-declaration')
+    .map((r) => r.attributes['identifier'] ?? '')
+    .filter((r) => r !== id);
+  const exact = outcomes.find((o) => o.attributes['identifier'] === `SCORE_${id}`);
+  // `SCORE_<rid>_<n>` (a clash) only when it is not another question's own `SCORE_<rid>`.
+  const own =
+    exact ??
+    outcomes.find((o) => {
+      const name = o.attributes['identifier'] ?? '';
+      return (
+        new RegExp(`^SCORE_${id.replaceAll(/\W/g, '\\$&')}_\\d+$`).test(name) &&
+        !others.some((r) => name === `SCORE_${r}` || name.startsWith(`SCORE_${r}_`))
+      );
+    });
   const total = outcomes.find((o) => o.attributes['identifier'] === RULE_SCORE);
   const decl = own ?? (defaultScoring(xml.name) === 'auto' ? undefined : total);
   if (!decl) return null;
