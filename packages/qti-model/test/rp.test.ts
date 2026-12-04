@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -777,5 +777,19 @@ describe('percentages in coords (ADR 0030 §2)', () => {
     ).root;
     expect(evaluateExpression(expr, ctx)).toBeNull();
     expect(ctx.messages.map((m) => m.code)).toEqual(['rp.coords-percent-no-size']);
+  });
+});
+
+describe('English texts of the rp codes', () => {
+  it('every rp.* code in src/rp has a text', () => {
+    const dir = join(__dirname, '../src/rp');
+    const codes = new Set<string>();
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.ts') && n !== 'messages.en.ts')) {
+      for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/'(rp\.[a-z0-9-]+)'/g)) {
+        codes.add(m[1] as string);
+      }
+    }
+    expect(codes.size).toBeGreaterThan(40);
+    expect([...codes].filter((c) => rp.rpMessagesEn[c] === undefined)).toEqual([]);
   });
 });

@@ -67,11 +67,27 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
   Engelse tekst bij `plan.messages`/`messages` van de sessie; andere rp-codes vallen terug op de code.
 - `unknown-attributes.test.ts` is snel (~4 s, steekproef van 6 XSD-docs, deterministisch).
 
+- `readAs(root, options)` + `suppressConflicts(root)` + `parseDataSsml` (`src/read-as.ts`, ADR 0043,
+  tests `test/read-as.test.ts`, 11): opties `reader` (computer-read-aloud | screen-reader), `supports`
+  (card-support-namen), `lang`, `keywordEmphasis`, `tools`; resultaat `blocks` (spoken, cards, quiet),
+  `changes` (code+params, `readas.*`, tabel `readAsMessagesEn`), `tools`. Wat bewust niet: geen
+  catalog-overerving van ouder naar kind (alleen op het element zelf, zoals het prototype);
+  `suppressConflicts` is nog geen validatieregel (model-validatie).
+
+- `session.correctResponses` bevat nu ook de `qti-correct-response` uit de declaraties (overschreven door
+  `qti-set-correct-response` uit template processing); test in `test/item-session.test.ts`.
+- `rp.checkResponses(item, responses)` (`src/rp/response-validity.ts`, tests `test/response-validity.test.ts`):
+  geldig-antwoord-controle (min/max-choices, -associations, -strings, match-min/max, required (gap, inline
+  choice), pattern-mask, min/max-plays) met `customMessage` uit de `data-*-message`-attributen en
+  `rp.responseMessagesEn`. Lezing: order zonder min-choices vraagt alle keuzes; niet-compileerbaar
+  pattern-mask telt als geldig.
+- Alle `rp.*`-codes hebben een Engelse tekst (`rp.rpMessagesEn`, `rp.formatModelMessage`); test in `rp.test.ts`.
+
 ## Volgende stap
-- Volgorde van de lead: (b) `session.correctResponses` moet de `qti-correct-response` uit de
-  declaratie bevatten (solution-weergave); (a) functie "is dit antwoord geldig" (info§7.19.7:
-  min/max-choices, min-associations, min-strings, required, pattern-mask, match-min, min-plays, met
-  data-*-message); daarna `readAs` hieronder.
+- Alle lijst-items van de lead zijn af. Wachten op feedback van frontend-overig/ontwerper-a op readAs;
+  `suppressConflicts` als validatieregel aan model-validatie voorstellen.
+
+## Eerder genoemd (vervallen/oud)
 - `readAs` (PNP/voorlezen: welke inhoud een leerling met bepaalde supports krijgt en welke tekst gezegd
   wordt) in een package. Wachten tot de jury van stap 7 heeft gekozen; prototype van ontwerper-c staat
   in `docs/ontwerpen/07-toegankelijkheid/variant-c/bron/app.js`.

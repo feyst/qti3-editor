@@ -122,7 +122,12 @@ export {
   type ResponseViolation,
   type ResponseViolationKind,
 } from './response-validity';
-export { formatModelMessage, testSessionMessagesEn } from './messages.en';
+export {
+  formatModelMessage,
+  processingMessagesEn,
+  rpMessagesEn,
+  testSessionMessagesEn,
+} from './messages.en';
 export {
   PREVIEW_SIGNALS,
   previewMessagesEn,

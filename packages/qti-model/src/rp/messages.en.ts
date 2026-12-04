@@ -18,10 +18,60 @@ export const testSessionMessagesEn: Readonly<Record<string, string>> = {
   'rp.test-closed': 'The test has ended; there is nothing further to do.',
 };
 
-/** Replaces `{name}` in the text of a message with its parameters; unknown codes give the code. */
+/** English texts for the messages of the expression, rule, template and printed-variable engines. */
+export const processingMessagesEn: Readonly<Record<string, string>> = {
+  'rp.assignment-type-mismatch':
+    'The value does not fit the type of "{identifier}"; it was not set.',
+  'rp.coords-percent-no-size':
+    'The coordinates of {element} are in percent but the image size is unknown ({response}).',
+  'rp.custom-operator-unsupported': 'The custom operator "{definition}" is not supported here.',
+  'rp.declaration-incomplete': 'A {element} is missing its identifier, cardinality or base type.',
+  'rp.declaration-invalid-value':
+    'The default or correct value of "{identifier}" is invalid: {detail}',
+  'rp.declaration-without-base-type': 'The declaration "{identifier}" has no base type.',
+  'rp.invalid-base-type': 'The base type of {element} is not valid.',
+  'rp.invalid-figures': 'The number of figures "{figures}" is not valid.',
+  'rp.invalid-pattern': 'The pattern "{pattern}" is not a valid regular expression.',
+  'rp.invalid-value': 'The text "{text}" is not a valid {baseType}.',
+  'rp.missing-lookup-table': 'The variable "{identifier}" has no lookup table.',
+  'rp.missing-mapping': 'The variable "{identifier}" has no mapping.',
+  'rp.missing-tolerance': 'The comparison with mode "{mode}" needs a tolerance.',
+  'rp.no-test-context': '{element} can only be used in outcome processing of a test.',
+  'rp.printed-variable-bad-base': 'The base "{base}" is not valid for this value.',
+  'rp.printed-variable-bad-format': 'The format "{format}" is not valid.',
+  'rp.printed-variable-field-missing': 'The record has no field "{field}".',
+  'rp.printed-variable-format-type':
+    'The conversion "{conversion}" does not fit a {baseType} value.',
+  'rp.printed-variable-index-ignored':
+    'The index {index} is ignored: the value is not a container.',
+  'rp.printed-variable-index-range': 'The index {index} is outside the container of {size} values.',
+  'rp.printed-variable-size-limit': 'The number is longer than {limit} characters.',
+  'rp.printed-variable-unresolved': 'The variable "{value}" in {attribute} could not be resolved.',
+  'rp.session-closed': 'The item session has ended.',
+  'rp.template-constraint-exhausted':
+    'The template constraint was not met after {attempts} attempts.',
+  'rp.template-unavailable': 'The template "{template}" is not available.',
+  'rp.type-mismatch': '{element} needs {expected}.',
+  'rp.undeclared-variable': 'The variable "{identifier}" is not declared.',
+  'rp.unknown-constant': 'The constant "{name}" is not known.',
+  'rp.unknown-expression': 'The expression {element} is not known.',
+  'rp.unknown-function': 'The function "{name}" is not known.',
+  'rp.unsupported-rule': 'The rule {element} is not supported.',
+  'rp.weight-with-integer': '{element} uses a weight with an integer value.',
+  'rp.wrong-argument-count': 'The function "{name}" takes {expected} arguments, not {found}.',
+  'rp.wrong-variable-kind': '"{identifier}" is a {kind} variable and cannot be used in {element}.',
+};
+
+/** All `rp.*` texts. */
+export const rpMessagesEn: Readonly<Record<string, string>> = {
+  ...testSessionMessagesEn,
+  ...processingMessagesEn,
+};
+
+/** Replaces `{name}` in the text of a message with its parameters; unknown codes give the code. Default table: all `rp.*` texts. */
 export function formatModelMessage(
   message: ModelMessage,
-  messages: Readonly<Record<string, string>> = testSessionMessagesEn,
+  messages: Readonly<Record<string, string>> = rpMessagesEn,
 ): string {
   const template = messages[message.code] ?? message.code;
   return template.replace(/\{(\w+)\}/g, (whole, name: string) =>
