@@ -46,8 +46,22 @@
 - ADR 0015 aangevuld (AfA DRD): niet in 3.0.1-output; melding bij openen en in opslagverslag; geen
   uitwijk naar file/metadata (XSD-geldig, nagerekend, maar door de spec niet beschreven).
 
+- PKG-06 (md§2.7.1.3, LOM general/language vs xml:lang) in de catalogus; model-validatie bouwt
+  hem (catalog.test.ts rood op 2 tot dan). AUTH-17-lezing aan model-validatie bevestigd.
+- Spec-check scoring-editor (view/scoring.ts e.a.) tegen ADR 0029/0034, gemeld aan frontend-editor:
+  herkenning marge/bereik te ruim, §2d ontbreekt, berekende sleutel geeft geen regel, n/marge niet
+  instelbaar, §2c later (feedback-editor), `=` op floats → match.
+
+- Spec-check 3c/ScoringChoice (frontend-overig) tegen ADR 0029/0030/0032: fouten gemeld —
+  scorer-rubric zonder verplichte `use` (XSD-ongeldig; moet use="scoring"), readScoringState
+  matcht `SCORE_<rid>_`-prefix en pakt SCORE_RESPONSE_2 voor RESPONSE. Rest klopt. Mogelijk
+  ADR 0029 §5 (botsingsachtervoegsel) aanpassen als frontend-overig dat voorstelt.
+
+- Stap 9-d herstel nagekeken (OK); ADR 0040 punt 4 aangevuld: gelezen docking+kolom-vorm blijft
+  staan tot plek/breedte wijzigt. ontwerper-d gewezen op xml:lang="" vs ontbreekt.
+
 **Bezig**: niets.
 
-**Volgende stap**: herstelde c/d-varianten van stap 9
+**Volgende stap**: spec-oordeel stap 9 zodra de lead jury-anon meldt; herstelde c/d-varianten van stap 9
 nakijken als de ontwerpers dat melden; controleren dat model-validatie AUTH-17/18 en EXPR-03
 (templategeval) bouwt (catalog.test.ts tot dan rood). 
