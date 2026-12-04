@@ -15,7 +15,6 @@ XML-weergave afmaken (breed, ingesprongen, licht/donker) en stap 3c afbouwen (sl
 - Niets; alles hieronder is gedraaid.
 
 ## Volgende stap
-- Afwijking van overige.md §3: de keuze staat voor 3a/3b in een eigen sectie "Scoring", niet in sectie "Correct answer" (die is per soort anders opgebouwd). Eventueel per panel verplaatsen.
-- EDITOR-id's (`scoring.mode`, `scoring.points`, `scoring.rubric`) in `packages/editor/README.md` en de dekkingsmatrix bijwerken.
-- `packages/editor/test/roundtrip.test.ts` duurt ±160 s en haalt de time-out van 300 s onder zware load.
-- Lint-fout buiten mijn pakketten: `packages/qti-model/test/test-session.test.ts:10` (`int` ongebruikt, model-dev).
+- Eventueel ScoringChoice voor 3a/3b van de eigen sectie "Scoring" naar "Correct answer" verplaatsen (lead: akkoord zoals het is).
+- Botsingsachtervoegsel `SCORE_<rid>_<n>` kan op een rid lijken; alleen wijzigen met spec-analist (ADR 0029 section 5).
+- Lint-fout buiten mijn pakketten: `packages/qti-model/test/test-session.test.ts:10`.
