@@ -19,5 +19,20 @@
     <p>A notebook costs € </p>
     <p>How much do three notebooks cost? € <qti-text-entry-interaction response-identifier="RESPONSE" expected-length="6"/></p>
   </qti-item-body>
-  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+  <qti-response-processing>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-equal-rounded rounding-mode="decimalPlaces" figures="2">
+          <qti-correct identifier="RESPONSE"/>
+          <qti-variable identifier="RESPONSE"/>
+        </qti-equal-rounded>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-base-value base-type="float">1</qti-base-value>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+  </qti-response-processing>
 </qti-assessment-item>

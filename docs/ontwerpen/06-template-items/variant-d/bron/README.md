@@ -15,7 +15,7 @@ uit `apps/web`) en `spec/fetch.sh` (XSD's voor de validators).
 | `scripts/build-tokens.mjs`, `src/tokens/` | kopie van `packages/ui/scripts/build-tokens.mjs`; `build.mjs` kopieert de tokens van ADR 0031 |
 | `lib.mjs` | statische server, Playwright/axe, beide XSD-validators, `open()` met de vaste controles |
 | `run6a.mjs` | paden 1, 2, 5 en 6: twee variabelen en het antwoord als formule; voorwaarde a ≠ b en een onmogelijke voorwaarde (100 pogingen); vijf trekkingen, Lock, Draw again, Show; Try it met score |
-| `run6b.mjs` | paden 3 en 4: prijs met 2 decimalen, alle printed-variable-attributen, afrondingsstaart; antwoord en tekst "only when a is even/odd", show-hide; Rules en Variables (formulebalk, Add a rule, Delete, eigen regels, default, math-/param-variable); `larger.xml` ongewijzigd terugschrijven |
+| `run6b.mjs` | paden 3 en 4: prijs met 2 decimalen, alle printed-variable-attributen, float-sleutel afgerond (ADR 0029 §2d: `qti-equal-rounded`, `qti-round-to`, *Decimals in the answer*, oud bestand blijft tot de sleutel wijzigt); antwoord en tekst "only when a is even/odd", show-hide; Rules en Variables (formulebalk, Add a rule, Delete, eigen regels, default, math-/param-variable); `larger.xml` ongewijzigd terugschrijven |
 | `run6c.mjs` | donker thema en forced colors: axe op negen staten |
 | `test.mjs` | draait elke `run*.mjs` in Chromium en WebKit en valideert alle geschreven XML |
 
@@ -28,5 +28,5 @@ node docs/ontwerpen/06-template-items/variant-d/bron/run6b.mjs webkit   # één 
 Een run is groen als elk script `BODY 0` meldt, geen `○` heeft, elke axe-staat `clean` is, er geen
 paginafouten zijn, en beide validators "0 invalid" zeggen.
 
-Stand 2026-12-04: per engine 122 controles en 36 axe-staten (57 + 65 controles; 7 + 11 + 18 axe), 16 XML-bestanden
+Stand 2026-12-04: per engine 127 controles en 36 axe-staten (57 + 70 controles; 7 + 11 + 18 axe), 16 XML-bestanden
 geldig in libxml2 en Xerces.

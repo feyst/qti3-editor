@@ -54,21 +54,26 @@ for (const k of ['base', 'index', 'delimiter', 'field', 'mapping-indicator']) { 
 await t.focus('pv-0-1-power'); await t.key('Space');
 await fill('pv-0-1-dec', '2'); await t.key('Tab');
 t.expect((await xml()).includes('<qti-printed-variable identifier="price" format="%.2f"/>'), 'emptied again: only format="%.2f" is left');
-// the answer: three notebooks. A decimal product has rounding tails: the Draws table shows it
+// the answer: three notebooks. A decimal product has a rounding tail (1.05 × 3 = 3.1500000000000004): ADR 0029 §2d
 await t.focus('b1'); await fill('p-key', '=price*3'); await t.key('Enter', 'apply key');
-const some = await page.evaluate(() => Array.from({ length: 60 }, (_, i) => qte.drawSeed(i + 1)));
-t.expect(some.some((r) => r.tails) && some.every((r) => (r.tails ? r.right === '0' : r.right === '1')), 'engine: in some draws price × 3 has a rounding tail; there a student who types the answer scores 0');
-const bad = some.findIndex((r) => r.tails) + 1;
-await page.evaluate((seed) => { qte.S.draws[qte.S.cur][0].seed = seed; }, bad); await t.focus('tab-problems'); await t.key('Enter'); await t.focus('tab-draws'); await t.key('Enter');
-t.expect((await page.$$('table.draws tr.key td.bad')).length >= 1 && (await page.$$('table.draws tr.foot td.bad')).length >= 1, 'Draws: that draw is marked in “Correct answer” and in “A right answer scores”');
-await t.focus('tab-problems'); await t.key('Enter', 'problems');
-t.expect((await page.textContent('#panebody')).includes('rounding tail'), 'Problems explains it and says how to round the formula');
-await t.axe('price, rounding tail in problems');
-await t.focus('tab-draws'); await t.key('Enter');
-await t.focus('b1'); await fill('p-key', '=ROUNDTO(price*3, rounding-mode: decimalPlaces, figures: 2)'); await t.key('Enter', 'apply rounded key');
+let px = await xml();
+t.expect(/<qti-set-correct-response identifier="RESPONSE">\s*<qti-round-to rounding-mode="decimalPlaces" figures="2">\s*<qti-product>/.test(px), 'QTI: the worked-out key of a float answer is written inside qti-round-to, 2 decimal places (ADR 0029 §2d)');
+t.expect(/<qti-equal-rounded rounding-mode="decimalPlaces" figures="2">\s*<qti-correct identifier="RESPONSE"\/>\s*<qti-variable identifier="RESPONSE"\/>/.test(px) && !px.includes('match_correct'), 'QTI: the answer is scored with qti-equal-rounded, decimalPlaces written out; never match_correct on a float');
+t.expect((await page.inputValue('#p-key')) === '=price * 3', 'the author keeps the formula as typed; the rounding is the field “Decimals in the answer”');
+t.expect((await page.inputValue('#p-dec')) === '2' && (await page.textContent('#p-dec-h')).includes('rounds to the same 2 decimals'), 'Decimals in the answer: 2, with what it means');
 const all = await page.evaluate(() => Array.from({ length: 60 }, (_, i) => qte.drawSeed(i + 1)));
-t.expect(all.every((r) => !r.tails && r.right === '1'), 'with the rounded formula every one of 60 draws scores 1 for the right answer');
-t.expect((await page.evaluate(() => qte.problems())).length === 0, 'no problems left');
+t.expect(all.every((r) => !r.tails && r.right === '1'), 'engine: in every one of 60 draws the right answer scores 1 and the key has no rounding tail');
+t.expect((await page.evaluate(() => qte.problems())).length === 0, 'rule catalog: no problems (EXPR-03 holds)');
+await t.axe('price, key as a formula');
+await t.focus('p-dec'); await fill('p-dec', '1'); await t.key('Tab');
+px = await xml();
+t.expect(px.includes('<qti-equal-rounded rounding-mode="decimalPlaces" figures="1">') && px.includes('<qti-round-to rounding-mode="decimalPlaces" figures="1">'), 'Decimals 1: both the comparison and the rounded key follow');
+const rr = await page.evaluate(() => qte.reread()); t.expect(rr.same && rr.tmode !== 'custom' && rr.keys.join() === 'RESPONSE', 'read back: the same formula, the same decimals, still the standard form');
+await t.focus('p-dec'); await fill('p-dec', '2'); await t.key('Tab');
+// a file from elsewhere: match_correct on a float stays until the scoring changes (ADR 0029 §2d point 7)
+const old = await page.evaluate((x) => qte.probe(x.replace(/<qti-response-processing>[\s\S]*<\/qti-response-processing>/, '<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>').replace(/<qti-round-to rounding-mode="decimalPlaces" figures="2">\s*(<qti-product>[\s\S]*?<\/qti-product>)\s*<\/qti-round-to>/, '$1')), await xml());
+t.expect(old.same && old.problems.join().includes('EXPR-03'), 'a file with match_correct and an unrounded key is written back unchanged; EXPR-03 warns');
+t.expect(old.afterKey.includes('qti-equal-rounded') && old.afterKey.includes('qti-round-to'), 'after a change of the correct answer it is written in the rounded form');
 // Try it: type the answer with two decimals
 await t.key('Control+F2', 'try it');
 d = await draws();
@@ -136,7 +141,7 @@ await t.axe('even, conditional text');
 let r = await page.evaluate(() => qte.reread());
 if (!r.same) t.log(JSON.stringify(r));
 t.expect(r.tmode === 'std' && r.showVar === 'SHOWN' && r.switches.join() === 'ODD,TEXT_1' && r.same, 'reading the QTI back: recognised (SHOWN with ODD and TEXT_1), same QTI');
-t.expect((await page.evaluate(() => qte.problems())).length === 0, 'rule catalog: no problems (SHOW-01, SHOW-02, TPL-01 hold)');
+t.expect((await page.evaluate(() => qte.problems())).join() === 'AUTH-17 warning', 'rule catalog: SHOW-01, SHOW-02 and TPL-01 hold; AUTH-17 warns that the key is the same in every draw (here that is meant: it is always a whole number)');
 await save('even.xml'); await done(4);
 // an answer that is always shown again: the list variable goes when nothing uses it
 await t.focus('o-RESPONSE-ODD'); await t.focus('p-show-always'); await t.key('Space'); await page.waitForTimeout(60);

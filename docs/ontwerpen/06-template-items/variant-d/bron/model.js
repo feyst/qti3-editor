@@ -77,6 +77,7 @@ function addVar(it, v) {
   if (it.tmode === 'custom') { let at = 0; it.trules.forEach((r, i) => { if (r.t === 'tset') at = i + 1; }); it.trules.splice(at, 0, { t: 'tset', id: v.id, x: v.x }); }
 }
 function setKey(it, rid, x) {
+  it.rpLegacy = false; it.rawKeys = false; // ADR 0029 §2d point 7: a change of the scoring brings the rounded form
   if (it.tmode !== 'custom') { if (x) it.keys[rid] = x; else delete it.keys[rid]; return; }
   const i = it.trules.findIndex((r) => r.t === 'corr' && r.id === rid);
   if (i >= 0 && x) it.trules[i].x = x; else if (i >= 0) it.trules.splice(i, 1); else if (x) pushRule(it, { t: 'corr', id: rid, x });
@@ -138,6 +139,7 @@ function readItem(xml, file) {
     if (sws.length && !set && !it.showVar && d.a['base-type'] === 'identifier' && d.a.cardinality === 'multiple') { it.showVar = d.a.identifier; for (const r of sws) it.switches.push({ id: r.br[0].rules[0].x.k[1].text, x: r.br[0].x }); }
     else it.vars.push({ id: d.a.identifier, bt: d.a['base-type'] || '', card: d.a.cardinality, x: set ? set.x : null, math: d.a['math-variable'] === 'true', param: d.a['param-variable'] === 'true', def: d.def });
   }
+  it.rawKeys = true; // until the file is known to have the rounded key
   for (const r of rules) {
     if (r.t === 'cons') it.cons.push({ x: r.x });
     if (r.t === 'corr') it.keys[r.id] = r.x;
@@ -147,18 +149,46 @@ function readItem(xml, file) {
   const rp = qkids(root).find((c) => c.localName === 'qti-response-processing');
   it.rpmode = rp && rp.getAttribute('template') ? 'template' : rp ? 'kept' : 'none';
   if (it.rpmode === 'kept') it.rpXml = new XMLSerializer().serializeToString(rp).replace(/ xmlns="[^"]+"/, '');
+  const fq = roundedQ(it);
+  // ADR 0029 §2d point 7: match_correct on a float response stays as it is until the scoring changes
+  if (fq && it.rpmode === 'template') it.rpLegacy = true;
+  if (fq && it.rpmode === 'kept') { const m = /<qti-equal-rounded rounding-mode="decimalPlaces" figures="(\d+)">/.exec(it.rpXml); if (m && normXml(it.rpXml) === normXml(roundedRp(m[1]))) { it.rpmode = 'template'; fq.dec = +m[1]; } }
+  if (fq && it.tmode !== 'custom') { const k = it.keys[fq.rid]; if (k && k.q === 'round-to' && k.a['rounding-mode'] === 'decimalPlaces' && /^\d+$/.test(k.a.figures || '') && k.k.length === 1 && (fq.dec === undefined || fq.dec === +k.a.figures)) { fq.dec = +k.a.figures; it.keys[fq.rid] = k.k[0]; it.rawKeys = false; } }
+  if (!fq || !it.keys[fq.rid]) it.rawKeys = false;
   return it;
 }
 
 // --- the standard form of template processing ---------------------------------------------------------------------
 // Order: variables (in the order of the Variables sheet), conditions on the values, switches, correct answers, defaults.
+/** ADR 0029 §2d: a single float response is scored "rounded" (qti-equal-rounded), never with match. */
+const roundedQ = (it) => { const q = it.qs.length === 1 && it.qs[0].rid === 'RESPONSE' ? it.qs[0] : null; return q && q.card === 'single' && q.bt === 'float' ? q : null; };
+/** Decimals in the answer: what the author chose, else 2 for a worked-out key, else as the fixed key was typed. */
+const decOf = (it, q) => q.dec ?? (it.keys[q.rid] || !q.correct.length ? 2 : ((/\.(\d+)$/.exec(q.correct[0]) || [])[1] || '').length);
+const roundedRp = (d) => `<qti-response-processing>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-equal-rounded rounding-mode="decimalPlaces" figures="${d}">
+          <qti-correct identifier="RESPONSE"/>
+          <qti-variable identifier="RESPONSE"/>
+        </qti-equal-rounded>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-base-value base-type="float">1</qti-base-value>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+  </qti-response-processing>`;
+/** The worked-out key of a float response is rounded too, so the shown solution is 3.15 and not 3.1500000000000004. */
+const roundKey = (it, id, x) => { const q = roundedQ(it); if (!q || it.rawKeys || q.rid !== id || x.q === 'round-to') return x; return { q: 'round-to', a: { 'rounding-mode': 'decimalPlaces', figures: String(decOf(it, q)) }, k: [x] }; };
 function tRulesOf(it) {
   if (it.tmode === 'custom') return it.trules;
   const r = [];
   for (const v of it.vars) if (v.x) r.push({ t: 'tset', id: v.id, x: v.x });
   for (const c of it.cons) r.push({ t: 'cons', x: c.x });
   for (const s of it.switches) r.push(switchRule(it, s));
-  for (const [id, x] of Object.entries(it.keys)) r.push({ t: 'corr', id, x });
+  for (const [id, x] of Object.entries(it.keys)) r.push({ t: 'corr', id, x: roundKey(it, id, x) });
   for (const [id, x] of Object.entries(it.defs)) r.push({ t: 'tdef', id, x });
   return r;
 }
@@ -195,7 +225,8 @@ function writeItem(it) {
     }
   }
   L.push('  </qti-item-body>');
-  if (it.rpmode === 'template') L.push(`  <qti-response-processing template="${RPT}"/>`);
+  if (it.rpmode === 'template' && roundedQ(it) && !it.rpLegacy) L.push('  ' + roundedRp(decOf(it, roundedQ(it))));
+  else if (it.rpmode === 'template') L.push(`  <qti-response-processing template="${RPT}"/>`);
   else if (it.rpmode === 'kept') L.push('  ' + it.rpXml);
   L.push('</qti-assessment-item>');
   return L.join('\n') + '\n';

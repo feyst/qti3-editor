@@ -97,7 +97,8 @@ ingebouwde rij in Variables. Gebruikt niets de lijst meer, dan verdwijnt hij.
 | seed vastleggen | onder elke kolomkop "seed n"; ook in de balk boven het vel en in Try it | gebouwd |
 | Show per trekking | kolomkop *Draw n*, of *Show* + ◀ ▶ in de werkbalk: het vel met de waarden ingevuld, editor-labels weg, verborgen antwoorden als regel "Not in this draw…" | gebouwd |
 | Try it per trekking | Ctrl+F2 / knop *Try it*: de getoonde trekking als student, *Submit*, SCORE en juiste antwoord in het paneel Result; *Next draw* = volgende student, *Start again* houdt de waarden (ADR 0033) | gebouwd |
-| controle "kan een student dit goed hebben?" | rij *A right answer scores*: response processing met het juiste antwoord van die trekking zoals een student het typt; een decimaal antwoord met een afrondingsstaart (7.109999999999999) scoort 0 en is gemarkeerd, Problems zegt hoe af te ronden | gebouwd |
+| controle "kan een student dit goed hebben?" | rij *A right answer scores*: response processing met het juiste antwoord van die trekking zoals een student het typt; bij een bestand van elders met `match` op een float en een afrondingsstaart (7.109999999999999) scoort die 0 en is gemarkeerd | gebouwd |
+| decimaal antwoord scoren (ADR 0029 §2d) | Properties van het antwoordvak › *Decimals in the answer* (standaard 2): `qti-equal-rounded rounding-mode="decimalPlaces"` in de response processing en `qti-round-to` om een berekende sleutel; de formule blijft zoals getypt | gebouwd |
 | springen | rijkop van een variabele → haar regel in Rules; statusbalk *Variables: n* → Draws, *n problems* → Problems | gebouwd |
 
 ## Validatie (spec-brief, regels)
