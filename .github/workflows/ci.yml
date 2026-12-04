@@ -43,6 +43,8 @@ jobs:
           node spec/tools/generate-inventory.mjs --check
           node spec/tools/render-rules.mjs --check
       - run: pnpm lint
+      # ADR 0003: allowlist for JS licenses; @citolab/* is the only GPL package.
+      - run: pnpm licenses:check
       - run: pnpm format:check
       - run: pnpm typecheck
       # The conformance corpus is slow and runs in its own job below.
@@ -160,6 +162,16 @@ jobs:
           path: xerces-*.json
           if-no-files-found: ignore
           retention-days: 7
+
+  rust-licenses:
+    name: Rust licenses (cargo-deny)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: apps/desktop/src-tauri/Cargo.toml
+          command: check licenses bans
 
   tauri-check:
     name: Tauri check (${{ matrix.platform }})

@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cp, createElement, createItem, text, writePackage } from '@qti3-editor/qti-model';
 import { unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { describe, expect } from 'vitest';
@@ -57,6 +59,19 @@ describe.skipIf(skipWithoutSpec('xsd'))('package through a zip file (impl§6)', 
       );
       for (const [path, bytes] of again.files)
         if (path.endsWith('.xml')) await expectValidQti(cp.bytesToText(bytes));
+      // For the Xerces job (see roundtrip.test.ts): the written manifest and items.
+      const out = process.env['QTI_ROUNDTRIP_OUT'];
+      if (out !== undefined) {
+        for (const [sub, pred] of [
+          ['cp', (p: string) => p === 'imsmanifest.xml'],
+          ['asi', (p: string) => p.startsWith('items/')],
+        ] as const) {
+          mkdirSync(join(out, sub), { recursive: true });
+          for (const [path, bytes] of again.files)
+            if (pred(path))
+              writeFileSync(join(out, sub, `package-zip__${path.replaceAll('/', '__')}`), bytes);
+        }
+      }
     },
   );
 });

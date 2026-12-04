@@ -43,6 +43,11 @@ Niet committen (lead doet dat). `src/validation` is van model-validatie, test-se
    Tests: `packages/conformance/src/package-platform.test.ts` (native, fs-access, download). conformance-tsconfig
    kreeg lib DOM. Tauri op Linux: `cargo build --offline` slaagt, desktop-tests 8 groen.
 
+11. CI-controle (zie eindrapport): licentiepoort JS `scripts/check-licenses.mjs` (`pnpm licenses:check`, in ci.yml web-job),
+   Rust `apps/desktop/src-tauri/deny.toml` + job `rust-licenses` (cargo-deny, niet lokaal gedraaid), package-zip-test schrijft
+   manifest en items naar `$QTI_ROUNDTRIP_OUT` zodat de Xerces-job ze ook valideert. Volledige `tauri build` op Linux slaagt
+   (AppImage, deb, rpm). Open: Rust-notices (cargo-about) ontbreken in de bundel; `format:check` faalt op WIP-bestanden van anderen.
+
 ## Bewust niet
 - De standaardwaarden van `primary-configuration`/`secondary-configuration` (modules/module_resolution.js) worden
   niet gevolgd; alleen wat is geschreven telt.
