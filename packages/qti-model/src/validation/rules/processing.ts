@@ -196,6 +196,24 @@ export const EXPR_03 = defineRule({
       else if (bases.includes('float'))
         report(el, 'float-operand', { operator: el.name }, { severity: 'warning' });
     }
+    // The standard templates that are a qti-match (info§2.5.1#RPTemplate, ADR 0029 §2d): a float
+    // RESPONSE gets the same finding as a written-out qti-match.
+    for (const rp of kids(ctx.root, 'qti-response-processing')) {
+      const template = attr(rp, 'template');
+      if (template === undefined) continue;
+      if (!['match_correct', 'CC2_match', 'CC2_match_basic'].includes(templateName(template)))
+        continue;
+      const base = ctx.variables.find('RESPONSE', 'response')?.baseType;
+      if (base === 'duration')
+        report(rp, 'duration-operand', { operator: 'qti-match' }, { attribute: 'template' });
+      else if (base === 'float')
+        report(
+          rp,
+          'float-operand',
+          { operator: 'qti-match' },
+          { attribute: 'template', severity: 'warning' },
+        );
+    }
   },
 });
 

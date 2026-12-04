@@ -1,5 +1,7 @@
 import type { XmlDocument } from '../xml/nodes';
+import { QTI_ASI_NAMESPACE } from '../namespaces';
 import { validate } from './engine';
+import { checkSerializable } from './serializable';
 import type { PackageInfo, Problem, ValidateOptions } from './types';
 
 export interface DocumentReport {
@@ -48,6 +50,24 @@ export function validatePackage(pkg: PackageInfo): Map<string, Problem[]> {
   }
   for (const [path, doc] of pkg.documents ?? []) {
     out.set(path, validate(doc, { package: pkg, documentPath: path }));
+  }
+  return out;
+}
+
+/** Whether a document is QTI content (item, test, section, stimulus): its root is in the ASI namespace. */
+export function isQtiDocument(doc: XmlDocument): boolean {
+  return doc.root.ns === QTI_ASI_NAMESPACE;
+}
+
+/**
+ * The XSD check ({@link checkSerializable}) over the QTI documents of a package. Other XML in a
+ * package (a LOM file, usage data, the manifest) is not QTI and does not belong to the QTI XSD:
+ * it is skipped, not reported as `unknown-root`. Keys are package paths.
+ */
+export function checkPackageSerializable(pkg: PackageInfo): Map<string, Problem[]> {
+  const out = new Map<string, Problem[]>();
+  for (const [path, doc] of pkg.documents ?? []) {
+    if (isQtiDocument(doc)) out.set(path, checkSerializable(doc));
   }
   return out;
 }

@@ -283,7 +283,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'EXPR-03': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.11#Main2p11', 'info§5.85#Data_LogicPair'],
+    specRef: ['info§2.11#Main2p11', 'info§5.85#Data_LogicPair', 'info§2.5.1#RPTemplate'],
   },
   'RPT-01': {
     severity: 'error',
@@ -315,7 +315,12 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'FB-01': {
     severity: 'warning',
     category: 'spec',
-    specRef: ['info§5.93#Data_ModalFeedback'],
+    specRef: [
+      'info§5.93#Data_ModalFeedback',
+      'info§5.49#Data_FeedbackBlock',
+      'info§5.52#Data_FeedbackInline',
+      'info§5.157#Data_TestFeedback',
+    ],
   },
   'ADAPT-01': {
     severity: 'warning',
@@ -458,6 +463,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'spec',
     specRef: ['impl§6.7#h.nc0z5afcuh5p'],
     correction: 'opmerking',
+  },
+  'PKG-06': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: ['md§2.7.1.3#Gen3', 'md§2.7#LOM'],
   },
   'TEST-08': {
     severity: 'error',
@@ -639,6 +649,24 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language',
       'info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language',
       'info§5.27.1#DataCharacteristic_CardEntry.Attr_language',
+    ],
+  },
+  'AUTH-17': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: [
+      'info§2.7#Main2p7',
+      'info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response',
+      'info§5.35#Data_CorrectResponse',
+    ],
+  },
+  'AUTH-18': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: [
+      'info§5.132.4#DataCharacteristic_SimpleChoice.Attr_show-hide',
+      'info§5.132.3#DataCharacteristic_SimpleChoice.Attr_template-identifier',
+      'info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier',
     ],
   },
   'VOCAB-01': {

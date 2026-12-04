@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { validatePackage } from '../../src/validation';
+import { parseDocument, parseItem } from '../../src';
+import { checkQtiMetadata, deriveQtiMetadata } from '../../src/cp';
+import {
+  checkPackageSerializable,
+  isQtiDocument,
+  validate,
+  validatePackage,
+} from '../../src/validation';
 import { buildPackage, item, itemRef, section, stimulus, test } from './builders';
 
 const MANIFEST_NS = 'xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1"';
@@ -81,5 +88,74 @@ describe('one cause, one report across STIM-01, TEST-07, PKG-01, PKG-03 and CAT-
         's.xml': stimulus('<img src="gone.png" alt="x"/>'),
       }),
     ).toEqual(['PKG-01.referenced-file-missing']);
+  });
+
+  it('[info§5.26#Data_Card] data-catalog-idref to a catalog that does not exist: CAT-01 only, IDREF-01 stays silent', () => {
+    const doc = parseDocument(
+      item('<qti-item-body><p data-catalog-idref="c1">t</p></qti-item-body>'),
+    );
+    const ids = validate(doc, { only: ['CAT-01', 'IDREF-01'] }).map((p) => p.messageKey);
+    expect(ids).toEqual(['validation.CAT-01.no-catalog']);
+  });
+
+  it('[impl§6#h.5esb962k7g83] PKG-03 lands at the element of the item, in plain words, not at the manifest', () => {
+    const files = {
+      'imsmanifest.xml': manifest(res('RES-q6', ITEM, 'i.xml')),
+      'i.xml': item('<qti-item-body><img src="x.png" alt="x"/></qti-item-body>'),
+      'x.png': 'x',
+    };
+    const byFile = validatePackage(buildPackage({ files }));
+    const hits = (path: string): string[] =>
+      (byFile.get(path) ?? []).filter((p) => p.ruleId === 'PKG-03').map((p) => p.path);
+    expect(hits('imsmanifest.xml')).toEqual([]);
+    expect(hits('i.xml')).toEqual(['/qti-assessment-item[1]/qti-item-body[1]/img[1]@src']);
+    const msg = (byFile.get('i.xml') ?? []).find((p) => p.ruleId === 'PKG-03');
+    expect(msg?.params).toEqual({ href: 'x.png', path: 'x.png' });
+    expect(JSON.stringify(msg)).not.toContain('RES-q6');
+  });
+
+  it('[md§2.7#LOM] XML in a package that is not QTI is not an XSD error', () => {
+    const files = {
+      'imsmanifest.xml': manifest(res('i', ITEM, 'i.xml')),
+      'i.xml': item('<qti-item-body><p>x</p></qti-item-body>', 'xml:lang="en"'),
+      'meta.xml': '<lom xmlns="http://ltsc.ieee.org/xsd/LOM"><general/></lom>',
+      'usage.xml': '<usageData xmlns="urn:example:usage"><a/></usageData>',
+    };
+    const pkg = buildPackage({ files });
+    const xsd = checkPackageSerializable(pkg);
+    expect([...xsd.keys()]).toEqual(['i.xml']);
+    expect([...xsd.values()].flat().map((p) => p.messageKey)).not.toContain(
+      'validation.XSD.unknown-root',
+    );
+    expect(isQtiDocument(pkg.documents?.get('meta.xml') as never)).toBe(false);
+  });
+
+  it('[md§2.3#RootClasses] a toolName that is only in the metadata is not reported as a difference', () => {
+    const derived = deriveQtiMetadata(
+      parseItem(item('<qti-item-body><p>x</p></qti-item-body>')).root,
+    );
+    const found = { ...derived, toolName: 'Other tool', toolVersion: '2' };
+    expect(checkQtiMetadata(found, derived, 'R1')).toEqual([]);
+    const both = { ...derived, toolName: 'Mine' };
+    expect(
+      checkQtiMetadata({ ...both, toolName: 'Other' }, both, 'R1').map(
+        (m) => (m.params as { field: string }).field,
+      ),
+    ).toEqual(['toolName']);
+  });
+
+  it('[impl§6#h.5esb962k7g83] PKG-01 for a stylesheet of a stimulus that is not in the package lands at the stimulus', () => {
+    const files = {
+      'imsmanifest.xml': manifest(res('s', STIM, 's.xml')),
+      's.xml': stimulus('<p>x</p>').replace(
+        '<qti-stimulus-body>',
+        '<qti-stylesheet href="gone.css" type="text/css"/><qti-stimulus-body>',
+      ),
+    };
+    const byFile = validatePackage(buildPackage({ files }));
+    const hits = (path: string): string[] =>
+      (byFile.get(path) ?? []).filter((p) => p.ruleId === 'PKG-01').map((p) => p.path);
+    expect(hits('imsmanifest.xml')).toEqual([]);
+    expect(hits('s.xml')).toEqual(['/qti-assessment-stimulus[1]/qti-stylesheet[1]@href']);
   });
 });

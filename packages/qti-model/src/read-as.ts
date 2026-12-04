@@ -1,0 +1,326 @@
+import type { ModelMessage } from './messages';
+import { MATHML_NAMESPACE, QTI_ASI_NAMESPACE } from './namespaces';
+import type { XmlElement, XmlNode } from './xml/nodes';
+
+/**
+ * `readAs`: what one student gets from an item, given the supports that student uses, and what
+ * a read-aloud voice says (ADR 0043). One function for the editor, "Simulate PNP" and the
+ * preview. It reads the parsed XML tree; it does not look at the editor's own state.
+ *
+ * Spec sources:
+ * - info§5.20.8 `data-catalog-idref`, info§5.28 (`qti-catalog`, `qti-card`, `qti-card-entry`):
+ *   the catalog of an element gives its alternatives, per support.
+ * - info§5.20.9 `data-qti-suppress-tts` (SuppressTTSEnum, info§8.34): `computer-read-aloud`,
+ *   `screen-reader`, `all`. "Sub-elements should NOT contradict higher-level elements": a
+ *   suppression is inherited, a child cannot switch it off (see {@link suppressConflicts}).
+ *   The content stays visible; only the voice skips it.
+ * - info§5.20.10 and `data-ssml` 1.0: `data-ssml` is JSON in an attribute. All four ways of
+ *   writing it (single quotes, `&quot;`, hex and decimal character references) give the same
+ *   attribute value after XML parsing, so one `JSON.parse` reads them all. Keys: `sub`, `say-as`,
+ *   `phoneme`, `prosody`, `break`.
+ * - ADR 0039/0043 nr. 4: the pronunciation of a formula comes from a `spoken` card, or else from
+ *   the MathML `alttext`, never from `data-ssml` on the formula; without both, its token text.
+ * - info§5.28 card `support` `spoken`: other words for the read-aloud voice (not a screen reader).
+ * - info§7.x `qti-keyword-emphasis`: class of emphasised keywords.
+ */
+
+export type ReadAsReader = 'computer-read-aloud' | 'screen-reader';
+
+export interface ReadAsOptions {
+  /** Which kind of reader the student uses; none means "reads the page", no voice. */
+  readonly reader?: ReadAsReader;
+  /** Card `support` names the student uses (`glossary-on-screen`, `sign-language`, `ext:…`). */
+  readonly supports?: readonly string[];
+  /** Preferred language of card entries (`xml:lang`); then the `default` entry, then the first. */
+  readonly lang?: string;
+  /** Keyword emphasis switched on (class `qti-keyword-emphasis`). */
+  readonly keywordEmphasis?: boolean;
+  /** Report the tools of `qti-companion-materials-info` (calculator, ruler, ...). */
+  readonly tools?: boolean;
+}
+
+export interface ReadAsCard {
+  readonly support: string;
+  readonly text: string;
+  readonly file: string;
+  /** `xml:lang` of the entry that was picked, `''` if none. */
+  readonly lang: string;
+  /** The words the card belongs to; `''` when it belongs to the whole block. */
+  readonly word: string;
+}
+
+export interface ReadAsBlock {
+  readonly index: number;
+  readonly element: XmlElement;
+  /** What the voice says, whitespace normalised. `''` without a reader or when all is quiet. */
+  readonly spoken: string;
+  readonly cards: readonly ReadAsCard[];
+  /** The block itself is not read by this reader. */
+  readonly quietBlock: boolean;
+  /** Parts (their text) inside the block that this reader skips. */
+  readonly quiet: readonly string[];
+}
+
+/** A thing that differs for this student; `code` + `params` are translated by the UI (ADR 0002). */
+export interface ReadAsChange extends ModelMessage {
+  readonly block: number;
+}
+
+export interface ReadAsTool {
+  readonly kind: 'calculator' | 'ruler' | 'protractor' | 'digital-material' | 'physical-material';
+  readonly detail: string;
+}
+
+export interface ReadAsResult {
+  readonly blocks: readonly ReadAsBlock[];
+  readonly changes: readonly ReadAsChange[];
+  readonly tools: readonly ReadAsTool[];
+}
+
+const SUPPRESS_VALUES = ['computer-read-aloud', 'screen-reader', 'all'] as const;
+
+const elementsOf = (e: XmlElement): XmlElement[] =>
+  e.children.filter((c): c is XmlElement => c.kind === 'element');
+
+const textOf = (n: XmlNode): string =>
+  n.kind === 'text' ? n.value : n.kind === 'element' ? n.children.map(textOf).join('') : '';
+
+const clean = (s: string): string => s.replace(/\s+/g, ' ').trim();
+
+interface Card {
+  support: string;
+  text: string;
+  file: string;
+  lang: string;
+}
+
+function readCatalogs(root: XmlElement, lang: string): Map<string, Card[]> {
+  const out = new Map<string, Card[]>();
+  for (const info of elementsOf(root).filter((e) => e.name === 'qti-catalog-info')) {
+    for (const cat of elementsOf(info).filter((e) => e.name === 'qti-catalog')) {
+      const id = cat.attributes['id'];
+      if (id === undefined) continue;
+      const cards = elementsOf(cat)
+        .filter((c) => c.name === 'qti-card')
+        .map((card): Card => {
+          const entries = elementsOf(card).filter((e) => e.name === 'qti-card-entry');
+          const pick =
+            entries.find((e) => lang !== '' && e.attributes['xml:lang'] === lang) ??
+            entries.find((e) => e.attributes['default'] === 'true') ??
+            entries[0];
+          const src = pick ?? card;
+          const file = elementsOf(src).find((e) => e.name === 'qti-file-href');
+          const html = elementsOf(src).find((e) => e.name === 'qti-html-content');
+          return {
+            support: card.attributes['support'] ?? '',
+            text: html ? clean(textOf(html)) : '',
+            file: file ? clean(textOf(file)) : '',
+            lang: pick?.attributes['xml:lang'] ?? '',
+          };
+        });
+      out.set(id, [...(out.get(id) ?? []), ...cards]);
+    }
+  }
+  return out;
+}
+
+interface Ssml {
+  sub?: { alias?: string };
+  'say-as'?: { 'interpret-as'?: string };
+  phoneme?: { ph?: string };
+  prosody?: { rate?: string };
+  break?: { strength?: string; time?: string };
+}
+
+/** `data-ssml` in any of its four notations; invalid JSON is treated as absent (SSML-01 reports it). */
+export function parseDataSsml(value: string | undefined): Ssml {
+  if (value === undefined) return {};
+  try {
+    const v: unknown = JSON.parse(value);
+    return v !== null && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The suppressed readers of a `data-qti-suppress-tts` value. */
+const suppressed = (value: string | undefined): readonly ReadAsReader[] =>
+  value === 'all'
+    ? ['computer-read-aloud', 'screen-reader']
+    : value === 'computer-read-aloud' || value === 'screen-reader'
+      ? [value]
+      : [];
+
+export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsResult {
+  const reader = options.reader;
+  const supports = new Set(options.supports ?? []);
+  const catalogs = readCatalogs(root, options.lang ?? '');
+  const body = elementsOf(root).find((e) => e.name === 'qti-item-body');
+  const changes: ReadAsChange[] = [];
+  const blocks: ReadAsBlock[] = [];
+
+  (body ? elementsOf(body) : []).forEach((top, index) => {
+    const cards: ReadAsCard[] = [];
+    const quiet: string[] = [];
+    let spoken = '';
+    let quietBlock = false;
+    const note = (code: string, params: Record<string, string | number> = {}): void => {
+      changes.push({ code, params, block: index });
+    };
+
+    const walk = (e: XmlElement, quietAbove: boolean): void => {
+      const a = e.attributes;
+      const off =
+        quietAbove ||
+        (reader !== undefined && suppressed(a['data-qti-suppress-tts']).includes(reader));
+      const word = clean(textOf(e));
+      const own = (catalogs.get(a['data-catalog-idref'] ?? '') ?? []).filter((k) =>
+        supports.has(k.support),
+      );
+      for (const k of own) {
+        cards.push({ ...k, word: e === top ? '' : word });
+        note(e === top ? 'readas.card' : 'readas.card-word', {
+          support: k.support,
+          word: e === top ? '' : word,
+          file: k.file,
+          text: k.text,
+        });
+      }
+      if (
+        options.keywordEmphasis === true &&
+        /(^|\s)qti-keyword-emphasis(\s|$)/.test(a['class'] ?? '')
+      ) {
+        note('readas.emphasis', { word });
+      }
+      if (reader === undefined) {
+        for (const c of elementsOf(e)) walk(c, off);
+        return;
+      }
+      if (off && !quietAbove) {
+        if (e === top) quietBlock = true;
+        else quiet.push(word);
+        note('readas.not-read', { word: e === top ? '' : word });
+      }
+      if (off) return;
+      if (e.ns === MATHML_NAMESPACE && e.name === 'math') {
+        const card =
+          reader === 'computer-read-aloud' ? own.find((k) => k.support === 'spoken') : undefined;
+        const said = card?.text ?? a['alttext'] ?? word;
+        spoken += ` ${said} `;
+        note('readas.formula', {
+          source: card ? 'spoken-card' : a['alttext'] !== undefined ? 'alttext' : 'tokens',
+          text: said,
+        });
+        return;
+      }
+      if (e.name === 'img' && e.ns === QTI_ASI_NAMESPACE) {
+        const alt = a['alt'];
+        if (alt === undefined || alt === '') note('readas.image-skipped');
+        else spoken += ` ${alt} `;
+        return;
+      }
+      const spokenCard =
+        reader === 'computer-read-aloud' ? own.find((k) => k.support === 'spoken') : undefined;
+      if (spokenCard) {
+        spoken += ` ${spokenCard.text} `;
+        note('readas.spoken-card', { word, text: spokenCard.text });
+        return;
+      }
+      const s = parseDataSsml(a['data-ssml']);
+      const alias = s.sub?.alias;
+      const interpret = s['say-as']?.['interpret-as'];
+      if (alias !== undefined) {
+        spoken += alias;
+        note('readas.say-sub', { word, alias });
+      } else if (interpret === 'characters' || interpret === 'spell-out') {
+        spoken += word.split('').join(' ');
+        note('readas.say-as', { word, as: interpret });
+      } else {
+        if (interpret !== undefined) note('readas.say-as', { word, as: interpret });
+        if (s.phoneme?.ph !== undefined) note('readas.say-phoneme', { word, ph: s.phoneme.ph });
+        if (s.prosody?.rate !== undefined) note('readas.say-rate', { word, rate: s.prosody.rate });
+        for (const c of e.children) {
+          if (c.kind === 'text') spoken += c.value;
+          else if (c.kind === 'element') walk(c, off);
+        }
+      }
+      if (s.break !== undefined) {
+        spoken += ' … ';
+        note('readas.pause', { word, strength: s.break.strength ?? '', time: s.break.time ?? '' });
+      }
+    };
+    walk(top, false);
+    blocks.push({ index, element: top, spoken: clean(spoken), cards, quietBlock, quiet });
+  });
+
+  const tools: ReadAsTool[] = [];
+  if (options.tools === true) {
+    const cm = elementsOf(root).find((e) => e.name === 'qti-companion-materials-info');
+    for (const t of cm ? elementsOf(cm) : []) {
+      const kind =
+        t.name === 'qti-calculator'
+          ? 'calculator'
+          : t.name === 'qti-rule'
+            ? 'ruler'
+            : t.name === 'qti-protractor'
+              ? 'protractor'
+              : t.name === 'qti-digital-material'
+                ? 'digital-material'
+                : t.name === 'qti-physical-material'
+                  ? 'physical-material'
+                  : undefined;
+      if (kind === undefined) continue;
+      const first = elementsOf(t)[0];
+      tools.push({ kind, detail: clean(textOf(first ?? t)) });
+      changes.push({ code: 'readas.tool', block: -1, params: { kind } });
+    }
+  }
+  return { blocks, changes, tools };
+}
+
+export interface SuppressConflict {
+  readonly element: XmlElement;
+  readonly value: string;
+  readonly ancestor: XmlElement;
+  readonly ancestorValue: string;
+}
+
+/**
+ * info§5.20.9: "Sub-elements should NOT contradict higher-level elements on whether the content
+ * should be read or not read out loud." A descendant whose `data-qti-suppress-tts` differs from
+ * the nearest ancestor that has one contradicts it (the editor must not write that; a child
+ * without the attribute inherits it). Unknown values are not judged here (XSD).
+ */
+export function suppressConflicts(root: XmlElement): SuppressConflict[] {
+  const out: SuppressConflict[] = [];
+  const walk = (e: XmlElement, above: { el: XmlElement; value: string } | undefined): void => {
+    const v = e.attributes['data-qti-suppress-tts'];
+    let next = above;
+    if (v !== undefined && (SUPPRESS_VALUES as readonly string[]).includes(v)) {
+      if (above && above.value !== v) {
+        out.push({ element: e, value: v, ancestor: above.el, ancestorValue: above.value });
+      }
+      next = above ?? { el: e, value: v };
+    }
+    for (const c of elementsOf(e)) walk(c, next);
+  };
+  walk(root, undefined);
+  return out;
+}
+
+/** English texts for the `readas.*` codes (same pattern as the other message tables). */
+export const readAsMessagesEn: Readonly<Record<string, string>> = {
+  'readas.card': 'The block gets an alternative ({support}).',
+  'readas.card-word': '"{word}" gets an alternative ({support}).',
+  'readas.emphasis': '"{word}" is emphasised.',
+  'readas.not-read': 'Not read aloud: "{word}".',
+  'readas.formula': 'The formula is read as "{text}" (from {source}).',
+  'readas.image-skipped': 'An image without a description is skipped.',
+  'readas.spoken-card': 'For "{word}" the voice reads "{text}".',
+  'readas.say-sub': '"{word}" is said as "{alias}".',
+  'readas.say-as': '"{word}" is said as {as}.',
+  'readas.say-phoneme': '"{word}" is said in the sounds /{ph}/.',
+  'readas.say-rate': '"{word}" is said at rate {rate}.',
+  'readas.pause': 'A pause after "{word}".',
+  'readas.tool': 'The student gets a {kind}.',
+};

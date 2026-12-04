@@ -10,6 +10,11 @@ export interface SerializeOptions {
    * elements and everything below them are written untouched.
    */
   pretty?: boolean | string;
+  /**
+   * Extra elements whose content is element-only, so `pretty` may re-indent them (QTI elements
+   * are known from the schema; this is for the vocabularies around them, such as the manifest).
+   */
+  elementOnly?: (el: XmlElement) => boolean;
   /** Write the `<?xml ...?>` declaration (default `true`). Always UTF-8. */
   declaration?: boolean;
 }
@@ -35,7 +40,7 @@ export function serializeXml(doc: XmlDocument, options: SerializeOptions = {}): 
     else out.push(`${writeMisc(p)}\n`);
   }
   const scope = new Map<string, string>([['xml', XML_NAMESPACE]]);
-  writeElement(doc.root, scope, out, indent, 0, indent !== null);
+  writeElement(doc.root, scope, out, indent, 0, indent !== null, options.elementOnly);
   out.push('\n');
   for (const p of doc.epilogue) out.push(`${writeMisc(p)}\n`);
   return out.join('');
@@ -83,6 +88,7 @@ function writeElement(
   indent: string | null,
   depth: number,
   pretty: boolean,
+  extra?: (el: XmlElement) => boolean,
 ): void {
   const qname = el.prefix ? `${el.prefix}:${el.name}` : el.name;
   let scope = parentScope;
@@ -115,17 +121,17 @@ function writeElement(
   const reindent =
     pretty &&
     indent !== null &&
-    hasElementOnlyContent(el) &&
+    (hasElementOnlyContent(el) || extra?.(el) === true) &&
     el.children.every((c) => c.kind !== 'text' || c.value.trim() === '');
   if (reindent) {
     for (const c of el.children) {
       if (c.kind === 'text') continue;
       out.push(`\n${indent.repeat(depth + 1)}`);
-      writeChild(c, scope, out, indent, depth + 1, true);
+      writeChild(c, scope, out, indent, depth + 1, true, extra);
     }
     out.push(`\n${indent.repeat(depth)}`);
   } else {
-    for (const c of el.children) writeChild(c, scope, out, indent, depth + 1, false);
+    for (const c of el.children) writeChild(c, scope, out, indent, depth + 1, false, extra);
   }
   out.push(`</${qname}>`);
 }
@@ -137,10 +143,11 @@ function writeChild(
   indent: string | null,
   depth: number,
   pretty: boolean,
+  extra?: (el: XmlElement) => boolean,
 ): void {
   switch (c.kind) {
     case 'element':
-      writeElement(c, scope, out, indent, depth, pretty);
+      writeElement(c, scope, out, indent, depth, pretty, extra);
       break;
     case 'text':
       if (c.cdata && !c.value.includes(']]>')) out.push(`<![CDATA[${c.value}]]>`);

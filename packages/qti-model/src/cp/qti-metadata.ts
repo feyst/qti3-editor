@@ -31,8 +31,12 @@ export interface QtiMetadata {
 
 /** Values only a person can give. */
 export interface ManualMetadata {
+  /** `''` takes a vendor that was set before away (see `refreshItemMetadata`). */
   toolVendor?: string;
-  /** Added to the derived modes (`human`, `externalmachine`). */
+  /**
+   * Added to the derived modes (`human`, `externalmachine`). Given to `refreshItemMetadata` it is
+   * the whole set of manual modes, so `[]` removes the ones set before; left out they are kept.
+   */
   scoringMode?: ScoringMode[];
 }
 
@@ -221,8 +225,10 @@ export function checkQtiMetadata(
     m.filter((x) => x === 'responseprocessing').sort();
   if (found.scoringMode.length > 0)
     diff('scoringMode', auto(found.scoringMode), auto(derived.scoringMode));
-  diff('toolName', found.toolName, derived.toolName);
-  diff('toolVersion', found.toolVersion, derived.toolVersion);
+  // A tool name or version only in the metadata is not a difference: the item does not say.
+  if (derived.toolName !== undefined) diff('toolName', found.toolName, derived.toolName);
+  if (derived.toolVersion !== undefined)
+    diff('toolVersion', found.toolVersion, derived.toolVersion);
   return out;
 }
 

@@ -279,12 +279,8 @@ export const SSML_01 = defineRule({
 
 // ---- IDREF-01, CAT-01, CAT-02 --------------------------------------------------------------------
 
-const IDREF_ATTRS = [
-  'data-catalog-idref',
-  'aria-activedescendant',
-  'aria-errormessage',
-  'aria-details',
-];
+// `data-catalog-idref` is CAT-01's: one cause, one report (a reference to a missing catalog).
+const IDREF_ATTRS = ['aria-activedescendant', 'aria-errormessage', 'aria-details'];
 const IDREFS_ATTRS = [
   'aria-describedby',
   'aria-labelledby',

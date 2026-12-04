@@ -116,3 +116,24 @@ export {
   type TestSessionOptions,
   type TimeLimit,
 } from './test-session';
+export {
+  checkResponses,
+  responseMessagesEn,
+  type ResponseViolation,
+  type ResponseViolationKind,
+} from './response-validity';
+export { formatModelMessage, testSessionMessagesEn } from './messages.en';
+export {
+  PREVIEW_SIGNALS,
+  previewMessagesEn,
+  previewScenarios,
+  previewSignals,
+  type AssignmentTrace,
+  type FeedbackReason,
+  type PciModuleRef,
+  type PreviewSeverity,
+  type PreviewSignal,
+  type PreviewSignalKind,
+  type PreviewSignalOptions,
+  type UnreachedAssignment,
+} from './preview-signals';

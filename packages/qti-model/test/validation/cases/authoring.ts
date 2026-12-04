@@ -9,6 +9,7 @@ import {
   rp,
   setOut,
   stimulus,
+  tmpl,
   bv,
   type RuleCase,
 } from '../builders';
@@ -744,6 +745,102 @@ export const authoringCases: RuleCase[] = [
     ),
     expect: ['translation-without-language'],
     severities: ['warning'],
+  },
+  // AUTH-17
+  {
+    rule: 'AUTH-17',
+    polarity: 'positive',
+    name: 'key set by template processing, derived from the shown random value',
+    xml: item(
+      tmpl('P', 'float') +
+        resp('R', 'single', 'float') +
+        '<qti-template-processing><qti-set-template-value identifier="P"><qti-random-float min="1" max="5"/></qti-set-template-value><qti-set-correct-response identifier="R"><qti-variable identifier="P"/></qti-set-correct-response></qti-template-processing>' +
+        body(
+          '<p><qti-printed-variable identifier="P"/> <qti-text-entry-interaction response-identifier="R"/></p>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-17',
+    polarity: 'positive',
+    name: 'fixed key but response processing reads a template variable, or a mapping as key, or no randomness',
+    xml: item(
+      tmpl('P', 'float') +
+        resp('R', 'single', 'float', correct('3')) +
+        resp(
+          'M',
+          'single',
+          'float',
+          '<qti-mapping default-value="0"><qti-map-entry map-key="1" mapped-value="1"/></qti-mapping>',
+        ) +
+        '<qti-template-processing><qti-set-template-value identifier="P"><qti-random-float min="1" max="5"/></qti-set-template-value></qti-template-processing>' +
+        body(
+          '<p><qti-printed-variable identifier="P"/> <qti-text-entry-interaction response-identifier="R"/><qti-text-entry-interaction response-identifier="M"/></p>',
+        ) +
+        rp(
+          '<qti-response-condition><qti-response-if><qti-equal tolerance-mode="exact"><qti-variable identifier="R"/><qti-variable identifier="P"/></qti-equal></qti-response-if></qti-response-condition>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-17',
+    polarity: 'positive',
+    name: 'nothing random: the fixed key is fine',
+    xml: item(
+      tmpl('P', 'float') +
+        resp('R', 'single', 'float', correct('3')) +
+        '<qti-template-processing><qti-set-template-value identifier="P"><qti-base-value base-type="float">2</qti-base-value></qti-set-template-value></qti-template-processing>' +
+        body(
+          '<p><qti-printed-variable identifier="P"/> <qti-text-entry-interaction response-identifier="R"/></p>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-17',
+    polarity: 'negative',
+    name: 'random value shown, fixed key, response processing reads no template variable (per response)',
+    xml: item(
+      tmpl('P', 'float') +
+        resp('R', 'single', 'float', correct('3')) +
+        '<qti-template-processing><qti-set-template-value identifier="P"><qti-round-to rounding-mode="decimalPlaces" figures="2"><qti-random-float min="1" max="5"/></qti-round-to></qti-set-template-value></qti-template-processing>' +
+        body(
+          '<p><qti-printed-variable identifier="P"/> <qti-text-entry-interaction response-identifier="R"/></p>',
+        ) +
+        rp(
+          '<qti-response-condition><qti-response-if><qti-equal-rounded rounding-mode="decimalPlaces" figures="2"><qti-correct identifier="R"/><qti-variable identifier="R"/></qti-equal-rounded></qti-response-if></qti-response-condition>',
+        ),
+    ),
+    expect: ['fixed-key'],
+    severities: ['warning'],
+  },
+  // AUTH-18
+  {
+    rule: 'AUTH-18',
+    polarity: 'positive',
+    name: 'same identifier in two interactions with different template variables, or one interaction',
+    xml: item(
+      resp('R1', 'single', 'identifier') +
+        resp('R2', 'single', 'identifier') +
+        body(
+          '<qti-choice-interaction response-identifier="R1"><qti-simple-choice identifier="A" template-identifier="T1">a</qti-simple-choice></qti-choice-interaction>' +
+            '<qti-choice-interaction response-identifier="R2"><qti-simple-choice identifier="A" template-identifier="T2">a</qti-simple-choice><qti-simple-choice identifier="B" template-identifier="T2">b</qti-simple-choice></qti-choice-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-18',
+    polarity: 'negative',
+    name: 'same identifier and template variable in two interactions: reported on both choices',
+    xml: item(
+      resp('R1', 'single', 'identifier') +
+        resp('R2', 'single', 'identifier') +
+        body(
+          '<qti-choice-interaction response-identifier="R1"><qti-simple-choice identifier="A" template-identifier="T">a</qti-simple-choice></qti-choice-interaction>' +
+            '<qti-choice-interaction response-identifier="R2"><qti-simple-choice identifier="A" template-identifier="T">a</qti-simple-choice></qti-choice-interaction>',
+        ),
+    ),
+    expect: ['shared-visibility', 'shared-visibility'],
+    severities: ['warning', 'warning'],
   },
   // AUTH-15
   {

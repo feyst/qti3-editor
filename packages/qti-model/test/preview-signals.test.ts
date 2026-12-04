@@ -1,0 +1,196 @@
+import { describe, expect, it } from 'vitest';
+import { parseItem, QTI_ASI_NAMESPACE, rp } from '../src';
+
+const NS = QTI_ASI_NAMESPACE;
+const item = (body: string, attrs = ''): string =>
+  `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false" ${attrs}>${body}</qti-assessment-item>`;
+const RESP = `<qti-response-declaration identifier="R" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>`;
+const SCORE = `<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>`;
+const FB = `<qti-outcome-declaration identifier="FB" cardinality="single" base-type="identifier"/>`;
+const signals = (xml: string, o: rp.PreviewSignalOptions = {}): rp.PreviewSignal[] =>
+  rp.previewSignals(parseItem(xml).root, o);
+const ofKind = (s: rp.PreviewSignal[], k: rp.PreviewSignalKind): rp.PreviewSignal[] =>
+  s.filter((x) => x.kind === k);
+
+const setFb = (cond: string, value: string): string =>
+  `<qti-response-processing><qti-response-condition><qti-response-if>${cond}<qti-set-outcome-value identifier="FB"><qti-base-value base-type="identifier">${value}</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>`;
+const isCorrect = `<qti-match><qti-variable identifier="R"/><qti-correct identifier="R"/></qti-match>`;
+const feedback = (id: string, extra = ''): string =>
+  `<qti-feedback-block outcome-identifier="FB" identifier="${id}" ${extra}><qti-content-body><p>x</p></qti-content-body></qti-feedback-block>`;
+
+describe('preview signals (layer 3)', () => {
+  it('[info§5.93#Data_ModalFeedback] feedback-not-shown: the assigning rule sits in a branch that was not taken', () => {
+    const xml = item(
+      RESP +
+        FB +
+        SCORE +
+        `<qti-item-body>${feedback('GOOD')}</qti-item-body>` +
+        setFb(isCorrect, 'GOOD'),
+    );
+    const s = ofKind(
+      signals(xml, { attempts: [{ R: rp.single('identifier', 'B') }] }),
+      'feedback-not-shown',
+    );
+    expect(s).toHaveLength(1);
+    const sig = s[0] as rp.PreviewSignal;
+    expect(sig.ruleId).toBe('FB-01');
+    expect(sig.specRef).toContain('info§5.93#Data_ModalFeedback');
+    expect(sig.detail.reason).toBe('outcome-null');
+    expect(sig.detail.ran).toEqual([]);
+    expect(sig.detail.notRun).toEqual([
+      {
+        path: '/qti-assessment-item[1]/qti-response-processing[1]/qti-response-condition[1]/qti-response-if[1]/qti-set-outcome-value[1]',
+        branch:
+          '/qti-assessment-item[1]/qti-response-processing[1]/qti-response-condition[1]/qti-response-if[1]',
+        takenInstead: null,
+      },
+    ]);
+  });
+
+  it('[info§5.93#Data_ModalFeedback] no signal when the outcome makes the feedback visible, or show-hide=hide hides it', () => {
+    const xml = item(
+      RESP +
+        FB +
+        SCORE +
+        `<qti-item-body>${feedback('GOOD')}</qti-item-body>` +
+        setFb(isCorrect, 'GOOD'),
+    );
+    expect(
+      ofKind(
+        signals(xml, { attempts: [{ R: rp.single('identifier', 'A') }] }),
+        'feedback-not-shown',
+      ),
+    ).toEqual([]);
+    const hidden = item(
+      RESP +
+        FB +
+        SCORE +
+        `<qti-item-body>${feedback('GOOD', 'show-hide="hide"')}</qti-item-body>` +
+        setFb(isCorrect, 'GOOD'),
+    );
+    const s = ofKind(
+      signals(hidden, { attempts: [{ R: rp.single('identifier', 'A') }] }),
+      'feedback-not-shown',
+    );
+    expect(s.map((x) => x.detail.reason)).toEqual(['hidden-by-hide']);
+  });
+
+  it('[info§5.93#Data_ModalFeedback] feedback-not-shown: value present but another identifier', () => {
+    const xml = item(
+      RESP +
+        FB +
+        SCORE +
+        `<qti-item-body>${feedback('GOOD')}</qti-item-body>` +
+        setFb(isCorrect, 'OTHER'),
+    );
+    const s = ofKind(
+      signals(xml, { attempts: [{ R: rp.single('identifier', 'A') }] }),
+      'feedback-not-shown',
+    );
+    expect(s.map((x) => x.detail.reason)).toEqual(['identifier-not-in-value']);
+    expect(s[0]?.detail.ran?.map((r) => r.value)).toEqual([rp.single('identifier', 'OTHER')]);
+  });
+
+  it('[info§5.150#Data_TemplateConstraint] an unsatisfiable template constraint stops after 100 attempts', () => {
+    const xml = item(
+      `<qti-template-declaration identifier="N" cardinality="single" base-type="integer"/>` +
+        `<qti-template-processing><qti-set-template-value identifier="N"><qti-random-integer min="1" max="3"/></qti-set-template-value>` +
+        `<qti-template-constraint><qti-gt><qti-variable identifier="N"/><qti-base-value base-type="integer">5</qti-base-value></qti-gt></qti-template-constraint></qti-template-processing>`,
+    );
+    const s = ofKind(signals(xml), 'template-constraint-unsatisfiable');
+    expect(s).toHaveLength(1);
+    expect(s[0]?.message.params).toEqual({ attempts: 100 });
+    expect(s[0]?.detail.constraints).toEqual([
+      {
+        path: '/qti-assessment-item[1]/qti-template-processing[1]/qti-template-constraint[1]',
+        failures: 99,
+      },
+    ]);
+    // a satisfiable one gives no signal
+    const ok = xml.replace('>5<', '>0<');
+    expect(ofKind(signals(ok), 'template-constraint-unsatisfiable')).toEqual([]);
+  });
+
+  it('[info§2.2.2.3] null-score: SCORE assigned NULL; unassigned numeric SCORE is 0, not NULL', () => {
+    const none = item(
+      RESP +
+        SCORE +
+        `<qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-sum><qti-variable identifier="R"/></qti-sum></qti-set-outcome-value></qti-response-processing>`,
+    );
+    expect(
+      ofKind(signals(item(RESP + SCORE + `<qti-response-processing/>`)), 'null-score'),
+    ).toEqual([]);
+    const s = ofKind(signals(none), 'null-score');
+    expect(s).toHaveLength(1);
+    expect(s[0]?.ruleId).toBe('PREV-02');
+    const assigned = item(
+      RESP +
+        SCORE +
+        `<qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">1</qti-base-value></qti-set-outcome-value></qti-response-processing>`,
+    );
+    expect(ofKind(signals(assigned), 'null-score')).toEqual([]);
+  });
+
+  it('[info§5.37#Data_CustomOperator] not-previewable: custom operator', () => {
+    const xml = item(
+      RESP +
+        SCORE +
+        `<qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-custom-operator definition="urn:x"/></qti-set-outcome-value></qti-response-processing>`,
+    );
+    const s = ofKind(signals(xml), 'not-previewable');
+    expect(s.map((x) => x.message.code)).toEqual(['preview.custom-operator']);
+    expect(s[0]?.message.params).toEqual({ definition: 'urn:x' });
+  });
+
+  it('[info§7.17#Derived_InteractionModule] not-previewable: PCI without a loadable module', () => {
+    const pci = `<qti-item-body><qti-portable-custom-interaction response-identifier="R" custom-interaction-type-identifier="x" module="m"><qti-interaction-modules><qti-interaction-module id="m" primary-path="m.js"/></qti-interaction-modules></qti-portable-custom-interaction></qti-item-body>`;
+    const xml = item(RESP + pci);
+    expect(ofKind(signals(xml), 'not-previewable').map((x) => x.message.code)).toEqual([
+      'preview.pci-module',
+    ]);
+    expect(
+      ofKind(signals(xml, { canLoadModule: (r) => r.module === 'm' }), 'not-previewable'),
+    ).toEqual([]);
+  });
+
+  it('[info§5.93#Data_ModalFeedback] previewScenarios: feedback that is hidden in every scenario "never appears"', () => {
+    const xml = item(
+      RESP +
+        FB +
+        SCORE +
+        `<qti-item-body>${feedback('GOOD')}${feedback('BAD')}</qti-item-body>` +
+        setFb(isCorrect, 'GOOD'),
+    );
+    const root = parseItem(xml).root;
+    const wrong = [{ R: rp.single('identifier', 'B') }];
+    const right = [{ R: rp.single('identifier', 'A') }];
+    // GOOD is shown for the right answer, so over both scenarios only BAD never appears.
+    const s = rp.previewScenarios(root, [wrong, right]);
+    const fb = ofKind(s, 'feedback-not-shown');
+    expect(fb.map((x) => x.message.params?.['identifier'])).toEqual(['BAD']);
+    expect(fb[0]?.detail.scenarios).toBe(2);
+    // one scenario alone reports both
+    expect(ofKind(rp.previewScenarios(root, [wrong]), 'feedback-not-shown')).toHaveLength(2);
+  });
+
+  it('[info§5.93#Data_ModalFeedback] every preview code has an English text', () => {
+    const xml = item(
+      RESP +
+        FB +
+        SCORE +
+        `<qti-item-body>${feedback('GOOD')}</qti-item-body>` +
+        setFb(isCorrect, 'GOOD'),
+    );
+    const sig = ofKind(signals(xml), 'feedback-not-shown')[0] as rp.PreviewSignal;
+    expect(rp.formatModelMessage(sig.message, rp.previewMessagesEn)).toBe(
+      'The feedback "GOOD" was not shown: nothing set the outcome "FB" in this run.',
+    );
+    for (const code of [
+      'preview.template-constraint-unsatisfiable',
+      'preview.null-score',
+      'preview.custom-operator',
+      'preview.pci-module',
+    ])
+      expect(rp.previewMessagesEn[code]).toBeDefined();
+  });
+});

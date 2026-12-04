@@ -140,6 +140,7 @@
   },
   "AUTH-16": {
     "status": "authoring-expected",
+    "note": "Editor policy rule (ADR 0038): QTI does not require xml:lang (language [0..1]); the examples are fine QTI, the editor warns on purpose.",
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item1.xml",
       "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item3.xml",
@@ -388,8 +389,15 @@
       "qti-examples/qtiv3-examples/tests/rtest01-set01.xml",
       "qti-examples/qtiv3-examples/tests/rtest01-set02.xml",
       "qti-examples/qtiv3-examples/tests/rtest01-set03.xml"
-    ],
-    "note": "Editor policy rule (ADR 0038): QTI does not require xml:lang (language [0..1]); the examples are fine QTI, the editor warns on purpose."
+    ]
+  },
+  "AUTH-17": {
+    "status": "authoring-expected",
+    "note": "Editor policy rule (ADR 0044): mc_calc5 draws random values but keeps one fixed key (qti-correct-response) that response processing does not derive from a template variable; valid QTI, the editor warns on purpose.",
+    "documents": [
+      "qti-examples/QTI3_BPIG_Examples/items/mc_calc5.xml",
+      "qti-examples/qtiv3-examples/packaging/items/mc_calc5.xml"
+    ]
   },
   "BIND-04": {
     "status": "warning-confirmed",
@@ -409,6 +417,14 @@
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",
     "documents": [
       "qti-examples/qtiv3-examples/packaging/items/feedback_adaptive.xml"
+    ]
+  },
+  "EXPR-03": {
+    "status": "warning-confirmed",
+    "note": "Warning intended (spec-analist, ADR 0029 2d): the example uses match_correct on a float RESPONSE; fine QTI, but a computed key can carry a rounding tail. Examples are not changed.",
+    "documents": [
+      "qti-examples/QTI3_BPIG_Examples/items/template_digging.xml",
+      "qti-examples/qtiv3-examples/packaging/items/template.xml"
     ]
   },
   "EXT-01": {
@@ -457,10 +473,12 @@
     "note": "Files missing from the package or not listed in any resource (impl §6.1 MUST). README files are excluded by the corpus test (ADR 0025). Confirmed by the spec-analist.",
     "documents": [
       "qti-examples/PCI_ImplementationGuide_Examples/imsmanifest.xml",
+      "qti-examples/PCI_ImplementationGuide_Examples/measuringPh.xml",
       "qti-examples/qtiv3-examples/items/shared-vocabulary/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-be3cd3bdd3d4/order-mountains.xml",
+      "qti-examples/qtiv3-examples/packaging/pci/src/fractions_deps.xml",
       "qti-examples/qtiv3-examples/packaging/pci/src/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/sharedStimulus/imsmanifest.xml"
+      "qti-examples/qtiv3-examples/packaging/sharedStimulus/passages/unbelievableNight.xml"
     ]
   },
   "PKG-02": {
@@ -474,21 +492,33 @@
     "status": "warning-confirmed",
     "note": "Referenced file is in the package but not reachable via file or dependency; impl §6 says a dependency 'can be used', so warning. Confirmed by the spec-analist.",
     "documents": [
-      "qti-examples/QTI3_BPIG_Examples/imsmanifest.xml",
-      "qti-examples/QTI3_BeginnersGuide_Examples/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/testWithLti/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/imsmanifest.xml"
+      "qti-examples/QTI3_BPIG_Examples/BPIGtest.xml",
+      "qti-examples/QTI3_BeginnersGuide_Examples/BGtest.xml",
+      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Choicesingle_853928446.xml",
+      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Hotspot_278940407.xml",
+      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Matchmultiple_1038910213.xml",
+      "qti-examples/qtiv3-examples/packaging/testWithLti/assessment.xml",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/rtest.xml"
     ]
   },
   "PKG-04": {
     "status": "example-violates-spec",
     "note": "LOM identifier/title must match the item/test (md-bind §2.7.1.1, §2.7.1.2; info §4.1.1 'MUST be the same'). Confirmed by the spec-analist.",
     "documents": [
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/metaData/imsmanifest.xml",
-      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/imsmanifest.xml"
+      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_403910368.xml",
+      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Test_976288596.xml",
+      "qti-examples/qtiv3-examples/packaging/metaData/choice.xml",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/adaptive.xml",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/rtest.xml"
+    ]
+  },
+  "PKG-06": {
+    "status": "example-violates-spec",
+    "note": "md§2.7.1.3 asks for one general/language value per language in use; the example LOM records omit it or list fewer. Rule follows the spec (spec-analist); examples are not changed.",
+    "documents": [
+      "qti-examples/PCI_ImplementationGuide_Examples/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/BBQsTest/imsmanifest.xml",
+      "qti-examples/qtiv3-examples/packaging/sharedStimulus/imsmanifest.xml"
     ]
   },
   "RP-02": {

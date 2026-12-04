@@ -39,9 +39,9 @@ export interface IncompleteState {
 
 const NS = 'xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"';
 const item = (inner: string): string =>
-  `<qti-assessment-item ${NS} identifier="i1" title="T" time-dependent="false">${inner}</qti-assessment-item>`;
+  `<qti-assessment-item ${NS} identifier="i1" title="T" time-dependent="false" xml:lang="en">${inner}</qti-assessment-item>`;
 const stim = (inner: string): string =>
-  `<qti-assessment-stimulus ${NS} identifier="s1" title="S"><qti-stimulus-body>${inner}</qti-stimulus-body></qti-assessment-stimulus>`;
+  `<qti-assessment-stimulus ${NS} identifier="s1" title="S" xml:lang="en"><qti-stimulus-body>${inner}</qti-stimulus-body></qti-assessment-stimulus>`;
 const resp = (id: string, card: string, base: string, inner = ''): string =>
   `<qti-response-declaration identifier="${id}" cardinality="${card}" base-type="${base}">${inner}</qti-response-declaration>`;
 const score =

@@ -64,13 +64,14 @@ export const packageCases: RuleCase[] = [
   {
     rule: 'PKG-01',
     polarity: 'negative',
-    name: 'document refers to a file that is not in the package (ADR 0025)',
+    name: 'document refers to a file that is not in the package: reported in the document (ADR 0025)',
     pkg: {
       files: {
         'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml')),
         'a.xml': itemDoc('<qti-item-body><img src="gone.png" alt="x"/></qti-item-body>'),
       },
     },
+    target: 'a.xml',
     expect: ['referenced-file-missing'],
     severities: ['error'],
   },
@@ -87,6 +88,7 @@ export const packageCases: RuleCase[] = [
         'm/fb.js': 'x',
       },
     },
+    target: 'a.xml',
   },
   // PKG-02
   {
@@ -137,11 +139,12 @@ export const packageCases: RuleCase[] = [
         'x.png': 'x',
       },
     },
+    target: 'a.xml',
   },
   {
     rule: 'PKG-03',
     polarity: 'negative',
-    name: 'image without dependency, and a dependency on a missing resource',
+    name: 'a dependency on a missing resource is reported at the manifest',
     pkg: {
       files: {
         'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml', ['a.xml'], '', ['nope'])),
@@ -149,7 +152,22 @@ export const packageCases: RuleCase[] = [
         'x.png': 'x',
       },
     },
-    expect: ['undeclared-dependency', 'unknown-dependency'],
+    expect: ['unknown-dependency'],
+  },
+  {
+    rule: 'PKG-03',
+    polarity: 'negative',
+    name: 'image without dependency is reported at the image in the item, not at the manifest',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml', ['a.xml'])),
+        'a.xml': itemDoc('<qti-item-body><img src="x.png" alt="x"/></qti-item-body>'),
+        'x.png': 'x',
+      },
+    },
+    target: 'a.xml',
+    expect: ['undeclared-dependency'],
+    severities: ['warning'],
   },
   {
     rule: 'PKG-03',
@@ -162,6 +180,7 @@ export const packageCases: RuleCase[] = [
         'x.png': 'x',
       },
     },
+    target: 'a.xml',
     expect: ['undeclared-dependency'],
     severities: ['warning'],
   },
@@ -175,7 +194,74 @@ export const packageCases: RuleCase[] = [
         'a.xml': itemDoc('<qti-item-body><img src="gone.png" alt="x"/></qti-item-body>'),
       },
     },
+    target: 'a.xml',
     expect: [],
+  },
+  // PKG-06
+  {
+    rule: 'PKG-06',
+    polarity: 'positive',
+    name: 'LOM lists every language the item uses (case-insensitive); no LOM record: no report',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(
+          res(
+            'a',
+            ITEM,
+            'a.xml',
+            ['a.xml'],
+            '<metadata><lom:lom><lom:general><lom:language>nl</lom:language><lom:language>en</lom:language></lom:general></lom:lom></metadata>',
+          ) + res('b', ITEM, 'b.xml'),
+        ),
+        'a.xml': item('<qti-item-body><p xml:lang="en">x</p></qti-item-body>', 'xml:lang="NL"'),
+        'b.xml': item('<qti-item-body><p>x</p></qti-item-body>', 'xml:lang="de"'),
+      },
+    },
+  },
+  {
+    rule: 'PKG-06',
+    polarity: 'negative',
+    name: 'resource LOM without language, and with only one of two languages used',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(
+          res(
+            'a',
+            ITEM,
+            'a.xml',
+            ['a.xml'],
+            '<metadata><lom:lom><lom:general></lom:general></lom:lom></metadata>',
+          ) +
+            res(
+              'b',
+              ITEM,
+              'b.xml',
+              ['b.xml'],
+              '<metadata><lom:lom><lom:general><lom:language>nl</lom:language></lom:general></lom:lom></metadata>',
+            ),
+        ),
+        'a.xml': item('<qti-item-body><p>x</p></qti-item-body>', 'xml:lang="nl"'),
+        'b.xml': item('<qti-item-body><p xml:lang="fr">x</p></qti-item-body>', 'xml:lang="nl"'),
+      },
+    },
+    expect: ['lom-language-missing', 'lom-language-incomplete'],
+    severities: ['warning', 'warning'],
+  },
+  {
+    rule: 'PKG-06',
+    polarity: 'negative',
+    name: 'manifest LOM covers the union of the languages of all documents; empty xml:lang does not count',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(
+          res('a', ITEM, 'a.xml') + res('b', ITEM, 'b.xml'),
+          '<metadata><lom:lom><lom:general><lom:language>nl</lom:language></lom:general></lom:lom></metadata>',
+        ),
+        'a.xml': item('<qti-item-body><p>x</p></qti-item-body>', 'xml:lang="nl"'),
+        'b.xml': item('<qti-item-body><p xml:lang="">x</p></qti-item-body>', 'xml:lang="en"'),
+      },
+    },
+    expect: ['lom-language-incomplete'],
   },
   // PKG-04
   {
@@ -196,11 +282,12 @@ export const packageCases: RuleCase[] = [
         'a.xml': itemDoc(),
       },
     },
+    target: 'a.xml',
   },
   {
     rule: 'PKG-04',
     polarity: 'negative',
-    name: 'metadata identifier and title differ',
+    name: 'metadata identifier and title differ: reported at the document',
     pkg: {
       files: {
         'imsmanifest.xml': manifest(
@@ -215,6 +302,7 @@ export const packageCases: RuleCase[] = [
         'a.xml': itemDoc(),
       },
     },
+    target: 'a.xml',
     expect: ['identifier-mismatch', 'title-mismatch'],
   },
   // PKG-05

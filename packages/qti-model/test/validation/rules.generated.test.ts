@@ -436,11 +436,22 @@ describe('validation rules (catalog cases)', () => {
   it('[info§2.11#Main2p11 | info§5.94#Data_NumericLogic1toMany | info§5.85#Data_LogicPair] EXPR-01 negative: match of different base types', () => {
     runCase('EXPR-01 negative: match of different base types');
   });
-  it('[info§2.11#Main2p11 | info§5.85#Data_LogicPair] EXPR-03 positive: match on identifiers', () => {
+  it('[info§2.11#Main2p11 | info§5.85#Data_LogicPair | info§2.5.1#RPTemplate] EXPR-03 positive: match on identifiers', () => {
     runCase('EXPR-03 positive: match on identifiers');
   });
-  it('[info§2.11#Main2p11 | info§5.85#Data_LogicPair] EXPR-03 negative: match on floats is a warning, on durations an error', () => {
+  it('[info§2.11#Main2p11 | info§5.85#Data_LogicPair | info§2.5.1#RPTemplate] EXPR-03 negative: match on floats is a warning, on durations an error', () => {
     runCase('EXPR-03 negative: match on floats is a warning, on durations an error');
+  });
+  it('[info§2.11#Main2p11 | info§5.85#Data_LogicPair | info§2.5.1#RPTemplate] EXPR-03 negative: standard match template on a float or duration RESPONSE (info§2.5.1#RPTemplate)', () => {
+    runCase(
+      'EXPR-03 negative: standard match template on a float or duration RESPONSE (info§2.5.1#RPTemplate)',
+    );
+  });
+  it('[info§2.11#Main2p11 | info§5.85#Data_LogicPair | info§2.5.1#RPTemplate] EXPR-03 negative: CC2_match template on a duration RESPONSE is an error', () => {
+    runCase('EXPR-03 negative: CC2_match template on a duration RESPONSE is an error');
+  });
+  it('[info§2.11#Main2p11 | info§5.85#Data_LogicPair | info§2.5.1#RPTemplate] EXPR-03 positive: standard match template on an identifier RESPONSE', () => {
+    runCase('EXPR-03 positive: standard match template on an identifier RESPONSE');
   });
   it('[info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures | info§5.72#Data_Index | info§2.11#Main2p11] EXPR-04 positive: figures 3, n 1, number-repeats 2, pattern without anchors', () => {
     runCase('EXPR-04 positive: figures 3, n 1, number-repeats 2, pattern without anchors');
@@ -491,23 +502,23 @@ describe('validation rules (catalog cases)', () => {
       'TPL-02 negative: undeclared variable, float variable for an integer attribute, container variable',
     );
   });
-  it('[info§5.93#Data_ModalFeedback] FB-01 positive: feedback outcome that is set', () => {
+  it('[info§5.93#Data_ModalFeedback | info§5.49#Data_FeedbackBlock | info§5.52#Data_FeedbackInline | info§5.157#Data_TestFeedback] FB-01 positive: feedback outcome that is set', () => {
     runCase('FB-01 positive: feedback outcome that is set');
   });
-  it('[info§5.93#Data_ModalFeedback] FB-01 negative: feedback outcome that is never set, and one set to another identifier', () => {
+  it('[info§5.93#Data_ModalFeedback | info§5.49#Data_FeedbackBlock | info§5.52#Data_FeedbackInline | info§5.157#Data_TestFeedback] FB-01 negative: feedback outcome that is never set, and one set to another identifier', () => {
     runCase(
       'FB-01 negative: feedback outcome that is never set, and one set to another identifier',
     );
   });
-  it('[info§5.93#Data_ModalFeedback] FB-01 positive: a mark appended with qti-multiple(FEEDBACK, base-value) counts as set (ADR 0029 2b)', () => {
+  it('[info§5.93#Data_ModalFeedback | info§5.49#Data_FeedbackBlock | info§5.52#Data_FeedbackInline | info§5.157#Data_TestFeedback] FB-01 positive: a mark appended with qti-multiple(FEEDBACK, base-value) counts as set (ADR 0029 2b)', () => {
     runCase(
       'FB-01 positive: a mark appended with qti-multiple(FEEDBACK, base-value) counts as set (ADR 0029 2b)',
     );
   });
-  it('[info§5.93#Data_ModalFeedback] FB-01 positive: a container with a non-constant operand cannot be judged statically', () => {
+  it('[info§5.93#Data_ModalFeedback | info§5.49#Data_FeedbackBlock | info§5.52#Data_FeedbackInline | info§5.157#Data_TestFeedback] FB-01 positive: a container with a non-constant operand cannot be judged statically', () => {
     runCase('FB-01 positive: a container with a non-constant operand cannot be judged statically');
   });
-  it('[info§5.93#Data_ModalFeedback] FB-01 negative: a mark that is never appended: only other marks are set through qti-multiple', () => {
+  it('[info§5.93#Data_ModalFeedback | info§5.49#Data_FeedbackBlock | info§5.52#Data_FeedbackInline | info§5.157#Data_TestFeedback] FB-01 negative: a mark that is never appended: only other marks are set through qti-multiple', () => {
     runCase(
       'FB-01 negative: a mark that is never appended: only other marks are set through qti-multiple',
     );
@@ -647,8 +658,10 @@ describe('validation rules (catalog cases)', () => {
   it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: resource href that is not an XML file', () => {
     runCase('PKG-01 negative: resource href that is not an XML file');
   });
-  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: document refers to a file that is not in the package (ADR 0025)', () => {
-    runCase('PKG-01 negative: document refers to a file that is not in the package (ADR 0025)');
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: document refers to a file that is not in the package: reported in the document (ADR 0025)', () => {
+    runCase(
+      'PKG-01 negative: document refers to a file that is not in the package: reported in the document (ADR 0025)',
+    );
   });
   it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 deviation: primary-path may be unreachable when there is a fallback-path (info 7.17.3)', () => {
     runCase(
@@ -669,8 +682,13 @@ describe('validation rules (catalog cases)', () => {
   it('[impl§6#h.5esb962k7g83] PKG-03 positive: image reached through a dependency', () => {
     runCase('PKG-03 positive: image reached through a dependency');
   });
-  it('[impl§6#h.5esb962k7g83] PKG-03 negative: image without dependency, and a dependency on a missing resource', () => {
-    runCase('PKG-03 negative: image without dependency, and a dependency on a missing resource');
+  it('[impl§6#h.5esb962k7g83] PKG-03 negative: a dependency on a missing resource is reported at the manifest', () => {
+    runCase('PKG-03 negative: a dependency on a missing resource is reported at the manifest');
+  });
+  it('[impl§6#h.5esb962k7g83] PKG-03 negative: image without dependency is reported at the image in the item, not at the manifest', () => {
+    runCase(
+      'PKG-03 negative: image without dependency is reported at the image in the item, not at the manifest',
+    );
   });
   it('[impl§6#h.5esb962k7g83] PKG-03 deviation: file listed by another resource without dependency is only a warning (corpus: many packages)', () => {
     runCase(
@@ -680,11 +698,26 @@ describe('validation rules (catalog cases)', () => {
   it('[impl§6#h.5esb962k7g83] PKG-03 deviation: file that is not in the package is PKG-01, not PKG-03 (ADR 0025)', () => {
     runCase('PKG-03 deviation: file that is not in the package is PKG-01, not PKG-03 (ADR 0025)');
   });
+  it('[md§2.7.1.3#Gen3 | md§2.7#LOM] PKG-06 positive: LOM lists every language the item uses (case-insensitive); no LOM record: no report', () => {
+    runCase(
+      'PKG-06 positive: LOM lists every language the item uses (case-insensitive); no LOM record: no report',
+    );
+  });
+  it('[md§2.7.1.3#Gen3 | md§2.7#LOM] PKG-06 negative: resource LOM without language, and with only one of two languages used', () => {
+    runCase(
+      'PKG-06 negative: resource LOM without language, and with only one of two languages used',
+    );
+  });
+  it('[md§2.7.1.3#Gen3 | md§2.7#LOM] PKG-06 negative: manifest LOM covers the union of the languages of all documents; empty xml:lang does not count', () => {
+    runCase(
+      'PKG-06 negative: manifest LOM covers the union of the languages of all documents; empty xml:lang does not count',
+    );
+  });
   it('[md§2.7#LOM | info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier] PKG-04 positive: metadata identifier and title equal those of the item', () => {
     runCase('PKG-04 positive: metadata identifier and title equal those of the item');
   });
-  it('[md§2.7#LOM | info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier] PKG-04 negative: metadata identifier and title differ', () => {
-    runCase('PKG-04 negative: metadata identifier and title differ');
+  it('[md§2.7#LOM | info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier] PKG-04 negative: metadata identifier and title differ: reported at the document', () => {
+    runCase('PKG-04 negative: metadata identifier and title differ: reported at the document');
   });
   it('[impl§6.7#h.nc0z5afcuh5p] PKG-05 positive: document without DOCTYPE, safe paths', () => {
     runCase('PKG-05 positive: document without DOCTYPE, safe paths');
@@ -919,6 +952,34 @@ describe('validation rules (catalog cases)', () => {
   it('[info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language | info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language | info§5.27.1#DataCharacteristic_CardEntry.Attr_language] AUTH-16 negative: keyword-translation entry without xml:lang; other supports and entries with a language are left alone', () => {
     runCase(
       'AUTH-16 negative: keyword-translation entry without xml:lang; other supports and entries with a language are left alone',
+    );
+  });
+  it('[info§2.7#Main2p7 | info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response | info§5.35#Data_CorrectResponse] AUTH-17 positive: key set by template processing, derived from the shown random value', () => {
+    runCase(
+      'AUTH-17 positive: key set by template processing, derived from the shown random value',
+    );
+  });
+  it('[info§2.7#Main2p7 | info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response | info§5.35#Data_CorrectResponse] AUTH-17 positive: fixed key but response processing reads a template variable, or a mapping as key, or no randomness', () => {
+    runCase(
+      'AUTH-17 positive: fixed key but response processing reads a template variable, or a mapping as key, or no randomness',
+    );
+  });
+  it('[info§2.7#Main2p7 | info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response | info§5.35#Data_CorrectResponse] AUTH-17 positive: nothing random: the fixed key is fine', () => {
+    runCase('AUTH-17 positive: nothing random: the fixed key is fine');
+  });
+  it('[info§2.7#Main2p7 | info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response | info§5.35#Data_CorrectResponse] AUTH-17 negative: random value shown, fixed key, response processing reads no template variable (per response)', () => {
+    runCase(
+      'AUTH-17 negative: random value shown, fixed key, response processing reads no template variable (per response)',
+    );
+  });
+  it('[info§5.132.4#DataCharacteristic_SimpleChoice.Attr_show-hide | info§5.132.3#DataCharacteristic_SimpleChoice.Attr_template-identifier | info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier] AUTH-18 positive: same identifier in two interactions with different template variables, or one interaction', () => {
+    runCase(
+      'AUTH-18 positive: same identifier in two interactions with different template variables, or one interaction',
+    );
+  });
+  it('[info§5.132.4#DataCharacteristic_SimpleChoice.Attr_show-hide | info§5.132.3#DataCharacteristic_SimpleChoice.Attr_template-identifier | info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier] AUTH-18 negative: same identifier and template variable in two interactions: reported on both choices', () => {
+    runCase(
+      'AUTH-18 negative: same identifier and template variable in two interactions: reported on both choices',
     );
   });
   it('[info§5.57#Data_GapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required] AUTH-15 positive: every gap has a word, or is required (that is AUTH-11)', () => {

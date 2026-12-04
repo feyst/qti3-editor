@@ -10,7 +10,7 @@ import { parseCoords } from '../../rp/declarations';
 import { insideShape, resolveCoords } from '../../rp/geometry';
 import { readImageSizes } from '../../rp/image-size';
 import { defineRule } from './define';
-import { interactionsOf, responseOf } from './interactions';
+import { CHOICE_ELEMENTS, interactionsOf, responseOf } from './interactions';
 
 const ITEM = ['item'] as const;
 const MEDIA = ['img', 'picture', 'object', 'math', 'audio', 'video', 'svg'];
@@ -592,5 +592,94 @@ export const AUTH_16 = defineRule({
           report(entry, 'translation-without-language', { 'catalog-id': catalogId });
       }
     }
+  },
+});
+
+const RANDOM_OPERATORS = ['qti-random', 'qti-random-integer', 'qti-random-float'];
+
+/**
+ * AUTH-17 (ADR 0044 §1; info§2.7, info§6.50.5, info§5.35): a template item draws random values and
+ * shows them, but a response has a fixed `qti-correct-response` that template processing does not
+ * set and that response processing does not derive from a template variable: every clone gets the
+ * same key while the question changes. A mapping as key is not reported.
+ */
+export const AUTH_17 = defineRule({
+  id: 'AUTH-17',
+  scopes: ITEM,
+  messages: ['fixed-key'],
+  check(ctx, report) {
+    const tp = kids(ctx.root, 'qti-template-processing')[0];
+    if (!tp || qDescendants(tp, ...RANDOM_OPERATORS).length === 0) return;
+    const templates = ctx.variables.ofKind('template');
+    const templateIds = new Set(templates.map((t) => t.identifier));
+    const shown =
+      qDescendants(ctx.root, 'qti-printed-variable').some((p) =>
+        templateIds.has(attr(p, 'identifier') ?? ''),
+      ) ||
+      templates.some(
+        (t) => attr(t.el, 'math-variable') === 'true' || attr(t.el, 'param-variable') === 'true',
+      ) ||
+      qDescendants(ctx.root, 'qti-template-block', 'qti-template-inline').length > 0;
+    if (!shown) return;
+    const rp = kids(ctx.root, 'qti-response-processing')[0];
+    // A response processing template reads no template variable; one written out may.
+    const readsTemplate =
+      rp !== undefined &&
+      attr(rp, 'template') === undefined &&
+      [rp, ...qDescendants(rp)].some(
+        (el) =>
+          (isQ(el, 'qti-variable') && templateIds.has(attr(el, 'identifier') ?? '')) ||
+          Object.entries(el.attributes).some(
+            ([k, v]) => k !== 'identifier' && templateIds.has((v ?? '').trim()),
+          ),
+      );
+    if (readsTemplate) return;
+    const setKeys = new Set(
+      qDescendants(tp, 'qti-set-correct-response').map((e) => attr(e, 'identifier')),
+    );
+    for (const decl of ctx.variables.ofKind('response')) {
+      if (kids(decl.el, 'qti-correct-response').length === 0) continue;
+      if (setKeys.has(decl.identifier)) continue;
+      report(decl.el, 'fixed-key', { response: decl.identifier });
+    }
+  },
+});
+
+/**
+ * AUTH-18 (ADR 0044 §2; info§5.132.1, §5.132.3, §5.132.4): visibility compares the template variable
+ * only with the identifier of the choice, so choices of different interactions that share an
+ * identifier and a `template-identifier` are always shown or hidden together. ID-01 stays per
+ * interaction.
+ */
+export const AUTH_18 = defineRule({
+  id: 'AUTH-18',
+  scopes: ITEM,
+  messages: ['shared-visibility'],
+  check(ctx, report) {
+    const groups = new Map<string, Array<{ el: XmlElement; interaction: XmlElement }>>();
+    for (const interaction of interactionsOf(ctx)) {
+      for (const el of qDescendants(interaction, ...CHOICE_ELEMENTS)) {
+        const id = attr(el, 'identifier');
+        const t = attr(el, 'template-identifier');
+        if (id === undefined || t === undefined) continue;
+        const key = JSON.stringify([id, t]);
+        groups.set(key, [...(groups.get(key) ?? []), { el, interaction }]);
+      }
+    }
+    const hits: XmlElement[] = [];
+    for (const members of groups.values()) {
+      if (new Set(members.map((m) => m.interaction)).size < 2) continue;
+      hits.push(...members.map((m) => m.el));
+    }
+    for (const el of ctx.elements.filter((e) => hits.includes(e)))
+      report(
+        el,
+        'shared-visibility',
+        {
+          identifier: attr(el, 'identifier') ?? '',
+          'template-identifier': attr(el, 'template-identifier') ?? '',
+        },
+        { attribute: 'template-identifier' },
+      );
   },
 });

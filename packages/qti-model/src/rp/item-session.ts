@@ -164,6 +164,12 @@ export function createItemSession(
   const templateValues = options.templateValues ?? ownTemplate?.templateValues ?? {};
   const correctResponses = options.correctResponses ?? ownTemplate?.correctResponses ?? {};
   const defaults = options.defaults ?? ownTemplate?.defaults ?? {};
+  const effectiveCorrect: Record<string, Value> = {};
+  for (const [name, d] of readDeclarations(item, [])) {
+    if (d.kind === 'response' && d.correctResponse !== null)
+      effectiveCorrect[name] = d.correctResponse;
+  }
+  Object.assign(effectiveCorrect, correctResponses);
 
   const declarations = readDeclarations(item, []);
   const endAttempts = endAttemptInteractions(item);
@@ -233,7 +239,9 @@ export function createItemSession(
       return responses;
     },
     templateValues,
-    correctResponses,
+    // The effective correct responses (info§7.10): the declared ones, replaced by what template
+    // processing set with qti-set-correct-response. A declaration without one has no entry.
+    correctResponses: effectiveCorrect,
     get outcomes() {
       return outcomes;
     },

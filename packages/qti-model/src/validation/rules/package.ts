@@ -65,7 +65,7 @@ const SEPARATELY_CHECKED = new Set([
 
 export const PKG_01 = defineRule({
   id: 'PKG-01',
-  scopes: ['manifest'],
+  scopes: ['manifest', 'item', 'stimulus', 'test', 'section'],
   messages: [
     'no-manifest',
     'nested-manifest',
@@ -78,6 +78,30 @@ export const PKG_01 = defineRule({
   ],
   check(ctx, report) {
     const pkg = pkgOf(ctx);
+    if (ctx.kind !== 'manifest') {
+      // A file the document refers to that is not in the package: reported at the element of the
+      // document that refers to it, not at the manifest.
+      const docPath = ctx.options.documentPath;
+      if (!pkg || docPath === undefined) return;
+      const seen = new Set<string>();
+      for (const { el, attribute, ref } of fileReferences(ctx.doc)) {
+        // Covered by TEST-07, STIM-01 and CAT-03.
+        if (attribute === undefined || SEPARATELY_CHECKED.has(`${el.name}/${attribute}`)) continue;
+        // info §7.17.3: a primary-path may be unreachable when there is a fallback-path.
+        if (
+          el.name === 'qti-interaction-module' &&
+          attribute === 'primary-path' &&
+          attr(el, 'fallback-path') !== undefined
+        )
+          continue;
+        if (isExternalReference(ref)) continue;
+        const path = resolvePackagePath(docPath, ref);
+        if (path === undefined || pkg.entries.includes(path) || seen.has(path)) continue;
+        seen.add(path);
+        report(el, 'referenced-file-missing', { href: ref, path }, { attribute });
+      }
+      return;
+    }
     const resources = resourcesOf(ctx.root);
     for (const org of kids(ctx.root, 'organizations')) {
       if (kids(org).length > 0) report(org, 'organizations-not-empty');
@@ -99,30 +123,6 @@ export const PKG_01 = defineRule({
       }
     }
     if (!pkg) return;
-    if (pkg.documents) {
-      const seen = new Set<string>();
-      for (const [docPath, doc] of pkg.documents) {
-        for (const { el, attribute, ref } of fileReferences(doc)) {
-          // Covered by TEST-07, STIM-01 and CAT-03.
-          if (attribute === undefined || SEPARATELY_CHECKED.has(`${el.name}/${attribute}`))
-            continue;
-          // info §7.17.3: a primary-path may be unreachable when there is a fallback-path.
-          if (
-            el.name === 'qti-interaction-module' &&
-            attribute === 'primary-path' &&
-            attr(el, 'fallback-path') !== undefined
-          )
-            continue;
-          if (isExternalReference(ref)) continue;
-          const path = resolvePackagePath(docPath, ref);
-          if (path === undefined || pkg.entries.includes(path)) continue;
-          const key = `${docPath}\0${path}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          report(ctx.root, 'referenced-file-missing', { href: ref, path, document: docPath });
-        }
-      }
-    }
     if (!pkg.entries.includes('imsmanifest.xml')) report(ctx.root, 'no-manifest');
     for (const e of pkg.entries) {
       if (e !== 'imsmanifest.xml' && e.split('/').pop() === 'imsmanifest.xml')
@@ -216,22 +216,33 @@ export function fileReferences(
 
 export const PKG_03 = defineRule({
   id: 'PKG-03',
-  scopes: ['manifest'],
+  scopes: ['manifest', 'item', 'stimulus', 'test', 'section'],
   messages: ['unknown-dependency', 'undeclared-dependency'],
   check(ctx, report) {
     const pkg = pkgOf(ctx);
-    const resources = resourcesOf(ctx.root);
+    if (ctx.kind === 'manifest') {
+      // A dependency on a resource that does not exist is a fault of the manifest itself.
+      const resources = resourcesOf(ctx.root);
+      const ids = new Set(
+        resources.flatMap((r) => (r.identifier === undefined ? [] : [r.identifier])),
+      );
+      for (const r of resources) {
+        for (const d of r.dependencies) {
+          const ref = attr(d, 'identifierref');
+          if (ref !== undefined && !ids.has(ref))
+            report(d, 'unknown-dependency', { identifierref: ref }, { attribute: 'identifierref' });
+        }
+      }
+      return;
+    }
+    // A file a document uses that its resource does not list is reported at the element of the
+    // document that uses it, not at the manifest (the teacher edits the item, not the manifest).
+    const docPath = ctx.options.documentPath;
+    if (!pkg?.manifest || !pkg.documents || docPath === undefined) return;
+    const resources = resourcesOf(pkg.manifest.root);
     const byId = new Map(
       resources.flatMap((r) => (r.identifier === undefined ? [] : [[r.identifier, r] as const])),
     );
-    for (const r of resources) {
-      for (const d of r.dependencies) {
-        const ref = attr(d, 'identifierref');
-        if (ref !== undefined && !byId.has(ref))
-          report(d, 'unknown-dependency', { identifierref: ref }, { attribute: 'identifierref' });
-      }
-    }
-    if (!pkg?.documents) return;
     const reachable = (start: Resource): Set<string> => {
       const files = new Set<string>();
       const seen = new Set<Resource>();
@@ -248,11 +259,10 @@ export const PKG_03 = defineRule({
       return files;
     };
     for (const r of resources) {
-      const docPath = r.href === undefined ? undefined : resolvePackagePath(undefined, r.href);
-      const doc = docPath === undefined ? undefined : pkg.documents.get(docPath);
-      if (!doc || r.type === undefined || !QTI_TYPE.test(r.type)) continue;
+      if (r.href === undefined || resolvePackagePath(undefined, r.href) !== docPath) continue;
+      if (r.type === undefined || !QTI_TYPE.test(r.type)) continue;
       const files = reachable(r);
-      for (const { el, ref } of fileReferences(doc)) {
+      for (const { el, attribute, ref } of fileReferences(ctx.doc)) {
         if (isExternalReference(ref)) continue;
         const path = resolvePackagePath(docPath, ref);
         // One cause, one report: a stimulus ref to a file that is no stimulus, or no stimulus
@@ -270,16 +280,19 @@ export const PKG_03 = defineRule({
         }
         // A file that is not in the package at all is PKG-01 (ADR 0025).
         if (path !== undefined && !files.has(path) && pkg.entries.includes(path)) {
-          // The Implementation Guide says a dependency "can be used": a file that another
-          // resource lists is only a warning; one the manifest lists nowhere is an error.
+          // The Implementation Guide says a dependency "can be used", not "must": a warning
+          // (catalog severity), whether or not another resource lists the file.
           const listedElsewhere = resources.some((x) =>
             x.files.some((f) => (resolvePackagePath(undefined, f) ?? f) === path),
           );
           report(
-            r.el,
+            el,
             'undeclared-dependency',
-            { href: ref, path, resource: r.identifier ?? '' },
-            listedElsewhere ? { severity: 'warning' } : {},
+            { href: ref, path },
+            {
+              ...(attribute === undefined ? {} : { attribute }),
+              ...(listedElsewhere ? { severity: 'warning' as const } : {}),
+            },
           );
         }
       }
@@ -297,15 +310,16 @@ function lomText(el: XmlElement | undefined, inner: string): string | undefined 
 
 export const PKG_04 = defineRule({
   id: 'PKG-04',
-  scopes: ['manifest'],
+  scopes: ['item', 'stimulus', 'test', 'section'],
   messages: ['identifier-mismatch', 'title-mismatch'],
   check(ctx, report) {
+    // Reported at the document (its identifier or title attribute), where the teacher fixes it.
     const pkg = pkgOf(ctx);
-    if (!pkg?.documents) return;
-    for (const r of resourcesOf(ctx.root)) {
-      const docPath = r.href === undefined ? undefined : resolvePackagePath(undefined, r.href);
-      const doc = docPath === undefined ? undefined : pkg.documents.get(docPath);
-      if (!doc) continue;
+    const docPath = ctx.options.documentPath;
+    if (!pkg?.manifest || docPath === undefined) return;
+    const doc = ctx.doc;
+    for (const r of resourcesOf(pkg.manifest.root)) {
+      if (r.href === undefined || resolvePackagePath(undefined, r.href) !== docPath) continue;
       const lom = kids(r.el, 'metadata')
         .flatMap((m) => kids(m, 'lom'))
         .flatMap((l) => kids(l, 'general'))[0];
@@ -322,19 +336,76 @@ export const PKG_04 = defineRule({
         docId !== undefined &&
         identifier !== docId
       ) {
-        report(r.el, 'identifier-mismatch', {
-          metadata: identifier,
-          document: docId,
-          resource: r.identifier ?? '',
-        });
+        report(
+          doc.root,
+          'identifier-mismatch',
+          { metadata: identifier, document: docId },
+          { attribute: 'identifier' },
+        );
       }
       if (title !== undefined && title !== '' && docTitle !== undefined && title !== docTitle) {
-        report(r.el, 'title-mismatch', {
-          metadata: title,
-          document: docTitle,
-          resource: r.identifier ?? '',
-        });
+        report(
+          doc.root,
+          'title-mismatch',
+          { metadata: title, document: docTitle },
+          { attribute: 'title' },
+        );
       }
+    }
+  },
+});
+
+// ---- PKG-06 -------------------------------------------------------------------------------------
+
+/** The non-empty xml:lang values in use in a document (root and descendants), as written. */
+function languagesIn(doc: XmlDocument): string[] {
+  const out = new Set<string>();
+  for (const el of [doc.root, ...qDescendants(doc.root)]) {
+    const v = attr(el, 'xml:lang')?.trim();
+    if (v) out.add(v);
+  }
+  return [...out];
+}
+
+/**
+ * PKG-06 (md§2.7.1.3): the LOM record of a manifest or resource has one `general/language` value
+ * for each language the associated documents use. No LOM record: no report (metadata is optional
+ * and the editor never guesses, ADR 0038). External resource metadata files are out of scope.
+ */
+export const PKG_06 = defineRule({
+  id: 'PKG-06',
+  scopes: ['manifest'],
+  messages: ['lom-language-missing', 'lom-language-incomplete'],
+  check(ctx, report) {
+    const pkg = pkgOf(ctx);
+    if (!pkg?.documents) return;
+    const check = (lom: XmlElement, used: string[]): void => {
+      if (used.length === 0) return;
+      const general = kids(lom, 'general');
+      const declared = general
+        .flatMap((g) => kids(g, 'language'))
+        .map((l) => textOf(l).trim().toLowerCase())
+        .filter((l) => l !== '');
+      if (declared.length === 0) {
+        report(lom, 'lom-language-missing', { languages: used.join(' ') });
+        return;
+      }
+      const missing = used.filter((u) => !declared.includes(u.toLowerCase()));
+      if (missing.length > 0)
+        report(lom, 'lom-language-incomplete', { languages: missing.join(' ') });
+    };
+    const loms = (holder: XmlElement): XmlElement[] =>
+      kids(holder, 'metadata').flatMap((m) => kids(m, 'lom'));
+    // The manifest record covers every QTI document of the package.
+    const all = new Set<string>();
+    for (const doc of pkg.documents.values())
+      if (isQ(doc.root)) for (const l of languagesIn(doc)) all.add(l);
+    for (const lom of loms(ctx.root)) check(lom, [...all]);
+    for (const r of resourcesOf(ctx.root)) {
+      const docPath = r.href === undefined ? undefined : resolvePackagePath(undefined, r.href);
+      const doc = docPath === undefined ? undefined : pkg.documents.get(docPath);
+      if (!doc || !isQ(doc.root)) continue;
+      for (const lom of loms(r.el)) check(lom, languagesIn(doc));
     }
   },
 });

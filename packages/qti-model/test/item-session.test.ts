@@ -306,3 +306,30 @@ describe('sessionEngine (adapter for the conformance harness)', () => {
     });
   });
 });
+
+describe('item session: correctResponses (info§2.5, info§7.10 qti-correct)', () => {
+  const decl = (
+    extra = '',
+  ): string => `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" adaptive="false" time-dependent="false">
+    <qti-response-declaration identifier="R1" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>B</qti-value></qti-correct-response></qti-response-declaration>
+    <qti-response-declaration identifier="R2" cardinality="multiple" base-type="identifier"><qti-correct-response><qti-value>X</qti-value><qti-value>Y</qti-value></qti-correct-response></qti-response-declaration>
+    <qti-response-declaration identifier="R3" cardinality="single" base-type="string"/>
+    ${extra}
+    <qti-item-body><p>x</p></qti-item-body></qti-assessment-item>`;
+
+  it('[info§7.10] holds the qti-correct-response of every declaration; none for a declaration without', () => {
+    const s = session(decl());
+    expect(s.correctResponses['R1']).toEqual(id('B'));
+    expect(s.correctResponses['R2']).toEqual(rp.container('multiple', 'identifier', ['X', 'Y']));
+    expect(s.correctResponses['R3']).toBeUndefined();
+  });
+
+  it('[info§7.10 | info§6.50.5] qti-set-correct-response in template processing overrides the declared one', () => {
+    const s = session(
+      decl(`<qti-template-declaration identifier="T" cardinality="single" base-type="identifier"/>
+      <qti-template-processing><qti-set-correct-response identifier="R1"><qti-base-value base-type="identifier">A</qti-base-value></qti-set-correct-response></qti-template-processing>`),
+    );
+    expect(s.correctResponses['R1']).toEqual(id('A'));
+    expect(s.correctResponses['R2']).toEqual(rp.container('multiple', 'identifier', ['X', 'Y']));
+  });
+});

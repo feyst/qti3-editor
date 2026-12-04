@@ -15,6 +15,9 @@ import {
   CP_EXTENSION_NAMESPACE,
   CP_301_SCHEMA_LOCATION,
   CP_NAMESPACE,
+  CSM_NAMESPACE,
+  LOM_NAMESPACE,
+  QTI_METADATA_NAMESPACE,
   RESOURCE_TYPE_ALIASES,
 } from './namespaces';
 
@@ -184,7 +187,63 @@ export function upgradeManifest(doc: ManifestDocument): UpgradeResult {
       });
     }
   }
+  dropForeignFileMetadata(root, messages);
   return { document: copy, messages };
+}
+
+/**
+ * Namespaces the CP 3.0.1 schema imports. `file/metadata` is a strict wildcard ("any element from
+ * another namespace, whose schema is imported"), so an element from any other namespace makes the
+ * manifest invalid (impl§6.3, XSD `FileMetadataDType`, `grpStrict.any`).
+ */
+const FILE_METADATA_NAMESPACES: ReadonlySet<string> = new Set([
+  LOM_NAMESPACE,
+  CSM_NAMESPACE,
+  QTI_METADATA_NAMESPACE,
+  CP_EXTENSION_NAMESPACE,
+  'http://www.w3.org/XML/1998/namespace',
+]);
+
+/** Removes, from the copy that is about to be written, what `file/metadata` cannot hold; every removal is a warning. */
+function dropForeignFileMetadata(root: XmlElement, messages: PackageMessage[]): void {
+  for (const r of getResources(root)) {
+    for (const file of cpChildren(r.element, 'file')) {
+      for (const md of cpChildren(file, 'metadata')) {
+        md.children = md.children.filter((c) => {
+          if (c.kind !== 'element' || (c.ns !== null && FILE_METADATA_NAMESPACES.has(c.ns)))
+            return true;
+          messages.push({
+            code: 'cp.file-metadata-dropped',
+            params: {
+              resource: r.identifier,
+              path: file.attributes['href'] ?? '',
+              element: c.ns === null ? c.name : `{${c.ns}}${c.name}`,
+            },
+            severity: 'warning',
+          });
+          return false;
+        });
+      }
+    }
+  }
+}
+
+/**
+ * Whether `el` holds only elements, in the vocabularies of a manifest (CP, LOM, CSM, QTI metadata):
+ * `pretty` may re-indent it. Elements that hold text, and foreign vocabularies, are left as they are.
+ */
+export function isManifestElementOnly(el: XmlElement): boolean {
+  if (
+    el.ns !== CP_NAMESPACE &&
+    el.ns !== LOM_NAMESPACE &&
+    el.ns !== CSM_NAMESPACE &&
+    el.ns !== QTI_METADATA_NAMESPACE
+  )
+    return false;
+  return (
+    el.children.some((c) => c.kind === 'element') &&
+    el.children.every((c) => c.kind !== 'text' || c.value.trim() === '')
+  );
 }
 
 export interface WriteManifestOptions extends SerializeOptions {
@@ -197,7 +256,8 @@ export function writeManifest(
   doc: ManifestDocument,
   options: WriteManifestOptions = {},
 ): { xml: string; messages: PackageMessage[] } {
-  const { cpVersion = '3.0.1', ...rest } = options;
+  const { cpVersion = '3.0.1', ...base } = options;
+  const rest: SerializeOptions = { ...base, elementOnly: isManifestElementOnly };
   if (cpVersion === 'preserve') return { xml: serializeXml(doc, rest), messages: [] };
   const up = upgradeManifest(doc);
   return { xml: serializeXml(up.document, rest), messages: up.messages };

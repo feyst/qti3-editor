@@ -12,7 +12,7 @@ staat per regel. De eisen staan in eigen woorden; de normatieve tekst staat acht
 
 Ernst: **error**: Spec-regel: het document schendt een normatieve eis. Auteursregel: het item is voor de kandidaat echt kapot. Opslaan gaat door; export en Check package blokkeren (ADR 0013). **warning**: Toegestaan volgens de letter van de spec, maar vrijwel zeker niet bedoeld, slecht ondersteund of nog niet af. Blokkeert niets. **note**: Hint: geldig en mogelijk bedoeld, maar vaak onvoltooid. Blokkeert niets.
 
-Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation Guide of ingebedde Schematron); specRef wijst de eis aan. **authoring**: Editorbeleid, geen spec-eis (ADR 0013, 0022): onvoltooid of onbruikbaar werk voor F8 en Check. Id-prefix AUTH- (ALT-01 hoort er ook bij). specRef wijst een onderbouwende paragraaf aan, of is "policy".
+Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation Guide of ingebedde Schematron); specRef wijst de eis aan. **authoring**: Editorbeleid, geen spec-eis (ADR 0013, 0022): onvoltooid of onbruikbaar werk voor F8 en Check. Id-prefix AUTH- (ALT-01 hoort er ook bij). specRef wijst een onderbouwende paragraaf aan, of is "policy". **preview**: Preview-signaal (laag 3): gemeld door de engine tijdens Try it of de preview, niet door validate(). Staat in "signals", niet in "rules"; de ernst volgt dezelfde schaal. FB-01 is zowel regel als signaal (feedback-not-shown) en staat alleen bij de regels.
 
 ## Overzicht
 
@@ -57,7 +57,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [RP-03](#rp-03) | Voorwaarden zijn boolean | qti-response-if, qti-response-else-if, qti-outcome-if, qti-outcome-else-if, q… | spec | error | – |
 | [EXPR-01](#expr-01) | Operanden van expressies hebben het juiste type | alle 64 expressies (content set set-11) en qti-sum (set-18) | spec | error | – |
 | [EXPR-02](#expr-02) | Toetsexpressies alleen in outcome processing | qti-response-processing, qti-template-processing, qti-template-default, qti-p… | spec | error | opmerking |
-| [EXPR-03](#expr-03) | Vergelijken van floats en durations | qti-match, qti-member, qti-contains, qti-delete | spec | error | – |
+| [EXPR-03](#expr-03) | Vergelijken van floats en durations | qti-match, qti-member, qti-contains, qti-delete; qti-response-processing/@tem… | spec | error | – |
 | [RPT-01](#rpt-01) | Standaardtemplate vraagt de vaste namen | qti-response-processing met @template | spec | error | – |
 | [RPT-02](#rpt-02) | Template én eigen regels | qti-response-processing | spec | warning | – |
 | [TPL-01](#tpl-01) | Templateregels schrijven naar de juiste soort variabele | qti-set-template-value, qti-set-correct-response, qti-set-default-value, qti-… | spec | error | – |
@@ -84,6 +84,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [PKG-03](#pkg-03) | Afhankelijkheden zijn compleet | imscp:dependency, imscp:resource | spec | warning | opmerking |
 | [PKG-04](#pkg-04) | Identifier in metadata en item stemmen overeen | lom:general/lom:identifier, lom:general/lom:title in de resource-metadata | spec | error | – |
 | [PKG-05](#pkg-05) | Veilig importeren | import van elk XML-bestand en elk zip-bestand | spec | error | opmerking |
+| [PKG-06](#pkg-06) | Taal in de LOM-metadata ontbreekt of is onvolledig | lom:lom in manifest/metadata en in resource/metadata | spec | warning | – |
 | [TEST-08](#test-08) | Geen lege secties | qti-assessment-section | spec | error | – |
 | [TEST-09](#test-09) | Sprong op punten in een simultaan test part | qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-asses… | spec | warning | – |
 | [LANG-01](#lang-01) | lang en xml:lang spreken elkaar niet tegen | de 117 elementen met zowel lang als xml:lang | spec | warning | – |
@@ -106,7 +107,20 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-14](#auth-14) | Gebied nog niet getekend | qti-hotspot-choice, qti-associable-hotspot, qti-select-point-interaction, qti… | authoring | error | – |
 | [AUTH-15](#auth-15) | Gap zonder juist woord | qti-gap in qti-gap-match-interaction | authoring | warning | – |
 | [AUTH-16](#auth-16) | Taal ontbreekt | qti-assessment-item, qti-assessment-stimulus; qti-card-entry in qti-card[@sup… | authoring | warning | – |
+| [AUTH-17](#auth-17) | Vaste sleutel in een variërende vraag | qti-response-declaration met qti-correct-response in een qti-assessment-item … | authoring | warning | – |
+| [AUTH-18](#auth-18) | Keuzes in verschillende vragen delen een zichtbaarheidsschakelaar | qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, … | authoring | warning | – |
 | [VOCAB-01](#vocab-01) | Waarden van de mediaspeler-attributen | qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-d… | spec | warning | – |
+
+### Preview-signalen
+
+Geen regels van `validate()`: de engine meldt ze tijdens Try it en de preview (laag 3), in
+dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
+
+| Id | Signaal | Context | Categorie | Ernst | Correctie |
+|---|---|---|---|---|---|
+| [PREV-01](#prev-01) | Template-constraint niet te halen | qti-template-processing/qti-template-constraint | preview | warning | – |
+| [PREV-02](#prev-02) | SCORE is leeg na de poging | qti-outcome-declaration[@identifier="SCORE"] | preview | warning | – |
+| [PREV-03](#prev-03) | Niet voor te vertonen | qti-custom-operator, qti-portable-custom-interaction | preview | note | – |
 
 ## EXT-01
 
@@ -572,14 +586,14 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## EXPR-03
 
-**Vergelijken van floats en durations.** qti-match, qti-member, qti-contains en qti-delete horen niet op float-waarden (waarschuwing) en mogen niet op duration (fout). Voor getallen is qti-equal of qti-equal-rounded bedoeld, voor tijdsduren qti-duration-lt/-gte.
+**Vergelijken van floats en durations.** qti-match, qti-member, qti-contains en qti-delete horen niet op float-waarden (waarschuwing) en mogen niet op duration (fout). Voor getallen is qti-equal of qti-equal-rounded bedoeld, voor tijdsduren qti-duration-lt/-gte. Dat geldt ook voor de standaardtemplates die een qti-match zijn (match_correct, CC2_match, CC2_match_basic): met een RESPONSE van base-type float geven ze dezelfde waarschuwing, want een berekende sleutel met afrondingsstaart (1.05 × 3 = 3.1500000000000004) scoort dan 0 voor het goede antwoord. De editor schrijft voor float de vorm afgerond (ADR 0029 §2d).
 
-- Context: qti-match, qti-member, qti-contains, qti-delete
-- Controle: `base-type operanden = duration ⇒ fout; = float ⇒ waarschuwing.`
+- Context: qti-match, qti-member, qti-contains, qti-delete; qti-response-processing/@template
+- Controle: `base-type operanden = duration ⇒ fout; = float ⇒ waarschuwing. template ∈ {match_correct, CC2_match, CC2_match_basic} ∧ RESPONSE base-type float ⇒ waarschuwing (operator qti-match); duration ⇒ fout.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.11#Main2p11`, `info§5.85#Data_LogicPair`
-- Bron: info-model
+- specRef: `info§2.11#Main2p11`, `info§5.85#Data_LogicPair`, `info§2.5.1#RPTemplate`
+- Bron: info-model, ontwerp 6 (ADR 0029 §2d)
 
 ## RPT-01
 
@@ -630,10 +644,10 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 **Feedback is te zien.** Feedback die aan een outcome hangt waaraan in de response processing nooit een waarde wordt toegekend, of aan een identifier die nooit wordt gezet, verschijnt nooit (show) of altijd (hide). De editor waarschuwt.
 
 - Context: qti-modal-feedback, qti-feedback-block, qti-feedback-inline, qti-test-feedback
-- Controle: `er bestaat een set-outcome-value/lookup-outcome-value op outcome-identifier die identifier kan opleveren (statische benadering).`
+- Controle: `er bestaat een set-outcome-value/lookup-outcome-value op outcome-identifier die identifier kan opleveren (statische benadering). Tijdens de preview meldt de engine hetzelfde dynamisch (signaal feedback-not-shown) voor feedback die na de gedane pogingen niet zichtbaar werd.`
 - Categorie: spec
 - Ernst: warning
-- specRef: `info§5.93#Data_ModalFeedback`
+- specRef: `info§5.93#Data_ModalFeedback`, `info§5.49#Data_FeedbackBlock`, `info§5.52#Data_FeedbackInline`, `info§5.157#Data_TestFeedback`
 - Bron: info-model
 
 ## ADAPT-01
@@ -870,6 +884,17 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - specRef: `impl§6.7#h.nc0z5afcuh5p`
 - Bron: impl
 - **Correctie (opmerking):** XXE staat in impl §6.7; zip-slip is een algemene beveiligingseis die wij toevoegen.
+
+## PKG-06
+
+**Taal in de LOM-metadata ontbreekt of is onvolledig.** Een LOM-record in het manifest heeft in general/language één waarde voor elke taal die het bijbehorende item, de toets of de verzameling (het pakket) gebruikt: 'There must be one value for each of the languages referred to by the language attributes on the associated assessmentItem, test or object bank and its bodyElements' (md §2.7.1.3). Voor een resource-LOM zijn dat de xml:lang-waarden in het bestand van die resource; voor de manifest-LOM de xml:lang-waarden van alle items, toetsen en stimuli in het pakket. xml:lang="" telt niet (ADR 0016). Talen worden vergeleken zonder onderscheid in hoofdletters (BCP 47). Geen melding als er geen LOM-record is: metadata is optioneel, en de taal wordt nooit geraden (ADR 0038). Warning: de metadata is aanvullend, het item zelf draagt zijn taal (AUTH-16).
+
+- Context: lom:lom in manifest/metadata en in resource/metadata
+- Controle: `talen T = verzameling niet-lege xml:lang-waarden (root en nakomelingen) van het bijbehorende document (resource-LOM) of van alle QTI-documenten in het pakket (manifest-LOM); L = waarden van lom general/language. lom aanwezig ∧ T ≠ ∅ ∧ L = ∅ ⇒ warning 'lom-language-missing'; T ⊄ L (hoofdletterongevoelig) ⇒ warning 'lom-language-incomplete' (parameter: de ontbrekende talen).`
+- Categorie: spec
+- Ernst: warning
+- specRef: `md§2.7.1.3#Gen3`, `md§2.7#LOM`
+- Bron: md-bind, editor (ADR 0038, 0041)
 
 ## TEST-08
 
@@ -1113,6 +1138,28 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - specRef: `info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language`, `info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language`, `info§5.27.1#DataCharacteristic_CardEntry.Attr_language`
 - Bron: editor (ADR 0038), ontwerp 7
 
+## AUTH-17
+
+**Vaste sleutel in een variërende vraag.** Een template-item trekt willekeurige waarden en toont ze in de vraag, maar een responsevariabele heeft een vaste qti-correct-response die template processing niet zet, en de response processing leest geen templatevariabele. Elke clone krijgt dan dezelfde sleutel terwijl de vraag verandert (info §2.7: een clone verschilt alleen in de templatewaarden; de sleutel per clone zet qti-set-correct-response). Geldige QTI; editorregel (ADR 0044 §1), warning. Geen melding bij een sleutel als qti-mapping of qti-area-mapping, en niet zonder willekeur in de template processing.
+
+- Context: qti-response-declaration met qti-correct-response in een qti-assessment-item met qti-template-processing
+- Controle: `template processing bevat qti-random, qti-random-integer of qti-random-float (elke diepte) ∧ de vraag toont een templatevariabele (qti-printed-variable naar een templatedeclaratie, een templatedeclaratie met math-variable of param-variable = true, of een qti-template-block/-inline) ∧ R heeft qti-correct-response ∧ geen qti-set-correct-response met identifier R ∧ de response processing (een RP-template telt als leeg) bevat geen qti-variable en geen variabele-referentie in een attribuut naar een templatedeclaratie ⇒ warning 'fixed-key' (parameter: response).`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§2.7#Main2p7`, `info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response`, `info§5.35#Data_CorrectResponse`
+- Bron: editor (ADR 0044), ontwerp 6
+
+## AUTH-18
+
+**Keuzes in verschillende vragen delen een zichtbaarheidsschakelaar.** Twee of meer keuzes in verschillende interacties hebben dezelfde identifier en dezelfde template-identifier. Zichtbaarheid vergelijkt de templatevariabele alleen met de identifier van de keuze (info §5.132.4), dus die keuzes zijn altijd samen zichtbaar of samen verborgen. Geldige QTI: hergebruik van keuze-identifiers over interacties komt voor in de voorbeelden van 1EdTech, en ID-01 geldt per interactie (ADR 0044 §2). Editorregel, warning.
+
+- Context: qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, qti-gap-text, qti-gap-img, qti-hottext, qti-hotspot-choice, qti-associable-hotspot
+- Controle: `groepeer keuze-elementen met @template-identifier op (identifier, template-identifier); een groep met elementen uit ≥ 2 verschillende interacties ⇒ warning 'shared-visibility' op elk element (parameters: identifier, template-identifier).`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§5.132.4#DataCharacteristic_SimpleChoice.Attr_show-hide`, `info§5.132.3#DataCharacteristic_SimpleChoice.Attr_template-identifier`, `info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier`
+- Bron: editor (ADR 0044), ontwerp 6
+
 ## VOCAB-01
 
 **Waarden van de mediaspeler-attributen.** De vier attributen uit de shared vocabulary voor qti-media-interaction hebben een vast waardebereik (vocab §1.2.11): data-qti-media-player-controls is een of meer van none, default, play, rewind, captions, audioDescription (hoofdlettergevoelig), gescheiden door witruimte; none en default staan alleen. data-qti-media-player-pause-delay is een aantal seconden ≥ 0; data-qti-media-player-pause-duration een aantal seconden > 0; data-qti-media-player-pause-count een geheel getal > 0 ('an integer > 0', §1.2.11.4). De spec laat open of controls één waarde of een lijst is ("which specific controls you wish to display") en of seconden decimalen mogen hebben; wij accepteren een lijst en decimalen, de editor schrijft hele seconden. Warning en geen error: de XSD kent de attributen niet (alleen als data-*, EXT-01) en een player negeert een waarde die hij niet kent. Een onbekende waarde uit een geopend bestand blijft staan. De vormen zonder data- uit de koppen van §1.2.11.2–4 zijn geen attributen (EXT-01).
@@ -1123,6 +1170,39 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Ernst: warning
 - specRef: `vocab§1.2.11.1#data-attribute-data-qti-media-player-controls`, `vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay`, `vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration`, `vocab§1.2.11.4#data-attribute-qti-media-player-pause-count`
 - Bron: vocab
+
+## PREV-01
+
+**Template-constraint niet te halen.** Een qti-template-constraint die onwaar (of NULL) blijft laat template processing opnieuw beginnen tot hij waar is of het maximum aantal iteraties is bereikt; de spec noemt dat maximum maar geen getal. Daarna gelden de defaults uit de declaraties en gaat de verwerking door met de volgende regel. De editor stopt na 100 pogingen (ADR 0014) en meldt dat de voorwaarde in de praktijk niet te halen is; de getoonde waarden komen dan uit de defaults.
+
+- Context: qti-template-processing/qti-template-constraint
+- Controle: `tijdens het trekken: na policy.maxTemplateAttempts (100) herstarts nog steeds een onware constraint; per constraint het aantal keer dat hij faalde.`
+- Categorie: preview
+- Ernst: warning
+- specRef: `info§5.150#Data_TemplateConstraint`, `info§2.7.3`
+- Bron: info-model, editor (ADR 0014)
+
+## PREV-02
+
+**SCORE is leeg na de poging.** SCORE is na de gedane pogingen NULL. Een numerieke outcome zonder default begint op 0 (info§2.2.2.3), dus NULL ontstaat alleen als de response processing NULL toekent (bijvoorbeeld een som met een NULL-operand of een qti-null) of als SCORE geen numerieke base-type heeft. Een player toont dan geen score; de editor waarschuwt.
+
+- Context: qti-outcome-declaration[@identifier="SCORE"]
+- Controle: `tijdens de preview: de waarde van SCORE is NULL na het einde van de poging(en).`
+- Categorie: preview
+- Ernst: warning
+- specRef: `info§2.2.2.3`, `info§2.5`
+- Bron: info-model, editor (ADR 0014)
+
+## PREV-03
+
+**Niet voor te vertonen.** Een qti-custom-operator is een extensiemechanisme zonder vastgelegde betekenis; de engine kan hem niet uitvoeren en rekent met NULL. Een qti-portable-custom-interaction waarvan de module niet te laden is, kan niet getoond worden. De preview zegt dat deze delen niet te beoordelen zijn; dat is geen fout in het item.
+
+- Context: qti-custom-operator, qti-portable-custom-interaction
+- Controle: `tijdens de preview: het item bevat een qti-custom-operator, of een PCI waarvan de module (qti-interaction-modules) niet te laden is (canLoadModule).`
+- Categorie: preview
+- Ernst: note
+- specRef: `info§5.37#Data_CustomOperator`, `info§2.11.3.2`, `info§5.106#Data_PortableCustomInteraction`, `info§7.17#Derived_InteractionModule`
+- Bron: info-model, editor (ADR 0014)
 
 ## Weggelaten bronregels
 

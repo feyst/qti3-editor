@@ -9,8 +9,9 @@ import { QtiParseError } from '../errors';
 import { serializeItem, serializeStimulus } from '../item';
 import type { ItemDocument, StimulusDocument } from '../model';
 import { descendants } from '../model';
-import type { XmlDocument, XmlElement } from '../xml/nodes';
+import type { XmlDocument, XmlElement, XmlNode } from '../xml/nodes';
 import { parseXml } from '../xml/parse';
+import { serializeXml } from '../xml/serialize';
 import {
   addResource,
   canonicalResourceType,
@@ -84,7 +85,13 @@ export function resolvePackagePath(from: string, href: string): string | undefin
   const clean = href.split(/[?#]/)[0] ?? '';
   const dir = from.includes('/') ? from.slice(0, from.lastIndexOf('/') + 1) : '';
   const out: string[] = [];
-  for (const seg of `${dir}${decodeURIComponent(clean)}`.replace(/\\/g, '/').split('/')) {
+  let decoded = clean;
+  try {
+    decoded = decodeURIComponent(clean);
+  } catch {
+    // a stray `%`: take the text as it is
+  }
+  for (const seg of `${dir}${decoded}`.replace(/\\/g, '/').split('/')) {
     if (seg === '' || seg === '.') continue;
     if (seg === '..') {
       if (out.length === 0) return undefined;
@@ -328,15 +335,18 @@ export function refreshItemMetadata(
   const messages = existing
     ? checkQtiMetadata(readQtiMetadata(existing), derived, resourceIdentifier)
     : [];
-  // Keep what a person gave before when this call gives nothing.
+  // Keep what a person gave before when this call gives nothing. `manual.scoringMode` given (also
+  // empty) is the whole set of manual modes: that is how one is taken away. `toolVendor: ''` removes it.
   if (existing) {
     const old = readQtiMetadata(existing);
-    if (derived.toolVendor === undefined && old.toolVendor !== undefined)
+    if (manual.toolVendor === undefined && old.toolVendor !== undefined)
       derived.toolVendor = old.toolVendor;
-    for (const m of old.scoringMode)
-      if (m !== 'responseprocessing' && !derived.scoringMode.includes(m))
-        derived.scoringMode.push(m);
+    if (manual.scoringMode === undefined)
+      for (const m of old.scoringMode)
+        if (m !== 'responseprocessing' && !derived.scoringMode.includes(m))
+          derived.scoringMode.push(m);
   }
+  if (derived.toolVendor === '') delete derived.toolVendor;
   setQtiMetadata(res.element, qtiMetadataElement(derived));
   return messages;
 }
@@ -424,6 +434,14 @@ const MEDIA_ATTRIBUTES: ReadonlyArray<readonly [string, string]> = [
   ['video', 'src'],
   ['qti-stylesheet', 'href'],
   ['qti-file-href', ''],
+  ['video', 'poster'],
+  ['a', 'href'],
+  // Portable custom interaction modules (info§5.77, §7.17): the module files and the resolution files.
+  // The defaults of the two configuration attributes are not followed: only what is written counts.
+  ['qti-interaction-module', 'primary-path'],
+  ['qti-interaction-module', 'fallback-path'],
+  ['qti-interaction-modules', 'primary-configuration'],
+  ['qti-interaction-modules', 'secondary-configuration'],
 ];
 
 /** What a QTI document points at: other QTI documents (stimulus, item refs) and media, as package paths. */
@@ -447,6 +465,8 @@ export function documentReferences(
       add(documents, el.attributes['href']);
       continue;
     }
+    // A response-processing template kept in its own document (info§4.6.2: `template-location`).
+    if (el.name === 'qti-response-processing') add(documents, el.attributes['template-location']);
     for (const [name, attr] of MEDIA_ATTRIBUTES) {
       if (el.name !== name) continue;
       if (attr === '')
@@ -467,10 +487,20 @@ export function documentReferences(
  * Completes the resources of a package the editor is about to export: every item, stimulus and
  * test gets a dependency on the resources it references, and media (images, audio, video,
  * stylesheets, ...) become `file`s of the resource that uses them, or, when more than one resource
- * uses a file, an own `webcontent` resource with dependencies (spec brief, ADR 0015). Existing
- * entries are kept; every addition is a message.
+ * uses a file, an own `webcontent` resource with dependencies (spec brief, ADR 0015). Every
+ * addition is a message.
+ *
+ * Unless `prune` is `false`, what no longer holds goes too (impl§6: a `dependency` and a `file`
+ * state what a resource needs): a `dependency` on a resource that does not exist, or on an item,
+ * stimulus, test, section or `webcontent` resource that the document no longer refers to; a `file`
+ * that is missing from the package or that the document no longer refers to (the `href` file stays);
+ * a `webcontent` resource that lost its last dependent that way. Only resources whose document could
+ * be read are pruned, and a resource keeps at least one `file`. The bytes stay in the package.
  */
-export function finalizePackage(pkg: QtiPackage): PackageMessage[] {
+export function finalizePackage(
+  pkg: QtiPackage,
+  options: { prune?: boolean } = {},
+): PackageMessage[] {
   const messages: PackageMessage[] = [];
   const root = pkg.manifest.root;
   const resources = getResources(root);
@@ -585,7 +615,106 @@ export function finalizePackage(pkg: QtiPackage): PackageMessage[] {
       addDependency(u, media);
     }
   }
+  if (options.prune !== false) pruneResources(pkg, refs, messages);
   return messages;
+}
+
+function pruneResources(
+  pkg: QtiPackage,
+  refs: ReadonlyMap<ResourceInfo, { documents: string[]; media: string[] }>,
+  messages: PackageMessage[],
+): void {
+  const root = pkg.manifest.root;
+  const info = (code: string, params: Record<string, string | number>): void => {
+    messages.push({ code, params, severity: 'info' });
+  };
+  const current = getResources(root);
+  const byId = new Map(current.map((r) => [r.identifier, r]));
+  const hrefPath = (r: ResourceInfo): string | undefined =>
+    r.href === undefined ? undefined : resolvePackagePath(`${baseOf(root, r.element)}x`, r.href);
+  const documentTypes = new Set([
+    'imsqti_item_xmlv3p0',
+    'imsqti_stimulus_xmlv3p0',
+    'imsqti_test_xmlv3p0',
+    'imsqti_section_xmlv3p0',
+  ]);
+  const usersBefore = new Map<string, number>();
+  for (const r of current)
+    for (const d of new Set(r.dependencies)) usersBefore.set(d, (usersBefore.get(d) ?? 0) + 1);
+
+  const readable = new Map<string, { documents: Set<string>; media: Set<string> }>();
+  for (const [r, v] of refs)
+    readable.set(r.identifier, { documents: new Set(v.documents), media: new Set(v.media) });
+
+  for (const r of current) {
+    const used = readable.get(r.identifier);
+    if (!used) continue;
+    const base = baseOf(root, r.element);
+    const primary = hrefPath(r);
+    // files
+    const fileEls = r.element.children.filter(
+      (c): c is XmlElement => c.kind === 'element' && c.name === 'file',
+    );
+    let left = fileEls.length;
+    for (const f of fileEls) {
+      const p = resolvePackagePath(`${base}x`, f.attributes['href'] ?? '');
+      if (p === undefined || p === primary || left <= 1) continue;
+      const reason = !pkg.files.has(p)
+        ? 'missing'
+        : used.media.has(p) || used.documents.has(p)
+          ? undefined
+          : 'unreferenced';
+      if (reason === undefined) continue;
+      r.element.children.splice(r.element.children.indexOf(f), 1);
+      left--;
+      info('cp.file-removed', { resource: r.identifier, path: p, reason });
+    }
+    // dependencies
+    for (const d of r.element.children.filter(
+      (c): c is XmlElement => c.kind === 'element' && c.name === 'dependency',
+    )) {
+      const id = d.attributes['identifierref'] ?? '';
+      const target = byId.get(id);
+      let reason: string | undefined;
+      if (!target) reason = 'unknown';
+      else {
+        const type = canonicalResourceType(target.type);
+        if (documentTypes.has(type)) {
+          const tp = hrefPath(target);
+          if (tp === undefined || !used.documents.has(tp)) reason = 'unreferenced';
+        } else if (type === 'webcontent') {
+          const files = resourceFilePaths(root, target);
+          if (!files.some((f) => used.media.has(f) || used.documents.has(f)))
+            reason = 'unreferenced';
+        }
+      }
+      if (reason === undefined) continue;
+      r.element.children.splice(r.element.children.indexOf(d), 1);
+      info('cp.dependency-removed', { resource: r.identifier, on: id, reason });
+    }
+  }
+
+  // Shared media that nothing uses any more.
+  const after = getResources(root);
+  const stillUsed = new Set(after.flatMap((r) => r.dependencies));
+  const referencedAnywhere = new Set([...readable.values()].flatMap((u) => [...u.media]));
+  const gone = new Set<string>();
+  for (const r of after) {
+    if (canonicalResourceType(r.type) !== 'webcontent' || stillUsed.has(r.identifier)) continue;
+    if (!usersBefore.has(r.identifier)) continue;
+    if (resourceFilePaths(root, r).some((f) => referencedAnywhere.has(f))) continue;
+    gone.add(r.identifier);
+    info('cp.resource-removed', { resource: r.identifier, reason: 'unused' });
+  }
+  if (gone.size > 0) {
+    const container = root.children.find(
+      (c): c is XmlElement => c.kind === 'element' && c.name === 'resources',
+    );
+    if (container)
+      container.children = container.children.filter(
+        (c) => !(c.kind === 'element' && gone.has(c.attributes['identifier'] ?? '')),
+      );
+  }
 }
 
 function lastFileIndex(el: XmlElement): number {
@@ -596,4 +725,176 @@ function lastFileIndex(el: XmlElement): number {
   if (last >= 0) return last;
   const meta = el.children.findIndex((c) => c.kind === 'element' && c.name === 'metadata');
   return meta;
+}
+
+// ---- rename and remove ---------------------------------------------------------------------------------------
+
+/** Attributes of QTI documents that hold a package path (see {@link documentReferences}). */
+const REFERENCE_ATTRIBUTES: ReadonlySet<string> = new Set([
+  'src',
+  'data',
+  'href',
+  'poster',
+  'longdesc',
+  'primary-path',
+  'fallback-path',
+  'primary-configuration',
+  'secondary-configuration',
+  'template-location',
+]);
+
+const isXmlPath = (p: string): boolean => /\.xml$/i.test(p);
+const dirOf = (p: string): string => (p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '');
+
+/** The relative reference from the document at `from` to the file at `target` (both package paths). */
+function relativeReference(from: string, target: string): string {
+  const a = dirOf(from)
+    .split('/')
+    .filter((x) => x !== '');
+  const b = target.split('/');
+  let i = 0;
+  while (i < a.length && i < b.length - 1 && a[i] === b[i]) i++;
+  return [...a.slice(i).map(() => '..'), ...b.slice(i)].map(encodeURIComponent).join('/');
+}
+
+/** `?query` or `#fragment` at the end of a reference: kept as it was. */
+const suffixOf = (href: string): string => /[?#].*$/.exec(href)?.[0] ?? '';
+
+function walkElements(el: XmlElement, visit: (el: XmlElement) => void): void {
+  visit(el);
+  for (const c of el.children) if (c.kind === 'element') walkElements(c, visit);
+}
+
+/**
+ * Renames or moves a file inside the package; every reference to it moves along (impl§6: a
+ * `resource` names its files by `href`). That is: the path attributes and `qti-file-href` in every
+ * XML document of the package, and `resource/@href` and `file/@href` in the manifest (with `xml:base`
+ * applied). When the file is an XML document and changes folder, its own relative references are
+ * rewritten so that they keep pointing at the same files. Documents that are not well-formed are
+ * left alone. The order of the files is kept.
+ *
+ * @returns the package paths of the documents that were changed.
+ * @throws QtiParseError `cp.unsafe-path` (PKG-05, also for the manifest), `cp.file-missing`, `cp.file-exists`.
+ */
+export function renameFile(pkg: QtiPackage, from: string, to: string): { documents: string[] } {
+  const target = normalisePackagePath(to);
+  if (target === undefined || target === '' || target === MANIFEST_PATH)
+    throw new QtiParseError('cp.unsafe-path', { path: to });
+  const bytes = pkg.files.get(from);
+  if (!bytes) throw new QtiParseError('cp.file-missing', { path: from });
+  if (target === from) return { documents: [] };
+  if (pkg.files.has(target)) throw new QtiParseError('cp.file-exists', { path: target });
+  const entries = [...pkg.files].map(([p, b]) => [p === from ? target : p, b] as const);
+  pkg.files.clear();
+  for (const [p, b] of entries) pkg.files.set(p, b);
+
+  const documents: string[] = [];
+  const moved = (resolved: string | undefined): string | undefined =>
+    resolved === from ? target : resolved;
+  for (const [path, content] of [...pkg.files]) {
+    if (!isXmlPath(path)) continue;
+    let doc;
+    try {
+      doc = parseXml(bytesToText(content));
+    } catch {
+      continue;
+    }
+    const was = path === target ? from : path;
+    const folderChanged = dirOf(was) !== dirOf(path);
+    const rewrite = (value: string): string | undefined => {
+      const resolved = resolvePackagePath(was, value);
+      if (resolved === undefined || resolved === '') return undefined;
+      if (resolved !== from && !folderChanged) return undefined;
+      const next = `${relativeReference(path, moved(resolved) as string)}${suffixOf(value)}`;
+      return next === value ? undefined : next;
+    };
+    const state = { changed: false };
+    walkElements(doc.root, (el) => {
+      for (const [name, value] of Object.entries(el.attributes)) {
+        if (value === undefined || !REFERENCE_ATTRIBUTES.has(name)) continue;
+        const next = rewrite(value);
+        if (next !== undefined) {
+          el.attributes[name] = next;
+          state.changed = true;
+        }
+      }
+      if (el.name === 'qti-file-href') {
+        const value = el.children
+          .map((c) => (c.kind === 'text' ? c.value : ''))
+          .join('')
+          .trim();
+        const next = rewrite(value);
+        if (next !== undefined) {
+          el.children = [{ kind: 'text', value: next }];
+          state.changed = true;
+        }
+      }
+    });
+    if (state.changed) {
+      pkg.files.set(path, textToBytes(serializeXml(doc)));
+      documents.push(path);
+    }
+  }
+
+  const root = pkg.manifest.root;
+  for (const r of getResources(root)) {
+    const base = baseOf(root, r.element);
+    const rewriteHref = (el: XmlElement): void => {
+      const href = el.attributes['href'];
+      if (href === undefined || resolvePackagePath(`${base}x`, href) !== from) return;
+      el.attributes['href'] = `${relativeReference(`${base}x`, target)}${suffixOf(href)}`;
+    };
+    rewriteHref(r.element);
+    for (const c of r.element.children)
+      if (c.kind === 'element' && c.name === 'file') rewriteHref(c);
+  }
+  return { documents };
+}
+
+/**
+ * Takes a file out of the package: the bytes and its `file` entries. A resource that has no file
+ * left goes too, with the `dependency` entries on it (impl§6, CP 3.0.1 `Resource`: at least one
+ * `file`). A resource that stays but whose `href` pointed at the file loses the `href`. References
+ * inside documents are not touched: the caller decides, and they become PKG-01 until it has.
+ *
+ * @returns the identifiers of the resources that were removed.
+ */
+export function removeFile(pkg: QtiPackage, path: string): { resources: string[] } {
+  pkg.files.delete(path);
+  const root = pkg.manifest.root;
+  const gone: string[] = [];
+  const container = root.children.find(
+    (c): c is XmlElement => c.kind === 'element' && c.name === 'resources',
+  );
+  for (const r of getResources(root)) {
+    const base = baseOf(root, r.element);
+    const is = (href: string | undefined): boolean =>
+      href !== undefined && resolvePackagePath(`${base}x`, href) === path;
+    const isFile = (c: XmlNode): boolean => c.kind === 'element' && c.name === 'file';
+    if (!r.element.children.some((c) => isFile(c) && is((c as XmlElement).attributes['href'])))
+      continue;
+    r.element.children = r.element.children.filter(
+      (c) => !(isFile(c) && is((c as XmlElement).attributes['href'])),
+    );
+    if (!r.element.children.some(isFile) && container) {
+      container.children = container.children.filter((c) => c !== r.element);
+      gone.push(r.identifier);
+    } else if (is(r.href)) delete r.element.attributes['href'];
+  }
+  if (gone.length > 0) dropDependencies(root, new Set(gone));
+  return { resources: gone };
+}
+
+/** Removes the `dependency` (and `cpext:variant`) elements that point at one of `identifiers`. */
+function dropDependencies(root: XmlElement, identifiers: ReadonlySet<string>): void {
+  for (const r of getResources(root)) {
+    r.element.children = r.element.children.filter(
+      (c) =>
+        !(
+          c.kind === 'element' &&
+          (c.name === 'dependency' || c.name === 'variant') &&
+          identifiers.has(c.attributes['identifierref'] ?? '')
+        ),
+    );
+  }
 }

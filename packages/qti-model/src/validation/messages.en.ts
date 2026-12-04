@@ -242,7 +242,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.STIM-01.wrong-resource-type':
     'The stimulus "{href}" is a resource of type "{type}", not a stimulus resource.',
   'validation.PKG-01.referenced-file-missing':
-    'The document "{document}" refers to "{href}", which is not in the package.',
+    'This refers to the file "{href}", which is not in the package.',
   'validation.PKG-01.no-manifest': 'The package has no imsmanifest.xml in its root.',
   'validation.PKG-01.nested-manifest': 'The package contains a nested manifest: {path}.',
   'validation.PKG-01.organizations-not-empty':
@@ -257,7 +257,11 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.PKG-03.unknown-dependency':
     'The dependency "{identifierref}" refers to a resource that does not exist.',
   'validation.PKG-03.undeclared-dependency':
-    'The resource "{resource}" uses "{href}", which is not one of its files or dependencies.',
+    'This item uses the file "{href}", but the package does not list it with this item, so an importer may not find it.',
+  'validation.PKG-06.lom-language-missing':
+    'The metadata has no language (general/language), but the content uses: {languages}.',
+  'validation.PKG-06.lom-language-incomplete':
+    'The metadata does not list these languages that the content uses: {languages}.',
   'validation.PKG-04.identifier-mismatch':
     'The metadata identifier "{metadata}" differs from the identifier of the item ("{document}").',
   'validation.PKG-04.title-mismatch':
@@ -314,6 +318,10 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'This document has no language (xml:lang), so read-aloud and screen readers do not know which language it is in.',
   'validation.AUTH-16.translation-without-language':
     'A translation entry in catalog "{catalog-id}" has no language (xml:lang), so the player cannot choose it.',
+  'validation.AUTH-17.fixed-key':
+    'The correct response of "{response}" is fixed, but the question changes per clone: every clone gets the same key. Set the key in template processing.',
+  'validation.AUTH-18.shared-visibility':
+    'Another choice in a different question has the same identifier "{identifier}" and template variable "{template-identifier}", so they are always shown or hidden together.',
   'validation.AUTH-10.document-order-is-answer':
     'The correct order is the same as the order of the choices in the document, so a screen reader reads out the answer.',
 

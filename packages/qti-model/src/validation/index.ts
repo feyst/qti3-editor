@@ -17,4 +17,11 @@ export type {
 } from './types';
 export { checkSerializable, isSerializable, XSD_MESSAGE_VARIANTS } from './serializable';
 export { formatMessage, validationMessagesEn } from './messages.en';
-export { summarizeByRule, validateDocuments, validatePackage, type DocumentReport } from './batch';
+export {
+  checkPackageSerializable,
+  isQtiDocument,
+  summarizeByRule,
+  validateDocuments,
+  validatePackage,
+  type DocumentReport,
+} from './batch';

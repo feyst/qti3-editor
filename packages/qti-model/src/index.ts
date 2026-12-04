@@ -126,6 +126,22 @@ export {
   type TestEnvironment,
 } from './rp/index';
 
+// readAs (ADR 0043): what a student with given supports gets and what the voice says.
+export {
+  parseDataSsml,
+  readAs,
+  readAsMessagesEn,
+  suppressConflicts,
+  type ReadAsBlock,
+  type ReadAsCard,
+  type ReadAsChange,
+  type ReadAsOptions,
+  type ReadAsReader,
+  type ReadAsResult,
+  type ReadAsTool,
+  type SuppressConflict,
+} from './read-as';
+
 // Validation layer (ADR 0007, ADR 0013)
 export * as validation from './validation';
 

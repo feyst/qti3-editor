@@ -349,6 +349,40 @@ export const processingCases: RuleCase[] = [
     severities: ['warning', 'error'],
   },
   {
+    rule: 'EXPR-03',
+    polarity: 'negative',
+    name: 'standard match template on a float or duration RESPONSE (info§2.5.1#RPTemplate)',
+    xml: item(
+      resp('RESPONSE', 'single', 'float', correct('3.15')) +
+        outc() +
+        rp('', 'template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"'),
+    ),
+    expect: ['float-operand'],
+    severities: ['warning'],
+  },
+  {
+    rule: 'EXPR-03',
+    polarity: 'negative',
+    name: 'CC2_match template on a duration RESPONSE is an error',
+    xml: item(
+      resp('RESPONSE', 'single', 'duration', correct('3')) +
+        outc() +
+        rp('', 'template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/CC2_match.xml"'),
+    ),
+    expect: ['duration-operand'],
+    severities: ['error'],
+  },
+  {
+    rule: 'EXPR-03',
+    polarity: 'positive',
+    name: 'standard match template on an identifier RESPONSE',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc() +
+        rp('', 'template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"'),
+    ),
+  },
+  {
     rule: 'EXPR-04',
     polarity: 'positive',
     name: 'figures 3, n 1, number-repeats 2, pattern without anchors',

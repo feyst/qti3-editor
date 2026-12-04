@@ -1,0 +1,44 @@
+# Overdracht model-pakket
+
+## Opdracht
+Package-/CP-code in `packages/qti-model/src/cp/`: de gaten die ontwerper-c in stap 10 vond
+(`docs/ontwerpen/10-pakketten-metadata/variant-c/rationale.md`, "Bevindingen voor het model", punt 1-7).
+Niet committen (lead doet dat). `src/validation` is van model-validatie, test-session/readAs van model-dev.
+
+## Klaar (getest in `packages/qti-model/test/package-api.test.ts`, 24 tests, XSD-gevalideerd)
+1. `renameFile` / `removeFile` (`cp/package.ts`): href's in items, stimuli, tests, manifest (met `xml:base`)
+   lopen mee; verplaatsen van een XML-document herschrijft zijn eigen relatieve verwijzingen alleen als de map
+   verandert; `?query`/`#fragment` blijft; volgorde van bestanden blijft. `removeFile` verwijdert resource zonder
+   file + dependencies erop, haalt `href` weg als het entry-bestand verdwijnt.
+2. LOM/CSM-API (`cp/metadata.ts`): `readLom`, `applyLom`, `setLom`, `readLomRecords` (ook externe
+   `resourcemetadata/xml`, ADR 0041 §3), `setExternalLom`, `readCurriculumStandards`,
+   `setCurriculumStandards`. Per veld een `Localised` (taal -> tekst, sleutel `''` = geen taal; nooit een taal
+   invullen, ADR 0038). Onbekende LOM-inhoud blijft staan. Alleen de velden uit `LomFields` zijn getypeerd.
+3. `finalizePackage(pkg, { prune })` ruimt op: dependency op onbekende/niet meer gebruikte resource, file die
+   ontbreekt of niet meer gebruikt wordt (href-bestand blijft), `webcontent` zonder gebruikers. Meldingen
+   `cp.file-removed`, `cp.dependency-removed`, `cp.resource-removed` (info).
+4. `refreshItemMetadata`: `manual.scoringMode` meegegeven (ook `[]`) is de hele set handmatige modi;
+   `toolVendor: ''` verwijdert de vendor.
+5. `writePackage({ pretty })` springt manifest/metadata/LOM/CSM in (`SerializeOptions.elementOnly` in
+   `xml/serialize.ts`, `isManifestElementOnly` in `cp/manifest.ts`).
+6. Vreemd element in `file/metadata` (andere namespace dan LOM/CSM/QTIM/cpext/xml) wordt niet geschreven, met
+   waarschuwing `cp.file-metadata-dropped`; in het geheugen blijft het. `writeManifest(preserve)` schrijft het wel.
+7. `documentReferences`: `template-location` (document), PCI `primary-path`/`fallback-path`/
+   `primary-configuration`/`secondary-configuration`, `video@poster`, `a@href` (media).
+
+## Bewust niet
+- De standaardwaarden van `primary-configuration`/`secondary-configuration` (modules/module_resolution.js) worden
+  niet gevolgd; alleen wat is geschreven telt.
+- Geen i18n-teksten voor de nieuwe `cp.*`-codes (UI-laag).
+- Geen verplaatsen van een hele map; `renameFile` werkt per bestand.
+
+## Stand van de checks (2026-12-04)
+- Lint op `src/cp`, `src/xml`, `test/package-api.test.ts`: schoon. Typecheck qti-model: schoon behalve
+  `src/validation/rules/authoring.ts` en `test/validation/single-cause.test.ts` (model-validatie, WIP).
+- qti-model: 1449 groen, 2 rood in `test/validation/catalog.test.ts` (PKG-06 nog niet in catalogus/cases; model-validatie).
+- conformance: 2793 groen, 1 skipped. `validate.mjs` en `validate-xerces.mjs`: manifest met LOM/CSM/pretty en
+  hernoemd bestand geldig (cp-3.0.1).
+
+## Volgende stap
+Niets open binnen de opdracht. UI-laag (ontwerper-c/frontend) kan `renameFile`, `removeFile`, `setLom`,
+`readLomRecords`, `setCurriculumStandards` gebruiken; i18n-teksten voor de nieuwe `cp.*`-codes ontbreken nog.

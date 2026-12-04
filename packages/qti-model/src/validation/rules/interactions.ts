@@ -540,7 +540,7 @@ export const PCI_03 = defineRule({
 
 // ---- ID-01 --------------------------------------------------------------------------------------
 
-const CHOICE_ELEMENTS = [
+export const CHOICE_ELEMENTS = [
   'qti-simple-choice',
   'qti-simple-associable-choice',
   'qti-inline-choice',
