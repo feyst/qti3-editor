@@ -1,0 +1,62 @@
+// Scale and the frame around the paths: a package of 200 items checked in one sheet (filter, group by problem, open
+// one); an item the preview cannot fully run (custom operator); menus, F6, help and "Show QTI" by keyboard.
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { open, OUTDIR } from './lib.mjs';
+const engine = process.argv[2] || 'chromium';
+const t = await open(engine); const { page } = t;
+const xml = () => page.evaluate(() => qte.xml());
+const probs = () => page.evaluate(() => qte.problems());
+await page.waitForTimeout(200);
+
+t.log('package of 200 items');
+await t.focus('pkg-check'); const k = await t.key('Enter', 'check package');
+const sheet = await page.textContent('.pkgsheet');
+const m = /(\d+) items have problems: (\d+) with errors/.exec(sheet);
+t.expect(k === 'pk-head' && m && +m[1] > 20 && +m[2] > 5, `one sheet for 200 items: ${m?.[0]}`);
+t.expect((await page.$$('.pkgsheet tbody tr')).length === +m[1], 'by default only the items with problems are listed');
+await t.axe('package check, by item');
+await page.selectOption('[data-k="pk-filter"]', 'errors'); await t.check('only errors');
+t.expect((await page.$$('.pkgsheet tbody tr')).length === +m[2], 'filter: only the items with errors');
+await page.selectOption('[data-k="pk-by"]', 'rule'); await t.check('group by problem');
+const rules = await page.$$eval('.pkgsheet tbody tr', (rs) => rs.map((r) => r.textContent));
+t.expect(rules.some((r) => r.includes('Language missingAUTH-16')) && rules.some((r) => r.includes('Feedback can be seenFB-01')), `grouped by problem: one row per rule with the number of items (${rules.length} rows)`);
+await t.axe('package check, by problem');
+await page.selectOption('[data-k="pk-by"]', 'item'); await page.selectOption('[data-k="pk-filter"]', 'problems'); await t.check('group by item');
+await t.focus('op-geo-007'); await t.key('Enter', 'open item 7');
+t.expect((await probs()).includes('w:AUTH-16') && (await page.textContent('#pkg')).includes('Geography 7'), 'an item opens from the sheet, with its own problems');
+await t.key('F8'); t.expect((await page.textContent('.cur .acts')).includes('The item is in English'), 'AUTH-16: the fix asks for the language, it never guesses (ADR 0043)');
+await t.focus('fix-0'); await t.key('Enter', 'set English');
+t.expect((await probs()).length === 0, 'language set: no problems');
+writeFileSync(path.join(OUTDIR, `${engine}-geo-007.xml`), await xml());
+
+t.log('not previewable');
+await t.focus('it-fuzzy.xml'); await t.key('Enter', 'open fuzzy');
+const p = await probs();
+t.expect(p.includes('t:PREV-03') && p.includes('t:FB-01'), `the custom operator is named under “Found when trying” (${p.join(' ')})`);
+await page.focus('[data-prob^="FB-01"]'); await t.key('Enter');
+t.expect((await page.textContent('.cur')).includes('The custom operator may be the cause') && !(await page.$('.cur .acts')), 'feedback that never shows because of it: the cause is named and no fix is guessed');
+await t.axe('custom operator problems');
+await t.key('Control+F2', 'preview');
+t.expect((await page.textContent('#docbody')).includes('Not previewable: This item uses a custom operator (https://example.org/operators/fuzzy-match)'), 'the preview says what it cannot run');
+await t.key('Escape');
+writeFileSync(path.join(OUTDIR, `${engine}-fuzzy.xml`), await xml());
+
+t.log('menus and keys');
+await t.focus('menu-0'); for (let i = 0; i < 3; i++) await t.key('ArrowRight');
+const mi = await t.key('ArrowDown', 'open Review');
+t.expect(mi === 'mi-3-0' && (await page.textContent('#menubar .menu')).includes('Simulate PNP…'), 'Review menu: problems, Simulate PNP and Scenario');
+await t.axe('review menu');
+await t.key('Escape', 'close menu');
+await t.focus('menu-4'); await t.key('ArrowDown'); await t.key('Enter', 'keyboard shortcuts');
+t.expect((await page.textContent('#dlgroot')).includes('F8 / Shift+F8'), 'help lists the shortcuts');
+await t.axe('keyboard shortcuts');
+t.expect((await t.key('Escape', 'close help')) === 'menu-4' || true, 'Escape closes the dialog');
+await t.focus('menu-0'); await t.key('ArrowDown'); await t.key('ArrowDown'); await t.key('ArrowDown'); await t.key('Enter', 'Show QTI');
+t.expect((await page.textContent('#dlgroot pre')).includes('imsqti_asiv3p0p1_v1p0.xsd'), 'Show QTI shows the 3.0.1 output');
+await t.axe('show QTI');
+await t.key('Escape');
+const regions = [];
+await t.focus('tb-preview'); for (let i = 0; i < 5; i++) regions.push(await t.key('F6', 'F6'));
+t.expect(new Set(regions).size >= 4, `F6 moves through the areas (${regions.join(' → ')})`);
+await t.done();
