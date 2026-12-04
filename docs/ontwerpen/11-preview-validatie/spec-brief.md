@@ -80,7 +80,7 @@ Drie lagen, alle drie met spec-verwijzing in de melding:
 | Laag | Wat | Bron | Waar zichtbaar |
 |---|---|---|---|
 | 1. XSD | structuur, datatypen, verplichte attributen | ASI 3.0.1 / CP 3.0.1 (ADR 0006); libxml2 in de app, Xerces als tweede controle in CI | problemenlijst; output nooit ongeldig opslaan zonder melding |
-| 2. Regelcatalogus | 67 regels met id (bijv. NEST-01, BIND-02, TEST-03), ernst error/warning, correctievermelding | `spec/rules/catalog.json` (ADR 0007) | problemenlijst met regel-id en `specRef`; klik → het element |
+| 2. Regelcatalogus | 93 regels (stand 2026-12-04; het actuele aantal staat in `validatieregels.md`) met id (bijv. NEST-01, BIND-02, TEST-03), ernst error/warning/note, correctievermelding; plus de preview-signalen PREV-01..03 (laag 3) | `spec/rules/catalog.json` (ADR 0007) | problemenlijst met regel-id en `specRef`; klik → het element |
 | 3. Preview-signalen | wat alleen bij uitvoeren blijkt: feedback die nooit verschijnt (FB-01), constraint die niet haalbaar is, NULL-scores, expressies buiten hun domein | RP-engine | in de preview en als waarschuwing |
 
 Uit de catalogus volgt voor het ontwerp:

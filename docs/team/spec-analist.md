@@ -82,6 +82,13 @@
   tegenspraak = nakomeling dekt niet alle lezers die voorouders samen onderdrukken; méér
   onderdrukken mag). catalog.test.ts rood (2) tot model-validatie TTS-01 bouwt.
 
+- Stap 9 (2026-12-04): spec-oordeel `docs/ontwerpen/09-stimuli-companion/jury-anon/spec-oordeel.md`
+  (jury gemeld): 1 herkent ADR 0040 §4 maar herschrijft gelezen vorm (A1); 2 en 3 vaste xml:lang
+  "en" (ADR 0038) en lezen geen XML; 3 één stimulus per zijkant.
+- Stap 11 C-vragen: ADR 0033 aanvulling show-feedback (geldt na de laatste poging; geïntegreerde
+  feedback dan volgens defaults, niet "alles weg"; max-attempts 0 open). Regelaantallen in brief en
+  spec-brief stap 11 gelijkgetrokken (93 + PREV-01..03).
+
 **Bezig**: niets.
 
 **Volgende stap**: model-validatie past PREVIEW_SIGNALS aan (PREV-03 → note, FB-01-specRef uit

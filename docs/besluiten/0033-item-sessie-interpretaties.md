@@ -52,3 +52,46 @@ model-dev past `submit()` in `item-session.ts` aan:
 - de default van `maxAttempts` is 1 bij non-adaptief, plus de rapportage bij een limiet
   (punt 3/4);
 - het kopcommentaar verwijst naar dit ADR.
+
+## Aanvulling 2026-12-04: wat `show-feedback="false"` verbergt
+
+Vraag van ontwerper-c (stap 11, variant C, bevinding 11). Het prototype verbergt alle feedback
+zodra de sessie gesloten is en toont hem tijdens de pogingen daarvoor.
+
+**Wat de spec zegt.**
+- `show-feedback` "affects the visibility of feedback **after the end of the last attempt**. If
+  it is 'false' then feedback is not shown. This includes both Modal Feedback and Integrated
+  Feedback even if the candidate has access to the review state" (`info§7.19.2`). De default is
+  `false`.
+- Over de pogingen ervoor: "A value of max-attempts greater than 1, by definition, indicates that
+  any applicable feedback must be shown. […] However, once the maximum number of allowed attempts
+  have been used (or for adaptive items, completion-status has been set to completed) whether or
+  not feedback is shown is controlled by the show-feedback constraint" (`info§7.19.1`).
+- Wat "geen feedback" betekent in review: "for non-adaptive items the absence of feedback is
+  defined to be the version of the qti-item-body displayed to the candidate at the start of each
+  attempt", dus de zichtbaarheid van geïntegreerde feedback volgens de **default**-waarden van
+  de outcomes. "The setting of show-feedback should be ignored for adaptive items when allow-review
+  is 'true'"; in review bepalen dan de eindwaarden de zichtbaarheid (`info§7.19.3`).
+
+**Besluit** (preview en Try it; de engine levert de outcomes, de weergave past dit toe):
+1. **Tijdens de pogingen vóór de laatste** (niet-adaptief, `max-attempts` > 1) en **tijdens de
+   adaptieve cyclus** (tot `completionStatus` = `completed`): feedback volgt de outcomes, ook als
+   `show-feedback="false"`. `show-feedback` zegt over die momenten niets.
+2. **Na de laatste poging** met `show-feedback="false"`:
+   - geen modal feedback van die poging;
+   - geïntegreerde feedback (`qti-feedback-block`/`-inline`) zoals bij het **begin** van een
+     poging: de zichtbaarheid volgt de default-waarden van de outcomes. Dat is niet hetzelfde als
+     "alles verbergen". Een element met `show-hide="hide"` dat bij de defaults zichtbaar is,
+     blijft zichtbaar. Een `show`-element dat bij de defaults al zichtbaar is, ook.
+3. **`max-attempts="1"`** (ook de default voor niet-adaptief): de enige poging is de laatste. Met
+   `show-feedback="false"` ziet de kandidaat dus nooit feedback van een poging. De preview zegt dat
+   bij het instellen ("No feedback: there is only one attempt and feedback after it is off").
+4. **Adaptief met `allow-review="true"`**: `show-feedback` wordt genegeerd. In review volgt de
+   feedback de eindwaarden van de outcomes.
+5. **`max-attempts="0"`** (geen limiet): de laatste poging is die waarna de kandidaat de sessie
+   beëindigt. Of feedback tussendoor moet worden getoond, **zegt de spec niet**: §7.19.1 noemt
+   alleen "greater than 1". Wij behandelen 0 als "meer dan 1" (punt 1), omdat onbeperkt opnieuw
+   proberen zonder feedback weinig zin heeft. Op de 1EdTech-lijst.
+6. **Testfeedback** (`qti-test-feedback`) valt hier niet onder. Die volgt `access` (`info§5.157`).
+7. ADR 0015 (punt 11) blijft gelden: de preview start met `show-feedback` aan, zichtbaar en om te
+   zetten.

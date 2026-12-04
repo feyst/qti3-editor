@@ -73,6 +73,8 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     Mediaspeler-vocabulaire (VOCAB-01): of `data-qti-media-player-controls` één waarde of een lijst is,
     of seconden in pause-delay/-duration decimalen mogen hebben, en de koppen in vocab §1.2.11.2–4 die
     de namen zonder `data-` noemen (ADR 0047: wij schrijven de `data-`-vorm en lezen beide).
+    Item-sessie (ADR 0033, aanvulling 2026-12-04): of feedback tussen pogingen getoond wordt bij
+    `max-attempts="0"` (§7.19.1 noemt alleen "greater than 1"); wij lezen ja.
     LOM (ADR 0038, aanvulling): of `general/language` een taal mag bevatten die geen document in het
     pakket gebruikt (`md§2.7.1.3` eist een waarde per gebruikte taal en zegt niets over extra waarden).
     Printed variable (ADR 0035): de opmaak van een float zonder `format` is niet vastgelegd (`%g`

@@ -8,8 +8,9 @@
   PNP", stoppen na 100 constraint-pogingen), **ADR 0015** (standaardscenario voor een los item:
   show-feedback, allow-review en show-solution aan; geen toetspreview in deze stap).
 - Engine: `createItemSession`, de RP-/template-engine, trace en `validate*` uit
-  `packages/qti-model`; regels uit `spec/rules/catalog.json` (88 regels, elk met id, ernst en
-  `specRef`). Geen eigen scoring of validatie in het prototype.
+  `packages/qti-model`; regels uit `spec/rules/catalog.json` (93 regels op 2026-12-04, plus de
+  preview-signalen PREV-01..03, elk met id, ernst en `specRef`; het actuele aantal staat in
+  `docs/validatieregels.md`). Geen eigen scoring of validatie in het prototype.
 - Sluit aan op de winnaars van stap 4 (scoring, "Try it"), 5 (feedback), 6 (template-items) en 7
   (toegankelijkheid) zodra die er zijn; tot dan gelden de spec-briefs.
 - **`spec-brief.md` in deze map is leidend.**
