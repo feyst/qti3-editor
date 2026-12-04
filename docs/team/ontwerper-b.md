@@ -1,14 +1,22 @@
 # Overdracht ontwerper B
 
 ## Opdracht
-Ontwerpstappen als ontwerper B (lead wijst toe). Laatste: stap 9 variant B, brief
-`docs/ontwerpen/09-stimuli-companion/brief.md`, leidend `spec-brief.md`. Niet in andere varianten kijken;
+Ontwerpstappen als ontwerper B (lead wijst toe). Laatste: stap 10 variant B, brief
+`docs/ontwerpen/10-pakketten-metadata/brief.md`, leidend `spec-brief.md`, plus ADR 0038 en 0041. Niet in andere varianten kijken;
 niet committen, melden aan de lead.
 
 ## Klaar
+- **Stap 10 variant B "File › Info, zoals in Word"**: opgeleverd aan de lead (2026-12-04).
+  - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `build-engine.mjs`
+    (pakketlaag qti-model + zip uit platform), `paths.mjs`, `axe.mjs`.
+  - Tests: 73 controles 0 fouten in Chromium en WebKit; axe schoon in 22 toestanden, licht en donker;
+    44 uitgepakte XML-bestanden XSD-geldig in libxml2 en Xerces.
+  - Bevindingen (rationale): geen `renameFile`/`repoint` in het model; items houden schemaLocation
+    3.0.0; geen teksten voor `cp.*`; PKG-04 `params.document` is een titel; inhoudstaal als manifest-LOM
+    (ADR 0038 open punt); AfA valt weg bij opslaan.
 - **Stap 9 variant B "Gedeelde tekst als koptekst in Word"**: opgeleverd aan de lead (2026-12-04).
   - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `paths.mjs`, `axe.mjs`.
-  - Tests: 62 controles 0 fouten in Chromium en WebKit; axe schoon in 15 toestanden, licht en donker;
+  - Tests: 63 controles 0 fouten in Chromium en WebKit; axe schoon in 15 toestanden, licht en donker;
     XML eindstand (6 items, 2 stimuli, manifest) XSD-geldig in libxml2 en Xerces; problemen uit
     `validatePackage` (beginstand STIM-01, CAT-03, CAT-01+IDREF-01).
   - Bevindingen: CAT-01 en IDREF-01 dubbel op één oorzaak; PKG-03 komt binnen op `imsmanifest.xml`
@@ -42,7 +50,8 @@ niet committen, melden aan de lead.
 - Niets.
 
 ## Volgende stap
-- Wachten op de lead of de jury (stap 5, 6, 7, 8 en 9).
+- Wachten op de lead of de jury (stap 5 t/m 10).
+- **Na een wijziging in stap 10**: als bij stap 6, met `<B>` = `docs/ontwerpen/10-pakketten-metadata/variant-b/bron`; eerst `node <B>/build-engine.mjs` als het model veranderde.
 - **Na een wijziging in stap 9**: als bij stap 6, met `<B>` = `docs/ontwerpen/09-stimuli-companion/variant-b/bron`.
 - **Na een wijziging in stap 7**: `sh <B>/build.sh`, dan `paths.mjs` en `axe.mjs` in beide engines, met `<B>` = `docs/ontwerpen/07-toegankelijkheid/variant-b/bron`.
 - **Na een wijziging in stap 8**: als bij stap 6, met `<B>` = `docs/ontwerpen/08-toets-samensteller/variant-b/bron`.

@@ -1,0 +1,52 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M5.25 8.25l2 2 3.5-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.75l6.5 12h-13z"/><path d="M8 6.25v3.5M8 11.5v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 16 16"><path d="M5.5 1.75h5l3.75 3.75v5l-3.75 3.75h-5l-3.75-3.75v-5z"/><path d="M8 4.75v4M8 10.75v.5"/></symbol>
+  <symbol id="i-q" viewBox="0 0 16 16"><path d="M3.25 2.25h7l2.5 2.5v9h-9.5z"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/></symbol>
+  <symbol id="i-shared" viewBox="0 0 16 16"><path d="M2.25 2.75h8.5v10.5h-8.5z"/><path d="M4.5 5.5h4M4.5 8h4M4.5 10.5h2.5"/><path d="M12.5 5v9.25H5"/></symbol>
+  <symbol id="i-pic" viewBox="0 0 16 16"><path d="M2 3h12v10H2z"/><path d="M2 11l3.5-3.5 3 3 2-2L14 12"/><circle cx="10.5" cy="6" r="1"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.5 9.5l3-3"/><path d="M7 4.5l1.25-1.25a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5l-1.25 1.25a2.5 2.5 0 01-3.5-3.5L5.5 8"/></symbol>
+  <symbol id="i-back" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><path d="M4 7.5h8v6H4z"/><path d="M5.75 7.5V5.25a2.25 2.25 0 014.5 0V7.5"/></symbol>
+</defs></svg>
+
+<header class="demo">
+  <h1>Step 10 · Packages and metadata · variant B — “File › Info, as in Word”</h1>
+  <span class="note" style="margin:0">The package is a document with <b>File › Info</b>: properties on the right, and tiles for <b>Compatibility mode</b>, <b>Check package</b> and <b>Links to files</b>, as Word has them. A question's properties are in the Properties pane; what the editor writes itself is marked <b>Automatic</b>.</span>
+  <span class="grow"></span>
+  <label class="muted">Demo <select id="fillsel" class="qe-input" style="width:auto" aria-label="Path to fill in"><option value="1">Path 1</option><option value="2">Path 2</option><option value="3">Path 3</option><option value="4">Path 4</option><option value="5">Path 5</option><option value="6">Path 6</option></select></label>
+  <button class="qe-btn" type="button" id="fillone">Do it for me</button>
+  <button class="qe-btn" type="button" id="fillall">Fill in all six</button>
+</header>
+<ol class="path" id="path" aria-label="Paths">
+  <li data-s="p1">1 Open a QTI 3.0.0 package with 8 questions and read the report</li><li data-s="p2">2 Rename a picture that three questions use</li><li data-s="p3">3 Find and solve an unused and a missing file</li><li data-s="p4">4 Give a question a title, a language and a learning goal; see what is automatic</li><li data-s="p5">5 Save the package with one error and choose what to do</li><li data-s="p6">6 Open a single question and save it as a package</li>
+</ol>
+
+<div class="stagew">
+<div class="window" id="win">
+  <div class="titlebar"><span id="docname"></span> <span id="compat" class="compat"></span></div>
+  <div class="qe-commands">
+    <div class="tb"><div class="qe-menubar" aria-label="Main menu"><button type="button" class="filebtn" id="filebtn" aria-haspopup="dialog">File</button><span class="qe-menutitle">Edit</span><span class="qe-menutitle">View</span><span class="qe-menutitle">Insert</span><span class="qe-menutitle">Item</span><span class="qe-menutitle">Help</span></div><span class="grow"></span>
+      <button class="qe-btn" type="button" id="addfiles" title="Ctrl+Shift+A"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add files…</button>
+      <button class="qe-btn" type="button" id="inspic">Insert picture…</button>
+      <button class="qe-btn" type="button" id="linksbtn"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg> Links to files…</button>
+      <button class="qe-btn" type="button" id="checkbtn">Check package</button>
+      <button class="qe-btn" type="button" id="qnbtn" aria-pressed="false">QTI names</button></div>
+  </div>
+  <div class="qe-doctabs" role="tablist" aria-label="Open documents" id="tabs"></div>
+  <div class="work">
+    <aside class="pkg" aria-labelledby="pkg-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="pkg-t">Package</h2></div><div id="pkgbody"></div></aside>
+    <div class="desk-wrap">
+      <main class="desk" id="desk" aria-label="Document"></main>
+      <section class="dock" aria-labelledby="pr-t"><h2 class="dockh" id="pr-t">Problems in the package</h2><ul class="qe-problems" id="problems"></ul></section>
+    </div>
+    <aside class="props" aria-labelledby="props-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="props-t">Properties</h2></div><div class="pbody" id="pbody"></div></aside>
+  </div>
+  <footer class="statusbar" aria-label="Status bar"><span id="sb-probs"></span><span class="grow" id="sb-msg"></span><span class="qe-segment" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="files" aria-pressed="false">Files</button><button type="button" data-view="manifest" aria-pressed="false">Package structure</button></span></footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <div class="backstage" id="bs" hidden></div>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<p class="note">Keyboard: <kbd>Alt+F</kbd> File · <kbd>Esc</kbd> back · in the package <kbd>↑</kbd><kbd>↓</kbd>, <kbd>Enter</kbd> opens, <kbd>F2</kbd> renames, <kbd>Delete</kbd> removes · <kbd>Ctrl+Shift+A</kbd> add files · <kbd>F6</kbd> moves between package, page, problems and Properties · <kbd>Ctrl+Z</kbd> undo.</p>
+</div>
