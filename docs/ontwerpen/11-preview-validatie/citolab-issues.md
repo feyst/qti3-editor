@@ -22,7 +22,8 @@ De items hebben alle dezelfde kop; die staat één keer onderaan.
 | 2 | `max-choices` wordt in Chromium niet afgedwongen; in WebKit verdwijnen eerdere keuzes | Chromium zeker; WebKit alleen in Playwright gezien, nog niet in Safari zelf | **spec** voor WebKit (een keuze binnen het maximum mag niet verdwijnen); de spec **laat open** of een keuze boven het maximum geweigerd of gemeld wordt |
 | 3 | Tekstinvoer heeft geen toegankelijke naam | zeker, beide engines | **spec** (Implementation Guide, SHOULD): `aria-label`/`aria-labelledby` zijn toegestaan en horen in de presentatie te komen. Onze eerdere bewering "geen `aria-label` in het schema" was **fout** |
 | 4 | Pijltjestoetsen doen niets in een radiogroep | zeker, beide engines | **geen spec-eis** en geen WCAG-fout; alleen WAI-ARIA APG (niet-normatief) |
-| 5 | `qti-catalog-info` verschijnt als gewone tekst onder de vraag | zeker, beide engines (ontwerper B, 2026-12-04) | nog te toetsen door de spec-analist; zie de spec-toets bij de kleinere waarnemingen (`impl§3.1.1.9`, `impl§5`) |
+| 5 | `qti-catalog-info` verschijnt als gewone tekst onder de vraag | zeker, beide engines (ontwerper B, 2026-12-04) | **spec** (Implementation Guide, beschrijvend): catalog-inhoud is "dormant" en wordt alleen getoond op grond van de PNP (`impl§3.7.10`, `§3.1.1.9`) |
+| 6 | `completionStatus` wordt na `processResponse()` door de player gezet: `completed`, of `incomplete` bij een ongeldig antwoord | zeker, beide engines (spec-analist, 2026-12-04) | **spec**: de waarde blijft `unknown`, tenzij de response processing hem zet (`info§2.2.2.3`) |
 
 Eerder stond in de spike-notitie dat `qti-custom-operator` de crash van punt 1 veroorzaakte. Dat was
 fout: een custom operator zonder geregistreerde implementatie geeft een lege waarde en een
@@ -80,9 +81,21 @@ het "What we expected" niet klopte, is de Engelse tekst aangepast.
 - `item.variables` has no entry for `LEVEL`: the context declaration is not registered as a
   variable.
 - The same happens for any identifier that is not declared.
-- With `<qti-variable identifier="QTI_CONTEXT"/>` the error is
-  `Cannot read properties of undefined (reading 'QTI_CONTEXT')`, after a console warning
-  "QTI_CONTEXT not available".
+- The same happens for a field of the built-in `QTI_CONTEXT`:
+
+  ```xml
+  <qti-match>
+    <qti-field-value field-identifier="candidateIdentifier">
+      <qti-variable identifier="QTI_CONTEXT"/>
+    </qti-field-value>
+    <qti-base-value base-type="string">c1</qti-base-value>
+  </qti-match>
+  ```
+
+  `processResponse()` throws the same `TypeError` (`reading 'cardinality'`), after the console
+  warnings "QTI_CONTEXT not available" and "getVariables: could not read a value from
+  <qti-field-value> TypeError: Cannot read properties of undefined (reading 'QTI_CONTEXT')".
+  Inside `qti-is-null` the same expression does not throw and gives true.
 - With `<qti-is-null><qti-variable identifier="LEVEL"/></qti-is-null>` nothing is thrown, but the
   result is true: the default value `basic` of the declaration is not used.
 
@@ -124,6 +137,8 @@ het "What we expected" niet klopte, is de Engelse tekst aangepast.
     base-type="string">…</qti-base-value></qti-match>`.
   - Neem die vorm op in het issue. De melding "reading 'QTI_CONTEXT'" komt waarschijnlijk vóór de
     typecontrole, maar dat moeten we zien.
+  - **Gedaan (ontwerper-c, 2026-12-04, Chromium, 9.6.2):** de geldige vorm crasht ook, met
+    dezelfde TypeError uit `match`; de tekst van het issue gebruikt nu die vorm.
 - Eigen bevinding: onze `validate` meldt een `qti-variable` naar een niet-gedeclareerde identifier
   **niet** (nagegaan met een item met `NOPE`: alleen AUTH-01). Dat is een gat in de catalogus;
   gemeld aan de lead.
@@ -378,7 +393,96 @@ happens inside `item-container` (`ic.itemDoc = qtiTransformItem().parse(xml).htm
 `qti-catalog-info { display: none !important; }`. We show the catalog content ourselves, from our
 own model (`readAs`), as notes next to the question.
 
-**Spec-toets** (niet indienen): nog te doen door de spec-analist.
+**Spec-toets** (niet indienen):
+- Het "expected" klopt.
+  - `impl§3.7.10#h.m3ftkzwqnzhm`: "Catalog content in a QTI 3 Item is considered 'dormant' because it
+    is only presented to candidates if their PNP information or their program's business rules
+    indicate that the delivery system should provide them with the support-specific content".
+  - `impl§3.1.1.9#h.a1ox0r24ofsj`: catalogs hold content "presented to candidates based on their
+    candidate profile (PNP) requirements".
+- Sterkte: de Implementation Guide beschrijft dit als het doel van catalogs ("is only presented"),
+  niet als losse MUST. Toch is "alles tonen aan iedereen" duidelijk in strijd met wat een catalog
+  is. Een spoken-kaart op het scherm is bovendien inhoud voor een andere support.
+- Voorstel: zet de zin "considered 'dormant' …" letterlijk in het issue. Ik heb hem hierboven
+  niet in de Engelse tekst gezet, zodat ontwerper B kan kiezen.
+- Zonder `aria-hidden` leest een schermlezer de kaarten ook voor. Dat is hetzelfde probleem, geen
+  apart spec-punt.
+
+---
+
+## 6. `completionStatus` is set by the player after `processResponse()`
+
+Added by the spec analyst, 2026-12-04. Reproduced in a bare page with only the player
+(`cdn/index.global.js`, `dist/item.css`), in Chromium 159 and WebKit 27.2. Both give the same
+result.
+
+**Title:** `processResponse()` sets `completionStatus` to `completed` (or `incomplete`), although
+the response processing does not set it
+
+**Version:** 9.6.2. Chromium 159 and WebKit 27.2.
+
+**Item** (non-adaptive; the standard template does not set `completionStatus`; valid against `imsqti_asiv3p0p1_v1p0.xsd` in libxml2 and Xerces, also with `min-choices="1"`)
+
+```xml
+<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+  <qti-correct-response><qti-value>a</qti-value></qti-correct-response>
+</qti-response-declaration>
+<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float">
+  <qti-default-value><qti-value>0</qti-value></qti-default-value>
+</qti-outcome-declaration>
+<qti-item-body>
+  <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+    <qti-prompt>Choose one.</qti-prompt>
+    <qti-simple-choice identifier="a">A</qti-simple-choice>
+    <qti-simple-choice identifier="b">B</qti-simple-choice>
+  </qti-choice-interaction>
+</qti-item-body>
+<qti-response-processing
+  template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+```
+
+**Steps:** render the item, set `RESPONSE` with `item.updateResponseVariable('RESPONSE', 'a')` (or
+`'b'`, or leave it empty), call `item.processResponse()`. Then read `completionStatus` from
+`item.variables`. For the last row add `min-choices="1"` to the interaction and give no answer.
+
+**What happens**
+
+| Response | before | after `processResponse()` | SCORE |
+|---|---|---|---|
+| `a` (right) | `unknown` | `completed` | 1 |
+| `b` (wrong) | `unknown` | `completed` | 0 |
+| none | `unknown` | `completed` | 0 |
+| none, with `min-choices="1"` | `unknown` | `incomplete` | 0 |
+
+**What we expected:** `unknown` after each of these attempts.
+- The Information Model (§2.2.2.3, Outcome Variables) says that `completionStatus` "starts with the
+  reserved value 'not_attempted'. At the start of the first attempt it changes to the reserved value
+  'unknown'. It remains with this value for the duration of the item session unless set to a
+  different value by a setOutcomeValue rule in responseProcessing."
+- "Non-adaptive Items are not required to set a value for completionStatus, but they may do so."
+- Neither `match_correct` nor any other standard template sets it.
+
+So the value depends on what the item's response processing does, not on the player. A player that
+sets `completed` itself makes a non-adaptive item look finished, and an invalid response look
+`incomplete`. Both are assertions the item did not make.
+
+If setting `completed` after the attempt is meant as delivery behaviour (the session is closed),
+that could be documented. It is still not the value of the item variable.
+
+**Spec-toets** (niet indienen):
+- Paragraaf: `info§2.2.2.3#IV_Outcome`, letterlijk geciteerd. "remains with this value … unless set
+  … by a setOutcomeValue rule" is normatief geformuleerd. De zin ervoor zegt "Delivery Engines must
+  maintain the value".
+- Onze engine geeft `unknown`. Dat klopt; zie ADR 0033, aanvulling "`completionStatus` na een
+  poging".
+- Spec-afwijking, geen toegestaan verschil tussen players.
+- Kanttekening bij "before":
+  - De spec begint met `not_attempted` en wordt `unknown` "at the start of the first attempt".
+  - Of het tonen van het item al het begin van de poging is, laat de spec open (`info§2.2.1`:
+    een poging begint als de sessie naar *interacting* gaat).
+  - Daarom staat `unknown` vóór het antwoorden niet in het issue.
+- Gereproduceerd door de spec-analist met een kaal script (Playwright 1.65.1). De standaardtemplates
+  in `spec/rptemplates/` zetten `completionStatus` nergens.
 
 ---
 

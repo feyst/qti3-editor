@@ -121,7 +121,18 @@
   geldigheid zelf. ADR 0018 aanvulling (map-response op NULL: spec zwijgt, players can differ
   tonen); ADR 0033 aanvulling (completionStatus blijft unknown, info§2.2.2.3; Citolab wijkt af).
 
+- DECL-03 (2026-12-04, op verzoek van de lead): nieuwe regel "Expressies verwijzen naar een
+  gedeclareerde variabele" (qti-variable/default/correct/map-response(-point); toets alleen zonder
+  punt). Dit is geen uitbreiding van SHOW-01: de overige verwijzingen hebben al eigen regels (BIND-01,
+  SHOW-01, PV-01, RP-02, TPL-01/02, PCI-01/02). Gerenderd en gegenereerd (96 regels); catalog.test
+  faalt (2) tot model-validatie de regel bouwt (gevraagd); model-validatie meldt het aan de lead.
+  ontwerper-c gemeld: QTI_CONTEXT-voorbeeld via qti-field-value.
+
+- Citolab issue 6 (completionStatus) toegevoegd en zelf gereproduceerd (script
+  scratchpad spike11/cs.mjs: completed na elke poging, incomplete bij ongeldig); spec-toets bij
+  issue 5 (catalog "dormant", impl§3.7.10).
+
 **Bezig**: niets.
 
-**Volgende stap**: besluit van de lead over een regel voor niet-gedeclareerde variabelen; wachten op de lead (jury stap 10) en model-validatie (AUTH-19, CAT-04 bouwen;
+**Volgende stap**: wachten op model-validatie (DECL-03); wachten op de lead (jury stap 10) en model-validatie (AUTH-19, CAT-04 bouwen;
 catalog.test rood tot dan). Nummering: ADR 0049 noemt de dekkingsaudit-rijen 8/9 "7 en 8".
