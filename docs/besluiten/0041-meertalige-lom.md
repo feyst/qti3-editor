@@ -1,6 +1,6 @@
 # 0041 — Meertalige LOM-metadata: één record, per veld een string per taal
 
-Datum: 2026-12-04 · Status: besloten (spec-analist, op vraag van ontwerper-c, stap 10)
+Datum: 2026-12-04 · Status: besloten (2026-12-04) (spec-analist, op vraag van ontwerper-c, stap 10)
 
 ## Wat de spec zegt
 - CP 3.0.1 staat per resource en per manifest **één** `lom:lom` toe (XSD

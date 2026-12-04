@@ -1,23 +1,23 @@
 # Overdracht — spec-analist
 
-**Opdracht**: spec-oordeel stap 5 en 7 voor de jury; FB-01 in `packaging/feedbackTest` bevestigen;
-ADR-concepten LANG, suppress-tts op MathML, stimulus links/rechts (opdracht lead 2026-12-04, zie
-`docs/status.md` › Open taken).
+**Opdracht**: spec-analist van het team (lead 2026-12-04). Nu: varianten van stap 9 (b, c, d) en
+stap 10 (c) toetsen aan ADR 0040/0041; daarna spec-oordeel stap 6 en 8 zodra de lead meldt dat
+`jury-anon/` klaarstaat.
 
-**Klaar** (2026-12-04, niet gecommit; dat doet de lead):
-- `docs/ontwerpen/05-feedback/jury-anon/spec-oordeel.md`; jury gemeld.
-- `docs/ontwerpen/07-toegankelijkheid/jury-anon/spec-oordeel.md`; jury gemeld.
-- FB-01 `packaging/feedbackTest/assessment.xml` bevestigd als fout in het voorbeeld (TEST_FB vs
-  TEST_FB2; ook in de zip); notitie in `packages/conformance/validation-baseline.json` bijgewerkt,
-  corpustest groen.
-- ADR-concepten: `docs/besluiten/0038-ontbrekende-taal.md` (voorstel AUTH-16),
-  `0039-toegankelijkheidsattributen-op-formules.md`, `0040-stimulus-links-of-rechts.md`.
+**Klaar** (2026-12-04):
+- Spec-oordelen stap 5 en 7 (`docs/ontwerpen/0{5,7}-*/jury-anon/spec-oordeel.md`); jury gemeld.
+- FB-01 feedbackTest bevestigd als fout in het voorbeeld (baseline-notitie).
+- ADR 0038–0041 besloten (status gezet); ADR 0029 §2b aangevuld (per gekozen antwoord per soort
+  respons); AUTH-16 in `spec/rules/catalog.json`, implementatie gevraagd aan model-validatie.
+- Check stap 9/10 tegen ADR 0040/0041, gemeld aan de ontwerpers:
+  - ontwerper-b (stap 9-b): de vorm klopt; mist breedtes 4/8 enz. en de melding over terugvallen.
+  - ontwerper-c (stap 9-c): docking-div met kolomklasse op één element in plaats van genest; inhoud
+    vóór de stimulusplek blijft buiten de rij. Stap 10-c volgt 0041; valt terug op taal 'en'
+    (core.js r.193), en de dependency moet weg als extern naar manifest gaat.
+  - ontwerper-d: vooraf de regels van 0040/0038 gestuurd; stap 9-d is nog niet binnen.
 
 **Bezig**: niets.
 
-**Volgende stap**:
-- Wacht op de lead: bevinding A1 uit het stap 5-oordeel. ADR 0029 §2b "per gekozen antwoord"
-  (`FEEDBACK_<R> := R`) is alleen geldig voor identifier-responsen single/multiple; bij order,
-  associate, match en gap match schendt het SHOW-01. ADR 0029 §2b moet een aanvulling krijgen.
-- Als 0038 besloten wordt: AUTH-16 laten toevoegen door model-validatie. Als 0039 besloten wordt:
-  `checkSerializable` laten melden bij `data-*`/`aria-*` op `m:math` (model-dev).
+**Volgende stap**: stap 9 variant-d checken zodra die er staat
+(`docs/ontwerpen/09-stimuli-companion/variant-d/`); de herstelde b- en c-varianten nakijken als de
+ontwerpers dat melden; spec-oordeel stap 6 en 8 na het sein van de lead.

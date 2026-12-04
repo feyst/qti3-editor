@@ -1,6 +1,6 @@
 # 0038 — Ontbrekende taal (`xml:lang`) op item en stimulus
 
-Datum: 2026-12-04 · Status: **concept** (spec-analist, op vraag van de lead)
+Datum: 2026-12-04 · Status: besloten (2026-12-04) (spec-analist, op vraag van de lead)
 
 Bron: stap 7, ontwerp 3 bevinding 1 ("taal ontbreekt" heeft geen regel); ontwerp 2 meldt het ook.
 Zie `docs/ontwerpen/07-toegankelijkheid/jury-anon/spec-oordeel.md` A2.
@@ -44,4 +44,4 @@ editorkeuze.
 ## Open
 - De naam en plaats van de pakketinstelling "inhoudstaal" (stap 10, samen met de LOM-taal in het
   manifest).
-- Model-validatie voegt AUTH-16 toe aan `spec/rules/catalog.json` als dit concept besloten wordt.
+- AUTH-16 staat in `spec/rules/catalog.json` (2026-12-04); implementatie bij model-validatie.

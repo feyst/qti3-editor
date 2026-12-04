@@ -1,6 +1,6 @@
 # 0040 — Stimulus links of rechts van de vraag: `qti-layout-row` en `qti-layout-col*`
 
-Datum: 2026-12-04 · Status: **concept** (spec-analist, op vraag van de lead)
+Datum: 2026-12-04 · Status: besloten (2026-12-04) (spec-analist, op vraag van de lead)
 
 Bron: stap 9, variant C (bevinding 1, "links/rechts plaatsen"); ADR 0015 nr. 9 (plaatsing met
 `data-stimulus-idref`); ADR 0019 (*Put side by side…*).
