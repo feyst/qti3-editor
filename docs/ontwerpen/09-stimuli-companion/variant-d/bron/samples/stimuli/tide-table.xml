@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-stimulus xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_stimulusv3p0p1_v1p0.xsd"
+    identifier="tide-table" title="Tide table" xml:lang="en">
+  <qti-stimulus-body>
+    <h2>Tide table for Monday</h2>
+    <table>
+      <thead>
+        <tr><th>Tide</th><th>Time</th><th>Height</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Low</td><td>03:10</td><td>0.4 m</td></tr>
+        <tr><td>High</td><td>09:25</td><td>2.9 m</td></tr>
+        <tr><td>Low</td><td>15:35</td><td>0.5 m</td></tr>
+        <tr><td>High</td><td>21:50</td><td>3.0 m</td></tr>
+      </tbody>
+    </table>
+  </qti-stimulus-body>
+</qti-assessment-stimulus>

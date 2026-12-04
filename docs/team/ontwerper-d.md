@@ -1,34 +1,29 @@
 # Overdracht ontwerper-d
 
-Stand: 2026-12-04. Dit bestand wordt telkens overschreven; het is geen logboek.
-
 ## Opdracht
-1. Stap 6 template-items, variant D afronden (`docs/ontwerpen/06-template-items/brief.md` + `spec-brief.md`).
-2. Daarna een derde variant voor stap 9 stimuli: `docs/ontwerpen/09-stimuli-companion/variant-d/`
-   (brief + spec-brief in die map, ADR 0015 en 0040), wezenlijk anders dan "koptekst" en "header boven de
-   vraag". Niet in andermans variantmappen kijken. Niet committen.
-
-Per variant: `index.html` (gebouwd uit `bron/`), `kaart.md`, `rationale.md`, `bron/README.md`. Echte engine en
-regelcatalogus uit `packages/qti-model`, beide validators, Chromium + WebKit, alleen toetsenbord, focus nooit
-op body, axe schoon (ook donker en forced colors).
+Twee varianten D, in opdracht van de lead (2026-12-04), niet committen:
+1. stap 6 template-items: `docs/ontwerpen/06-template-items/variant-d/` (brief.md + spec-brief.md van die stap);
+2. stap 9 stimuli en companion materials: `docs/ontwerpen/09-stimuli-companion/variant-d/` (idem), wezenlijk
+   anders dan een "koptekst"- en een "header boven de vraag"-benadering.
 
 ## Klaar
-- **Stap 5, variant D "Who sees what"** (`docs/ontwerpen/05-feedback/variant-d/`), eerder opgeleverd.
-- **Stap 6, variant D "Draws"** (`docs/ontwerpen/06-template-items/variant-d/`): variabele = samenvoegveld
-  (Alt+Shift+F), antwoord als formule bij het antwoordvak, tabel Draws met vijf trekkingen (Lock, Draw again,
-  Show, Try it), "shown only when" via één lijstvariabele `SHOWN`, template processing in het Rules-blad
-  (Add a rule…, Delete), eigen regels nooit herschreven. `kaart.md`, `rationale.md`, `bron/README.md` staan er.
-  Tests: `bron/run6a.mjs` (paden 1, 2, 5, 6), `run6b.mjs` (paden 3, 4, Rules/Variables, eigen regels),
-  `run6c.mjs` (donker, forced colors); `bron/test.mjs` draait alles in beide engines + validators.
+- **Stap 6, "Draws"**: samenvoegvelden, antwoord als formule, tabel met vijf trekkingen, "shown only when" via
+  één lijstvariabele `SHOWN`, Rules-blad. `index.html`, `kaart.md`, `rationale.md`, `bron/README.md`. Groen:
+  per engine 122 controles, 36 axe-staten, 16 XML geldig in beide validators, `build.mjs --check` OK.
+- **Stap 9, "The sharing sheet"**: kruistabel items × (gedeelde teksten, Calculator, Ruler, Protractor, Other
+  material) op pakketniveau; in het item is de gedeelde tekst een gekoppeld object dat je in de bron bewerkt
+  (Enter), met de vraag "used by n items" bij de eerste toets en een kopie voor één item als uitweg; plaats per
+  item volgens ADR 0015/0040; Problems met reparatie voor STIM-01 en PKG-03. `index.html`, `kaart.md`,
+  `rationale.md`, `bron/README.md`. Groen: per engine 119 controles, 40 axe-staten (ook donker en forced
+  colors), 138 XML (beide engines) geldig in libxml2 en Xerces, `build.mjs --check` OK.
+- Beide opgeleverd aan de lead.
 
 ## Bezig
-Zie "Volgende stap"; de laatste stand van de testrun staat in het bericht aan de lead.
+Niets. Geen onaffe bestanden.
 
 ## Volgende stap
-- Stap 6: `node docs/ontwerpen/06-template-items/variant-d/bron/build.mjs --check` en `bron/test.mjs` moeten
-  groen zijn; zo niet, eerst dat herstellen.
-- Stap 9 variant D opzetten. Gekozen richting: **"The sharing sheet"** — een kruistabel items × gedeeld
-  materiaal (stimuli en companion materials als kolommen, aanvinken = koppelen, Ctrl+D = gelijk trekken) plus
-  het item en de stimulus naast elkaar in een gesplitst venster (bewerken met melding "used by n items").
-  Plaatsing volgens ADR 0040 (Player decides / Here / Left / Right). Begin met kopie van
-  `06-template-items/variant-d/bron/{build.mjs,lib.mjs,test.mjs,shell.html,scripts,src}`.
+Wachten op de jury. Open punten van stap 9 voor wie verder gaat (zie `rationale.md`): PKG-01 voor een stylesheet
+van een stimulus wijst naar `imsmanifest.xml` in plaats van naar de stimulus (vraag aan model-validatie);
+reparatie alleen voor STIM-01 "bestand ontbreekt"; niet gebouwd: lege gedeelde tekst, "unshare",
+digital material / calculator-info, kolomfilter bij veel stimuli.
+Opnieuw testen: `node docs/ontwerpen/<stap>/variant-d/bron/test.mjs` (± 5 minuten per stap).
