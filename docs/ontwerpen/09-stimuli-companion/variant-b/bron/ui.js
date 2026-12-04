@@ -44,7 +44,7 @@ function stimBox(it, ref, where) {
   if (!s) return `<div class="stimbox broken" role="option" aria-selected="false" tabindex="-1" data-ref="${ref.id}" aria-label="Missing shared text ${esc(ref.href)}"><div class="stab">${ico('i-error')} Missing shared text · ${esc(ref.title || ref.id)}</div><p class="muted">The question points to <code>${esc(ref.href)}</code>, which is not in the package.</p>${fixButtons(it, ref)}</div>`;
   const n = usedBy(P, s).length;
   const whereTxt = where === 'player' ? 'Where the player decides (usually above or beside the question)' : where === 'left' ? 'Left of the question' : where === 'right' ? 'Right of the question' : 'Placed here';
-  return `<div class="stimbox${editing ? ' editing' : ''}" role="option" aria-selected="false" tabindex="-1" data-ref="${ref.id}" aria-label="Shared text ${esc(s.title)}, used by ${plural(n, 'question')}. ${editing ? 'Editing.' : 'Press Enter to edit.'}"><div class="stab">${ico('i-shared')} Shared text · <b>${esc(s.title)}</b> · used by ${plural(n, 'question')} <span class="where">${esc(whereTxt)}</span></div>${s.blocks.map((b, bi) => blockView(b, s, bi, { edit: editing })).join('')}</div>`;
+  return `<div class="stimbox${editing ? ' editing' : ''}" role="option" aria-selected="false" tabindex="-1" data-ref="${ref.id}"><div class="stab">${ico('i-shared')} Shared text · <b>${esc(s.title)}</b> · used by ${plural(n, 'question')} <span class="where">${esc(whereTxt)}</span><span class="sr">${editing ? ' Editing.' : ' Press Enter to edit.'}</span></div>${s.blocks.map((b, bi) => blockView(b, s, bi, { edit: editing })).join('')}</div>`;
 }
 function fixButtons(it, ref) {
   const cand = P.stims.find((s) => s.id === ref.id || s.title === ref.title) || P.stims.find((s) => s.title.toLowerCase() === (ref.title || '').toLowerCase());
@@ -56,7 +56,7 @@ function itemPage(it) {
   const opts = []; // listbox options in order
   free.forEach((r) => opts.push({ html: stimBox(it, r, 'player'), stim: true }));
   const blocks = it.blocks.map((b, bi) => (b.k === 'place' ? { html: stimBox(it, it.refs.find((r) => r.id === b.ref) || { id: b.ref, href: '?' }, it.side === b.ref ? it.sideAt : 'here'), stim: true, bi } : { html: blockView(b, it, bi), bi, k: b.k }));
-  const opt = (o, k) => (o.stim ? o.html.replace('tabindex="-1"', `tabindex="${k === S.bfocus ? 0 : -1}" data-oi="${k}"`) : `<div role="option" class="blk${S.bsel.includes(o.bi) ? ' sel' : ''}" aria-selected="${S.bsel.includes(o.bi)}" tabindex="${k === S.bfocus ? 0 : -1}" data-oi="${k}" data-bi="${o.bi}" aria-label="${esc(o.k === 'choice' ? 'Question' : o.k === 'img' ? 'Picture' : o.k === 'h' ? 'Heading' : 'Paragraph')} ${o.bi + 1}">${o.html}</div>`);
+  const opt = (o, k) => (o.stim ? o.html.replace('tabindex="-1"', `tabindex="${k === S.bfocus ? 0 : -1}" data-oi="${k}"`) : `<div role="option" class="blk${S.bsel.includes(o.bi) ? ' sel' : ''}" aria-selected="${S.bsel.includes(o.bi)}" tabindex="${k === S.bfocus ? 0 : -1}" data-oi="${k}" data-bi="${o.bi}" ><span class="sr">${esc(o.k === 'choice' ? 'Question' : o.k === 'img' ? 'Picture' : o.k === 'h' ? 'Heading' : 'Paragraph')} ${o.bi + 1}: </span>${o.html}</div>`);
   const all = [...opts, ...blocks]; S.optCount = all.length;
   let inner;
   if (it.side) {
@@ -80,21 +80,25 @@ function barHTML() {
 // ---------- properties ----------
 function propsHTML() {
   const d = curDoc();
+  const od = $('#pbody details.adv'); if (od) S.more = od.open; // keep "More" open across a re-render
   if (d.kind === 'stim') {
     const u = usedBy(P, d);
     return `<div class="pfield"><label for="s-title">Title</label><input class="qe-input" id="s-title" value="${esc(d.title)}"><span class="qn">qti-assessment-stimulus title</span></div>
-    <h3>Used by ${plural(u.length, 'question')}</h3><ul class="rlist">${u.map((x) => `<li><button type="button" class="linkbtn" data-goq="${x.id}">${x.id} · ${esc(x.title.replace(/^Bees \d · /, ''))}</button><button type="button" class="qe-btn plain" data-unuse="${x.id}" aria-label="Stop using it in ${x.id}">Remove</button></li>`).join('') || '<li class="muted">No question uses it yet.</li>'}</ul>
+    <h3>Used by ${plural(u.length, 'question')}</h3><ul class="rlist">${u.map((x) => `<li><button type="button" class="linkbtn" data-goq="${x.id}">${x.id} · ${esc(x.title.replace(/^Bees \d · /, ''))}</button><button type="button" class="qe-btn plain" data-unuse="${x.id}" aria-label="Remove ${x.id} from the questions that use it">Remove</button></li>`).join('') || '<li class="muted">No question uses it yet.</li>'}</ul>
     <button class="qe-btn" type="button" id="useinq">${ico('i-plus')} Use in other questions…</button>
+    <p class="help">In a test, these questions stay together when you put them in one section with <i>Keep together</i> (step 8).</p>
     <h3>Look</h3><p class="help">${d.css.length ? `Styled with ${esc(d.css.join(', '))}. It applies only to this shared text, not to the questions around it.` : 'No stylesheet of its own.'}</p><span class="qn">qti-stylesheet</span>
     <h3>Alternatives</h3><p class="help">${d.catalogs.length ? d.catalogs.map((c) => `Glossary “${esc(c.id.replace('glossary-', ''))}”: ${esc(c.def)}`).join('<br>') : 'None.'} They live in the shared text itself (CAT-01).</p><span class="qn">qti-catalog-info</span>
-    <details class="adv"><summary>More</summary><div class="pfield"><label for="s-id">Name</label><input class="qe-input" id="s-id" value="${esc(d.id)}" disabled><span class="qn">identifier · ${esc(d.path)}</span></div></details>`;
+    <details class="adv"${S.more ? ' open' : ''}><summary>More</summary><div class="pfield"><label for="s-lang">Language</label><select class="qe-input" id="s-lang">${[['en', 'English'], ['nl', 'Dutch'], ['de', 'German'], ['fr', 'French']].map(([v, t]) => `<option value="${v}" ${(d.lang || 'en') === v ? 'selected' : ''}>${t}</option>`).join('')}</select><span class="qn">xml:lang</span></div>
+    <div class="pfield"><label for="s-label">Label</label><input class="qe-input" id="s-label" value="${esc(d.label || '')}"><span class="qn">label</span></div>
+    <div class="pfield"><label for="s-id">Name</label><input class="qe-input" id="s-id" value="${esc(d.id)}" disabled><span class="qn">identifier · ${esc(d.path)}</span></div></details>`;
   }
   const placed = (r) => (d.side === r.id ? (d.sideAt === 'right' ? 'right of the question' : 'left of the question') : d.blocks.some((b) => b.k === 'place' && b.ref === r.id) ? 'placed in the question' : 'where the player decides');
   return `<div class="pfield"><label for="i-title">Title</label><input class="qe-input" id="i-title" value="${esc(d.title)}"></div>
     <h3>Shared texts</h3><ul class="rlist">${d.refs.map((r) => { const s = stimByRef(P, d, r.id); return `<li><span>${s ? esc(s.title) : `<span class="err-t">Missing: ${esc(r.href)}</span>`}<small>${s ? esc(placed(r)) : ''}</small></span><span class="row">${s ? `<button class="qe-btn small" type="button" data-place="${r.id}">Place…</button>` : ''}<button class="qe-btn plain" type="button" data-unref="${r.id}" aria-label="Remove ${esc(s ? s.title : r.href)} from this question">Remove</button></span></li>`; }).join('') || '<li class="muted">None.</li>'}</ul>
     <div class="row"><button class="qe-btn" type="button" id="p-addstim">${ico('i-plus')} Insert shared text…</button><button class="qe-btn" type="button" id="p-mkstim" ${S.bsel.length ? '' : 'disabled'}>Make shared text of ${S.bsel.length ? plural(S.bsel.length, 'block') : 'the selection'}…</button></div>
     <span class="qn">qti-assessment-stimulus-ref · data-stimulus-idref</span>
-    <h3>Materials</h3><p class="help">${d.mat.calc ? `${esc(d.mat.calc[0].toUpperCase() + d.mat.calc.slice(1))} calculator` : 'No calculator'}${d.mat.ruler ? ', ruler' : ''}.</p><button class="qe-btn" type="button" id="p-mat">${ico('i-tools')} Materials…</button>`;
+    <h3>Materials</h3><p class="help">${esc(matText(d.mat))}.</p><span class="qn">qti-companion-materials-info</span><button class="qe-btn" type="button" id="p-mat">${ico('i-tools')} Materials…</button>`;
 }
 
 // ---------- dialogs ----------
@@ -175,30 +179,50 @@ function addStimDialog() {
   $('input[name="as"]:checked').focus();
 }
 function majority(vals) { const c = {}; vals.forEach((v) => { c[v] = (c[v] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; }
+const FIELDS = [['calc', 'Calculator', CALCS, 'qti-calculator-type'], ['ruler', 'Ruler', RULERS, 'qti-rule'], ['prot', 'Protractor', PROTS, 'qti-protractor']];
+const optName = (list, v) => (list.find((x) => x[0] === v) || ['', v])[1];
+const matShort = (x) => [x.calc ? `${x.calc} calculator` : 'no calculator', x.ruler && (x.ruler === 'si' ? 'ruler (cm)' : 'ruler (inches)'), x.prot && `protractor (${x.prot === 'deg' ? 'degrees' : 'radians'})`, x.physical].filter(Boolean).join(', ');
 function matDialog(ids) {
-  const items = ids.map(docById); const calcs = items.map((x) => x.mat.calc); const rulers = items.map((x) => (x.mat.ruler ? 'yes' : 'no'));
-  const mixedC = new Set(calcs).size > 1, mixedR = new Set(rulers).size > 1; const maj = majority(calcs);
-  const draft = items.map((x) => ({ id: x.id, calc: x.mat.calc, ruler: x.mat.ruler }));
-  const rowsHTML = () => { const mj = majority(draft.map((x) => x.calc)); return draft.map((x) => `<tr class="${x.calc !== mj ? 'diff' : ''}"><th scope="row">${x.id}</th><td>${x.calc ? x.calc : 'none'}</td><td>${x.ruler ? 'ruler' : '—'}</td><td>${x.calc !== mj ? `<button class="qe-btn small" type="button" data-same="${x.id}">Make the same (${mj || 'none'})</button>` : '<span class="muted">same</span>'}</td></tr>`).join(''); };
-  openDialog(dlg(`Materials for ${plural(items.length, 'question')}`, `<p class="help" style="margin:0">Materials are set per question in QTI; this writes them into each question. Where the questions differ, the box says “Different”, as Word does for a selection with mixed fonts.</p>
-    <div class="pfield"><label for="mm-calc">Calculator</label><select class="qe-input" id="mm-calc">${mixedC ? '<option value="*" selected>Different — keep each</option>' : ''}${CALCS.map(([v, t]) => `<option value="${v}" ${!mixedC && v === calcs[0] ? 'selected' : ''}>${t}</option>`).join('')}</select><span class="qn">qti-calculator-type</span></div>
-    <div class="pfield"><label for="mm-ruler">Ruler (30 cm)</label><select class="qe-input" id="mm-ruler">${mixedR ? '<option value="*" selected>Different — keep each</option>' : ''}<option value="no" ${!mixedR && rulers[0] === 'no' ? 'selected' : ''}>No</option><option value="yes" ${!mixedR && rulers[0] === 'yes' ? 'selected' : ''}>Yes</option></select><span class="qn">qti-rule</span></div>
-    <table class="grid mats"><caption>Per question</caption><thead><tr><th scope="col">Question</th><th scope="col">Calculator</th><th scope="col">Ruler</th><th scope="col"><span class="sr">Action</span></th></tr></thead><tbody id="mm-rows">${rowsHTML()}</tbody></table>`, 600, `Apply to ${plural(items.length, 'question')}`));
-  const bindRows = () => $$('[data-same]').forEach((b) => b.onclick = () => { const mj = majority(draft.map((x) => x.calc)); const x = draft.find((y) => y.id === b.dataset.same); x.calc = mj; $('#mm-rows').innerHTML = rowsHTML(); bindRows(); const cs = new Set(draft.map((y) => y.calc)); if (cs.size === 1) { const sel = $('#mm-calc'); const o = sel.querySelector('option[value="*"]'); o && o.remove(); sel.value = mj; } say(`${x.id} gets the same calculator as the others: ${mj || 'none'}.`); const nb = $('[data-same]') || $('#mm-calc'); nb.focus(); });
-  bindRows();
-  $('#mm-calc').onchange = (e) => { if (e.target.value !== '*') draft.forEach((x) => { x.calc = e.target.value; }); $('#mm-rows').innerHTML = rowsHTML(); bindRows(); };
-  $('#mm-ruler').onchange = (e) => { if (e.target.value !== '*') draft.forEach((x) => { x.ruler = e.target.value === 'yes'; }); $('#mm-rows').innerHTML = rowsHTML(); bindRows(); };
+  const items = ids.map(docById);
+  const draft = items.map((x) => ({ id: x.id, calc: x.mat.calc, ruler: x.mat.ruler, prot: x.mat.prot, physical: x.mat.physical, digital: x.mat.digital }));
+  const mixed = (k) => new Set(draft.map((x) => x[k])).size > 1;
+  const majX = () => { const m = majority(draft.map(matSig)); return draft.find((x) => matSig(x) === m); };
+  const rowsHTML = () => { const mj = majX(); return draft.map((x) => { const same = matSig(x) === matSig(mj); return `<tr class="${same ? '' : 'diff'}"><th scope="row">${x.id}</th><td>${esc(optName(CALCS, x.calc))}</td><td>${esc(optName(RULERS, x.ruler))}</td><td>${esc(optName(PROTS, x.prot))}</td><td>${esc([x.physical, ...x.digital.map((d) => d.label)].filter(Boolean).join(', ') || '—')}</td><td>${same ? '<span class="muted">same</span>' : `<button class="qe-btn small" type="button" data-same="${x.id}" aria-label="Make the same for ${x.id}: ${esc(matShort(mj))}">Make the same</button>`}</td></tr>`; }).join(''); };
+  const fieldHTML = ([k, label, list, qn]) => `<div class="pfield"><label for="mm-${k}">${label}</label><select class="qe-input" id="mm-${k}">${mixed(k) ? '<option value="*" selected>Different — keep each</option>' : ''}${list.map(([v, t]) => `<option value="${v}" ${!mixed(k) && v === draft[0][k] ? 'selected' : ''}>${t}</option>`).join('')}</select><span class="qn">${qn}</span></div>`;
+  const fieldsHTML = () => `${FIELDS.map(fieldHTML).join('')}<div class="pfield"><label for="mm-physical">On the table</label><input class="qe-input" type="text" id="mm-physical" value="${mixed('physical') ? '' : esc(draft[0].physical)}" placeholder="${mixed('physical') ? 'Different — keep each' : 'e.g. a pair of compasses'}"><span class="qn">qti-physical-material</span></div>`;
+  openDialog(dlg(`Materials for ${plural(items.length, 'question')}`, `<p class="help" style="margin:0">QTI sets materials per question; this writes them into each question. Where the questions differ, the box says “Different”, as Word does for a selection with mixed fonts.</p>
+    <div id="mm-fields">${fieldsHTML()}</div>
+    <table class="grid mats"><caption>Per question</caption><thead><tr><th scope="col">Question</th><th scope="col">Calculator</th><th scope="col">Ruler</th><th scope="col">Protractor</th><th scope="col">Other</th><th scope="col"><span class="sr">Action</span></th></tr></thead><tbody id="mm-rows">${rowsHTML()}</tbody></table>
+    <p class="help">Files for students (such as a formula sheet) stay with each question: Properties › Materials of that question.</p>`, 680, `Apply to ${plural(items.length, 'question')}`));
+  const refresh = (keep) => { $('#mm-rows').innerHTML = rowsHTML(); if (!keep) { $('#mm-fields').innerHTML = fieldsHTML(); bindFields(); } bindRows(); };
+  const bindRows = () => $$('[data-same]').forEach((b) => b.onclick = () => { const mj = majX(); const x = draft.find((y) => y.id === b.dataset.same); ['calc', 'ruler', 'prot', 'physical'].forEach((k) => { x[k] = mj[k]; }); refresh(); say(`${x.id} now has the same materials as the others: ${matShort(mj)}.`); const nb = $('[data-same]') || $('#mm-calc'); nb.focus(); });
+  const bindFields = () => { FIELDS.forEach(([k]) => { $(`#mm-${k}`).onchange = (e) => { if (e.target.value !== '*') draft.forEach((x) => { x[k] = e.target.value; }); refresh(true); }; }); $('#mm-physical').onchange = (e) => { if (e.target.value.trim() || !mixed('physical')) draft.forEach((x) => { x.physical = e.target.value.trim(); }); refresh(true); }; };
+  bindFields(); bindRows();
   $('#dlg-cancel').onclick = () => closeDialog();
-  $('#dlg-ok').onclick = () => { snap(); draft.forEach((x) => { const it = docById(x.id); it.mat.calc = x.calc; it.mat.ruler = x.ruler; }); closeDialog($('#selmat')); const cs = new Set(draft.map((x) => x.calc)); changed(cs.size === 1 ? `${plural(draft.length, 'question')} now have the same materials: ${[...cs][0] || 'no'} calculator.` : 'Materials saved; the questions still differ.'); };
+  $('#dlg-ok').onclick = () => { snap(); draft.forEach((x) => { const it = docById(x.id); ['calc', 'ruler', 'prot', 'physical'].forEach((k) => { it.mat[k] = x[k]; }); }); closeDialog($('#selmat')); const cs = new Set(draft.map(matSig)); changed(cs.size === 1 ? `${plural(draft.length, 'question')} now have the same materials: ${matShort(draft[0])}.` : 'Materials saved; the questions still differ.'); };
   $('#mm-calc').focus();
 }
+function glossDialog(doc, word) {
+  openDialog(dlg(`Explain “${esc(word)}”`, `<p class="help" style="margin:0">“${esc(word)}” is marked as a glossary word in ${esc(doc.kind === 'stim' ? `the shared text “${doc.title}”` : doc.id)}, but the explanation is missing. It is stored in ${doc.kind === 'stim' ? 'the shared text itself' : 'the question'}.</p><label class="qe-field"><span>Explanation</span><textarea class="qe-input" id="g-def" rows="3"></textarea></label>`, 480, 'Save'));
+  $('#dlg-cancel').onclick = () => closeDialog();
+  $('#dlg-ok').onclick = () => { const v = $('#g-def').value.trim(); if (!v) { $('#g-def').focus(); return; } snap(); doc.catalogs.push({ id: `glossary-${word}`, def: v }); closeDialog(); changed(`Glossary “${word}” explained in ${doc.kind === 'stim' ? `“${doc.title}”` : doc.id}.`); focusAfterFix(); };
+  $('#g-def').focus();
+}
 
+// after a fix: the next problem, else the page, else the package list
+function focusAfterFix() { const n = $('#problems button') || $('#page [tabindex="0"]') || $('#page .ed') || $('#pq'); n && n.focus(); }
 // ---------- problems ----------
 function probsHTML() {
-  const ps = checkPackage(P); S.probs = ps;
+  // One cause, one line: IDREF-01 on a data-catalog-idref says the same as CAT-01; the line shows both rule ids.
+  const all = checkPackage(P);
+  const ps = all.filter((p) => !(p.rule === 'IDREF-01' && all.some((q) => q.rule === 'CAT-01' && q.path === p.path && q.params && p.params && q.params.id === p.params.id)));
+  ps.forEach((p) => { if (p.rule === 'CAT-01' && all.some((q) => q.rule === 'IDREF-01' && q.path === p.path && q.params && q.params.id === p.params.id)) p.rule = 'CAT-01 · IDREF-01'; });
+  S.probs = ps;
   return ps.map((p, k) => {
     const it = p.doc; let fixes = '';
     if (it && it.kind === 'item' && (p.rule === 'STIM-01' || p.rule === 'TEST-07')) { const ref = it.refs.find((r) => p.text.includes(r.href)); if (ref) fixes = fixButtons(it, ref); }
+    if (p.rule.startsWith('CAT-01') && it) { const b = it.blocks.find((x) => x.gloss && !it.catalogs.some((c) => c.id === `glossary-${x.gloss}`)); if (b) fixes = `<div class="row"><button class="qe-btn small" type="button" data-fix="gloss|${it.id}|${b.gloss}">Explain “${esc(b.gloss)}”…</button><button class="qe-btn small" type="button" data-fix="ungloss|${it.id}|${b.gloss}">Remove the glossary mark</button></div>`; }
+    if (p.rule === 'CAT-03' && it && it.mat) { const x = it.mat.digital.find((y) => p.text.includes(y.href)); if (x) fixes = `<div class="row"><button class="qe-btn small" type="button" data-fix="file|${it.id}|${x.href}">Add ${esc(x.href.split('/').pop())} to the package…</button></div>`; }
     if (p.rule === 'PKG-03' && it && it.imported) fixes = `<div class="row"><button class="qe-btn small" type="button" data-fix="dep|${it.id}">Add the dependency</button></div>`;
     return `<li class="chk-i sev-${p.sev === 'error' ? 'e' : 'w'}"><button type="button" class="chk-go" data-gotodoc="${it ? it.id : ''}"><span class="sevl">${ico(p.sev === 'error' ? 'i-error' : 'i-warn')} ${p.sev === 'error' ? 'Error' : 'Warning'}</span> <span><b>${esc(it ? it.id : p.path)}</b> ${esc(p.text)}</span> <span class="qn-always">${esc(p.rule)}</span></button>${fixes}</li>`;
   }).join('') || `<li class="muted" style="padding:6px 12px">${ico('i-ok')} No problems in the package (checked with the rule catalog: STIM-01, TEST-07, PKG-03, CAT-01, CAT-03, …).</li>`;
@@ -207,8 +231,11 @@ function runFix(spec) {
   const [a, id, ref, to] = spec.split('|'); const it = docById(id); snap();
   if (a === 'point') { const s = docById(to); const r = it.refs.find((x) => x.id === ref); r.href = rel(it.path, s.path); r.title = s.title; changed(`${it.id} now points to “${s.title}” (${s.path}).${it.imported ? ' The package still lacks a dependency from this question to the shared text.' : ''}`); }
   if (a === 'drop') { it.refs = it.refs.filter((x) => x.id !== ref); it.blocks = it.blocks.filter((b) => !(b.k === 'place' && b.ref === ref)); if (it.side === ref) it.side = ''; changed(`The reference is removed from ${it.id}.`); }
+  if (a === 'gloss') { UNDO.pop(); glossDialog(it, ref); return; }
+  if (a === 'ungloss') { it.blocks.forEach((b) => { if (b.gloss === ref) delete b.gloss; }); changed(`“${ref}” is no longer a glossary word.`); }
+  if (a === 'file') { const f = resolve(it.path, ref); P.files.push(f); changed(`${f} is added to the package (in the prototype: as if you picked it from your computer).`); }
   if (a === 'dep') { delete it.imported; changed(`Dependency added: ${it.id} now depends on what it uses. The editor keeps it complete from now on (ADR 0015).`); }
-  const n = $('#problems button'); n && n.focus();
+  focusAfterFix();
 }
 
 // ---------- render & bind ----------
@@ -234,6 +261,8 @@ function render() {
   $$('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
   const e = S.probs.filter((p) => p.sev === 'error').length, w = S.probs.length - e;
   $('#sb-probs').innerHTML = !S.probs.length ? `<span class="ok-t">${ico('i-ok')} Package OK</span>` : `${e ? `<span class="err-t">${ico('i-error')} ${plural(e, 'error')}</span>` : ''} ${w ? `<span class="warn-t">${ico('i-warn')} ${plural(w, 'warning')}</span>` : ''}`;
+  // while a shared text is edited the question is inactive, as the body in Word while you edit a header
+  if (S.edit && S.view === 'page') $$('#page [role="option"]:not(.editing)').forEach((o) => { o.inert = true; });
   renderPath(); bind();
   if (document.activeElement === document.body) { const n = (fid && document.getElementById(fid)) || (fo !== undefined && $(`[data-oi="${fo}"]`)) || (fsb !== undefined && $(`[data-sb="${fsb}"]`)); n && n.focus(); }
 }
@@ -267,6 +296,7 @@ function bind() {
     p.onkeydown = (e) => { if (e.key === 'Escape' && S.edit) { e.preventDefault(); stopEdit(); } };
   });
   bindBar();
+  const paper = $('.paper.dimmed'); if (paper) paper.onclick = (e) => { if (!e.target.closest('.stimbox.editing')) stopEdit(); };
   $$('[data-fix]').forEach((b) => b.onclick = () => runFix(b.dataset.fix));
   $$('.chk-go').forEach((b) => b.onclick = () => { if (b.dataset.gotodoc) { S.view = 'page'; openDoc(b.dataset.gotodoc); } });
   bindPkg(); bindProps();
@@ -301,6 +331,9 @@ function bindProps() {
   on('s-title', 'onchange', (e) => { snap(); d.title = e.target.value.trim() || d.title; P.items.forEach((it) => it.refs.forEach((r) => { if (resolve(it.path, r.href) === d.path) r.title = d.title; })); changed(`Title: ${d.title} (also in the references of ${plural(usedBy(P, d).length, 'question')}).`); $('#s-title').focus(); });
   on('i-title', 'onchange', (e) => { snap(); d.title = e.target.value.trim() || d.title; changed(`Title: ${d.title}.`); $('#i-title').focus(); });
   on('useinq', 'onclick', () => useInDialog(d));
+  const det = $('#pbody details.adv'); if (det) det.ontoggle = () => { S.more = det.open; };
+  on('s-lang', 'onchange', (e) => { snap(); d.lang = e.target.value; changed(`Language of “${d.title}”: ${e.target.selectedOptions[0].textContent}.`); $('#s-lang').focus(); });
+  on('s-label', 'onchange', (e) => { snap(); d.label = e.target.value.trim(); changed(d.label ? `Label: ${d.label}.` : 'Label removed.'); $('#s-label').focus(); });
   $$('[data-unuse]').forEach((b) => b.onclick = () => { const it = docById(b.dataset.unuse); snap(); const ids = it.refs.filter((r) => resolve(it.path, r.href) === d.path).map((r) => r.id); it.refs = it.refs.filter((r) => !ids.includes(r.id)); it.blocks = it.blocks.filter((x) => !(x.k === 'place' && ids.includes(x.ref))); if (ids.includes(it.side)) it.side = ''; changed(`${it.id} no longer uses “${d.title}”.`); $('#useinq').focus(); });
   $$('[data-goq]').forEach((b) => b.onclick = () => openDoc(b.dataset.goq));
   $$('[data-place]').forEach((b) => b.onclick = () => placeDialog(d, b.dataset.place));

@@ -1,12 +1,20 @@
 # Overdracht ontwerper B
 
 ## Opdracht
-Ontwerpstap 9 — stimuli en companion materials over items heen, variant B. Brief:
-`docs/ontwerpen/09-stimuli-companion/brief.md`; leidend is `spec-brief.md`. Niet in andere varianten kijken.
-Map: `09-stimuli-companion/variant-b/` met `bron/`. XML XSD-geldig met beide validators; engine en
-validatie uit `packages/qti-model`. Niet committen; melden aan de lead.
+Ontwerpstappen als ontwerper B (lead wijst toe). Laatste: stap 9 variant B, brief
+`docs/ontwerpen/09-stimuli-companion/brief.md`, leidend `spec-brief.md`. Niet in andere varianten kijken;
+niet committen, melden aan de lead.
 
 ## Klaar
+- **Stap 9 variant B "Gedeelde tekst als koptekst in Word"**: opgeleverd aan de lead (2026-12-04).
+  - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `paths.mjs`, `axe.mjs`.
+  - Tests: 62 controles 0 fouten in Chromium en WebKit; axe schoon in 15 toestanden, licht en donker;
+    XML eindstand (6 items, 2 stimuli, manifest) XSD-geldig in libxml2 en Xerces; problemen uit
+    `validatePackage` (beginstand STIM-01, CAT-03, CAT-01+IDREF-01).
+  - Bevindingen: CAT-01 en IDREF-01 dubbel op één oorzaak; PKG-03 komt binnen op `imsmanifest.xml`
+    i.p.v. bij het item (model-validatie).
+- **Stap 8 variant B, correctie**: "TEST-06 (proposal)" heet nu TEST-09 (bron, kaart, rationale,
+  README); herbouwd, 53 controles en axe schoon in beide engines. Geen padcontrole raakt TEST-09.
 - **Stap 7 variant B "Controleren, zoals in Word"**: opgeleverd en gecommit; jury loopt.
   - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `paths.mjs`, `axe.mjs`.
   - Tests: 41 controles 0 fouten in Chromium en WebKit; axe schoon in 16 toestanden, licht en donker;
@@ -31,14 +39,11 @@ validatie uit `packages/qti-model`. Niet committen; melden aan de lead.
 - Eerdere stappen: 3b (ADR 0027), 3c (ADR 0032), 0b (ADR 0028/0031), 4 (ADR 0034) zijn besloten.
 
 ## Bezig
-- Stap 9: begonnen. Richting "Gedeelde tekst als koptekst in Word": de stimulus staat grijs in het
-  item en wordt bewerkt zoals een koptekst (Enter/dubbelklik, balk "Shared text · used by 4
-  questions", waarschuwing vóór de eerste wijziging); "Make shared text" op geselecteerde blokken
-  (zoals Quick Parts); materialen voor een selectie met "Different" zoals Word bij gemengde opmaak;
-  problemen uit `validatePackage` met een oplossing.
+- Niets.
 
 ## Volgende stap
-- Wachten op de lead of de jury (stap 5, 6, 7 en 8).
+- Wachten op de lead of de jury (stap 5, 6, 7, 8 en 9).
+- **Na een wijziging in stap 9**: als bij stap 6, met `<B>` = `docs/ontwerpen/09-stimuli-companion/variant-b/bron`.
 - **Na een wijziging in stap 7**: `sh <B>/build.sh`, dan `paths.mjs` en `axe.mjs` in beide engines, met `<B>` = `docs/ontwerpen/07-toegankelijkheid/variant-b/bron`.
 - **Na een wijziging in stap 8**: als bij stap 6, met `<B>` = `docs/ontwerpen/08-toets-samensteller/variant-b/bron`.
 - **Na een wijziging in stap 6** (`<B>` = `docs/ontwerpen/06-template-items/variant-b/bron`):

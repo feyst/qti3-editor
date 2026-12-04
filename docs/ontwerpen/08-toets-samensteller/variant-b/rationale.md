@@ -111,8 +111,8 @@ Section A") en de toetsscore, en die score komt uit de engine van de app.
    `qti-number-selected`? Het Points-blad zegt het nu eerlijk ("A question skipped by a jump still
    counts in the most points possible").
 2. **Sprongen op punten in een simultaan part.** Daar draait outcome processing pas aan het eind
-   van het part, dus een jump na sectie A ziet nog geen punten. Voorstel: een warning, nu gemeld als
-   "TEST-06 (voorstel)".
+   van het part, dus een jump na sectie A ziet nog geen punten. Dit is nu regel TEST-09 in de
+   regelcatalogus (warning); de UI meldt hem onder die naam.
 3. **Rule catalog.** De regelcatalogus geeft op de beginstand (lege Section A) precies TEST-08, net
    als de UI. Op de toetsen van alle paden en de 60-vragentoets geeft hij niets.
 

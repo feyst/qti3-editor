@@ -192,7 +192,7 @@ herkomst is ("Same as Section A: 2 tries", "Default: 1 try"); daaronder staat "s
 | TEST-04 | Fout bij een dubbele naam of een punt in een naam; tweede opname krijgt `-2` |
 | TEST-05 | Fout bij een adaptieve vraag in een simultaan part (ontwerp: het pakket weet of een vraag adaptief is) |
 | TEST-06 | Warnings bij skippen/valideren/meer pogingen in simultaan, en `min-time` buiten linear |
-| TEST-06 (voorstel) | Warning: een sprong op punten in een simultaan part ziet nog geen punten |
+| TEST-09 | Warning: een sprong op punten in een simultaan part ziet nog geen punten |
 | TEST-07 | Verwijzingen komen uit het pakket; een ontbrekend bestand is een fout (ontwerp) |
 | TEST-08 | Lege sectie (en een vraag buiten een sectie) |
 | EXPR-02 | De zin biedt alleen toegestane bronnen; de editor maakt `SCORE_A` |

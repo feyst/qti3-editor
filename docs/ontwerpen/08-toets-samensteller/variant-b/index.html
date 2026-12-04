@@ -563,7 +563,7 @@ function problems(T = CUR) {
     const p = partOf(T, i);
     if (p && r.k !== 'part' && (r.pre.length || r.br.length) && p.row.nav === 'nonlinear') out.push({ sev: 'w', rule: 'TEST-01', text: `${LVLNAME(r)}: jumps and conditions are ignored when students can move freely (${p.row.title}).`, at: i });
     if (p && p.row.sub === 'simultaneous') {
-      if (r.k !== 'part' && r.br.some((j) => j.cond.what !== 'test') || r.pre.some((c) => c.what !== 'test')) out.push({ sev: 'w', rule: 'TEST-06 (proposal)', text: `${LVLNAME(r)}: answers are handed in together at the end of ${p.row.title}, so the points are not known yet when this jump is checked.`, at: i });
+      if (r.k !== 'part' && r.br.some((j) => j.cond.what !== 'test') || r.pre.some((c) => c.what !== 'test')) out.push({ sev: 'w', rule: 'TEST-09', text: `${LVLNAME(r)}: answers are handed in together at the end of ${p.row.title}, so the points are not known yet when this jump is checked.`, at: i });
       if (r.isc && (r.isc.skip !== undefined || r.isc.validate !== undefined)) out.push({ sev: 'w', rule: 'TEST-06', text: `${LVLNAME(r)}: skipping and checking answers only apply when each answer is handed in separately.`, at: i });
       if (r.isc && r.isc.tries !== undefined && +r.isc.tries !== 1) out.push({ sev: 'w', rule: 'TEST-06', text: `${LVLNAME(r)}: with answers handed in together each question has one try.`, at: i });
     }

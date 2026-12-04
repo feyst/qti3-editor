@@ -14,7 +14,7 @@ Alle commando's draaien vanaf de root van de repo, na `pnpm install`. `<B>` staa
 Bestanden:
 - `model.js`: het pakket (12 vragen, XML per vraag), de toets als plat overzicht (`rows`), de boom
   met overerving (`buildTree`, `effIsc`), sprongen en voorwaarden als zinnen, de herkenningsvorm van
-  de outcome processing (`opRules`), `testXML`, `problems` (TEST-01 t/m 08) en de doorloop
+  de outcome processing (`opRules`), `testXML`, `problems` (TEST-01 t/m 09) en de doorloop
   (`simulate`). In de doorloop komen alle getallen en voorwaarden uit de engine; selectie, volgorde
   en het volgen van sprongen staan hier, want de engine heeft (nog) geen toetssessie.
 - `ui.js`: pakketlijst, overzicht (tree), Properties met herkomst, dialogen, Points, Rules, XML,

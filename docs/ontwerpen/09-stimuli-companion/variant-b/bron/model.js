@@ -5,10 +5,15 @@ const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const XSD = 'https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd';
 const escX = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const CALCS = [['', 'None'], ['basic', 'Basic'], ['standard', 'Standard'], ['scientific', 'Scientific'], ['graphing', 'Graphing']];
+const RULERS = [['', 'None'], ['si', '30 cm, millimetres'], ['us', '12 inches, 1/16 inch']];
+const PROTS = [['', 'None'], ['deg', 'Degrees'], ['rad', 'Radians']];
+const MAT0 = () => ({ calc: '', ruler: '', prot: '', digital: [], physical: '' });
+const matSig = (m) => [m.calc, m.ruler, m.prot, m.physical].join('|');
+const matText = (m) => { const t = [m.calc ? `${m.calc[0].toUpperCase() + m.calc.slice(1)} calculator` : 'No calculator']; if (m.ruler) t.push(m.ruler === 'si' ? 'ruler (cm)' : 'ruler (inches)'); if (m.prot) t.push(`protractor (${m.prot === 'deg' ? 'degrees' : 'radians'})`); m.digital.forEach((x) => t.push(x.label)); if (m.physical) t.push(m.physical); return t.join(', '); };
 
 function initPkg() {
   const ch = (prompt, a, b, c) => ({ k: 'choice', prompt, choices: [a, b, c] });
-  const q = (id, title, blocks, extra = {}) => ({ kind: 'item', id, title, path: `items/${id}.xml`, blocks, refs: [], css: [], catalogs: [], mat: { calc: '', ruler: false }, side: '', ...extra });
+  const q = (id, title, blocks, extra = {}) => ({ kind: 'item', id, title, path: `items/${id}.xml`, blocks, refs: [], css: [], catalogs: [], side: '', ...extra, mat: { ...MAT0(), ...(extra.mat || {}) } });
   return {
     items: [
       q('q1', 'Bees 1 · Who collects pollen?', [
@@ -17,16 +22,16 @@ function initPkg() {
         { k: 'img', src: '../images/bee.png', alt: 'A worker bee on a flower' },
         { k: 'p', t: 'Worker bees collect nectar and pollen. A worker bee lives about six weeks in summer.', gloss: 'pollen' },
         ch('Which bees collect pollen?', 'Worker bees', 'Drones', 'The queen'),
-      ], { css: ['../styles/reading.css'], catalogs: [{ id: 'glossary-pollen', def: 'Fine powder from flowers that bees carry home as food.' }], mat: { calc: 'scientific', ruler: false } }),
-      q('q2', 'Bees 2 · How long does a worker live?', [ch('How long does a worker bee live in summer?', 'About six weeks', 'About a year', 'About a day')], { mat: { calc: 'scientific', ruler: false } }),
-      q('q3', 'Bees 3 · Honey', [ch('What do bees make honey from?', 'Nectar', 'Pollen', 'Wax')], { mat: { calc: 'scientific', ruler: false } }),
-      q('q4', 'Bees 4 · The queen', [ch('How many queens does a colony have?', 'One', 'A few hundred', 'Thousands')], { mat: { calc: 'basic', ruler: false } }),
-      q('q5', 'Bees 5 · Flowers per trip', [ch('A bee visits 50 flowers per trip and makes 10 trips. How many flowers is that?', '500', '60', '5000')]),
+      ], { css: ['../styles/reading.css'], catalogs: [{ id: 'glossary-pollen', def: 'Fine powder from flowers that bees carry home as food.' }], mat: { calc: 'scientific' } }),
+      q('q2', 'Bees 2 · How long does a worker live?', [ch('How long does a worker bee live in summer?', 'About six weeks', 'About a year', 'About a day')], { mat: { calc: 'scientific' } }),
+      q('q3', 'Bees 3 · Honey', [ch('What do bees make honey from?', 'Nectar', 'Pollen', 'Wax')], { mat: { calc: 'scientific' } }),
+      q('q4', 'Bees 4 · The queen', [ch('How many queens does a colony have?', 'One', 'A few hundred', 'Thousands')], { mat: { calc: 'basic' } }),
+      q('q5', 'Bees 5 · Flowers per trip', [ch('A bee visits 50 flowers per trip and makes 10 trips. How many flowers is that?', '500', '60', '5000')], { mat: { calc: 'scientific', digital: [{ label: 'Formula sheet', href: '../files/formula-sheet.pdf', mime: 'application/pdf' }] } }),
       q('q6', 'Bees 6 · The waggle dance', [{ k: 'place', ref: 'STIM-BEES' }, ch('Why do bees dance?', 'To show where food is', 'To keep warm', 'To find the queen')],
         { refs: [{ id: 'STIM-BEES', href: '../stimuli/bee-life-v1.xml', title: 'The life of a bee' }], imported: { deps: [] } }),
     ],
     stims: [
-      { kind: 'stim', id: 'bee-facts', title: 'Bee facts', path: 'stimuli/bee-facts.xml', css: [], catalogs: [], blocks: [{ k: 'table', caption: 'Bee facts', rows: [['', 'Queen', 'Worker', 'Drone'], ['Number', '1', '20 000 – 60 000', '300 – 3 000'], ['Lives', '2 – 5 years', '6 weeks (summer)', '8 weeks'], ['Job', 'Lays eggs', 'Collects food, builds, cleans', 'Mates with a queen']] }] },
+      { kind: 'stim', id: 'bee-facts', title: 'Bee facts', path: 'stimuli/bee-facts.xml', lang: 'en', label: '', css: [], catalogs: [], blocks: [{ k: 'p', t: 'A drone is a male bee. It does not collect food.', gloss: 'drone' }, { k: 'table', caption: 'Bee facts', rows: [['', 'Queen', 'Worker', 'Drone'], ['Number', '1', '20 000 – 60 000', '300 – 3 000'], ['Lives', '2 – 5 years', '6 weeks (summer)', '8 weeks'], ['Job', 'Lays eggs', 'Collects food, builds, cleans', 'Mates with a queen']] }] },
     ],
     files: ['images/bee.png', 'styles/reading.css'],
   };
@@ -56,7 +61,12 @@ const cssXML = (doc, I) => doc.css.map((h) => `${I}<qti-stylesheet href="${h}" t
 function matXML(m, I) {
   const parts = [];
   if (m.calc) parts.push(`${I}  <qti-calculator>\n${I}    <qti-calculator-type>${m.calc}</qti-calculator-type>\n${I}    <qti-description>${m.calc[0].toUpperCase() + m.calc.slice(1)} calculator</qti-description>\n${I}  </qti-calculator>`);
-  if (m.ruler) parts.push(`${I}  <qti-rule>\n${I}    <qti-description>Ruler, 30 cm</qti-description>\n${I}    <qti-rule-system-si>\n${I}      <qti-minimum-length>30</qti-minimum-length>\n${I}      <qti-minor-increment unit="Millimeter">1</qti-minor-increment>\n${I}      <qti-major-increment unit="Centimeter">1</qti-major-increment>\n${I}    </qti-rule-system-si>\n${I}  </qti-rule>`);
+  if (m.ruler === 'si') parts.push(`${I}  <qti-rule>\n${I}    <qti-description>Ruler, 30 cm</qti-description>\n${I}    <qti-rule-system-si>\n${I}      <qti-minimum-length>30</qti-minimum-length>\n${I}      <qti-minor-increment unit="Millimeter">1</qti-minor-increment>\n${I}      <qti-major-increment unit="Centimeter">1</qti-major-increment>\n${I}    </qti-rule-system-si>\n${I}  </qti-rule>`);
+  if (m.ruler === 'us') parts.push(`${I}  <qti-rule>\n${I}    <qti-description>Ruler, 12 inches</qti-description>\n${I}    <qti-rule-system-us>\n${I}      <qti-minimum-length>12</qti-minimum-length>\n${I}      <qti-minor-increment unit="Inch">0.0625</qti-minor-increment>\n${I}      <qti-major-increment unit="Inch">1</qti-major-increment>\n${I}    </qti-rule-system-us>\n${I}  </qti-rule>`);
+  if (m.prot === 'deg') parts.push(`${I}  <qti-protractor>\n${I}    <qti-description>Protractor, degrees</qti-description>\n${I}    <qti-increment-us>\n${I}      <qti-minor-increment unit="Degree">1</qti-minor-increment>\n${I}      <qti-major-increment unit="Degree">10</qti-major-increment>\n${I}    </qti-increment-us>\n${I}  </qti-protractor>`);
+  if (m.prot === 'rad') parts.push(`${I}  <qti-protractor>\n${I}    <qti-description>Protractor, radians</qti-description>\n${I}    <qti-increment-si>\n${I}      <qti-minor-increment unit="Radian">0.05</qti-minor-increment>\n${I}      <qti-major-increment unit="Radian">0.5</qti-major-increment>\n${I}    </qti-increment-si>\n${I}  </qti-protractor>`);
+  m.digital.forEach((x) => parts.push(`${I}  <qti-digital-material label="${escX(x.label)}" mime-type="${x.mime}">\n${I}    <qti-file-href>${escX(x.href)}</qti-file-href>\n${I}  </qti-digital-material>`));
+  if (m.physical) parts.push(`${I}  <qti-physical-material>${escX(m.physical)}</qti-physical-material>`);
   return parts.length ? `${I}<qti-companion-materials-info>\n${parts.join('\n')}\n${I}</qti-companion-materials-info>\n` : '';
 }
 function itemXML(it) {
@@ -84,7 +94,7 @@ ${catXML(it, I)}${I}<qti-response-processing template="https://purl.imsglobal.or
 function stimXML(s) {
   const I = '  ';
   return `<?xml version="1.0" encoding="UTF-8"?>
-<qti-assessment-stimulus xmlns="${NS}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="${NS} ${XSD}" identifier="${s.id}" title="${escX(s.title)}" xml:lang="en">
+<qti-assessment-stimulus xmlns="${NS}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="${NS} ${XSD}" identifier="${s.id}" title="${escX(s.title)}"${s.label ? ` label="${escX(s.label)}"` : ''} xml:lang="${s.lang || 'en'}" tool-name="QTI 3 Editor" tool-version="0.9">
 ${cssXML(s, I)}${I}<qti-stimulus-body>
 ${s.blocks.map((b) => blockXML(b, s, I + I)).join('\n')}
 ${I}</qti-stimulus-body>
@@ -95,7 +105,7 @@ const docXML = (d) => (d.kind === 'item' ? itemXML(d) : stimXML(d));
 // ---------- the package: resources and dependencies ----------
 // The editor keeps dependencies complete (ADR 0015) for everything it made; an imported item keeps
 // what it came with until the author fixes it.
-function mediaOf(d) { const out = []; d.blocks.forEach((b) => { if (b.k === 'img') out.push(resolve(d.path, b.src)); }); d.css.forEach((h) => out.push(resolve(d.path, h))); return out; }
+function mediaOf(d) { const out = []; d.blocks.forEach((b) => { if (b.k === 'img') out.push(resolve(d.path, b.src)); }); d.css.forEach((h) => out.push(resolve(d.path, h))); if (d.mat) d.mat.digital.forEach((x) => out.push(resolve(d.path, x.href))); return out; }
 const resId = (d) => `RES-${d.id}`;
 function resources(P) {
   const docs = ALLDOCS(P); const media = {}; docs.forEach((d) => mediaOf(d).forEach((m) => { (media[m] = media[m] || []).push(d); }));
@@ -120,7 +130,7 @@ function checkPackage(P) {
   const res = QtiEngine.validatePackage({ entries, manifest, documents: docs });
   const out = [];
   for (const [path, list] of res) for (const pr of list) {
-    const doc = ALLDOCS(P).find((d) => d.path === path);
+    const doc = ALLDOCS(P).find((d) => d.path === path || (pr.params && pr.params.resource === resId(d)));
     out.push({ rule: pr.ruleId, key: pr.messageKey, sev: pr.severity, text: QtiEngine.formatMessage(pr), params: pr.params, path, doc });
   }
   parseErr.forEach((e) => out.push({ rule: 'XML', sev: 'error', text: e.text, path: e.doc.path, doc: e.doc }));
