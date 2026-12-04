@@ -97,6 +97,9 @@
 - Inventaris: impl-only vocabulaire als lijst IMPL_VOCABULARY in spec/tools/generate-inventory.mjs
   (id-prefix impl:): data-reading-type, data-stimulus-idref, qti-shared-stimulus. Coverage-test groen.
 
+- AUTH-19 (loop op audio/video, interactie loopt niet; ADR 0049) in catalogus; catalog.test rood (2)
+  tot model-validatie bouwt.
+
 **Bezig**: niets.
 
 **Volgende stap**: stap 10 D spec-oordeel zodra ontwerper-d oplevert. model-validatie past PREVIEW_SIGNALS aan (PREV-03 → note, FB-01-specRef uit

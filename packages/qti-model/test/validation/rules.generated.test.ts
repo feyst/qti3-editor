@@ -992,6 +992,14 @@ describe('validation rules (catalog cases)', () => {
       'AUTH-18 negative: same identifier and template variable in two interactions: reported on both choices',
     );
   });
+  it('[info§5.92.4#DataCharacteristic_MediaInteraction.Attr_loop | info§5.9.6#DataCharacteristic_Audio.Attr_loop | info§5.166.6#DataCharacteristic_Video.Attr_loop] AUTH-19 positive: loop on the interaction (true or 1), loop false on the file, no loop at all', () => {
+    runCase(
+      'AUTH-19 positive: loop on the interaction (true or 1), loop false on the file, no loop at all',
+    );
+  });
+  it('[info§5.92.4#DataCharacteristic_MediaInteraction.Attr_loop | info§5.9.6#DataCharacteristic_Audio.Attr_loop | info§5.166.6#DataCharacteristic_Video.Attr_loop] AUTH-19 negative: the file loops, the interaction does not (missing, false or 0)', () => {
+    runCase('AUTH-19 negative: the file loops, the interaction does not (missing, false or 0)');
+  });
   it('[info§5.57#Data_GapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required] AUTH-15 positive: every gap has a word, or is required (that is AUTH-11)', () => {
     runCase('AUTH-15 positive: every gap has a word, or is required (that is AUTH-11)');
   });

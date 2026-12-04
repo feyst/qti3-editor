@@ -1905,6 +1905,25 @@
       "category": "authoring"
     },
     {
+      "id": "AUTH-19",
+      "title": "Het mediabestand loopt, de vraag niet",
+      "requirement": "qti-media-interaction/@loop zet continu afspelen aan, \"subject to max-plays\" (info §5.92.4; default false). Een audio of video in de interactie kan ook een eigen HTML-loop hebben (info §5.9.6, §5.166.6). Hoe die twee samengaan, zegt de spec niet. Staat loop op het mediabestand en niet op de interactie, dan spreken de twee elkaar tegen: de interactie zegt niet herhalen, het bestand wel, en het is onduidelijk of max-plays de herhalingen telt. De ene player volgt het bestand, de andere de interactie. Editorregel (ADR 0032, 0049): warning, blokkeert niets.",
+      "context": "audio[@loop], video[@loop] binnen qti-media-interaction",
+      "check": "audio of video met @loop = \"true\" of \"loop\" (XSD-enumeratie true|false|loop, die het HTML-booleanattribuut vertaalt; \"false\" telt als uit) als nakomeling van qti-media-interaction waarvan @loop ontbreekt of false/0 is (xs:boolean, default false) ⇒ warning \"media-loops\" op het audio/video-element (parameter: element = audio|video). Snelle oplossingen: (1) loop op de interactie zetten en van het bestand halen; (2) loop van het bestand halen. De editor schrijft zelf nooit loop=\"false\" op audio/video (een HTML-player leest elke aanwezige loop als aan); hij laat het attribuut weg.",
+      "severity": "warning",
+      "specRef": [
+        "info§5.92.4#DataCharacteristic_MediaInteraction.Attr_loop",
+        "info§5.9.6#DataCharacteristic_Audio.Attr_loop",
+        "info§5.166.6#DataCharacteristic_Video.Attr_loop"
+      ],
+      "source": [
+        "editor (ADR 0032, 0049)",
+        "dekkingsaudit"
+      ],
+      "correction": null,
+      "category": "authoring"
+    },
+    {
       "id": "VOCAB-01",
       "title": "Waarden van de mediaspeler-attributen",
       "requirement": "De vier attributen uit de shared vocabulary voor qti-media-interaction hebben een vast waardebereik (vocab §1.2.11): data-qti-media-player-controls is een of meer van none, default, play, rewind, captions, audioDescription (hoofdlettergevoelig), gescheiden door witruimte; none en default staan alleen. data-qti-media-player-pause-delay is een aantal seconden ≥ 0; data-qti-media-player-pause-duration een aantal seconden > 0; data-qti-media-player-pause-count een geheel getal > 0 ('an integer > 0', §1.2.11.4). De spec laat open of controls één waarde of een lijst is (\"which specific controls you wish to display\") en of seconden decimalen mogen hebben; wij accepteren een lijst en decimalen, de editor schrijft hele seconden. Warning en geen error: de XSD kent de attributen niet (alleen als data-*, EXT-01) en een player negeert een waarde die hij niet kent. Een onbekende waarde uit een geopend bestand blijft staan. De vormen zonder data- uit de koppen van §1.2.11.2–4 zijn geen attributen (EXT-01).",

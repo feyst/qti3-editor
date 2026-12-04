@@ -20,6 +20,16 @@ describe('checkSerializable (ADR 0013)', () => {
     expect(validate(parseDocument(incomplete)).every((p) => p.kind === 'incomplete')).toBe(true);
   });
 
+  it('[info§5.20.8] data-catalog-idref to no id is an xs:IDREF without ID (Xerces), reported as dangling-idref', () => {
+    const dangling = item(body('<p data-catalog-idref="c1">t</p>'));
+    expect(variants(dangling)).toEqual(['dangling-idref']);
+    const ok = item(
+      body('<p data-catalog-idref="c1">t</p>') +
+        '<qti-catalog-info><qti-catalog id="c1"><qti-card support="glossary-on-screen"><qti-card-entry xml:lang="en"><qti-html-content><p>x</p></qti-html-content></qti-card-entry></qti-card></qti-catalog></qti-catalog-info>',
+    );
+    expect(variants(ok)).toEqual([]);
+  });
+
   it('reports a missing required attribute', () => {
     expect(variants(item('<qti-outcome-declaration identifier="S" base-type="float"/>'))).toEqual([
       'missing-attribute',

@@ -110,6 +110,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-16](#auth-16) | Taal ontbreekt | qti-assessment-item, qti-assessment-stimulus; qti-card-entry in qti-card[@sup… | authoring | warning | – |
 | [AUTH-17](#auth-17) | Vaste sleutel in een variërende vraag | qti-response-declaration met qti-correct-response in een qti-assessment-item … | authoring | warning | – |
 | [AUTH-18](#auth-18) | Keuzes in verschillende vragen delen een zichtbaarheidsschakelaar | qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, … | authoring | warning | – |
+| [AUTH-19](#auth-19) | Het mediabestand loopt, de vraag niet | audio[@loop], video[@loop] binnen qti-media-interaction | authoring | warning | – |
 | [VOCAB-01](#vocab-01) | Waarden van de mediaspeler-attributen | qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-d… | spec | warning | – |
 
 ### Preview-signalen
@@ -1171,6 +1172,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: warning
 - specRef: `info§5.132.4#DataCharacteristic_SimpleChoice.Attr_show-hide`, `info§5.132.3#DataCharacteristic_SimpleChoice.Attr_template-identifier`, `info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier`
 - Bron: editor (ADR 0044), ontwerp 6
+
+## AUTH-19
+
+**Het mediabestand loopt, de vraag niet.** qti-media-interaction/@loop zet continu afspelen aan, "subject to max-plays" (info §5.92.4; default false). Een audio of video in de interactie kan ook een eigen HTML-loop hebben (info §5.9.6, §5.166.6). Hoe die twee samengaan, zegt de spec niet. Staat loop op het mediabestand en niet op de interactie, dan spreken de twee elkaar tegen: de interactie zegt niet herhalen, het bestand wel, en het is onduidelijk of max-plays de herhalingen telt. De ene player volgt het bestand, de andere de interactie. Editorregel (ADR 0032, 0049): warning, blokkeert niets.
+
+- Context: audio[@loop], video[@loop] binnen qti-media-interaction
+- Controle: `audio of video met @loop = "true" of "loop" (XSD-enumeratie true|false|loop, die het HTML-booleanattribuut vertaalt; "false" telt als uit) als nakomeling van qti-media-interaction waarvan @loop ontbreekt of false/0 is (xs:boolean, default false) ⇒ warning "media-loops" op het audio/video-element (parameter: element = audio|video). Snelle oplossingen: (1) loop op de interactie zetten en van het bestand halen; (2) loop van het bestand halen. De editor schrijft zelf nooit loop="false" op audio/video (een HTML-player leest elke aanwezige loop als aan); hij laat het attribuut weg.`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§5.92.4#DataCharacteristic_MediaInteraction.Attr_loop`, `info§5.9.6#DataCharacteristic_Audio.Attr_loop`, `info§5.166.6#DataCharacteristic_Video.Attr_loop`
+- Bron: editor (ADR 0032, 0049), dekkingsaudit
 
 ## VOCAB-01
 

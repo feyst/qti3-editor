@@ -2,7 +2,7 @@
 
 ## Opdracht
 De validatielaag in `packages/qti-model/src/validation/`: een regel-engine die elke regel uit
-`spec/rules/catalog.json` implementeert (92 regels). Niet committen; `src/cp/` en `src/rp/` zijn van
+`spec/rules/catalog.json` implementeert (93 regels). Niet committen; `src/cp/` en `src/rp/` zijn van
 model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 
 ## Klaar
@@ -37,6 +37,9 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - Preview: `rp.previewScenarios(item, scenarios[], opts)` neemt de doorsnede (feedback-not-shown alleen als in alle scenario's verborgen, `detail.scenarios`); `rp.previewMessagesEn` + `rp.formatModelMessage(msg, rp.previewMessagesEn)` geven Engelse teksten. Feedback-code is nu `preview.feedback-not-shown.<reason>`.
 - PKG-04 meldt nu bij het document (root, attribute identifier/title; params metadata+document); baseline PKG-04 verschoven. PREV-01..03 staan in catalog.signals (spec-analist); PREVIEW_SIGNALS volgt (PREV-03 `note`, specRef incl. custom-interaction, FB-01 uit RULE_META); `qti-custom-interaction` geeft `preview.custom-interaction`; test vergelijkt met de catalogus.
 - Conformance sneller (263s -> ~86s onder load 15): `validateGroup` valideert in tot 4 parallelle xmllint-chunks (min 40 docs), `mapLimit` (src/pool.ts) in roundtrip.test.ts voor de c14n-lussen. Zelfde tests, geen dekking verloren (2793 groen).
+- TTS-01 (ADR 0048, warning): onderdrukking erft; vergelijkt met de vereniging van alle voorouders (`rules/structure.ts`). `suppressConflicts` in read-as.ts (model-dev) is daarop aangepast en getest (all onder screen-reader, reader > all > andere reader).
+- `checkSerializable`: nieuwe XSD-variant `dangling-idref` voor een `data-catalog-idref` zonder `id` in het bestand (xs:IDREF, Xerces; libxml2 mist het). Gevolg: een item met zo'n open CAT-01 is niet meer "XSD-geldig opslaan"; de editor moet het voorkomen (ADR 0013).
+- ALT-01 bewust niet gewijzigd (zie opmerking aan lead): alt="" zonder merkteken is HTML-"decoratief".
 - Stand: tsc, eslint en de volledige qti-model-suite groen (1226 tests).
 
 ## Werkwijze

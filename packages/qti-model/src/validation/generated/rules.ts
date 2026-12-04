@@ -677,6 +677,15 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier',
     ],
   },
+  'AUTH-19': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: [
+      'info§5.92.4#DataCharacteristic_MediaInteraction.Attr_loop',
+      'info§5.9.6#DataCharacteristic_Audio.Attr_loop',
+      'info§5.166.6#DataCharacteristic_Video.Attr_loop',
+    ],
+  },
   'VOCAB-01': {
     severity: 'warning',
     category: 'spec',

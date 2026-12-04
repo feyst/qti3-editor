@@ -281,6 +281,33 @@ function walk(el: XmlElement, typeName: string | undefined, issues: Issue[]): vo
 }
 
 /**
+ * `data-catalog-idref` is an `xs:IDREF` in the ASI XSD: a validator that checks ID/IDREF integrity
+ * (Xerces; libxml2 here does not) rejects a value that is no `id` in the file. CAT-01 reports the
+ * same cause as a rule for the teacher; this is the XSD view of it.
+ */
+function danglingCatalogRefs(root: XmlElement, issues: Issue[]): void {
+  const ids = new Set<string>();
+  const refs: XmlElement[] = [];
+  const visit = (el: XmlElement): void => {
+    const id = Object.hasOwn(el.attributes, 'id') ? el.attributes['id'] : undefined;
+    if (id !== undefined) ids.add(id.trim());
+    if (Object.hasOwn(el.attributes, 'data-catalog-idref')) refs.push(el);
+    for (const c of el.children) if (c.kind === 'element') visit(c);
+  };
+  visit(root);
+  for (const el of refs) {
+    const value = (el.attributes['data-catalog-idref'] ?? '').trim();
+    if (!ids.has(value))
+      issues.push({
+        el,
+        variant: 'dangling-idref',
+        params: { attribute: 'data-catalog-idref', value },
+        attribute: 'data-catalog-idref',
+      });
+  }
+}
+
+/**
  * Structural XSD check of a QTI file: returns problems of kind `invalid-qti` (rule id `XSD`);
  * an empty list means the tree serializes to schema-valid QTI as far as the generated tables
  * can tell. Never throws.
@@ -295,6 +322,7 @@ export function checkSerializable(doc: XmlDocument): Problem[] {
     issues.push({ el: root, variant: 'unknown-root', params: { element: root.name } });
   } else {
     walk(root, elementInfo[root.name]?.types[0], issues);
+    danglingCatalogRefs(root, issues);
   }
   const paths = buildPaths(root);
   return issues.map((i) => {
@@ -333,4 +361,5 @@ export const XSD_MESSAGE_VARIANTS = [
   'unexpected-text',
   'unexpected-child',
   'incomplete-content',
+  'dangling-idref',
 ] as const;

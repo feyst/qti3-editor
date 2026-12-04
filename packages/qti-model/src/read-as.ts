@@ -77,7 +77,6 @@ export interface ReadAsResult {
   readonly tools: readonly ReadAsTool[];
 }
 
-const SUPPRESS_VALUES = ['computer-read-aloud', 'screen-reader', 'all'] as const;
 
 const elementsOf = (e: XmlElement): XmlElement[] =>
   e.children.filter((c): c is XmlElement => c.kind === 'element');
@@ -285,22 +284,40 @@ export interface SuppressConflict {
   readonly ancestorValue: string;
 }
 
+const SUPPRESS_READERS: Readonly<Record<string, readonly string[]>> = {
+  all: ['computer-read-aloud', 'screen-reader'],
+  'computer-read-aloud': ['computer-read-aloud'],
+  'screen-reader': ['screen-reader'],
+};
+
 /**
  * info§5.20.9: "Sub-elements should NOT contradict higher-level elements on whether the content
- * should be read or not read out loud." A descendant whose `data-qti-suppress-tts` differs from
- * the nearest ancestor that has one contradicts it (the editor must not write that; a child
- * without the attribute inherits it). Unknown values are not judged here (XSD).
+ * should be read or not read out loud." Suppression is inherited (ADR 0048, rule TTS-01): every
+ * value turns reading off for a kind of reader, and none turns it back on. An element contradicts
+ * when its value does not cover all readers that its ancestors together already suppress
+ * (`screen-reader` under `all`, one reader under another). `all` under one reader is a
+ * refinement, not a contradiction. `ancestorValue` is the readers suppressed above (`all` for
+ * both); `ancestor` is the nearest ancestor with a value. Unknown values are not judged (XSD).
  */
 export function suppressConflicts(root: XmlElement): SuppressConflict[] {
   const out: SuppressConflict[] = [];
-  const walk = (e: XmlElement, above: { el: XmlElement; value: string } | undefined): void => {
+  const walk = (
+    e: XmlElement,
+    above: { el: XmlElement; readers: ReadonlySet<string> } | undefined,
+  ): void => {
     const v = e.attributes['data-qti-suppress-tts'];
+    const readers = v === undefined ? undefined : SUPPRESS_READERS[v];
     let next = above;
-    if (v !== undefined && (SUPPRESS_VALUES as readonly string[]).includes(v)) {
-      if (above && above.value !== v) {
-        out.push({ element: e, value: v, ancestor: above.el, ancestorValue: above.value });
+    if (v !== undefined && readers) {
+      if (above && ![...above.readers].every((r) => readers.includes(r))) {
+        out.push({
+          element: e,
+          value: v,
+          ancestor: above.el,
+          ancestorValue: above.readers.size > 1 ? 'all' : ([...above.readers][0] ?? ''),
+        });
       }
-      next = above ?? { el: e, value: v };
+      next = { el: e, readers: new Set([...(above?.readers ?? []), ...readers]) };
     }
     for (const c of elementsOf(e)) walk(c, next);
   };

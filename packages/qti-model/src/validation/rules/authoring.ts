@@ -683,3 +683,25 @@ export const AUTH_18 = defineRule({
       );
   },
 });
+
+/**
+ * AUTH-19 (ADR 0049 §5; info§5.92.4, §5.9.6, §5.166.6): the media file loops but the question does
+ * not. On audio/video `loop` is the enumeration true|false|loop ("false" is off); on the media
+ * interaction it is an xs:boolean (true/false/1/0, default false).
+ */
+export const AUTH_19 = defineRule({
+  id: 'AUTH-19',
+  scopes: ITEM,
+  messages: ['media-loops'],
+  check(ctx, report) {
+    for (const inter of interactionsOf(ctx, 'qti-media-interaction')) {
+      const v = attr(inter, 'loop')?.trim();
+      if (v === 'true' || v === '1') continue;
+      for (const el of qDescendants(inter, 'audio', 'video')) {
+        const l = attr(el, 'loop')?.trim();
+        if (l === 'true' || l === 'loop')
+          report(el, 'media-loops', { element: el.name }, { attribute: 'loop' });
+      }
+    }
+  },
+});

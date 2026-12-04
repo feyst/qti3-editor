@@ -842,6 +842,35 @@ export const authoringCases: RuleCase[] = [
     expect: ['shared-visibility', 'shared-visibility'],
     severities: ['warning', 'warning'],
   },
+  // AUTH-19
+  {
+    rule: 'AUTH-19',
+    polarity: 'positive',
+    name: 'loop on the interaction (true or 1), loop false on the file, no loop at all',
+    xml: item(
+      resp('R', 'single', 'integer') +
+        body(
+          '<qti-media-interaction response-identifier="R" loop="true" autostart="false"><audio loop="loop"><source src="a.mp3" type="audio/mpeg"/></audio></qti-media-interaction>' +
+            '<qti-media-interaction response-identifier="R" loop="1" autostart="false"><audio loop="true"><source src="a.mp3" type="audio/mpeg"/></audio></qti-media-interaction>' +
+            '<qti-media-interaction response-identifier="R"  autostart="false"><audio loop="false"><source src="a.mp3" type="audio/mpeg"/></audio></qti-media-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-19',
+    polarity: 'negative',
+    name: 'the file loops, the interaction does not (missing, false or 0)',
+    xml: item(
+      resp('R', 'single', 'integer') +
+        body(
+          '<qti-media-interaction response-identifier="R"  autostart="false"><audio loop="true"><source src="a.mp3" type="audio/mpeg"/></audio></qti-media-interaction>' +
+            '<qti-media-interaction response-identifier="R" loop="false" autostart="false"><audio loop="loop"><source src="a.mp3" type="audio/mpeg"/></audio></qti-media-interaction>' +
+            '<qti-media-interaction response-identifier="R" loop="0" autostart="false"><audio loop="true"><source src="a.mp3" type="audio/mpeg"/></audio></qti-media-interaction>',
+        ),
+    ),
+    expect: ['media-loops', 'media-loops', 'media-loops'],
+    severities: ['warning', 'warning', 'warning'],
+  },
   // AUTH-15
   {
     rule: 'AUTH-15',

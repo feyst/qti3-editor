@@ -324,6 +324,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The correct response of "{response}" is fixed, but the question changes per clone: every clone gets the same key. Set the key in template processing.',
   'validation.AUTH-18.shared-visibility':
     'Another choice in a different question has the same identifier "{identifier}" and template variable "{template-identifier}", so they are always shown or hidden together.',
+  'validation.AUTH-19.media-loops':
+    'The {element} file repeats by itself, but the question does not count that as repeating: set "loop" on the question instead of the file.',
   'validation.AUTH-10.document-order-is-answer':
     'The correct order is the same as the order of the choices in the document, so a screen reader reads out the answer.',
 
@@ -342,6 +344,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The element {element} does not have an attribute "{attribute}".',
   'validation.XSD.unexpected-text': 'The element {element} cannot contain text.',
   'validation.XSD.unexpected-child': 'The element {child} is not allowed here, inside {parent}.',
+  'validation.XSD.dangling-idref':
+    'The value "{value}" of "{attribute}" does not refer to an id in this file (xs:IDREF).',
   'validation.XSD.incomplete-content': 'The element {parent} is missing required content.',
 };
 

@@ -73,13 +73,37 @@ describe('readAs: reading aloud (info§5.20.9, info§5.20.10 data-ssml)', () => 
     expect(r.blocks[0]?.quiet).toEqual(['skip deep']);
   });
 
-  it('[info§5.20.9] a child that differs from the nearest ancestor contradicts it', () => {
+  it('[info§5.20.9] suppression is inherited: a child contradicts when it does not cover what the ancestors suppress', () => {
     const root = item(
       `<div data-qti-suppress-tts="all"><p data-qti-suppress-tts="screen-reader">a</p><p data-qti-suppress-tts="all">b</p><p>c</p></div>`,
     );
-    const found = suppressConflicts(root);
-    expect(found.map((c) => [c.value, c.ancestorValue])).toEqual([['screen-reader', 'all']]);
+    expect(suppressConflicts(root).map((c) => [c.value, c.ancestorValue])).toEqual([
+      ['screen-reader', 'all'],
+    ]);
     expect(suppressConflicts(item(`<p data-qti-suppress-tts="all">x</p>`))).toEqual([]);
+    // all under one reader is a refinement; one reader under another contradicts
+    expect(
+      suppressConflicts(
+        item(
+          `<div data-qti-suppress-tts="screen-reader"><p data-qti-suppress-tts="all">a</p></div>`,
+        ),
+      ),
+    ).toEqual([]);
+    expect(
+      suppressConflicts(
+        item(
+          `<div data-qti-suppress-tts="screen-reader"><p data-qti-suppress-tts="computer-read-aloud">a</p></div>`,
+        ),
+      ).map((c) => [c.value, c.ancestorValue]),
+    ).toEqual([['computer-read-aloud', 'screen-reader']]);
+    // the nearest ancestor does not save the innermost: reader > all > other reader
+    expect(
+      suppressConflicts(
+        item(
+          `<div data-qti-suppress-tts="computer-read-aloud"><div data-qti-suppress-tts="all"><p data-qti-suppress-tts="screen-reader">a</p></div></div>`,
+        ),
+      ).map((c) => [c.value, c.ancestorValue]),
+    ).toEqual([['screen-reader', 'all']]);
   });
 
   it('[info§5.20.9 | impl§3.7.10] images read their alt text; without alt they are skipped', () => {
