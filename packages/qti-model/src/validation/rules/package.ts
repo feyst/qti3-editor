@@ -131,8 +131,19 @@ export const PKG_01 = defineRule({
     const listed = new Set(
       resources.flatMap((r) => r.files.map((f) => resolvePackagePath(undefined, f) ?? f)),
     );
+    // One cause, one report: a file that a stimulus ref points to is STIM-01's (not-a-resource)
+    // as long as it is in no resource; PKG-01 keeps the files nothing uses.
+    const stimulusTargets = new Set<string>();
+    for (const [docPath, doc] of pkg.documents ?? []) {
+      for (const { el, ref } of fileReferences(doc)) {
+        if (el.name !== 'qti-assessment-stimulus-ref') continue;
+        const t = resolvePackagePath(docPath, ref);
+        if (t !== undefined) stimulusTargets.add(t);
+      }
+    }
     for (const e of pkg.entries) {
-      if (e === 'imsmanifest.xml' || e.endsWith('/') || listed.has(e)) continue;
+      if (e === 'imsmanifest.xml' || e.endsWith('/') || listed.has(e) || stimulusTargets.has(e))
+        continue;
       report(ctx.root, 'file-not-in-resource', { path: e });
     }
   },
@@ -241,9 +252,22 @@ export const PKG_03 = defineRule({
       const doc = docPath === undefined ? undefined : pkg.documents.get(docPath);
       if (!doc || r.type === undefined || !QTI_TYPE.test(r.type)) continue;
       const files = reachable(r);
-      for (const { ref } of fileReferences(doc)) {
+      for (const { el, ref } of fileReferences(doc)) {
         if (isExternalReference(ref)) continue;
         const path = resolvePackagePath(docPath, ref);
+        // One cause, one report: a stimulus ref to a file that is no stimulus, or no stimulus
+        // resource, is STIM-01's; PKG-03 only speaks when the stimulus is a resource of its own.
+        if (el.name === 'qti-assessment-stimulus-ref' && path !== undefined) {
+          const target = pkg.documents.get(path);
+          const isStimulusResource = resources.some(
+            (x) =>
+              x.href !== undefined &&
+              resolvePackagePath(undefined, x.href) === path &&
+              (x.type ?? '').includes('stimulus'),
+          );
+          if (!isStimulusResource || (target && target.root.name !== 'qti-assessment-stimulus'))
+            continue;
+        }
         // A file that is not in the package at all is PKG-01 (ADR 0025).
         if (path !== undefined && !files.has(path) && pkg.entries.includes(path)) {
           // The Implementation Guide says a dependency "can be used": a file that another

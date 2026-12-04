@@ -602,8 +602,18 @@ describe('validation rules (catalog cases)', () => {
   it('[info§7.6#Derived_AssessmentStimulusRef] STIM-01 negative: duplicate stimulus ref identifier', () => {
     runCase('STIM-01 negative: duplicate stimulus ref identifier');
   });
-  it('[info§7.6#Derived_AssessmentStimulusRef] STIM-01 negative: stimulus ref to an item, not a resource of its own', () => {
-    runCase('STIM-01 negative: stimulus ref to an item, not a resource of its own');
+  it('[info§7.6#Derived_AssessmentStimulusRef] STIM-01 negative: stimulus ref to a file that is not in the package: one report, owned by STIM-01', () => {
+    runCase(
+      'STIM-01 negative: stimulus ref to a file that is not in the package: one report, owned by STIM-01',
+    );
+  });
+  it('[info§7.6#Derived_AssessmentStimulusRef] STIM-01 negative: stimulus ref to an item: one report (wrong root), not also not-a-resource', () => {
+    runCase(
+      'STIM-01 negative: stimulus ref to an item: one report (wrong root), not also not-a-resource',
+    );
+  });
+  it('[info§7.6#Derived_AssessmentStimulusRef] STIM-01 negative: stimulus ref to a stimulus that is not a resource of its own', () => {
+    runCase('STIM-01 negative: stimulus ref to a stimulus that is not a resource of its own');
   });
   it('[info§7.6#Derived_AssessmentStimulusRef] STIM-01 negative: stimulus ref to a resource of the wrong type', () => {
     runCase('STIM-01 negative: stimulus ref to a resource of the wrong type');
@@ -894,6 +904,22 @@ describe('validation rules (catalog cases)', () => {
   });
   it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 negative: required gap and match-min choice missing from the key', () => {
     runCase('AUTH-11 negative: required gap and match-min choice missing from the key');
+  });
+  it('[info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language | info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language | info§5.27.1#DataCharacteristic_CardEntry.Attr_language] AUTH-16 positive: item with xml:lang, also the deliberate empty one; stimulus with xml:lang', () => {
+    runCase(
+      'AUTH-16 positive: item with xml:lang, also the deliberate empty one; stimulus with xml:lang',
+    );
+  });
+  it('[info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language | info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language | info§5.27.1#DataCharacteristic_CardEntry.Attr_language] AUTH-16 positive: empty xml:lang means unknown on purpose', () => {
+    runCase('AUTH-16 positive: empty xml:lang means unknown on purpose');
+  });
+  it('[info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language | info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language | info§5.27.1#DataCharacteristic_CardEntry.Attr_language] AUTH-16 negative: item and stimulus without xml:lang', () => {
+    runCase('AUTH-16 negative: item and stimulus without xml:lang');
+  });
+  it('[info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language | info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language | info§5.27.1#DataCharacteristic_CardEntry.Attr_language] AUTH-16 negative: keyword-translation entry without xml:lang; other supports and entries with a language are left alone', () => {
+    runCase(
+      'AUTH-16 negative: keyword-translation entry without xml:lang; other supports and entries with a language are left alone',
+    );
   });
   it('[info§5.57#Data_GapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required] AUTH-15 positive: every gap has a word, or is required (that is AUTH-11)', () => {
     runCase('AUTH-15 positive: every gap has a word, or is required (that is AUTH-11)');

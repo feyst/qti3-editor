@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.7% (673/7705)**.
+Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.8% (676/7705)**.
 
 ## Elements and attributes
 
@@ -21,7 +21,7 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.7% (673/7705)*
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/80) | 2.5% (2/80) | 0.0% (0/4363) | 4.6% (200/4363) |
 | Feedback (modal, block, inline, test) | 0.0% (0/8) | 25.0% (2/8) | 0.0% (0/194) | 8.2% (16/194) |
 | Templates (declaraties, processing, template-content) | 0.0% (0/18) | 72.2% (13/18) | 0.0% (0/253) | 11.5% (29/253) |
-| Toets (test, test part, sections, outcome processing) | 0.0% (0/27) | 55.6% (15/27) | 0.0% (0/119) | 10.1% (12/119) |
+| Toets (test, test part, sections, outcome processing) | 0.0% (0/27) | 66.7% (18/27) | 0.0% (0/119) | 10.1% (12/119) |
 | Stimulus | 0.0% (0/3) | 33.3% (1/3) | 0.0% (0/67) | 0.0% (0/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/42) | 9.5% (4/42) | 0.0% (0/21) | 9.5% (2/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/98) | 66.7% (78/117) | 0.0% (0/81) | 93.8% (76/81) |
@@ -58,12 +58,13 @@ Elements and attributes together: **UI 0.0% (0/7681)**, **tests 8.7% (673/7705)*
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1797; linked to at least one matrix row: 1706.
-- References to a section without a matrix row, in tests that link to no row at all: 30.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 22.
+- Tests that name a spec reference: 1838; linked to at least one matrix row: 1721.
+- References to a section without a matrix row, in tests that link to no row at all: 35.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 26.
 - References that match no matrix row (typo or stale anchor): 0.
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 3 test refs, 1 distinct anchors.
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 4 test refs, 2 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (3 tests)
+  - `info§2.11.1.2#Derived_Variable` (1 tests)
 
 ## Exceptions
 

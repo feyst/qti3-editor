@@ -324,7 +324,9 @@ export const STIM_01 = defineRule({
       }
       const target = pkg.documents?.get(path);
       if (target && !isQ(target.root, 'qti-assessment-stimulus')) {
+        // One cause, one report: a file that is not a stimulus is not also "not a stimulus resource".
         report(el, 'wrong-root', { href, found: target.root.name }, { attribute: 'href' });
+        continue;
       }
       const resources = pkg.manifest ? qResources(pkg.manifest.root) : undefined;
       const own = resources?.filter((r) => attr(r, 'href') === path);

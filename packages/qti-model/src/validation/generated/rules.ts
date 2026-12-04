@@ -632,6 +632,15 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.55.5#DataCharacteristic_Gap.Attr_required',
     ],
   },
+  'AUTH-16': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: [
+      'info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language',
+      'info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language',
+      'info§5.27.1#DataCharacteristic_CardEntry.Attr_language',
+    ],
+  },
   'VOCAB-01': {
     severity: 'warning',
     category: 'spec',

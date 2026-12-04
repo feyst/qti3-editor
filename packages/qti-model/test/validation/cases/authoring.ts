@@ -709,6 +709,42 @@ export const authoringCases: RuleCase[] = [
     expect: ['required-not-in-key', 'required-not-in-key'],
     severities: ['error', 'error'],
   },
+  // AUTH-16
+  {
+    rule: 'AUTH-16',
+    polarity: 'positive',
+    name: 'item with xml:lang, also the deliberate empty one; stimulus with xml:lang',
+    xml: item('', 'xml:lang="nl"'),
+  },
+  {
+    rule: 'AUTH-16',
+    polarity: 'positive',
+    name: 'empty xml:lang means unknown on purpose',
+    xml: item('', 'xml:lang=""'),
+  },
+  {
+    rule: 'AUTH-16',
+    polarity: 'negative',
+    name: 'item and stimulus without xml:lang',
+    xml: item(''),
+    expect: ['no-language'],
+    severities: ['warning'],
+  },
+  {
+    rule: 'AUTH-16',
+    polarity: 'negative',
+    name: 'keyword-translation entry without xml:lang; other supports and entries with a language are left alone',
+    xml: item(
+      '<qti-catalog-info><qti-catalog id="c1">' +
+        '<qti-card support="keyword-translation"><qti-card-entry xml:lang="en"><qti-html-content><p>a</p></qti-html-content></qti-card-entry><qti-card-entry><qti-html-content><p>b</p></qti-html-content></qti-card-entry></qti-card>' +
+        '<qti-card support="glossary-on-screen"><qti-card-entry><qti-html-content><p>c</p></qti-html-content></qti-card-entry></qti-card>' +
+        '<qti-card support="keyword-translation" xml:lang="fr"><qti-card-entry><qti-html-content><p>d</p></qti-html-content></qti-card-entry></qti-card>' +
+        '</qti-catalog></qti-catalog-info>',
+      'xml:lang="nl"',
+    ),
+    expect: ['translation-without-language'],
+    severities: ['warning'],
+  },
   // AUTH-15
   {
     rule: 'AUTH-15',

@@ -105,6 +105,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-13](#auth-13) | Juist punt valt buiten de scoringsgebieden | qti-response-declaration[@base-type='point'] met qti-correct-response en qti-… | authoring | warning | – |
 | [AUTH-14](#auth-14) | Gebied nog niet getekend | qti-hotspot-choice, qti-associable-hotspot, qti-select-point-interaction, qti… | authoring | error | – |
 | [AUTH-15](#auth-15) | Gap zonder juist woord | qti-gap in qti-gap-match-interaction | authoring | warning | – |
+| [AUTH-16](#auth-16) | Taal ontbreekt | qti-assessment-item, qti-assessment-stimulus; qti-card-entry in qti-card[@sup… | authoring | warning | – |
 | [VOCAB-01](#vocab-01) | Waarden van de mediaspeler-attributen | qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-d… | spec | warning | – |
 
 ## EXT-01
@@ -803,7 +804,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## STIM-01
 
-**Stimulusreferentie.** De identifiers van qti-assessment-stimulus-ref binnen een item zijn uniek; href wijst naar een document met qti-assessment-stimulus als root (in het pakket als eigen resource).
+**Stimulusreferentie.** De identifiers van qti-assessment-stimulus-ref binnen een item zijn uniek; href wijst naar een document met qti-assessment-stimulus als root (in het pakket als eigen resource). Eén oorzaak, één melding: een ontbrekend bestand is alleen 'file-missing'; een bestand dat geen stimulus is, alleen 'wrong-root'; een stimulus zonder eigen resource alleen 'not-a-resource' (dan meldt PKG-01 het bestand niet als 'file-not-in-resource' en PKG-03 geen afhankelijkheid).
 
 - Context: qti-assessment-stimulus-ref
 - Controle: `identifiers uniek; doel heeft root qti-assessment-stimulus.`
@@ -814,7 +815,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## PKG-01
 
-**Manifest-basisregels.** Precies één imsmanifest.xml in de root van het zip-bestand, zonder geneste manifests; organizations is leeg; elk bestand in het pakket (behalve het manifest) staat in een resource; elke QTI-resource verwijst met href naar één XML-bestand dat ook als file in de resource staat; elk bestand waar een QTI-document in het pakket naar verwijst (relatief pad), bestaat in het pakket. Uitgezonderd bij dat laatste: item-, section- en stimulus-refs (TEST-07, STIM-01), qti-file-href en qti-resource-icon (CAT-03), en primary-path van een qti-interaction-module met fallback-path: dat pad mag onbereikbaar zijn (info §7.17.3); dan moet fallback-path bestaan (ADR 0025).
+**Manifest-basisregels.** Precies één imsmanifest.xml in de root van het zip-bestand, zonder geneste manifests; organizations is leeg; elk bestand in het pakket (behalve het manifest) staat in een resource; elke QTI-resource verwijst met href naar één XML-bestand dat ook als file in de resource staat; elk bestand waar een QTI-document in het pakket naar verwijst (relatief pad), bestaat in het pakket. Uitgezonderd bij dat laatste: item-, section- en stimulus-refs (TEST-07, STIM-01), qti-file-href en qti-resource-icon (CAT-03), en primary-path van een qti-interaction-module met fallback-path: dat pad mag onbereikbaar zijn (info §7.17.3); dan moet fallback-path bestaan (ADR 0025). Een bestand waar een stimulus-ref naar wijst en dat in geen enkele resource staat, wordt door STIM-01 gemeld, niet ook als file-not-in-resource.
 
 - Context: imscp:manifest, imscp:resource, imscp:file; relatieve verwijzingen in de QTI-documenten van het pakket
 - Controle: `zip-root bevat imsmanifest.xml; alle zip-entries ∈ file/@href; resource/@href ∈ resource/file/@href; relatieve verwijzing uit een document ⇒ bestand ∈ zip-entries (behalve de genoemde uitzonderingen).`
@@ -837,7 +838,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 
 ## PKG-03
 
-**Afhankelijkheden zijn compleet.** Elk bestand waar een resource naar verwijst, staat in die resource als file of is bereikbaar via een dependency op een resource die het bevat. dependency/@identifierref wijst naar een bestaande resource. Een verwijzing naar een bestand dat wel elders in het manifest staat maar zonder dependency, is een waarschuwing: het Implementation Guide noemt een dependency een mogelijkheid ('can be used'), geen eis. Een verwezen bestand dat niet in het pakket staat, valt niet onder deze regel maar onder PKG-01 (fout), TEST-07, STIM-01 of CAT-03 (ADR 0025).
+**Afhankelijkheden zijn compleet.** Elk bestand waar een resource naar verwijst, staat in die resource als file of is bereikbaar via een dependency op een resource die het bevat. dependency/@identifierref wijst naar een bestaande resource. Een verwijzing naar een bestand dat wel elders in het manifest staat maar zonder dependency, is een waarschuwing: het Implementation Guide noemt een dependency een mogelijkheid ('can be used'), geen eis. Een verwezen bestand dat niet in het pakket staat, valt niet onder deze regel maar onder PKG-01 (fout), TEST-07, STIM-01 of CAT-03 (ADR 0025). Een stimulus-ref naar een bestand dat geen stimulus is of geen eigen stimulus-resource heeft, valt onder STIM-01.
 
 - Context: imscp:dependency, imscp:resource
 - Controle: `externe verwijzing naar een bestand in het pakket ⇒ eigen file of via dependency bereikbaar (anders warning); identifierref bestaat (IDREF).`
@@ -1100,6 +1101,17 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 - Ernst: warning
 - specRef: `info§5.57#Data_GapMatchInteraction`, `info§5.55.5#DataCharacteristic_Gap.Attr_required`
 - Bron: editor (ADR 0022), ontwerp 3a
+
+## AUTH-16
+
+**Taal ontbreekt.** Een qti-assessment-item of qti-assessment-stimulus zonder xml:lang heeft geen taal: voorlezen, schermlezers en de keuze van een vertaling weten dan niet welke taal de inhoud is. QTI eist het niet (language [0..1], info §4.1.4 en §4.3.4; geen default); dit is een editorregel (ADR 0038). Warning, blokkeert export niet. xml:lang="" is een bewuste keuze 'onbekend' (ADR 0016) en geeft geen melding. Tweede geval: een qti-card-entry zonder xml:lang in een qti-card met support='keyword-translation'; de player kan zo'n vertaling niet kiezen (entries onderscheiden zich met xml:lang, info §5.27.1). Bij andere supports geen melding, want daar mogen data-*-attributen het onderscheid maken. Elementen in het item zonder lang/xml:lang erven de taal en geven geen melding.
+
+- Context: qti-assessment-item, qti-assessment-stimulus; qti-card-entry in qti-card[@support='keyword-translation']
+- Controle: `root (item of stimulus) zonder @xml:lang ⇒ warning 'no-language'; qti-card-entry zonder @xml:lang (en zonder xml:lang op een voorouder binnen de kaart) met ouder qti-card[@support='keyword-translation'] ⇒ warning 'translation-without-language' (parameter: catalog-id).`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language`, `info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language`, `info§5.27.1#DataCharacteristic_CardEntry.Attr_language`
+- Bron: editor (ADR 0038), ontwerp 7
 
 ## VOCAB-01
 

@@ -2,7 +2,7 @@
 
 ## Opdracht
 De validatielaag in `packages/qti-model/src/validation/`: een regel-engine die elke regel uit
-`spec/rules/catalog.json` implementeert (88 regels). Niet committen; `src/cp/` en `src/rp/` zijn van
+`spec/rules/catalog.json` implementeert (89 regels). Niet committen; `src/cp/` en `src/rp/` zijn van
 model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 
 ## Klaar
@@ -25,6 +25,8 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - FB-01 `identifier-never-set` kijkt ook in `qti-multiple`/`qti-ordered`: de base-values tellen mee, de outcome zelf als operand voegt niets toe (ADR 0029 §2b); een niet-constante operand betekent: niet statisch te beoordelen, geen melding.
 - AUTH-12 (note): menselijk gescoord zonder `qti-rubric-block` met view `scorer`; één melding per item.
 - AUTH-11 (sleutel buiten de grenzen, error; ADR 0026): min/max-choices, min/max-associations, match-max, gap dubbel gebruikt (alleen gap match; bij graphic gap match begrenst alleen match-max, info §5.60). Clausule (c): `unknown-or-reversed` voor onbekende of omgekeerde identifiers in sleutelwaarden.
+- Eén oorzaak, één melding (ontwerper-c stap 9): STIM-01 meldt per stimulus-ref precies één variant (file-missing | wrong-root | not-a-resource | wrong-resource-type); PKG-03 slaat stimulus-refs over die STIM-01 al meldt; PKG-01 `file-not-in-resource` slaat bestanden over waar een stimulus-ref naar wijst. TEST-07 doet geen stimulus-refs. Test: `test/validation/single-cause.test.ts`; catalogustekst van STIM-01/PKG-01/PKG-03 aangepast. Conformance volledige run groen (2793 tests) voor AUTH-16.
+- AUTH-16 (ADR 0038, warning, authoring): `no-language` (item/stimulus zonder xml:lang; "" mag) en `translation-without-language` (qti-card-entry zonder xml:lang in keyword-translation-kaart, parameter catalog-id) in `rules/authoring.ts`. Corpusbaseline: AUTH-16 `authoring-expected` toegevoegd (via UPDATE_VALIDATION_BASELINE=1).
 - Stand: tsc, eslint en de volledige qti-model-suite groen (1226 tests).
 
 ## Werkwijze

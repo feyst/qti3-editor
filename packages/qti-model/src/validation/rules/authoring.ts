@@ -571,3 +571,26 @@ export const AUTH_15 = defineRule({
     }
   },
 });
+
+/**
+ * AUTH-16 (ADR 0038; info §4.1.4, §4.3.4, §5.27.1): an item or stimulus without xml:lang has no
+ * language, and a keyword-translation card entry without xml:lang cannot be chosen by the player.
+ * xml:lang="" is a deliberate "unknown" (ADR 0016) and is not reported.
+ */
+export const AUTH_16 = defineRule({
+  id: 'AUTH-16',
+  scopes: ['item', 'stimulus'],
+  messages: ['no-language', 'translation-without-language'],
+  check(ctx, report) {
+    if (attr(ctx.root, 'xml:lang') === undefined) report(ctx.root, 'no-language');
+    for (const card of qDescendants(ctx.root, 'qti-card')) {
+      if (attr(card, 'support') !== 'keyword-translation') continue;
+      if (attr(card, 'xml:lang') !== undefined) continue;
+      const catalogId = attr(ctx.closest(card, 'qti-catalog') ?? card, 'id') ?? '';
+      for (const entry of kids(card, 'qti-card-entry')) {
+        if (attr(entry, 'xml:lang') === undefined)
+          report(entry, 'translation-without-language', { 'catalog-id': catalogId });
+      }
+    }
+  },
+});

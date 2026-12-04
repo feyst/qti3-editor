@@ -310,6 +310,10 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-11.required-not-in-key':
     'The {element} "{identifier}" must be paired, but the correct response does not use it enough.',
   'validation.AUTH-15.gap-without-word': 'The gap "{gap}" has no correct word in the key.',
+  'validation.AUTH-16.no-language':
+    'This document has no language (xml:lang), so read-aloud and screen readers do not know which language it is in.',
+  'validation.AUTH-16.translation-without-language':
+    'A translation entry in catalog "{catalog-id}" has no language (xml:lang), so the player cannot choose it.',
   'validation.AUTH-10.document-order-is-answer':
     'The correct order is the same as the order of the choices in the document, so a screen reader reads out the answer.',
 
