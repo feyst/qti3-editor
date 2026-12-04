@@ -89,9 +89,17 @@
   feedback dan volgens defaults, niet "alles weg"; max-attempts 0 open). Regelaantallen in brief en
   spec-brief stap 11 gelijkgetrokken (93 + PREV-01..03).
 
+- Spec-check checkResponses/readAs (2026-12-04), gemeld aan model-dev: order-regel bevestigd
+  (info§5.97.2); pattern-mask ongeldig = geldig mits gemeld, XSD-regex-verschillen (^ $ letterlijk,
+  \i \c \d Unicode); fouten: defaults max-choices/max-associations=1 niet toegepast, inline-choice
+  min-choices; readAs negeert data-reading-type. ADR 0039 aanvulling (spoken-kaart, entrykeuze).
+
+- Inventaris: impl-only vocabulaire als lijst IMPL_VOCABULARY in spec/tools/generate-inventory.mjs
+  (id-prefix impl:): data-reading-type, data-stimulus-idref, qti-shared-stimulus. Coverage-test groen.
+
 **Bezig**: niets.
 
-**Volgende stap**: model-validatie past PREVIEW_SIGNALS aan (PREV-03 → note, FB-01-specRef uit
+**Volgende stap**: stap 10 D spec-oordeel zodra ontwerper-d oplevert. model-validatie past PREVIEW_SIGNALS aan (PREV-03 → note, FB-01-specRef uit
 RULE_META, comment null-score); daarna eventueel een test dat PREVIEW_SIGNALS gelijk is aan
 catalog.signals. Spec-oordeel stap 9 zodra de lead jury-anon meldt; herstelde c/d-varianten van stap 9
 nakijken als de ontwerpers dat melden; catalog.test.ts is groen (AUTH-17/18, PKG-06 gebouwd). 

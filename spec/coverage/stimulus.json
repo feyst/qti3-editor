@@ -1637,6 +1637,32 @@
       "modelPath": null,
       "tests": [],
       "status": "todo"
+    },
+    {
+      "id": "impl:data-stimulus-idref",
+      "kind": "vocabulary-attribute",
+      "category": "stimulus",
+      "xsdPath": null,
+      "token": "data-stimulus-idref",
+      "section": "3.7.7 Shared Stimulus (docking element in the item body; ADR 0015, 0040)",
+      "specRef": "impl§3.7.7#shared-stimulus",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
+    },
+    {
+      "id": "impl:qti-shared-stimulus",
+      "kind": "vocabulary-class",
+      "category": "stimulus",
+      "xsdPath": null,
+      "token": "qti-shared-stimulus",
+      "section": "3.7.7 Shared Stimulus (best practice class on the docking element; ADR 0015, 0040)",
+      "specRef": "impl§3.7.7#shared-stimulus",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
     }
   ]
 }

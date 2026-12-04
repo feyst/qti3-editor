@@ -368,8 +368,23 @@ const vocabulary = extractVocabulary(join(SPEC, 'docs', 'vocab.html'), {
   };
 });
 
+// ---- vocabulary that only the Implementation Guide names --------------------------------
+// Data attributes and classes with a defined meaning in impl but not in vocab or the XSD (valid as
+// free data-* attributes and classes). Kept by hand: impl has no machine-readable list.
+const IMPL_VOCABULARY = [
+  { token: 'data-reading-type', kind: 'vocabulary-attribute', category: 'catalog-toegankelijkheid',
+    section: '5.2.7.6 Spoken Supplemental Content (on qti-card-entry: computer-read-aloud | screen-reader)', specRef: 'impl§5.2.7.6#spoken-supplemental-content' },
+  { token: 'data-stimulus-idref', kind: 'vocabulary-attribute', category: 'stimulus',
+    section: '3.7.7 Shared Stimulus (docking element in the item body; ADR 0015, 0040)', specRef: 'impl§3.7.7#shared-stimulus' },
+  { token: 'qti-shared-stimulus', kind: 'vocabulary-class', category: 'stimulus',
+    section: '3.7.7 Shared Stimulus (best practice class on the docking element; ADR 0015, 0040)', specRef: 'impl§3.7.7#shared-stimulus' },
+].map((v) => {
+  const id = `impl:${v.token}`;
+  return { id, kind: v.kind, category: v.category, xsdPath: null, token: v.token, section: v.section, specRef: v.specRef, ...keep(id) };
+});
+
 // ---- output --------------------------------------------------------------------------------
-const entries = [...rows, ...constraints, ...vocabulary];
+const entries = [...rows, ...constraints, ...vocabulary, ...IMPL_VOCABULARY];
 const count = (f) => entries.filter(f).length;
 const byCategory = Object.fromEntries(
   CATEGORIES.map((c) => [

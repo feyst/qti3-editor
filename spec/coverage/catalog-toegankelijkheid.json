@@ -2525,6 +2525,19 @@
       "modelPath": null,
       "tests": [],
       "status": "todo"
+    },
+    {
+      "id": "impl:data-reading-type",
+      "kind": "vocabulary-attribute",
+      "category": "catalog-toegankelijkheid",
+      "xsdPath": null,
+      "token": "data-reading-type",
+      "section": "5.2.7.6 Spoken Supplemental Content (on qti-card-entry: computer-read-aloud | screen-reader)",
+      "specRef": "impl§5.2.7.6#spoken-supplemental-content",
+      "uiLocation": null,
+      "modelPath": null,
+      "tests": [],
+      "status": "todo"
     }
   ]
 }

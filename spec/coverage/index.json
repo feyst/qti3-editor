@@ -72,7 +72,7 @@
     "elements": 426,
     "attributes": 7279,
     "constraints": 52,
-    "vocabulary": 406,
+    "vocabulary": 409,
     "withoutSpecRef": 0,
     "byCategory": {
       "item": {
@@ -129,14 +129,14 @@
         "elements": 3,
         "attributes": 67,
         "constraints": 0,
-        "vocabulary": 0
+        "vocabulary": 2
       },
       "catalog-toegankelijkheid": {
         "label": "Catalog, companion materials, SSML, toegankelijkheid",
         "elements": 42,
         "attributes": 21,
         "constraints": 1,
-        "vocabulary": 4
+        "vocabulary": 5
       },
       "packaging-metadata": {
         "label": "Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD)",
@@ -186,12 +186,12 @@
     {
       "category": "stimulus",
       "file": "stimulus.json",
-      "rows": 70
+      "rows": 72
     },
     {
       "category": "catalog-toegankelijkheid",
       "file": "catalog-toegankelijkheid.json",
-      "rows": 68
+      "rows": 69
     },
     {
       "category": "packaging-metadata",
