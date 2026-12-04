@@ -1,0 +1,71 @@
+/* Sample files of the prototype: what a teacher would open. They are input, written by "another tool":
+   - Tides-unit5.zip   a QTI 3.0.0 package with 8 questions, a test, a shared text, pictures and three things that are not right
+   - salt-marsh.xml    a loose question (no package) with a picture next to it
+   - Year-bank.zip     built at run time with the content-packaging functions of the model: 200 questions, 10 shared texts, 150 media files */
+var QNS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+var FIX = (function () {
+  var ASI300 = 'https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd', ASI301 = 'https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd';
+  function head(root, id, title, asi, extra) { return '<?xml version="1.0" encoding="UTF-8"?>\n<' + root + ' xmlns="' + QNS + '" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="' + QNS + ' ' + asi + '" identifier="' + id + '" title="' + title + '"' + (extra || '') + '>\n'; }
+  /* q: { id, title, lang, stim, img: [src, alt], text, prompt, choices, correct, entry: [before, after, answer] } */
+  function item(q, asi) {
+    var o = head('qti-assessment-item', q.id, q.title, asi || ASI300, ' adaptive="false" time-dependent="false" xml:lang="' + (q.lang || 'en') + '"');
+    o += q.entry ? '  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string">\n    <qti-correct-response><qti-value>' + q.entry[2] + '</qti-value></qti-correct-response>\n  </qti-response-declaration>\n'
+      : '  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">\n    <qti-correct-response><qti-value>' + q.correct + '</qti-value></qti-correct-response>\n  </qti-response-declaration>\n';
+    o += '  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>\n';
+    if (q.stim) o += '  <qti-assessment-stimulus-ref identifier="' + q.stim[0] + '" href="' + q.stim[1] + '" title="' + q.stim[2] + '"/>\n';
+    o += '  <qti-item-body>\n';
+    if (q.text) o += '    <p>' + q.text + '</p>\n';
+    if (q.img) o += '    <p><img src="' + q.img[0] + '" alt="' + q.img[1] + '"/></p>\n';
+    if (q.entry) o += '    <p>' + q.entry[0] + ' <qti-text-entry-interaction response-identifier="RESPONSE" expected-length="4"/> ' + q.entry[1] + '</p>\n';
+    else o += '    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">\n      <qti-prompt>' + q.prompt + '</qti-prompt>\n' + q.choices.map(function (c, i) { return '      <qti-simple-choice identifier="' + 'ABCD'[i] + '">' + c + '</qti-simple-choice>\n'; }).join('') + '    </qti-choice-interaction>\n';
+    return o + '  </qti-item-body>\n  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>\n</qti-assessment-item>\n';
+  }
+  var T = ['the-tide', '../stimuli/the-tide.xml', 'The tide'];
+  var QS = [
+    { id: 'q1', title: 'High and low water', stim: T, img: ['../images/tide-table.png', 'Table with the times of high and low water at Harlingen'], prompt: 'How many times a day is it high water at Harlingen?', choices: ['Once', 'Twice', 'Three times', 'Four times'], correct: 'B' },
+    { id: 'q2', title: 'Why a dike slopes', stim: T, img: ['../images/dike-profile.svg', 'Cross-section of a sea dike with a gentle slope on the sea side'], prompt: 'Why is the sea side of the dike less steep than the land side?', choices: ['It is cheaper to build', 'Waves lose their force on it', 'Sheep can graze there', 'It keeps the sand in place'], correct: 'B' },
+    { id: 'q3', title: 'The Wadden Sea on the map', img: ['../images/wadden-map.svg', 'Map of the north of the Netherlands with the Wadden Sea'], prompt: 'Which letter marks the Wadden Sea?', choices: ['A', 'B', 'C', 'D'], correct: 'C' },
+    { id: 'q4', title: 'Parts of a dike', img: ['../images/dike-profile.svg', 'Cross-section of a sea dike with a gentle slope on the sea side'], prompt: 'What is the top of a dike called?', choices: ['The crest', 'The toe', 'The berm', 'The slope'], correct: 'A' },
+    { id: 'q5', title: 'Spring tide', img: ['../images/spring-tide.png', 'The sun, the earth and the moon in one line'], prompt: 'When is it spring tide?', choices: ['At full moon and new moon', 'At half moon', 'Every Monday', 'In spring only'], correct: 'A' },
+    { id: 'q6', title: 'The flood of 1953', text: 'In the night of 31 January 1953 the dikes in Zeeland broke.', prompt: 'What was built afterwards to protect the land?', choices: ['The Afsluitdijk', 'The Delta Works', 'The Wadden islands', 'The North Sea Canal'], correct: 'E' },
+    { id: 'q7', title: 'Height of the dike', img: ['../images/dike-profile.svg', 'Cross-section of a sea dike with a gentle slope on the sea side'], entry: ['The crest of this dike lies', 'metres above sea level.', '8'] },
+    { id: 'q8', title: 'Ebb or flood', prompt: 'The water is going out. What is this called?', choices: ['Flood', 'Ebb', 'Slack water', 'Surge'], correct: 'B' }
+  ];
+  var stim = head('qti-assessment-stimulus', 'the-tide', 'The tide', ASI300, ' xml:lang="en"') + '  <qti-stylesheet href="../styles/unit.css" type="text/css"/>\n  <qti-stimulus-body>\n    <p>Twice a day the sea rises and falls. This is called the tide. The moon pulls at the water, and the earth turns underneath it.</p>\n    <p>Along the Dutch coast the difference between high and low water is between one and four metres.</p>\n  </qti-stimulus-body>\n</qti-assessment-stimulus>\n';
+  var test = head('qti-assessment-test', 'unit5-test', 'Unit 5 test: Tides and dikes', ASI300) + '  <qti-test-part identifier="part1" navigation-mode="linear" submission-mode="individual">\n    <qti-assessment-section identifier="section1" title="Tides and dikes" visible="true">\n' + QS.map(function (q) { return '      <qti-assessment-item-ref identifier="' + q.id + '" href="../items/' + q.id + '.xml"/>\n'; }).join('') + '    </qti-assessment-section>\n  </qti-test-part>\n</qti-assessment-test>\n';
+  var dike = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" width="360" height="150"><rect width="360" height="150" fill="#f4f7fa"/><path d="M0 110h70l95-55h40l60 55h95v40H0z" fill="#b9c4a0" stroke="#4a5a3a" stroke-width="2"/><path d="M0 92h100l-30 18H0z" fill="#9cc3de"/><path d="M0 92h100" stroke="#2f6f9e" stroke-width="2"/><text x="10" y="84" font-family="sans-serif" font-size="12" fill="#1f4f73">sea</text><text x="300" y="100" font-family="sans-serif" font-size="12" fill="#3a4630">land</text><text x="170" y="46" font-family="sans-serif" font-size="12" fill="#3a4630">8 m</text></svg>\n';
+  var map = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 170" width="360" height="170"><rect width="360" height="170" fill="#cfe3f1"/><path d="M40 170l10-60 50-30 90-10 80 20 50 40 40 40z" fill="#dfe6cf" stroke="#4a5a3a" stroke-width="2"/><path d="M70 62l40-12M130 44l46-6M196 38l44 8" stroke="#4a5a3a" stroke-width="7" stroke-linecap="round"/><g font-family="sans-serif" font-size="14" font-weight="700" fill="#1f2229"><text x="22" y="40">A</text><text x="300" y="30">B</text><text x="150" y="66">C</text><text x="190" y="130">D</text></g></svg>\n';
+  var PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  var CP = 'http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1';
+  var manifest = '<?xml version="1.0" encoding="UTF-8"?>\n<manifest xmlns="' + CP + '" xmlns:cpext="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_extensionv1p2" xmlns:afa="http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0" xmlns:lom="http://ltsc.ieee.org/xsd/LOM" xmlns:qtim="http://www.imsglobal.org/xsd/imsqti_metadata_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="' + CP + ' https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_imscpv1p2_v1p0.xsd" identifier="tides-unit5">\n' +
+    '  <metadata>\n    <schema>QTI Package</schema>\n    <schemaversion>3.0.0</schemaversion>\n    <lom:lom>\n      <lom:general>\n        <lom:title><lom:string language="en">Tides and dikes, unit 5</lom:string></lom:title>\n        <lom:language>en</lom:language>\n      </lom:general>\n    </lom:lom>\n  </metadata>\n  <organizations/>\n  <resources>\n' +
+    '    <resource identifier="RES-unit5-test" type="imsqti_test_xmlv3p0" href="tests/unit5-test.xml">\n      <file href="tests/unit5-test.xml"/>\n' + QS.map(function (q) { return '      <dependency identifierref="RES-' + q.id + '"/>\n'; }).join('') + '    </resource>\n' +
+    QS.map(function (q) {
+      var md = '', files = '      <file href="items/' + q.id + '.xml"/>\n', deps = '';
+      if (q.id === 'q2') md = '      <metadata>\n        <lom:lom>\n          <lom:general>\n            <lom:identifier><lom:entry>q2</lom:entry></lom:identifier>\n            <lom:title><lom:string language="en">Why a dike slopes</lom:string></lom:title>\n            <lom:language>en</lom:language>\n            <lom:keyword><lom:string language="en">dike</lom:string></lom:keyword>\n            <lom:keyword><lom:string language="en">waves</lom:string></lom:keyword>\n          </lom:general>\n          <lom:educational>\n            <lom:typicalAgeRange><lom:string language="en">12-14</lom:string></lom:typicalAgeRange>\n          </lom:educational>\n          <sch:reviewRound xmlns:sch="https://example.org/school-metadata">2</sch:reviewRound>\n        </lom:lom>\n      </metadata>\n';
+      if (q.id === 'q4') md = '      <metadata>\n        <qtim:qtiMetadata>\n          <qtim:interactionType>textEntryInteraction</qtim:interactionType>\n          <qtim:solutionAvailable>true</qtim:solutionAvailable>\n          <qtim:toolName>ItemBank Pro</qtim:toolName>\n          <qtim:toolVendor>Example Software</qtim:toolVendor>\n        </qtim:qtiMetadata>\n      </metadata>\n';
+      if (q.id === 'q1') files += '      <file href="images/tide-table.png"/>\n';
+      if (q.id === 'q3') files += '      <file href="images/wadden-map.svg">\n        <metadata><lom:lom><lom:rights><lom:description><lom:string language="en">Drawn by the geography department</lom:string></lom:description></lom:rights></lom:lom></metadata>\n      </file>\n';
+      if (q.id === 'q5') files += '      <file href="images/spring-tide.png"/>\n';
+      if (q.stim) deps += '      <dependency identifierref="RES-the-tide"/>\n';
+      if (/dike-profile/.test(q.img ? q.img[0] : '') && q.id !== 'q7') deps += '      <dependency identifierref="RES-dike-profile"/>\n';
+      if (q.id === 'q8') deps += '      <dependency identifierref="RES-q8-label"/>\n';
+      return '    <resource identifier="RES-' + q.id + '" type="imsqti_item_xmlv3p0" href="items/' + q.id + '.xml">\n' + md + files + deps + '    </resource>\n';
+    }).join('') +
+    '    <resource identifier="RES-the-tide" type="imsqti_stimulus_xmlv3p0" href="stimuli/the-tide.xml">\n      <file href="stimuli/the-tide.xml"/>\n      <file href="styles/unit.css"/>\n    </resource>\n' +
+    '    <resource identifier="RES-dike-profile" type="webcontent" href="images/dike-profile.svg">\n      <file href="images/dike-profile.svg"/>\n      <cpext:variant identifier="VAR-dike-large" identifierref="RES-dike-profile-large">\n        <cpext:metadata>\n          <afa:accessForAllResource>\n            <afa:accessMode>visual</afa:accessMode>\n            <afa:displayTransformability>font-size</afa:displayTransformability>\n          </afa:accessForAllResource>\n        </cpext:metadata>\n      </cpext:variant>\n    </resource>\n' +
+    '    <resource identifier="RES-dike-profile-large" type="webcontent" href="images/dike-profile-large.svg">\n      <file href="images/dike-profile-large.svg"/>\n    </resource>\n' +
+    '    <resource identifier="RES-q8-label" type="resourcemetadata/xml" href="metadata/q8-label.xml">\n      <file href="metadata/q8-label.xml"/>\n    </resource>\n' +
+    '    <resource identifier="RES-results-2025" type="imsqti_usagedata_xmlv3p0" href="results/usage-2025.xml">\n      <file href="results/usage-2025.xml"/>\n    </resource>\n' +
+    '  </resources>\n</manifest>\n';
+  var q8label = '<?xml version="1.0" encoding="UTF-8"?>\n<lom xmlns="http://ltsc.ieee.org/xsd/LOM">\n  <general>\n    <identifier><entry>q8</entry></identifier>\n    <title><string language="en">Ebb or flood</string></title>\n    <description><string language="en">Checks whether the student knows the words ebb and flood.</string></description>\n    <keyword><string language="en">ebb</string></keyword>\n  </general>\n</lom>\n';
+  var usage = '<?xml version="1.0" encoding="UTF-8"?>\n<usageData xmlns="http://www.imsglobal.org/xsd/imsqti_usagedata_v3p0"/>\n';
+  var tides = { 'imsmanifest.xml': manifest, 'tests/unit5-test.xml': test, 'stimuli/the-tide.xml': stim, 'styles/unit.css': '.qti-shared-stimulus p { line-height: 1.6; }\n',
+    'images/dike-profile.svg': dike, 'images/dike-profile-large.svg': dike.replace(/font-size="12"/g, 'font-size="20"'), 'images/wadden-map.svg': map, 'images/tide-table.png': { b64: PNG }, 'images/storm-surge-old.png': { b64: PNG },
+    'metadata/q8-label.xml': q8label, 'results/usage-2025.xml': usage };
+  QS.forEach(function (q) { tides['items/' + q.id + '.xml'] = item(q); });
+  var loose = { 'salt-marsh.xml': item({ id: 'salt-marsh', title: 'Plants of the salt marsh', img: ['salt-marsh.svg', 'A salt marsh at low water with sea lavender in flower'], prompt: 'Why can sea lavender grow on a salt marsh?', choices: ['It needs no water', 'It can cope with salt', 'It grows under water', 'It is planted every year'], correct: 'B' }, ASI301),
+    'salt-marsh.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 130" width="360" height="130"><rect width="360" height="130" fill="#dbe9f2"/><path d="M0 90c60-14 120 10 180-4s120-10 180 0v44H0z" fill="#a9b98a"/><g stroke="#6b4f8a" stroke-width="3" stroke-linecap="round"><path d="M70 92v-18M120 96v-22M210 90v-20M290 94v-18"/></g><g fill="#8a6bb0"><circle cx="70" cy="70" r="5"/><circle cx="120" cy="70" r="5"/><circle cx="210" cy="66" r="5"/><circle cx="290" cy="72" r="5"/></g></svg>\n' };
+  return { tides: tides, loose: loose, item: item, ASI301: ASI301, dike: dike, PNG: PNG,
+    topics: ['Tides', 'Dikes', 'Rivers', 'Polders', 'Climate', 'Maps', 'Soil', 'Coast', 'Delta', 'Harbours'] };
+})();
