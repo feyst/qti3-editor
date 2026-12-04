@@ -14,6 +14,7 @@ import { attachMenu, commandOf, kindOf } from './registry';
 import { removeGap } from './gapMatch';
 import { makePlain } from './hottext';
 import { applyOp } from './textShared';
+import { a11yMenuEntries } from '../../a11y';
 
 /**
  * The object menu (Shift+F10 / Menu key; vlak.md section 3, interacties.md 1.1, 2.x, 4.1). The
@@ -236,6 +237,7 @@ export function menuEntries(
   const firstControl = kind?.firstControl ?? null;
   const isObject = type === 'interaction' || type.endsWith('_interaction');
   return [
+    ...a11yMenuEntries(view, env, pos),
     ...blockEntries(view, env, pos, node, firstControl),
     ...(isObject ? objectEntries(view, env, pos) : []),
     ...reserved('editor.menu.properties'),

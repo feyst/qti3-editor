@@ -1,5 +1,7 @@
 import {
+  allowedRoles,
   ALL_CLASSES,
+  CONTENT_ROLE_ATTRIBUTE,
   blockLabel,
   classesFor,
   hasClass,
@@ -17,6 +19,10 @@ import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { editorT, type AppTextKey } from './editorTexts';
 import { Row, setAttrs, TextRow, type Selected } from './propsParts';
+import { AltTextPanel } from './a11y/AltTextPanel';
+import { AllAriaAttributes, AriaStateRows } from './a11y/AriaRows';
+import { CatalogSection } from './a11y/CatalogSection';
+import { BlockSuppressRow, SpeechSection, suppressCount } from './a11y/SpeechSection';
 import { InteractionAccessibility, InteractionProperties } from './interactionProps';
 import type { Doc } from './store';
 
@@ -115,9 +121,6 @@ export const ARIA_ROLES: readonly string[] = [
   'treegrid',
   'treeitem',
 ];
-const HEADING_ROLES = ['heading', 'tab', 'presentation'];
-
-const SUPPRESS_TTS = 'data-qti-suppress-tts';
 
 const GROUP_KEY: Record<CuratedClass['group'], AppTextKey> = {
   Look: 'page.props.group.look',
@@ -174,7 +177,9 @@ export function accessibilityCount(doc: Doc, editor: PageEditor | null): number 
   if (attrString(node, 'role') !== '') n += 1;
   if ((aria['aria-label'] ?? '') !== '') n += 1;
   if ((aria['aria-describedby'] ?? '') !== '') n += 1;
-  if (data[SUPPRESS_TTS] === 'true') n += 1;
+  if ((aria['aria-live'] ?? '') !== '' || (aria['aria-hidden'] ?? '') !== '') n += 1;
+  if ((data[CONTENT_ROLE_ATTRIBUTE] ?? '') !== '') n += 1;
+  n += suppressCount(node);
   if (node.type.name === 'image' && attrString(node, 'alt') !== '') n += 1;
   return n;
 }
@@ -383,56 +388,6 @@ function HeadingFields({ sel }: { sel: Selected }) {
   );
 }
 
-function ImageFields({ sel }: { sel: Selected }) {
-  const alt = attrString(sel.node, 'alt');
-  const needs = sel.node.attrs['needsDescription'] === true;
-  const decorative = alt === '' && !needs;
-  return (
-    <>
-      <Row
-        id="page.image.description"
-        label={editorT('page.props.description')}
-        {...(needs ? { extra: { error: editorT('page.props.altRequired') } } : {})}
-      >
-        {(f) => (
-          <textarea
-            {...f}
-            className="qe-input"
-            rows={3}
-            disabled={decorative}
-            value={alt}
-            onChange={(e) => {
-              setAttrs(sel.editor, sel.pos, {
-                alt: e.target.value,
-                needsDescription: e.target.value.trim() === '',
-              });
-            }}
-          />
-        )}
-      </Row>
-      <Row id="page.image.decorative" label={editorT('page.props.decorative')}>
-        {(f) => (
-          <input
-            {...f}
-            type="checkbox"
-            className="qe-checkbox"
-            checked={decorative}
-            onChange={(e) => {
-              setAttrs(
-                sel.editor,
-                sel.pos,
-                e.target.checked
-                  ? { alt: '', needsDescription: false }
-                  : { alt: '', needsDescription: true },
-              );
-            }}
-          />
-        )}
-      </Row>
-    </>
-  );
-}
-
 function OwnFields({ sel }: { sel: Selected }) {
   const { node, pos, editor } = sel;
   const set = (attrs: Record<string, unknown>) => {
@@ -631,10 +586,11 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
     const own = InteractionAccessibility({ sel });
     if (own) return own;
   }
-  const { aria, data } = common(node);
+  const { aria } = common(node);
   const role = attrString(node, 'role');
   const heading = node.type.name === 'heading';
-  const roles = heading ? HEADING_ROLES : ARIA_ROLES;
+  // ARIA-01 / ARIA-02: only the roles this element may have.
+  const roles = allowedRoles(node.type.name, ARIA_ROLES);
   const describedBy = aria['aria-describedby'] ?? '';
   const ids = idsOf(editor, pos);
   const setAria = (name: string, value: string) => {
@@ -643,82 +599,72 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
     setAttrs(editor, pos, { aria: next });
   };
   return (
-    <PropertySection
-      title={editorT('page.props.accessibility')}
-      count={accessibilityCount(doc, editor)}
-    >
-      <TextRow
-        id="page.ariaLabel"
-        label={editorT('page.props.screenReaderLabel')}
-        value={aria['aria-label'] ?? ''}
-        onChange={(v) => {
-          setAria('aria-label', v);
-        }}
-      />
-      <Row
-        id="page.role"
-        label={editorT('page.props.role')}
-        {...(heading ? { extra: { hint: editorT('page.props.noRoleHere') } } : {})}
+    <>
+      <PropertySection
+        title={editorT('page.props.accessibility')}
+        count={accessibilityCount(doc, editor)}
       >
-        {(f) => (
-          <select
-            {...f}
-            className="qe-input"
-            value={role}
-            onChange={(e) => {
-              setAttrs(editor, pos, { role: e.target.value === '' ? null : e.target.value });
-            }}
-          >
-            <option value="">{editorT('page.props.noRole')}</option>
-            {role !== '' && !roles.includes(role) ? <option value={role}>{role}</option> : null}
-            {roles.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-        )}
-      </Row>
-      <Row id="page.describedBy" label={editorT('page.props.describedBy')}>
-        {(f) => (
-          <select
-            {...f}
-            className="qe-input"
-            value={describedBy}
-            onChange={(e) => {
-              setAria('aria-describedby', e.target.value);
-            }}
-          >
-            <option value="">{editorT('page.props.noRole')}</option>
-            {describedBy !== '' && !ids.includes(describedBy) ? (
-              <option value={describedBy}>{describedBy}</option>
-            ) : null}
-            {ids.map((id) => (
-              <option key={id} value={id}>
-                {id}
-              </option>
-            ))}
-          </select>
-        )}
-      </Row>
-      <Row id="page.suppressTts" label={editorT('page.props.doNotRead')}>
-        {(f) => (
-          <input
-            {...f}
-            type="checkbox"
-            className="qe-checkbox"
-            checked={data[SUPPRESS_TTS] === 'true'}
-            onChange={(e) => {
-              const next = Object.fromEntries(
-                Object.entries(data).filter(([k]) => k !== SUPPRESS_TTS),
-              );
-              if (e.target.checked) next[SUPPRESS_TTS] = 'true';
-              setAttrs(editor, pos, { data: next });
-            }}
-          />
-        )}
-      </Row>
-      {node.type.name === 'image' ? <ImageFields sel={sel} /> : null}
-    </PropertySection>
+        <TextRow
+          id="page.ariaLabel"
+          label={editorT('page.props.screenReaderLabel')}
+          value={aria['aria-label'] ?? ''}
+          onChange={(v) => {
+            setAria('aria-label', v);
+          }}
+        />
+        <Row
+          id="page.role"
+          label={editorT('page.props.role')}
+          {...(heading ? { extra: { hint: editorT('page.props.noRoleHere') } } : {})}
+        >
+          {(f) => (
+            <select
+              {...f}
+              className="qe-input"
+              value={role}
+              onChange={(e) => {
+                setAttrs(editor, pos, { role: e.target.value === '' ? null : e.target.value });
+              }}
+            >
+              <option value="">{editorT('page.props.noRole')}</option>
+              {role !== '' && !roles.includes(role) ? <option value={role}>{role}</option> : null}
+              {roles.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          )}
+        </Row>
+        <Row id="page.describedBy" label={editorT('page.props.describedBy')}>
+          {(f) => (
+            <select
+              {...f}
+              className="qe-input"
+              value={describedBy}
+              onChange={(e) => {
+                setAria('aria-describedby', e.target.value);
+              }}
+            >
+              <option value="">{editorT('page.props.noRole')}</option>
+              {describedBy !== '' && !ids.includes(describedBy) ? (
+                <option value={describedBy}>{describedBy}</option>
+              ) : null}
+              {ids.map((id) => (
+                <option key={id} value={id}>
+                  {id}
+                </option>
+              ))}
+            </select>
+          )}
+        </Row>
+        <AriaStateRows sel={sel} />
+        <BlockSuppressRow sel={sel} />
+        {node.type.name === 'image' ? <AltTextPanel sel={sel} doc={doc} /> : null}
+      </PropertySection>
+      <AllAriaAttributes sel={sel} />
+      <CatalogSection sel={sel} />
+      <SpeechSection sel={sel} />
+    </>
   );
 }

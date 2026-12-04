@@ -1,4 +1,4 @@
-# Stand van het team — 2026-12-04
+# Stand van het team — 2026-12-04 (limiet bereikt ±16:45; zie git log en docs/team/*.md)
 
 Commits doet alleen de lead. Elk teamlid houdt `docs/team/<naam>.md` bij. Na een sessieherstart:
 WIP committen, teamleden opnieuw spawnen met hun overdrachtsbestand.
@@ -14,13 +14,13 @@ WIP-commit "pause checkpoint" van 2026-11-30; zie per teamlid de sectie Bezig.
 | 2 Documentvlak | ADR 0019, gebouwd |
 | 3a/3b/3c Interacties | ADR 0023/0027/0032; 3a gebouwd, 3b af (e2e-volledig nog te bevestigen, frontend-editor), 3c in aanbouw (frontend-overig) |
 | 4 Scoring | ADR 0034, definitief + `scoring.md`; nog te bouwen |
-| 5 Feedback | B, C, D binnen; `jury-anon/` klaar; **jury bezig** (was bij pad 4 van ontwerp 1) |
-| 6 Template-items | B, C binnen; D (ontwerper-d) in WIP → daarna jury |
-| 7 Toegankelijkheid | A, B, C binnen; `jury-anon/` klaar; jury na stap 5 |
-| 8 Toets-samensteller | B, C binnen; A (ontwerper-a) in WIP → daarna jury |
-| 9 Stimuli | Brief klaar; C binnen; B (ontwerper-b) in WIP; derde variant toe te wijzen |
-| 10 Pakketten | Brief klaar; C (ontwerper-c) net gestart |
-| 11 Preview/validatie | Spec-brief en UX-brief klaar; varianten na stap 8–10 |
+| 5 Feedback | Besloten: ADR 0042 |
+| 6 Template-items | Besloten: ADR 0045 |
+| 7 Toegankelijkheid | Besloten: ADR 0043; bouw loopt (frontend-overig) |
+| 8 Toets-samensteller | Besloten: ADR 0046 |
+| 9 Stimuli | B, C, D binnen; jury-anon nog te maken → spec-oordeel → jury |
+| 10 Pakketten | B, C binnen; D (ontwerper-d) bezig |
+| 11 Preview/validatie | A, C binnen; B (ontwerper-b) bezig |
 
 Anonimisering: mapping ontwerp-n → variant staat alleen bij de lead (niet in de repo).
 

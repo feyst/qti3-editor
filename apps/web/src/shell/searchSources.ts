@@ -7,6 +7,7 @@ import { focusSoon } from './focus';
 import { STRUCTURE_NODES } from './structure';
 import { activeDoc, type ShellStore } from './store';
 import type { ShellController } from './controller';
+import { useScoringStore } from './scoring/state';
 
 /** Menu path of every command, e.g. "File › Export › Package as .zip…". */
 function menuPaths(t: TFunction): Map<string, string> {
@@ -70,12 +71,25 @@ export function createSearchSources(
           id,
           kind: 'property',
           label: controlLabel(info, t),
-          detail: t(info.where === 'item' ? 'props.tabs.item' : 'props.tabs.properties'),
+          detail:
+            info.where === 'scoring'
+              ? t('menu.view.scoring')
+              : t(info.where === 'item' ? 'props.tabs.item' : 'props.tabs.properties'),
           qtiNames: [qtiName(id), info.xsdPath],
           disabled: !available,
           perform: () => {
             const current = activeDoc(store.getState());
             if (!current) return;
+            if (info.where === 'scoring') {
+              useScoringStore
+                .getState()
+                .patch(current.id, {
+                  tab: id.startsWith('scoringview.rule') ? 'rules' : 'variables',
+                });
+              controller.setView('scoring');
+              focusSoon(() => controlEl(id), controller.focusDocument);
+              return;
+            }
             store.getState().update(current.id, (d) => {
               if (d.view === 'preview') d.view = 'page';
               d.selection = needsQuestion ? { kind: 'page' } : { kind: 'item' };

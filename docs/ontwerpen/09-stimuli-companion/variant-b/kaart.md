@@ -63,7 +63,7 @@ vraag brengt je terug, zoals in Word.
 | `data-*` | Gelezen en bewaard | Ontwerp |
 | Meerdere per item | Pad 4: *Bee facts* naast *The life of a bee* in q3 | Klikbaar |
 | `data-stimulus-idref` + `class="qti-shared-stimulus"` (`impl` §3.7) | *Place…* › *Above the question*, of *Show it here* bij maken: een lege `div` op die plek | Klikbaar |
-| Naast de vraag | *Place…* › *Left/Right of the question*: `qti-layout-row` met twee `qti-layout-col6` | Klikbaar |
+| Naast de vraag (ADR 0040) | *Place…* › *Left/Right of the question*: `qti-layout-row` met twee kolommen; de docking-`div` alleen in de stimuluskolom. *Width of the shared text*: 4/8, 5/7, 6/6 (standaard), 7/5, 8/4, altijd samen 12, geen offsets. Dialoog en Properties zeggen dat een player zonder lay-out-CSS links boven en rechts onder de vraag zet | Klikbaar |
 | Zonder plaats | *Where the player decides*: alleen de ref, geen `div`; het vel toont hem bovenaan met dat label | Klikbaar |
 
 ## Companion materials (`info§5.33`), voor één of meer vragen

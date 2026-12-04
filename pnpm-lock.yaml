@@ -310,6 +310,9 @@ importers:
         specifier: workspace:*
         version: link:../xmllint-runner
     devDependencies:
+      '@qti3-editor/platform':
+        specifier: workspace:*
+        version: link:../platform
       '@types/node':
         specifier: 24.19.2
         version: 24.19.2

@@ -671,7 +671,9 @@ function mapProblems(val, docs, title) {
   });
   /* a missing file that a question shows is one thing to solve, not two */
   out = out.filter(function (o) { return !(o.type === 'listed' && out.some(function (m) { return m.type === 'missing' && m.path === o.path; })); });
-  var rank = { e: 0, w: 1, n: 2 }; return out.sort(function (a, b) { return rank[a.sev] - rank[b.sev]; });
+  /* errors first; within a severity the files of the package before what is inside a document. The order does not depend on the order the model reports in. */
+  var rank = { e: 0, w: 1, n: 2 }, kind = { missing: 0, listed: 1, stray: 2, doc: 3 }; out.forEach(function (o, i) { o.n = i; });
+  return out.sort(function (a, b) { return rank[a.sev] - rank[b.sev] || kind[a.type] - kind[b.type] || a.n - b.n; });
 }
 function probs() {
   if (PROBS && PROBS.rev === S.rev && PROBS.pkg === S.pkg) return PROBS.list;

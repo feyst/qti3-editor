@@ -1,0 +1,681 @@
+import {
+  cardProblem,
+  cardOf,
+  catalogBlockName,
+  extSupportName,
+  isExtSupport,
+  mimeTypeOfPath,
+  SUPPORT_GROUPS,
+  SUPPORTS,
+  supportInfo,
+  supportLabelKey,
+  type CardData,
+  type CardInput,
+  type CatalogTarget,
+  type DialogRequest,
+  type EntryInput,
+} from '@qti3-editor/editor';
+import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
+import { useState } from 'react';
+import { useShell } from '../context';
+import { editorT } from '../editorTexts';
+import type { Doc } from '../store';
+import {
+  commitCard,
+  dropCard,
+  targetCatalog,
+  unlinkedPlaces,
+  type CatalogHost,
+} from './catalogActions';
+import { LangPicker, languageName } from './LangPicker';
+import { useCatalogHost } from './useCatalogHost';
+import './a11y.css';
+
+type Request = Extract<DialogRequest, { kind: 'catalog' }>;
+
+const kindName = (support: string): string => {
+  const { key, params } = supportLabelKey(support);
+  return editorT(key, params);
+};
+
+/** Name of what the target is: `paragraph 2`, or the quoted word. */
+export function targetName(target: CatalogTarget): string {
+  if (target.kind === 'word') return `“${target.text}”`;
+  return catalogBlockName(editorT, target);
+}
+
+/** The catalog dialog: alternatives of a block or word, glossary entry, translations (ADR 0043). */
+export function CatalogDialog({ doc, request }: { doc: Doc; request: Request }) {
+  const host = useCatalogHost(doc);
+  if (!host) return null;
+  if (request.mode === 'glossary' && request.target.kind === 'word')
+    return <GlossaryDialog doc={doc} host={host} target={request.target} />;
+  if (request.mode === 'translate' && request.target.kind === 'word')
+    return <TranslateDialog doc={doc} host={host} target={request.target} />;
+  return (
+    <AlternativeDialog
+      key={request.support ?? 'new'}
+      doc={doc}
+      host={host}
+      target={request.target}
+      {...(request.support ? { support: request.support } : {})}
+    />
+  );
+}
+
+/** Closes the dialog and puts the focus back in the page (the word or block that was changed). */
+function useFinish(doc: Doc, host: CatalogHost) {
+  const { controller } = useShell();
+  return (announce?: string) => {
+    controller.page.closeDialog(doc.id);
+    if (announce) controller.announce(announce);
+    window.requestAnimationFrame(() => {
+      host.editor.focus();
+    });
+  };
+}
+
+// ---- alternative -----------------------------------------------------------------------------
+
+type FieldKind = 'file' | 'text';
+
+function AlternativeDialog({
+  doc,
+  host,
+  target,
+  support: editing,
+}: {
+  doc: Doc;
+  host: CatalogHost;
+  target: CatalogTarget;
+  support?: string;
+}) {
+  const { env, store } = useShell();
+  const finish = useFinish(doc, host);
+  const { catalog } = targetCatalog(host, target);
+  const have = new Set(catalog?.cards.map((c) => c.support) ?? []);
+  const card: CardData | null = editing ? cardOf(catalog, editing) : null;
+  const firstFree = SUPPORTS.find((s) => !have.has(s.id))?.id ?? 'ext:';
+  const [support, setSupport] = useState(editing ?? firstFree);
+  const [ownName, setOwnName] = useState('');
+  const [text, setText] = useState(card?.text ?? '');
+  const [href, setHref] = useState(card?.files[0]?.href ?? '');
+  const [mime, setMime] = useState(card?.files[0]?.mimeType ?? '');
+  const [lang, setLang] = useState(card?.lang ?? '');
+  const [error, setError] = useState<string | null>(null);
+
+  const own = support === 'ext:';
+  const resolved = own ? extSupportName(ownName) : support;
+  const kind: FieldKind = supportInfo(own ? 'ext:x' : support).kind;
+  const name = targetName(target);
+  const quoted = target.kind === 'word' ? target.text : target.excerpt;
+
+  const buildInput = (): CardInput | null => {
+    if (resolved === '') {
+      setError(editorT('a11y.catalog.alt.ownHint'));
+      return null;
+    }
+    const base: CardInput = { support: resolved, ...(lang.trim() ? { lang: lang.trim() } : {}) };
+    let input: CardInput;
+    if (card && card.entries.length > 0) {
+      // Language versions are kept as they are; only the language of the card can change here.
+      const entries: EntryInput[] = card.entries.map((e, i) => ({
+        from: i,
+        lang: e.lang,
+        isDefault: e.isDefault,
+      }));
+      input = { ...base, entries };
+    } else if (kind === 'file') {
+      const type = mime.trim() || mimeTypeOfPath(href);
+      input = { ...base, files: href.trim() === '' ? [] : [{ href: href.trim(), mimeType: type }] };
+      if (text.trim() !== '' || card?.text) input = { ...input, text };
+    } else {
+      input = { ...base, text };
+    }
+    const problem = cardProblem(input);
+    if (problem) {
+      setError(editorT(`editor.catalog.problem.${problem}`));
+      return null;
+    }
+    return input;
+  };
+
+  const apply = () => {
+    const input = buildInput();
+    if (!input) return;
+    const result = commitCard(host, target, input);
+    if (!result.ok) {
+      setError(editorT('editor.catalog.problem.empty'));
+      return;
+    }
+    finish(
+      editorT(card ? 'a11y.catalog.alt.saved' : 'a11y.catalog.alt.added', {
+        kind: kindName(resolved),
+        name,
+      }),
+    );
+  };
+
+  const remove = () => {
+    if (!card) return;
+    const r = dropCard(host, target, card.support);
+    if (!r.ok) return;
+    finish(
+      editorT(r.catalogGone ? 'a11y.catalog.alt.removedAll' : 'a11y.catalog.alt.removed', {
+        kind: kindName(card.support),
+        name,
+      }),
+    );
+  };
+
+  const buttons: DialogButton[] = [
+    {
+      id: 'ok',
+      label: editorT(card ? 'a11y.catalog.alt.save' : 'a11y.catalog.alt.add'),
+      role: 'default',
+      onPress: apply,
+      keepOpen: true,
+    },
+    { id: 'cancel', label: editorT('page.cancel'), role: 'cancel' },
+    ...(card
+      ? [
+          {
+            id: 'remove',
+            label: editorT('a11y.catalog.alt.remove'),
+            role: 'destructive' as const,
+            onPress: remove,
+            keepOpen: true,
+          },
+        ]
+      : []),
+  ];
+
+  const edit = (s: string) => {
+    store.getState().update(doc.id, (d) => {
+      d.page.dialog = { kind: 'catalog', mode: 'alternative', target, support: s };
+    });
+  };
+
+  return (
+    <ShellDialog
+      isOpen
+      title={editorT('a11y.catalog.alt.title', { name })}
+      os={env.os}
+      buttons={buttons}
+      onClose={() => {
+        finish();
+      }}
+      dialogId="catalog-alternative"
+    >
+      <div className="qe-a11y-stack">
+        <p className="qe-a11y-hint">
+          {editorT(
+            target.kind === 'word' ? 'a11y.catalog.alt.introWord' : 'a11y.catalog.alt.intro',
+            {
+              text: quoted,
+            },
+          )}
+        </p>
+        {!editing && have.size > 0 ? (
+          <div role="group" aria-label={editorT('a11y.catalog.alt.here')}>
+            <span className="qe-field-label">{editorT('a11y.catalog.alt.here')}</span>
+            <ul className="qe-a11y-list">
+              {[...have].map((s) => (
+                <li key={s}>
+                  <button
+                    type="button"
+                    className="qe-btn qe-a11y-btn"
+                    onClick={() => {
+                      edit(s);
+                    }}
+                  >
+                    {editorT('a11y.catalog.alt.edit', { kind: kindName(s) })}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <label className="qe-field">
+          <span className="qe-field-label">{editorT('a11y.catalog.alt.kind')}</span>
+          <select
+            className="qe-input"
+            data-control-id="catalog.alt.support"
+            data-autofocus={!card || undefined}
+            disabled={card !== null}
+            value={support}
+            onChange={(e) => {
+              setSupport(e.target.value);
+              setError(null);
+            }}
+          >
+            {SUPPORT_GROUPS.map((g) => (
+              <optgroup key={g} label={editorT(`editor.catalog.group.${g}`)}>
+                {SUPPORTS.filter((s) => s.group === g).map((s) => (
+                  <option key={s.id} value={s.id} disabled={have.has(s.id) && s.id !== support}>
+                    {have.has(s.id) && s.id !== support
+                      ? editorT('a11y.catalog.alt.already', { kind: kindName(s.id) })
+                      : kindName(s.id)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+            <optgroup label={editorT('editor.catalog.group.own')}>
+              <option value="ext:">{editorT('a11y.catalog.alt.own')}</option>
+              {editing && isExtSupport(editing) ? (
+                <option value={editing}>{kindName(editing)}</option>
+              ) : null}
+            </optgroup>
+          </select>
+        </label>
+        {own ? (
+          <label className="qe-field">
+            <span className="qe-field-label">{editorT('a11y.catalog.alt.ownName')}</span>
+            <input
+              type="text"
+              className="qe-input"
+              data-control-id="catalog.alt.ownName"
+              aria-describedby="qe-alt-own-hint"
+              value={ownName}
+              onChange={(e) => {
+                setOwnName(e.target.value);
+                setError(null);
+              }}
+            />
+            <span id="qe-alt-own-hint" className="qe-a11y-hint">
+              {editorT('a11y.catalog.alt.ownHint')}
+            </span>
+          </label>
+        ) : null}
+        {card && card.entries.length > 0 ? (
+          <ul className="qe-a11y-list">
+            {card.entries.map((e) => (
+              <li key={e.lang + e.text}>
+                {languageName(e.lang) || e.lang}: {e.text}
+              </li>
+            ))}
+          </ul>
+        ) : kind === 'file' ? (
+          <>
+            <label className="qe-field">
+              <span className="qe-field-label">{editorT('a11y.catalog.alt.file')}</span>
+              <input
+                type="text"
+                className="qe-input"
+                data-control-id="catalog.alt.file"
+                aria-describedby="qe-alt-file-hint"
+                value={href}
+                onChange={(e) => {
+                  setHref(e.target.value);
+                  setMime(mimeTypeOfPath(e.target.value));
+                  setError(null);
+                }}
+              />
+              <span id="qe-alt-file-hint" className="qe-a11y-hint">
+                {editorT('a11y.catalog.alt.fileHint')}
+              </span>
+            </label>
+            <label className="qe-field">
+              <span className="qe-field-label">{editorT('a11y.catalog.alt.mimeType')}</span>
+              <input
+                type="text"
+                className="qe-input"
+                data-control-id="catalog.alt.mimeType"
+                aria-describedby="qe-alt-mime-hint"
+                value={mime}
+                onChange={(e) => {
+                  setMime(e.target.value);
+                  setError(null);
+                }}
+              />
+              <span id="qe-alt-mime-hint" className="qe-a11y-hint">
+                {editorT('a11y.catalog.alt.mimeHint')}
+              </span>
+            </label>
+          </>
+        ) : (
+          <label className="qe-field">
+            <span className="qe-field-label">{editorT('a11y.catalog.alt.text')}</span>
+            <textarea
+              className="qe-input"
+              rows={4}
+              data-control-id="catalog.alt.text"
+              data-autofocus={card !== null || undefined}
+              aria-describedby={card?.rich ? 'qe-alt-rich' : undefined}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                setError(null);
+              }}
+            />
+            {card?.rich ? (
+              <span id="qe-alt-rich" className="qe-a11y-hint">
+                {editorT('a11y.catalog.alt.richNote')}
+              </span>
+            ) : null}
+          </label>
+        )}
+        <LangPicker
+          controlId="catalog.alt.lang"
+          label={editorT('a11y.catalog.alt.language')}
+          value={lang}
+          onChange={setLang}
+          allowNone
+        />
+        {error ? (
+          <p role="alert" className="qe-error">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </ShellDialog>
+  );
+}
+
+// ---- glossary --------------------------------------------------------------------------------
+
+function GlossaryDialog({
+  doc,
+  host,
+  target,
+}: {
+  doc: Doc;
+  host: CatalogHost;
+  target: Extract<CatalogTarget, { kind: 'word' }>;
+}) {
+  const { env } = useShell();
+  const finish = useFinish(doc, host);
+  const { catalog } = targetCatalog(host, target);
+  const card = cardOf(catalog, 'glossary-on-screen');
+  const others = unlinkedPlaces(host, target);
+  const [definition, setDefinition] = useState(card?.text ?? '');
+  const [also, setAlso] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const apply = () => {
+    const input: CardInput = { support: 'glossary-on-screen', text: definition };
+    const problem = cardProblem(input);
+    if (problem) {
+      setError(
+        editorT('a11y.catalog.glossary.definition') +
+          ': ' +
+          editorT(`editor.catalog.problem.${problem}`),
+      );
+      return;
+    }
+    const r = commitCard(host, target, input, { alsoLink: also && others > 0 });
+    if (!r.ok) return;
+    const places = r.linked;
+    finish(
+      card
+        ? editorT('a11y.catalog.glossary.saved', { word: target.text })
+        : places > 1
+          ? editorT('a11y.catalog.glossary.added', { word: target.text, count: places })
+          : editorT('a11y.catalog.glossary.addedOne', { word: target.text }),
+    );
+  };
+  const remove = () => {
+    if (!dropCard(host, target, 'glossary-on-screen').ok) return;
+    finish(editorT('a11y.catalog.glossary.removed', { word: target.text }));
+  };
+  const buttons: DialogButton[] = [
+    {
+      id: 'ok',
+      label: editorT(card ? 'a11y.catalog.glossary.save' : 'a11y.catalog.glossary.add'),
+      role: 'default',
+      onPress: apply,
+      keepOpen: true,
+    },
+    { id: 'cancel', label: editorT('page.cancel'), role: 'cancel' },
+    ...(card
+      ? [
+          {
+            id: 'remove',
+            label: editorT('a11y.catalog.glossary.remove'),
+            role: 'destructive' as const,
+            onPress: remove,
+            keepOpen: true,
+          },
+        ]
+      : []),
+  ];
+  return (
+    <ShellDialog
+      isOpen
+      title={editorT(card ? 'a11y.catalog.glossary.titleEdit' : 'a11y.catalog.glossary.title', {
+        word: target.text,
+      })}
+      os={env.os}
+      buttons={buttons}
+      onClose={() => {
+        finish();
+      }}
+      dialogId="catalog-glossary"
+    >
+      <div className="qe-a11y-stack">
+        <label className="qe-field">
+          <span className="qe-field-label">{editorT('a11y.catalog.glossary.definition')}</span>
+          <textarea
+            className="qe-input"
+            rows={3}
+            data-control-id="catalog.glossary.definition"
+            data-autofocus
+            aria-invalid={error ? true : undefined}
+            value={definition}
+            onChange={(e) => {
+              setDefinition(e.target.value);
+              setError(null);
+            }}
+          />
+        </label>
+        {others > 0 ? (
+          <label className="qe-a11y-check">
+            <input
+              type="checkbox"
+              className="qe-checkbox"
+              data-control-id="catalog.glossary.also"
+              checked={also}
+              onChange={(e) => {
+                setAlso(e.target.checked);
+              }}
+            />
+            <span>
+              {editorT(
+                others === 1 ? 'a11y.catalog.glossary.alsoOne' : 'a11y.catalog.glossary.also',
+                {
+                  count: others,
+                  word: target.text,
+                },
+              )}
+            </span>
+          </label>
+        ) : null}
+        {error ? (
+          <p role="alert" className="qe-error">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </ShellDialog>
+  );
+}
+
+// ---- translations ----------------------------------------------------------------------------
+
+interface Row {
+  from: number | undefined;
+  lang: string;
+  text: string;
+  isDefault: boolean;
+}
+
+function TranslateDialog({
+  doc,
+  host,
+  target,
+}: {
+  doc: Doc;
+  host: CatalogHost;
+  target: Extract<CatalogTarget, { kind: 'word' }>;
+}) {
+  const { env } = useShell();
+  const finish = useFinish(doc, host);
+  const { catalog } = targetCatalog(host, target);
+  const card = cardOf(catalog, 'keyword-translation');
+  const [rows, setRows] = useState<Row[]>(
+    card && card.entries.length > 0
+      ? card.entries.map((e, i) => ({
+          from: i,
+          lang: e.lang,
+          text: e.text,
+          isDefault: e.isDefault,
+        }))
+      : [{ from: undefined, lang: 'es', text: '', isDefault: true }],
+  );
+  const [error, setError] = useState<string | null>(null);
+  const patch = (i: number, change: Partial<Row>) => {
+    setRows((rs) => rs.map((r, k) => (k === i ? { ...r, ...change } : r)));
+    setError(null);
+  };
+
+  const apply = () => {
+    const filled = rows.filter((r) => r.text.trim() !== '');
+    const entries: EntryInput[] = filled.map((r) => ({
+      ...(r.from === undefined ? {} : { from: r.from }),
+      lang: r.lang,
+      isDefault: r.isDefault,
+      text: r.text,
+    }));
+    if (entries.length === 0) {
+      setError(editorT('editor.catalog.problem.empty'));
+      return;
+    }
+    const input: CardInput = { support: 'keyword-translation', entries };
+    const problem = cardProblem(input);
+    if (problem) {
+      setError(editorT(`editor.catalog.problem.${problem}`));
+      return;
+    }
+    if (!commitCard(host, target, input).ok) return;
+    const languages = entries.map((e) => languageName(e.lang) || e.lang).join(', ');
+    finish(
+      entries.length === 1
+        ? editorT('a11y.catalog.translate.doneOne', { word: target.text, languages })
+        : editorT('a11y.catalog.translate.done', {
+            word: target.text,
+            count: entries.length,
+            languages,
+          }),
+    );
+  };
+  const removeAll = () => {
+    if (!dropCard(host, target, 'keyword-translation').ok) return;
+    finish(editorT('a11y.catalog.translate.removed', { word: target.text }));
+  };
+  const buttons: DialogButton[] = [
+    {
+      id: 'ok',
+      label: editorT('a11y.catalog.translate.save'),
+      role: 'default',
+      onPress: apply,
+      keepOpen: true,
+    },
+    { id: 'cancel', label: editorT('page.cancel'), role: 'cancel' },
+    ...(card
+      ? [
+          {
+            id: 'remove',
+            label: editorT('a11y.catalog.translate.removeAll'),
+            role: 'destructive' as const,
+            onPress: removeAll,
+            keepOpen: true,
+          },
+        ]
+      : []),
+  ];
+  return (
+    <ShellDialog
+      isOpen
+      title={editorT('a11y.catalog.translate.title', { word: target.text })}
+      os={env.os}
+      buttons={buttons}
+      onClose={() => {
+        finish();
+      }}
+      dialogId="catalog-translate"
+    >
+      <div className="qe-a11y-stack">
+        <p className="qe-a11y-hint">{editorT('a11y.catalog.translate.intro')}</p>
+        <fieldset
+          className="qe-a11y-group"
+          aria-label={editorT('a11y.catalog.translate.title', { word: target.text })}
+        >
+          {rows.map((r, i) => (
+            <div className="qe-a11y-trow" key={r.from ?? `new-${String(i)}`}>
+              <LangPicker
+                controlId="catalog.translate.lang"
+                label={editorT('a11y.catalog.translate.language', { n: i + 1 })}
+                value={r.lang}
+                onChange={(code) => {
+                  patch(i, { lang: code });
+                }}
+                hideLabel
+              />
+              <input
+                type="text"
+                className="qe-input"
+                data-control-id="catalog.translate.text"
+                data-autofocus={i === 0 || undefined}
+                aria-label={editorT('a11y.catalog.translate.text', { n: i + 1 })}
+                value={r.text}
+                onChange={(e) => {
+                  patch(i, { text: e.target.value });
+                }}
+              />
+              <label className="qe-a11y-check">
+                <input
+                  type="radio"
+                  name="qe-translate-default"
+                  data-control-id="catalog.translate.default"
+                  checked={r.isDefault}
+                  onChange={() => {
+                    setRows((rs) => rs.map((x, k) => ({ ...x, isDefault: k === i })));
+                  }}
+                />
+                <span>{editorT('a11y.catalog.translate.default')}</span>
+              </label>
+              {rows.length > 1 ? (
+                <button
+                  type="button"
+                  className="qe-btn qe-a11y-btn"
+                  aria-label={editorT('a11y.catalog.translate.removeRow', { n: i + 1 })}
+                  onClick={() => {
+                    setRows((rs) => rs.filter((_, k) => k !== i));
+                  }}
+                >
+                  ×
+                </button>
+              ) : null}
+            </div>
+          ))}
+        </fieldset>
+        <div>
+          <button
+            type="button"
+            className="qe-btn"
+            onClick={() => {
+              setRows((rs) => [...rs, { from: undefined, lang: '', text: '', isDefault: false }]);
+            }}
+          >
+            {editorT('a11y.catalog.translate.another')}
+          </button>
+        </div>
+        {error ? (
+          <p role="alert" className="qe-error">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </ShellDialog>
+  );
+}

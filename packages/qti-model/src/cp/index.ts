@@ -51,6 +51,7 @@ export {
   readPackage,
   refreshItemMetadata,
   removeFile,
+  repointReferences,
   renameFile,
   resolvePackagePath,
   resourceFilePaths,
@@ -77,3 +78,4 @@ export {
   type LomRecord,
   type MetadataOwner,
 } from './metadata';
+export { packageMessagesEn } from './messages.en';

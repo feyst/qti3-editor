@@ -52,7 +52,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     () => false,
   );
 
-  for (const view of ['page', 'structure', 'xml', 'preview'] as const) {
+  for (const view of ['page', 'structure', 'xml', 'scoring', 'preview'] as const) {
     bind(
       `view.${view}`,
       () => {
@@ -105,6 +105,13 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('insert.multipleChoice', () => {
     c.insertChoice();
   });
+  bind(
+    'item.scoring',
+    () => {
+      c.setView('scoring');
+    },
+    hasDoc,
+  );
   bind(
     'item.check',
     () => {

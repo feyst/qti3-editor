@@ -298,6 +298,7 @@ export function createPageHost(deps: PageHostDeps) {
   function forget(docId: string): void {
     unmount(docId);
     window.clearTimeout(timers.get(docId));
+    itemHistory.delete(docId);
     sessions.delete(docId);
   }
 
@@ -332,6 +333,59 @@ export function createPageHost(deps: PageHostDeps) {
     });
   }
 
+  // ---- 4 scoring ----
+  /** Undo and redo of what the scoring view changes outside the body (rules, declarations). */
+  const itemHistory = new Map<string, { undo: ItemDocument[]; redo: ItemDocument[] }>();
+  const historyOf = (docId: string) => {
+    let h = itemHistory.get(docId);
+    if (!h) {
+      h = { undo: [], redo: [] };
+      itemHistory.set(docId, h);
+    }
+    return h;
+  };
+  function setBase(docId: string, next: ItemDocument): void {
+    const session = sessions.get(docId);
+    if (!session) return;
+    session.item = next;
+    session.editor?.setBaseItem(next);
+    refresh(docId);
+  }
+  /**
+   * Replaces the item by what `edit` makes of it (scoring view: rules, declarations). The body
+   * stays as the page has it. Returns false when `edit` declined (null).
+   */
+  function editItem(
+    docId: string,
+    edit: (item: ItemDocument) => ItemDocument | null,
+    changeKey: string,
+  ): boolean {
+    const before = currentItem(docId);
+    if (!before) return false;
+    const next = edit(before);
+    if (!next) return false;
+    const h = historyOf(docId);
+    h.undo.push(before);
+    h.redo.length = 0;
+    setBase(docId, next);
+    store.getState().update(docId, () => undefined, changeKey);
+    return true;
+  }
+  function stepItem(docId: string, direction: 'undo' | 'redo'): boolean {
+    const h = historyOf(docId);
+    const from = direction === 'undo' ? h.undo : h.redo;
+    const to = direction === 'undo' ? h.redo : h.undo;
+    const target = from.pop();
+    const now = currentItem(docId);
+    if (!target || !now) return false;
+    to.push(now);
+    setBase(docId, target);
+    store.getState().update(docId, () => undefined, `scoring-${direction}-${String(Date.now())}`);
+    return true;
+  }
+  const canStepItem = (docId: string, direction: 'undo' | 'redo'): boolean =>
+    (direction === 'undo' ? historyOf(docId).undo : historyOf(docId).redo).length > 0;
+
   // ---- 3c pci ----
   /**
    * What Save would change in a file that has a custom question, against the file as it was opened
@@ -364,6 +418,9 @@ export function createPageHost(deps: PageHostDeps) {
     register,
     has,
     currentItem,
+    editItem,
+    stepItem,
+    canStepItem,
     rebase,
     pciDiff,
     markSaved,

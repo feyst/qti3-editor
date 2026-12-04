@@ -8,6 +8,7 @@ import type { PasteSummary } from '../page/paste';
 import type { PageProblem } from '../page/problems';
 import type { Situation } from '../page/show';
 import type { MenuEntry } from './interactions/kind';
+import type { CatalogTarget } from '../a11y/catalogBody';
 
 /**
  * Contract between the page engine (`createPageEditor`), the plugin/command modules and the app
@@ -47,6 +48,20 @@ export type DialogRequest =
       height: number;
     }
   | { kind: 'changeType'; pos: number }
+  /** ADR 0043: alternatives, glossary or translations of the selected words or block. */
+  | {
+      kind: 'catalog';
+      mode: 'alternative' | 'glossary' | 'translate';
+      target: CatalogTarget;
+      /** Alternative mode: the support to edit; without it a new alternative is made. */
+      support?: string;
+    }
+  // ---- a11y speech (ADR 0043) ----
+  /** Shift+F10 on words: *How … sounds…* or *Language of …* for the range `from`–`to`. */
+  | { kind: 'speech'; mode: 'sounds' | 'language'; from: number; to: number; text: string }
+  // ---- a11y check (ADR 0043) ----
+  /** Shift+F10 on a picture: its card `long-description` (a thin adapter, one place to replace). */
+  | { kind: 'longDescription'; pos: number }
   // ---- 3c pci ----
   | { kind: 'pciInsert' }
   // ---- 3c media ----
@@ -151,6 +166,8 @@ export interface PageEditor {
   readonly view: EditorView;
   /** The item with its body written back from the current document (the Save path). */
   currentItem(): ItemDocument;
+  /** Replaces the item the body is written into (the scoring view edits what is outside the body). */
+  setBaseItem(item: ItemDocument): void;
   /** The same, with the problems of the validation layer mapped to places in the page. */
   problems(): PageProblem[];
   /** Runs a command; `{ ok: false }` has the rule and reason. Never throws for a refusal. */

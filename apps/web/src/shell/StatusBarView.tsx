@@ -7,7 +7,7 @@ import { formatTime } from './controller';
 import { computeProblems, countBySeverity } from './problems';
 import { activeDoc, type View } from './store';
 
-const VIEWS: readonly View[] = ['page', 'structure', 'xml', 'preview'];
+const VIEWS: readonly View[] = ['page', 'structure', 'xml', 'scoring', 'preview'];
 const LANG_KEY = {
   'en-GB': 'props.languageOption.enGB',
   'en-US': 'props.languageOption.enUS',

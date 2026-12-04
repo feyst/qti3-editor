@@ -16,3 +16,4 @@ export * from './types';
 export * from './interactions';
 // ---- 3c pci ----
 export * from './pciCheck';
+export { formOf, type ScoringForm, type ScoringInfo } from './scoring';

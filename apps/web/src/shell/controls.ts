@@ -1,5 +1,7 @@
 import type { I18nKey } from '@qti3-editor/ui';
+import { CATALOG_CONTROLS } from './a11y/catalogControls';
 import { editorT, type AppTextKey } from './editorTexts';
+import { A11Y_CONTROLS } from './a11y/controls';
 
 /**
  * Stable control ids of every UI control in the shell that sets a QTI element or attribute.
@@ -12,10 +14,11 @@ export interface ControlInfo {
   /** A key of the shell's own texts, or (page controls) of the page's `editor` namespace. */
   readonly labelKey: I18nKey | AppTextKey | `editor.${string}`;
   /** Where it lives in the UI. */
-  readonly where: 'properties' | 'item' | 'page' | 'accessibility';
+  readonly where: 'properties' | 'item' | 'page' | 'accessibility' | 'scoring';
 }
 
 export const CONTROLS = {
+  ...A11Y_CONTROLS,
   'item.title': {
     xsdPath: 'qti-assessment-item/@title',
     labelKey: 'props.item.title',
@@ -76,8 +79,76 @@ export const CONTROLS = {
   },
   'page.suppressTts': {
     xsdPath: 'p/@data-qti-suppress-tts',
-    labelKey: 'page.props.doNotRead',
+    labelKey: 'a11y.speech.reading',
     where: 'accessibility',
+  },
+  // ---- a11y speech (ADR 0043) ----
+  'speech.words.reading': {
+    xsdPath: 'span/@data-qti-suppress-tts',
+    labelKey: 'a11y.speech.reading',
+    where: 'accessibility',
+  },
+  'speech.formula.reading': {
+    xsdPath: 'span/@data-qti-suppress-tts',
+    labelKey: 'a11y.speech.reading',
+    where: 'accessibility',
+  },
+  'speech.words.sounds': {
+    xsdPath: 'span/@data-ssml',
+    labelKey: 'a11y.speech.sounds',
+    where: 'accessibility',
+  },
+  'speech.words.language': {
+    xsdPath: 'span/@lang',
+    labelKey: 'a11y.speech.language',
+    where: 'accessibility',
+  },
+  'speech.words.keyword': {
+    xsdPath: 'span/@class',
+    labelKey: 'a11y.speech.keyword',
+    where: 'accessibility',
+  },
+  'speech.say': { xsdPath: 'span/@data-ssml', labelKey: 'a11y.speech.dialog.say', where: 'page' },
+  'speech.sub.alias': {
+    xsdPath: 'span/@data-ssml#sub.alias',
+    labelKey: 'a11y.speech.dialog.alias',
+    where: 'page',
+  },
+  'speech.phoneme.ph': {
+    xsdPath: 'span/@data-ssml#phoneme.ph',
+    labelKey: 'a11y.speech.dialog.ph',
+    where: 'page',
+  },
+  'speech.phoneme.alphabet': {
+    xsdPath: 'span/@data-ssml#phoneme.alphabet',
+    labelKey: 'a11y.speech.dialog.alphabet',
+    where: 'page',
+  },
+  'speech.break.strength': {
+    xsdPath: 'span/@data-ssml#break.strength',
+    labelKey: 'a11y.speech.dialog.pause',
+    where: 'page',
+  },
+  'speech.break.time': {
+    xsdPath: 'span/@data-ssml#break.time',
+    labelKey: 'a11y.speech.dialog.pauseTime',
+    where: 'page',
+  },
+  'speech.prosody.rate': {
+    xsdPath: 'span/@data-ssml#prosody.rate',
+    labelKey: 'a11y.speech.dialog.speed',
+    where: 'page',
+  },
+  'speech.prosody.percent': {
+    xsdPath: 'span/@data-ssml#prosody.rate',
+    labelKey: 'a11y.speech.dialog.speedPercent',
+    where: 'page',
+  },
+  'speech.lang': { xsdPath: 'span/@lang', labelKey: 'a11y.speech.lang.label', where: 'page' },
+  'speech.lang.code': {
+    xsdPath: 'span/@lang',
+    labelKey: 'a11y.speech.lang.code',
+    where: 'page',
   },
   'page.image.decorative': {
     xsdPath: 'img/@alt',
@@ -559,6 +630,108 @@ export const CONTROLS = {
     where: 'properties',
   },
   // ---- end 3c media ----
+  // ---- 4 scoring ----
+  'scoringview.rules.edit': {
+    xsdPath: 'qti-response-processing/@template',
+    labelKey: 'scoringView.bar.editRules',
+    where: 'scoring',
+  },
+  'scoringview.rules.insert.if': {
+    xsdPath: 'qti-response-condition',
+    labelKey: 'scoringView.rules.insertIf',
+    where: 'scoring',
+  },
+  'scoringview.rules.insert.elseif': {
+    xsdPath: 'qti-response-else-if',
+    labelKey: 'scoringView.rules.insertElseIf',
+    where: 'scoring',
+  },
+  'scoringview.rules.insert.else': {
+    xsdPath: 'qti-response-else',
+    labelKey: 'scoringView.rules.insertElse',
+    where: 'scoring',
+  },
+  'scoringview.rules.insert.set': {
+    xsdPath: 'qti-set-outcome-value',
+    labelKey: 'scoringView.rules.insertSet',
+    where: 'scoring',
+  },
+  'scoringview.rules.insert.lookup': {
+    xsdPath: 'qti-lookup-outcome-value',
+    labelKey: 'scoringView.rules.insertLookup',
+    where: 'scoring',
+  },
+  'scoringview.rules.insert.exit': {
+    xsdPath: 'qti-exit-response',
+    labelKey: 'scoringView.rules.insertExit',
+    where: 'scoring',
+  },
+  'scoringview.rules.insert.frag': {
+    xsdPath: 'qti-response-processing-fragment',
+    labelKey: 'scoringView.rules.insertFrag',
+    where: 'scoring',
+  },
+  'scoringview.rule.target': {
+    xsdPath: 'qti-set-outcome-value/@identifier',
+    labelKey: 'scoringView.rules.target',
+    where: 'scoring',
+  },
+  'scoringview.rule.formula': {
+    xsdPath: 'qti-response-if',
+    labelKey: 'scoringView.rules.formula',
+    where: 'scoring',
+  },
+  'scoringview.rule.groupName': {
+    xsdPath: 'qti-response-processing-fragment',
+    labelKey: 'scoringView.rules.groupName',
+    where: 'scoring',
+  },
+  'scoringview.variable.new': {
+    xsdPath: 'qti-outcome-declaration',
+    labelKey: 'scoringView.vars.add',
+    where: 'scoring',
+  },
+  'scoringview.variable.name': {
+    xsdPath: 'qti-outcome-declaration/@identifier',
+    labelKey: 'scoringView.vars.colName',
+    where: 'scoring',
+  },
+  'scoringview.variable.start': {
+    xsdPath: 'qti-default-value',
+    labelKey: 'scoringView.vars.colStart',
+    where: 'scoring',
+  },
+  'scoringview.variable.normalMin': {
+    xsdPath: 'qti-outcome-declaration/@normal-minimum',
+    labelKey: 'scoringView.vars.normalMin',
+    where: 'scoring',
+  },
+  'scoringview.variable.normalMax': {
+    xsdPath: 'qti-outcome-declaration/@normal-maximum',
+    labelKey: 'scoringView.vars.normalMax',
+    where: 'scoring',
+  },
+  'scoringview.variable.mastery': {
+    xsdPath: 'qti-outcome-declaration/@mastery-value',
+    labelKey: 'scoringView.vars.mastery',
+    where: 'scoring',
+  },
+  'scoringview.variable.view': {
+    xsdPath: 'qti-outcome-declaration/@view',
+    labelKey: 'scoringView.vars.shownTo',
+    where: 'scoring',
+  },
+  'scoringview.maxscore.set': {
+    xsdPath: 'qti-outcome-declaration/@normal-maximum',
+    labelKey: 'scoringView.try.setMax',
+    where: 'scoring',
+  },
+  'scoringview.maxscore': {
+    xsdPath: 'qti-outcome-declaration/@normal-maximum',
+    labelKey: 'scoringView.vars.maxscore',
+    where: 'scoring',
+  },
+  // ---- end 4 scoring ----
   // ---- 3c scoring ----
   'scoring.mode': {
     xsdPath: 'qti-outcome-declaration/@external-scored',
@@ -1194,6 +1367,7 @@ export const CONTROLS = {
     labelKey: 'editor.graphic.props.readingOrder',
     where: 'properties',
   },
+  ...CATALOG_CONTROLS,
 } as const satisfies Record<string, ControlInfo>;
 
 export type ControlId = keyof typeof CONTROLS;
@@ -1204,7 +1378,9 @@ export const qtiName = (id: ControlId): string =>
 
 /** The visible name of a control; page controls use the `editor` namespace. */
 export function controlLabel(info: ControlInfo, t: (key: I18nKey) => string): string {
-  return info.labelKey.startsWith('page.') || info.labelKey.startsWith('editor.')
+  return info.labelKey.startsWith('page.') ||
+    info.labelKey.startsWith('editor.') ||
+    info.labelKey.startsWith('a11y.')
     ? editorT(info.labelKey)
     : t(info.labelKey as I18nKey);
 }

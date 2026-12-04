@@ -1,0 +1,149 @@
+import {
+  RULE_OPS_TEXTS,
+  RULE_OPS_TEXTS_NL,
+  SCORING_PROBLEM_TEXTS,
+  SCORING_TEXTS,
+  SCORING_TEXTS_NL,
+  envOf,
+  formOf,
+  readDeclarations,
+  readRules,
+  rpElement,
+  setResponseProcessing,
+  type Declaration,
+  type ExprEnv,
+  type ScoringRule as Rule,
+  type ScoringForm,
+  type Tr,
+} from '@qti3-editor/editor';
+import type { ItemDocument, XmlElement, XmlNode } from '@qti3-editor/qti-model';
+
+/** One question of the item (an interaction with a response declaration), in document order. */
+export interface Question {
+  n: number;
+  /** Response identifier. */
+  id: string;
+  /** `choice`, `text-entry`, ... (the interaction without `qti-` and `-interaction`). */
+  kind: string;
+  prompt: string;
+  decl: Declaration;
+  /** Answer options (choice-like interactions): identifier and text. */
+  options: { id: string; text: string }[];
+}
+
+export interface ScoringModel {
+  root: XmlElement;
+  decls: Declaration[];
+  questions: Question[];
+  form: ScoringForm;
+  adaptive: boolean;
+  /** The `qti-response-processing` as it is in the item (undefined: none). */
+  rp: XmlElement | undefined;
+  template: string | undefined;
+  templateLocation: string | undefined;
+  /** The rules as read from the item (drafts are not in the item). */
+  rules: Rule[];
+  env: ExprEnv;
+}
+
+const OPTION = new Set(['qti-simple-choice', 'qti-inline-choice', 'qti-hottext']);
+
+const elementsIn = (el: XmlElement): XmlElement[] =>
+  el.children.filter((c): c is XmlElement => c.kind === 'element');
+
+const textOf = (n: XmlNode): string =>
+  n.kind === 'text' ? n.value : n.kind === 'element' ? n.children.map(textOf).join('') : '';
+
+function walk(el: XmlElement, visit: (e: XmlElement) => void): void {
+  visit(el);
+  for (const c of elementsIn(el)) walk(c, visit);
+}
+
+export function questionsOf(root: XmlElement, decls: readonly Declaration[]): Question[] {
+  const out: Question[] = [];
+  walk(root, (e) => {
+    const id = e.attributes['response-identifier'];
+    if (id === undefined || !e.name.endsWith('-interaction')) return;
+    const decl = decls.find((d) => d.kind === 'response' && d.id === id);
+    if (!decl || out.some((q) => q.id === id)) return;
+    const options: Question['options'] = [];
+    walk(e, (o) => {
+      const oid = o.attributes['identifier'];
+      if (oid !== undefined && OPTION.has(o.name))
+        options.push({ id: oid, text: textOf(o).replace(/\s+/g, ' ').trim() });
+    });
+    const prompt = elementsIn(e).find((c) => c.name === 'qti-prompt');
+    out.push({
+      n: out.length + 1,
+      id,
+      kind: e.name.replace(/^qti-|-interaction$/g, ''),
+      prompt: prompt ? textOf(prompt).replace(/\s+/g, ' ').trim() : '',
+      decl,
+      options,
+    });
+  });
+  return out;
+}
+
+export function buildModel(item: ItemDocument, tr: Tr): ScoringModel {
+  const root = item.root;
+  const decls = readDeclarations(root);
+  const questions = questionsOf(root, decls);
+  const rp = elementsIn(root).find((c) => c.name === 'qti-response-processing');
+  return {
+    root,
+    decls,
+    questions,
+    form: formOf(
+      root.children,
+      questions.map((q) => q.id),
+    ),
+    adaptive: root.attributes['adaptive'] === 'true',
+    rp,
+    template: rp?.attributes['template'],
+    templateLocation: rp?.attributes['template-location'],
+    rules: readRules(rp),
+    env: envOf(root, tr),
+  };
+}
+
+/** The item with a new response processing (null removes it); the body and all else stay. */
+export function withRules(
+  item: ItemDocument,
+  rules: readonly Rule[],
+  template?: string,
+  templateLocation?: string,
+): ItemDocument {
+  const root = { ...item.root, children: [...item.root.children] };
+  const written = rules.length > 0 || template !== undefined;
+  setResponseProcessing(root, written ? rpElement(rules, template, templateLocation) : null);
+  return { ...item, root };
+}
+
+/** The item with changed declarations; `change` works on a copy of the root. */
+export function withRoot(item: ItemDocument, change: (root: XmlElement) => void): ItemDocument {
+  const root = { ...item.root, children: [...item.root.children] };
+  change(root);
+  return { ...item, root };
+}
+
+/** Signature of an RP element, to see whether the item changed behind the view's back. */
+export const rpSignature = (rp: XmlElement | undefined): string => (rp ? JSON.stringify(rp) : '');
+
+export type SayLang = 'en' | 'nl';
+
+const fill = (s: string, p?: Record<string, string | number>): string =>
+  s.replace(/\{(\w+)\}/g, (_m, k: string) => String(p?.[k] ?? ''));
+
+const EN: Record<string, string> = {
+  ...SCORING_TEXTS,
+  ...RULE_OPS_TEXTS,
+  ...SCORING_PROBLEM_TEXTS,
+};
+const NL: Record<string, string> = { ...SCORING_TEXTS_NL, ...RULE_OPS_TEXTS_NL };
+
+/** The translator of the scoring language (sentences, function names, problems of rules). */
+export const scoringTr =
+  (lang: SayLang): Tr =>
+  (key, params) =>
+    fill((lang === 'nl' ? NL[key] : undefined) ?? EN[key] ?? key, params);

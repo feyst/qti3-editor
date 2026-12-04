@@ -14,8 +14,15 @@ import type { CommandSearchHandle, MenuBarHandle, ShellServices } from '@qti3-ed
 import type { RefObject } from 'react';
 import type { ShellEnvironment } from './env';
 import { controlEl, docPanel, focusSoon } from './focus';
-import { setPackageContext, type KnownModule, type PageCommandId } from '@qti3-editor/editor';
+import {
+  exportBlockers,
+  setPackageContext,
+  type KnownModule,
+  type PageCommandId,
+} from '@qti3-editor/editor';
 import { redo, undo } from '@tiptap/pm/history';
+import { useScoringStore } from './scoring/state';
+import { useRevision } from './scoring/useScoring';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { ITEM_FILE, attrsFromItem, itemToXml, newItemDocument, tryParseItem } from './itemModel';
 import { createPageHost } from './pageHost';
@@ -149,6 +156,13 @@ export function createController(deps: ControllerDeps) {
       );
     } else if (view === 'xml') {
       focusSoon(() => docPanel()?.querySelector<HTMLElement>('[data-xml-view]') ?? null, fallback);
+    } else if (view === 'scoring') {
+      focusSoon(
+        () =>
+          docPanel()?.querySelector<HTMLElement>('[data-scoring-tab][aria-selected="true"]') ??
+          null,
+        fallback,
+      );
     } else {
       focusSoon(
         () =>
@@ -208,6 +222,12 @@ export function createController(deps: ControllerDeps) {
 
   function undoRedo(direction: 'undo' | 'redo'): void {
     const current = doc();
+    // ---- 4 scoring ---- the scoring view has its own history (rules and declarations)
+    if (current?.view === 'scoring') {
+      page.stepItem(current.id, direction);
+      useRevision.getState().bump();
+      return;
+    }
     const editor = current ? page.editor(current.id) : null;
     if (!editor) return;
     editor.focus();
@@ -519,6 +539,21 @@ export function createController(deps: ControllerDeps) {
     return ok && diff !== null;
   }
 
+  /**
+   * The gate of "Export for delivery" and "Check package" (ADR 0013, ADR 0030): an error of the validation
+   * layer, ALT-01 among them, stops the export and a dialog lists what to fix first. Saving is not
+   * stopped. Returns true when the export may go on. The export commands call this before they write.
+   */
+  function guardExport(): boolean {
+    const current = doc();
+    if (!current) return false;
+    page.refresh(current.id);
+    const fresh = doc();
+    if (!fresh || exportBlockers(fresh.page.problems).length === 0) return true;
+    state().setDialog({ kind: 'exportBlocked' });
+    return false;
+  }
+
   function saveAs(): void {
     if (doc() && env.canSaveInPlace) state().setDialog({ kind: 'save' });
   }
@@ -540,6 +575,7 @@ export function createController(deps: ControllerDeps) {
     seenEdits.delete(docId);
     services.cursor.forget(docId);
     page.forget(docId);
+    useScoringStore.getState().forget(docId); // ---- 4 scoring ----
     state().closeDoc(docId);
     // Items of a package share its storage document, which stays open with the package.
     if (storage && storage !== pkgStorage)
@@ -718,6 +754,7 @@ export function createController(deps: ControllerDeps) {
     storages,
     save,
     saveAs,
+    guardExport,
     requestClose,
     closeNow,
     suggestedName,

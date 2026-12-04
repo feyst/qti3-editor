@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1"
+    xmlns:cpext="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_extensionv1p2"
+    xmlns:qtim="http://www.imsglobal.org/xsd/imsqti_metadata_v3p0"
+    xmlns:lom="http://ltsc.ieee.org/xsd/LOM"
+    xmlns:afa="http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_imscpv1p2_v1p0.xsd http://www.imsglobal.org/xsd/imsqti_metadata_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_metadatav3p0_v1p0.xsd http://ltsc.ieee.org/xsd/LOM https://purl.imsglobal.org/spec/md/v1p3/schema/xsd/imsmd_loose_v1p3p2.xsd"
+    identifier="biology-plants">
+  <metadata>
+    <schema>QTI Package</schema>
+    <schemaversion>3.0.0</schemaversion>
+    <lom:lom>
+      <lom:general>
+        <lom:title><lom:string language="en">Plants: cells, leaves and light</lom:string></lom:title>
+        <lom:language>en</lom:language>
+        <lom:keyword><lom:string language="en">plants</lom:string></lom:keyword>
+        <lom:keyword><lom:string language="en">photosynthesis</lom:string></lom:keyword>
+      </lom:general>
+      <lom:rights>
+        <lom:copyrightAndOtherRestrictions><lom:source>LOMv1.0</lom:source><lom:value>yes</lom:value></lom:copyrightAndOtherRestrictions>
+        <lom:description><lom:string language="en">CC BY-SA 4.0</lom:string></lom:description>
+      </lom:rights>
+    </lom:lom>
+  </metadata>
+  <organizations/>
+  <resources>
+    <resource identifier="cell-1" type="imsqti_item_xmlv3p0" href="items/cell-1.xml">
+      <metadata>
+        <qtim:qtiMetadata>
+          <qtim:timeDependent>false</qtim:timeDependent>
+          <qtim:interactionType>choiceInteraction</qtim:interactionType>
+          <qtim:feedbackType>none</qtim:feedbackType>
+          <qtim:solutionAvailable>true</qtim:solutionAvailable>
+          <qtim:scoringMode>responseprocessing</qtim:scoringMode>
+          <qtim:toolName>ItemBank Pro</qtim:toolName>
+          <qtim:toolVersion>4.2</qtim:toolVersion>
+        </qtim:qtiMetadata>
+        <lom:lom>
+          <lom:general>
+            <lom:identifier><lom:entry>cell-1</lom:entry></lom:identifier>
+            <lom:title><lom:string language="en">The cell wall</lom:string></lom:title>
+            <lom:language>en</lom:language>
+          </lom:general>
+          <lom:lifeCycle>
+            <lom:contribute>
+              <lom:role><lom:source>LOMv1.0</lom:source><lom:value>author</lom:value></lom:role>
+              <lom:entity>BEGIN:VCARD&#10;VERSION:3.0&#10;FN:R. de Boer&#10;END:VCARD</lom:entity>
+            </lom:contribute>
+          </lom:lifeCycle>
+          <lom:educational>
+            <lom:typicalAgeRange><lom:string language="en">12-14</lom:string></lom:typicalAgeRange>
+          </lom:educational>
+          <lom:annotation>
+            <lom:description><lom:string language="en">Reviewed by the biology section, March.</lom:string></lom:description>
+          </lom:annotation>
+          <lom:technical><lom:format>text/x-imsqti-item-xml</lom:format></lom:technical>
+        </lom:lom>
+      </metadata>
+      <file href="items/cell-1.xml"/>
+      <file href="media/cell.png"/>
+    </resource>
+    <resource identifier="cell-2" type="imsqti_item_xmlv3p0" href="items/cell-2.xml">
+      <metadata>
+        <qtim:qtiMetadata>
+          <qtim:timeDependent>true</qtim:timeDependent>
+          <qtim:interactionType>textEntryInteraction</qtim:interactionType>
+          <qtim:feedbackType>none</qtim:feedbackType>
+          <qtim:solutionAvailable>true</qtim:solutionAvailable>
+          <qtim:scoringMode>responseprocessing</qtim:scoringMode>
+          <qtim:toolName>ItemBank Pro</qtim:toolName>
+          <qtim:toolVersion>4.2</qtim:toolVersion>
+        </qtim:qtiMetadata>
+        <lom:lom>
+          <lom:general>
+            <lom:identifier><lom:entry>cell-2</lom:entry></lom:identifier>
+            <lom:title><lom:string language="en">The nucleus</lom:string></lom:title>
+            <lom:language>en</lom:language>
+          </lom:general>
+          <lom:technical><lom:format>text/x-imsqti-item-xml</lom:format></lom:technical>
+        </lom:lom>
+      </metadata>
+      <file href="items/cell-2.xml"/>
+      <file href="media/cell.png"/>
+    </resource>
+    <resource identifier="cell-3" type="imsqti_item_xmlv3p0" href="items/cell-3.xml">
+      <metadata>
+        <qtim:qtiMetadata>
+          <qtim:timeDependent>false</qtim:timeDependent>
+          <qtim:interactionType>choiceInteraction</qtim:interactionType>
+          <qtim:feedbackType>none</qtim:feedbackType>
+          <qtim:solutionAvailable>true</qtim:solutionAvailable>
+          <qtim:scoringMode>responseprocessing</qtim:scoringMode>
+          <qtim:toolName>ItemBank Pro</qtim:toolName>
+          <qtim:toolVersion>4.2</qtim:toolVersion>
+        </qtim:qtiMetadata>
+        <lom:lom>
+          <lom:general>
+            <lom:identifier><lom:entry>cell-3</lom:entry></lom:identifier>
+            <lom:title><lom:string language="en">Chloroplasts</lom:string></lom:title>
+            <lom:language>en</lom:language>
+          </lom:general>
+          <lom:technical><lom:format>text/x-imsqti-item-xml</lom:format></lom:technical>
+        </lom:lom>
+      </metadata>
+      <file href="items/cell-3.xml"/>
+      <file href="media/cell.png"/>
+    </resource>
+    <resource identifier="leaf-4" type="imsqti_item_xmlv3p0" href="items/leaf-4.xml">
+      <metadata>
+        <qtim:qtiMetadata>
+          <qtim:timeDependent>false</qtim:timeDependent>
+          <qtim:interactionType>choiceInteraction</qtim:interactionType>
+          <qtim:feedbackType>none</qtim:feedbackType>
+          <qtim:solutionAvailable>true</qtim:solutionAvailable>
+          <qtim:scoringMode>responseprocessing</qtim:scoringMode>
+          <qtim:toolName>ItemBank Pro</qtim:toolName>
+          <qtim:toolVersion>4.2</qtim:toolVersion>
+        </qtim:qtiMetadata>
+        <lom:lom>
+          <lom:general>
+            <lom:identifier><lom:entry>leaf-4</lom:entry></lom:identifier>
+            <lom:title><lom:string language="en">Stomata</lom:string></lom:title>
+            <lom:language>en</lom:language>
+          </lom:general>
+          <lom:technical><lom:format>text/x-imsqti-item-xml</lom:format></lom:technical>
+        </lom:lom>
+      </metadata>
+      <file href="items/leaf-4.xml"/>
+      <file href="media/leaf.png"/>
+    </resource>
+    <resource identifier="root-5" type="imsqti_item_xmlv3p0" href="items/root-5.xml">
+      <metadata>
+        <qtim:qtiMetadata>
+          <qtim:timeDependent>false</qtim:timeDependent>
+          <qtim:interactionType>choiceInteraction</qtim:interactionType>
+          <qtim:feedbackType>none</qtim:feedbackType>
+          <qtim:solutionAvailable>true</qtim:solutionAvailable>
+          <qtim:scoringMode>responseprocessing</qtim:scoringMode>
+          <qtim:toolName>ItemBank Pro</qtim:toolName>
+          <qtim:toolVersion>4.2</qtim:toolVersion>
+        </qtim:qtiMetadata>
+        <lom:lom>
+          <lom:general>
+            <lom:identifier><lom:entry>root-5</lom:entry></lom:identifier>
+            <lom:title><lom:string language="en">Root hairs</lom:string></lom:title>
+            <lom:language>en</lom:language>
+          </lom:general>
+          <lom:technical><lom:format>text/x-imsqti-item-xml</lom:format></lom:technical>
+        </lom:lom>
+      </metadata>
+      <file href="items/root-5.xml"/>
+    </resource>
+    <resource identifier="light-6" type="imsqti_item_xmlv3p0" href="items/light-6.xml">
+      <metadata>
+        <qtim:qtiMetadata>
+          <qtim:timeDependent>false</qtim:timeDependent>
+          <qtim:interactionType>choiceInteraction</qtim:interactionType>
+          <qtim:feedbackType>none</qtim:feedbackType>
+          <qtim:solutionAvailable>true</qtim:solutionAvailable>
+          <qtim:scoringMode>responseprocessing</qtim:scoringMode>
+          <qtim:toolName>ItemBank Pro</qtim:toolName>
+          <qtim:toolVersion>4.2</qtim:toolVersion>
+        </qtim:qtiMetadata>
+        <lom:lom>
+          <lom:general>
+            <lom:identifier><lom:entry>light-6</lom:entry></lom:identifier>
+            <lom:title><lom:string language="en">What a plant needs</lom:string></lom:title>
+            <lom:language>en</lom:language>
+          </lom:general>
+          <lom:technical><lom:format>text/x-imsqti-item-xml</lom:format></lom:technical>
+        </lom:lom>
+      </metadata>
+      <file href="items/light-6.xml"/>
+      <dependency identifierref="photosynthesis"/>
+    </resource>
+    <resource identifier="light-7" type="imsqti_item_xmlv3p0" href="items/light-7.xml">
+      <metadata>
+        <qtim:qtiMetadata>
+          <qtim:timeDependent>false</qtim:timeDependent>
+          <qtim:interactionType>choiceInteraction</qtim:interactionType>
+          <qtim:feedbackType>none</qtim:feedbackType>
+          <qtim:solutionAvailable>true</qtim:solutionAvailable>
+          <qtim:scoringMode>responseprocessing</qtim:scoringMode>
+          <qtim:toolName>ItemBank Pro</qtim:toolName>
+          <qtim:toolVersion>4.2</qtim:toolVersion>
+        </qtim:qtiMetadata>
+        <lom:lom>
+          <lom:general>
+            <lom:identifier><lom:entry>light-7</lom:entry></lom:identifier>
+            <lom:title><lom:string language="en">What a plant makes</lom:string></lom:title>
+            <lom:language>en</lom:language>
+          </lom:general>
+          <lom:technical><lom:format>text/x-imsqti-item-xml</lom:format></lom:technical>
+        </lom:lom>
+      </metadata>
+      <file href="items/light-7.xml"/>
+    </resource>
+    <resource identifier="seed-8" type="imsqti_item_xmlv3p0" href="items/seed-8.xml">
+      <metadata>
+        <qtim:qtiMetadata>
+          <qtim:timeDependent>false</qtim:timeDependent>
+          <qtim:interactionType>choiceInteraction</qtim:interactionType>
+          <qtim:feedbackType>none</qtim:feedbackType>
+          <qtim:solutionAvailable>true</qtim:solutionAvailable>
+          <qtim:scoringMode>responseprocessing</qtim:scoringMode>
+          <qtim:toolName>ItemBank Pro</qtim:toolName>
+          <qtim:toolVersion>4.2</qtim:toolVersion>
+        </qtim:qtiMetadata>
+        <lom:lom>
+          <lom:general>
+            <lom:identifier><lom:entry>seed-8</lom:entry></lom:identifier>
+            <lom:title><lom:string language="en">Seeds</lom:string></lom:title>
+            <lom:language>en</lom:language>
+          </lom:general>
+          <lom:technical><lom:format>text/x-imsqti-item-xml</lom:format></lom:technical>
+        </lom:lom>
+      </metadata>
+      <file href="items/seed-8.xml"/>
+    </resource>
+    <resource identifier="photosynthesis" type="imsqti_stimulus_xmlv3p0" href="texts/photosynthesis.xml">
+      <file href="texts/photosynthesis.xml"/>
+      <cpext:variant identifier="photosynthesis-variant-nl" identifierref="photosynthesis-nl">
+        <cpext:metadata>
+          <afa:accessForAllResource>
+            <afa:accessMode>textual</afa:accessMode>
+            <afa:isAdaptationOf>photosynthesis</afa:isAdaptationOf>
+            <afa:languageOfAdaptation>nl</afa:languageOfAdaptation>
+          </afa:accessForAllResource>
+        </cpext:metadata>
+      </cpext:variant>
+    </resource>
+    <resource identifier="photosynthesis-nl" type="imsqti_stimulus_xmlv3p0" href="texts/photosynthesis-nl.xml">
+      <file href="texts/photosynthesis-nl.xml"/>
+    </resource>
+    <resource identifier="usage-stats" type="imsqti_usagedata_xmlv3p0" href="usage/stats.xml">
+      <file href="usage/stats.xml"/>
+    </resource>
+  </resources>
+</manifest>

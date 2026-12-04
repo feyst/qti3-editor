@@ -1,0 +1,62 @@
+/* Accessibility check dock (ADR 0043). Tokens of ADR 0031; no colour is the only carrier of meaning. */
+.qe-a11y-check {
+  border-bottom: 1px solid var(--qe-rule);
+}
+.qe-a11y-check-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--qe-space-3);
+  padding: 0.2308rem var(--qe-space-3);
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-a11y-check-counts {
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+  font-weight: normal;
+}
+.qe-a11y-finding {
+  border-bottom: 1px solid var(--qe-rule);
+}
+.qe-a11y-finding > .qe-problem {
+  border-bottom: 0;
+}
+.qe-a11y-finding .qe-problem.qe-sev-tip {
+  border-left-color: var(--qe-note);
+}
+.qe-a11y-fixes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-2);
+  padding: 0 var(--qe-space-3) var(--qe-space-2) calc(var(--qe-space-3) + 3px);
+}
+.qe-a11y-fixes .qe-btn {
+  min-height: max(var(--qe-h-ctrl), 24px);
+  min-width: 24px;
+}
+.qe-a11y-fixes .qe-input {
+  width: auto;
+  min-height: max(var(--qe-h-ctrl), 24px);
+}
+.qe-a11y-blocks {
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+}
+.qe-a11y-other-head {
+  padding: 0.2308rem var(--qe-space-3);
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-a11y-export-list {
+  margin: var(--qe-space-2) 0 0;
+  padding-left: 1.2em;
+}
+@media (forced-colors: active) {
+  .qe-a11y-finding .qe-problem.qe-sev-tip {
+    border-left-color: CanvasText;
+  }
+}

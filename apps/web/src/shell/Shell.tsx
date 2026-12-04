@@ -44,6 +44,7 @@ import { galleryReason } from './gallery';
 import { buildMenus } from './menuModel';
 import { menuSpecs } from './menus';
 import { OtherViews } from './OtherViews';
+import { ScoringView } from './scoring/ScoringView';
 import { PackagePanel } from './PackagePanel';
 import { PageView } from './PageView';
 import { PreviewView } from './PreviewView';
@@ -54,6 +55,7 @@ import { StatusBarView } from './StatusBarView';
 import { TextSelection } from '@tiptap/pm/state';
 import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
+import { AccessibilityCheck } from './a11y/AccessibilityCheck';
 import { activeDoc, START_ID, type Doc } from './store';
 
 /** The application shell: regions, toolbar, tabs, panels (schil.md sections 1 and 4). */
@@ -749,19 +751,19 @@ export function Shell() {
                   </button>
                 }
               />
-              <ProblemsList
-                emptyText={doc?.page.checkFailed ? editorT('page.checkFailed') : t('problems.none')}
-                severityLabel={(sev) => t(`problems.severity.${sev}`)}
-                problems={problems.map((p) => ({
-                  id: p.id,
-                  severity: p.severity,
-                  message: p.message,
-                  place: p.place,
-                  onActivate: () => {
-                    controller.goToProblem(p);
-                  },
-                }))}
-              />
+              {doc ? (
+                <AccessibilityCheck
+                  doc={doc}
+                  problems={problems}
+                  emptyText={doc.page.checkFailed ? editorT('page.checkFailed') : t('problems.none')}
+                />
+              ) : (
+                <ProblemsList
+                  emptyText={t('problems.none')}
+                  severityLabel={(sev) => t(`problems.severity.${sev}`)}
+                  problems={[]}
+                />
+              )}
             </section>
           ) : null}
         </div>
@@ -809,6 +811,8 @@ function DocumentBody({ doc }: { doc: Doc }) {
       return <PageView doc={doc} />;
     case 'preview':
       return <PreviewView doc={doc} />;
+    case 'scoring':
+      return <ScoringView doc={doc} />;
     default:
       return <OtherViews doc={doc} />;
   }

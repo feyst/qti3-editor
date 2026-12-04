@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-stimulus xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd"
+    identifier="photosynthesis-nl" title="Fotosynthese" xml:lang="nl">
+  <qti-stimulus-body>
+    <p>Planten maken hun eigen voedsel. In de groene delen van een blad wordt met licht van water en koolstofdioxide suiker gemaakt.</p>
+    <p>Zuurstof blijft over. Het verlaat het blad door kleine openingen.</p>
+  </qti-stimulus-body>
+</qti-assessment-stimulus>

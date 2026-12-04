@@ -75,7 +75,8 @@ function itemXML(it) {
   if (it.side) {
     const place = it.blocks.filter((b) => b.k === 'place' && b.ref === it.side); const rest = it.blocks.filter((b) => !(b.k === 'place' && b.ref === it.side));
     const left = it.sideAt === 'right' ? rest : place, right = it.sideAt === 'right' ? place : rest;
-    body = `${J}<div class="qti-layout-row">\n${J}  <div class="qti-layout-col6">\n${left.map((b) => blockXML(b, it, J + '    ')).join('\n')}\n${J}  </div>\n${J}  <div class="qti-layout-col6">\n${right.map((b) => blockXML(b, it, J + '    ')).join('\n')}\n${J}  </div>\n${J}</div>`;
+    const w = it.sideW || 6; const wl = it.sideAt === 'right' ? 12 - w : w; // ADR 0040: always 12 together, no offsets
+    body = `${J}<div class="qti-layout-row">\n${J}  <div class="qti-layout-col${wl}">\n${left.map((b) => blockXML(b, it, J + '    ')).join('\n')}\n${J}  </div>\n${J}  <div class="qti-layout-col${12 - wl}">\n${right.map((b) => blockXML(b, it, J + '    ')).join('\n')}\n${J}  </div>\n${J}</div>`;
   } else body = it.blocks.map((b) => blockXML(b, it, J)).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="${NS}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="${NS} ${XSD}" identifier="${it.id}" title="${escX(it.title)}" xml:lang="en" adaptive="false" time-dependent="false">

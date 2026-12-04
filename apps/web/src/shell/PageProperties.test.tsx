@@ -185,11 +185,13 @@ describe('page properties: UI to XML', () => {
     s.rerender(r, 'a11y');
     fireEvent.change(control('page.role') as HTMLSelectElement, { target: { value: 'note' } });
     s.rerender(r, 'a11y');
-    fireEvent.click(control('page.suppressTts') as HTMLElement);
+    fireEvent.change(control('page.suppressTts') as HTMLSelectElement, {
+      target: { value: 'computer-read-aloud' },
+    });
     const out = s.xmlOut();
     expect(out).toContain('aria-label="Intro"');
     expect(out).toContain('role="note"');
-    expect(out).toContain('data-qti-suppress-tts="true"');
+    expect(out).toContain('data-qti-suppress-tts="computer-read-aloud"');
     expect(accessibilityCount(activeDocOf(s), s.editor)).toBe(3);
   });
 

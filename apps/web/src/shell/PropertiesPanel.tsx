@@ -8,6 +8,7 @@ import {
 import { hasHintButton, setAdaptiveOnButtons } from '@qti3-editor/editor';
 import { useTranslation } from 'react-i18next';
 import { CONTROLS, qtiName, type ControlId } from './controls';
+import { editorT } from './editorTexts';
 import { useShell, useShellState } from './context';
 import { accessibilityCount, PageAccessibility, PageProperties } from './PageProperties';
 import { ResultPanel } from './PreviewView';
@@ -148,6 +149,9 @@ export function ItemProperties({ doc }: { doc: Doc }) {
               set('xml:lang', e.target.value);
             }}
           >
+            {doc.attrs['xml:lang'] === '' ? (
+              <option value="">{editorT('page.a11y.languageNotSet')}</option>
+            ) : null}
             {LANGUAGES.map((l) => (
               <option key={l} value={l}>
                 {t(LANGUAGE_KEY[l])}

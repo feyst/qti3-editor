@@ -86,6 +86,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('view.page', 'menu.view.page'),
     item('view.structure', 'menu.view.structure'),
     item('view.xml', 'menu.view.xml'),
+    item('view.scoring', 'menu.view.scoring'),
     item('view.preview', 'menu.view.preview'),
     sep(),
     sub('view.panelsMenu', 'menu.view.panelsMenu.title', [

@@ -24,7 +24,8 @@ export function attrsFromItem(item: ItemDocument): Partial<ItemAttributes> {
   return {
     title: a['title'] ?? '',
     label: a['label'] ?? '',
-    'xml:lang': a['xml:lang'] ?? 'en-GB',
+    // Never filled in: an item without a language stays without one, and AUTH-16 says so (ADR 0038).
+    'xml:lang': a['xml:lang'] ?? '',
     adaptive: flag(a['adaptive']),
     'time-dependent': flag(a['time-dependent']),
     'tool-name': a['tool-name'] ?? '',

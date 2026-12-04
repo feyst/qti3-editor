@@ -1,0 +1,98 @@
+/* Catalog dialogs, Properties > Alternatives and companion materials (ADR 0043). */
+.qe-a11y-stack {
+  display: grid;
+  gap: var(--qe-space-3);
+}
+
+.qe-a11y-hint {
+  margin: 0;
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+}
+
+.qe-a11y-check {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+  min-height: var(--qe-h-ctrl);
+}
+
+.qe-a11y-trow {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(10rem, 2fr) auto auto;
+  gap: var(--qe-space-2);
+  align-items: center;
+}
+
+.qe-a11y-pair {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) minmax(8rem, 2fr);
+  gap: var(--qe-space-2);
+}
+
+.qe-a11y-group {
+  display: grid;
+  gap: var(--qe-space-2);
+  margin: 0;
+  padding: var(--qe-space-3);
+  border: 1px solid var(--qe-rule);
+  border-radius: var(--qe-radius);
+}
+
+.qe-a11y-group > legend {
+  padding: 0 var(--qe-space-1);
+  font-weight: var(--qe-weight-semibold);
+}
+
+.qe-a11y-list {
+  display: grid;
+  gap: var(--qe-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qe-a11y-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qe-space-2);
+}
+
+.qe-a11y-item > .qe-a11y-grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qe-a11y-btn {
+  min-height: 24px;
+  min-width: 24px;
+}
+
+.qe-a11y-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-2);
+  margin: 0 0 var(--qe-space-2);
+  font-size: var(--qe-fs-m);
+}
+
+.qe-a11y-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.qe-a11y-table th,
+.qe-a11y-table td {
+  padding: var(--qe-space-1) var(--qe-space-2);
+  border-bottom: 1px solid var(--qe-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+@media (forced-colors: active) {
+  .qe-a11y-group {
+    border-color: CanvasText;
+  }
+}

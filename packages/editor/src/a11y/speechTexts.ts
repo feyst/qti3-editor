@@ -1,0 +1,27 @@
+/** English source texts of the Shift+F10 entries for speech (i18n keys `editor.speech.*`). */
+export const SPEECH_TEXTS = {
+  'editor.speech.sounds': 'How “{{text}}” sounds…',
+  'editor.speech.dontRead': 'Don’t read “{{text}}” aloud',
+  'editor.speech.dontRead.all': 'Don’t read “{{text}}” aloud, in all {{count}} places',
+  'editor.speech.readAgain': 'Read “{{text}}” aloud again',
+  'editor.speech.emphasise': 'Emphasise “{{text}}” for key-word emphasis',
+  'editor.speech.emphasise.all': 'Emphasise “{{text}}” in all {{count}} places',
+  'editor.speech.emphasiseOff': 'Stop emphasising “{{text}}”',
+  'editor.speech.language': 'Language of “{{text}}”…',
+  'editor.speech.formula.dontRead': 'Don’t read the formula aloud',
+  'editor.speech.formula.readAgain': 'Read the formula aloud again',
+  'editor.speech.formula.reason.parent':
+    'The text around it is already not read aloud, so this cannot be turned back on.',
+  'editor.speech.done.dontRead': '“{{text}}” is not read aloud by read-aloud tools.',
+  'editor.speech.done.dontReadFormula': 'The formula is not read aloud by read-aloud tools.',
+  'editor.speech.done.readAgain': 'Read aloud again.',
+  'editor.speech.done.dontReadMany': '“{{text}}” is not read aloud, in {{count}} places.',
+  'editor.speech.done.emphasise': '“{{text}}” is emphasised for key-word emphasis.',
+  'editor.speech.done.emphasiseMany': '“{{text}}” is emphasised, in {{count}} places.',
+  'editor.speech.done.emphasiseOff': 'Emphasis removed.',
+  'editor.speech.done.sounds': 'Pronunciation saved for “{{text}}”.',
+  'editor.speech.done.soundsMany': 'Pronunciation saved for “{{text}}”, in {{count}} places.',
+  'editor.speech.done.soundsOff': 'Pronunciation removed.',
+  'editor.speech.done.language': 'Language of “{{text}}” set to {{language}}.',
+  'editor.speech.done.languageOff': 'Language of “{{text}}” removed.',
+} as const;

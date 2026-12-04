@@ -1,0 +1,57 @@
+/**
+ * English texts for the messages of the package layer (`readPackage`, `writePackage`,
+ * `finalizePackage`, `renameFile`, `setLom`, ...). The model produces codes and params; this table
+ * is the default text for UIs without their own i18n (same pattern as `validationMessagesEn`).
+ * `{name}` is replaced by the param of that name.
+ */
+export const packageMessagesEn: Readonly<Record<string, string>> = {
+  'cp.unsafe-path':
+    'The path "{path}" is not safe (it is absolute or leaves the package) and was skipped.',
+  'cp.nested-manifest':
+    'The package contains another manifest at "{path}"; it is kept as a plain file.',
+  'cp.case-conflict': 'The files "{path}" and "{other}" differ only in upper and lower case.',
+  'cp.no-manifest': 'The package has no imsmanifest.xml.',
+  'cp.unexpected-root': 'The manifest is not a content-packaging manifest (found {found}).',
+  'cp.doctype-present':
+    'The manifest has a DOCTYPE declaration, which is not allowed and will be left out.',
+  'cp.organizations-not-empty':
+    'The manifest has organizations; QTI packages use none, they are kept as they are.',
+  'cp.duplicate-resource-identifier': 'Two resources have the identifier "{resource}".',
+  'cp.resource-type-alias':
+    'The resource "{resource}" has type "{type}"; it is written as "{xsd}".',
+  'cp.file-missing':
+    'The resource "{resource}" lists "{path}", but that file is not in the package.',
+  'cp.resource-without-files': 'The resource "{resource}" lists no files.',
+  'cp.dependency-unknown':
+    'The resource "{resource}" depends on "{identifierref}", which does not exist.',
+  'cp.variant-present': 'The resource "{resource}" has {count} variant(s), which are not written.',
+  'cp.variant-dropped':
+    'The {count} variant(s) of resource "{resource}" were removed; its files stay.',
+  'cp.file-unreferenced': 'The file "{path}" is in the package but no resource lists it.',
+  'cp.unreadable-document':
+    'The document "{path}" could not be read, so its references were not checked.',
+  'cp.dependency-added': 'The resource "{resource}" now depends on "{on}".',
+  'cp.dependency-removed': 'The resource "{resource}" no longer depends on "{on}" ({reason}).',
+  'cp.reference-unresolved':
+    'The resource "{resource}" refers to "{path}", which is not a resource of the package.',
+  'cp.file-added': 'The file "{path}" was added to the resource "{resource}".',
+  'cp.file-removed': 'The file "{path}" was taken out of the resource "{resource}" ({reason}).',
+  'cp.shared-media-resource':
+    'The file "{path}" is used more than once and now has its own resource "{resource}".',
+  'cp.resource-removed': 'The resource "{resource}" was removed because nothing uses it any more.',
+  'cp.resource-unknown': 'There is no resource "{resource}".',
+  'cp.metadata-differs':
+    'The metadata of "{resource}" says {field} is {found}, but the item says {item}. It is regenerated from the item.',
+  'cp.upgraded.schemaversion': 'The manifest was updated from CP {from} to CP {to}.',
+  'cp.upgraded.schema-location': 'The schema location of the manifest was updated to CP 3.0.1.',
+  'cp.upgraded.document-schema-location':
+    'The schema location of "{path}" was updated to QTI 3.0.1.',
+  'cp.upgraded.resource-type':
+    'The type of resource "{resource}" was changed from "{from}" to "{to}".',
+  'cp.file-metadata-dropped':
+    'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be written in a valid manifest and was left out.',
+  'cp.file-exists': 'The file "{path}" already exists.',
+  'cp.lom-external':
+    'The metadata of "{resource}" is in the file "{path}"; edit it there instead of in the manifest.',
+  'cp.not-lom': 'The file "{path}" is not a LOM metadata record.',
+};

@@ -23,7 +23,7 @@ export interface PackageSummary {
   readonly items: readonly PackageItemSummary[];
 }
 
-export type View = 'page' | 'structure' | 'xml' | 'preview';
+export type View = 'page' | 'structure' | 'xml' | 'scoring' | 'preview';
 export type PropsTab = 'properties' | 'item' | 'accessibility';
 export const START_ID = 'start';
 
@@ -99,6 +99,8 @@ export interface Doc {
 export type DialogState =
   | { kind: 'save' }
   | { kind: 'download' }
+  // ---- a11y check ----
+  | { kind: 'exportBlocked' }
   // ---- 3c pci ----
   | { kind: 'pciSave'; docId: string }
   | { kind: 'closeConfirm'; docId: string }

@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { editorT } from './editorTexts';
 import { ObjectMenu } from './ObjectMenu';
+import { ReadAloudBar } from './a11y/ReadAloud'; // ---- a11y speech ----
 import { PageDialogs } from './PageDialogs';
+import { MaterialsLine } from './a11y/MaterialsLine'; // ---- a11y catalog ----
 import { PasteBar } from './PasteBar';
 import { ShowBar } from './ShowBar';
 import { activeDoc, type Doc } from './store';
@@ -33,7 +35,9 @@ export function PageView({ doc }: { doc: Doc }) {
       <div className="qe-pagebars">
         <ShowBar doc={doc} />
         <PasteBar doc={doc} />
+        <ReadAloudBar doc={doc} />
       </div>
+      <MaterialsLine doc={doc} />
       <p id="qe-page-help" className="qe-sr">
         {editorT('page.keyboardHelp')}
       </p>

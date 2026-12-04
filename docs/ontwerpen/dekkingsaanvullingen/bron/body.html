@@ -1,0 +1,59 @@
+<style>
+/* Coverage additions: four small additions to decided designs (steps 2, 3c, 4). CSS base from step 11 variant A (ADR 0031). */
+.frag { margin: 0 0 28px; }
+.frag > h2 { font-size: var(--qe-fs-l); font-weight: var(--qe-weight-semibold); margin: 0 0 4px; }
+.frag > p.lead2 { margin: 0 0 8px; color: var(--qe-text-muted); font-size: var(--qe-fs-m); max-width: 120ch; }
+.window.frag-w { min-width: 1100px; height: auto; }
+.frag-w .work { grid-template-columns: minmax(0, 1fr) 380px; min-height: 340px; }
+.frag-w .doc { padding: 18px 12px; background: var(--qe-canvas); }
+.frag-w .page { width: 620px; padding: 22px 32px 28px; }
+.obj2 { border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); margin: 0 0 .8em; position: relative; padding: 18px 12px 10px; }
+.obj2.sel { border-color: var(--qe-accent); box-shadow: 0 0 0 1px var(--qe-accent); }
+.obj2 .otab2 { position: absolute; top: -1px; left: 10px; transform: translateY(-50%); font: var(--qe-fs-s) var(--qe-font-ui); background: var(--qe-page-bg); border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); padding: 0 6px; color: var(--qe-page-text); }
+.obj2.sel .otab2 { border-color: var(--qe-accent); }
+.props2 { padding: 10px 12px; font-size: var(--qe-fs-m); }
+.props2 h3 { font-size: var(--qe-fs-m); margin: 10px 0 6px; font-weight: var(--qe-weight-semibold); }
+.props2 h3:first-child { margin-top: 0; }
+table.prm { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); margin: 4px 0 6px; }
+table.prm th { text-align: left; font-size: var(--qe-fs-s); color: var(--qe-text-muted); font-weight: var(--qe-weight-semibold); padding: 2px 4px; border-bottom: 1px solid var(--qe-rule-strong); }
+table.prm td { padding: 3px 4px; border-bottom: 1px solid var(--qe-rule); }
+table.prm input.inp, table.prm select.sel { width: 100%; min-width: 0; }
+.xmlv { margin: 8px 0 0; }
+.xmlv pre { margin: 4px 0 0; padding: 8px 10px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); font: 12px/1.45 var(--qe-font-mono); white-space: pre-wrap; max-height: 220px; overflow: auto; }
+.xmlv h3 { font-size: var(--qe-fs-m); margin: 0; font-weight: var(--qe-weight-semibold); }
+.notebox { border-left: 3px solid var(--qe-warn); background: var(--qe-surface); padding: 6px 10px; margin: 6px 0; font-size: var(--qe-fs-m); }
+.notebox.info { border-left-color: var(--qe-accent); }
+.sentence { font: var(--qe-fs-page)/2 var(--qe-font-page); }
+.sentence select { font: inherit; }
+.menu .menu.sub { left: 100%; top: -5px; }
+.rulesgrid { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); }
+.rulesgrid td, .rulesgrid th { border-bottom: 1px solid var(--qe-rule); padding: 6px 8px; text-align: left; vertical-align: top; }
+.rulesgrid th { font-size: var(--qe-fs-s); color: var(--qe-text-muted); font-weight: var(--qe-weight-semibold); }
+.rulesgrid .fxcell { font-family: var(--qe-font-mono); font-size: 12px; }
+.grp2 { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 10px; }
+.grp2 select[size] { width: 100%; font: var(--qe-fs-m) var(--qe-font-ui); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 2px; }
+.pkgmini { list-style: none; margin: 0; padding: 0; font-size: var(--qe-fs-m); }
+.pkgmini li { padding: 3px 0; border-bottom: 1px solid var(--qe-rule); display: flex; justify-content: space-between; gap: 8px; }
+.err2 { color: var(--qe-error); font-size: var(--qe-fs-s); }
+</style>
+</head>
+<body>
+<div id="app">
+<header class="demo"><h1>Coverage additions: four places that were missing (audit points 1, 2, 4, 5)</h1>
+  <span class="muted">Small additions to the decided designs of steps 2, 3c and 4. Every XML shown is what the editor writes.</span></header>
+<ul class="path" id="paths" aria-label="Paths">
+  <li id="p1">1 · Insert › More › Embedded object (old)… with two parameters</li>
+  <li id="p2">2 · Rules: Shift+F3 › Extension › Custom operator, with class, definition and arguments</li>
+  <li id="p4">4 · Points › More › Template file location, with a copy in the package</li>
+  <li id="p5">5 · Media: loop the file itself, and the message when players ignore it</li>
+</ul>
+<div class="stage">
+  <section class="frag" aria-labelledby="h-f1"><h2 id="h-f1">1 · Embedded object (step 2, ADR 0019)</h2><p class="lead2">For content a player shows with its own viewer: the HTML <code>object</code> with <code>param</code>. Not in the toolbar or the Insert menu's first level, because a picture, audio or video fits better and not every player shows objects.</p><div id="f1"></div></section>
+  <section class="frag" aria-labelledby="h-f2"><h2 id="h-f2">2 · Custom operator (step 4, ADR 0034)</h2><p class="lead2">Insert function › G. Extension. The function exists in the formula notation already; this makes it insertable and editable instead of read-only.</p><div id="f2"></div></section>
+  <section class="frag" aria-labelledby="h-f4"><h2 id="h-f4">4 · Template file location (step 4, ADR 0034)</h2><p class="lead2">A local copy of the 1EdTech template for tools that work offline (<code>template-location</code>). Players that know the template ignore it.</p><div id="f4"></div></section>
+  <section class="frag" aria-labelledby="h-f5"><h2 id="h-f5">5 · Loop on the media file (step 3c, ADR 0032)</h2><p class="lead2">The question has its own “at the end it starts again” (<code>loop</code> on the interaction). The file itself can also loop; players that follow the question may ignore that.</p><div id="f5"></div></section>
+  <p class="note">Prototype fragments in the style of ADR 0031. Keys: F10 or Alt for the menu, Shift+F3 in a formula for Insert function, Esc closes dialogs and menus.</p>
+</div>
+</div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<div id="dlgroot"></div>

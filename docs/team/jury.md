@@ -18,7 +18,7 @@
 
 **Bezig**: niets.
 
-**Volgende stap**: geen.
+**Volgende stap**: stap 9 (stimuli) zodra de lead meldt dat `docs/ontwerpen/09-stimuli-companion/jury-anon/` klaarstaat; zelfde werkwijze (Chromium + WebKit, spec-oordeel verwerken).
 
 Hulpmiddelen staan in de scratchpad `j5/` (gaan verloren bij een herstart):
 - `serve.mjs`: statische server op 8765, root = repo.

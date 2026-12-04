@@ -52,6 +52,7 @@ export const KEYMAP: readonly KeymapEntry[] = [
   e('view.page', 'menu.view.page', 'Ctrl+Shift+1', 'Ctrl+Shift+1', '⌥⌘1'),
   e('view.structure', 'menu.view.structure', 'Ctrl+Shift+2', 'Ctrl+Shift+2', '⌥⌘2'),
   e('view.xml', 'menu.view.xml', 'Ctrl+Shift+3', 'Ctrl+Shift+3', '⌥⌘3'),
+  e('view.scoring', 'menu.view.scoring', 'Ctrl+Shift+4', 'Ctrl+Shift+4', '⌥⌘5'),
   e('view.preview', 'menu.view.preview', 'Ctrl+F2', 'Ctrl+F2', '⌥⌘4'),
   e('view.backToEditing', 'preview.backToEditing', 'Esc', 'Esc', 'Esc'),
   e('view.nextRegion', 'menu.view.nextRegion', 'F6', 'F6', 'F6', { alsoMac: '⌥⌘6' }),

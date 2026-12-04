@@ -59,11 +59,13 @@ await p.click('[data-place="STIM-BEES"]');
 ok(await p.isChecked('input[name="pl"][value="player"]'), 'P2 “Place…”: now “Where the player decides”');
 await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp');
 ok(await p.isChecked('input[name="pl"][value="left"]'), 'P2 ↑ picks “Left of the question”');
+ok(!(await p.isDisabled('#pl-w')) && (await p.inputValue('#pl-w')) === '6' && (await p.textContent('#pl-note')).includes('left becomes above'), 'P2 width 6 of 12 by default; the dialog says what a player without layout styles does (ADR 0040)');
+await p.selectOption('#pl-w', '5');
 await p.click('#dlg-ok');
 let x = await xmlOf('q2');
-ok(x.includes('<div class="qti-layout-row">') && /qti-layout-col6">\s*<div class="qti-shared-stimulus" data-stimulus-idref="STIM-BEES">/.test(x), 'P2 XML: the placeholder sits in the left column (qti-layout-row, qti-layout-col6)');
+ok(x.includes('<div class="qti-layout-row">') && /qti-layout-col5">\s*<div class="qti-shared-stimulus" data-stimulus-idref="STIM-BEES"><\/div>\s*<\/div>\s*<div class="qti-layout-col7">/.test(x), 'P2 XML: the placeholder sits alone in the left column, 5 + 7 = 12 (impl §3.7.7, ADR 0040)');
 ok(await p.isVisible('.paper.wide .cols .stimbox'), 'P2 the page shows the text left of the question, as students see it');
-ok((await p.textContent('#pbody')).includes('left of the question'), 'P2 Properties: “left of the question”');
+ok((await p.textContent('#pbody')).includes('left of the question') && (await p.textContent('#pbody')).includes('Without layout styles a player puts it above the question'), 'P2 Properties: “left of the question” and the fallback without layout styles');
 await focusOk('path 2');
 
 // ===== Path 3: edit the shared text in q2 and see the four questions =====

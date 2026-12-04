@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ReadAloudButton } from './a11y/ReadAloud'; // ---- a11y speech ----
 import { useShell } from './context';
 import { scoreItem } from '@qti3-editor/editor';
 import { useMemo } from 'react';
@@ -47,6 +48,7 @@ export function PreviewView({ doc }: { doc: Doc }) {
         >
           {t('preview.backToEditing')}
         </button>
+        <ReadAloudButton doc={doc} />
       </div>
       <article className="qe-page qe-page-preview">
         {q ? (

@@ -710,3 +710,75 @@ describe('LOM and curriculum standards (ADR 0015, 0038, 0041; md§2.7, impl§6.4
     }).toThrow(/file-missing/);
   });
 });
+
+describe('repointReferences (impl§6, like Edit Links)', () => {
+  it('points references at another file, keeps both files, and finalize brings the manifest in line', () => {
+    const pkg = build();
+    cp.addFile(pkg, 'media/new.png', new Uint8Array([9]));
+    const { documents } = cp.repointReferences(pkg, 'media/own.png', 'media/new.png');
+    expect(documents).toEqual(['items/q1.xml']);
+    expect(dec(pkg.files.get('items/q1.xml'))).toContain('src="../media/new.png"');
+    expect(pkg.files.has('media/own.png')).toBe(true);
+    const messages = cp.finalizePackage(pkg).map((m) => `${m.code}:${String(m.params?.['path'])}`);
+    expect(messages).toEqual(
+      expect.arrayContaining(['cp.file-added:media/new.png', 'cp.file-removed:media/own.png']),
+    );
+    expect(resource(pkg, 'items/q1.xml')?.files).toEqual(['items/q1.xml', 'media/new.png']);
+    expect(() => {
+      cp.repointReferences(pkg, 'media/new.png', 'media/none.png');
+    }).toThrow(/file-missing/);
+    expect(() => {
+      cp.repointReferences(pkg, 'media/new.png', '../x');
+    }).toThrow(/unsafe-path/);
+  });
+});
+
+describe('writePackage writes documents as QTI 3.0.1 (ADR 0006)', () => {
+  const old = `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd" identifier="i" title="I" adaptive="false" time-dependent="false"><qti-item-body><p>x</p></qti-item-body></qti-assessment-item>`;
+  it('upgrades the schemaLocation of a 3.0.0 item and says so; preserve leaves it', async () => {
+    const pkg = cp.createPackage({ identifier: 'P' });
+    cp.addFile(pkg, 'items/i.xml', cp.textToBytes(old));
+    cp.addResource(pkg.manifest.root, {
+      identifier: 'I',
+      type: 'imsqti_item_xmlv3p0',
+      href: 'items/i.xml',
+      files: ['items/i.xml'],
+    });
+    const out = writePackage(pkg);
+    const xml = dec(out.files.get('items/i.xml'));
+    expect(xml).toContain('imsqti_asiv3p0p1_v1p0.xsd');
+    expect(xml).not.toContain('imsqti_asiv3p0_v1p0.xsd');
+    expect(out.messages).toContainEqual({
+      code: 'cp.upgraded.document-schema-location',
+      params: { path: 'items/i.xml' },
+      severity: 'info',
+    });
+    expect((await validateXsd({ i: xml }))['i']).toMatchObject({
+      valid: true,
+      schema: 'asi-3.0.1',
+    });
+    expect(pkg.files.get('items/i.xml')).toEqual(cp.textToBytes(old)); // the model is not touched
+    const kept = writePackage(pkg, { cpVersion: 'preserve' });
+    expect(dec(kept.files.get('items/i.xml'))).toBe(old);
+  });
+  it('leaves a 3.0.1 document byte for byte', () => {
+    const pkg = build();
+    const out = writePackage(pkg);
+    expect(out.files.get('items/q1.xml')).toBe(pkg.files.get('items/q1.xml'));
+    expect(out.messages.map((m) => m.code)).not.toContain('cp.upgraded.document-schema-location');
+  });
+});
+
+describe('English texts of the cp.* codes', () => {
+  it('has a text for every code the cp sources produce, with the params it uses', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const dir = new URL('../src/cp/', import.meta.url);
+    const codes = new Set<string>();
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.ts') && n !== 'messages.en.ts'))
+      for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/'(cp\.[a-z0-9.-]+)'/g))
+        codes.add(m[1] as string);
+    const table = cp.packageMessagesEn;
+    expect([...codes].filter((c) => !(c in table))).toEqual([]);
+    expect(Object.keys(table).filter((c) => !codes.has(c))).toEqual([]);
+  });
+});

@@ -7,7 +7,7 @@ Alle commando's draaien vanaf de root van de repo, na `pnpm install`. `<B>` staa
 |---|---|---|
 | 1 | `node <B>/build-engine.mjs` | Bundelt `parseItem`, `parseStimulus`, `parseDocument`, `createManifest`, `addResource`, `writeManifest`, `getResources`, `validatePackage` en `formatMessage` uit `packages/qti-model` naar `engine.js` (IIFE `QtiEngine`). Alleen nodig als het model verandert. |
 | 2 | `sh <B>/build.sh` | Voegt `head.html`, `style.css`, `body.html`, `engine.js`, `model.js` en `ui.js` samen tot `../index.html`. |
-| 3 | `node <B>/paths.mjs chromium` (of `webkit`) | Loopt de zes paden, de andere problemen (CAT-01, CAT-03) en de eigenschappen van een stimulus door (62 controles). De XML (6 items, 2 stimuli, manifest) en schermafbeeldingen komen in `$OUT` (standaard `<tmpdir>/qti3-9-variant-b`). |
+| 3 | `node <B>/paths.mjs chromium` (of `webkit`) | Loopt de zes paden, de andere problemen (CAT-01, CAT-03) en de eigenschappen van een stimulus door (63 controles). De XML (6 items, 2 stimuli, manifest) en schermafbeeldingen komen in `$OUT` (standaard `<tmpdir>/qti3-9-variant-b`). |
 | 4 | `node <B>/axe.mjs chromium` (of `webkit`) | Draait axe op 15 toestanden, in licht en donker. |
 | 5 | `node spec/tools/validate.mjs "$OUT"/*.xml` | Valideert de XML; ook met `validate-xerces.mjs`. |
 

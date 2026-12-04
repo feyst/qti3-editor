@@ -63,7 +63,8 @@ function itemPage(it) {
     const sideIdx = all.findIndex((o) => o.stim && o.html.includes(`data-ref="${it.side}"`));
     const rest = all.map((o, k) => [o, k]).filter(([, k]) => k !== sideIdx);
     const L = it.sideAt === 'right' ? rest.map(([o, k]) => opt(o, k)).join('') : opt(all[sideIdx], sideIdx), R = it.sideAt === 'right' ? opt(all[sideIdx], sideIdx) : rest.map(([o, k]) => opt(o, k)).join('');
-    inner = `<div class="cols"><div>${L}</div><div>${R}</div></div>`;
+    const w = it.sideW || 6; const wl = it.sideAt === 'right' ? 12 - w : w;
+    inner = `<div class="cols" style="grid-template-columns:${wl}fr ${12 - wl}fr"><div>${L}</div><div>${R}</div></div>`;
   } else inner = all.map(opt).join('');
   return `<div class="paper${S.edit ? ' dimmed' : ''} ${it.side ? 'wide' : ''}"><h2>${esc(it.title)}</h2><div role="listbox" id="page" aria-label="Content of ${esc(it.id)}" aria-multiselectable="true">${inner}</div></div>`;
 }
@@ -93,7 +94,7 @@ function propsHTML() {
     <div class="pfield"><label for="s-label">Label</label><input class="qe-input" id="s-label" value="${esc(d.label || '')}"><span class="qn">label</span></div>
     <div class="pfield"><label for="s-id">Name</label><input class="qe-input" id="s-id" value="${esc(d.id)}" disabled><span class="qn">identifier · ${esc(d.path)}</span></div></details>`;
   }
-  const placed = (r) => (d.side === r.id ? (d.sideAt === 'right' ? 'right of the question' : 'left of the question') : d.blocks.some((b) => b.k === 'place' && b.ref === r.id) ? 'placed in the question' : 'where the player decides');
+  const placed = (r) => (d.side === r.id ? `${d.sideAt === 'right' ? 'right of the question' : 'left of the question'}, ${WIDTHS.find((x) => x[0] === (d.sideW || 6))[1].toLowerCase()}. Without layout styles a player puts it ${d.sideAt === 'right' ? 'below' : 'above'} the question` : d.blocks.some((b) => b.k === 'place' && b.ref === r.id) ? 'placed in the question' : 'where the player decides');
   return `<div class="pfield"><label for="i-title">Title</label><input class="qe-input" id="i-title" value="${esc(d.title)}"></div>
     <h3>Shared texts</h3><ul class="rlist">${d.refs.map((r) => { const s = stimByRef(P, d, r.id); return `<li><span>${s ? esc(s.title) : `<span class="err-t">Missing: ${esc(r.href)}</span>`}<small>${s ? esc(placed(r)) : ''}</small></span><span class="row">${s ? `<button class="qe-btn small" type="button" data-place="${r.id}">Place…</button>` : ''}<button class="qe-btn plain" type="button" data-unref="${r.id}" aria-label="Remove ${esc(s ? s.title : r.href)} from this question">Remove</button></span></li>`; }).join('') || '<li class="muted">None.</li>'}</ul>
     <div class="row"><button class="qe-btn" type="button" id="p-addstim">${ico('i-plus')} Insert shared text…</button><button class="qe-btn" type="button" id="p-mkstim" ${S.bsel.length ? '' : 'disabled'}>Make shared text of ${S.bsel.length ? plural(S.bsel.length, 'block') : 'the selection'}…</button></div>
@@ -148,6 +149,7 @@ function useInDialog(s) {
   $('#dlg-ok').onclick = () => { const ids = $$('[data-useq]').filter((c) => c.checked).map((c) => c.dataset.useq); if (!ids.length) { closeDialog(); return; } snap(); const where = $('input[name="u-where"]:checked').value; ids.forEach((id) => addRef(docById(id), s, where)); closeDialog($('#useinq')); changed(`“${s.title}” is now used by ${plural(usedBy(P, s).length, 'question')}: ${usedBy(P, s).map((x) => x.id).join(', ')}.`); };
   const f = $('[data-useq]'); f && f.focus();
 }
+const WIDTHS = [[4, 'Narrow (4 of 12)'], [5, 'A bit narrower (5 of 12)'], [6, 'Half (6 of 12)'], [7, 'A bit wider (7 of 12)'], [8, 'Wide (8 of 12)']];
 function placeDialog(it, refId) {
   const r = it.refs.find((x) => x.id === refId); const s = stimByRef(P, it, refId);
   const cur = it.side === refId ? it.sideAt || 'left' : it.blocks.some((b) => b.k === 'place' && b.ref === refId) ? 'top' : 'player';
@@ -156,16 +158,20 @@ function placeDialog(it, refId) {
     <label><input type="radio" name="pl" value="right" ${cur === 'right' ? 'checked' : ''}> Right of the question</label>
     <label><input type="radio" name="pl" value="top" ${cur === 'top' ? 'checked' : ''}> Above the question</label>
     <label><input type="radio" name="pl" value="player" ${cur === 'player' ? 'checked' : ''}> Where the player decides</label></fieldset>
-    <p class="help">Placing writes a <code>div class="qti-shared-stimulus" data-stimulus-idref="${esc(r.id)}"</code> (Implementation Guide §3.7); side by side uses the layout classes qti-layout-row and qti-layout-col6.</p>`, 540, 'Place'));
+    <div class="pfield"><label for="pl-w">Width of the shared text</label><select class="qe-input" id="pl-w">${WIDTHS.map(([v, t]) => `<option value="${v}" ${(it.sideW || 6) === v ? 'selected' : ''}>${t}</option>`).join('')}</select><span class="qn">qti-layout-colN</span></div>
+    <p class="help" id="pl-note">Left and right: a player without layout styles puts the two columns below each other, so left becomes <i>above</i> the question and right becomes <i>below</i> it.</p>
+    <p class="help">Placing writes a <code>div class="qti-shared-stimulus" data-stimulus-idref="${esc(r.id)}"</code> (Implementation Guide §3.7.7); side by side puts it in a column of a qti-layout-row.</p>`, 540, 'Place'));
   $('#dlg-cancel').onclick = () => closeDialog();
   $('#dlg-ok').onclick = () => {
     const v = $('input[name="pl"]:checked').value; snap();
     it.blocks = it.blocks.filter((b) => !(b.k === 'place' && b.ref === refId)); if (it.side === refId) { it.side = ''; it.sideAt = ''; }
     if (v !== 'player') it.blocks.unshift({ k: 'place', ref: refId });
-    if (v === 'left' || v === 'right') { it.side = refId; it.sideAt = v; }
+    if (v === 'left' || v === 'right') { it.side = refId; it.sideAt = v; it.sideW = +$('#pl-w').value; }
     closeDialog(); changed(`“${s.title}” in ${it.id}: ${v === 'player' ? 'where the player decides' : v === 'top' ? 'above the question' : `${v} of the question, as students see it`}.`);
     const b = $(`[data-place="${refId}"]`); b && b.focus();
   };
+  const side = () => { const v = $('input[name="pl"]:checked').value; $('#pl-w').disabled = !(v === 'left' || v === 'right'); };
+  $$('input[name="pl"]').forEach((x) => { x.onchange = side; }); side();
   $('input[name="pl"]:checked').focus();
 }
 function addStimDialog() {

@@ -11,8 +11,11 @@ import { useShell } from './context';
 import { editorT } from './editorTexts';
 import { ChangeTypeDialog } from './ChangeTypeDialog';
 import { GraphicImageDialog } from './GraphicImageDialog';
+import { SpeechDialog } from './a11y/SpeechDialog'; // ---- a11y speech ----
+import { CatalogDialog } from './a11y/CatalogDialog'; // ---- a11y catalog ----
 import { PciInsertDialog } from './PciInsertDialog';
 import { InteractionFileDialog } from './InteractionFileDialog';
+import { LongDescriptionDialog } from './a11y/LongDescriptionDialog';
 import type { Doc } from './store';
 
 type FormulaRequest = Extract<DialogRequest, { kind: 'formula' }>;
@@ -24,6 +27,11 @@ export function PageDialogs({ doc }: { doc: Doc }) {
   if (!request) return null;
   if (request.kind === 'changeType') return <ChangeTypeDialog doc={doc} request={request} />;
   if (request.kind === 'graphicImage') return <GraphicImageDialog doc={doc} request={request} />;
+  if (request.kind === 'speech') return <SpeechDialog doc={doc} request={request} />; // ---- a11y speech ----
+  if (request.kind === 'catalog') return <CatalogDialog doc={doc} request={request} />; // ---- a11y catalog ----
+  // ---- a11y check ----
+  if (request.kind === 'longDescription')
+    return <LongDescriptionDialog doc={doc} request={request} />;
   // ---- 3c pci ----
   if (request.kind === 'pciInsert') return <PciInsertDialog doc={doc} />;
   // ---- 3c media ----

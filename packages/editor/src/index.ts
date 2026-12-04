@@ -23,3 +23,7 @@ export function createSkeletonSchema(): Schema {
 
 export * from './page';
 export * from './view';
+export * from './scoring';
+export * from './a11y/speech';
+export * from './a11y/catalogApi';
+export * from './a11y/checkApi';

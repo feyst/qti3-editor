@@ -30,7 +30,9 @@ export interface PageEditorExtraCallbacks extends PageEditorCallbacks {
  * React or an i18n instance.
  */
 export function createPageEditor(mount: HTMLElement, options: PageEditorOptions): PageEditor {
-  const { t, callbacks, item } = options;
+  const { t, callbacks } = options;
+  // The item the body is written back into; the scoring view replaces it (`setBaseItem`).
+  let item = options.item;
   const env: CommandEnv = {
     t,
     callbacks,
@@ -121,6 +123,9 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
   editor = {
     view,
     currentItem: () => writeItem(item, view.state.doc),
+    setBaseItem(next) {
+      item = next;
+    },
     problems: () => pageProblemsFor(item, view.state.doc),
     run(id: PageCommandId, args?: Record<string, unknown>) {
       const result = runCommand(view, id, env, args);

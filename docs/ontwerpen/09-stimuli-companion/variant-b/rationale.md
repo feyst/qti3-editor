@@ -106,7 +106,7 @@ pagina staat, maar één keer bestaat.
 
 ## Hoe getest
 
-- `node bron/paths.mjs chromium` en `webkit`: 62 controles, 0 fouten, geen consolefouten. De zes
+- `node bron/paths.mjs chromium` en `webkit`: 63 controles, 0 fouten, geen consolefouten. De zes
   paden lopen grotendeels met het toetsenbord. Daarna volgen de reparaties voor CAT-03 en CAT-01,
   taal en label van een stimulus, en Ctrl+Z.
 - `node bron/axe.mjs chromium` en `webkit`: schoon in 15 toestanden, licht en donker. Dat geldt

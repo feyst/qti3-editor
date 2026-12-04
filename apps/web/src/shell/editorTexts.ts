@@ -16,12 +16,19 @@ import {
   TEXT_TEXTS,
   INSERT_REASONS,
   OVERIGE_TEXTS,
+  A11Y_CHECK_EDITOR_TEXTS,
+  CATALOG_TEXTS, // ---- a11y catalog ----
   PASTE_TEXTS_EN,
   SHOW_TEXTS,
+  SPEECH_TEXTS, // ---- a11y speech ----
   VIEW_TEXTS,
 } from '@qti3-editor/editor';
 import { validationMessagesEn } from '@qti3-editor/qti-model';
 import { i18n } from '../i18n';
+import { SCORING_VIEW_TEXTS } from './scoring/texts';
+import { CATALOG_VIEW_TEXTS } from './a11y/catalogTexts';
+import { CHECK_APP_TEXTS } from './a11y/texts';
+import { SPEECH_APP_TEXTS } from './a11y/speechTexts'; // ---- a11y speech ----
 import { PCI_PROPS_TEXTS } from './interactionProps/pciTexts';
 import { ENDATTEMPT_PROPS_TEXTS } from './interactionProps/endAttemptTexts';
 
@@ -32,6 +39,12 @@ import { ENDATTEMPT_PROPS_TEXTS } from './interactionProps/endAttemptTexts';
  * `keySeparator: false`. English is the source language (ADR 0002).
  */
 export const APP_TEXTS = {
+  // ---- a11y speech (ADR 0043) ----
+  ...SPEECH_TEXTS,
+  ...SPEECH_APP_TEXTS,
+  ...CHECK_APP_TEXTS,
+  ...SCORING_VIEW_TEXTS,
+  ...CATALOG_VIEW_TEXTS,
   // ---- 3c pci ----
   ...PCI_PROPS_TEXTS,
   // ---- 3c endattempt ----
@@ -339,6 +352,8 @@ export const EDITOR_RESOURCES: Record<string, string> = {
   ...GRAPHIC_ORDER_TEXTS, // ---- 3b order ----
   ...POINT_TEXTS, // ---- 3b point ----
   ...OVERIGE_TEXTS,
+  ...A11Y_CHECK_EDITOR_TEXTS,
+  ...CATALOG_TEXTS, // ---- a11y catalog ----
   ...COMMAND_TEXTS,
   ...APP_TEXTS,
   ...validation,

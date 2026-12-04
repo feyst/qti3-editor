@@ -6,7 +6,8 @@
  * stimuli, tests and media with resources, dependencies and generated metadata.
  */
 import { QtiParseError } from '../errors';
-import { serializeItem, serializeStimulus } from '../item';
+import { asiVersionOf, serializeItem, serializeStimulus } from '../item';
+import { QTI_ASI_NAMESPACE } from '../namespaces';
 import type { ItemDocument, StimulusDocument } from '../model';
 import { descendants } from '../model';
 import type { XmlDocument, XmlElement, XmlNode } from '../xml/nodes';
@@ -57,6 +58,11 @@ const warn = (code: string, params: Record<string, string | number> = {}): Packa
   code,
   params,
   severity: 'warning',
+});
+const info = (code: string, params: Record<string, string | number> = {}): PackageMessage => ({
+  code,
+  params,
+  severity: 'info',
 });
 const error = (code: string, params: Record<string, string | number> = {}): PackageMessage => ({
   code,
@@ -218,6 +224,20 @@ export function checkPackage(pkg: QtiPackage): PackageMessage[] {
   return out;
 }
 
+/** A document that names the ASI 3.0.0 schema is written with the 3.0.1 schema (ADR 0006; same namespace). */
+function upgradeAsiLocation(bytes: Uint8Array): Uint8Array | undefined {
+  const xml = bytesToText(bytes);
+  if (!xml.includes('imsqti_asiv3p0_v1p0.xsd')) return undefined;
+  let doc;
+  try {
+    doc = parseXml(xml);
+  } catch {
+    return undefined;
+  }
+  if (doc.root.ns !== QTI_ASI_NAMESPACE || asiVersionOf(doc) !== '3.0.0') return undefined;
+  return textToBytes(serializeItem(doc as ItemDocument));
+}
+
 /**
  * The files of the package as bytes, manifest included. The manifest is written as CP 3.0.1 (ADR
  * 0006); what changed is in the messages together with the problems of {@link checkPackage}.
@@ -239,7 +259,9 @@ export function writePackage(
       messages.push(error('cp.unsafe-path', { path }));
       continue;
     }
-    files.set(p, bytes);
+    const upgraded = options.cpVersion === 'preserve' ? undefined : upgradeAsiLocation(bytes);
+    if (upgraded) messages.push(info('cp.upgraded.document-schema-location', { path: p }));
+    files.set(p, upgraded ?? bytes);
   }
   messages.push(...checkPackage(pkg));
   return { files, messages };
@@ -766,28 +788,17 @@ function walkElements(el: XmlElement, visit: (el: XmlElement) => void): void {
 }
 
 /**
- * Renames or moves a file inside the package; every reference to it moves along (impl§6: a
- * `resource` names its files by `href`). That is: the path attributes and `qti-file-href` in every
- * XML document of the package, and `resource/@href` and `file/@href` in the manifest (with `xml:base`
- * applied). When the file is an XML document and changes folder, its own relative references are
- * rewritten so that they keep pointing at the same files. Documents that are not well-formed are
- * left alone. The order of the files is kept.
- *
- * @returns the package paths of the documents that were changed.
- * @throws QtiParseError `cp.unsafe-path` (PKG-05, also for the manifest), `cp.file-missing`, `cp.file-exists`.
+ * Points every reference in the XML documents of the package that resolves to `from` at `to`.
+ * `movedTo` names a document that has just been moved (it was at `from`): its own relative
+ * references are rewritten when its folder changed. Returns the documents that changed.
  */
-export function renameFile(pkg: QtiPackage, from: string, to: string): { documents: string[] } {
-  const target = normalisePackagePath(to);
-  if (target === undefined || target === '' || target === MANIFEST_PATH)
-    throw new QtiParseError('cp.unsafe-path', { path: to });
-  const bytes = pkg.files.get(from);
-  if (!bytes) throw new QtiParseError('cp.file-missing', { path: from });
-  if (target === from) return { documents: [] };
-  if (pkg.files.has(target)) throw new QtiParseError('cp.file-exists', { path: target });
-  const entries = [...pkg.files].map(([p, b]) => [p === from ? target : p, b] as const);
-  pkg.files.clear();
-  for (const [p, b] of entries) pkg.files.set(p, b);
-
+function rewriteDocumentReferences(
+  pkg: QtiPackage,
+  from: string,
+  to: string,
+  movedTo?: string,
+): string[] {
+  const target = to;
   const documents: string[] = [];
   const moved = (resolved: string | undefined): string | undefined =>
     resolved === from ? target : resolved;
@@ -799,7 +810,7 @@ export function renameFile(pkg: QtiPackage, from: string, to: string): { documen
     } catch {
       continue;
     }
-    const was = path === target ? from : path;
+    const was = path === movedTo ? from : path;
     const folderChanged = dirOf(was) !== dirOf(path);
     const rewrite = (value: string): string | undefined => {
       const resolved = resolvePackagePath(was, value);
@@ -835,6 +846,33 @@ export function renameFile(pkg: QtiPackage, from: string, to: string): { documen
       documents.push(path);
     }
   }
+  return documents;
+}
+
+/**
+ * Renames or moves a file inside the package; every reference to it moves along (impl§6: a
+ * `resource` names its files by `href`). That is: the path attributes and `qti-file-href` in every
+ * XML document of the package, and `resource/@href` and `file/@href` in the manifest (with `xml:base`
+ * applied). When the file is an XML document and changes folder, its own relative references are
+ * rewritten so that they keep pointing at the same files. Documents that are not well-formed are
+ * left alone. The order of the files is kept.
+ *
+ * @returns the package paths of the documents that were changed.
+ * @throws QtiParseError `cp.unsafe-path` (PKG-05, also for the manifest), `cp.file-missing`, `cp.file-exists`.
+ */
+export function renameFile(pkg: QtiPackage, from: string, to: string): { documents: string[] } {
+  const target = normalisePackagePath(to);
+  if (target === undefined || target === '' || target === MANIFEST_PATH)
+    throw new QtiParseError('cp.unsafe-path', { path: to });
+  const bytes = pkg.files.get(from);
+  if (!bytes) throw new QtiParseError('cp.file-missing', { path: from });
+  if (target === from) return { documents: [] };
+  if (pkg.files.has(target)) throw new QtiParseError('cp.file-exists', { path: target });
+  const entries = [...pkg.files].map(([p, b]) => [p === from ? target : p, b] as const);
+  pkg.files.clear();
+  for (const [p, b] of entries) pkg.files.set(p, b);
+
+  const documents = rewriteDocumentReferences(pkg, from, target, target);
 
   const root = pkg.manifest.root;
   for (const r of getResources(root)) {
@@ -897,4 +935,26 @@ function dropDependencies(root: XmlElement, identifiers: ReadonlySet<string>): v
         ),
     );
   }
+}
+
+/**
+ * Makes every reference in the documents of the package that points at `from` point at `to`
+ * instead (like "Edit Links" in a word processor): both files stay. `to` must be in the package.
+ * The manifest is not touched: run {@link finalizePackage} afterwards to bring files and
+ * dependencies in line (with pruning, the old file leaves the resources that no longer use it).
+ *
+ * @returns the package paths of the documents that were changed.
+ * @throws QtiParseError `cp.file-missing` when `to` is not in the package.
+ */
+export function repointReferences(
+  pkg: QtiPackage,
+  from: string,
+  to: string,
+): { documents: string[] } {
+  const target = normalisePackagePath(to);
+  if (target === undefined || target === '' || target === MANIFEST_PATH)
+    throw new QtiParseError('cp.unsafe-path', { path: to });
+  if (!pkg.files.has(target)) throw new QtiParseError('cp.file-missing', { path: target });
+  if (target === from) return { documents: [] };
+  return { documents: rewriteDocumentReferences(pkg, from, target) };
 }

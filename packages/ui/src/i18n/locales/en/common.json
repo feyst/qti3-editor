@@ -84,6 +84,7 @@
       "page": "Page",
       "structure": "Structure",
       "xml": "XML",
+      "scoring": "Scoring",
       "preview": "Preview as student",
       "panelsMenu": {
         "title": "Panels",
@@ -427,6 +428,7 @@
       "page": "Page",
       "structure": "Structure",
       "xml": "XML",
+      "scoring": "Scoring",
       "preview": "Preview"
     },
     "pageZoom": "Page zoom {{percent}}%"

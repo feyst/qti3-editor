@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coverage additions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* QTI 3 Editor design tokens (visual guideline, ADR 0005).
+   GENERATED from tokens.json by scripts/build-tokens.mjs. Do not edit by hand.
+   Prefix --qe- = QTI editor. The page tokens (--qe-page-*) keep the page light in the dark theme. */
+
+:root {
+  color-scheme: light;
+  --qe-canvas: #E5E7EB;
+  --qe-chrome: #F4F5F6;
+  --qe-panel: #F9FAFB;
+  --qe-surface: #FFFFFF;
+  --qe-text: #1F2229;
+  --qe-text-muted: #4F5869;
+  --qe-rule: #E2E5EA;
+  --qe-rule-strong: #CBCFD7;
+  --qe-ctrl-border: #747F96;
+  --qe-hover: #E8EAEE;
+  --qe-pressed: #DCDFE4;
+  --qe-accent: #0F6CBD;
+  --qe-accent-hover: #115EA3;
+  --qe-accent-pressed: #0C3B5E;
+  --qe-accent-weak: #EBF3FC;
+  --qe-sel-text: #0C3B5E;
+  --qe-on-accent: #FFFFFF;
+  --qe-focus: #000000;
+  --qe-error: #B10E1C;
+  --qe-error-weak: #FDF3F4;
+  --qe-warn: #8A3707;
+  --qe-warn-weak: #FFF4EB;
+  --qe-ok: #0E700E;
+  --qe-note: #4F5869;
+  --qe-scrim: rgba(0, 0, 0, 0.4);
+  --qe-page-bg: #FFFFFF;
+  --qe-page-text: #212327;
+  --qe-page-muted: #555A63;
+  --qe-page-rule: #DEDFE2;
+  --qe-page-object-rule: #868C98;
+  --qe-page-control: #676D79;
+  --qe-page-accent: #0F6CBD;
+  --qe-page-on-accent: #FFFFFF;
+  --qe-page-focus: #000000;
+  --qe-page-error: #B10E1C;
+  --qe-page-error-weak: #FDF3F4;
+  --qe-page-warn: #8A3707;
+  --qe-page-warn-weak: #FFF4EB;
+  --qe-page-ok: #0E700E;
+  --qe-page-ok-weak: #F1FAF1;
+  --qe-menu-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14);
+  --qe-page-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14);
+  --qe-dialog-shadow: 0 0 8px rgba(0, 0, 0, 0.12), 0 32px 64px rgba(0, 0, 0, 0.14);
+  --qe-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", Cantarell, Ubuntu, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --qe-font-page: "Source Serif 4", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --qe-font-mono: "Cascadia Mono", "SF Mono", ui-monospace, Menlo, "DejaVu Sans Mono", Consolas, monospace;
+  --qe-fs-xs: 0.8462rem;
+  --qe-fs-s: 0.9231rem;
+  --qe-fs-m: 0.9231rem;
+  --qe-fs-ui: 1rem;
+  --qe-fs-l: 1.1538rem;
+  --qe-fs-xl: 1.5385rem;
+  --qe-fs-page: 1rem;
+  --qe-lh-page: 1.5;
+  --qe-space-1: 0.3077rem;
+  --qe-space-2: 0.6154rem;
+  --qe-space-3: 0.9231rem;
+  --qe-space-4: 1.2308rem;
+  --qe-space-6: 1.8462rem;
+  --qe-h-titlebar: 2.4615rem;
+  --qe-h-bar: 2.3077rem;
+  --qe-h-toolbar: 2.9231rem;
+  --qe-h-tbtn: 2.1538rem;
+  --qe-h-ctrl: 2rem;
+  --qe-h-status: 2rem;
+  --qe-radius: 6px;
+  --qe-radius-l: 0.7692rem;
+  --qe-focus-width: 2px;
+  --qe-focus-offset: 2px;
+  --qe-icon: 1.2308rem;
+  --qe-motion: 0ms;
+  --qe-motion-menu: 100ms;
+  --qe-bar: 0.1538rem;
+  --qe-weight-medium: 500;
+  --qe-weight-semibold: 600;
+}
+
+/* Dark: follows the OS unless the user picked a theme (data-theme on <html>). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --qe-canvas: #111317;
+    --qe-chrome: #1B1E23;
+    --qe-panel: #1F2229;
+    --qe-surface: #282C34;
+    --qe-text: #F0F1F4;
+    --qe-text-muted: #A2A9B8;
+    --qe-rule: #303540;
+    --qe-rule-strong: #3D4451;
+    --qe-ctrl-border: #7F8A9F;
+    --qe-hover: #303540;
+    --qe-pressed: #393F4B;
+    --qe-accent: #479EF5;
+    --qe-accent-hover: #62ABF5;
+    --qe-accent-pressed: #2886DE;
+    --qe-accent-weak: #0E2E4D;
+    --qe-sel-text: #D6E9FC;
+    --qe-on-accent: #0A1929;
+    --qe-focus: #FFFFFF;
+    --qe-error: #F1707B;
+    --qe-error-weak: #3F1D20;
+    --qe-warn: #F7A35C;
+    --qe-warn-weak: #3D2614;
+    --qe-ok: #6CCB5F;
+    --qe-note: #A2A9B8;
+    --qe-scrim: rgba(0, 0, 0, 0.6);
+    --qe-page-bg: #F5F5F5;
+    --qe-page-text: #212327;
+    --qe-page-muted: #50555E;
+    --qe-page-rule: #D3D5D9;
+    --qe-page-object-rule: #7B828F;
+    --qe-page-control: #626874;
+    --qe-page-accent: #0F6CBD;
+    --qe-page-on-accent: #FFFFFF;
+    --qe-page-focus: #000000;
+    --qe-page-error: #A50D1A;
+    --qe-page-error-weak: #F9E9EA;
+    --qe-page-warn: #803306;
+    --qe-page-warn-weak: #FBEBDD;
+    --qe-page-ok: #0D690D;
+    --qe-page-ok-weak: #E6F2E6;
+    --qe-menu-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.6);
+    --qe-page-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.6);
+    --qe-dialog-shadow: 0 0 8px rgba(0, 0, 0, 0.5), 0 32px 64px rgba(0, 0, 0, 0.6);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --qe-canvas: #111317;
+  --qe-chrome: #1B1E23;
+  --qe-panel: #1F2229;
+  --qe-surface: #282C34;
+  --qe-text: #F0F1F4;
+  --qe-text-muted: #A2A9B8;
+  --qe-rule: #303540;
+  --qe-rule-strong: #3D4451;
+  --qe-ctrl-border: #7F8A9F;
+  --qe-hover: #303540;
+  --qe-pressed: #393F4B;
+  --qe-accent: #479EF5;
+  --qe-accent-hover: #62ABF5;
+  --qe-accent-pressed: #2886DE;
+  --qe-accent-weak: #0E2E4D;
+  --qe-sel-text: #D6E9FC;
+  --qe-on-accent: #0A1929;
+  --qe-focus: #FFFFFF;
+  --qe-error: #F1707B;
+  --qe-error-weak: #3F1D20;
+  --qe-warn: #F7A35C;
+  --qe-warn-weak: #3D2614;
+  --qe-ok: #6CCB5F;
+  --qe-note: #A2A9B8;
+  --qe-scrim: rgba(0, 0, 0, 0.6);
+  --qe-page-bg: #F5F5F5;
+  --qe-page-text: #212327;
+  --qe-page-muted: #50555E;
+  --qe-page-rule: #D3D5D9;
+  --qe-page-object-rule: #7B828F;
+  --qe-page-control: #626874;
+  --qe-page-accent: #0F6CBD;
+  --qe-page-on-accent: #FFFFFF;
+  --qe-page-focus: #000000;
+  --qe-page-error: #A50D1A;
+  --qe-page-error-weak: #F9E9EA;
+  --qe-page-warn: #803306;
+  --qe-page-warn-weak: #FBEBDD;
+  --qe-page-ok: #0D690D;
+  --qe-page-ok-weak: #E6F2E6;
+  --qe-menu-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.6);
+  --qe-page-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.6);
+  --qe-dialog-shadow: 0 0 8px rgba(0, 0, 0, 0.5), 0 32px 64px rgba(0, 0, 0, 0.6);
+}
+
+/* Windows contrast themes and other forced-colour modes: system colours only.
+   Selection and "on" states keep an outline or border, never a fill alone (richtlijn.md section 10). */
+@media (forced-colors: active) {
+  :root {
+    --qe-canvas: Canvas;
+    --qe-chrome: Canvas;
+    --qe-panel: Canvas;
+    --qe-surface: Field;
+    --qe-text: CanvasText;
+    --qe-text-muted: CanvasText;
+    --qe-rule: GrayText;
+    --qe-rule-strong: CanvasText;
+    --qe-ctrl-border: ButtonBorder;
+    --qe-hover: Canvas;
+    --qe-pressed: ButtonFace;
+    --qe-accent: Highlight;
+    --qe-accent-weak: Canvas;
+    --qe-sel-text: CanvasText;
+    --qe-on-accent: HighlightText;
+    --qe-focus: CanvasText;
+    --qe-error: CanvasText;
+    --qe-error-weak: Canvas;
+    --qe-warn: CanvasText;
+    --qe-warn-weak: Canvas;
+    --qe-ok: CanvasText;
+    --qe-note: CanvasText;
+    --qe-page-bg: Canvas;
+    --qe-page-text: CanvasText;
+    --qe-page-muted: CanvasText;
+    --qe-page-rule: GrayText;
+    --qe-page-object-rule: CanvasText;
+    --qe-page-control: CanvasText;
+    --qe-page-accent: Highlight;
+    --qe-page-on-accent: HighlightText;
+    --qe-page-focus: CanvasText;
+    --qe-page-error: CanvasText;
+    --qe-page-error-weak: Canvas;
+    --qe-page-warn: CanvasText;
+    --qe-page-warn-weak: Canvas;
+    --qe-page-ok: CanvasText;
+    --qe-page-ok-weak: Canvas;
+    --qe-menu-shadow: none;
+    --qe-page-shadow: 0 0 0 1px CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --qe-motion: 0ms; --qe-motion-menu: 0ms; }
+}
+</style>
+<style>
+/* Step 11, variant A "Try it like a student, with the receipt beside it": Word's Read mode for the preview, Word's Editor pane for the problems. Shell ADR 0012, style ADR 0031. CSS base from step 8 variant A. */
+* { box-sizing: border-box; }
+html { font-size: 13px; }
+html, body { margin: 0; }
+body { background: var(--qe-panel); color: var(--qe-text); font: var(--qe-fs-ui)/1.45 var(--qe-font-ui); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: 1px; border-radius: var(--qe-radius); }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--qe-text-muted); }
+.mono, code { font-family: var(--qe-font-mono); font-size: 0.9231rem; }
+.qn { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); display: none; }
+.show-qn .qn { display: inline; }
+
+/* demo frame (not part of the app) */
+.demo { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 16px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); }
+.demo h1 { margin: 0; font-size: var(--qe-fs-l); font-weight: var(--qe-weight-semibold); }
+.path { list-style: none; margin: 0; padding: 6px 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--qe-fs-m); color: var(--qe-text-muted); border-bottom: 1px solid var(--qe-rule); }
+.path li::before { content: "○ "; } .path li.done { color: var(--qe-ok); } .path li.done::before { content: "✓ "; }
+.stage { padding: 12px 16px 28px; overflow-x: auto; }
+.note { font-size: var(--qe-fs-m); color: var(--qe-text-muted); max-width: 120ch; margin: 8px 0 0; }
+
+/* window */
+.window { min-width: 1280px; height: 860px; display: flex; flex-direction: column; background: var(--qe-chrome); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); position: relative; overflow: hidden; }
+.titlebar { height: var(--qe-h-titlebar); display: flex; align-items: center; gap: 8px; padding-left: 12px; font-size: var(--qe-fs-m); flex: none; }
+.titlebar .grow { flex: 1; }
+.menubar { height: var(--qe-h-bar); display: flex; margin: 0; padding: 0 4px; list-style: none; flex: none; }
+.menubar > li { position: relative; }
+.mtop { border: 0; background: transparent; padding: 0 10px; margin: 3px 1px; height: calc(var(--qe-h-bar) - 6px); border-radius: var(--qe-radius); font-weight: var(--qe-weight-medium); }
+.mtop:hover, .mtop[aria-expanded="true"] { background: var(--qe-hover); }
+.menu { position: absolute; z-index: 90; left: 0; top: 100%; min-width: 240px; margin: 0; padding: 4px; list-style: none; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); box-shadow: var(--qe-menu-shadow); }
+.mi { display: flex; width: 100%; gap: 8px; align-items: center; border: 0; background: none; text-align: left; height: 28px; padding: 0 10px; border-radius: var(--qe-radius); }
+.mi:hover, .mi:focus-visible { background: var(--qe-hover); box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); outline: none; }
+.mi .k { margin-left: auto; color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.msep { height: 1px; background: var(--qe-rule); margin: 4px -4px; }
+.toolbar { min-height: var(--qe-h-toolbar); display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--qe-rule-strong); flex: none; }
+.tbtn { background: transparent; border: 1px solid transparent; border-radius: var(--qe-radius); height: var(--qe-h-tbtn); min-width: var(--qe-h-tbtn); padding: 0 7px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tbtn:hover:not([aria-disabled="true"]) { background: var(--qe-hover); border-color: var(--qe-rule-strong); }
+.tbtn[aria-pressed="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); border-color: var(--qe-accent); }
+.tbtn[aria-disabled="true"] { opacity: .5; }
+.tb-sep { width: 1px; height: 20px; background: var(--qe-rule-strong); margin: 0 5px; }
+.tb-lbl { font-size: var(--qe-fs-s); color: var(--qe-text-muted); margin: 0 4px 0 2px; }
+.toolbar .grow { flex: 1; }
+.work { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+main.doc { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--qe-canvas); }
+.doctabs { height: var(--qe-h-bar); display: flex; padding: 0 4px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); flex: none; }
+.doctab { display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-bottom: var(--qe-bar) solid transparent; background: none; color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); border-radius: var(--qe-radius) var(--qe-radius) 0 0; }
+.doctab[aria-selected="true"] { color: var(--qe-text); background: var(--qe-panel); border-bottom-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+.doctab:hover { background: var(--qe-hover); }
+.doctab:focus-visible { outline-offset: -2px; }
+aside.side { background: var(--qe-panel); border-left: 1px solid var(--qe-rule-strong); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sidehead { height: var(--qe-h-bar); display: flex; align-items: center; padding: 0 12px; font-weight: var(--qe-weight-semibold); border-bottom: 1px solid var(--qe-rule); flex: none; }
+.sidebody { flex: 1; overflow: auto; min-height: 0; }
+.statusbar { height: var(--qe-h-status); display: flex; align-items: stretch; border-top: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-s); flex: none; }
+.statusbar > * { display: flex; align-items: center; gap: 5px; padding: 0 10px; border: 0; border-right: 1px solid var(--qe-rule); background: transparent; white-space: nowrap; font-size: var(--qe-fs-s); }
+.statusbar .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.statusbar button:hover { background: var(--qe-hover); }
+.views { padding: 0 !important; }
+.views button { border: 0; border-left: 1px solid var(--qe-rule); background: transparent; padding: 0 12px; font-size: var(--qe-fs-s); }
+.views button[aria-pressed="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); font-weight: var(--qe-weight-semibold); box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-accent); }
+.modepill { font-weight: var(--qe-weight-semibold); }
+
+/* controls */
+.inp, .sel, .num { height: var(--qe-h-ctrl); font-size: var(--qe-fs-m); background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 0 7px; min-width: 0; }
+.inp { width: 100%; }
+.num { width: 72px; text-align: right; }
+.inp:focus-visible, .sel:focus-visible, .num:focus-visible { outline-offset: -1px; box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-accent); }
+[aria-invalid="true"] { box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-error) !important; }
+.btn { font: var(--qe-fs-m) var(--qe-font-ui); font-weight: var(--qe-weight-medium); background: var(--qe-surface); min-height: var(--qe-h-ctrl); padding: 2px 11px; border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); border-radius: var(--qe-radius); display: inline-flex; align-items: center; gap: 5px; color: var(--qe-text); text-align: left; }
+.btn:hover { background: var(--qe-hover); }
+.btn.primary { background: var(--qe-accent); border-color: var(--qe-accent); color: var(--qe-on-accent); }
+.btn.primary:hover { background: var(--qe-accent-hover); border-color: var(--qe-accent-hover); }
+.btn.danger { color: var(--qe-error); border-color: var(--qe-error); }
+.btn.small { min-height: 22px; padding: 0 7px; font-size: var(--qe-fs-s); }
+.btn[aria-disabled="true"] { opacity: .55; }
+.link { border: 0; background: none; color: var(--qe-accent); text-decoration: underline; text-underline-offset: 2px; padding: 0 2px; font: inherit; }
+.chk { display: inline-flex; gap: 6px; align-items: center; min-height: 26px; }
+.chk input { margin: 0; accent-color: var(--qe-accent); width: 15px; height: 15px; }
+.field { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 3px 10px; align-items: center; margin-bottom: 8px; }
+.field > label, .field > .lbl { font-size: var(--qe-fs-m); }
+.field .help, .field .err, .field .qn { grid-column: 2; }
+.help { color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.err { color: var(--qe-error); font-size: var(--qe-fs-s); }
+.warn-t { color: var(--qe-warn); } .err-t { color: var(--qe-error); } .ok-t { color: var(--qe-ok); }
+.badge { display: inline-flex; align-items: center; gap: 3px; height: 18px; padding: 0 6px; border-radius: 999px; font-size: var(--qe-fs-xs); font-weight: var(--qe-weight-semibold); background: var(--qe-pressed); color: var(--qe-text); white-space: nowrap; }
+.badge.draft { background: var(--qe-warn-weak); color: var(--qe-warn); border: 1px solid var(--qe-warn); }
+.badge.err { background: var(--qe-error-weak); color: var(--qe-error); border: 1px solid var(--qe-error); }
+.badge.acc { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+
+/* ===== item view (page) ===== */
+.desk { flex: 1; min-height: 0; overflow: auto; padding: 22px 16px 60px; }
+.paper { background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); max-width: 720px; margin: 0 auto; padding: 36px 52px 60px; font: var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page); font-size: 15px; }
+.paper h2 { font-size: 1.3em; margin: 0 0 14px; }
+.obj { position: relative; margin: 30px -14px 18px; padding: 10px 14px 8px; border: 1px dashed var(--qe-page-object-rule); border-radius: 2px; }
+.obj.is-sel { border: 2px solid var(--qe-page-accent); padding: 9px 13px 7px; }
+.obj:focus-visible { outline: 2px solid var(--qe-page-focus); outline-offset: 4px; }
+.otab { position: absolute; left: -1px; top: -21px; height: 20px; padding: 0 7px; display: flex; align-items: center; gap: 5px; font: var(--qe-fs-s)/1 var(--qe-font-ui); color: var(--qe-page-muted); background: var(--qe-page-bg); border: 1px dashed var(--qe-page-object-rule); border-bottom: 0; border-radius: var(--qe-radius) var(--qe-radius) 0 0; }
+.obj.is-sel > .otab { background: var(--qe-page-accent); color: var(--qe-page-on-accent); border: 1px solid var(--qe-page-accent); }
+.prompt { margin: 0 0 6px; }
+.crow { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; min-height: 30px; gap: 6px; padding: 0 4px; }
+.crow.correct { background: var(--qe-page-ok-weak); }
+.ctl { width: 15px; height: 15px; border: 1.5px solid var(--qe-page-control); }
+.ctl.radio { border-radius: 50%; } .ctl.box { border-radius: 2px; }
+.okmark { font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-ok); font-weight: 600; }
+.ofoot { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dotted var(--qe-page-rule); font: var(--qe-fs-m)/1.35 var(--qe-font-ui); color: var(--qe-page-muted); }
+.ofoot .sum { flex: 1; }
+.ofoot b { color: var(--qe-page-text); }
+.pbtn { font: var(--qe-fs-m) var(--qe-font-ui); height: 24px; padding: 0 9px; border: 1px solid var(--qe-page-control); background: var(--qe-page-bg); color: var(--qe-page-text); border-radius: var(--qe-radius); }
+.pbtn:hover { background: var(--qe-page-ok-weak); }
+.blank { display: inline-block; min-width: 6em; border: 1px dashed var(--qe-page-object-rule); padding: 0 6px; font: var(--qe-fs-m)/1.6 var(--qe-font-ui); color: var(--qe-page-ok); }
+.sliderbar { position: relative; height: 26px; margin: 8px 4px 2px; }
+.sliderbar .track { position: absolute; left: 0; right: 0; top: 12px; height: 3px; background: var(--qe-page-rule); }
+.sliderbar .band { position: absolute; top: 9px; height: 9px; background: var(--qe-page-ok-weak); border: 1px solid var(--qe-page-ok); }
+.props { padding: 0; }
+details.sec { border-bottom: 1px solid var(--qe-rule); }
+details.sec > summary { list-style: none; height: 30px; display: flex; align-items: center; gap: 5px; padding: 0 10px; font-weight: var(--qe-weight-semibold); font-size: var(--qe-fs-m); cursor: default; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary:hover { background: var(--qe-hover); }
+details.sec > summary:focus-visible { outline-offset: -2px; }
+details.sec[open] > summary .chev { transform: rotate(90deg); }
+.more ul { margin: 0 10px 10px; padding-left: 16px; } .more li { margin: 0 0 4px; }
+.secbody { padding: 4px 12px 12px; font-size: var(--qe-fs-m); }
+.ptitle { padding: 10px 12px; border-bottom: 1px solid var(--qe-rule); }
+.ptitle b { display: block; font-size: var(--qe-fs-l); }
+
+/* ===== scoring view: the workbook ===== */
+.book { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sheetwrap { flex: 1; min-height: 0; overflow: auto; background: var(--qe-surface); }
+.sheet { padding: 14px 18px 40px; max-width: 1120px; }
+.sheet h2 { font-size: var(--qe-fs-l); font-weight: var(--qe-weight-semibold); margin: 14px 0 6px; }
+.sheet h2:first-child { margin-top: 0; }
+.sheet h3 { font-size: var(--qe-fs-ui); font-weight: var(--qe-weight-semibold); margin: 12px 0 6px; }
+.lead { color: var(--qe-text-muted); margin: 0 0 10px; max-width: 95ch; }
+.sheettabs { height: 30px; display: flex; align-items: stretch; gap: 2px; padding: 0 8px; background: var(--qe-chrome); border-top: 1px solid var(--qe-rule-strong); flex: none; }
+.sheettab { border: 0; background: none; padding: 0 14px; display: inline-flex; gap: 6px; align-items: center; font-weight: var(--qe-weight-medium); color: var(--qe-text-muted); border-top: var(--qe-bar) solid transparent; border-radius: 0 0 var(--qe-radius) var(--qe-radius); }
+.sheettab[aria-selected="true"] { background: var(--qe-surface); color: var(--qe-text); border-top-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+.sheettab:hover { background: var(--qe-hover); }
+.sheettab:focus-visible { outline-offset: -2px; }
+.sheettabs .grow { flex: 1; }
+.sheettabs .hint { align-self: center; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+
+/* layer banner: which layer decides the score */
+.mode { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; padding: 9px 12px; margin: 0 0 14px; border: 1px solid var(--qe-rule-strong); border-left: 4px solid var(--qe-accent); border-radius: var(--qe-radius); background: var(--qe-panel); }
+.mode.custom { border-left-color: var(--qe-warn); }
+.mode .txt { flex: 1; min-width: 320px; }
+.mode .txt b { font-weight: var(--qe-weight-semibold); }
+.mode .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* tables (points, mapping, variables, conversion) */
+table.t { border-collapse: collapse; font-size: var(--qe-fs-m); }
+table.t th, table.t td { border-bottom: 1px solid var(--qe-rule); padding: 4px 8px; text-align: left; vertical-align: middle; }
+table.t thead th { font-weight: var(--qe-weight-semibold); color: var(--qe-text-muted); font-size: var(--qe-fs-s); border-bottom: 1px solid var(--qe-rule-strong); background: var(--qe-panel); }
+table.t tfoot td, table.t tfoot th { border-top: 1px solid var(--qe-rule-strong); border-bottom: 0; font-weight: var(--qe-weight-semibold); }
+table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.pts { width: 100%; }
+table.pts > tbody > tr.q > th { font-weight: var(--qe-weight-semibold); }
+table.pts > tbody > tr.q > th .pr { display: block; font-weight: 400; color: var(--qe-text-muted); font-size: var(--qe-fs-s); max-width: 34ch; }
+table.pts > tbody > tr.det > td { background: var(--qe-panel); padding: 8px 12px 12px 34px; border-bottom: 1px solid var(--qe-rule-strong); }
+.disc { border: 0; background: none; padding: 2px; border-radius: var(--qe-radius); display: inline-flex; vertical-align: middle; }
+.disc:hover { background: var(--qe-hover); }
+.disc[aria-expanded="true"] .i { transform: rotate(90deg); }
+.row-flex { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 8px 0 0; }
+.row-flex label { display: inline-flex; gap: 6px; align-items: center; }
+.mapgrid td:first-child { min-width: 180px; }
+.unlisted { color: var(--qe-text-muted); font-style: italic; }
+.used { font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.areabox { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.pic { position: relative; flex: none; border: 1px solid var(--qe-rule-strong); line-height: 0; }
+.pic svg.ov { position: absolute; inset: 0; }
+.pic .area { fill: rgba(15, 108, 189, .12); stroke: var(--qe-page-accent); stroke-width: 2; }
+.pic .area.sel { stroke-width: 3; fill: rgba(15, 108, 189, .25); stroke-dasharray: 5 3; }
+.pic .area.half { fill: rgba(138, 55, 7, .10); stroke: var(--qe-page-warn); }
+.pic .key { fill: var(--qe-page-ok); stroke: #fff; stroke-width: 1.5; }
+.pic .cross { stroke: var(--qe-page-text); stroke-width: 1.5; }
+.pic .elastic { fill: none; stroke: var(--qe-page-accent); stroke-dasharray: 4 3; }
+.pic .penpt { fill: var(--qe-page-accent); }
+.pic:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: 2px; }
+
+/* variables (name manager) */
+.vars { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+table.vt { width: 100%; }
+table.vt tbody tr[aria-selected="true"] td, table.vt tbody tr[aria-selected="true"] th { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+table.vt tbody tr[aria-selected="true"] th { box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+table.vt .vname { border: 0; background: none; font: inherit; font-family: var(--qe-font-mono); font-weight: var(--qe-weight-semibold); padding: 2px 4px; border-radius: var(--qe-radius); color: inherit; }
+table.vt tr.builtin td, table.vt tr.builtin th { color: var(--qe-text-muted); }
+.detail { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); padding: 12px 14px; background: var(--qe-panel); }
+.detail h3:first-child { margin-top: 0; }
+.cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 26px; }
+.views-chk { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.readonly-box { border: 1px dashed var(--qe-rule-strong); padding: 8px 10px; border-radius: var(--qe-radius); background: var(--qe-surface); }
+
+/* rules: formula bar + treegrid */
+.fbar { display: grid; grid-template-columns: 170px auto minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 6px 10px; background: var(--qe-panel); border-bottom: 1px solid var(--qe-rule-strong); flex: none; position: relative; }
+.namebox { height: var(--qe-h-ctrl); }
+.fx { font: italic 600 14px/1 var(--qe-font-page); }
+.finput { width: 100%; height: 30px; font: 14px/normal var(--qe-font-mono); background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-bottom-color: var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 0 8px; }
+.finput[readonly] { background: var(--qe-panel); color: var(--qe-text-muted); }
+.finput:focus-visible { outline-offset: -1px; box-shadow: inset 0 calc(var(--qe-bar) * -1) 0 var(--qe-accent); }
+.fbtns { display: flex; gap: 2px; }
+.fhint { grid-column: 2 / -1; min-height: 18px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.fhint .cur { color: var(--qe-text); font-weight: var(--qe-weight-semibold); text-decoration: underline; }
+.fhint .err { font-size: var(--qe-fs-s); }
+.ac { position: absolute; z-index: 60; left: 0; top: 100%; width: 520px; max-height: 280px; overflow: auto; margin: 0; padding: 4px; list-style: none; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); box-shadow: var(--qe-menu-shadow); }
+.ac li { display: grid; grid-template-columns: 150px 1fr auto; gap: 8px; padding: 4px 8px; border-radius: var(--qe-radius); font-size: var(--qe-fs-m); }
+.ac li[aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.ac li .nm { font-family: var(--qe-font-mono); font-weight: var(--qe-weight-semibold); }
+.ac li .k { color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.rulesumm { margin: 0 0 12px; border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); background: var(--qe-panel); }
+.rulesumm > summary { padding: 6px 10px; font-weight: var(--qe-weight-semibold); cursor: default; }
+.rulesumm ol { margin: 0 0 8px; padding: 0 12px 0 34px; }
+.rulesumm ul { margin: 2px 0; padding-left: 20px; list-style: none; }
+.rulesumm li { margin: 2px 0; }
+table.tg { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); table-layout: fixed; }
+table.tg th { text-align: left; font-weight: var(--qe-weight-semibold); color: var(--qe-text-muted); font-size: var(--qe-fs-s); padding: 4px 8px; border-bottom: 1px solid var(--qe-rule-strong); background: var(--qe-panel); }
+table.tg td { padding: 5px 8px; border-bottom: 1px solid var(--qe-rule); vertical-align: top; }
+table.tg tr[role="row"] { cursor: default; }
+table.tg tbody tr:hover td { background: var(--qe-hover); }
+table.tg tbody tr[aria-selected="true"] td { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+table.tg tbody tr[aria-selected="true"] td:first-child { box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+table.tg tbody tr:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: -2px; }
+table.tg tr.drop-into td { background: var(--qe-accent-weak); box-shadow: inset 0 0 0 1px var(--qe-accent); }
+table.tg tr.drop-before td { box-shadow: inset 0 2px 0 var(--qe-accent); }
+table.tg tr.drop-after td { box-shadow: inset 0 -2px 0 var(--qe-accent); }
+table.tg tr.generated td { color: var(--qe-text-muted); }
+table.tg tr.generated td .fx-f { color: var(--qe-text); }
+.stepno { font-variant-numeric: tabular-nums; color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+.rk { display: flex; align-items: center; gap: 4px; }
+.rk .tw { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.rk .tw .i { width: 13px; height: 13px; }
+.rk b { font-weight: var(--qe-weight-semibold); }
+.rk .tgt { font-family: var(--qe-font-mono); font-weight: var(--qe-weight-semibold); }
+tr[aria-expanded="true"] .rk .tw .i { transform: rotate(90deg); }
+.fx-f { font: 13px/1.5 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fx-f .fn { font-weight: 700; }
+.fx-f .lit { color: var(--qe-ok); }
+.fx-f .sq { text-decoration: underline wavy var(--qe-error); text-underline-offset: 3px; }
+.fx-f .sqw { text-decoration: underline wavy var(--qe-warn); text-underline-offset: 3px; }
+.say { color: var(--qe-text-muted); font-size: var(--qe-fs-s); margin-top: 2px; }
+tr[aria-selected="true"] .say { color: var(--qe-sel-text); }
+.probs { margin: 3px 0 0; padding: 0; list-style: none; font-size: var(--qe-fs-s); }
+.probs li { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.probs .err-t, .probs .warn-t { font-weight: var(--qe-weight-semibold); }
+.tst { font-size: var(--qe-fs-s); }
+.tst.taken { color: var(--qe-ok); font-weight: var(--qe-weight-semibold); }
+.tst.skipped, .tst.notreached { color: var(--qe-text-muted); }
+.tst .v { font-family: var(--qe-font-mono); color: var(--qe-text); font-weight: var(--qe-weight-semibold); }
+tr.notreached td .fx-f, tr.notreached td .fx-f .lit { color: var(--qe-text-muted); }
+.emptyrules { padding: 16px; border: 1px dashed var(--qe-rule-strong); border-radius: var(--qe-radius); color: var(--qe-text-muted); }
+
+/* try scoring */
+.try { padding: 10px 12px 20px; font-size: var(--qe-fs-m); }
+.try fieldset { border: 1px solid var(--qe-rule); border-radius: var(--qe-radius); margin: 0 0 8px; padding: 6px 10px 8px; background: var(--qe-surface); }
+.try legend { font-weight: var(--qe-weight-semibold); padding: 0 4px; }
+.try .opt { display: flex; gap: 8px; align-items: center; margin: 0; min-height: 26px; }
+.try .opt input { accent-color: var(--qe-accent); margin: 0; }
+.result { border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); background: var(--qe-surface); padding: 8px 10px; margin: 10px 0; }
+.result table { width: 100%; border-collapse: collapse; }
+.result th { text-align: left; font-family: var(--qe-font-mono); font-weight: var(--qe-weight-semibold); padding: 2px 0; }
+.result td { text-align: right; font-family: var(--qe-font-mono); font-size: 14px; }
+.result .big td { font-size: 18px; font-weight: 700; }
+.warnbox { border-left: 3px solid var(--qe-warn); background: var(--qe-warn-weak); padding: 6px 8px; margin: 6px 0; border-radius: 0 var(--qe-radius) var(--qe-radius) 0; }
+.errbox { border-left: 3px solid var(--qe-error); background: var(--qe-error-weak); padding: 6px 8px; margin: 6px 0; border-radius: 0 var(--qe-radius) var(--qe-radius) 0; }
+.tests td, .tests th { font-size: var(--qe-fs-s); }
+.colscore { display: block; font-weight: 400; font-family: var(--qe-font-mono); color: var(--qe-text); }
+.fnlist li.grp { display: block; padding: 6px 8px 2px; font-size: var(--qe-fs-s); font-weight: var(--qe-weight-semibold); color: var(--qe-text-muted); }
+.fnlist .why { color: var(--qe-text-muted); }
+.needed { margin: 0 0 8px; padding: 6px 10px; background: var(--qe-accent-weak); color: var(--qe-sel-text); border-radius: var(--qe-radius); }
+
+/* dialogs */
+.scrim { position: fixed; inset: 0; background: var(--qe-scrim); z-index: 100; display: flex; align-items: center; justify-content: center; }
+.dlg { background: var(--qe-surface); border-radius: var(--qe-radius-l); box-shadow: var(--qe-dialog-shadow); width: 620px; max-width: calc(100vw - 40px); max-height: calc(100vh - 40px); display: flex; flex-direction: column; border: 1px solid var(--qe-rule-strong); }
+.dlg.wide { width: 780px; }
+.dlg h2 { margin: 0; padding: 14px 18px 4px; font-size: var(--qe-fs-l); font-weight: var(--qe-weight-semibold); }
+.dlgbody { padding: 8px 18px 12px; overflow: auto; font-size: var(--qe-fs-m); }
+.dlgbtns { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px 16px; }
+.dlg ul.plain { margin: 6px 0; padding-left: 20px; }
+.fnlist { list-style: none; margin: 0; padding: 4px; height: 220px; overflow: auto; border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); }
+.fnlist li { display: grid; grid-template-columns: 140px 1fr; gap: 8px; padding: 3px 8px; border-radius: var(--qe-radius); }
+.fnlist li[aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.fnlist li[aria-disabled="true"] { color: var(--qe-text-muted); }
+.fnlist li .nm { font-family: var(--qe-font-mono); font-weight: var(--qe-weight-semibold); }
+.fnlist:focus-visible { outline-offset: 1px; }
+.fninfo { margin-top: 8px; padding: 8px 10px; background: var(--qe-panel); border-radius: var(--qe-radius); min-height: 90px; }
+.fninfo .sig { font-family: var(--qe-font-mono); font-weight: var(--qe-weight-semibold); }
+.argrow { display: grid; grid-template-columns: 190px minmax(0, 1fr) 150px 26px; gap: 6px; align-items: center; margin-bottom: 6px; }
+.argrow .val { font-family: var(--qe-font-mono); font-size: var(--qe-fs-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.argrow .typ { grid-column: 1; font-size: var(--qe-fs-xs); color: var(--qe-text-muted); margin-top: -4px; }
+.evalbox { font: 14px/1.7 var(--qe-font-mono); padding: 10px 12px; border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); background: var(--qe-panel); white-space: pre-wrap; overflow-wrap: anywhere; }
+.evalbox u { text-decoration: underline 2px var(--qe-accent); text-underline-offset: 4px; background: var(--qe-accent-weak); }
+.evalbox .done { color: var(--qe-ok); font-weight: 700; }
+pre.xml { margin: 0; padding: 12px 16px; font: 12px/1.45 var(--qe-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--qe-surface); }
+.toast { position: absolute; right: 380px; bottom: 44px; z-index: 80; max-width: 520px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-left: 4px solid var(--qe-accent); border-radius: var(--qe-radius); box-shadow: var(--qe-menu-shadow); padding: 8px 12px; font-size: var(--qe-fs-m); }
+
+@media (forced-colors: active) {
+  .badge, .tbtn[aria-pressed="true"], .views button[aria-pressed="true"], .sheettab[aria-selected="true"], table.tg tbody tr[aria-selected="true"] td, table.vt tbody tr[aria-selected="true"] td { border: 1px solid CanvasText; forced-color-adjust: auto; }
+  .pic .area { stroke: CanvasText; }
+  .evalbox u { text-decoration-color: Highlight; }
+  .btn.primary { background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; }
+  .obj.is-sel > .otab { background: Canvas; color: CanvasText; border-color: CanvasText; }
+}
+
+/* ===== step 8 ===== */
+.field { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 3px 10px; align-items: center; margin-bottom: 8px; }
+.ptabs { display: flex; border-bottom: 1px solid var(--qe-rule); flex: none; }
+.ptab { border: 0; border-bottom: var(--qe-bar) solid transparent; background: none; padding: 0 12px; height: var(--qe-h-bar); color: var(--qe-text-muted); font-weight: var(--qe-weight-medium); }
+.ptab[aria-selected="true"] { color: var(--qe-text); border-bottom-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+.ptab:focus-visible { outline-offset: -2px; }
+.pane { padding: 10px 12px 20px; font-size: var(--qe-fs-m); }
+.crumbs { color: var(--qe-text-muted); font-size: var(--qe-fs-s); margin-bottom: 6px; }
+.sec { border-top: 1px solid var(--qe-rule); padding: 8px 0; }
+.sec:first-of-type { border-top: 0; }
+.sec h3 { margin: 0 0 6px; font-size: var(--qe-fs-m); font-weight: var(--qe-weight-semibold); }
+.field { grid-template-columns: 120px minmax(0, 1fr); }
+.plain { margin: 4px 0; padding-left: 18px; }
+.needed { margin: 0 0 8px; padding: 6px 10px; background: var(--qe-accent-weak); color: var(--qe-sel-text); border-radius: var(--qe-radius); }
+.work { grid-template-columns: 250px minmax(0, 1fr) 360px; }
+.pkg { background: var(--qe-panel); border-right: 1px solid var(--qe-rule-strong); display: flex; flex-direction: column; min-height: 0; }
+.pkg .inp { margin: 8px 10px 6px; width: calc(100% - 20px); }
+.pkglist { list-style: none; margin: 0; padding: 4px; overflow: auto; flex: 1; }
+.pkglist:focus-visible { outline-offset: -2px; }
+.pkglist li { display: grid; grid-template-columns: 18px 1fr; gap: 4px 6px; padding: 4px 8px; border-radius: var(--qe-radius); font-size: var(--qe-fs-m); }
+.pkglist li .id { grid-column: 2; font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); }
+.pkglist li[aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.pkglist li.active { box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.pkglist li .in { color: var(--qe-ok); font-size: var(--qe-fs-xs); }
+.pkgfoot { padding: 6px 10px 10px; border-top: 1px solid var(--qe-rule); display: grid; gap: 6px; font-size: var(--qe-fs-s); }
+table.tg td.inh { color: var(--qe-text-muted); font-style: italic; }
+table.tg td.own { font-weight: var(--qe-weight-semibold); }
+table.tg tr.rule td { color: var(--qe-text); background: var(--qe-panel); }
+table.tg tr.rule .rk b { font-weight: var(--qe-weight-medium); }
+table.tg tr.lv-test td { font-weight: var(--qe-weight-semibold); }
+.kind { display: inline-block; min-width: 54px; font-size: var(--qe-fs-xs); color: var(--qe-text-muted); text-transform: uppercase; letter-spacing: .02em; }
+.jump { color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+.skips { display: block; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.showlevel { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: var(--qe-fs-s); }
+.problems { margin-top: 16px; border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); }
+.problems > summary { padding: 6px 10px; font-weight: var(--qe-weight-semibold); }
+.problems ul { list-style: none; margin: 0; padding: 0 10px 8px; }
+.problems li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid var(--qe-rule); font-size: var(--qe-fs-m); }
+.inhnote { display: block; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.route { list-style: none; margin: 6px 0; padding: 0; font-size: var(--qe-fs-m); }
+.route li { padding: 3px 6px; border-left: 3px solid var(--qe-rule-strong); margin: 2px 0; }
+.route li.item { border-left-color: var(--qe-accent); }
+.route li.jump { border-left-color: var(--qe-warn); font-weight: var(--qe-weight-semibold); }
+.route li.skip { color: var(--qe-text-muted); }
+.route li .sc { float: right; font-family: var(--qe-font-mono); }
+.fbshow { border-left: 4px solid var(--qe-ok); background: var(--qe-surface); padding: 6px 10px; margin: 8px 0; }
+/* ---- step 11 ---- */
+.work { grid-template-columns: 220px minmax(0, 1fr) 380px; }
+.side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--qe-rule-strong); background: var(--qe-panel); }
+.pkg { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--qe-rule-strong); background: var(--qe-panel); }
+.itemlist { list-style: none; margin: 0; padding: 4px; overflow: auto; flex: 1; }
+.itemlist button { width: 100%; display: flex; gap: 6px; align-items: center; border: 0; background: none; text-align: left; padding: 6px 8px; border-radius: var(--qe-radius); }
+.itemlist button:hover { background: var(--qe-hover); }
+.itemlist button[aria-current="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent); }
+.itemlist .t { flex: 1; min-width: 0; }
+.cnt { font-size: var(--qe-fs-xs); border-radius: 8px; padding: 0 5px; border: 1px solid currentColor; }
+.cnt.e { color: var(--qe-error); } .cnt.w { color: var(--qe-warn); }
+.pkgfoot { padding: 8px; border-top: 1px solid var(--qe-rule); }
+/* the page (edit view and student view) */
+.pagewrap { flex: 1; min-height: 0; overflow: auto; background: var(--qe-canvas); padding: 18px 0 40px; }
+.page { width: 680px; margin: 0 auto; background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); padding: 28px 40px 40px; font: var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page); min-height: 520px; }
+.page h1 { font-size: 1.5em; margin: 0 0 .5em; }
+.page p { margin: 0 0 .8em; }
+.ia { border: 1px solid var(--qe-page-object-rule); border-radius: var(--qe-radius); padding: 10px 14px; margin: 0 0 1em; }
+.ia legend { font-weight: 600; padding: 0 4px; }
+.ia .ch { display: flex; gap: 8px; align-items: center; min-height: 30px; padding: 2px 6px; border-radius: var(--qe-radius); }
+.ia .ch input { width: 16px; height: 16px; accent-color: var(--qe-page-accent); margin: 0; }
+.ia .ch.solution { background: var(--qe-page-ok-weak); }
+.page input.te { font: inherit; width: 6em; border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); padding: 0 6px; background: var(--qe-page-bg); color: var(--qe-page-text); }
+.page select { font: inherit; }
+.page .pv { font-weight: 600; }
+.sq-e { text-decoration: underline wavy var(--qe-page-error); text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.sq-w { text-decoration: underline wavy var(--qe-page-warn); text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.blk-e { box-shadow: -4px 0 0 var(--qe-page-error); } .blk-w { box-shadow: -4px 0 0 var(--qe-page-warn); }
+.hit { outline: 2px solid var(--qe-page-focus); outline-offset: 3px; border-radius: 2px; }
+.edit-fb { border-top: 1px dashed var(--qe-page-rule); margin-top: 1.2em; padding-top: .6em; color: var(--qe-page-muted); font-size: .9em; }
+.edit-fb .fbx { color: var(--qe-page-text); border-left: 3px solid var(--qe-page-rule); padding-left: 8px; margin: 6px 0; }
+.playerbar { width: 680px; margin: 0 auto 8px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); display: flex; gap: 8px; align-items: center; }
+.scen { width: 680px; margin: 0 auto 10px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius-l); padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: var(--qe-fs-m); }
+.scen .grow { flex: 1; }
+.modal-fb { margin: 18px 0 0; border: 1px solid var(--qe-page-rule); border-left: 4px solid var(--qe-page-accent); padding: 10px 14px; background: var(--qe-page-bg); box-shadow: var(--qe-page-shadow); }
+.modal-fb h2 { font-size: 1em; margin: 0 0 4px; }
+.invalid { margin: 10px 0 0; border: 1px solid var(--qe-page-error); background: var(--qe-page-error-weak); color: var(--qe-page-text); padding: 8px 12px; }
+.attemptbar { display: flex; gap: 10px; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--qe-page-rule); font: var(--qe-fs-m)/1.4 var(--qe-font-ui); }
+.gloss { font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px dotted var(--qe-page-accent); padding: 0; cursor: help; }
+.glossdef { display: inline; margin: 0 2px; padding: 1px 6px; border-left: 3px solid var(--qe-page-accent); box-decoration-break: clone; -webkit-box-decoration-break: clone; background: var(--qe-page-ok-weak); font-size: .92em; }
+.notread { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--qe-page-warn-weak) 6px 12px); }
+.tmpl { width: 680px; margin: 0 auto 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: var(--qe-fs-m); }
+.tval { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 1px 6px; background: var(--qe-surface); }
+.tval.locked { border-color: var(--qe-accent); background: var(--qe-accent-weak); }
+/* the receipt and the problems pane */
+.rcpt { border-bottom: 1px solid var(--qe-rule); padding: 10px 12px; font-size: var(--qe-fs-m); }
+.rcpt h3 { margin: 0 0 4px; font-size: var(--qe-fs-ui); }
+.rcpt ul { margin: 4px 0; padding-left: 18px; }
+.rcpt .shown { color: var(--qe-ok); } .rcpt .hidden { color: var(--qe-text-muted); }
+.rcpt details { margin-top: 6px; } .rcpt summary { cursor: default; font-weight: var(--qe-weight-medium); min-height: 24px; display: list-item; line-height: 24px; }
+.rcpt table { border-collapse: collapse; margin-top: 4px; font-size: var(--qe-fs-s); }
+.rcpt td, .rcpt th { padding: 1px 8px 1px 0; text-align: left; font-weight: normal; }
+.cur { margin: 10px; border: 1px solid var(--qe-rule-strong); border-left: 4px solid var(--qe-error); border-radius: var(--qe-radius-l); background: var(--qe-surface); padding: 10px 12px; }
+.cur.w { border-left-color: var(--qe-warn); } .cur.t { border-left-color: var(--qe-accent); } .cur.u { border-left-color: var(--qe-ok); } .cur.n { border-left-color: var(--qe-rule-strong); }
+.cur h3 { margin: 0 0 2px; font-size: var(--qe-fs-ui); }
+.cur .where { font-size: var(--qe-fs-s); color: var(--qe-text-muted); margin: 0 0 6px; }
+.cur .msg { margin: 0 0 8px; }
+.cur .acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.cur details { font-size: var(--qe-fs-m); margin-top: 6px; }
+.cur .nav { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+.kinds { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 10px 6px; }
+.kinds .tbtn { font-size: var(--qe-fs-s); height: 24px; }
+.plist { list-style: none; margin: 0; padding: 0 0 20px; }
+.plist h4 { margin: 8px 12px 2px; font-size: var(--qe-fs-s); color: var(--qe-text-muted); font-weight: var(--qe-weight-semibold); text-transform: none; }
+.plist button { display: flex; width: 100%; gap: 6px; text-align: left; border: 0; background: none; padding: 4px 12px; font-size: var(--qe-fs-m); align-items: baseline; }
+.plist button:hover { background: var(--qe-hover); }
+.plist button[aria-current="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.plist .rid { font-family: var(--qe-font-mono); font-size: var(--qe-fs-xs); color: var(--qe-text-muted); margin-left: auto; white-space: nowrap; }
+.sev { flex: none; width: 10px; height: 10px; border-radius: 50%; display: inline-block; transform: translateY(1px); }
+.sev.e { background: var(--qe-error); } .sev.w { background: var(--qe-warn); } .sev.t { background: var(--qe-accent); } .sev.u { background: var(--qe-ok); } .sev.n { background: var(--qe-rule-strong); }
+.pkgsheet table { border-collapse: collapse; width: 100%; font-size: var(--qe-fs-m); }
+.pkgsheet th, .pkgsheet td { border-bottom: 1px solid var(--qe-rule); padding: 3px 8px; text-align: left; }
+.pkgsheet td.n, .pkgsheet th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.readlist { margin: 4px 0; padding-left: 20px; } .readlist .skip { color: var(--qe-text-muted); font-style: italic; }
+</style>
+<style>
+/* Coverage additions: four small additions to decided designs (steps 2, 3c, 4). CSS base from step 11 variant A (ADR 0031). */
+.frag { margin: 0 0 28px; }
+.frag > h2 { font-size: var(--qe-fs-l); font-weight: var(--qe-weight-semibold); margin: 0 0 4px; }
+.frag > p.lead2 { margin: 0 0 8px; color: var(--qe-text-muted); font-size: var(--qe-fs-m); max-width: 120ch; }
+.window.frag-w { min-width: 1100px; height: auto; }
+.frag-w .work { grid-template-columns: minmax(0, 1fr) 380px; min-height: 340px; }
+.frag-w .doc { padding: 18px 12px; background: var(--qe-canvas); }
+.frag-w .page { width: 620px; padding: 22px 32px 28px; }
+.obj2 { border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); margin: 0 0 .8em; position: relative; padding: 18px 12px 10px; }
+.obj2.sel { border-color: var(--qe-accent); box-shadow: 0 0 0 1px var(--qe-accent); }
+.obj2 .otab2 { position: absolute; top: -1px; left: 10px; transform: translateY(-50%); font: var(--qe-fs-s) var(--qe-font-ui); background: var(--qe-page-bg); border: 1px solid var(--qe-page-control); border-radius: var(--qe-radius); padding: 0 6px; color: var(--qe-page-text); }
+.obj2.sel .otab2 { border-color: var(--qe-accent); }
+.props2 { padding: 10px 12px; font-size: var(--qe-fs-m); }
+.props2 h3 { font-size: var(--qe-fs-m); margin: 10px 0 6px; font-weight: var(--qe-weight-semibold); }
+.props2 h3:first-child { margin-top: 0; }
+table.prm { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); margin: 4px 0 6px; }
+table.prm th { text-align: left; font-size: var(--qe-fs-s); color: var(--qe-text-muted); font-weight: var(--qe-weight-semibold); padding: 2px 4px; border-bottom: 1px solid var(--qe-rule-strong); }
+table.prm td { padding: 3px 4px; border-bottom: 1px solid var(--qe-rule); }
+table.prm input.inp, table.prm select.sel { width: 100%; min-width: 0; }
+.xmlv { margin: 8px 0 0; }
+.xmlv pre { margin: 4px 0 0; padding: 8px 10px; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); font: 12px/1.45 var(--qe-font-mono); white-space: pre-wrap; max-height: 220px; overflow: auto; }
+.xmlv h3 { font-size: var(--qe-fs-m); margin: 0; font-weight: var(--qe-weight-semibold); }
+.notebox { border-left: 3px solid var(--qe-warn); background: var(--qe-surface); padding: 6px 10px; margin: 6px 0; font-size: var(--qe-fs-m); }
+.notebox.info { border-left-color: var(--qe-accent); }
+.sentence { font: var(--qe-fs-page)/2 var(--qe-font-page); }
+.sentence select { font: inherit; }
+.menu .menu.sub { left: 100%; top: -5px; }
+.rulesgrid { width: 100%; border-collapse: collapse; font-size: var(--qe-fs-m); }
+.rulesgrid td, .rulesgrid th { border-bottom: 1px solid var(--qe-rule); padding: 6px 8px; text-align: left; vertical-align: top; }
+.rulesgrid th { font-size: var(--qe-fs-s); color: var(--qe-text-muted); font-weight: var(--qe-weight-semibold); }
+.rulesgrid .fxcell { font-family: var(--qe-font-mono); font-size: 12px; }
+.grp2 { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 10px; }
+.grp2 select[size] { width: 100%; font: var(--qe-fs-m) var(--qe-font-ui); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 2px; }
+.pkgmini { list-style: none; margin: 0; padding: 0; font-size: var(--qe-fs-m); }
+.pkgmini li { padding: 3px 0; border-bottom: 1px solid var(--qe-rule); display: flex; justify-content: space-between; gap: 8px; }
+.err2 { color: var(--qe-error); font-size: var(--qe-fs-s); }
+</style>
+</head>
+<body>
+<div id="app">
+<header class="demo"><h1>Coverage additions: four places that were missing (audit points 1, 2, 4, 5)</h1>
+  <span class="muted">Small additions to the decided designs of steps 2, 3c and 4. Every XML shown is what the editor writes.</span></header>
+<ul class="path" id="paths" aria-label="Paths">
+  <li id="p1">1 · Insert › More › Embedded object (old)… with two parameters</li>
+  <li id="p2">2 · Rules: Shift+F3 › Extension › Custom operator, with class, definition and arguments</li>
+  <li id="p4">4 · Points › More › Template file location, with a copy in the package</li>
+  <li id="p5">5 · Media: loop the file itself, and the message when players ignore it</li>
+</ul>
+<div class="stage">
+  <section class="frag" aria-labelledby="h-f1"><h2 id="h-f1">1 · Embedded object (step 2, ADR 0019)</h2><p class="lead2">For content a player shows with its own viewer: the HTML <code>object</code> with <code>param</code>. Not in the toolbar or the Insert menu's first level, because a picture, audio or video fits better and not every player shows objects.</p><div id="f1"></div></section>
+  <section class="frag" aria-labelledby="h-f2"><h2 id="h-f2">2 · Custom operator (step 4, ADR 0034)</h2><p class="lead2">Insert function › G. Extension. The function exists in the formula notation already; this makes it insertable and editable instead of read-only.</p><div id="f2"></div></section>
+  <section class="frag" aria-labelledby="h-f4"><h2 id="h-f4">4 · Template file location (step 4, ADR 0034)</h2><p class="lead2">A local copy of the 1EdTech template for tools that work offline (<code>template-location</code>). Players that know the template ignore it.</p><div id="f4"></div></section>
+  <section class="frag" aria-labelledby="h-f5"><h2 id="h-f5">5 · Loop on the media file (step 3c, ADR 0032)</h2><p class="lead2">The question has its own “at the end it starts again” (<code>loop</code> on the interaction). The file itself can also loop; players that follow the question may ignore that.</p><div id="f5"></div></section>
+  <p class="note">Prototype fragments in the style of ADR 0031. Keys: F10 or Alt for the menu, Shift+F3 in a formula for Insert function, Esc closes dialogs and menus.</p>
+</div>
+</div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<div id="dlgroot"></div>
+<script>
+// ===== Expression language (spec-brief §4, info§2.11): function table, formula syntax, types, plain language =====
+// One entry per formula name. q = QTI element without "qti-"; several formula names may share one element
+// (math-operator, stats-operator, math-constant) through `fixed`. Operands are positional, settings
+// (attributes) are written as `name: value`. Nothing here talks to the DOM.
+
+const GROUPS = [
+  ['A', 'Values'], ['B', 'Logic'], ['C', 'Compare'], ['D', 'Arithmetic'], ['E', 'Lists'],
+  ['F', 'Test scoring only'], ['G', 'Extension'],
+];
+const NUM = ['integer', 'float'];
+const BASETYPES = ['identifier', 'boolean', 'integer', 'float', 'string', 'point', 'pair', 'directedPair', 'duration', 'file', 'uri'];
+const T = (b, c = 'single') => ({ b, c });
+const ANY = { b: 'any', c: 'any' };
+const BOOL = T('boolean');
+
+// --- type helpers -------------------------------------------------------------------------------------
+const isNum = (t) => t.b === 'any' || NUM.includes(t.b) || t.b === 'num';
+const isSingle = (t) => t.c === 'single' || t.c === 'any';
+const isCont = (t) => t.c === 'multiple' || t.c === 'ordered' || t.c === 'any';
+const numOf = (ts) => (ts.every((t) => t.b === 'integer') ? 'integer' : ts.some((t) => t.b === 'any') && ts.every((t) => t.b === 'integer' || t.b === 'any') ? 'num' : 'float');
+const PLAIN_BT = {
+  integer: 'whole number', float: 'number', num: 'number', boolean: 'true/false', identifier: 'answer option',
+  string: 'text', point: 'point (x y)', pair: 'pair', directedPair: 'pair (from → to)', duration: 'time (seconds)',
+  file: 'file', uri: 'link', any: 'value', record: 'record',
+};
+const art = (s) => (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s;
+function plainType(t) {
+  if (!t) return 'value';
+  if (t.c === 'record') return 'record';
+  const b = PLAIN_BT[t.b] || t.b;
+  if (t.c === 'multiple') return 'list of ' + (b.endsWith('s') ? b : b + 's');
+  if (t.c === 'ordered') return 'ordered list of ' + (b.endsWith('s') ? b : b + 's');
+  return b;
+}
+
+// --- signature checkers: (operand types, node, push error) → result type -----------------------------
+// `e(i, msg, rule)` reports at operand i (or the node itself when i < 0).
+const need = (ok, e, i, msg, rule = 'EXPR-01') => { if (!ok) e(i, msg, rule); return ok; };
+const sig = {
+  bools: (ts, n, e) => { ts.forEach((t, i) => need(t.b === 'any' || (t.b === 'boolean' && isSingle(t)), e, i, `needs true/false, this is ${art(plainType(t))}`)); return BOOL; },
+  numsAgg: (ts, n, e) => { ts.forEach((t, i) => need(isNum(t) && t.c !== 'record', e, i, `needs numbers, this is ${art(plainType(t))}`)); return T(numOf(ts)); },
+  intsAgg: (ts, n, e) => { ts.forEach((t, i) => need((t.b === 'integer' || t.b === 'any') && t.c !== 'record', e, i, `needs whole numbers, this is ${art(plainType(t))}`)); return T('integer'); },
+  num2: (res) => (ts, n, e) => { ts.forEach((t, i) => need(isNum(t) && isSingle(t), e, i, `needs a single number, this is ${art(plainType(t))}`)); return T(res === 'same' ? numOf(ts) : res); },
+  int2: (ts, n, e) => { ts.forEach((t, i) => need((t.b === 'integer' || t.b === 'any') && isSingle(t), e, i, `needs a whole number, this is ${art(plainType(t))}`)); return T('integer'); },
+  cmpNum: (ts, n, e) => { ts.forEach((t, i) => need(isNum(t) && isSingle(t), e, i, `needs a single number, this is ${art(plainType(t))}`)); return BOOL; },
+  dur2: (ts, n, e) => { ts.forEach((t, i) => need((t.b === 'duration' || t.b === 'any') && isSingle(t), e, i, `needs a time in seconds, this is ${art(plainType(t))}`)); return BOOL; },
+  str2: (ts, n, e) => { ts.forEach((t, i) => need((t.b === 'string' || t.b === 'any') && isSingle(t), e, i, `needs text, this is ${art(plainType(t))}`)); return BOOL; },
+  match: (ts, n, e) => {
+    const [a, b] = ts;
+    if (a && b && a.b !== 'any' && b.b !== 'any' && (a.b !== b.b || (a.c !== b.c && a.c !== 'any' && b.c !== 'any'))) e(1, `must be the same kind of value as the first (${plainType(a)}), this is ${art(plainType(b))}`);
+    const bt = a && a.b !== 'any' ? a.b : b && b.b;
+    if (bt === 'duration') e(-1, 'Same as does not work on times; use DURATIONLT / DURATIONGTE', 'EXPR-03');
+    else if (bt === 'float') e(-1, 'Comparing decimal numbers exactly is unreliable; use EQUAL with a margin', 'EXPR-03', 'warning');
+    return BOOL;
+  },
+  any1: () => BOOL,
+  point: (ts, n, e) => { need(ts[0].b === 'point' || ts[0].b === 'any', e, 0, `needs a point, this is a ${plainType(ts[0])}`); return BOOL; },
+  cont: (card) => (ts, n, e) => {
+    const bts = ts.filter((t) => t.b !== 'any').map((t) => t.b);
+    ts.forEach((t, i) => need(t.c === 'single' || t.c === card || t.c === 'any', e, i, `can only hold single values or a ${card === 'ordered' ? 'ordered list' : 'list'}, this is ${art(plainType(t))}`));
+    if (new Set(bts).size > 1) e(-1, 'all values in a list must be of the same kind');
+    return T(bts[0] || 'any', card);
+  },
+  size: (ts, n, e) => { need(isCont(ts[0]), e, 0, `needs a list, this is a ${plainType(ts[0])}`); return T('integer'); },
+  member: (ts, n, e) => { const [v, l] = ts; need(isSingle(v), e, 0, `needs a single value, this is ${art(plainType(v))}`); need(isCont(l), e, 1, `needs a list, this is ${art(plainType(l))}`); if (v.b !== 'any' && l.b !== 'any' && v.b !== l.b) e(1, `must hold ${plainType(T(v.b))}s, it holds ${plainType(T(l.b))}s`); return n.q === 'delete' ? T(l.b, l.c) : BOOL; },
+  contains: (ts, n, e) => { const [a, b] = ts; need(isCont(a), e, 0, `needs a list, this is ${art(plainType(a))}`); need(isCont(b), e, 1, `needs a list, this is ${art(plainType(b))}`); if (a.b !== 'any' && b.b !== 'any' && (a.b !== b.b || a.c !== b.c)) e(1, 'must be the same kind of list as the first'); return BOOL; },
+  index: (ts, n, e) => { need(ts[0].c === 'ordered' || ts[0].c === 'any', e, 0, `needs an ordered list, this is a ${plainType(ts[0])}`); return T(ts[0].b); },
+  random: (ts, n, e) => { need(isCont(ts[0]), e, 0, `needs a list, this is a ${plainType(ts[0])}`); return T(ts[0].b); },
+  repeat: (ts, n, e) => { ts.forEach((t, i) => need(t.c === 'single' || t.c === 'ordered' || t.c === 'any', e, i, `needs single values or ordered lists, this is ${art(plainType(t))}`)); return T(ts.find((t) => t.b !== 'any')?.b || 'any', 'ordered'); },
+  field: (ts, n, e) => { need(ts[0].c === 'record' || ts[0].c === 'any', e, 0, `needs a record, this is a ${plainType(ts[0])}`); return ANY; },
+  stats: (ts, n, e) => { need(isNum(ts[0]) && isCont(ts[0]), e, 0, `needs a list of numbers, this is a ${plainType(ts[0])}`); return T('float'); },
+  math: (ts, n, e) => { ts.forEach((t, i) => need(isNum(t) && isSingle(t), e, i, `needs a single number, this is ${art(plainType(t))}`)); return T(['signum', 'floor', 'ceil'].includes(n.a.name) ? 'integer' : 'float'); },
+  fixed: (t) => () => t,
+};
+
+// --- the table ------------------------------------------------------------------------------------------
+// ops: [min, max] operands. attrs: [name, kind, extra] — kind: enum (values), num, int, bool, text, id, idlist, varint (number or variable).
+const FN = [];
+const def = (f, q, g, label, d, o = {}) => FN.push({ f, q, g, label, d, ops: o.ops || [0, 0], attrs: o.attrs || [], sig: o.sig || sig.fixed(ANY), idArg: o.idArg, fixed: o.fixed, infix: o.infix, n: o.n || 'NULL if an operand is NULL.', opn: o.opn || [], say: o.say, item: o.item !== false, prefer: o.prefer });
+const FILTERS = [['section-identifier', 'id'], ['include-category', 'idlist'], ['exclude-category', 'idlist']];
+// A — values
+def('VARIABLE', 'variable', 'A', 'Value of a variable', 'The value of an answer, result, template or context variable. Usually written as just its name.', { ops: [0, 0], idArg: 'identifier', attrs: [['weight-identifier', 'id', { test: true }]], n: 'NULL when the variable has no value (an unanswered question).' });
+def('CORRECT', 'correct', 'A', 'Correct answer', 'The correct answer of a question, as marked in the item.', { idArg: 'identifier', n: 'NULL when the question has no correct answer.', say: (a) => `the correct answer of ${a.id}` });
+def('DEFAULT', 'default', 'A', 'Starting value', 'The starting value (default) of a variable.', { idArg: 'identifier', n: 'NULL when the variable has no starting value.', say: (a) => `the starting value of ${a.id}` });
+def('VALUE', 'base-value', 'A', 'Fixed value', 'A fixed value of any type. Numbers, "text", TRUE/FALSE and #option can be typed directly; VALUE("A B", pair) for the other types.', { ops: [0, 0], n: 'Never NULL (an empty text is NULL).' });
+def('NULL', 'null', 'A', 'Nothing (NULL)', 'No value at all. Useful to clear a result.', { n: 'Always NULL.', say: () => 'nothing' });
+def('PI', 'math-constant', 'A', 'Pi', 'The number π (3.14159…).', { fixed: { name: 'pi' }, sig: sig.fixed(T('float')), n: 'Never NULL.', say: () => 'π' });
+def('E', 'math-constant', 'A', 'Number e', "Euler's number e (2.71828…).", { fixed: { name: 'e' }, sig: sig.fixed(T('float')), n: 'Never NULL.', say: () => 'e' });
+def('RANDBETWEEN', 'random-integer', 'A', 'Random whole number', 'A random whole number from min to max in steps of step. Used in templates.', { attrs: [['min', 'varint', { def: '0' }], ['max', 'varint', { req: true }], ['step', 'varint', { def: '1' }]], sig: sig.fixed(T('integer')), n: 'Never NULL.' });
+def('RAND', 'random-float', 'A', 'Random number', 'A random decimal number between min and max.', { attrs: [['min', 'varnum', { def: '0' }], ['max', 'varnum', { req: true }]], sig: sig.fixed(T('float')), n: 'Never NULL.' });
+def('POINTS', 'map-response', 'A', 'Points for the answer', 'The points the answer earns in the "points per answer" table of the question (mapping). Every different answer counts once.', { idArg: 'identifier', sig: sig.fixed(T('float')), n: 'NULL when the question is not answered; the standard scoring checks that first (ADR 0018).', say: (a) => `the points for the answer to ${a.id}` });
+def('AREAPOINTS', 'map-response-point', 'A', 'Points for the clicked areas', 'The points for the areas the student clicked in (area mapping). Every area counts once.', { idArg: 'identifier', sig: sig.fixed(T('float')), n: 'NULL when nothing was clicked.', say: (a) => `the points for the areas clicked in ${a.id}` });
+// B — logic
+def('AND', 'and', 'B', 'All true', 'True when every condition is true.', { ops: [1, Infinity], sig: sig.bools, opn: ['Condition'], n: 'NULL when one condition is NULL and the rest are true; a NULL condition counts as not true in an If.', say: (a) => a.k.join(' and ') });
+def('OR', 'or', 'B', 'At least one true', 'True when at least one condition is true.', { ops: [1, Infinity], sig: sig.bools, opn: ['Condition'], n: 'NULL when one condition is NULL and the rest are false.', say: (a) => a.k.join(' or ') });
+def('NOT', 'not', 'B', 'Not', 'True when the condition is false, and the other way round.', { ops: [1, 1], sig: sig.bools, opn: ['Condition'], say: (a) => `not (${a.k[0]})` });
+def('ANYN', 'any-n', 'B', 'Between min and max true', 'True when at least min and at most max of the conditions are true.', { ops: [1, Infinity], sig: sig.bools, opn: ['Condition'], attrs: [['min', 'varint', { req: true }], ['max', 'varint', { req: true }]], n: 'NULL when the NULL conditions could change the outcome (ADR 0018 no. 1).', say: (a) => `${a.at.min} to ${a.at.max} of (${a.k.join('; ')}) are true` });
+// C — compare
+def('MATCH', 'match', 'C', 'Same as (=)', 'True when both values are the same. Written with =. Lists match when they hold the same values.', { ops: [2, 2], sig: sig.match, infix: '=', opn: ['Value', 'Compared with'], say: (a) => `${a.k[0]} is ${a.k[1]}` });
+def('EQUAL', 'equal', 'C', 'Number equal (with margin)', 'True when two numbers are equal, exactly or within a margin. The margin lies around the first number.', { ops: [2, 2], sig: sig.cmpNum, opn: ['Expected number (margin around this)', 'Number'], attrs: [['tolerance-mode', 'enum', { v: ['exact', 'absolute', 'relative'], def: 'exact' }], ['tolerance', 'text', { help: 'one number, or two separated by a space (below above)' }], ['include-lower-bound', 'bool', { def: 'true' }], ['include-upper-bound', 'bool', { def: 'true' }]], n: 'NULL when a number is NULL or not a number (ADR 0018 no. 14).', say: (a) => (a.at['tolerance-mode'] === 'absolute' ? `${a.k[1]} is within ±${a.at.tolerance} of ${a.k[0]}` : a.at['tolerance-mode'] === 'relative' ? `${a.k[1]} is within ${a.at.tolerance}% of ${a.k[0]}` : `${a.k[1]} equals ${a.k[0]}`) });
+def('EQUALROUNDED', 'equal-rounded', 'C', 'Equal after rounding', 'True when both numbers are equal after rounding to the given figures.', { ops: [2, 2], sig: sig.cmpNum, attrs: [['rounding-mode', 'enum', { v: ['significantFigures', 'decimalPlaces'], def: 'significantFigures' }], ['figures', 'varint', { req: true }]] });
+def('LT', 'lt', 'C', 'Less than (<)', 'True when the first number is smaller.', { ops: [2, 2], sig: sig.cmpNum, infix: '<', say: (a) => `${a.k[0]} is less than ${a.k[1]}` });
+def('LTE', 'lte', 'C', 'At most (<=)', 'True when the first number is smaller or equal.', { ops: [2, 2], sig: sig.cmpNum, infix: '<=', say: (a) => `${a.k[0]} is at most ${a.k[1]}` });
+def('GT', 'gt', 'C', 'More than (>)', 'True when the first number is larger.', { ops: [2, 2], sig: sig.cmpNum, infix: '>', say: (a) => `${a.k[0]} is more than ${a.k[1]}` });
+def('GTE', 'gte', 'C', 'At least (>=)', 'True when the first number is larger or equal.', { ops: [2, 2], sig: sig.cmpNum, infix: '>=', say: (a) => `${a.k[0]} is at least ${a.k[1]}` });
+def('DURATIONLT', 'duration-lt', 'C', 'Shorter than', 'True when the first time is shorter. There is no "shorter or equal": use NOT(DURATIONGTE(…)).', { ops: [2, 2], sig: sig.dur2 });
+def('DURATIONGTE', 'duration-gte', 'C', 'At least as long as', 'True when the first time is longer or equal.', { ops: [2, 2], sig: sig.dur2 });
+def('STRINGMATCH', 'string-match', 'C', 'Text equal', 'True when both texts are equal; you choose whether upper/lowercase must match.', { ops: [2, 2], sig: sig.str2, attrs: [['case-sensitive', 'bool', { req: true }], ['substring', 'bool', { def: 'false', deprecated: true }]], say: (a) => `${a.k[0]} is the text ${a.k[1]}` });
+def('PARTOF', 'substring', 'C', 'Text contains', 'True when the first text occurs in the second.', { ops: [2, 2], sig: sig.str2, opn: ['Part', 'Whole text'], attrs: [['case-sensitive', 'bool', { def: 'true' }]], say: (a) => `${a.k[1]} contains ${a.k[0]}` });
+def('PATTERNMATCH', 'pattern-match', 'C', 'Text fits a pattern', 'True when the whole text fits the pattern (XML Schema regular expression; ^ and $ are ordinary characters). {NAME} uses a variable.', { ops: [1, 1], sig: sig.str2, attrs: [['pattern', 'text', { req: true }]], n: 'NULL when the text is NULL.' });
+def('ISNULL', 'is-null', 'C', 'Is empty', 'True when there is no value: an unanswered question, an empty list or empty text.', { ops: [1, 1], sig: sig.any1, n: 'Never NULL itself.', say: (a) => `${a.k[0]} is empty` });
+def('INSIDE', 'inside', 'C', 'Point inside area', 'True when a point lies inside the area (the edge counts as inside, ADR 0018).', { ops: [1, 1], sig: sig.point, attrs: [['shape', 'enum', { v: ['circle', 'rect', 'poly', 'ellipse', 'default'], req: true }], ['coords', 'text', { req: true }]] });
+// D — arithmetic
+def('SUM', 'sum', 'D', 'Add up (+)', 'Adds numbers. Written with +. Also adds up a list.', { ops: [1, Infinity], sig: sig.numsAgg, infix: '+', opn: ['Number'], say: (a) => a.k.join(' + ') });
+def('SUBTRACT', 'subtract', 'D', 'Subtract (-)', 'The first number minus the second. Written with spaces: a - b.', { ops: [2, 2], sig: sig.num2('same'), infix: '-', say: (a) => `${a.k[0]} − ${a.k[1]}` });
+def('PRODUCT', 'product', 'D', 'Multiply (*)', 'Multiplies numbers. Written with *.', { ops: [1, Infinity], sig: sig.numsAgg, infix: '*', opn: ['Number'], say: (a) => a.k.join(' × ') });
+def('DIVIDE', 'divide', 'D', 'Divide (/)', 'The first number divided by the second. Written with /.', { ops: [2, 2], sig: sig.num2('float'), infix: '/', n: 'NULL when dividing by 0.', say: (a) => `${a.k[0]} ÷ ${a.k[1]}` });
+def('POWER', 'power', 'D', 'Power (^)', 'The first number to the power of the second.', { ops: [2, 2], sig: sig.num2('float'), infix: '^', n: 'NULL when the result is not a finite number (0^-1, (-8)^0.5).' });
+def('QUOTIENT', 'integer-divide', 'D', 'Whole-number division', 'How many times the second whole number fits in the first.', { ops: [2, 2], sig: sig.int2, n: 'NULL when dividing by 0.' });
+def('MOD', 'integer-modulus', 'D', 'Remainder', 'The remainder after whole-number division.', { ops: [2, 2], sig: sig.int2, n: 'NULL when dividing by 0.' });
+def('TOFLOAT', 'integer-to-float', 'D', 'Whole number to number', 'Turns a whole number into a (decimal) number, so it can be stored in a number variable.', { ops: [1, 1], sig: (ts, n, e) => { need(ts[0].b === 'integer' || ts[0].b === 'any', e, 0, `needs a whole number, this is a ${plainType(ts[0])}`); return T('float'); }, say: (a) => a.k[0] });
+def('ROUND', 'round', 'D', 'Round', 'Rounds to a whole number; .5 goes up, also below zero (-6.5 becomes -6).', { ops: [1, 1], sig: sig.num2('integer') });
+def('ROUNDTO', 'round-to', 'D', 'Round to figures', 'Rounds to a number of significant figures or decimal places; a 5 rounds away from zero.', { ops: [1, 1], sig: sig.num2('float'), attrs: [['rounding-mode', 'enum', { v: ['significantFigures', 'decimalPlaces'], req: true }], ['figures', 'varint', { req: true }]] });
+def('TRUNC', 'truncate', 'D', 'Cut off decimals', 'Drops the decimals (towards zero).', { ops: [1, 1], sig: sig.num2('integer') });
+def('MIN', 'min', 'D', 'Smallest', 'The smallest of the numbers (also of a list).', { ops: [1, Infinity], sig: sig.numsAgg, opn: ['Number'], n: 'NULL when a value is NULL or not a number.' });
+def('MAX', 'max', 'D', 'Largest', 'The largest of the numbers (also of a list).', { ops: [1, Infinity], sig: sig.numsAgg, opn: ['Number'], n: 'NULL when a value is NULL or not a number.' });
+def('GCD', 'gcd', 'D', 'Greatest common divisor', 'Of whole numbers, on their absolute values (ADR 0018).', { ops: [1, Infinity], sig: sig.intsAgg, opn: ['Whole number'] });
+def('LCM', 'lcm', 'D', 'Least common multiple', 'Of whole numbers, on their absolute values (ADR 0018).', { ops: [1, Infinity], sig: sig.intsAgg, opn: ['Whole number'] });
+const MATH = [['SIN', 'sin'], ['COS', 'cos'], ['TAN', 'tan'], ['SEC', 'sec'], ['CSC', 'csc'], ['COT', 'cot'], ['ASIN', 'asin'], ['ACOS', 'acos'], ['ATAN', 'atan'], ['ATAN2', 'atan2'], ['ASEC', 'asec'], ['ACSC', 'acsc'], ['ACOT', 'acot'], ['SINH', 'sinh'], ['COSH', 'cosh'], ['TANH', 'tanh'], ['SECH', 'sech'], ['CSCH', 'csch'], ['COTH', 'coth'], ['LOG', 'log'], ['LN', 'ln'], ['EXP', 'exp'], ['ABS', 'abs'], ['SIGN', 'signum'], ['FLOOR', 'floor'], ['CEILING', 'ceil'], ['DEGREES', 'toDegrees'], ['RADIANS', 'toRadians']];
+for (const [f, name] of MATH) def(f, 'math-operator', 'D', `${name === 'log' ? 'Log (base 10)' : name === 'ln' ? 'Natural log' : name === 'signum' ? 'Sign (-1, 0, 1)' : name === 'ceil' ? 'Round up' : name === 'floor' ? 'Round down' : name === 'abs' ? 'Absolute value' : name === 'toDegrees' ? 'Radians to degrees' : name === 'toRadians' ? 'Degrees to radians' : name === 'exp' ? 'e to the power' : name}`, `Maths function "${name}".${name === 'atan2' ? ' Two numbers: y, x.' : ''}`, { fixed: { name }, ops: name === 'atan2' ? [2, 2] : [1, 1], sig: sig.math, n: 'NULL outside the domain of the function (ADR 0018).' });
+for (const [f, name, l] of [['AVERAGE', 'mean', 'Average'], ['VAR.S', 'sampleVariance', 'Variance (sample)'], ['STDEV.S', 'sampleSD', 'Standard deviation (sample)'], ['VAR.P', 'popVariance', 'Variance (population)'], ['STDEV.P', 'popSD', 'Standard deviation (population)']]) def(f, 'stats-operator', 'D', l, `${l} of a list of numbers.`, { fixed: { name }, ops: [1, 1], sig: sig.stats, n: name.startsWith('sample') ? 'NULL for a list of one value (division by n-1).' : 'NULL when the list is NULL.' });
+// E — lists
+def('LIST', 'multiple', 'E', 'List', 'A list (order does not matter) of the values; NULL values are left out.', { ops: [0, Infinity], sig: sig.cont('multiple'), opn: ['Value'], n: 'NULL when it ends up empty.' });
+def('ORDEREDLIST', 'ordered', 'E', 'Ordered list', 'A list in which the order counts.', { ops: [0, Infinity], sig: sig.cont('ordered'), opn: ['Value'], n: 'NULL when it ends up empty.' });
+def('COUNT', 'container-size', 'E', 'Number of values', 'How many values a list holds.', { ops: [1, 1], sig: sig.size, n: 'An empty or NULL list gives 0, not NULL.' });
+def('ISIN', 'member', 'E', 'Is in list', 'True when the value is in the list.', { ops: [2, 2], sig: sig.member, opn: ['Value', 'List'] });
+def('CONTAINS', 'contains', 'E', 'List contains list', 'True when the first list contains all values of the second (ordered: as one unbroken run, ADR 0018).', { ops: [2, 2], sig: sig.contains, opn: ['List', 'Part'] });
+def('REMOVE', 'delete', 'E', 'List without value', 'The list with every copy of the value removed.', { ops: [2, 2], sig: sig.member, opn: ['Value', 'List'] });
+def('INDEX', 'index', 'E', 'Value at position', 'The value at position n (from 1) of an ordered list.', { ops: [1, 1], sig: sig.index, attrs: [['n', 'varint', { req: true }]], n: 'NULL when n is outside the list.' });
+def('PICK', 'random', 'E', 'Random value from list', 'One random value from the list.', { ops: [1, 1], sig: sig.random });
+def('REPEAT', 'repeat', 'E', 'Repeat', 'An ordered list with the values repeated number-repeats times.', { ops: [1, Infinity], sig: sig.repeat, opn: ['Value'], attrs: [['number-repeats', 'varint', { req: true }]] });
+def('FIELD', 'field-value', 'E', 'Field of a record', 'One field of a record value, e.g. FIELD(QTI_CONTEXT, field-identifier: testIdentifier).', { ops: [1, 1], sig: sig.field, attrs: [['field-identifier', 'id', { req: true }]], n: 'NULL when the field does not exist (names are case-sensitive).' });
+// F — test level (outcome processing, step 8): shown, never valid in an item (EXPR-02)
+for (const [f, q, l] of [['NUMBERCORRECT', 'number-correct', 'Number of items correct'], ['NUMBERINCORRECT', 'number-incorrect', 'Number of items incorrect'], ['NUMBERPRESENTED', 'number-presented', 'Number of items shown'], ['NUMBERRESPONDED', 'number-responded', 'Number of items answered'], ['NUMBERSELECTED', 'number-selected', 'Number of items selected']]) def(f, q, 'F', l, `${l} in the test.`, { sig: sig.fixed(T('integer')), attrs: FILTERS, item: false });
+def('OUTCOMEMIN', 'outcome-minimum', 'F', 'Lowest possible scores', 'The normal minimum of an outcome in every item of the test.', { sig: sig.fixed(T('float', 'multiple')), attrs: [['outcome-identifier', 'id', { req: true }], ['weight-identifier', 'id'], ...FILTERS], item: false });
+def('OUTCOMEMAX', 'outcome-maximum', 'F', 'Highest possible scores', 'The normal maximum of an outcome in every item of the test.', { sig: sig.fixed(T('float', 'multiple')), attrs: [['outcome-identifier', 'id', { req: true }], ['weight-identifier', 'id'], ...FILTERS], item: false });
+def('TESTVARIABLES', 'test-variables', 'F', 'Variable in all items', 'The values of one variable in every item of the test.', { sig: sig.fixed(T('float', 'multiple')), attrs: [['variable-identifier', 'id', { req: true }], ['weight-identifier', 'id'], ['base-type', 'enum', { v: BASETYPES }], ...FILTERS], item: false });
+// G — extension
+def('CUSTOM', 'custom-operator', 'G', 'Custom operator', 'A vendor extension. The editor and the preview cannot run it; it is kept exactly as read.', { ops: [0, Infinity], opn: ['Value'], attrs: [['class', 'text'], ['definition', 'text']], n: 'Unknown: depends on the player.' });
+
+const FN_BY_NAME = new Map(FN.map((x) => [x.f, x]));
+const fnOf = (n) => FN.find((x) => x.q === n.q && (!x.fixed || Object.entries(x.fixed).every(([k, v]) => n.a[k] === v))) || FN.find((x) => x.q === n.q);
+const VAR_ATTRS = { 'any-n': ['min', 'max'], 'random-integer': ['min', 'max', 'step'], 'random-float': ['min', 'max'], 'equal-rounded': ['figures'], 'round-to': ['figures'], index: ['n'], repeat: ['number-repeats'] };
+
+// --- tokenizer and parser -------------------------------------------------------------------------------
+class FormulaError extends Error { constructor(msg, s, e) { super(msg); this.s = s; this.e = e ?? s + 1; } }
+function tokenize(src) {
+  const out = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    const s = i;
+    if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1] || ''))) {
+      const m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(src.slice(i)); i += m[0].length;
+      out.push({ t: 'num', v: m[0], s, e: i }); continue;
+    }
+    if (c === '"') {
+      let v = ''; i++;
+      for (;;) { if (i >= src.length) throw new FormulaError('This text has no closing quote', s, src.length); if (src[i] === '"') { if (src[i + 1] === '"') { v += '"'; i += 2; continue; } i++; break; } v += src[i++]; }
+      out.push({ t: 'str', v, s, e: i }); continue;
+    }
+    if (c === '#') { const m = /^#([A-Za-z_][\w.-]*)/.exec(src.slice(i)); if (!m) throw new FormulaError('# must be followed by an option name, e.g. #ChoiceA', s); i += m[0].length; out.push({ t: 'hash', v: m[1], s, e: i }); continue; }
+    if (/[A-Za-z_]/.test(c)) { const m = /^[A-Za-z_][\w.-]*/.exec(src.slice(i)); i += m[0].length; let v = m[0]; while (v.endsWith('-') || v.endsWith('.')) { v = v.slice(0, -1); i--; } out.push({ t: 'name', v, s, e: i }); continue; }
+    const two = src.slice(i, i + 2);
+    if (two === '<=' || two === '>=' || two === '<>') { if (two === '<>') throw new FormulaError('There is no "not equal" sign: use NOT(a = b)', s, s + 2); out.push({ t: 'op', v: two, s, e: i + 2 }); i += 2; continue; }
+    if ('=<>+-*/^(),:'.includes(c)) { out.push({ t: c === '(' || c === ')' || c === ',' || c === ':' ? c : 'op', v: c, s, e: i + 1 }); i++; continue; }
+    if (c === ';') throw new FormulaError('Separate arguments with a comma', s);
+    throw new FormulaError(`"${c}" cannot be used here`, s);
+  }
+  out.push({ t: 'end', s: src.length, e: src.length });
+  return out;
+}
+const CMP = { '=': 'match', '<': 'lt', '<=': 'lte', '>': 'gt', '>=': 'gte' };
+/** loose: allow too few values (Function arguments fills them in). */
+function parseFormula(src, loose = false) {
+  const tk = tokenize(src); let p = 0;
+  const peek = () => tk[p], next = () => tk[p++];
+  const expect = (t, msg) => { const x = next(); if (x.t !== t) throw new FormulaError(msg, x.s, x.e); return x; };
+  const node = (q, a, k, s, e, extra) => ({ q, a: a || {}, k: k || [], s, e, ...extra });
+  function expr() { return cmp(); }
+  function cmp() {
+    const l = add(); const o = peek();
+    if (o.t === 'op' && CMP[o.v]) {
+      next(); const r = add(); const n = node(CMP[o.v], {}, [l, r], l.s, r.e);
+      const o2 = peek(); if (o2.t === 'op' && CMP[o2.v]) throw new FormulaError('Compare two things at a time; combine with AND(…)', o2.s, o2.e);
+      return n;
+    }
+    return l;
+  }
+  function add() {
+    let cur = mul(); let chain = null;
+    for (;;) {
+      const o = peek(); if (!(o.t === 'op' && (o.v === '+' || o.v === '-'))) break;
+      next(); const r = mul();
+      if (o.v === '+') { if (chain === cur) { cur.k.push(r); cur.e = r.e; } else { cur = node('sum', {}, [cur, r], cur.s, r.e); chain = cur; } }
+      else { cur = node('subtract', {}, [cur, r], cur.s, r.e); chain = null; }
+    }
+    return cur;
+  }
+  function mul() {
+    let cur = pow(); let chain = null;
+    for (;;) {
+      const o = peek(); if (!(o.t === 'op' && (o.v === '*' || o.v === '/'))) break;
+      next(); const r = pow();
+      if (o.v === '*') { if (chain === cur) { cur.k.push(r); cur.e = r.e; } else { cur = node('product', {}, [cur, r], cur.s, r.e); chain = cur; } }
+      else { cur = node('divide', {}, [cur, r], cur.s, r.e); chain = null; }
+    }
+    return cur;
+  }
+  function pow() {
+    const l = unary(); const o = peek();
+    if (o.t === 'op' && o.v === '^') { next(); const r = unary(); if (peek().t === 'op' && peek().v === '^') throw new FormulaError('Use brackets with more than one ^', peek().s); return node('power', {}, [l, r], l.s, r.e); }
+    return l;
+  }
+  function unary() {
+    const o = peek();
+    if (o.t === 'op' && o.v === '-') {
+      next(); const n = peek();
+      if (n.t === 'num') { next(); return lit(/[.eE]/.test(n.v) ? 'float' : 'integer', '-' + n.v, o.s, n.e); }
+      throw new FormulaError('A minus sign only goes before a number; write 0 - x', o.s, o.e);
+    }
+    return primary();
+  }
+  const lit = (bt, text, s, e) => node('base-value', { 'base-type': bt }, [], s, e, { text });
+  function primary() {
+    const x = next();
+    if (x.t === 'num') return lit(/[.eE]/.test(x.v) ? 'float' : 'integer', x.v, x.s, x.e);
+    if (x.t === 'str') return lit('string', x.v, x.s, x.e);
+    if (x.t === 'hash') return lit('identifier', x.v, x.s, x.e);
+    if (x.t === '(') { const n = expr(); const c = expect(')', 'A bracket is not closed'); return { ...n, s: x.s, e: c.e, paren: true }; }
+    if (x.t === 'name') {
+      if (peek().t === '(') return call(x);
+      if (x.v === 'TRUE' || x.v === 'FALSE') return lit('boolean', x.v.toLowerCase(), x.s, x.e);
+      return node('variable', { identifier: x.v }, [], x.s, x.e);
+    }
+    if (x.t === 'end') throw new FormulaError('The formula ends too early', x.s, x.e);
+    throw new FormulaError(`"${x.v}" cannot be used here`, x.s, x.e);
+  }
+  function call(nameTok) {
+    const f = FN_BY_NAME.get(nameTok.v.toUpperCase());
+    if (!f) throw new FormulaError(`There is no function ${nameTok.v}. Press Shift+F3 to look one up.`, nameTok.s, nameTok.e);
+    next(); // (
+    const args = [], at = {}, atSpan = {};
+    if (peek().t !== ')') {
+      for (;;) {
+        const a = peek(), b = tk[p + 1];
+        if (a.t === 'name' && b && b.t === ':') {
+          next(); next(); const v = next(); const spec = f.attrs.find((x) => x[0] === a.v);
+          if (!spec) throw new FormulaError(`${f.f} has no setting "${a.v}"${f.attrs.length ? ' (it has: ' + f.attrs.map((x) => x[0]).join(', ') + ')' : ''}`, a.s, a.e);
+          let val;
+          if (v.t === 'num' || v.t === 'name' || v.t === 'str') val = v.v;
+          else if (v.t === 'op' && v.v === '-' && peek().t === 'num') val = '-' + next().v;
+          else throw new FormulaError(`Give a value for ${a.v}`, v.s, v.e);
+          at[a.v] = val; atSpan[a.v] = [a.s, tk[p - 1].e];
+        } else args.push(expr());
+        if (peek().t === ',') { next(); continue; }
+        break;
+      }
+    }
+    const close = expect(')', `${f.f}( is not closed with )`);
+    const n = node(f.q, {}, [], nameTok.s, close.e, { atSpan, fs: nameTok.s, fe: nameTok.e });
+    if (f.q === 'base-value') {
+      if (args.length !== 2 || args[0].q !== 'base-value' || args[0].a['base-type'] !== 'string' || args[1].q !== 'variable' || !BASETYPES.includes(args[1].a.identifier)) throw new FormulaError('Write VALUE("text", type), with a type such as pair, point or duration', n.s, n.e);
+      return lit(args[1].a.identifier, args[0].text, n.s, n.e);
+    }
+    if (f.idArg) {
+      const id = args.shift();
+      if (loose && !id) { /* filled in by Function arguments */ } else if (!id || id.q !== 'variable' || id.paren) throw new FormulaError(`${f.f} needs the name of a variable first, e.g. ${f.f}(RESPONSE)`, n.s, n.e);
+      if (id) { n.a[f.idArg] = id.a.identifier; n.idSpan = [id.s, id.e]; }
+    }
+    if (f.fixed) Object.assign(n.a, f.fixed);
+    for (const [k, v] of Object.entries(at)) n.a[k] = v;
+    n.k = args;
+    if (f.q === 'variable' && args.length) throw new FormulaError('VARIABLE takes one name', n.s, n.e);
+    if (args.length < f.ops[0] && !loose) throw new FormulaError(`${f.f} needs ${f.ops[0] === f.ops[1] ? '' : 'at least '}${f.ops[0]} value${f.ops[0] > 1 ? 's' : ''} between the brackets`, n.s, n.e);
+    if (args.length > f.ops[1]) throw new FormulaError(`${f.f} takes ${f.ops[1] === 0 ? 'no values' : 'at most ' + f.ops[1]} between the brackets`, args[f.ops[1]].s, args[args.length - 1].e);
+    return n;
+  }
+  const n = expr();
+  const rest = peek(); if (rest.t !== 'end') throw new FormulaError(rest.t === ')' ? 'There is a ) too many' : `Unexpected "${rest.v ?? rest.t}": is an operator or comma missing?`, rest.s, rest.e);
+  return n;
+}
+
+// --- printer --------------------------------------------------------------------------------------------
+const PREC = { match: 1, lt: 1, lte: 1, gt: 1, gte: 1, sum: 2, subtract: 2, product: 3, divide: 3, power: 4 };
+const INFIX = { match: '=', lt: '<', lte: '<=', gt: '>', gte: '>=', sum: '+', subtract: '-', product: '*', divide: '/', power: '^' };
+const isNCName = (s) => /^[A-Za-z_][\w.-]*$/.test(s) && !/[.-]$/.test(s);
+const qstr = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+function precOf(n) { return INFIX[n.q] && !(n.q === 'sum' || n.q === 'product' ? n.k.length < 2 : false) ? PREC[n.q] : 9; }
+function printFormula(n, sub) {
+  if (sub && sub.has(n)) return sub.get(n);
+  if (n.q === 'base-value') {
+    const bt = n.a['base-type'], t = n.text ?? '';
+    if (bt === 'integer' && /^-?\d+$/.test(t.trim())) return t.trim();
+    if (bt === 'float' && /^-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t.trim())) { const s = t.trim(); return /[.eE]/.test(s) ? s : s + '.0'; }
+    if (bt === 'boolean' && (t.trim() === 'true' || t.trim() === 'false')) return t.trim().toUpperCase();
+    if (bt === 'string' && t !== '') return qstr(t);
+    if (bt === 'identifier' && isNCName(t.trim())) return '#' + t.trim();
+    return `VALUE(${qstr(t)}, ${bt})`;
+  }
+  if (n.q === 'variable' && !n.a['weight-identifier']) {
+    const id = n.a.identifier;
+    return id === 'TRUE' || id === 'FALSE' ? `VARIABLE(${id})` : id;
+  }
+  if (INFIX[n.q] && precOf(n) < 9) {
+    const p = PREC[n.q], op = INFIX[n.q];
+    const part = (c, i) => {
+      const cp = precOf(c); const s = printFormula(c, sub);
+      let wrap = cp < p;
+      if (p === 1) wrap = cp <= 1;
+      else if (n.q === 'sum' || n.q === 'product') wrap = wrap || c.q === n.q || (i > 0 && cp === p);
+      else if (n.q === 'subtract' || n.q === 'divide') wrap = wrap || (i === 1 && cp <= p);
+      else if (n.q === 'power') wrap = cp <= p;
+      return wrap ? `(${s})` : s;
+    };
+    return n.k.map(part).join(` ${op} `);
+  }
+  const f = fnOf(n);
+  const parts = [];
+  if (f.idArg) parts.push(n.a[f.idArg] ?? '');
+  for (const c of n.k) parts.push(printFormula(c, sub));
+  for (const [k, v] of Object.entries(n.a)) {
+    if (k === f.idArg || (f.fixed && k in f.fixed)) continue;
+    parts.push(`${k}: ${/^-?[\w.]+$/.test(v) && !/^-?\./.test(v) ? v : qstr(v)}`);
+  }
+  return `${f.f}(${parts.join(', ')})`;
+}
+
+// --- type checking (EXPR-01/02/03/04, TPL-02) -------------------------------------------------------------
+// env: { decl(id) → {kind, b, c, mapping, area, table}, testLevel: false }
+function checkExpr(n, env, errs, path = []) {
+  const f = fnOf(n);
+  const err = (msg, rule = 'EXPR-01', sev = 'error', at = n) => errs.push({ msg, rule, sev, s: at.s, e: at.e, node: at });
+  if (!f) { err(`Unknown expression ${n.q}`); return ANY; }
+  if (!f.item && !env.testLevel) err(`${f.f} only works in test scoring (outcome processing), not in an item`, 'EXPR-02');
+  // attributes
+  for (const [name, kind, x = {}] of f.attrs) {
+    const v = n.a[name];
+    if (v === undefined) { if (x.req) err(`${f.f} needs the setting ${name}:`, 'EXPR-01'); continue; }
+    if (kind === 'enum' && !x.v.includes(v)) err(`${name} must be one of: ${x.v.join(', ')}`);
+    if (kind === 'bool' && v !== 'true' && v !== 'false') err(`${name} must be true or false`);
+    if (kind === 'varint' || kind === 'varnum') {
+      if (/^[A-Za-z_]/.test(v)) {
+        const d = env.decl(v);
+        if (!d) err(`There is no variable ${v}`);
+        else if (d.kind !== 'template' && d.kind !== 'outcome') err(`${name}: ${v} must be a template or result variable, not an answer`, 'TPL-02');
+        else if (kind === 'varint' && d.b !== 'integer') err(`${name}: ${v} must hold a whole number`, 'TPL-02');
+      } else if (kind === 'varint' && !/^-?\d+$/.test(v)) err(`${name} must be a whole number or a variable name`);
+      else if (kind === 'varnum' && isNaN(+v)) err(`${name} must be a number or a variable name`);
+    }
+    if (x.deprecated && v === 'true') err(`${name} is deprecated in QTI 3; use PARTOF instead`, 'EXPR-01', 'warning');
+  }
+  if (n.q === 'equal' && (n.a['tolerance-mode'] === 'absolute' || n.a['tolerance-mode'] === 'relative') && !(n.a.tolerance || '').trim()) err('Give a margin (tolerance) for absolute or relative', 'EXPR-01');
+  if (n.q === 'equal' && n.a.tolerance && !/^\s*\d+(\.\d+)?([ ,]\s*\d+(\.\d+)?)?\s*$/.test(n.a.tolerance)) err('The margin is one or two numbers (below above), separated by a space');
+  if ((n.q === 'equal-rounded' || n.q === 'round-to') && /^-?\d+$/.test(n.a.figures || '') && ((n.a['rounding-mode'] || 'significantFigures') === 'significantFigures' ? +n.a.figures < 1 : +n.a.figures < 0)) err('figures must be at least 1 for significant figures (0 or more for decimal places)', 'EXPR-04');
+  if (n.q === 'index' && /^-?\d+$/.test(n.a.n || '') && +n.a.n < 1) err('n counts from 1', 'EXPR-04');
+  if (n.q === 'repeat' && /^-?\d+$/.test(n.a['number-repeats'] || '') && +n.a['number-repeats'] < 1) err('number-repeats must be at least 1', 'EXPR-04');
+  if (n.q === 'pattern-match' && /^\^|\$$/.test(n.a.pattern || '')) err('^ and $ are ordinary characters in a QTI pattern; the whole text must fit anyway', 'EXPR-04', 'warning');
+  if (n.q === 'pattern-match' && /^\{(.+)\}$/.test(n.a.pattern || '')) { const v = /^\{(.+)\}$/.exec(n.a.pattern)[1]; const d = env.decl(v); if (!d || (d.kind !== 'template' && d.kind !== 'outcome')) err(`{${v}} must name a template or result variable`, 'TPL-02'); }
+  // leaves
+  if (n.q === 'base-value') {
+    const bt = n.a['base-type'], t = (n.text || '').trim();
+    const bad = (bt === 'integer' && !/^-?\d+$/.test(t)) || (bt === 'float' && !/^(-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?|-?INF|NaN)$/.test(t)) || (bt === 'boolean' && !/^(true|false|1|0)$/.test(t)) || (bt === 'point' && !/^-?\d+\s+-?\d+$/.test(t)) || ((bt === 'pair' || bt === 'directedPair') && !/^[A-Za-z_][\w.-]*\s+[A-Za-z_][\w.-]*$/.test(t)) || (bt === 'duration' && isNaN(+t)) || (bt === 'identifier' && !isNCName(t));
+    if (bad) err(`"${t}" is not a valid ${plainType(T(bt))}${bt === 'pair' || bt === 'directedPair' ? ' (two names with a space: A B)' : bt === 'point' ? ' (two whole numbers: x y)' : ''}`, 'VAL-01');
+    return T(bt);
+  }
+  if (['variable', 'correct', 'default', 'map-response', 'map-response-point'].includes(n.q)) {
+    const id = n.a.identifier; const d = env.decl(id);
+    if (!d) { err(`There is no variable ${id}`, 'EXPR-01', 'error', n.idSpan ? { ...n, s: n.idSpan[0], e: n.idSpan[1] } : n); return ANY; }
+    if (n.q === 'correct' && d.kind !== 'response') err(`CORRECT works on a question's answer; ${id} is a ${d.kind}`);
+    if (n.q === 'map-response') { if (d.kind !== 'response') err(`POINTS works on a question's answer; ${id} is a ${d.kind}`); else if (!d.mapping) err(`${id} has no "points per answer" table (mapping)`, 'MAP-01'); return T('float'); }
+    if (n.q === 'map-response-point') { if (d.kind !== 'response' || d.b !== 'point') err(`AREAPOINTS works on a point answer; ${id} is not`, 'MAP-01'); else if (!d.area) err(`${id} has no areas with points (area mapping)`, 'MAP-01'); return T('float'); }
+    if (n.a['weight-identifier'] && !env.testLevel) err('weight-identifier only works in test scoring', 'EXPR-02');
+    return { b: d.c === 'record' ? 'any' : d.b, c: d.c };
+  }
+  if (n.q === 'null') return { b: 'any', c: 'any', isNull: true };
+  if (n.q === 'custom-operator') { n.k.forEach((c) => checkExpr(c, env, errs)); err('Custom operator: the editor and preview cannot run this; it is kept as read', 'EXT', 'warning'); return ANY; }
+  const ts = n.k.map((c) => checkExpr(c, env, errs));
+  return f.sig(ts, n, (i, msg, rule = 'EXPR-01', sev = 'error') => err(i < 0 ? `${f.f}: ${msg}` : `${f.label}: ${msg}`, rule, sev, i < 0 ? n : n.k[i])) || ANY;
+}
+/** Does a value of type `got` fit a place that needs `want`? exact: integer ≠ float (RP-02). */
+function fits(got, want, exact) {
+  if (got.b === 'any' && got.c === 'any') return true;
+  if (want.c !== 'any' && got.c !== 'any' && got.c !== want.c) return false;
+  if (want.b === 'any' || got.b === 'any') return true;
+  if (want.b === 'num') return NUM.includes(got.b) || got.b === 'num';
+  if (got.b === 'num') return !exact && NUM.includes(want.b);
+  return got.b === want.b;
+}
+
+// --- plain language ("read the rule aloud") -----------------------------------------------------------------
+// --- i18n (ADR 0034 point 3) ----------------------------------------------------------------------------------
+// The formula is never translated. Translated through keys: plain names (fn.<NAME>), descriptions (fnd.<NAME>,
+// falling back to English per key), the sentence under each formula and the summary (say.*). Identifiers,
+// base-type values and enumerations that end up in the XML are never translated.
+const LANG = { cur: 'en' };
+const MSG = {
+  en: {},
+  nl: {
+    'fn.VARIABLE': 'Waarde van een variabele', 'fn.CORRECT': 'Goed antwoord', 'fn.DEFAULT': 'Beginwaarde', 'fn.VALUE': 'Vaste waarde', 'fn.NULL': 'Niets (NULL)', 'fn.PI': 'Pi', 'fn.E': 'Getal e',
+    'fn.RANDBETWEEN': 'Willekeurig geheel getal', 'fn.RAND': 'Willekeurig getal', 'fn.POINTS': 'Punten voor het antwoord', 'fn.AREAPOINTS': 'Punten voor de aangeklikte gebieden',
+    'fn.AND': 'Alles waar', 'fn.OR': 'Minstens één waar', 'fn.NOT': 'Niet', 'fn.ANYN': 'Tussen min en max waar',
+    'fn.MATCH': 'Gelijk aan (=)', 'fn.EQUAL': 'Getal gelijk (met marge)', 'fn.EQUALROUNDED': 'Gelijk na afronden', 'fn.LT': 'Kleiner dan (<)', 'fn.LTE': 'Hoogstens (<=)', 'fn.GT': 'Groter dan (>)', 'fn.GTE': 'Minstens (>=)',
+    'fn.DURATIONLT': 'Korter dan', 'fn.DURATIONGTE': 'Minstens zo lang als', 'fn.STRINGMATCH': 'Tekst gelijk', 'fn.PARTOF': 'Tekst bevat', 'fn.PATTERNMATCH': 'Tekst past in een patroon', 'fn.ISNULL': 'Is leeg', 'fn.INSIDE': 'Punt in gebied',
+    'fn.SUM': 'Optellen (+)', 'fn.SUBTRACT': 'Aftrekken (-)', 'fn.PRODUCT': 'Vermenigvuldigen (*)', 'fn.DIVIDE': 'Delen (/)', 'fn.POWER': 'Macht (^)', 'fn.QUOTIENT': 'Gehele deling', 'fn.MOD': 'Rest', 'fn.TOFLOAT': 'Geheel getal naar getal',
+    'fn.ROUND': 'Afronden', 'fn.ROUNDTO': 'Afronden op cijfers', 'fn.TRUNC': 'Decimalen weglaten', 'fn.MIN': 'Kleinste', 'fn.MAX': 'Grootste', 'fn.GCD': 'Grootste gemene deler', 'fn.LCM': 'Kleinste gemene veelvoud',
+    'fn.LOG': 'Log (grondtal 10)', 'fn.LN': 'Natuurlijke log', 'fn.EXP': 'e tot de macht', 'fn.ABS': 'Absolute waarde', 'fn.SIGN': 'Teken (-1, 0, 1)', 'fn.FLOOR': 'Naar beneden afronden', 'fn.CEILING': 'Naar boven afronden', 'fn.DEGREES': 'Radialen naar graden', 'fn.RADIANS': 'Graden naar radialen',
+    'fn.AVERAGE': 'Gemiddelde', 'fn.VAR.S': 'Variantie (steekproef)', 'fn.STDEV.S': 'Standaardafwijking (steekproef)', 'fn.VAR.P': 'Variantie (populatie)', 'fn.STDEV.P': 'Standaardafwijking (populatie)',
+    'fn.LIST': 'Lijst', 'fn.ORDEREDLIST': 'Geordende lijst', 'fn.COUNT': 'Aantal waarden', 'fn.ISIN': 'Staat in de lijst', 'fn.CONTAINS': 'Lijst bevat lijst', 'fn.REMOVE': 'Lijst zonder waarde', 'fn.INDEX': 'Waarde op plaats', 'fn.PICK': 'Willekeurige waarde uit lijst', 'fn.REPEAT': 'Herhalen', 'fn.FIELD': 'Veld van een record',
+    'fn.NUMBERCORRECT': 'Aantal items goed', 'fn.NUMBERINCORRECT': 'Aantal items fout', 'fn.NUMBERPRESENTED': 'Aantal items getoond', 'fn.NUMBERRESPONDED': 'Aantal items beantwoord', 'fn.NUMBERSELECTED': 'Aantal items gekozen', 'fn.OUTCOMEMIN': 'Laagst mogelijke scores', 'fn.OUTCOMEMAX': 'Hoogst mogelijke scores', 'fn.TESTVARIABLES': 'Variabele in alle items', 'fn.CUSTOM': 'Eigen operator',
+    'say.question': 'vraag {n}', 'say.correct': '{q} goed is', 'say.answered': '{q} beantwoord is', 'say.notAnswered': '{q} niet beantwoord is', 'say.within': '{q} binnen ±{t} van het goede antwoord ligt', 'say.withinPct': '{q} binnen {t}% van het goede antwoord ligt',
+    'say.and': ' en ', 'say.or': ' of ', 'say.not': 'niet ({x})', 'say.is': '{a} gelijk is aan {b}', 'say.lt': '{a} kleiner is dan {b}', 'say.lte': '{a} hoogstens {b} is', 'say.gt': '{a} groter is dan {b}', 'say.gte': '{a} minstens {b} is', 'say.isEmpty': '{a} leeg is',
+    'say.points': 'de punten voor het antwoord op {q}', 'say.areapoints': 'de punten voor de gebieden in {q}', 'say.correctOf': 'het goede antwoord van {q}', 'say.startOf': 'de beginwaarde van {q}', 'say.nothing': 'niets',
+    'say.if': 'Als {x}, dan:', 'say.elseif': 'Anders, als {x}, dan:', 'say.else': 'in alle andere gevallen:', 'say.set': '{id} wordt {x}.', 'say.lookup': '{id} wordt opgezocht in de omzettabel met {x}.', 'say.exit': 'Het scoren stopt hier; latere regels worden overgeslagen.',
+    'say.group': 'Een groep van {n} regels.', 'say.include': 'Regels uit het bestand {f}; bewaard, niet uitgevoerd in de preview.', 'say.sumIf': 'Als', 'say.sumElseIf': 'anders, als', 'say.sumElse': 'Anders', 'say.becomes': '{id} wordt {x}.', 'say.lookedUp': '{id} wordt opgezocht met {x}.', 'say.stop': 'Stop.', 'say.groupSum': 'Groep', 'say.nothingRule': 'niets',
+    'rule.if': 'Als', 'rule.else-if': 'Anders als', 'rule.else': 'Anders', 'rule.set': 'Zet', 'rule.lookup': 'Zoek op', 'rule.exit': 'Stop het scoren', 'rule.frag': 'Groep regels', 'rule.include': 'Regels uit bestand',
+  },
+};
+Object.assign(MSG.en, {
+  'say.question': 'question {n}', 'say.correct': '{q} is correct', 'say.answered': '{q} is answered', 'say.notAnswered': '{q} is not answered', 'say.within': '{q} is within ±{t} of the correct answer', 'say.withinPct': '{q} is within {t}% of the correct answer',
+  'say.and': ' and ', 'say.or': ' or ', 'say.not': 'not ({x})', 'say.is': '{a} is {b}', 'say.lt': '{a} is less than {b}', 'say.lte': '{a} is at most {b}', 'say.gt': '{a} is more than {b}', 'say.gte': '{a} is at least {b}', 'say.isEmpty': '{a} is empty',
+  'say.points': 'the points for the answer to {q}', 'say.areapoints': 'the points for the areas clicked in {q}', 'say.correctOf': 'the correct answer of {q}', 'say.startOf': 'the starting value of {q}', 'say.nothing': 'nothing',
+  'say.if': 'If {x}, then:', 'say.elseif': 'Otherwise, if {x}, then:', 'say.else': 'in every other case:', 'say.set': '{id} becomes {x}.', 'say.lookup': '{id} is looked up in its conversion table with {x}.', 'say.exit': 'Scoring stops here; later rules are skipped.',
+  'say.group': 'A group of {n} rules (kept together, as qti-response-processing-fragment).', 'say.include': 'Rules from the file {f}; kept, not run in the preview.', 'say.sumIf': 'If', 'say.sumElseIf': 'otherwise, if', 'say.sumElse': 'Otherwise', 'say.becomes': '{id} becomes {x}.', 'say.lookedUp': '{id} is looked up in its table with {x}.', 'say.stop': 'Stop.', 'say.groupSum': 'Group', 'say.nothingRule': 'nothing',
+  'rule.if': 'If', 'rule.else-if': 'Otherwise if', 'rule.else': 'Otherwise', 'rule.set': 'Set', 'rule.lookup': 'Look up', 'rule.exit': 'Stop scoring', 'rule.frag': 'Group of rules', 'rule.include': 'Rules from file',
+});
+/** msg(key, params): the message in the current language, falling back to English per key. */
+function msg(key, p = {}) { const m = MSG[LANG.cur]?.[key] ?? MSG.en[key] ?? key; return m.replace(/\{(\w+)\}/g, (_, k) => (p[k] ?? '')); }
+const fnLabel = (f) => MSG[LANG.cur]?.['fn.' + f.f] ?? f.label;
+
+function sayExpr(n, env) {
+  const name = (id) => env.label ? env.label(id) : id;
+  const L = (k, p) => msg('say.' + k, p);
+  if (n.q === 'base-value') { const tx = n.text ?? ''; const bt = n.a['base-type']; return bt === 'float' ? String(+tx === +tx ? +tx : tx) : bt === 'string' ? `“${tx}”` : bt === 'identifier' ? (env.optLabel ? env.optLabel(tx) : tx) : tx; }
+  if (n.q === 'variable') return name(n.a.identifier);
+  if (n.q === 'null') return L('nothing');
+  // recognisable shapes first (the ready-made values of the picker)
+  if (n.q === 'match' && n.k[0].q === 'variable' && n.k[1].q === 'correct' && n.k[1].a.identifier === n.k[0].a.identifier) return L('correct', { q: name(n.k[0].a.identifier) });
+  if (n.q === 'not' && n.k[0].q === 'is-null' && n.k[0].k[0].q === 'variable') return L('answered', { q: name(n.k[0].k[0].a.identifier) });
+  if (n.q === 'is-null' && n.k[0].q === 'variable') return L('notAnswered', { q: name(n.k[0].a.identifier) });
+  if (n.q === 'equal' && n.k[0].q === 'correct' && n.k[1].q === 'variable' && n.k[0].a.identifier === n.k[1].a.identifier && (n.a['tolerance-mode'] === 'absolute' || n.a['tolerance-mode'] === 'relative')) return L(n.a['tolerance-mode'] === 'absolute' ? 'within' : 'withinPct', { q: name(n.k[1].a.identifier), t: n.a.tolerance });
+  const f = fnOf(n);
+  // and/or inside another expression get brackets, so the sentence keeps the grouping (ADR 0034 point 5)
+  const k = n.k.map((c) => { const s = sayExpr(c, env); return c.k.length > 1 && (c.q === 'and' || c.q === 'or') ? `(${s})` : s; });
+  const two = (key) => L(key, { a: k[0], b: k[1] });
+  switch (n.q) {
+    case 'and': return k.join(L('and'));
+    case 'or': return k.join(L('or'));
+    case 'not': return L('not', { x: k[0] });
+    case 'match': return two('is');
+    case 'lt': case 'lte': case 'gt': case 'gte': return two(n.q);
+    case 'is-null': return L('isEmpty', { a: k[0] });
+    case 'map-response': return L('points', { q: name(n.a.identifier) });
+    case 'map-response-point': return L('areapoints', { q: name(n.a.identifier) });
+    case 'correct': return L('correctOf', { q: name(n.a.identifier) });
+    case 'default': return L('startOf', { q: name(n.a.identifier) });
+    case 'sum': return k.join(' + ');
+    case 'subtract': return `${k[0]} − ${k[1]}`;
+    case 'product': return k.join(' × ');
+    case 'divide': return `${k[0]} ÷ ${k[1]}`;
+    case 'integer-to-float': return k[0];
+    default: break;
+  }
+  if (f.say && LANG.cur === 'en') return f.say({ k, at: n.a, id: name(n.a.identifier) });
+  return `${fnLabel(f).toLowerCase()} (${[...k, ...f.attrs.filter(([a]) => n.a[a] !== undefined).map(([a]) => `${a} ${n.a[a]}`)].join(', ')})`;
+}
+
+/** Search rank for Insert function and the suggestions: an exact plain name or operator wins (ADR 0034). */
+function fnRank(f, query) {
+  const q = query.trim().toLowerCase(); if (!q) return 1;
+  const labels = [fnLabel(f), f.label].map((l) => l.toLowerCase()); const bare = labels.map((l) => l.replace(/\s*\(.*\)\s*$/, ''));
+  const op = /\(([^)]+)\)$/.exec(f.label)?.[1];
+  if (bare.includes(q) || f.f.toLowerCase() === q || 'qti-' + f.q === q || f.q === q || op === q) return 100;
+  if (labels.some((l) => l.startsWith(q))) return 80;
+  if (f.f.toLowerCase().startsWith(q)) return 70;
+  if (('qti-' + f.q).includes(q)) return 60;
+  if (labels.some((l) => l.includes(q))) return 40;
+  if (f.d.toLowerCase().includes(q)) return 10;
+  return 0;
+}
+
+
+
+// Coverage additions (audit points 1, 2, 4, 5): four small fragments that complete decided designs.
+// Each fragment edits the XML DOM of its own sample item; the XML panel shows what the editor writes.
+const SAMPLES = {"f1":"\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cqti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\"\n    identifier=\"circle\" title=\"Area of a circle\" adaptive=\"false\" time-dependent=\"false\" xml:lang=\"en\">\n  \u003cqti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"float\">\n    \u003cqti-correct-response>\u003cqti-value>12.6\u003c/qti-value>\u003c/qti-correct-response>\n  \u003c/qti-response-declaration>\n  \u003cqti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\">\n    \u003cqti-default-value>\u003cqti-value>0\u003c/qti-value>\u003c/qti-default-value>\n  \u003c/qti-outcome-declaration>\n  \u003cqti-item-body>\u003cp>Drag the radius in the figure and watch the area change.\u003c/p>\u003cp>What is the area of a circle with radius 2, rounded to one decimal? \u003cqti-text-entry-interaction response-identifier=\"RESPONSE\"/>\u003c/p>\u003c/qti-item-body>\n  \u003cqti-response-processing template=\"https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml\"/>\n\u003c/qti-assessment-item>\n","f2":"\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cqti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\"\n    identifier=\"capital-fuzzy\" title=\"Capital, marked by another tool\" adaptive=\"false\" time-dependent=\"false\" xml:lang=\"en\">\n  \u003cqti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"identifier\">\n    \u003cqti-correct-response>\u003cqti-value>B\u003c/qti-value>\u003c/qti-correct-response>\n  \u003c/qti-response-declaration>\n  \u003cqti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\">\n    \u003cqti-default-value>\u003cqti-value>0\u003c/qti-value>\u003c/qti-default-value>\n  \u003c/qti-outcome-declaration>\n  \u003cqti-item-body>\n    \u003cqti-choice-interaction response-identifier=\"RESPONSE\" max-choices=\"1\">\n      \u003cqti-prompt>What is the capital of the Netherlands?\u003c/qti-prompt>\n      \u003cqti-simple-choice identifier=\"A\">Rotterdam\u003c/qti-simple-choice>\n      \u003cqti-simple-choice identifier=\"B\">Amsterdam\u003c/qti-simple-choice>\n      \u003cqti-simple-choice identifier=\"C\">The Hague\u003c/qti-simple-choice>\n    \u003c/qti-choice-interaction>\n  \u003c/qti-item-body>\n  \u003cqti-response-processing>\u003cqti-response-condition>\u003cqti-response-if>\u003cqti-match>\u003cqti-variable identifier=\"RESPONSE\"/>\u003cqti-correct identifier=\"RESPONSE\"/>\u003c/qti-match>\u003cqti-set-outcome-value identifier=\"SCORE\">\u003cqti-base-value base-type=\"float\">1\u003c/qti-base-value>\u003c/qti-set-outcome-value>\u003c/qti-response-if>\u003c/qti-response-condition>\u003c/qti-response-processing>\n\u003c/qti-assessment-item>\n","f4":"\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cqti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\"\n    identifier=\"capital\" title=\"Capital of the Netherlands\" adaptive=\"false\" time-dependent=\"false\" xml:lang=\"en\">\n  \u003cqti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"identifier\">\n    \u003cqti-correct-response>\u003cqti-value>B\u003c/qti-value>\u003c/qti-correct-response>\n  \u003c/qti-response-declaration>\n  \u003cqti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\">\n    \u003cqti-default-value>\u003cqti-value>0\u003c/qti-value>\u003c/qti-default-value>\n  \u003c/qti-outcome-declaration>\n  \u003cqti-item-body>\n    \u003cqti-choice-interaction response-identifier=\"RESPONSE\" max-choices=\"1\">\n      \u003cqti-prompt>What is the capital of the Netherlands?\u003c/qti-prompt>\n      \u003cqti-simple-choice identifier=\"A\">Rotterdam\u003c/qti-simple-choice>\n      \u003cqti-simple-choice identifier=\"B\">Amsterdam\u003c/qti-simple-choice>\n      \u003cqti-simple-choice identifier=\"C\">The Hague\u003c/qti-simple-choice>\n    \u003c/qti-choice-interaction>\n  \u003c/qti-item-body>\n  \u003cqti-response-processing template=\"https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml\"/>\n\u003c/qti-assessment-item>\n","f5":"\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cqti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\"\n    identifier=\"listening\" title=\"Listening\" adaptive=\"false\" time-dependent=\"false\" xml:lang=\"en\">\n  \u003cqti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"integer\"/>\n  \u003cqti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\">\n    \u003cqti-default-value>\u003cqti-value>0\u003c/qti-value>\u003c/qti-default-value>\n  \u003c/qti-outcome-declaration>\n  \u003cqti-item-body>\u003cqti-media-interaction response-identifier=\"RESPONSE\" autostart=\"false\" max-plays=\"2\" loop=\"false\">\u003cqti-prompt>Listen to the fragment. You may play it twice.\u003c/qti-prompt>\u003caudio src=\"media/fragment.mp3\" controls=\"controls\"/>\u003c/qti-media-interaction>\u003c/qti-item-body>\n\u003c/qti-assessment-item>\n"};
+const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const h = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const D = {}; for (const [k, x] of Object.entries(SAMPLES)) D[k] = new DOMParser().parseFromString(x, 'application/xml');
+const q = (d, sel) => [...d.getElementsByTagNameNS('*', sel)];
+const mk = (d, name, attrs = {}) => { const e = d.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== '') e.setAttribute(k, v); return e; };
+const S = { menu: null, sub: false, dlg: null, objSel: false, done: {}, f2: { fx: null, err: '' }, f4: { more: false, other: false }, focusAfter: null };
+function say(m) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = m; }, 30); }
+function xmlOf(k) { return new XMLSerializer().serializeToString(D[k]); }
+/** The part of the item that changed, pretty enough to read; the full item is written by qte.xml(). */
+function snippet(el) { if (!el) return ''; return new XMLSerializer().serializeToString(el).replace(/ xmlns(:\w+)?="[^"]*"/g, (m, p) => (p && p !== ':xsi' ? m : '')).replace(/></g, '>\n<'); }
+const LEN = /^[0-9]+%?$/; const MIME = /^[\x21-\x7e]+\/[\x21-\x7e]+$/;
+const mimeOk = (s) => MIME.test(s) && !/[()<>@,;:\\"[\]?=]/.test(s.replace('/', ''));
+
+// ---- render with focus kept by data-k ----------------------------------------------------------------------------
+function render() {
+  const k = document.activeElement?.dataset?.k; const want = S.focusAfter || k; S.focusAfter = null;
+  $('#f1').innerHTML = f1(); $('#f2').innerHTML = f2(); $('#f4').innerHTML = f4(); $('#f5').innerHTML = f5();
+  const el = want && document.querySelector(`[data-k="${CSS.escape(want)}"]`); if (el && document.activeElement !== el) el.focus();
+  for (const p of ['p1', 'p2', 'p4', 'p5']) $('#' + p).classList.toggle('done', !!S.done[p]);
+}
+const xmlPanel = (id, el, label) => `<div class="xmlv"><h3 id="${id}-x">QTI that is written: ${h(label)}</h3><pre tabindex="0" role="region" aria-labelledby="${id}-x" data-k="${id}-xml">${h(snippet(el))}</pre></div>`;
+const win = (title, inner) => `<div class="window frag-w"><div class="titlebar"><span>${h(title)} — QTI Editor</span></div>${inner}</div>`;
+
+// =================================================================================================================
+// 1 · Embedded object (step 2)
+const objEl = () => q(D.f1, 'object')[0];
+const KIND = { DATA: 'Text', REF: 'File or address' };
+function paramRows(params, pre) {
+  return `<table class="prm"><caption class="sr">Parameters</caption><thead><tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Kind</th><th scope="col">Type (files)</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody>${params.map((p, i) => `<tr>
+    <td><input class="inp" data-${pre}p="${i}" data-f="name" data-k="${pre}-pn-${i}" aria-label="Name of parameter ${i + 1}" value="${h(p.name)}"${p.bad ? ' aria-invalid="true"' : ''}></td>
+    <td><input class="inp" data-${pre}p="${i}" data-f="value" data-k="${pre}-pv-${i}" aria-label="Value of parameter ${i + 1}" value="${h(p.value)}"></td>
+    <td><select class="sel" data-${pre}p="${i}" data-f="valuetype" data-k="${pre}-pk-${i}" aria-label="Kind of parameter ${i + 1}">${Object.entries(KIND).map(([v, l]) => `<option value="${v}"${p.valuetype === v ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
+    <td><input class="inp" data-${pre}p="${i}" data-f="type" data-k="${pre}-pt-${i}" aria-label="Type of the file of parameter ${i + 1}" value="${h(p.type)}"${p.valuetype === 'REF' ? '' : ' disabled'}></td>
+    <td><button type="button" class="btn small" data-${pre}rm="${i}" data-k="${pre}-pr-${i}" aria-label="Remove parameter ${i + 1}">×</button></td></tr>`).join('')}</tbody></table>
+    <button type="button" class="btn small" data-${pre}add="1" data-k="${pre}-padd">Add parameter</button>`;
+}
+const MENU1 = [['Picture…'], ['Audio or video…'], ['Equation…', 'Alt+='], '-', ['More', null, true]];
+const MORE1 = [['Ruby text…'], ['Shared fragment (XInclude)…'], ['Embedded object (old)…', null, false, 'object']];
+function f1() {
+  const o = objEl();
+  const menu = S.menu === 1 ? `<ul class="menu" role="menu" aria-label="Insert">${MENU1.map((m, i) => m === '-' ? '<li role="separator" class="msep"></li>' : `<li role="none" style="position:relative"><button class="mi" role="menuitem" tabindex="-1" data-mi1="${i}" data-k="mi1-${i}"${m[2] ? ` aria-haspopup="menu" aria-expanded="${S.sub}"` : ''}>${h(m[0])}${m[1] ? `<span class="k">${m[1]}</span>` : m[2] ? '<span class="k">▸</span>' : ''}</button>${m[2] && S.sub ? `<ul class="menu sub" role="menu" aria-label="More">${MORE1.map((s, j) => `<li role="none"><button class="mi" role="menuitem" tabindex="-1" data-ms1="${j}" data-k="ms1-${j}">${h(s[0])}</button></li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>` : '';
+  const body = [...q(D.f1, 'qti-item-body')[0].children].map((p) => [p, p.getElementsByTagNameNS(NS, 'object')[0]]).map(([c, ob]) => ob
+    ? `<div class="obj2 ${S.objSel ? 'sel' : ''}"><button type="button" class="otab2" data-objsel="1" data-k="f1-obj" aria-pressed="${S.objSel}">Embedded object (old) · ${h(ob.getAttribute('data'))}</button><p style="margin:0" class="muted">${h(ob.textContent.trim()) || '(nothing shown when it cannot be loaded)'}</p></div>`
+    : `<p>${h(c.textContent.replace(/\s+/g, ' ').trim())}${c.getElementsByTagNameNS(NS, 'qti-text-entry-interaction').length ? ' <span class="muted">[answer box]</span>' : ''}</p>`).join('');
+  const props = o && S.objSel ? `<h3>Embedded object (old)</h3>${objFields('p', readObj(o))}<button type="button" class="btn small danger" data-objdel="1" data-k="p-del">Remove object</button>` : '<p class="muted">Select an object to see its properties.</p>';
+  return win('area-of-a-circle.xml', `<ul class="menubar" role="menubar" aria-label="Menu"><li role="none" style="position:relative"><button class="mtop" role="menuitem" aria-haspopup="menu" aria-expanded="${S.menu === 1}" data-k="m1" data-menu1="1">Insert</button>${menu}</li></ul>
+    <div class="work"><main class="doc" aria-label="Item"><article class="page">${body}</article></main><aside class="side" aria-label="Properties"><div class="sidehead">Properties</div><div class="props2">${props}</div></aside></div>`) + xmlPanel('f1', o || q(D.f1, 'qti-item-body')[0], o ? 'the object' : 'the item body');
+}
+function readObj(o) { return { data: o.getAttribute('data') || '', type: o.getAttribute('type') || '', width: o.getAttribute('width') || '', height: o.getAttribute('height') || '', fallback: [...o.children].filter((c) => c.localName === 'p').map((c) => c.textContent).join(' '), params: [...o.children].filter((c) => c.localName === 'param').map((p) => ({ name: p.getAttribute('name'), value: p.getAttribute('value'), valuetype: p.getAttribute('valuetype'), type: p.getAttribute('type') || '' })) }; }
+const FILES = { 'media/circle.ggb': 'application/vnd.geogebra.file', 'media/molecule.pdb': 'chemical/x-pdb' };
+function objFields(pre, v, errs = {}) {
+  const f = (k, label, help, extra = '') => `<div class="field"><label for="${pre}-${k}">${label}</label><input class="inp" id="${pre}-${k}" data-${pre}o="${k}" data-k="${pre}-${k}" value="${h(v[k])}"${errs[k] ? ` aria-invalid="true" aria-describedby="${pre}-${k}-e"` : help ? ` aria-describedby="${pre}-${k}-h"` : ''}${extra}>${errs[k] ? `<span class="err2" id="${pre}-${k}-e">${h(errs[k])}</span>` : help ? `<span class="help" id="${pre}-${k}-h">${help}</span>` : ''}</div>`;
+  return `<div class="field"><label for="${pre}-data">File</label><select class="sel" id="${pre}-data" data-${pre}o="data" data-k="${pre}-data">${Object.keys(FILES).map((x) => `<option${v.data === x ? ' selected' : ''}>${x}</option>`).join('')}</select><span class="help">From the package (Media); <i>From disk…</i> copies a file in (step 10).</span></div>
+    ${f('type', 'Type', 'Filled in from the file (MIME type).')}${f('width', 'Width', 'Pixels or a percentage, e.g. 400 or 100%.')}${f('height', 'Height', '')}
+    ${f('fallback', 'If it cannot be shown', 'What students see when their player has no viewer for it.')}
+    <h3 id="${pre}-ph">Parameters the viewer receives</h3>${paramRows(v.params, pre)}${errs.params ? `<p class="err2" id="${pre}-params-e">${h(errs.params)}</p>` : ''}`;
+}
+function objErrors(v) {
+  const e = {};
+  if (!mimeOk(v.type)) e.type = 'Write a type like application/vnd.geogebra.file.';
+  if (v.width && !LEN.test(v.width)) e.width = 'A whole number, or a number with %.';
+  if (v.height && !LEN.test(v.height)) e.height = 'A whole number, or a number with %.';
+  v.params.forEach((p) => { p.bad = !p.name.trim(); });
+  if (v.params.some((p) => p.bad)) e.params = 'Every parameter needs a name.';
+  if (v.params.some((p) => p.valuetype === 'REF' && p.type && !mimeOk(p.type))) e.params = 'The type of a file parameter is a MIME type, like application/xml.';
+  return e;
+}
+function writeObj(o, v) {
+  const d = D.f1; o.setAttribute('data', v.data); o.setAttribute('type', v.type);
+  for (const a of ['width', 'height']) v[a] ? o.setAttribute(a, v[a]) : o.removeAttribute(a);
+  while (o.firstChild) o.removeChild(o.firstChild);
+  for (const p of v.params) o.appendChild(mk(d, 'param', { name: p.name, value: p.value, valuetype: p.valuetype, type: p.valuetype === 'REF' ? p.type : undefined }));
+  if (v.fallback.trim()) { const pe = mk(d, 'p'); pe.textContent = v.fallback.trim(); o.appendChild(pe); }
+}
+function openObjectDialog() {
+  const v = { data: 'media/circle.ggb', type: FILES['media/circle.ggb'], width: '400', height: '300', fallback: 'Open circle.ggb in GeoGebra to see the figure.', params: [] };
+  const draw = (errs = {}) => { $('#dlgbody').innerHTML = `<p class="help" id="dlgdesc" style="margin-top:0">An older way to embed content that a player shows with its own viewer. Prefer <i>Picture</i> or <i>Audio or video</i> when they fit: not every player shows embedded objects.</p>${objFields('d', v, errs)}`; };
+  openDialog({ title: 'Embedded object (old)', desc: true, body: '', wide: true, buttons: [{ label: 'Insert', act: 'ok', primary: true }, { label: 'Cancel', act: 'cancel' }], v, draw,
+    onAct(a) {
+      if (a !== 'ok') return true;
+      const errs = objErrors(v); if (Object.keys(errs).length) { draw(errs); ($('#dlgroot [aria-invalid="true"]') || $('#dlgroot .btn.primary')).focus(); say('Not inserted: ' + Object.values(errs)[0]); return false; }
+      // object is inline content in the XSD (not a block of qti-item-body): like a picture in Word it sits in its own paragraph
+      const o = mk(D.f1, 'object'); writeObj(o, v); const para = mk(D.f1, 'p'); para.appendChild(o);
+      const body = q(D.f1, 'qti-item-body')[0]; body.insertBefore(para, body.children[1] || null);
+      S.objSel = true; S.focusAfter = 'f1-obj'; S.done.p1 = v.params.length >= 2; say(`Embedded object inserted with ${v.params.length} parameter${v.params.length === 1 ? '' : 's'}`); return true;
+    } });
+  draw();
+}
+function paramEdit(store, e, pre) {
+  const t = e.target; const i = +t.dataset[pre + 'p']; const f = t.dataset.f;
+  store.params[i][f] = t.value;
+  return { i, f };
+}
+
+// =================================================================================================================
+// 2 · Custom operator (step 4)
+const condEl = () => q(D.f2, 'qti-response-if')[0].firstElementChild;
+const readExpr = (el) => { const n = { q: el.localName.replace(/^qti-/, ''), a: {}, k: [] }; for (const a of el.attributes) if (!a.namespaceURI || a.namespaceURI === '') n.a[a.name] = a.value; if (n.q === 'base-value') n.text = el.textContent; else n.k = [...el.children].map(readExpr); return n; };
+function writeExpr(d, n) { const e = mk(d, 'qti-' + n.q); for (const [k, v] of Object.entries(n.a || {})) if (v !== undefined && v !== '') e.setAttribute(k, v); if (n.q === 'base-value') e.textContent = n.text; else for (const c of n.k) e.appendChild(writeExpr(d, c)); return e; }
+const extOf = (el) => [...el.attributes].filter((a) => a.namespaceURI && a.namespaceURI !== 'http://www.w3.org/2000/xmlns/').map((a) => ({ ns: a.namespaceURI, name: a.localName, value: a.value }));
+function setCond(n, ext = []) {
+  const old = condEl(); const el = writeExpr(D.f2, n);
+  if (n.q === 'custom-operator') for (const x of ext) el.setAttributeNS(x.ns, 'ext:' + x.name, x.value);
+  old.parentNode.replaceChild(el, old);
+}
+function f2() {
+  const c = condEl(); const n = readExpr(c); const fx = S.f2.fx ?? printFormula(n); const ext = extOf(c);
+  let warn = ''; try { const errs = []; checkExpr(n, { decl: () => ({ b: 'identifier', c: 'single' }) }, (i, m) => errs.push(m)); } catch { /* informative only */ }
+  if (n.q === 'custom-operator' || JSON.stringify(n).includes('custom-operator')) warn = '<div class="notebox" role="note">Custom operator: the editor and the preview cannot run it. The preview treats its result as empty (NULL) and lists it under “Found when trying” (PREV-03); a player needs the operator’s own code.</div>';
+  return win('capital-fuzzy.xml', `<div class="sheettabs" role="tablist" aria-label="Scoring"><button class="sheettab" role="tab" aria-selected="false" tabindex="-1">Points</button><button class="sheettab" role="tab" aria-selected="false" tabindex="-1">Variables</button><button class="sheettab" role="tab" aria-selected="true" tabindex="0" data-k="f2-tab">Rules</button></div>
+    <div class="fbar" style="grid-template-columns: 120px auto minmax(0,1fr) auto"><span class="namebox">Row 1 · If</span><button type="button" class="btn small" data-fx="1" data-k="f2-fxbtn" title="Shift+F3">fx</button><input class="inp finput" id="f2-fx" data-k="f2-fx" aria-label="Formula of row 1" aria-describedby="f2-fxh" value="${h(fx)}" spellcheck="false"><span class="help" id="f2-fxh">Enter to apply · Shift+F3 Insert function</span></div>
+    ${S.f2.err ? `<p class="err2" role="alert" style="margin:4px 10px">${h(S.f2.err)}</p>` : ''}
+    <div style="padding:10px 12px"><table class="rulesgrid"><caption class="sr">Rules</caption><thead><tr><th scope="col" style="width:60px">Row</th><th scope="col">Formula</th><th scope="col">In words</th></tr></thead><tbody>
+      <tr><td>1</td><td class="fxcell">IF ${h(printFormula(n))}${ext.length ? ` <span class="muted">(+${ext.length} extra setting${ext.length > 1 ? 's' : ''})</span>` : ''}</td><td>If ${h(sayExpr(n, { label: (x) => (x === 'RESPONSE' ? 'the answer' : x) }))}</td></tr>
+      <tr><td>2</td><td class="fxcell">&nbsp;&nbsp;SCORE := 1</td><td>then the score becomes 1</td></tr></tbody></table>${warn}</div>`) + xmlPanel('f2', q(D.f2, 'qti-response-processing')[0], 'response processing');
+}
+function commitFx() {
+  const src = $('#f2-fx').value; try { const n = parseFormula(src); const ext = n.q === 'custom-operator' && condEl().localName === 'qti-custom-operator' ? extOf(condEl()) : []; setCond(n, ext); S.f2.fx = null; S.f2.err = ''; say('Row 1 changed'); } catch (e) { S.f2.err = e.message || String(e); say('Not applied: ' + S.f2.err); }
+  S.focusAfter = 'f2-fx'; render();
+}
+function openInsertFunction() {
+  const st = { g: 'B', f: null };
+  const draw = () => {
+    const fns = FN.filter((f) => f.g === st.g); if (!fns.some((f) => f.f === st.f)) st.f = fns[0]?.f; const cur = FN.find((f) => f.f === st.f);
+    $('#dlgbody').innerHTML = `<p class="help" id="dlgdesc" style="margin-top:0">Choose a function; the next step asks for its values.</p><div class="grp2"><div><label for="if-g" class="lbl">Group</label><select id="if-g" size="7" data-ifg="1" data-k="if-g">${GROUPS.map(([g, l]) => `<option value="${g}"${st.g === g ? ' selected' : ''}>${g}. ${l}</option>`).join('')}</select></div>
+      <div><label for="if-f" class="lbl">Function</label><select id="if-f" size="7" data-iff="1" data-k="if-f" aria-describedby="if-info">${fns.map((f) => `<option value="${h(f.f)}"${st.f === f.f ? ' selected' : ''}>${h(f.label)} (${h(f.f)})</option>`).join('')}</select></div></div>
+      <div class="fninfo" id="if-info" style="margin-top:8px">${cur ? `<b>${h(cur.label)}</b> · <code>qti-${h(cur.q)}</code><br>${h(cur.d)}<br><span class="muted">${h(cur.n)}</span>` : ''}</div>`;
+  };
+  openDialog({ title: 'Insert function', desc: true, body: '', wide: true, draw, st, buttons: [{ label: 'OK', act: 'ok', primary: true }, { label: 'Cancel', act: 'cancel' }],
+    onAct(a) { if (a !== 'ok') return true; const f = FN.find((x) => x.f === st.f); if (f?.f === 'CUSTOM') { S.next = () => openCustomArgs(); return true; } say(`${f.label}: in the full app Function arguments opens next (step 4)`); return true; } });
+  draw();
+}
+function openCustomArgs() {
+  const c = condEl(); const cur = c.localName === 'qti-custom-operator' ? readExpr(c) : null;
+  const v = { cls: cur?.a.class || '', def: cur?.a.definition || '', args: cur ? cur.k.map((k) => printFormula(k)) : ['RESPONSE', 'CORRECT(RESPONSE)'], ext: cur ? extOf(c) : [] };
+  const draw = (errs = {}) => {
+    $('#dlgbody').innerHTML = `<p class="help" id="dlgdesc" style="margin-top:0">A function of another tool or service. The editor keeps it exactly; it cannot run it, and neither can a player without the operator’s code.</p>
+      <div class="field"><label for="ca-cls">Class</label><input class="inp" id="ca-cls" data-ca="cls" data-k="ca-cls" value="${h(v.cls)}" aria-describedby="${errs.cls ? 'ca-cls-e' : 'ca-cls-h'}"${errs.cls ? ' aria-invalid="true"' : ''}>${errs.cls ? `<span class="err2" id="ca-cls-e">${h(errs.cls)}</span>` : '<span class="help" id="ca-cls-h">The tool’s own name for it (letters, digits, - _ .). Optional.</span>'}</div>
+      <div class="field"><label for="ca-def">Definition</label><input class="inp" id="ca-def" data-ca="def" data-k="ca-def" value="${h(v.def)}" aria-describedby="${errs.def ? 'ca-def-e' : 'ca-def-h'}"${errs.def ? ' aria-invalid="true"' : ''}>${errs.def ? `<span class="err2" id="ca-def-e">${h(errs.def)}</span>` : '<span class="help" id="ca-def-h">Address (URI) where the operator is described. Optional, recommended.</span>'}</div>
+      <h3 style="font-size:var(--qe-fs-m);margin:8px 0 4px">Values it receives</h3>${v.args.map((x, i) => `<div class="field"><label for="ca-a${i}">Value ${i + 1}</label><span style="display:flex;gap:6px"><input class="inp" id="ca-a${i}" data-caa="${i}" data-k="ca-a${i}" value="${h(x)}" spellcheck="false"${errs['a' + i] ? ` aria-invalid="true" aria-describedby="ca-a${i}-e"` : ''}><button type="button" class="btn small" data-carm="${i}" data-k="ca-arm${i}" aria-label="Remove value ${i + 1}">×</button></span>${errs['a' + i] ? `<span class="err2" id="ca-a${i}-e">${h(errs['a' + i])}</span>` : ''}</div>`).join('')}
+      <button type="button" class="btn small" data-caadd="1" data-k="ca-add">Add value</button>
+      <h3 style="font-size:var(--qe-fs-m);margin:10px 0 4px">Extra settings (other namespace)</h3>
+      <table class="prm"><caption class="sr">Extra settings</caption><thead><tr><th scope="col">Namespace</th><th scope="col">Name</th><th scope="col">Value</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody>${v.ext.map((x, i) => `<tr><td><input class="inp" data-cax="${i}" data-f="ns" data-k="ca-xn${i}" aria-label="Namespace of setting ${i + 1}" value="${h(x.ns)}"></td><td><input class="inp" data-cax="${i}" data-f="name" data-k="ca-xm${i}" aria-label="Name of setting ${i + 1}" value="${h(x.name)}"></td><td><input class="inp" data-cax="${i}" data-f="value" data-k="ca-xv${i}" aria-label="Value of setting ${i + 1}" value="${h(x.value)}"></td><td><button type="button" class="btn small" data-caxrm="${i}" data-k="ca-xr${i}" aria-label="Remove setting ${i + 1}">×</button></td></tr>`).join('')}</tbody></table>
+      <button type="button" class="btn small" data-caxadd="1" data-k="ca-xadd">Add extra setting</button>${errs.ext ? `<p class="err2">${h(errs.ext)}</p>` : ''}`;
+  };
+  openDialog({ title: 'Function arguments: Custom operator', desc: true, body: '', wide: true, v, draw, buttons: [{ label: 'OK', act: 'ok', primary: true }, { label: 'Cancel', act: 'cancel' }],
+    onAct(a) {
+      if (a !== 'ok') return true;
+      const errs = {}; const kids2 = [];
+      if (v.cls && !/^[A-Za-z_][\w.-]*$/.test(v.cls)) errs.cls = 'Start with a letter; then letters, digits, - _ or .';
+      if (v.def && /\s/.test(v.def)) errs.def = 'An address has no spaces.';
+      v.args.forEach((x, i) => { try { kids2.push(parseFormula(x)); } catch (e) { errs['a' + i] = e.message || String(e); } });
+      if (v.ext.some((x) => !/^[a-z][\w+.-]*:\S+$/i.test(x.ns) || !/^[A-Za-z_][\w.-]*$/.test(x.name) || x.ns === NS)) errs.ext = 'An extra setting needs its own namespace (an address, not the QTI one) and a name.';
+      if (Object.keys(errs).length) { draw(errs); ($('#dlgroot [aria-invalid="true"]') || $('#dlgroot .btn.primary')).focus(); say('Not applied: ' + Object.values(errs)[0]); return false; }
+      setCond({ q: 'custom-operator', a: { class: v.cls, definition: v.def }, k: kids2 }, v.ext);
+      S.f2.fx = null; S.f2.err = ''; S.focusAfter = 'f2-fx'; S.done.p2 = !!(v.cls && v.def && kids2.length);
+      say('Custom operator in row 1'); return true;
+    } });
+  draw();
+}
+
+// =================================================================================================================
+// 4 · Template file location (step 4)
+const rpEl = () => q(D.f4, 'qti-response-processing')[0];
+const PKG4 = () => S.f4.pkg || (S.f4.pkg = ['capital.xml', 'media/map.png']);
+const LOCAL = 'rptemplates/match_correct.xml';
+function f4() {
+  const rp = rpEl(); const loc = rp.getAttribute('template-location') || ''; const inPkg = PKG4().includes(LOCAL);
+  const mode = S.f4.other ? 'other' : !loc ? 'none' : loc === LOCAL ? 'local' : 'other';
+  return win('capital.xml', `<div class="sheettabs" role="tablist" aria-label="Scoring"><button class="sheettab" role="tab" aria-selected="true" tabindex="0" data-k="f4-tab">Points</button><button class="sheettab" role="tab" aria-selected="false" tabindex="-1">Variables</button><button class="sheettab" role="tab" aria-selected="false" tabindex="-1">Rules</button></div>
+    <div class="work"><main class="doc" aria-label="Points" style="padding:12px 16px">
+      <div class="mode"><span class="txt"><b>Standard scoring</b> · Written as the 1EdTech template <i>match_correct</i></span></div>
+      <table class="t" style="margin:10px 0"><caption class="sr">Points</caption><thead><tr><th scope="col">Question</th><th scope="col">Correct answer</th><th scope="col" class="n">Points</th></tr></thead><tbody><tr><td>What is the capital of the Netherlands?</td><td>Amsterdam</td><td class="n">1</td></tr></tbody></table>
+      <button type="button" class="btn small" data-more4="1" data-k="f4-more" aria-expanded="${S.f4.more}" aria-controls="f4-morebox">More</button>
+      <div id="f4-morebox"${S.f4.more ? '' : ' hidden'} style="margin-top:8px;max-width:620px">
+        <div class="field"><label for="f4-loc">Template file location</label><select class="sel" id="f4-loc" data-loc="1" data-k="f4-loc" aria-describedby="f4-loch"><option value="none"${mode === 'none' ? ' selected' : ''}>None: players know the standard templates</option><option value="local"${mode === 'local' ? ' selected' : ''}>${LOCAL}${inPkg ? ' (in this package)' : ' (add a copy to the package)'}</option><option value="other"${mode === 'other' ? ' selected' : ''}>Another address…</option></select>
+          <span class="help" id="f4-loch">For tools that work offline: where a copy of the template can be found (<code>template-location</code>). Players that know the template ignore it.</span></div>
+        ${mode === 'other' ? `<div class="field"><label for="f4-other">Address</label><input class="inp" id="f4-other" data-locother="1" data-k="f4-other" value="${h(loc === LOCAL ? '' : loc)}" aria-describedby="${S.f4.err ? 'f4-err' : 'f4-oh'}"${S.f4.err ? ' aria-invalid="true"' : ''}>${S.f4.err ? `<span class="err2" id="f4-err">${h(S.f4.err)}</span>` : '<span class="help" id="f4-oh">Relative to this item, or a full address.</span>'}</div>` : ''}
+        ${loc && !inPkg && mode === 'local' ? '<p class="notebox" role="note">The copy is added to the package on save, as a resource of type “response processing template”.</p>' : ''}
+      </div>
+    </main><aside class="side" aria-label="Package"><div class="sidehead">Package</div><div class="props2"><ul class="pkgmini">${PKG4().map((f) => `<li><span>${h(f)}</span><span class="muted">${f === LOCAL ? 'RP template' : f.endsWith('.xml') ? 'item' : 'media'}</span></li>`).join('')}</ul></div></aside></div>`) + xmlPanel('f4', rpEl(), 'response processing');
+}
+function setLoc(mode, other) {
+  const rp = rpEl(); S.f4.err = '';
+  if (mode === 'none') { rp.removeAttribute('template-location'); S.f4.other = false; say('No template file location'); }
+  if (mode === 'local') { rp.setAttribute('template-location', LOCAL); S.f4.other = false; if (!PKG4().includes(LOCAL)) PKG4().push(LOCAL); S.done.p4 = true; say(`Template file location: ${LOCAL}; a copy of the template is in the package`); }
+  if (mode === 'other') { S.f4.other = true; if (other !== undefined) { if (!other || /\s/.test(other)) { S.f4.err = other ? 'An address has no spaces.' : 'Fill in an address, or choose None.'; say('Not applied: ' + S.f4.err); } else { rp.setAttribute('template-location', other); say('Template file location: ' + other); } } }
+}
+
+// =================================================================================================================
+// 5 · Loop on the media file (step 3c)
+const iaEl = () => q(D.f5, 'qti-media-interaction')[0];
+const mediaEl = () => q(D.f5, 'audio')[0];
+function f5() {
+  const ia = iaEl(); const m = mediaEl(); const iaLoop = ia.getAttribute('loop') === 'true'; const fileLoop = !!m.getAttribute('loop') && m.getAttribute('loop') !== 'false';
+  const max = +(ia.getAttribute('max-plays') || 0);
+  const note = fileLoop && !iaLoop ? `<div class="notebox" role="note" id="f5-note">The question says it <b>stops</b> at the end. Players that follow the question ignore the file’s own loop, so students may hear it once or on repeat depending on the player.<br><button type="button" class="btn small" data-iaon="1" data-k="f5-fix" style="margin-top:6px">Let the question start again too</button></div>`
+    : fileLoop ? `<p class="help" id="f5-note">Same as the question: at the end it starts again${max ? ` (still at most ${max} plays)` : ''}.</p>` : '';
+  return win('listening.xml', `<div class="work"><main class="doc" aria-label="Item"><article class="page"><div class="obj2"><span class="otab2">Audio or video · listen</span><p style="margin:0 0 .4em">Listen to the fragment. You may play it twice.</p><p style="margin:0" class="muted">[audio: media/fragment.mp3]</p></div>
+      <p class="sentence">It starts <select class="sel" data-auto="1" data-k="f5-auto" aria-label="When it starts"><option value="false"${ia.getAttribute('autostart') === 'false' ? ' selected' : ''}>when they press play</option><option value="true"${ia.getAttribute('autostart') === 'true' ? ' selected' : ''}>by itself</option></select>, they may play it at most <select class="sel" data-max="1" data-k="f5-max" aria-label="At most how many times"><option value="0"${!max ? ' selected' : ''}>as often as they like</option>${[1, 2, 3].map((n) => `<option value="${n}"${max === n ? ' selected' : ''}>${n} time${n > 1 ? 's' : ''}</option>`).join('')}</select>, and at the end it <select class="sel" data-ialoop="1" data-k="f5-ialoop" aria-label="At the end it"><option value="false"${iaLoop ? '' : ' selected'}>stops</option><option value="true"${iaLoop ? ' selected' : ''}>starts again</option></select>.</p></article></main>
+    <aside class="side" aria-label="Properties"><div class="sidehead">Properties</div><div class="props2"><h3>Look</h3>
+      <label class="chk" style="display:flex"><input type="checkbox" data-ctl="1" data-k="f5-ctl"${m.getAttribute('controls') ? ' checked' : ''}>Show play, pause and volume</label>
+      <label class="chk" style="display:flex"><input type="checkbox" data-fileloop="1" data-k="f5-fileloop" aria-describedby="f5-flh${note ? ' f5-note' : ''}"${fileLoop ? ' checked' : ''}>Loop the file itself</label>
+      <p class="help" id="f5-flh" style="margin:0 0 4px 22px">Written on the audio element (<code>loop</code>). The question’s own setting above is what players are meant to follow.</p>${note}</div></aside></div>`) + xmlPanel('f5', iaEl(), 'the media question');
+}
+
+// ---- dialogs (one at a time; the page behind is inert) --------------------------------------------------------------
+function openDialog(d) {
+  S.dlg = d; d.ret = document.activeElement?.dataset?.k;
+  $('#dlgroot').innerHTML = `<div class="scrim"><div class="dlg ${d.wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="dlgtitle"${d.desc ? ' aria-describedby="dlgdesc"' : ''}><h2 id="dlgtitle">${h(d.title)}</h2><div class="dlgbody" id="dlgbody">${d.body}</div><div class="dlgbtns">${d.buttons.map((b) => `<button type="button" class="btn ${b.primary ? 'primary' : ''}" data-dact="${b.act}">${h(b.label)}</button>`).join('')}</div></div></div>`;
+  $('#app').inert = true;
+  setTimeout(() => ($('#dlgroot .dlgbody input, #dlgroot .dlgbody select') || $('#dlgroot .btn.primary')).focus(), 0);
+}
+function closeDialog() { const d = S.dlg; S.dlg = null; $('#dlgroot').innerHTML = ''; $('#app').inert = false; S.focusAfter = S.focusAfter || d.ret; render(); if (S.next) { const n = S.next; S.next = null; n(); } }
+function dlgAct(a) { const d = S.dlg; if (!d) return; if (d.onAct(a) !== false) closeDialog(); }
+function redrawDlg(focusK) { S.dlg.draw(); const el = focusK && $(`#dlgroot [data-k="${focusK}"]`); (el || $('#dlgroot .btn.primary')).focus(); }
+
+// ---- events -----------------------------------------------------------------------------------------------------------
+function openMenu1() { S.menu = 1; S.sub = false; render(); $('[data-k="mi1-0"]').focus(); }
+function closeMenu1(refocus = true) { S.menu = null; S.sub = false; S.focusAfter = refocus ? 'm1' : null; render(); }
+function menuItem1(i) { if (MENU1[i][2]) { S.sub = true; render(); $('[data-k="ms1-0"]').focus(); return; } closeMenu1(); say(`${MENU1[i][0]} is not part of this fragment`); }
+function subItem1(j) { closeMenu1(false); if (MORE1[j][3] === 'object') { S.focusAfter = null; openObjectDialog(); } else { S.focusAfter = 'm1'; render(); say(`${MORE1[j][0]} is not part of this fragment`); } }
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button, [data-objsel]'); if (!t) { if (S.menu && !e.target.closest('.menubar')) closeMenu1(false); return; }
+  const d = t.dataset;
+  if (d.dact) return dlgAct(d.dact);
+  if (S.dlg) {
+    const v = S.dlg.v;
+    if (d.dadd) { v.params.push({ name: '', value: '', valuetype: 'DATA', type: '' }); return redrawDlg(`d-pn-${v.params.length - 1}`); }
+    if (d.drm !== undefined) { v.params.splice(+d.drm, 1); return redrawDlg('d-padd'); }
+    if (d.caadd) { v.args.push(''); return redrawDlg(`ca-a${v.args.length - 1}`); }
+    if (d.carm !== undefined) { v.args.splice(+d.carm, 1); return redrawDlg('ca-add'); }
+    if (d.caxadd) { v.ext.push({ ns: 'https://example.org/ns/fuzzy', name: '', value: '' }); return redrawDlg(`ca-xm${v.ext.length - 1}`); }
+    if (d.caxrm !== undefined) { v.ext.splice(+d.caxrm, 1); return redrawDlg('ca-xadd'); }
+    return;
+  }
+  if (d.menu1) { if (S.menu) closeMenu1(); else openMenu1(); return; }
+  if (d.mi1 !== undefined) return menuItem1(+d.mi1);
+  if (d.ms1 !== undefined) return subItem1(+d.ms1);
+  if (d.objsel) { S.objSel = !S.objSel; S.focusAfter = 'f1-obj'; render(); say(S.objSel ? 'Embedded object selected; properties on the right' : 'Not selected'); return; }
+  if (d.padd) { const o = objEl(); const v = readObj(o); v.params.push({ name: 'param' + (v.params.length + 1), value: '', valuetype: 'DATA', type: '' }); writeObj(o, v); S.focusAfter = `p-pn-${v.params.length - 1}`; render(); say('Parameter added'); return; }
+  if (d.prm !== undefined) { const o = objEl(); const v = readObj(o); v.params.splice(+d.prm, 1); writeObj(o, v); S.focusAfter = 'p-padd'; render(); say('Parameter removed'); return; }
+  if (d.objdel) { const o = objEl(); const para = o.parentNode; o.remove(); if (!para.textContent.trim() && !para.children.length) para.remove(); S.objSel = false; S.focusAfter = 'm1'; render(); say('Embedded object removed'); return; }
+  if (d.fx) return openInsertFunction();
+  if (d.more4) { S.f4.more = !S.f4.more; S.focusAfter = S.f4.more ? 'f4-loc' : 'f4-more'; render(); return; }
+  if (d.iaon) { iaEl().setAttribute('loop', 'true'); S.focusAfter = 'f5-ialoop'; render(); say('The question starts again at the end too'); return; }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target; const d = t.dataset;
+  if (S.dlg) {
+    const v = S.dlg.v;
+    if (d.do) { v[d.do] = t.value; if (d.do === 'data') { v.type = FILES[t.value]; redrawDlg('d-data'); } return; }
+    if (d.dp !== undefined) { const { f } = paramEdit(v, e, 'd'); if (f === 'valuetype') redrawDlg(t.dataset.k); return; }
+    if (d.ca) { v[d.ca] = t.value; return; }
+    if (d.caa !== undefined) { v.args[+d.caa] = t.value; return; }
+    if (d.cax !== undefined) { v.ext[+d.cax][d.f] = t.value; return; }
+    if (d.ifg) { S.dlg.st.g = t.value; S.dlg.st.f = null; S.dlg.draw(); $('#if-g').focus(); return; }
+    if (d.iff) { S.dlg.st.f = t.value; S.dlg.draw(); $('#if-f').focus(); return; }
+    return;
+  }
+  if (t.id === 'f2-fx') { S.f2.fx = t.value; return; }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target; const d = t.dataset; if (S.dlg) return;
+  if (d.po || d.pp !== undefined) {
+    const o = objEl(); const v = readObj(o);
+    if (d.po) { v[d.po] = t.value; if (d.po === 'data') v.type = FILES[t.value]; }
+    else v.params[+d.pp][d.f] = t.value;
+    const errs = objErrors(v); if (Object.keys(errs).length) { say('Not changed: ' + Object.values(errs)[0]); S.focusAfter = t.dataset.k; render(); return; }
+    writeObj(o, v); S.focusAfter = t.dataset.k; render(); say('Changed'); return;
+  }
+  if (d.loc) { setLoc(t.value); S.focusAfter = t.value === 'other' ? 'f4-other' : 'f4-loc'; render(); return; }
+  if (d.locother) { setLoc('other', t.value.trim()); S.focusAfter = 'f4-other'; render(); return; }
+  if (d.auto) { iaEl().setAttribute('autostart', t.value); S.focusAfter = 'f5-auto'; render(); return; }
+  if (d.max) { iaEl().setAttribute('max-plays', t.value); S.focusAfter = 'f5-max'; render(); return; }
+  if (d.ialoop) { t.value === 'true' ? iaEl().setAttribute('loop', 'true') : iaEl().setAttribute('loop', 'false'); S.focusAfter = 'f5-ialoop'; render(); say(t.value === 'true' ? 'At the end it starts again' : 'At the end it stops'); return; }
+  if (d.ctl) { t.checked ? mediaEl().setAttribute('controls', 'controls') : mediaEl().removeAttribute('controls'); S.focusAfter = 'f5-ctl'; render(); return; }
+  if (d.fileloop) {
+    t.checked ? mediaEl().setAttribute('loop', 'loop') : mediaEl().removeAttribute('loop');
+    const conflict = t.checked && iaEl().getAttribute('loop') !== 'true'; if (conflict) S.done.p5 = true;
+    S.focusAfter = 'f5-fileloop'; render(); say(conflict ? 'The file loops. Note: the question says it stops at the end; players that follow the question ignore the file’s loop.' : t.checked ? 'The file loops, like the question' : 'The file does not loop'); return;
+  }
+});
+document.addEventListener('keydown', (e) => {
+  const t = e.target; const k = e.key;
+  if (S.dlg) {
+    if (k === 'Escape') { e.preventDefault(); return dlgAct('cancel'); }
+    if (k === 'Tab') { const f = $$('#dlgroot button, #dlgroot input:not([disabled]), #dlgroot select').filter((x) => x.offsetParent); const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } return; }
+    if (k === 'Enter' && t.tagName !== 'BUTTON' && !t.matches('select[size]')) { e.preventDefault(); return dlgAct('ok'); }
+    if (k === 'Enter' && t.matches('select[size]')) { e.preventDefault(); return dlgAct('ok'); }
+    return;
+  }
+  if (k === 'F10' || (k === 'Alt' && !e.repeat)) { if (t.closest('#f1') || k === 'F10') { e.preventDefault(); $('[data-k="m1"]').focus(); return; } }
+  if (t.closest('.menubar')) {
+    if (t.dataset.menu1 && (k === 'ArrowDown' || k === 'Enter' || k === ' ')) { e.preventDefault(); return openMenu1(); }
+    if (t.dataset.mi1 !== undefined) { const items = $$('[data-mi1]'); const i = items.indexOf(t);
+      if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); items[(i + (k === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+      else if (k === 'ArrowRight' && MENU1[+t.dataset.mi1][2]) { e.preventDefault(); menuItem1(+t.dataset.mi1); }
+      else if (k === 'Escape') { e.preventDefault(); closeMenu1(); } }
+    if (t.dataset.ms1 !== undefined) { const items = $$('[data-ms1]'); const i = items.indexOf(t);
+      if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); items[(i + (k === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+      else if (k === 'ArrowLeft' || k === 'Escape') { e.preventDefault(); S.sub = false; render(); $('[data-mi1="4"]').focus(); } }
+    return;
+  }
+  if (t.id === 'f2-fx') { if (k === 'F3' && e.shiftKey) { e.preventDefault(); return openInsertFunction(); } if (k === 'Enter') { e.preventDefault(); return commitFx(); } if (k === 'Escape') { e.preventDefault(); S.f2.fx = null; S.f2.err = ''; S.focusAfter = 'f2-fx'; render(); } }
+});
+
+render();
+window.qte = { S, xml: (k) => xmlOf(k) };
+</script>
+</body>
+</html>
