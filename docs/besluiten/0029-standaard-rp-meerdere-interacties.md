@@ -4,7 +4,8 @@ Datum: 2026-11-26 · Status: besloten (spec-analist, op vraag van de lead). Aang
 volgens ADR 0032: regelvorm "bereik" (§2), adaptief-veilige variant (§2a), externe scoring (§5).
 Aangevuld 2026-11-27 op vraag van stap 4: punten n, regelvorm "marge" (§2) en lookup-regels
 (§2.3). Aangevuld 2026-12-04: "per gekozen antwoord" alleen voor identifier-responsen, en wat de
-editor bij order, associate, match en gap match doet (§2b).
+editor bij order, associate, match en gap match doet (§2b). Aangevuld 2026-12-04 (ADR 0042): vorm
+"opnieuw proberen" (§2c).
 
 ## Context
 De standaardtemplates (`match_correct`, `map_response`, `map_response_point`) kennen alleen de
@@ -29,8 +30,10 @@ editorkeuze binnen de spec.
   adaptieve logica blijft eigen werk (stap 5): stapsgewijze vragen, `numAttempts`, adaptieve
   templates zoals het officiële `Example05-feedbackBlock-adaptive`. Die RP wordt niet herkend en
   blijft onaangeroerd (§4).
+- **Opnieuw proberen** (2026-12-04): een adaptief item in de vorm van §2c (hintknoppen mogen
+  erbij) is ook een standaardvorm. Dit is de enige uitzondering op het punt hieronder.
 - **Expliciet** (2026-11-27): een adaptief item waarvan het adaptieve gedrag niet alleen uit
-  hintknoppen bestaat, valt **altijd** onder "eigen regels".
+  hintknoppen bestaat, valt **altijd** onder "eigen regels" (behalve de vorm van §2c).
   - Dat geldt ook voor een adaptief item zonder enige hintknop.
   - De editor herkent zo'n RP niet als standaardvorm en herschrijft hem nooit.
   - De scoringslaag toont "Scoring is custom (adaptive item)". MAXSCORE volgt dan de regels voor
@@ -226,6 +229,78 @@ van dit hoofdstuk samen in één `qti-response-condition`.
 **Herkennen.** Alleen deze vormen, met deze marks. Een FEEDBACK-regel met een andere mark of
 voorwaarde is een eigen moment en maakt de RP "eigen regels" (C, punt 5).
 
+### 2c. Opnieuw proberen na een fout antwoord (2026-12-04)
+Voor *After a wrong answer, let the student try again* (ADR 0042, besluit 1; spec-oordeel stap 5,
+B1 en B2).
+
+**Probleem.** Een adaptief item zet outcomes tussen pogingen niet terug: "For an Adaptive Item the
+values of the outcome variables are not reset to their defaults" (info §2.2.2.3). Met de
+markeringen van §2b in FEEDBACK (`qti-multiple(FEEDBACK, mark)`) blijft de feedback van een eerdere
+poging dan staan: na fout en daarna goed toont het item "fout" én "goed", en elke foute poging voegt
+de mark opnieuw toe. De hintvorm van §2b heeft dat probleem niet, want daar sluit de eerste echte
+inzending het item.
+
+**De vorm.** De standaardvorm van §2, met `adaptive="true"`, en deze verschillen:
+
+1. **Twee feedback-outcomes, elk `multiple identifier` zonder default.**
+   - `FEEDBACK`: alleen hint-marks (`HINT_<H>`, §2a). Blijft over pogingen staan; een gevraagde
+     hint blijft zichtbaar.
+   - `ATTEMPT_FEEDBACK`: de antwoordfeedback van §2b (`<R>_RIGHT`, `<R>_WRONG`, `<R>_EMPTY`,
+     `SCORE_AT_LEAST_<n>`, `SCORE_BELOW_<n>`). De feedbackelementen voor antwoorden hebben
+     `outcome-identifier="ATTEMPT_FEEDBACK"`. De naam valt bewust buiten het patroon
+     `FEEDBACK_<R>`, zodat hij niet botst met een respons die ATTEMPT heet.
+   - Per gekozen antwoord blijft `FEEDBACK_<R>` volgens §2b.
+2. **Opnieuw opbouwen bij elke echte inzending.** De antwoordfeedback staat in één
+   `qti-response-condition` met de voorwaarde "geen hintknop gebruikt" (§2b; zonder hintknoppen
+   zonder die voorwaarde). Binnen die tak eerst:
+   - `ATTEMPT_FEEDBACK := qti-null`;
+   - bij een order-respons met de member-vorm van §2b ook `FEEDBACK_<R> := qti-null`.
+     (`FEEDBACK_<R> := qti-variable R` overschrijft zichzelf al.)
+
+   Daarna de feedbackregels van §2b, ongewijzigd, maar in `ATTEMPT_FEEDBACK`. `qti-multiple` slaat
+   de NULL-startwaarde over (info §2.11.3.8).
+   - Een hintpoging raakt deze tak niet. De antwoordfeedback van de vorige inzending blijft dus
+     staan naast de hint.
+3. **Hintregels** zoals §2a, in FEEDBACK, buiten de guard.
+4. **Afronding**, als laatste regel: if `qti-and(<geen hintknop gebruikt>, qti-or(<alles goed>,
+   qti-gte(qti-variable numAttempts, qti-base-value integer n)))`: `completionStatus :=
+   completed`.
+   - *Alles goed* is de goed-toets van elke gescoorde vraag (§2b), bij meer vragen in een
+     `qti-and`.
+   - De grens n ("Stop after n attempts", standaard 3) is optioneel. Zonder grens vervalt de
+     `qti-or` en eindigt het item alleen bij goed. `max-attempts` helpt niet: "For adaptive items,
+     the value of max-attempts is ignored" (info §7.19.1). Zonder grens geeft de editor een
+     waarschuwing: een kandidaat die het nooit goed heeft, kan het item niet afronden.
+   - `numAttempts` telt de lopende poging mee, en een hintpoging met `count-attempt="false"` telt
+     niet (ADR 0033).
+5. **Score.** De nulzetting van §2 aan het begin; de score van de laatste poging telt
+   (info §2.2.2.3: "must only report the last set of outcomes"). Puntaftrek per poging is geen
+   onderdeel van deze vorm; die vraagt eigen regels.
+
+**Volgorde in de RP** (vast, en zo herkend): nulzetting; scoring; lookups; de antwoordfeedback
+binnen de guard (eerst de NULL-zettingen); hintregels; afronding.
+
+**Herkennen.** Deze vorm is een **standaardvorm**, naast de hintvorm van §2a (§1 aangepast).
+Feedback die de auteur daarna toevoegt, schrijft de editor binnen de guard in `ATTEMPT_FEEDBACK`;
+nooit achteraan met `FEEDBACK`. Een afwijking (andere outcome, geen NULL-zetting, regels buiten de
+guard) maakt de RP "eigen regels".
+
+**Nagerekend.** Voorbeeld `voorbeelden/0029-adaptief-opnieuw-proberen.xml`: een choice (MARS
+goed), een hintknop, feedback "goed" (block), "Try again" (modal, bij `RESPONSE_1_WRONG`), feedback
+bij de keuze VENUS, en afronding bij goed of na 3 pogingen. Het is geldig volgens libxml2 en
+Xerces, en de regelcatalogus meldt niets. Met de item-sessie van `packages/qti-model`
+(`rp.createItemSession`):
+
+| Sessie | Poging | Resultaat |
+|---|---|---|
+| A | 1. VENUS | SCORE 0, ATTEMPT_FEEDBACK [RESPONSE_1_WRONG], FEEDBACK_RESPONSE_1 VENUS, niet af |
+| A | 2. MARS | SCORE 1, ATTEMPT_FEEDBACK [RESPONSE_1_RIGHT] (de fout is weg), completed |
+| B | 1. VENUS | ATTEMPT_FEEDBACK [RESPONSE_1_WRONG] |
+| B | 2. hint | FEEDBACK [HINT_HINT_1], ATTEMPT_FEEDBACK [RESPONSE_1_WRONG] blijft, niet geteld |
+| B | 3. MARS | SCORE 1, FEEDBACK [HINT_HINT_1], ATTEMPT_FEEDBACK [RESPONSE_1_RIGHT], completed |
+| C | 1–3. VENUS, JUPITER, VENUS | elke poging één keer [RESPONSE_1_WRONG], na poging 3 completed (grens 3) |
+| D | 1–2. hint, hint; 3. leeg | [HINT_HINT_1] één keer; bij de lege inzending [RESPONSE_1_WRONG], niet af |
+
 ### 3. Declaraties
 - `SCORE`: float, single, `qti-default-value` 0, en `normal-maximum` = MAXSCORE. Dat laatste is
   nodig voor `qti-outcome-maximum` en normalisatie op toetsniveau (ADR 0021).
@@ -263,6 +338,9 @@ voorwaarde is een eigen moment en maakt de RP "eigen regels" (C, punt 5).
   - bij `adaptive="true"`: als allerlaatste alleen hintregels en precies één afrondingsregel
     volgens §2a, elk voor een bestaande end-attempt-respons. De vaste volgorde is dus:
     nulzetting, scoring, lookups, feedback, hints, afronding.
+  - of, bij `adaptive="true"`, exact de vorm "opnieuw proberen" van §2c: antwoordfeedback in
+    `ATTEMPT_FEEDBACK` binnen de guard met eerst de NULL-zettingen, hintregels volgens §2a, en
+    één afrondingsregel met "alles goed", eventueel met `numAttempts ≥ n`.
 
   Outcomes met `external-scored` horen niet in de RP voor te komen; doen ze dat wel, dan is de
   vorm niet herkend (§5).

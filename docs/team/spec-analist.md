@@ -16,6 +16,11 @@ stap 10 (c) toetsen aan ADR 0040/0041; daarna spec-oordeel stap 6 en 8 zodra de 
     (core.js r.193), en de dependency moet weg als extern naar manifest gaat.
   - ontwerper-d: vooraf de regels van 0040/0038 gestuurd; stap 9-d is nog niet binnen.
 
+- ADR 0029 §2c "opnieuw proberen" (ADR 0042, B1/B2): `ATTEMPT_FEEDBACK` per inzending op NULL en
+  opnieuw opgebouwd, hints in FEEDBACK, afronding bij goed of `numAttempts ≥ n`; nu een
+  standaardvorm (§1, §4 aangepast). Voorbeeld `docs/besluiten/voorbeelden/0029-adaptief-opnieuw-proberen.xml`,
+  XSD-geldig, regelcatalogus schoon, nagerekend met `rp.createItemSession` (sessies A–D). Lead gemeld.
+
 **Bezig**: niets.
 
 **Volgende stap**: stap 9 variant-d checken zodra die er staat
