@@ -1,11 +1,20 @@
 # Overdracht ontwerper B
 
 ## Opdracht
-Ontwerpstappen als ontwerper B (lead wijst toe). Laatste: stap 10 variant B, brief
-`docs/ontwerpen/10-pakketten-metadata/brief.md`, leidend `spec-brief.md`, plus ADR 0038 en 0041. Niet in andere varianten kijken;
+Ontwerpstappen als ontwerper B (lead wijst toe). Laatste: stap 11 variant B, brief
+`docs/ontwerpen/11-preview-validatie/brief.md`, leidend `spec-brief.md`; engine uit qti-model
+(`createItemSession`, `previewSignals/previewScenarios`, `checkResponses`, `readAs`). Niet in andere varianten kijken;
 niet committen, melden aan de lead.
 
 ## Klaar
+- **Stap 11 variant B "Print Preview en de spellingcontrole, zoals in Word"**: opgeleverd aan de lead (2026-12-04).
+  - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `build-engine.mjs` (engine.js
+    plus player.js = qti-components 9.6.2 CDN, ingepakt), `paths.mjs`, `axe.mjs`.
+  - Tests: 86 controles 0 fouten in Chromium en WebKit; axe schoon in 17 toestanden, licht en donker,
+    player inbegrepen; 12 opgeslagen items XSD-geldig in libxml2 en Xerces.
+  - Bevindingen (rationale): qti-components toont catalog-info, geeft aria-label niet door, end-attempt-knop
+    contrast, completionStatus incomplete vs unknown, NULL-score bij map-response, itemXML schudt niet,
+    geen modelfunctie voor Lock values, player slikt toetsen.
 - **Stap 10 variant B "File › Info, zoals in Word"**: opgeleverd aan de lead (2026-12-04).
   - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `build-engine.mjs`
     (pakketlaag qti-model + zip uit platform), `paths.mjs`, `axe.mjs`.
@@ -50,7 +59,8 @@ niet committen, melden aan de lead.
 - Niets.
 
 ## Volgende stap
-- Wachten op de lead of de jury (stap 5 t/m 10).
+- Wachten op de lead of de jury (stap 5 t/m 11).
+- **Na een wijziging in stap 11**: als bij stap 10, met `<B>` = `docs/ontwerpen/11-preview-validatie/variant-b/bron`; `build-engine.mjs` schrijft ook `player.js`.
 - **Na een wijziging in stap 10**: als bij stap 6, met `<B>` = `docs/ontwerpen/10-pakketten-metadata/variant-b/bron`; eerst `node <B>/build-engine.mjs` als het model veranderde.
 - **Na een wijziging in stap 9**: als bij stap 6, met `<B>` = `docs/ontwerpen/09-stimuli-companion/variant-b/bron`.
 - **Na een wijziging in stap 7**: `sh <B>/build.sh`, dan `paths.mjs` en `axe.mjs` in beide engines, met `<B>` = `docs/ontwerpen/07-toegankelijkheid/variant-b/bron`.

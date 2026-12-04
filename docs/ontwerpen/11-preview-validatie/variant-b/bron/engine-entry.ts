@@ -20,3 +20,4 @@ export { validateDocuments, summarizeByRule } from '../../../../../packages/qti-
 export { formatMessage, validationMessagesEn } from '../../../../../packages/qti-model/src/validation/messages.en';
 export { RULE_META } from '../../../../../packages/qti-model/src/validation/generated/rules';
 export { resolvePath, parsePath } from '../../../../../packages/qti-model/src/validation/path';
+export { checkResponses, responseMessagesEn } from '../../../../../packages/qti-model/src/rp/response-validity';

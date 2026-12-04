@@ -110,7 +110,7 @@ const X_BEES3 = `${head('bees-3', 'Bees 3 · Honey', ' xml:lang="en"')}
   </qti-template-processing>
   <qti-item-body>
     <p>A hive makes <qti-printed-variable identifier="a"/> kg of honey a week.</p>
-    <p>How many kg does it make in <qti-printed-variable identifier="b"/> weeks? <qti-text-entry-interaction response-identifier="RESPONSE" expected-length="4"/> kg</p>
+    <p>How many kg does it make in <qti-printed-variable identifier="b"/> weeks? <qti-text-entry-interaction response-identifier="RESPONSE" expected-length="4" aria-label="Honey in kg"/> kg</p>
   </qti-item-body>
   <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
 </qti-assessment-item>`;
@@ -153,7 +153,7 @@ const X_BEES5 = `${head('bees-5', 'Bees 5 · Try again', ' xml:lang="en"').repla
   <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>
   <qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>
   <qti-item-body>
-    <p>How many legs does a bee have? <qti-text-entry-interaction response-identifier="RESPONSE" expected-length="2"/></p>
+    <p>How many legs does a bee have? <qti-text-entry-interaction response-identifier="RESPONSE" expected-length="2" aria-label="Number of legs"/></p>
     <p><qti-end-attempt-interaction response-identifier="HINT" title="Show a hint" count-attempt="false"/></p>
     <qti-feedback-block outcome-identifier="FEEDBACK" identifier="HINT" show-hide="show"><qti-content-body><p>Hint: count them in pairs. A bee has three pairs.</p></qti-content-body></qti-feedback-block>
     <qti-feedback-block outcome-identifier="FEEDBACK" identifier="TRY" show-hide="show"><qti-content-body><p>Not yet. Try again.</p></qti-content-body></qti-feedback-block>

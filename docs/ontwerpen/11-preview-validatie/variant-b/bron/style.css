@@ -115,13 +115,13 @@ li.sq-error > .lt:empty::after, li.sq-warning > .lt:empty::after { content: "(em
 .pgh button::before { content: "▸"; } .pgh button[aria-expanded="true"]::before { content: "▾"; }
 .prow { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 2px 8px; padding: 3px 6px; border-radius: var(--qe-radius); align-items: baseline; }
 .prow:hover { background: var(--qe-hover); }
-.prow[aria-selected="true"] { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
-.prow[aria-selected="true"] .muted { color: var(--qe-sel-text); }
+.prow.sel { background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+.prow.sel .muted { color: var(--qe-sel-text); }
 .prow.active { outline: 2px solid var(--qe-focus); outline-offset: -2px; }
 .prow.ign { opacity: .75; }
 .sev { display: inline-flex; gap: 4px; align-items: center; font-size: var(--qe-fs-s); font-weight: 600; }
 .sev-error { color: var(--qe-error); } .sev-warning { color: var(--qe-warn); } .sev-info, .sev-note, .sev-update { color: var(--qe-text-muted); }
-.prow[aria-selected="true"] .sev { color: var(--qe-sel-text); }
+.prow.sel .sev { color: var(--qe-sel-text); }
 .ploc { font-size: var(--qe-fs-s); color: var(--qe-text-muted); white-space: nowrap; }
 .pcard { grid-column: 2 / 4; display: grid; gap: 6px; padding: 4px 0 6px; }
 .pcard .acts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -129,7 +129,7 @@ li.sq-error > .lt:empty::after, li.sq-warning > .lt:empty::after { content: "(em
 .pcard .why a { color: inherit; }
 .lit { font-size: var(--qe-fs-s); border-left: 3px solid var(--qe-warn); padding-left: 6px; }
 .layer { font-size: var(--qe-fs-xs); color: var(--qe-text-muted); text-transform: uppercase; letter-spacing: .03em; }
-.prow[aria-selected="true"] .layer { color: var(--qe-sel-text); }
+.prow.sel .layer { color: var(--qe-sel-text); }
 .empty { padding: 12px; color: var(--qe-text-muted); }
 
 /* preview: Word's Print Preview */
@@ -188,7 +188,7 @@ details.det pre, details.det ol { margin: 4px 0; white-space: pre-wrap; font-fam
 
 /* package scope */
 .ruleg { display: grid; grid-template-columns: 74px 70px minmax(0, 1fr) auto; gap: 4px 8px; padding: 3px 6px; align-items: baseline; border-radius: var(--qe-radius); }
-.ruleg:hover { background: var(--qe-hover); }
+
 .docl { grid-column: 3 / 5; display: flex; flex-wrap: wrap; gap: 4px; }
 .docl .qe-btn { min-height: 24px; padding: 0 6px; font-size: var(--qe-fs-s); }
 .progress { font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
@@ -196,6 +196,8 @@ details.det pre, details.det ol { margin: 4px 0; white-space: pre-wrap; font-fam
 @media (forced-colors: active) {
   .sq-error { text-decoration-color: Mark; } .sq-warning { text-decoration-color: CanvasText; }
   .sqb-error, .sqb-warning { outline-color: CanvasText; }
-  .prow[aria-selected="true"], .pkglist [role="option"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .prow.sel, .pkglist [role="option"][aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.qe-doctab:not([aria-selected='true']) { color: var(--qe-text); background: transparent; }
+.paper .ok-t { color: var(--qe-page-ok); }

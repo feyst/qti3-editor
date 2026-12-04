@@ -50,7 +50,7 @@ function renderEdit() {
   const work = $('#work');
   if (!$('#desk')) {
     work.innerHTML = `<aside class="side l" aria-labelledby="pk-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="pk-t">Package</h2></div><div id="pkgbody"></div></aside>
-    <div class="desk-wrap"><main class="desk" id="desk" aria-label="Page"></main><section class="dock" id="dock" aria-labelledby="dock-t"></section></div>
+    <div class="desk-wrap"><main class="desk" id="desk" aria-label="Page" tabindex="0"></main><section class="dock" id="dock" aria-labelledby="dock-t"></section></div>
     <aside class="side r" aria-labelledby="sc-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="sc-t">Scoring</h2></div><div class="pbody" id="scbody"></div></aside>`;
   }
   renderPkg(); renderPage(); renderDock(); renderScoring();
@@ -161,7 +161,7 @@ function renderDock() {
 }
 function rowHTML(d, r) {
   const sel = S.sel === r.key; const ign = S.ignored.has(r.key);
-  return `<li class="prow${ign ? ' ign' : ''}" aria-selected="${sel}" data-key="${esc(r.key)}">
+  return `<li class="prow${ign ? ' ign' : ''}${sel ? ' sel' : ''}" data-key="${esc(r.key)}">
     <span class="sev sev-${r.sev}">${ico(SEVI[r.sev])} ${SEVW[r.sev]}</span>
     <span><button type="button" class="linkbtn ptog" aria-expanded="${sel}" data-key="${esc(r.key)}" style="text-decoration:none;text-align:left">${esc(r.text)}</button> <span class="ploc">· ${esc(locName(d, r))}${ign ? ' · ignored' : ''}</span></span>
     <span class="layer">${LAYERW[r.layer]}${r.tried ? ' · when tried' : ''}</span>
@@ -311,7 +311,9 @@ const STUDENTS = [['default', 'Default student', null, []], ['read', 'Has it rea
 const PV = new Map();
 function pvOf(d) {
   if (!PV.has(d.uid)) PV.set(d.uid, { set: { maxAttempts: 1, showFeedback: true, allowReview: true, showSolution: true, validate: false, allowSkipping: true, view: 'candidate', student: 'default', lang: '', ctx: { candidateIdentifier: '', testIdentifier: '', environmentIdentifier: 'preview' }, time: 20 }, seedIdx: 0, locks: {}, shuffle: 1, draws: [], phase: 'answering', pilcrow: false });
-  return PV.get(d.uid);
+  const pv = PV.get(d.uid);
+  if (pv.ver !== d.ver) { pv.ver = d.ver; pv.session = null; }
+  return pv;
 }
 const isAdaptive = (d) => d.x.root.attributes.adaptive === 'true';
 const hasTemplate = (d) => !!kid(d.x.root, 'qti-template-processing');
@@ -357,9 +359,9 @@ function mountPlayer(d) {
   host.innerHTML = '';
   const qi = document.createElement('qti-item'); qi.setAttribute('view', pv.set.view);
   const ic = document.createElement('item-container'); qi.appendChild(ic); host.appendChild(qi);
-  try { ic.itemDoc = QtiComponents.qtiTransformItem().parse(pv.xml).shuffleInteractions(pv.shuffle).htmlDoc(); } catch (e) { host.innerHTML = `<p class="np">The player could not show this question: ${esc(e.message)}</p>`; }
+  try { ic.itemDoc = QtiComponents.qtiTransformItem().parse(pv.xml).shuffleInteractions(pv.shuffle + 1).htmlDoc(); } catch (e) { host.innerHTML = `<p class="np">The player could not show this question: ${esc(e.message)}</p>`; }
   const sheet = new CSSStyleSheet();
-  sheet.replaceSync('[data-pv-hidden]{display:block !important;opacity:.7;border-left:2px dotted currentColor;padding-left:6px;text-decoration:underline dotted;} [data-pv-hidden]::before{content:"Hidden · " attr(data-pv-hidden);display:block;font:12px/1.4 system-ui,sans-serif;text-decoration:none;} .pv-nofb qti-feedback-block, .pv-nofb qti-feedback-inline{display:none !important;}');
+  sheet.replaceSync('qti-catalog-info{display:none !important;} [data-pv-hidden]{display:block !important;opacity:.7;border-left:2px dotted currentColor;padding-left:6px;text-decoration:underline dotted;} [data-pv-hidden]::before{content:"Hidden · " attr(data-pv-hidden);display:block;font:12px/1.4 system-ui,sans-serif;text-decoration:none;} .pv-nofb qti-feedback-block, .pv-nofb qti-feedback-inline{display:none !important;}  qti-end-attempt-interaction::part(button){color:var(--qe-text);background:var(--qe-panel);border:1px solid var(--qe-text);}');
   const adopt = () => { if (ic.shadowRoot && !ic.shadowRoot.adoptedStyleSheets.includes(sheet)) ic.shadowRoot.adoptedStyleSheets = [...ic.shadowRoot.adoptedStyleSheets, sheet]; };
   let n = 0; const wait = () => { const it = playerItem(); if (it) { adopt(); afterPlayerUpdate(d); return; } if (n++ < 60) setTimeout(wait, 30); }; wait();
 }
@@ -383,6 +385,8 @@ function afterPlayerUpdate(d) {
     for (const f of [...box.querySelectorAll('qti-feedback-block, qti-feedback-inline')]) { f.removeAttribute('data-pv-hidden'); if (hideFb) continue; if (pv.pilcrow && f.showStatus !== 'on') f.setAttribute('data-pv-hidden', `feedback ${f.getAttribute('identifier')}`); }
     for (const r of [...box.querySelectorAll('qti-rubric-block')]) { r.removeAttribute('data-pv-hidden'); if (pv.pilcrow && getComputedStyle(r).display === 'none') r.setAttribute('data-pv-hidden', `only for ${r.getAttribute('view')}`); }
     it.classList.toggle('pv-nofb', hideFb);
+    // the player does not pass the interaction's aria-label on to its input (finding for preview-citolab)
+    for (const ix of [...it.querySelectorAll('[aria-label]')]) { const inp = ix.shadowRoot && ix.shadowRoot.querySelector('input, textarea, select'); if (inp && !inp.hasAttribute('aria-label')) inp.setAttribute('aria-label', ix.getAttribute('aria-label')); }
     it.readonly = pv.phase !== 'answering';
   }, 60);
 }
@@ -393,7 +397,7 @@ function renderTry() {
   if (!$('#pvhost') || work.dataset.doc !== String(d.uid)) {
     work.dataset.doc = String(d.uid);
     work.innerHTML = `<aside class="side l" aria-labelledby="ps-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="ps-t">Try as student</h2></div><div class="pbody" id="pset"></div></aside>
-      <div class="desk-wrap" style="grid-template-rows:auto minmax(0,1fr)"><div class="pvbar" id="pvbar"></div><main class="desk" id="pvdesk" aria-label="The question as the student gets it"><div class="pvpaper"><div id="pvhost"></div></div><div class="pvfoot" id="pvfoot"></div><div class="balloons" id="pvbal" aria-label="Notes in the margin"></div><p class="onepl">This is one player: Citolab qti-components 9.6.2. Other players can show the question differently (spacing, order on screen, the look of feedback). The score is the editor's own.</p></main></div>
+      <div class="desk-wrap" style="grid-template-rows:auto minmax(0,1fr)"><div class="pvbar" id="pvbar"></div><main class="desk" id="pvdesk" aria-label="The question as the student gets it" tabindex="0"><div class="pvpaper"><div id="pvhost"></div></div><div class="pvfoot" id="pvfoot"></div><div class="balloons" id="pvbal" role="group" aria-label="Notes in the margin"></div><p class="onepl">This is one player: Citolab qti-components 9.6.2. Other players can show the question differently (spacing, order on screen, the look of feedback). The score is the editor's own.</p></main></div>
       <aside class="side r" aria-labelledby="wh-t"><div class="qe-panelhead"><h2 class="qe-panelhead-title" id="wh-t">What happened</h2></div><div class="pbody wh" id="whbody"></div></aside>`;
     mountPlayer(d);
   }
@@ -416,7 +420,7 @@ function renderSettings() {
     <div class="pset"><label for="st-val">Answers <span class="qn">validate-responses</span></label><select class="qe-input" id="st-val"><option value="0" ${s.validate ? '' : 'selected'}>Accept any answer</option><option value="1" ${s.validate ? 'selected' : ''}>Only valid answers</option></select><p class="help">Valid: as many choices as the question asks for, a filled-in required gap, text that fits the pattern.</p></div>
     ${hasShuffle(d) ? `<div class="pset"><span class="lbl">Order of the answers <span class="qn">shuffle</span></span><div class="row"><span>Shuffled · order ${pv.shuffle}</span><button type="button" class="qe-btn small" id="st-shuf">Shuffle again</button></div></div>` : ''}
     ${pv.tpl ? `<div class="pset"><span class="lbl">Values <span class="qn">template variables</span></span>
-      <table class="vals"><thead><tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col"><span class="sr">Lock</span></th></tr></thead><tbody>${tvals.map(([k, v]) => `<tr><th scope="row">«${esc(k)}»</th><td class="v">${esc(fmtV(v))}</td><td><button type="button" class="qe-btn lockbtn" data-lock="${esc(k)}" aria-pressed="${pv.locks[k] !== undefined}" aria-label="${pv.locks[k] !== undefined ? `Unlock ${esc(k)} (locked at ${esc(pv.locks[k])})` : `Lock ${esc(k)} at ${esc(fmtV(v))}`}">${ico(pv.locks[k] !== undefined ? 'i-lock' : 'i-unlock')}${pv.locks[k] !== undefined ? ` ${esc(pv.locks[k])}` : ''}</button></td></tr>`).join('')}</tbody></table>
+      <table class="vals"><thead><tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col"><span class="sr">Lock</span></th></tr></thead><tbody>${tvals.map(([k, v]) => `<tr><th scope="row">«${esc(k)}»</th><td class="v">${pv.locks[k] !== undefined ? `<input class="qe-input" style="width:64px" type="number" data-lockv="${esc(k)}" value="${esc(pv.locks[k])}" aria-label="Locked value of ${esc(k)}">` : esc(fmtV(v))}</td><td><button type="button" class="qe-btn lockbtn" data-lock="${esc(k)}" aria-pressed="${pv.locks[k] !== undefined}" aria-label="${pv.locks[k] !== undefined ? `Unlock ${esc(k)}` : `Lock ${esc(k)} at ${esc(fmtV(v))}`}">${ico(pv.locks[k] !== undefined ? 'i-lock' : 'i-unlock')}</button></td></tr>`).join('')}</tbody></table>
       <div class="row"><button type="button" class="qe-btn small" id="st-draw">${ico('i-dice')} Draw again</button><span class="muted">F9 · draw ${pv.draws.length}</span></div>
       ${pv.fail ? `<div class="drawfail" role="note">${failText(d, pv)}</div>` : ''}
       ${pv.draws.length > 1 ? `<details class="det"><summary>Draws so far (${pv.draws.length})</summary><ol>${pv.draws.slice(-8).map((x) => `<li>${x.failed ? 'no values found' : Object.entries(x.vals).map(([k, v]) => `${k} = ${v}`).join(', ')}${Object.keys(x.locks).length ? ` (locked: ${Object.entries(x.locks).map(([k, v]) => `${k} = ${v}`).join(', ')})` : ''}</li>`).join('')}</ol></details>` : ''}</div>` : ''}
@@ -438,7 +442,8 @@ function renderSettings() {
   c('st-shuf', () => { pv.shuffle++; restart(d, 'st-shuf', `Shuffled again: order ${pv.shuffle}.`); });
   c('st-draw', () => drawAgain(d));
   c('st-more', () => moreSettings(d));
-  $$('[data-lock]', b).forEach((x) => { x.onclick = () => { const k = x.dataset.lock; if (pv.locks[k] !== undefined) delete pv.locks[k]; else pv.locks[k] = fmtV(pv.tpl.templateValues[k]); restart(d, null, pv.locks[k] !== undefined ? `${k} is locked at ${pv.locks[k]}. Draw again keeps it.` : `${k} is unlocked.`); const nb = $(`[data-lock="${CSS.escape(k)}"]`); nb && nb.focus(); }; });
+  $$('[data-lockv]', b).forEach((x) => { x.onchange = () => { const k = x.dataset.lockv; pv.locks[k] = String(x.value); restart(d, null); say(`${k} is locked at ${x.value}.${pv.fail ? ' ' + failText(d, pv, true) : ''}`); const nb = $(`[data-lockv="${CSS.escape(k)}"]`); nb && nb.focus(); if (d.id === 'bees-3' && pv.fail && pv.draws.length >= 6) mark('p3'); }; });
+  $$('[data-lock]', b).forEach((x) => { x.onclick = () => { const k = x.dataset.lock; if (pv.locks[k] !== undefined) delete pv.locks[k]; else pv.locks[k] = fmtV(pv.tpl.templateValues[k]); restart(d, null, pv.locks[k] !== undefined ? `${k} is locked at ${pv.locks[k]}. Draw again keeps it; you can type another value.` : `${k} is unlocked.`); const nb = $(`[data-lockv="${CSS.escape(k)}"]`) || $(`[data-lock="${CSS.escape(k)}"]`); nb && nb.focus(); }; });
 }
 const keep = (id) => { const e = $('#' + id); e && e.focus(); };
 function renderAll(d, focusId) { renderSettings(); renderPvBar(); renderPvFoot(); renderBalloons(); renderWhat(); if (focusId) keep(focusId); }
@@ -496,25 +501,23 @@ function renderPvFoot() {
   const d = cur(); const pv = pvOf(d); const closed = pv.session.state === 'closed';
   $('#pvfoot').innerHTML = `<button type="button" class="qe-btn qe-btn-default" id="pvsubmit" ${closed || pv.phase !== 'answering' ? 'disabled' : ''} title="Ctrl+Enter">Submit answer</button>
     <span class="msg" id="pvmsg">${closed ? (pv.set.showFeedback || isAdaptive(d) ? 'The attempts are over.' : 'The attempts are over. No feedback after the last attempt (setting).') : pv.log.length ? 'Change the answer and submit again.' : ''}</span>
-    ${pv.vmsg ? `<div class="vmsg" role="note">${ico('i-warn')} Not sent: the answer is not valid. The student sees <b>“${esc(pv.vmsg)}”</b>. The attempt does not count.</div>` : ''}
+    ${pv.vmsg ? `<div class="vmsg" role="note">${ico('i-warn')} Not sent: the answer is not valid, so the attempt does not count. ${pv.vmsg.map((v) => `The student sees <b>“${esc(v.student)}”</b>${v.own ? ` (your message; the rule: ${esc(v.rule)})` : ' (the player\'s own words; you can write your own in the question\'s properties)'}.`).join(' ')} <span class="qn">${pv.vmsg.map((v) => esc(v.kind)).join(', ')}</span></div>` : ''}
     ${pv.differ ? `<div class="differ" role="note">${ico('i-warn')} Players can differ: this player worked out SCORE = ${esc(pv.differ.player)}, the editor's engine ${esc(pv.differ.engine)}. The editor's score counts; the difference is logged for the conformance tests.</div>` : ''}`;
   $('#pvsubmit').onclick = () => submit(d);
 }
-function validityMessage(d) {
-  const it = playerItem(); if (!it) return '';
-  const root = it.getRootNode(); const all = [...root.querySelectorAll('*')].map((e) => (e.shadowRoot ? e.shadowRoot.textContent : '')).join(' ');
-  let msg = '';
-  walk(d.x.root, (e) => { for (const [k, v] of Object.entries(e.attributes)) if (!msg && /^data-(min|max)-(selections|associations)-message$|^data-patternmask-message$/.test(k) && all.includes(v)) msg = v; });
-  return msg || 'The answer is not complete.';
-}
 function submit(d, endAttempt) {
   const pv = pvOf(d); const it = playerItem(); if (!it || pv.session.state === 'closed') return;
+  const responses = readResponses(d);
+  // validate-responses: the editor's own check (rp.checkResponses); the player also shows its message
   if (pv.set.validate && !endAttempt) {
-    const ok = it.validate(true);
-    if (!ok) { setTimeout(() => { pv.vmsg = validityMessage(d); renderPvFoot(); say(`Not sent. The student sees: ${pv.vmsg}`); keep('pvsubmit'); if (d.id === 'bees-2') mark('p5'); }, 80); return; }
+    const bad = T.checkResponses(d.x.root, responses);
+    if (bad.length) {
+      try { it.validate(true); } catch { /* the player may not check this interaction */ }
+      pv.vmsg = bad.map((v) => ({ student: v.customMessage || T.formatModelMessage(v, T.responseMessagesEn), rule: T.formatModelMessage(v, T.responseMessagesEn), own: !!v.customMessage, kind: v.kind }));
+      renderPvFoot(); say(`Not sent. The student sees: ${pv.vmsg.map((v) => v.student).join(' ')}`); keep('pvsubmit'); if (d.id === 'bees-2') mark('p5'); return;
+    }
   }
   pv.vmsg = null;
-  const responses = readResponses(d);
   if (endAttempt) responses[endAttempt.id] = T.single('boolean', true);
   // the player works out its own score too; the editor's engine is the one that counts (ADR 0015)
   let playerScore = null;
@@ -623,7 +626,7 @@ window.__savedXML = () => W.docs.map((d) => ({ id: d.id, xml: T.serializeItem(d.
 
 // ---------- keyboard and wiring ----------
 function f6() { const regions = S.mode === 'try' ? ['#pset', '#pvdesk', '#whbody'] : ['#pkglist', '#desk', '#plist', '#scbody']; const els = regions.map((s) => $(s)).filter(Boolean); const i = els.findIndex((e) => e.contains(document.activeElement)); const n = els[(i + 1) % els.length]; if (!n.hasAttribute('tabindex')) n.tabIndex = -1; n.focus(); }
-document.addEventListener('keydown', (e) => {
+window.addEventListener('keydown', (e) => {
   if (!$('#scrim').hidden) return;
   if (e.key === 'F2' && e.ctrlKey) { e.preventDefault(); if (S.mode === 'try') leaveTry(); else enterTry(); return; }
   if (e.key === 'Escape' && S.mode === 'try') { e.preventDefault(); leaveTry(); return; }
@@ -635,7 +638,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.key === '8' || e.key === '*') && e.ctrlKey && e.shiftKey && S.mode === 'try') { e.preventDefault(); togglePil(cur()); return; }
   if (e.key.toLowerCase() === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); return; }
   if (e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey) && S.mode === 'edit' && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); }
-});
+}, true);
 // an end-attempt button in the player ends the attempt through the editor's engine
 window.addEventListener('end-attempt', (e) => { if (S.mode !== 'try') return; e.stopImmediatePropagation(); submit(cur(), { id: e.detail.responseIdentifier, count: e.detail.countAttempt }); }, true);
 document.addEventListener('click', (e) => { if (e.target.closest('#st-unlock')) { const d = cur(); pvOf(d).locks = {}; restart(d, 'st-draw', 'All values unlocked.'); } });
@@ -644,3 +647,24 @@ $('#checkbtn').onclick = () => { if (S.mode === 'try') leaveTry(true); S.scope =
 $('#qnbtn').onclick = () => { S.qn = !S.qn; render(); $('#qnbtn').focus(); };
 $('#proof').onclick = () => $('#checkbtn').click();
 $('#tabs').onclick = (e) => { const t = e.target.closest('[data-tab]'); if (t) openDoc(Number(t.dataset.tab)); };
+
+// ---------- demo: "Do it for me" ----------
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const docOf = (id) => W.docs.find((d) => d.id === id);
+async function ensure(id, mode) { if (W.bank) { loadDemo(); S.open = []; render(); } openDoc(docOf(id).uid); if (mode === 'try' && S.mode !== 'try') enterTry(); if (mode === 'edit' && S.mode === 'try') leaveTry(true); await wait(300); }
+const setSel = (id, v) => { const e = $('#' + id); e.value = String(v); e.dispatchEvent(new Event('change')); };
+function choose(ids) { const it = playerItem(); const vals = ids; const ix = it.querySelector('qti-choice-interaction'); const card = ix && ix.getAttribute('max-choices') === '1' ? vals[0] : vals; it.updateResponseVariable(ix.getAttribute('response-identifier'), card); try { ix.response = card; } catch { /* the player keeps its own state */ } }
+const FILL = {
+  async 1() { await ensure('bees-1', 'try'); setSel('st-att', 3); await wait(300); for (const a of ['A', 'B', 'C']) { choose([a]); await wait(80); submit(cur()); await wait(150); } setPhase(cur(), 'solution'); },
+  async 2() { await ensure('bees-2', 'edit'); S.filter = 'tried'; renderDock(); const r = problemsOf(cur()).find((x) => x.ruleId === 'FB-01'); selectProblem(r.key); await wait(100); runFix(cur(), r, r.fixes[0]); await wait(100); enterTry(); await wait(300); choose(['A']); await wait(80); submit(cur()); },
+  async 3() { await ensure('bees-3', 'try'); for (let i = 0; i < 5; i++) { drawAgain(cur()); await wait(60); } $('[data-lock="a"]').click(); await wait(80); const x = $('[data-lockv="a"]'); x.value = '2'; x.dispatchEvent(new Event('change')); },
+  async 4() { await ensure('bees-4', 'try'); setSel('st-student', 'readgloss'); await wait(50); togglePil(cur()); },
+  async 5() { await ensure('bees-2', 'try'); $('#pvstart').click(); await wait(300); setSel('st-val', 1); await wait(250); choose(['A']); await wait(80); submit(cur()); },
+  async 6() { await ensure('bees-6', 'edit'); S.filter = 'error'; renderDock(); for (let i = 0; i < 3; i++) { nextProblem(1); await wait(60); const r = problemsOf(cur()).find((x) => x.key === S.sel); const f = r && r.fixes.find((x) => !x.ask); if (f) runFix(cur(), r, f); await wait(60); } },
+};
+$('#fillone').onclick = async () => { await FILL[$('#fillsel').value](); };
+$('#fillall').onclick = async () => { for (const k of ['1', '2', '3', '4', '5', '6']) { await FILL[k](); await wait(200); } };
+
+// ---------- start ----------
+loadDemo(); render();
+say('Bees.zip is open: 6 questions. Ctrl+F2 tries a question as a student; F8 goes to the next problem.');
