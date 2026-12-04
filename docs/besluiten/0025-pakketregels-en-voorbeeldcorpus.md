@@ -71,3 +71,39 @@ die de catalogus niet scherp beantwoordde.
   - bij alle drie hoort een testgeval.
 - conformance-tester: de corpustest sluit README-bestanden uit; de baseline wordt daarna
   herzien.
+
+## Aanvulling 2026-12-04: een bestand dat over is blijft een fout (PKG-01)
+
+**Vraag** (ontwerper, stap 10): PKG-01 meldt een bestand dat in geen enkele resource staat als
+error. Voor een docent is dat "een bestand dat over is". Kan dat een warning worden?
+
+**Wat de spec zegt.**
+- `impl§6.1`: "Resources - the individual files, which MUST all be referenced in the Manifest which
+  provide or support the use of the assessment content".
+- `impl§6.1.1`: "All files in the Content Package other than the manifest must be referenced in a
+  resource declaration."
+
+Dat is een normatieve MUST, zonder uitzondering voor bestanden die niemand gebruikt. Een pakket met
+zo'n bestand voldoet niet aan het QTI-profiel van Content Packaging. De XSD ziet dit niet (die kent
+de zip niet), dus alleen PKG-01 vangt het.
+
+**Besluit.**
+1. **Ernst blijft error; de catalogus verandert niet.** Een warning zou zeggen dat het pakket
+   conform is, en dat is het niet.
+2. **De woorden zijn vrij.** De melding mag voor de docent zeggen "dit bestand is over: niets
+   gebruikt het en het staat niet op de lijst van het pakket". De ernst en de spec-verwijzing
+   (`impl§6.1`) blijven zichtbaar bij *Why*.
+3. **Twee oplossingen, allebei spec-geldig:**
+   - *Keep it in the package*: een eigen resource met `href` en `file` voor dat bestand, type
+     `webcontent` (een stylesheet `css3`/`css2`, een uitspraaklijst `pls`; `impl§6.2` en de enumeratie van
+     `resource/@type` in de CP 3.0.1-XSD). De editor
+     controleert niet of iets het gebruikt: dat is geen eis.
+   - *Remove it*: het bestand gaat uit het pakket.
+4. **Niet stil oplossen.** Bij openen en opslaan kiest de editor niet zelf tussen bewaren en
+   weghalen. Weghalen kost inhoud. Toevoegen verandert wat het pakket declareert. Opslaan met deze
+   fout gaat zoals elke open fout (ADR 0013).
+5. **De editor maakt dit nooit zelf.** Een bestand dat de auteur toevoegt, krijgt meteen een
+   resource (zoals de drie ontwerpen van stap 10 doen). De melding komt dus alleen bij pakketten
+   van elders.
+
+Geen wijziging voor de varianten `file-missing` en `referenced-file-missing` van PKG-01.

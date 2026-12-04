@@ -103,9 +103,13 @@
 - CAT-04 (lege kaart/entry, info§5.26/5.27) in catalogus; catalog zonder kaart = XSD-fout, ontbrekend
   bestand = CAT-03. Wacht op model-validatie.
 
+- Stap 10 (2026-12-04): spec-oordeel `docs/ontwerpen/10-pakketten-metadata/jury-anon/spec-oordeel.md`.
+  Auditpunt 7 (qtim) door alle drie gehaald; auditpunt 8 (volledige LOM) alleen ontwerp 1.
+  Taal in de manifest-LOM wijkt bij alle drie af van ADR 0038 (1 vult stil in bij openen, 2 bij
+  opslaan, 3 overschrijft de talenlijst). PKG-01-vraag: blijft error (impl§6.1 MUST); aanvulling op
+  ADR 0025; catalogus ongewijzigd.
+
 **Bezig**: niets.
 
-**Volgende stap**: stap 10 D spec-oordeel zodra ontwerper-d oplevert. model-validatie past PREVIEW_SIGNALS aan (PREV-03 → note, FB-01-specRef uit
-RULE_META, comment null-score); daarna eventueel een test dat PREVIEW_SIGNALS gelijk is aan
-catalog.signals. Spec-oordeel stap 9 zodra de lead jury-anon meldt; herstelde c/d-varianten van stap 9
-nakijken als de ontwerpers dat melden; catalog.test.ts is groen (AUTH-17/18, PKG-06 gebouwd). 
+**Volgende stap**: wachten op de lead (jury stap 10) en model-validatie (AUTH-19, CAT-04 bouwen;
+catalog.test rood tot dan). Nummering: ADR 0049 noemt de dekkingsaudit-rijen 8/9 "7 en 8".
