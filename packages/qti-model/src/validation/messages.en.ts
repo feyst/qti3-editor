@@ -181,6 +181,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The outcome "{identifier}" is never set to "{shown}", so this feedback is never shown.',
   'validation.ADAPT-01.no-completed':
     'An adaptive item should set completionStatus to "completed" when it is done.',
+  'validation.CAT-04.empty-card': 'The card ({support}) in catalog "{catalog-id}" has no content.',
+  'validation.CAT-04.empty-entry':
+    'An entry of the card ({support}) in catalog "{catalog-id}" has no content: add text or a file.',
   'validation.CAT-01.no-catalog': 'There is no catalog with the id "{id}".',
   'validation.CAT-02.duplicate-support':
     'The support "{support}" occurs on more than one card of this catalog.',

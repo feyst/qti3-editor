@@ -25,3 +25,12 @@ export {
   validatePackage,
   type DocumentReport,
 } from './batch';
+export {
+  applyFix,
+  fixesFor,
+  fixMessagesEn,
+  formatFix,
+  type Fix,
+  type FixInput,
+  type FixResult,
+} from './fixes';

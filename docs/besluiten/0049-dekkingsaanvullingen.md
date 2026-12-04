@@ -30,3 +30,11 @@ validators, getest in Chromium en WebKit).
   false is.
 - Overige audit-punten: 6 in ADR 0046; 7 en 8 in het besluit over stap 10; 9 en de twijfelrijen in
   ADR 0047.
+
+## Aanvulling: alt-tekst bij import (ALT-01)
+Bij import zet de editor `data-qte-needs-description="true"` (en bewaart `alt=""`) alleen op een
+afbeelding waarvan de bron geen beschrijving geeft en die niet als decoratief is aangemerkt. Een
+`alt=""` zonder merkteken blijft "decoratief" (HTML-lezing) en geeft geen ALT-01-melding; zonder
+`alt` is het bestand XSD-ongeldig en gaat de normale importmelding van toepassing. Het merkteken
+verdwijnt zodra de auteur een beschrijving geeft of "decoratief" kiest (fixes `save-description` en
+`decorative` van `fixesFor`, `packages/qti-model/src/validation/fixes.ts`).

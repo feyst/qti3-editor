@@ -100,6 +100,9 @@
 - AUTH-19 (loop op audio/video, interactie loopt niet; ADR 0049) in catalogus; catalog.test rood (2)
   tot model-validatie bouwt.
 
+- CAT-04 (lege kaart/entry, info§5.26/5.27) in catalogus; catalog zonder kaart = XSD-fout, ontbrekend
+  bestand = CAT-03. Wacht op model-validatie.
+
 **Bezig**: niets.
 
 **Volgende stap**: stap 10 D spec-oordeel zodra ontwerper-d oplevert. model-validatie past PREVIEW_SIGNALS aan (PREV-03 → note, FB-01-specRef uit

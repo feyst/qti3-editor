@@ -1,0 +1,175 @@
+import { describe, expect, it } from 'vitest';
+import { parseDocument, serializeXml } from '../../src';
+import { applyFix, fixesFor, formatFix, validate } from '../../src/validation';
+import { body, choice, choiceInt, correct, item, outc, resp, rp } from './builders';
+
+const problemsOf = (xml: string, rule: string, variant?: string) =>
+  validate(parseDocument(xml), { only: [rule] }).filter(
+    (p) => variant === undefined || p.messageKey === `validation.${rule}.${variant}`,
+  );
+
+/** Applies fix `fixId` to the first problem of `rule`; the problem must be gone, the input untouched. */
+function fixes(xml: string, rule: string, fixId: string, input?: string, variant?: string) {
+  const doc = parseDocument(xml);
+  const before = serializeXml(doc);
+  const problem = validate(doc, { only: [rule] }).find(
+    (p) => variant === undefined || p.messageKey === `validation.${rule}.${variant}`,
+  );
+  if (!problem) throw new Error(`no ${rule} problem in the fixture`);
+  const offered = fixesFor(doc, problem).map((f) => f.id);
+  const result = applyFix(doc, problem, fixId, input);
+  expect(serializeXml(doc), 'input document is never changed').toBe(before);
+  return { offered, result, after: serializeXml(result.document), problem };
+}
+
+const L = 'xml:lang="en"';
+const withLang = (inner: string, attrs = ''): string => item(inner, `${L} ${attrs}`);
+
+describe('fixes per rule (design 11 C, finding 9)', () => {
+  it('[info§5.88#Data_Img] ALT-01: describe the picture, or mark it as decoration', () => {
+    const xml = withLang(
+      body('<p><img src="a.png" alt="" data-qte-needs-description="true"/></p>'),
+    );
+    const d = fixes(xml, 'ALT-01', 'save-description', ' A cat ');
+    expect(d.offered).toEqual(['save-description', 'decorative']);
+    expect(d.after).toContain('alt="A cat"');
+    expect(d.after).not.toContain('data-qte-needs-description');
+    expect(problemsOf(d.after, 'ALT-01')).toEqual([]);
+    const empty = fixes(xml, 'ALT-01', 'save-description', '  ');
+    expect(empty.result.error?.code).toBe('fix.ALT-01.need-description');
+    const deco = fixes(xml, 'ALT-01', 'decorative');
+    expect(problemsOf(deco.after, 'ALT-01')).toEqual([]);
+    expect(deco.after).toContain('alt=""');
+  });
+
+  it('[info§5.93] MINMAX-01: lower the most or raise the least', () => {
+    const xml = withLang(
+      resp('RESPONSE', 'multiple', 'identifier', correct('A')) +
+        body(choiceInt('min-choices="3" max-choices="1"')),
+    );
+    expect(fixes(xml, 'MINMAX-01', 'lower-max').after).toContain('max-choices="3"');
+    expect(fixes(xml, 'MINMAX-01', 'raise-min').after).toContain('min-choices="1"');
+    for (const id of ['lower-max', 'raise-min'])
+      expect(problemsOf(fixes(xml, 'MINMAX-01', id).after, 'MINMAX-01')).toEqual([]);
+  });
+
+  it('[info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier] ID-01: an identifier of its own', () => {
+    const xml = withLang(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        body(choiceInt('', choice('A') + choice('A'))),
+    );
+    const d = fixes(xml, 'ID-01', 'new-identifier');
+    expect(problemsOf(d.after, 'ID-01')).toEqual([]);
+    expect(d.after).toContain('identifier="choice-1"');
+  });
+
+  it('[info§5.132] AUTH-02 and AUTH-08: remove the empty choice or feedback', () => {
+    const emptyChoice = withLang(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        body(choiceInt('', choice('A') + '<qti-simple-choice identifier="B"/>')),
+    );
+    expect(problemsOf(emptyChoice, 'AUTH-02')).toHaveLength(1);
+    const a = fixes(emptyChoice, 'AUTH-02', 'remove');
+    expect(problemsOf(a.after, 'AUTH-02')).toEqual([]);
+    const emptyFb = withLang(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc('FB', 'identifier') +
+        body(
+          choiceInt() +
+            '<qti-feedback-block outcome-identifier="FB" identifier="x"><qti-content-body/></qti-feedback-block>',
+        ),
+    );
+    expect(problemsOf(emptyFb, 'AUTH-08')).toHaveLength(1);
+    const b = fixes(emptyFb, 'AUTH-08', 'remove');
+    expect(problemsOf(b.after, 'AUTH-08')).toEqual([]);
+    expect(b.after).not.toContain('qti-feedback-block');
+  });
+
+  it('[bind-3.0.1#SchematronRules] ARIA-02: take the role off', () => {
+    const xml = withLang(body('<h1 role="button">x</h1>'));
+    const d = fixes(xml, 'ARIA-02', 'remove-role');
+    expect(problemsOf(d.after, 'ARIA-02')).toEqual([]);
+    expect(d.after).not.toContain('role=');
+  });
+
+  it('[info§5.124] OUTCOME-01: move the mastery value into the range, or take it off', () => {
+    const xml = withLang(
+      outc(
+        'SCORE',
+        'float',
+        'single',
+        '',
+        'normal-minimum="0" normal-maximum="5" mastery-value="9"',
+      ),
+    );
+    const move = fixes(xml, 'OUTCOME-01', 'move-into-range');
+    expect(move.after).toContain('mastery-value="5"');
+    expect(problemsOf(move.after, 'OUTCOME-01')).toEqual([]);
+    const off = fixes(xml, 'OUTCOME-01', 'remove-mastery');
+    expect(off.after).not.toContain('mastery-value');
+    expect(formatFix(fixesFor(parseDocument(xml), move.problem)[0] as never)).toBe('Make it 5');
+  });
+
+  it('[info§4.1.9] EXT-01: lang becomes xml:lang, or the attribute goes', () => {
+    const xml = item(body('<p>x</p>'), 'lang="nl"');
+    const d = fixes(xml, 'EXT-01', 'lang-to-xml-lang');
+    expect(d.offered).toEqual(['lang-to-xml-lang', 'remove-attribute']);
+    expect(d.after).toContain('xml:lang="nl"');
+    expect(problemsOf(d.after, 'EXT-01')).toEqual([]);
+    const off = fixes(xml, 'EXT-01', 'remove-attribute');
+    expect(problemsOf(off.after, 'EXT-01')).toEqual([]);
+  });
+
+  it('[info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language] AUTH-16: set the language of the question', () => {
+    const xml = item(body('<p>x</p>'));
+    const d = fixes(xml, 'AUTH-16', 'set-language', 'nl', 'no-language');
+    expect(d.after).toContain('xml:lang="nl"');
+    expect(problemsOf(d.after, 'AUTH-16')).toEqual([]);
+    expect(fixes(xml, 'AUTH-16', 'set-language', '', 'no-language').result.error?.code).toBe(
+      'fix.AUTH-16.need-language',
+    );
+  });
+
+  it('[info§5.132] BIND-03: allow one choice, or let the answer hold several', () => {
+    const xml = withLang(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) + body(choiceInt('max-choices="2"')),
+    );
+    const one = fixes(xml, 'BIND-03', 'one-choice');
+    expect(problemsOf(one.after, 'BIND-03')).toEqual([]);
+    const many = fixes(xml, 'BIND-03', 'make-multiple');
+    expect(many.after).toContain('cardinality="multiple"');
+    expect(problemsOf(many.after, 'BIND-03')).toEqual([]);
+  });
+
+  it('[info§5.93#Data_ModalFeedback] FB-01: show the feedback for a value the rules do assign', () => {
+    const xml = withLang(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc('FB', 'identifier') +
+        body(
+          choiceInt() +
+            '<qti-feedback-block outcome-identifier="FB" identifier="BAD"><qti-content-body><p>x</p></qti-content-body></qti-feedback-block>',
+        ) +
+        rp(
+          '<qti-set-outcome-value identifier="FB"><qti-base-value base-type="identifier">GOOD</qti-base-value></qti-set-outcome-value>',
+        ),
+    );
+    const d = fixes(xml, 'FB-01', 'show-when-GOOD', undefined, 'identifier-never-set');
+    expect(d.offered).toEqual(['show-when-GOOD']);
+    expect(d.after).toContain('identifier="GOOD"');
+    expect(problemsOf(d.after, 'FB-01')).toEqual([]);
+  });
+
+  it('a rule without fixes, or a path that no longer resolves, gives none', () => {
+    const noFix = validate(parseDocument(withLang(body('<p>x</p>'))), { only: ['AUTH-01'] })[0];
+    const doc = parseDocument(withLang(body('<p>x</p>')));
+    if (noFix) expect(fixesFor(doc, noFix)).toEqual([]);
+    const aria = validate(parseDocument(withLang(body('<h1 role="button">x</h1>'))), {
+      only: ['ARIA-02'],
+    })[0];
+    expect(aria).toBeDefined();
+    if (!aria) return;
+    expect(fixesFor(doc, aria)).toEqual([]);
+    expect(applyFix(doc, aria, 'remove-role').error?.code).toBe('fix.gone');
+    expect(applyFix(doc, aria, 'remove-role').document).toBe(doc);
+  });
+});

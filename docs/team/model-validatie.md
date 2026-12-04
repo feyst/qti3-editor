@@ -40,6 +40,8 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - TTS-01 (ADR 0048, warning): onderdrukking erft; vergelijkt met de vereniging van alle voorouders (`rules/structure.ts`). `suppressConflicts` in read-as.ts (model-dev) is daarop aangepast en getest (all onder screen-reader, reader > all > andere reader).
 - `checkSerializable`: nieuwe XSD-variant `dangling-idref` voor een `data-catalog-idref` zonder `id` in het bestand (xs:IDREF, Xerces; libxml2 mist het). Gevolg: een item met zo'n open CAT-01 is niet meer "XSD-geldig opslaan"; de editor moet het voorkomen (ADR 0013).
 - ALT-01 bewust niet gewijzigd (zie opmerking aan lead): alt="" zonder merkteken is HTML-"decoratief".
+- AUTH-19 (ADR 0049 §5, warning): `media-loops`. ADR 0049 kreeg een alinea over alt-tekst bij import (ALT-01).
+- Fixes per regel: `fixesFor(doc, problem)` / `applyFix(doc, problem, fixId, input?)` / `fixMessagesEn` / `formatFix` in `src/validation/fixes.ts` (pure bewerking op een kopie; 11 regels: ALT-01, MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01, AUTH-16, BIND-03, FB-01); test `test/validation/fixes.test.ts`. Volgende stap: fixes voor meer regels, per regel in de MAKERS-tabel. CAT-04 is door spec-analist aan de catalogus toegevoegd en nog niet gebouwd (catalog.test.ts rood tot dan).
 - Stand: tsc, eslint en de volledige qti-model-suite groen (1226 tests).
 
 ## Werkwijze

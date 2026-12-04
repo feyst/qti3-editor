@@ -1,0 +1,357 @@
+/**
+ * Fixes per rule (design step 11, variant C finding 9): the small edits a problem offers. A fix is
+ * a pure edit of a copy of the document (`applyFix` never changes its input); the caller validates
+ * again afterwards. The model produces no sentences: `labelKey` plus `params` go through i18n
+ * (`fixMessagesEn` has the English texts), `input` says whether the fix needs a value from the
+ * user. `all` marks fixes that are safe to apply to every problem of the rule at once.
+ *
+ * Rules with fixes: ALT-01, MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01,
+ * AUTH-16, BIND-03, FB-01 (only `identifier-never-set`).
+ */
+import type { ModelMessage } from '../messages';
+import type { XmlDocument, XmlElement } from '../xml/nodes';
+import { attr, isQ, qDescendants, textOf } from './context';
+import { resolvePath } from './path';
+import { NEEDS_DESCRIPTION_ATTRIBUTE } from './rules/structure';
+import type { Problem } from './types';
+
+export interface FixInput {
+  /** `text`: free text; `language`: a language code (`nl`, `en-GB`). */
+  readonly kind: 'text' | 'language';
+  readonly labelKey: string;
+}
+
+export interface Fix {
+  /** Stable within a rule: `fix.<RULE>.<id>` is the label key. */
+  readonly id: string;
+  readonly labelKey: string;
+  readonly params: Readonly<Record<string, string | number>>;
+  readonly input?: FixInput;
+  /** Safe to apply to all problems of this rule in the document. */
+  readonly all?: boolean;
+}
+
+export interface FixResult {
+  /** The edited copy; the input document when the fix did not apply (see `error`). */
+  readonly document: XmlDocument;
+  readonly error?: ModelMessage;
+}
+
+interface FixDef extends Fix {
+  run: (el: XmlElement, doc: XmlDocument, input: string | undefined) => ModelMessage | undefined;
+}
+
+type Maker = (el: XmlElement, doc: XmlDocument, problem: Problem) => FixDef[];
+
+const elements = (el: XmlElement): XmlElement[] =>
+  el.children.filter((c): c is XmlElement => c.kind === 'element');
+
+function parentOf(root: XmlElement, target: XmlElement): XmlElement | undefined {
+  for (const c of elements(root)) {
+    if (c === target) return root;
+    const p = parentOf(c, target);
+    if (p) return p;
+  }
+  return undefined;
+}
+
+function remove(doc: XmlDocument, el: XmlElement): void {
+  const p = parentOf(doc.root, el);
+  if (p) p.children = p.children.filter((c) => c !== el);
+}
+
+/** Removes an attribute (an absent key, not `undefined`). */
+function drop(el: XmlElement, name: string): void {
+  Reflect.deleteProperty(el.attributes, name);
+}
+
+function allElements(root: XmlElement): XmlElement[] {
+  return [root, ...qDescendants(root)];
+}
+
+const def = (
+  id: string,
+  rule: string,
+  run: FixDef['run'],
+  extra: Partial<Pick<Fix, 'params' | 'input' | 'all'>> = {},
+): FixDef => ({ id, labelKey: `fix.${rule}.${id}`, params: {}, ...extra, run });
+
+/** Constants a `qti-set-outcome-value` of `outcome` assigns as a plain `qti-base-value`. */
+function assignedConstants(root: XmlElement, outcome: string): string[] {
+  const out: string[] = [];
+  for (const r of allElements(root)) {
+    if (!isQ(r, 'qti-set-outcome-value') || attr(r, 'identifier') !== outcome) continue;
+    const b = elements(r)[0];
+    if (b && isQ(b, 'qti-base-value')) {
+      const v = textOf(b).trim();
+      if (!out.includes(v)) out.push(v);
+    }
+  }
+  return out;
+}
+
+const MAKERS: Readonly<Record<string, Maker>> = {
+  'ALT-01': () => [
+    def(
+      'save-description',
+      'ALT-01',
+      (el, _d, v) => {
+        if (!v?.trim()) return { code: 'fix.ALT-01.need-description' };
+        el.attributes['alt'] = v.trim();
+        drop(el, NEEDS_DESCRIPTION_ATTRIBUTE);
+        return undefined;
+      },
+      { input: { kind: 'text', labelKey: 'fix.ALT-01.description-label' } },
+    ),
+    def(
+      'decorative',
+      'ALT-01',
+      (el) => {
+        el.attributes['alt'] = '';
+        drop(el, NEEDS_DESCRIPTION_ATTRIBUTE);
+        return undefined;
+      },
+      { all: true },
+    ),
+  ],
+  'MINMAX-01': (el) => {
+    const min = attr(el, 'min-choices') ?? attr(el, 'min-associations');
+    const max = attr(el, 'max-choices') ?? attr(el, 'max-associations');
+    const kind = attr(el, 'min-choices') !== undefined ? 'choices' : 'associations';
+    return [
+      def(
+        'lower-max',
+        'MINMAX-01',
+        (e) => {
+          e.attributes[`max-${kind}`] = min;
+          return undefined;
+        },
+        { params: { value: min ?? '' } },
+      ),
+      def(
+        'raise-min',
+        'MINMAX-01',
+        (e) => {
+          e.attributes[`min-${kind}`] = max;
+          return undefined;
+        },
+        { params: { value: max ?? '' } },
+      ),
+    ];
+  },
+  'ID-01': () => [
+    def(
+      'new-identifier',
+      'ID-01',
+      (el, doc) => {
+        const used = new Set(allElements(doc.root).map((e) => attr(e, 'identifier')));
+        let n = 1;
+        while (used.has(`choice-${String(n)}`)) n++;
+        el.attributes['identifier'] = `choice-${String(n)}`;
+        return undefined;
+      },
+      { all: true },
+    ),
+  ],
+  'AUTH-02': () => [
+    def(
+      'remove',
+      'AUTH-02',
+      (el, doc) => {
+        remove(doc, el);
+        return undefined;
+      },
+      { all: true },
+    ),
+  ],
+  'AUTH-08': () => [
+    def(
+      'remove',
+      'AUTH-08',
+      (el, doc) => {
+        remove(doc, el);
+        return undefined;
+      },
+      { all: true },
+    ),
+  ],
+  'ARIA-02': () => [
+    def(
+      'remove-role',
+      'ARIA-02',
+      (el) => {
+        drop(el, 'role');
+        return undefined;
+      },
+      { all: true },
+    ),
+  ],
+  'OUTCOME-01': (el) => {
+    const max = attr(el, 'normal-maximum');
+    const min = attr(el, 'normal-minimum');
+    const mastery = Number(attr(el, 'mastery-value'));
+    const to = max !== undefined && mastery > Number(max) ? max : min;
+    return [
+      ...(to === undefined
+        ? []
+        : [
+            def(
+              'move-into-range',
+              'OUTCOME-01',
+              (e) => {
+                e.attributes['mastery-value'] = to;
+                return undefined;
+              },
+              { params: { value: to } },
+            ),
+          ]),
+      def('remove-mastery', 'OUTCOME-01', (e) => {
+        drop(e, 'mastery-value');
+        return undefined;
+      }),
+    ];
+  },
+  'EXT-01': (el, _doc, problem) => {
+    const name = String(problem.params['attribute'] ?? '');
+    const off = def(
+      'remove-attribute',
+      'EXT-01',
+      (e) => {
+        drop(e, name);
+        return undefined;
+      },
+      { params: { attribute: name } },
+    );
+    if (name === 'lang' && attr(el, 'xml:lang') === undefined)
+      return [
+        def(
+          'lang-to-xml-lang',
+          'EXT-01',
+          (e) => {
+            e.attributes['xml:lang'] = e.attributes['lang'];
+            drop(e, 'lang');
+            return undefined;
+          },
+          { params: { value: attr(el, 'lang') ?? '' } },
+        ),
+        off,
+      ];
+    return [off];
+  },
+  'AUTH-16': (_el, _doc, problem) =>
+    problem.messageKey === 'validation.AUTH-16.no-language'
+      ? [
+          def(
+            'set-language',
+            'AUTH-16',
+            (el, _d, v) => {
+              if (!v?.trim()) return { code: 'fix.AUTH-16.need-language' };
+              el.attributes['xml:lang'] = v.trim();
+              return undefined;
+            },
+            { input: { kind: 'language', labelKey: 'fix.AUTH-16.language-label' } },
+          ),
+        ]
+      : [],
+  'BIND-03': () => [
+    def('one-choice', 'BIND-03', (e) => {
+      e.attributes['max-choices'] = '1';
+      return undefined;
+    }),
+    def('make-multiple', 'BIND-03', (e, d) => {
+      const id = attr(e, 'response-identifier');
+      const decl = allElements(d.root).find(
+        (x) => isQ(x, 'qti-response-declaration') && attr(x, 'identifier') === id,
+      );
+      if (decl) decl.attributes['cardinality'] = 'multiple';
+      return undefined;
+    }),
+  ],
+  'FB-01': (el, doc, problem) => {
+    if (problem.messageKey !== 'validation.FB-01.identifier-never-set') return [];
+    const outcome = attr(el, 'outcome-identifier') ?? '';
+    const current = attr(el, 'identifier');
+    return assignedConstants(doc.root, outcome)
+      .filter((v) => v !== current)
+      .slice(0, 4)
+      .map((v) =>
+        def(
+          `show-when-${v}`,
+          'FB-01',
+          (e) => {
+            e.attributes['identifier'] = v;
+            return undefined;
+          },
+          { params: { outcome, value: v } },
+        ),
+      );
+  },
+};
+
+/** The fixes of a problem; empty when the rule has none or the tree changed under the path. */
+export function fixesFor(doc: XmlDocument, problem: Problem): Fix[] {
+  const make = MAKERS[problem.ruleId];
+  const el = resolvePath(doc, problem.location);
+  if (!make || !el) return [];
+  return make(el, doc, problem).map((f) => ({
+    id: f.id,
+    labelKey: f.labelKey,
+    params: f.params,
+    ...(f.input ? { input: f.input } : {}),
+    ...(f.all ? { all: true as const } : {}),
+  }));
+}
+
+/**
+ * Applies fix `fixId` of `problem` to a copy of `doc`. `input` is the value the fix asked for.
+ * The problem list must be computed again afterwards.
+ */
+export function applyFix(
+  doc: XmlDocument,
+  problem: Problem,
+  fixId: string,
+  input?: string,
+): FixResult {
+  const copy = structuredClone(doc);
+  const el = resolvePath(copy, problem.location);
+  const fix = el
+    ? MAKERS[problem.ruleId]?.(el, copy, problem).find((f) => f.id === fixId)
+    : undefined;
+  if (!el || !fix) return { document: doc, error: { code: 'fix.gone' } };
+  const error = fix.run(el, copy, input);
+  return error ? { document: doc, error } : { document: copy };
+}
+
+/** English texts of the `fix.*` label keys and errors; `{name}` is replaced from `params`. */
+export const fixMessagesEn: Readonly<Record<string, string>> = {
+  'fix.gone': 'This problem is gone: the document changed.',
+  'fix.ALT-01.save-description': 'Save the description',
+  'fix.ALT-01.description-label': 'What the picture shows',
+  'fix.ALT-01.need-description': 'Type what the picture shows first, or choose "It is decoration".',
+  'fix.ALT-01.decorative': 'It is decoration',
+  'fix.MINMAX-01.lower-max': 'At most {value}',
+  'fix.MINMAX-01.raise-min': 'At least {value}',
+  'fix.ID-01.new-identifier': 'Give it an identifier of its own',
+  'fix.AUTH-02.remove': 'Remove the empty choice',
+  'fix.AUTH-08.remove': 'Remove the empty feedback',
+  'fix.ARIA-02.remove-role': 'Take the role off',
+  'fix.OUTCOME-01.move-into-range': 'Make it {value}',
+  'fix.OUTCOME-01.remove-mastery': 'Take the mastery value off',
+  'fix.EXT-01.lang-to-xml-lang': 'Make "{value}" the language of the question',
+  'fix.EXT-01.remove-attribute': 'Take it off',
+  'fix.AUTH-16.set-language': 'Set the language',
+  'fix.AUTH-16.language-label': 'Language of the question',
+  'fix.AUTH-16.need-language': 'Choose a language first.',
+  'fix.BIND-03.one-choice': 'Allow one choice only',
+  'fix.BIND-03.make-multiple': 'Let the answer hold several choices',
+};
+
+/** Text of a fix (`fix.FB-01.show-when-*` has one pattern for every value). */
+export function formatFix(fix: Pick<Fix, 'labelKey' | 'params'>): string {
+  const text =
+    fixMessagesEn[fix.labelKey] ??
+    (fix.labelKey.startsWith('fix.FB-01.show-when-')
+      ? 'Show it when {outcome} is "{value}"'
+      : fix.labelKey);
+  return text.replace(/\{(\w+)\}/g, (whole, n: string) => String(fix.params[n] ?? whole));
+}

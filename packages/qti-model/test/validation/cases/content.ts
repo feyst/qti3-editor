@@ -298,6 +298,27 @@ export const contentCases: RuleCase[] = [
     xml: item(body('<qti-text-entry-interaction response-identifier="NOPE"/>')),
     expect: ['dangling'],
   },
+  // CAT-04
+  {
+    rule: 'CAT-04',
+    polarity: 'positive',
+    name: 'entries with text, with an element, or with a file; a file reference in a card entry is read by CAT-03',
+    xml: item(
+      body('<p>t</p>') +
+        '<qti-catalog-info><qti-catalog id="c1"><qti-card support="glossary-on-screen"><qti-card-entry xml:lang="en"><qti-html-content>tekst</qti-html-content></qti-card-entry><qti-card-entry xml:lang="nl"><qti-html-content><p>x</p></qti-html-content></qti-card-entry><qti-card-entry><qti-file-href>a.png</qti-file-href></qti-card-entry></qti-card></qti-catalog></qti-catalog-info>',
+    ),
+  },
+  {
+    rule: 'CAT-04',
+    polarity: 'negative',
+    name: 'a card without entries, an entry with only whitespace and an entry with an empty file reference',
+    xml: item(
+      body('<p>t</p>') +
+        '<qti-catalog-info><qti-catalog id="c1"><qti-card support="spoken"/><qti-card support="glossary-on-screen"><qti-card-entry xml:lang="en"><qti-html-content>  </qti-html-content></qti-card-entry><qti-card-entry><qti-file-href> </qti-file-href></qti-card-entry></qti-card></qti-catalog></qti-catalog-info>',
+    ),
+    expect: ['empty-card', 'empty-entry', 'empty-entry'],
+    severities: ['warning', 'warning', 'warning'],
+  },
   // TTS-01
   {
     rule: 'TTS-01',

@@ -67,6 +67,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [CAT-01](#cat-01) | data-catalog-idref wijst naar een catalog | elk element met @data-catalog-idref | spec | error | – |
 | [CAT-02](#cat-02) | Eén kaart per support, één default per kaart | qti-catalog, qti-card | spec | error | – |
 | [CAT-03](#cat-03) | Bestanden van een kaart staan in het pakket | qti-file-href, qti-resource-icon | spec | error | – |
+| [CAT-04](#cat-04) | Kaart zonder inhoud | qti-card, qti-card-entry | spec | warning | – |
 | [SSML-01](#ssml-01) | data-ssml bevat geldige JSON volgens het data-ssml-model | elk element met @data-ssml | spec | error | – |
 | [TTS-01](#tts-01) | Voorleesinstelling spreekt die van een voorouder tegen | elementen met data-qti-suppress-tts in qti-assessment-item en qti-assessment-… | spec | warning | – |
 | [OUT-01](#out-01) | Vaste outcome-namen hebben een vast type | qti-outcome-declaration met identifier SCORE, MAXSCORE of PASSED | spec | error | opmerking |
@@ -695,6 +696,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: error
 - specRef: `info§5.26#Data_Card`, `info§5.80#Data_ItemFileInfo`
 - Bron: info-model
+
+## CAT-04
+
+**Kaart zonder inhoud.** Een kaart "contains dormant HTML content or a resource reference for a specific support" (info §5.26); een card entry is "a content container" die een eigen resource levert (info §5.27). De XSD laat een lege qti-card en een lege qti-card-entry toe (qti-html-content en qti-file-href zijn beide optioneel), maar dan heeft de kandidaat met die support niets. Warning: in strijd met de klassebeschrijving, niet met de XSD. Een catalog zonder kaart is al een XSD-fout (CatalogDType: qti-card minOccurs 1); een qti-file-href naar een ontbrekend bestand valt onder CAT-03.
+
+- Context: qti-card, qti-card-entry
+- Controle: `inhoud(x) = x heeft een qti-file-href met niet-lege waarde, of een qti-html-content met een element of niet-witruimte-tekst. qti-card zonder qti-card-entry en zonder inhoud ⇒ warning "empty-card" (parameters: catalog-id, support); qti-card-entry zonder inhoud ⇒ warning "empty-entry" (parameters: catalog-id, support, en xml:lang of data-*-onderscheid indien aanwezig).`
+- Categorie: spec
+- Ernst: warning
+- specRef: `info§5.26#Data_Card`, `info§5.27#Data_CardEntry`
+- Bron: info-model, frontend-a11y-check
 
 ## SSML-01
 

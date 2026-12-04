@@ -1128,6 +1128,24 @@
       "category": "spec"
     },
     {
+      "id": "CAT-04",
+      "title": "Kaart zonder inhoud",
+      "requirement": "Een kaart \"contains dormant HTML content or a resource reference for a specific support\" (info §5.26); een card entry is \"a content container\" die een eigen resource levert (info §5.27). De XSD laat een lege qti-card en een lege qti-card-entry toe (qti-html-content en qti-file-href zijn beide optioneel), maar dan heeft de kandidaat met die support niets. Warning: in strijd met de klassebeschrijving, niet met de XSD. Een catalog zonder kaart is al een XSD-fout (CatalogDType: qti-card minOccurs 1); een qti-file-href naar een ontbrekend bestand valt onder CAT-03.",
+      "context": "qti-card, qti-card-entry",
+      "check": "inhoud(x) = x heeft een qti-file-href met niet-lege waarde, of een qti-html-content met een element of niet-witruimte-tekst. qti-card zonder qti-card-entry en zonder inhoud ⇒ warning \"empty-card\" (parameters: catalog-id, support); qti-card-entry zonder inhoud ⇒ warning \"empty-entry\" (parameters: catalog-id, support, en xml:lang of data-*-onderscheid indien aanwezig).",
+      "severity": "warning",
+      "specRef": [
+        "info§5.26#Data_Card",
+        "info§5.27#Data_CardEntry"
+      ],
+      "source": [
+        "info-model",
+        "frontend-a11y-check"
+      ],
+      "correction": null,
+      "category": "spec"
+    },
+    {
       "id": "SSML-01",
       "title": "data-ssml bevat geldige JSON volgens het data-ssml-model",
       "requirement": "De waarde van data-ssml is een JSON-object met hoogstens de sleutels break, phoneme, prosody, say-as en sub, elk met de velden uit het data-ssml-model (o.a. sub.alias verplicht, phoneme.alphabet ipa of x-sampa).",

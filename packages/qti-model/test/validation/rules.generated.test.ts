@@ -114,6 +114,16 @@ describe('validation rules (catalog cases)', () => {
       'IDREF-01 deviation: dangling IDREF that libxml2 does not catch: text entry response-identifier without declaration',
     );
   });
+  it('[info§5.26#Data_Card | info§5.27#Data_CardEntry] CAT-04 positive: entries with text, with an element, or with a file; a file reference in a card entry is read by CAT-03', () => {
+    runCase(
+      'CAT-04 positive: entries with text, with an element, or with a file; a file reference in a card entry is read by CAT-03',
+    );
+  });
+  it('[info§5.26#Data_Card | info§5.27#Data_CardEntry] CAT-04 negative: a card without entries, an entry with only whitespace and an entry with an empty file reference', () => {
+    runCase(
+      'CAT-04 negative: a card without entries, an entry with only whitespace and an entry with an empty file reference',
+    );
+  });
   it('[info§5.20.9#DataCharacteristic_BaseSequenceXBase.Attr_data-qti-suppress-tts | info§8.34#Enumerated_SuppressTTSEnum] TTS-01 positive: same value, more suppression (all under one reader, both readers combined), and no attribute', () => {
     runCase(
       'TTS-01 positive: same value, more suppression (all under one reader, both readers combined), and no attribute',

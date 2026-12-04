@@ -348,6 +348,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'spec',
     specRef: ['info§5.26#Data_Card', 'info§5.80#Data_ItemFileInfo'],
   },
+  'CAT-04': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: ['info§5.26#Data_Card', 'info§5.27#Data_CardEntry'],
+  },
   'SSML-01': {
     severity: 'error',
     category: 'spec',

@@ -1,7 +1,7 @@
 import { COMPLEX_TYPES, ELEMENTS } from '../../generated/schema';
 import { typeChain } from '../../schema-info';
 import type { XmlElement } from '../../xml/nodes';
-import { attr, isQ, kids, qDescendants } from '../context';
+import { attr, isQ, kids, qDescendants, textOf } from '../context';
 import { ALL_QTI_DOCS, CONTENT_DOCS, defineRule } from './define';
 
 // ---- EXT-01 ------------------------------------------------------------------------------------
@@ -419,6 +419,46 @@ export const TTS_01 = defineRule({
       for (const c of el.children) if (c.kind === 'element') walk(c, next);
     };
     walk(ctx.root, new Set());
+  },
+});
+
+/** A card or entry has content: a non-empty qti-file-href, or a qti-html-content with an element or text. */
+function hasCardContent(el: XmlElement): boolean {
+  return el.children.some(
+    (c) =>
+      c.kind === 'element' &&
+      ((isQ(c, 'qti-file-href') && textOf(c).trim() !== '') ||
+        (isQ(c, 'qti-html-content') &&
+          c.children.some(
+            (x) => x.kind === 'element' || (x.kind === 'text' && x.value.trim() !== ''),
+          ))),
+  );
+}
+
+export const CAT_04 = defineRule({
+  id: 'CAT-04',
+  scopes: ['item', 'stimulus'],
+  messages: ['empty-card', 'empty-entry'],
+  check(ctx, report) {
+    for (const catalog of qDescendants(ctx.root, 'qti-catalog')) {
+      for (const card of kids(catalog, 'qti-card')) {
+        const params = {
+          'catalog-id': attr(catalog, 'id') ?? '',
+          support: attr(card, 'support') ?? '',
+        };
+        const entries = kids(card, 'qti-card-entry');
+        if (entries.length === 0 && !hasCardContent(card)) report(card, 'empty-card', params);
+        for (const entry of entries) {
+          if (hasCardContent(entry)) continue;
+          const lang = attr(entry, 'xml:lang');
+          report(
+            entry,
+            'empty-entry',
+            lang === undefined ? params : { ...params, 'xml:lang': lang },
+          );
+        }
+      }
+    }
   },
 });
 
