@@ -47,6 +47,7 @@ import { OtherViews } from './OtherViews';
 import { ScoringView } from './scoring/ScoringView';
 import { PackagePanel } from './PackagePanel';
 import { PageView } from './PageView';
+import { CITOLAB_PREVIEW_FLAG, CitolabPreview } from './CitolabPreview';
 import { PreviewView } from './PreviewView';
 import { PropertiesPanel } from './PropertiesPanel';
 import { createSearchSources } from './searchSources';
@@ -810,7 +811,12 @@ function DocumentBody({ doc }: { doc: Doc }) {
     case 'page':
       return <PageView doc={doc} />;
     case 'preview':
-      return <PreviewView doc={doc} />;
+      // Spike: the Citolab player, behind a per-computer flag (ADR 0001, design step 11).
+      return flags.get(CITOLAB_PREVIEW_FLAG) ? (
+        <CitolabPreview doc={doc} />
+      ) : (
+        <PreviewView doc={doc} />
+      );
     case 'scoring':
       return <ScoringView doc={doc} />;
     default:

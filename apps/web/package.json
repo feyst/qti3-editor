@@ -18,6 +18,7 @@
   "dependencies": {
     "@qti3-editor/editor": "workspace:*",
     "@qti3-editor/platform": "workspace:*",
+    "@qti3-editor/preview-citolab": "workspace:*",
     "@qti3-editor/qti-model": "workspace:*",
     "@qti3-editor/ui": "workspace:*",
     "@tiptap/pm": "3.35.0",

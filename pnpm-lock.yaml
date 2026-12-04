@@ -239,6 +239,9 @@ importers:
       '@qti3-editor/platform':
         specifier: workspace:*
         version: link:../../packages/platform
+      '@qti3-editor/preview-citolab':
+        specifier: workspace:*
+        version: link:../../packages/preview-citolab
       '@qti3-editor/qti-model':
         specifier: workspace:*
         version: link:../../packages/qti-model

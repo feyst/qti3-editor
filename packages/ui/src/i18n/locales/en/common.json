@@ -312,7 +312,23 @@
     "startAgain": "Start again",
     "bar": "Preview as student",
     "noQuestion": "There is no question to try yet.",
-    "submit": "Check answer"
+    "submit": "Check answer",
+    "player": {
+      "onePlayer": "This is how one player shows the question. Another player may place and style things differently.",
+      "notRendered": "The player could not show this question.",
+      "compareTitle": "This player and the editor",
+      "variable": "Value",
+      "thisPlayer": "This player",
+      "engine": "The editor",
+      "same": "This player and the editor give the same score: {{score}}.",
+      "differs": "This player reports another score ({{player}}) than the editor ({{engine}}). Players can differ; the difference is logged.",
+      "failed": "This player could not score the answer ({{error}}). The score of the editor stands; this is logged.",
+      "notCompared": "The scores are not compared: the question has no scoring rules, or it draws its numbers and the player drew its own.",
+      "invalid": "The player calls this answer not valid: {{list}}.",
+      "feedback": "Feedback the player shows: {{shown}}. Not shown: {{hidden}}.",
+      "logged_one": "{{count}} difference between player and editor logged in this session.",
+      "logged_other": "{{count}} differences between player and editor logged in this session."
+    }
   },
   "result": {
     "title": "Result",

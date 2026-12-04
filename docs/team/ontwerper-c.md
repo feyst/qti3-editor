@@ -1,10 +1,7 @@
 ## Opdracht
-Ontwerpstap 11 (preview en validatie) als **variant C**, in
-`docs/ontwerpen/11-preview-validatie/variant-c/` met `bron/`. Brief en `spec-brief.md` (leidend) in
-`docs/ontwerpen/11-preview-validatie/`; ADR 0001, 0005, 0007, 0012, 0014, 0015, 0019, 0031. Engine uit
-`packages/qti-model` (`createItemSession`, RP/template, trace, `validate*`). Andere varianten niet
-bekijken. Niet committen. Zelfde opleverlat als stap 10 (zes paden met toetsenbord, axe, Chromium +
-WebKit, beide validators, `kaart.md`, `rationale.md`, `bron/README.md`).
+Spike voor de echte preview met Citolab `qti-components` (ADR 0001, ADR 0003) in `apps/web` achter
+een vlag: één item tekenen, antwoorden terug, score van onze engine ernaast (spec-brief stap 11 open
+punt 3). Notitie: `docs/ontwerpen/11-preview-validatie/citolab-spike.md`. Niet committen.
 
 ## Klaar
 - Stap 11 variant C: `index.html`, `kaart.md`, `rationale.md`, `bron/` (opgeleverd, zie Bezig).
@@ -26,15 +23,18 @@ outcomes en trace). Het scenario staat als zin boven de pagina en volledig in Pr
 heeft een tab *Checkup* (per soort of per vraag, "Fix all").
 
 ## Bezig
-Niets. Stap 11 variant C is opgeleverd aan de lead (2026-12-04), nog niet gecommit; de herstellingen
-van stap 9 C en 10 C evenmin.
-
-Stap 11 getest: `test-paths.mjs` (zes paden, alleen toetsenbord) en `test-extra.mjs` (axe op 17
-toestanden, licht en donker, plus alles buiten de paden) groen in Chromium en WebKit; 84
-XML-bestanden in `bron/out/` geldig met `validate.mjs` en `validate-xerces.mjs`.
+Niets. Opgeleverd aan de lead op 2026-12-04, niet gecommit:
+- Spike: `packages/preview-citolab/src/index.ts` (+ `css.d.ts`), `apps/web/src/shell/CitolabPreview.tsx`,
+  `playerLog.ts`, één regel in `Shell.tsx`, `apps/web/e2e/citolab-preview.spec.ts`, teksten
+  `preview.player.*` in `packages/ui/src/i18n/locales/en/common.json`, een blok in `apps/web/src/app.css`,
+  `apps/web/package.json` + `pnpm-lock.yaml` (workspace-link). Vlag: `qti3-editor.flag.citolabPreview`.
+  E2E groen in Chromium en WebKit (eigen poort: `E2E_PORT=4391 E2E_OUT=dist-e2e-citolab`).
+- Stap 10 C na de spec-check: AfA-meldingen volgens ADR 0015 (aanvulling 2026-12-04), elke taal van
+  de inhoud in `general/language` (PKG-06), vaste test voor "geen taal" (ADR 0038), volgorde van
+  problemen onafhankelijk van het model. Tests groen in beide engines, 74 bestanden geldig.
+- Stap 9 C: ADR 0040 (zie Klaar).
 
 ## Volgende stap
-Wachten op de jury of een nieuwe opdracht van de lead. Bij een vervolg op stap 11: `bron/README.md`
-zegt hoe je bouwt en test; de elf bevindingen voor model-dev, validatie en spec-analist staan in
-`rationale.md`. Niet in het prototype: de echte qti-components-player (stand-in), toetspreview,
-*suspended*, de melding bij een afwijkende player-score, oplossingen voor meer dan elf regels.
+Wachten op de lead. Vervolg op de spike: de lijst "Wat het de bouw kost" in `citolab-spike.md`,
+bovenaan onze sessie leidend maken (`createItemSession`, templatewaarden en schudvolgorde in de
+player zetten). Proefscripts van de spike staan alleen in de scratchpad en zijn niet nodig.

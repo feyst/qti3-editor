@@ -1817,3 +1817,25 @@ span.qe-flagged.qe-flag-error {
 .qe-doc {
   scroll-padding-top: calc(var(--qe-h-ctrl) * 2.5);
 }
+
+/* Spike: the Citolab player next to the editor's engine (flag citolabPreview). */
+.qe-player-compare {
+  max-width: 46rem;
+  margin: 1rem auto;
+}
+.qe-player-compare table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.qe-player-compare caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.25rem;
+}
+.qe-player-compare th,
+.qe-player-compare td {
+  text-align: left;
+  padding: 0.25rem 0.75rem 0.25rem 0;
+  border-bottom: 1px solid var(--qe-rule-strong);
+  font-weight: normal;
+}

@@ -3,6 +3,10 @@
  *
  * This is the only package allowed to import `@citolab/*` (ADR 0003): the library is
  * GPL-3.0-only, so it is loaded lazily and kept out of the MIT-only packages.
+ *
+ * Nothing here talks to the network: the item is handed over as XML text and rendered in the
+ * page. Files the item refers to (pictures, sound, PCI modules) are not resolved yet; see
+ * `docs/ontwerpen/11-preview-validatie/citolab-spike.md`.
  */
 
 /** Custom element that renders a single QTI assessment item. */
@@ -14,4 +18,151 @@ let loading: Promise<void> | undefined;
 export function loadPreviewRenderer(): Promise<void> {
   loading ??= import('@citolab/qti-components').then(() => undefined);
   return loading;
+}
+
+/** A feedback element of the item as the player has it after an attempt. */
+export interface PlayerFeedback {
+  kind: 'modal' | 'block' | 'inline';
+  outcomeIdentifier: string;
+  identifier: string;
+  shown: boolean;
+}
+
+/** What the player reports after an attempt. Values are lexical, as the player keeps them. */
+export interface PlayerResult {
+  /** False when the player threw while processing; `error` then says what. */
+  ok: boolean;
+  error?: string;
+  outcomes: Record<string, string | string[] | null>;
+  numAttempts: number | null;
+  feedback: PlayerFeedback[];
+}
+
+/** One item rendered by the player. */
+export interface PreviewItem {
+  /** The candidate's answers now, per response identifier; an empty list is "no answer". */
+  responses(): Record<string, string[]>;
+  /** Response identifiers of the interactions the player calls not valid (min-choices, …). */
+  invalid(): string[];
+  /** Ends the attempt: the player runs its own response processing. */
+  endAttempt(): PlayerResult;
+  /** Removes the item from the host. */
+  dispose(): void;
+}
+
+/** The parts of Citolab's item element this adapter uses. */
+interface PlayerVariable {
+  identifier: string;
+  value: string | string[] | null;
+  type: string;
+}
+interface PlayerItemElement extends HTMLElement {
+  variables: PlayerVariable[];
+  processResponse(countNumAttempts?: boolean, reportValidityAfterScoring?: boolean): boolean;
+  updateComplete?: Promise<unknown>;
+}
+interface PlayerInteractionElement extends HTMLElement {
+  validate?: () => boolean;
+}
+interface PlayerFeedbackElement extends HTMLElement {
+  showStatus?: string;
+}
+
+const STYLE_MARK = 'data-qti-preview-style';
+const BUILT_IN_RESPONSES = new Set(['numAttempts', 'duration']);
+const FEEDBACK_KINDS = {
+  'qti-modal-feedback': 'modal',
+  'qti-feedback-block': 'block',
+  'qti-feedback-inline': 'inline',
+} as const;
+
+/** The player's stylesheet, once per document. It is written in CSS layers, so the unlayered
+ * styles of the app win over it. */
+async function ensureStyles(doc: Document): Promise<void> {
+  if (doc.head.querySelector(`style[${STYLE_MARK}]`)) return;
+  const { default: css } = await import('@citolab/qti-components/item.css?inline');
+  if (doc.head.querySelector(`style[${STYLE_MARK}]`)) return;
+  const style = doc.createElement('style');
+  style.setAttribute(STYLE_MARK, '');
+  style.textContent = css;
+  doc.head.appendChild(style);
+}
+
+/**
+ * Renders one item in `host` with the Citolab player and returns a handle to read the answers
+ * and to end the attempt. `xml` is the item as the editor would save it.
+ */
+export async function mountPreviewItem(host: HTMLElement, xml: string): Promise<PreviewItem> {
+  await loadPreviewRenderer();
+  const { qtiTransformItem } = await import('@citolab/qti-components/qti-transformers');
+  await ensureStyles(host.ownerDocument);
+  const fragment = qtiTransformItem()
+    .parse(xml)
+    // The player shows catalog cards as ordinary text; they are support content, not item text.
+    .fn((doc) => {
+      for (const el of Array.from(doc.querySelectorAll('qti-catalog-info'))) el.remove();
+    })
+    .htmlDoc();
+  host.replaceChildren(fragment);
+  const item = host.querySelector<PlayerItemElement>(PREVIEW_ITEM_ELEMENT);
+  if (!item) throw new Error('The player rendered no qti-assessment-item.');
+  await item.updateComplete;
+
+  const variables = (): PlayerVariable[] => item.variables;
+  const feedback = (): PlayerFeedback[] =>
+    Array.from(
+      host.querySelectorAll<PlayerFeedbackElement>(Object.keys(FEEDBACK_KINDS).join(',')),
+    ).map((el) => ({
+      kind: FEEDBACK_KINDS[el.localName as keyof typeof FEEDBACK_KINDS],
+      outcomeIdentifier: el.getAttribute('outcome-identifier') ?? '',
+      identifier: el.getAttribute('identifier') ?? '',
+      shown: el.showStatus === 'on',
+    }));
+
+  return {
+    responses() {
+      const out: Record<string, string[]> = {};
+      for (const v of variables()) {
+        if (v.type !== 'response' || BUILT_IN_RESPONSES.has(v.identifier)) continue;
+        out[v.identifier] = v.value === null ? [] : Array.isArray(v.value) ? v.value : [v.value];
+      }
+      return out;
+    },
+    invalid() {
+      const out: string[] = [];
+      for (const el of Array.from(host.querySelectorAll<PlayerInteractionElement>('*'))) {
+        if (!el.localName.endsWith('-interaction') || typeof el.validate !== 'function') continue;
+        if (!el.validate()) out.push(el.getAttribute('response-identifier') ?? '');
+      }
+      return out;
+    },
+    endAttempt() {
+      let ok = true;
+      let error: string | undefined;
+      try {
+        item.processResponse();
+      } catch (e) {
+        // Seen with qti-custom-operator: the player throws and leaves its outcomes empty.
+        ok = false;
+        error = e instanceof Error ? e.message : String(e);
+      }
+      const outcomes: PlayerResult['outcomes'] = {};
+      let numAttempts: number | null = null;
+      for (const v of variables()) {
+        if (v.type === 'outcome') outcomes[v.identifier] = v.value;
+        if (v.identifier === 'numAttempts' && typeof v.value === 'string')
+          numAttempts = Number(v.value);
+      }
+      return {
+        ok,
+        ...(error === undefined ? {} : { error }),
+        outcomes,
+        numAttempts,
+        feedback: feedback(),
+      };
+    },
+    dispose() {
+      host.replaceChildren();
+    },
+  };
 }
