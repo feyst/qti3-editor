@@ -49,3 +49,35 @@ aria-label/data-ssml op een omhullend element"). Zie
   `m:math` (nu vangt alleen de XSD-validator het).
 - Plakken van MathML met zulke attributen (bijv. uit een webpagina): het attribuut verhuist naar
   een span, met melding.
+
+## Aanvulling 2026-12-04: de kaart `spoken` en `data-reading-type`
+
+Aanleiding: spec-check van `readAs` (`packages/qti-model/src/read-as.ts`).
+
+**Wat de spec zegt.**
+- Een kaart `spoken` komt in twee rollen voor. Als **aanvulling**: "Add supplemental content to be read
+  aloud by referencing a catalog" (`impl` §5.2.1, §5.2.7.6). Als **alternatief** voor de inhoud zelf:
+  ingesproken audio in een `spoken`-kaart, als vervanging van wat de stem anders voorleest (`impl`
+  §5.2.8.3). Welke rol een kaart heeft, **legt de spec niet vast**.
+- Beide voorbeelden zetten de inhoud per lezer in een `qti-card-entry` met
+  `data-reading-type="computer-read-aloud"` of `"screen-reader"` (`impl` §5.2.7.6, §5.2.8.3). Het
+  `spoken`-support van de PNP heeft beide reading-types (`impl` §5.2.1.1).
+
+**Besluit.**
+1. Bij een **formule** (punt 5) is de `spoken`-kaart een alternatief: de stem zegt de kaarttekst in
+   plaats van de formule. Volgorde: kaart `spoken`, dan `alttext`, dan de tekst van de MathML-tokens.
+   Dat is wat `readAs` doet.
+2. Bij **andere inhoud** leest `readAs` de kaart ook als alternatief. Dat is een lezing, want de spec
+   onderscheidt de twee rollen niet in de XML. De editor noemt de kaart daarom "Text to read aloud
+   instead". Een kaart die als aanvulling bedoeld was (§5.2.7.6), toont Simulate PNP dus als
+   vervanging. Op de 1EdTech-lijst.
+3. **Keuze van de entry** binnen een `spoken`-kaart, in deze volgorde:
+   - eerst `data-reading-type` gelijk aan de lezer;
+   - dan een entry zonder `data-reading-type`;
+   - daarbinnen de bestaande volgorde: `xml:lang`, dan `default="true"`, dan de eerste.
+
+   Een entry met het andere reading-type wordt nooit gekozen. Een kaart of entry zonder
+   `data-reading-type` geldt voor **beide** lezers, ook `screen-reader`.
+4. Catalogi erven niet: een kaart hoort bij het element met `data-catalog-idref`. Een nakomeling met
+   een eigen verwijzing heeft zijn eigen kaarten. De spec beschrijft geen overerving (`impl`
+   §3.7.10.2); dit volgt uit het verwijzen zelf.

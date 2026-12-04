@@ -75,6 +75,8 @@ Beantwoorde vragen verhuizen naar `docs/besluiten/`. Alle vragen behalve 14 zijn
     de namen zonder `data-` noemen (ADR 0047: wij schrijven de `data-`-vorm en lezen beide).
     Item-sessie (ADR 0033, aanvulling 2026-12-04): of feedback tussen pogingen getoond wordt bij
     `max-attempts="0"` (§7.19.1 noemt alleen "greater than 1"); wij lezen ja.
+    Kaart `spoken` (ADR 0039, aanvulling): aanvulling (impl §5.2.7.6) of alternatief (§5.2.8.3)?
+    De XML onderscheidt het niet; wij lezen alternatief.
     LOM (ADR 0038, aanvulling): of `general/language` een taal mag bevatten die geen document in het
     pakket gebruikt (`md§2.7.1.3` eist een waarde per gebruikte taal en zegt niets over extra waarden).
     Printed variable (ADR 0035): de opmaak van een float zonder `format` is niet vastgelegd (`%g`
