@@ -50,7 +50,7 @@ Alles in *Properties of this sitting*; wat er het meest toe doet ook in de zin b
 |---|---|
 | Standaardscenario los item (ADR 0015) | de eerste alinea van Properties: de spec-defaults, met feedback, review en solution aan; de zin boven de pagina zegt het |
 | `max-attempts` (1, n, 0 = onbeperkt; genegeerd bij adaptief) | *Rules of the sitting* › *Attempts*; ook in de zin. Bij een adaptieve vraag: "until it is right (this question repeats itself)" |
-| `show-feedback` | ☑ *Show feedback after the last attempt* |
+| `show-feedback` | ☑ *Show feedback after the last attempt*. Uit (ADR 0033, aanvulling 2026-12-04): tijdens de pogingen vóór de laatste blijft feedback komen; na de laatste geen pop-up, en de tekst zoals bij het begin van een poging (naar de beginwaarden van de outcomes). Bij één poging zeggen Properties en de zin: "No feedback: there is only one attempt and feedback after it is off." Bij een adaptieve vraag met review aan: "feedback stays, whatever this says". |
 | `allow-review` | ☑ *Let the student look back (review)* |
 | `show-solution` | ☑ *Let the student see the solution* |
 | `validate-responses` | ☐ *Refuse an answer that is not valid* |
@@ -91,7 +91,7 @@ ingevuld in *Rules of the sitting* in plaats van instelbaar.
 | Onderdeel | Waar |
 |---|---|
 | Laag 1, XSD (`checkSerializable`) | kaartje met rechtsboven "not valid QTI"; *Why*: "The file would not be valid QTI" |
-| Laag 2, regelcatalogus (`validate`, 88 regels) | kaartje; soort in gewone woorden (*Picture without a description*), de zin van het model |
+| Laag 2, regelcatalogus (`validate`; het actuele aantal regels staat in `docs/validatieregels.md`) | kaartje; soort in gewone woorden (*Picture without a description*), de zin van het model |
 | Laag 3, preview-signalen (`previewSignals`: FB-01, onhaalbare constraint, NULL-score, niet voorvertoonbaar) | kaartje met rechtsboven "seen while trying"; filter *Seen while trying* |
 | Upgrade van 3.0.0 (ADR 0006) | eigen soort *Updated*; filter *Updates*; telt niet mee als fout of waarschuwing |
 | Ernst | *Error* (rood), *Warning* (amber), *Note*, *Updated*; rand van het kaartje, golflijn in de pagina, teller in pakketpaneel en statusbalk |

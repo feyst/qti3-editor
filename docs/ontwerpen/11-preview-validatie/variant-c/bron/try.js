@@ -33,6 +33,7 @@ function start(why) {
   var d = S.by[T.path], root = T.root = sitRoot(d), vars = ctxValues();
   T.stale = false; T.events = []; T.log = []; T.resp = {}; T.attempts = []; T.msgs = {}; T.state = 'open'; T.hist = []; T.err = '';
   try { T.ses = QtiRp.createItemSession(root, { random: QtiRp.seededRandom(T.seed), maxAttempts: T.sc.max, variables: vars, trace: function (e) { T.events.push(e); } }); } catch (e) { T.ses = null; T.err = e.message || String(e); }
+  T.first = T.ses ? Object.assign({}, T.ses.outcomes) : {};
   var sig = []; try { sig = QtiRp.previewSignals(root, { attempts: [], random: QtiRp.seededRandom(T.seed), variables: vars }).filter(function (s) { return s.kind === 'template-constraint-unsatisfiable' || s.kind === 'not-previewable'; }); } catch (e) { /* said by T.err */ }
   T.unsat = sig.filter(function (s) { return s.kind === 'template-constraint-unsatisfiable'; })[0] || null;
   T.order = {}; var shuffled = [];
@@ -62,10 +63,19 @@ function shortText(el) { var t = textOf(el).replace(/\s+/g, ' ').trim(); return 
 function fbKind(el) { return el.name === 'qti-modal-feedback' ? 'pop-up' : el.name === 'qti-feedback-inline' ? 'remark in the text' : 'block'; }
 function feedbacks(root) { var out = []; walk(root, function (e) { if (e.name === 'qti-modal-feedback' || e.name === 'qti-feedback-block' || e.name === 'qti-feedback-inline') out.push(e); }); return out; }
 /* the player's part: a feedback shows when its outcome holds its identifier (or does not, for show-hide="hide") */
-function visible(el) {
-  if (!T.ses || !T.attempts.length) return false; if (T.state !== 'open' && !T.sc.feedback) return false;
-  var v = T.ses.outcomes[el.attributes['outcome-identifier']], has = v != null && v.cardinality !== 'record' && (v.cardinality === 'single' ? [v.value] : v.value).some(function (s) { return String(s) === el.attributes.identifier; });
+/* show-feedback="false" counts after the last attempt only, and not for an adaptive question that may be looked back at
+   (info§7.19.1-7.19.3, ADR 0033 addition of 2026-12-04) */
+function fbOff() { return !!T.ses && T.state !== 'open' && !T.sc.feedback && !(adaptive() && T.sc.review); }
+function holds(el, outcomes) {
+  var v = outcomes[el.attributes['outcome-identifier']], has = v != null && v.cardinality !== 'record' && (v.cardinality === 'single' ? [v.value] : v.value).some(function (s) { return String(s) === el.attributes.identifier; });
   return el.attributes['show-hide'] === 'hide' ? !has : has;
+}
+function visible(el) {
+  if (!T.ses) return false;
+  /* before the first attempt, and after the last one when feedback is off: no pop-up, and the text as at the start of an
+     attempt, which is what the starting values of the results show */
+  if (!T.attempts.length || fbOff()) return el.name !== 'qti-modal-feedback' && holds(el, T.first || {});
+  return holds(el, T.ses.outcomes);
 }
 function validityWords(x) {
   var n = x.got, lim = x.limit;
@@ -87,7 +97,7 @@ function handIn(endRid) {
   var fb = feedbacks(T.root).map(function (el) { var p = paths(d).of.get(elAt(d, pathIn(el))) || pathIn(el), s = sig.filter(function (x) { return x.kind === 'feedback-not-shown' && x.path === p; })[0]; return { path: p, kind: fbKind(el), text: shortText(el), shown: visible(el), outcome: el.attributes['outcome-identifier'], identifier: el.attributes.identifier, hide: el.attributes['show-hide'] === 'hide', sig: s || null }; });
   var score = res.outcomes.SCORE, right = score != null && score.value > 0;
   T.hist.push(endRid ? 'hint' : right ? 'right' : 'wrong');
-  T.log.push({ k: 'attempt', n: res.attempt, counted: res.counted, hint: !!endRid, answers: answers, inv: inv, before: before, outcomes: res.outcomes, ev: T.events.slice(from), fb: fb, nullScore: sig.some(function (x) { return x.kind === 'null-score'; }), closed: res.closed, num: T.ses.numAttempts, status: T.ses.completionStatus, duration: td ? T.ses.duration : null, messages: res.messages || [], fbOff: res.closed && !T.sc.feedback });
+  T.log.push({ k: 'attempt', n: res.attempt, counted: res.counted, hint: !!endRid, answers: answers, inv: inv, before: before, outcomes: res.outcomes, ev: T.events.slice(from), fb: fb, nullScore: sig.some(function (x) { return x.kind === 'null-score'; }), closed: res.closed, num: T.ses.numAttempts, status: T.ses.completionStatus, duration: td ? T.ses.duration : null, messages: res.messages || [], fbOff: fbOff() });
   var shown = fb.filter(function (f) { return f.shown; });
   return (endRid ? 'Hint asked; it does not count as an attempt. ' : 'Attempt ' + T.ses.numAttempts + ' handed in. ') + 'Score ' + show(score) + '. ' + (shown.length ? 'Shown: ' + shown.map(function (f) { return f.kind + ' ' + q(f.text); }).join(', ') + '.' : 'No feedback shown.') + (res.closed ? ' The sitting is closed.' : '');
 }

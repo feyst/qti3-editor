@@ -32,6 +32,12 @@ Niets. Opgeleverd aan de lead op 2026-12-04, niet gecommit:
 - Stap 10 C na de spec-check: AfA-meldingen volgens ADR 0015 (aanvulling 2026-12-04), elke taal van
   de inhoud in `general/language` (PKG-06), vaste test voor "geen taal" (ADR 0038), volgorde van
   problemen onafhankelijk van het model. Tests groen in beide engines, 74 bestanden geldig.
+- Stap 10 C, daarna nog (ADR 0038, aanvulling 2026-12-04): een etiket dat met het pakket binnenkwam
+  krijgt de talen van de inhoud pas via de oplossing van PKG-06 (*Add the languages the package uses*)
+  of als de auteur de taal instelt; pakkettaal eerst. Getest in beide engines.
+- Stap 11 C, na de commit van de lead: `show-feedback` volgens ADR 0033 (aanvulling 2026-12-04) in
+  `bron/try.js` en `bron/ui.js`, tests erbij, kaart en rationale bijgewerkt. Beide testscripts groen
+  in beide engines, 84 bestanden geldig met beide validators.
 - Stap 9 C: ADR 0040 (zie Klaar).
 
 ## Volgende stap

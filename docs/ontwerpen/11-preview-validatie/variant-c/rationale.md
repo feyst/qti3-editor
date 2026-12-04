@@ -64,7 +64,7 @@ stays after the last attempt · no support") en volledig in Properties. Het pakk
 - Toetspreview (ADR 0015, spec-brief §3) en de toestand *suspended*.
 - De melding bij een score die afwijkt van die van de player (open punt 3): er is hier geen tweede
   score om mee te vergelijken. De plek staat in de kaart.
-- Oplossingen voor alle 88 regels: het prototype heeft er elf; de rest heeft *Show where* en *Why*.
+- Oplossingen voor alle regels van de catalogus: het prototype heeft er elf; de rest heeft *Show where* en *Why*.
 - De pagina is in Page alleen-lezen, op de oplossingen en *Valid answer* na.
 
 ## Bevindingen voor het model en de spec
@@ -75,7 +75,8 @@ en `seededRandom`.
 
 **model-dev**
 
-1. Er is niets dat zegt of een antwoord geldig is (`validate-responses`, `info§7.19.7`). Voorstel
+1. *(Achterhaald: het model heeft sinds 2026-12-04 `checkResponses`; het prototype gebruikt nog het
+   eigen voorstel.)* Er is niets dat zegt of een antwoord geldig is (`validate-responses`, `info§7.19.7`). Voorstel
    `responseValidity(item, responses)` met signatuur en gedrag in `bron/engine-entry.ts`; `match-min`
    en `min-plays` ontbreken er nog in.
 2. Er is geen optie om één templatewaarde vast te zetten (ADR 0014 "Lock values"). Het prototype
@@ -106,11 +107,12 @@ en `seededRandom`.
 
 **spec-analist**
 
-10. De brief noemt 88 regels, de spec-brief 67, `spec/rules/catalog.json` heeft er nu 92. De kaart zegt "88" zoals
-    de brief.
-11. `show-feedback` uit: het prototype verbergt alle feedback zodra de afname gesloten is en toont
-    hem tijdens de pogingen ervoor. Of dat de bedoeling van `info§7.19` is ("na de laatste poging"),
-    is een vraag.
+10. *(Beantwoord.)* De regelaantallen zijn gelijkgetrokken in de brief en de spec-brief; de kaart
+    verwijst naar `docs/validatieregels.md` in plaats van een getal te noemen.
+11. *(Beantwoord: ADR 0033, aanvulling 2026-12-04, en zo gebouwd.)* `show-feedback` uit zegt niets
+    over de pogingen vóór de laatste. Na de laatste komt er geen pop-up en staat de tekst zoals bij
+    het begin van een poging. Bij één poging ziet de kandidaat nooit feedback, en de preview zegt
+    dat. Bij een adaptieve vraag met review aan wordt het genegeerd.
 
 ## Spec-paragrafen
 

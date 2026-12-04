@@ -83,7 +83,12 @@ try {
   await K('Enter'); ok('again: the same check', (await act()) === 'ck-solve'); await K('Enter');
   ok('“Solve it first” opens the question at its right answer; a band says what is wrong', /^ch-/.test(await act()) && /there is no such choice\. Mark the right answer below/.test(await p.textContent('#pb-0')), await act());
   await K('ArrowDown'); const m5b = await live();
-  ok('marking the right answer solves it', /is the right answer now/.test(m5b) && (await probs()) === '' && /<qti-value>[ABCD]<\/qti-value>/.test(await xml('items/q6.xml')), m5b + ' ' + await probs());
+  ok('marking the right answer solves it', /is the right answer now/.test(m5b) && (await probs()) === 'PKG-06:langs' && /<qti-value>[ABCD]<\/qti-value>/.test(await xml('items/q6.xml')), m5b + ' ' + await probs());
+  // the label of the package came in with the zip: it is not changed silently when a question gets another language (ADR 0038)
+  ok('the incoming label of the package still names one language', (await manifest()).match(/<metadata>[\s\S]*?<\/lom:general>/)[0].match(/<lom:language>/g).length === 1);
+  await K('F8'); ok('F8: the labels do not name every language; the solution is one button', (await act()) === 'fx-0-a' && /do not name every language the questions use/.test(await p.textContent('#at-0')) && /Missing: Nederlands/.test(await p.textContent('#at-0')) && (await focusText()) === 'Add the languages the package uses', await p.textContent('#at-0'));
+  await K('Enter'); const mg = (await manifest()).match(/<metadata>[\s\S]*?<\/lom:general>/)[0];
+  ok('solved: the language of the package first, then the other languages in use', (await probs()) === '' && /<lom:language>en<\/lom:language>\s*<lom:language>nl<\/lom:language>/.test(mg), mg);
   await K('Control+Shift+S'); ok('the check finds nothing wrong; the default is to save', /Nothing wrong\. Every file is valid QTI 3\.0\.1/.test(await p.textContent('#dlg')) && (await act()) === 'ck-save'); await K('Enter');
   ok('saved', /Saved as .*\.zip: \d+ files, all valid QTI 3\.0\.1/.test(await live()), await live()); s = await save('clean');
   console.log('  paths: ' + await done());

@@ -63,9 +63,19 @@ ok('the scorer’s note is hidden from a student', !/One point for/.test(await t
 await p.selectOption('#sc-view', 'scorer'); await p.waitForTimeout(40); ok('looking as the scorer shows it', /Only for: the scorer One point for “the moon”/.test(await text('#page')), await text('#page'));
 await p.selectOption('#sc-view', 'candidate'); await p.waitForTimeout(40);
 await p.click('#sc-fb'); await p.waitForTimeout(40);
+ok('one attempt and feedback off: Properties and the sentence say the student never sees feedback (ADR 0033)', /No feedback: there is only one attempt and feedback after it is off\./.test(await text('#sc-fb-note')) && /no feedback: there is only one attempt and feedback after it is off/.test(await text('#sent')), await text('#sent'));
 await p.click('#c-RESPONSE-wind'); await K('Control+Enter');
 ok('feedback off after the last attempt: nothing shows, and the margin says that is why', !/Not yet\. Think/.test(await text('#page')) && /Not shown: block .* feedback is off after the last attempt in this sitting/.test(await text('#margin')), await text('#margin'));
 await p.click('#sc-fb'); await p.waitForTimeout(40); ok('turned on again: it shows', /Not yet\. Think/.test(await text('#page')));
+// feedback off says nothing about the attempts before the last one (info§7.19.1)
+await p.selectOption('#se-max', '2'); await p.waitForTimeout(40); await p.click('#sc-fb'); await p.waitForTimeout(40);
+ok('two attempts and feedback off: no "never" note', !(await p.$('#sc-fb-note')) && /feedback goes after the last attempt/.test(await text('#sent')), await text('#sent'));
+await p.click('#c-RESPONSE-wind'); await K('Control+Enter');
+ok('after the first of two attempts the feedback shows, although feedback is off', /Not yet\. Think/.test(await text('#page')) && /Shown: block/.test(await text('#margin')), await text('#margin'));
+await p.click('#c-RESPONSE-sun'); await K('Control+Enter');
+ok('after the last attempt it is gone', !/Not yet\. Think/.test(await text('#page')) && /feedback is off after the last attempt in this sitting/.test(await text('#margin')));
+await p.click('#sc-fb'); await p.waitForTimeout(40); await p.selectOption('#se-max', '1'); await p.waitForTimeout(40);
+await p.click('#c-RESPONSE-wind'); await K('Control+Enter');
 await axe('trying, closed, with the log'); await shot('try-closed');
 await p.click('#sc-rev'); await p.waitForTimeout(40); ok('review not allowed: no button for it', !(await p.$('#b-review')) && !!(await p.$('#b-solution')));
 await p.click('#sc-rev'); await p.waitForTimeout(40);

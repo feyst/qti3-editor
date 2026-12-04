@@ -83,7 +83,7 @@ function labelHtml(key) {
   if (isDoc || isPkg) {
     if (!other) left += fT(f + 'title', 'Title', auto.title, function (v) { v = v.trim(); if (!v) return { err: 'A title cannot be empty.' }; if (isPkg) S.pkgMeta.title = v; else setDoc(key, function (root) { root.attributes.title = v; }); S.titled = 1; return isPkg ? '' : 'The title is changed in the ' + kindWord(key) + ' itself; the label follows it.'; }, { help: isPkg ? '' : 'This is the title of the ' + kindWord(key) + ' itself. The label always says the same.', qn: isPkg ? 'lom:general/title' : (I.docs.get(key).root.name + '/@title = lom:general/title (PKG-04)') });
     else { var td = { k: 'title', kind: 'lang' }; left += fT(f + 'title', 'Title', lineValue(L, td, lg), function (v) { setLine(L, td, lg, '', v); }, { ph: auto.title, qn: 'lom:general/title/string language="' + lg + '"' }); }
-    if (!other) left += fS(f + 'lang', 'Language', prim, prim ? LANGS : [['', 'Not stated']].concat(LANGS), function (v) { if (isPkg) S.pkgMeta.lang = v; else setDoc(key, function (root) { root.attributes['xml:lang'] = v; }); if (S.lang[key]) delete S.lang[key]; S.langed = 1; return (isPkg ? 'The package' : 'The ' + kindWord(key)) + ' is in ' + langName(v) + '.'; }, { qn: isPkg ? 'lom:general/language' : '@xml:lang = lom:general/language' });
+    if (!other) left += fS(f + 'lang', 'Language', prim, prim ? LANGS : [['', 'Not stated']].concat(LANGS), function (v) { S.langAuto[key] = 1; if (isPkg) S.pkgMeta.lang = v; else setDoc(key, function (root) { root.attributes['xml:lang'] = v; }); if (S.lang[key]) delete S.lang[key]; S.langed = 1; return (isPkg ? 'The package' : 'The ' + kindWord(key)) + ' is in ' + langName(v) + '.'; }, { qn: isPkg ? 'lom:general/language' : '@xml:lang = lom:general/language' });
   }
   LINES.filter(function (d) { return d.common && (isDoc || isPkg || d.k !== 'kind') && !(d.k === 'kind' && k === 'stim'); }).forEach(function (d) { if (other && !(d.kind === 'lang' || d.kind === 'langlist')) return; left += commonLine(L, d, lg, prim, f); });
   if (k === 'item' && !other) {
@@ -178,6 +178,7 @@ function attnHtml(at) {
       on(f + 's', function (v) { if (!v) return; repoint(p.path, v); S.solved.missing = 1; S.focus = 'attn-h'; return q(titleOf(p.at)) + ' now shows ' + q(base(v)) + '.'; });
       fx = btn('fix-add', p.path, 'Add the file…', 'kbtn', f + 'a') + sel(f + 's', '', [['', 'Use a file from the package…']].concat(pics.map(function (x) { return [x, base(x)]; })), { label: 'Use a file from the package instead of ' + base(p.path) }) + btn('fix-unlink', p.path, 'Take it out of the ' + kindWord(p.at), 'kbtn', f + 'c'); }
     else if (p.type === 'listed') fx = btn('fix-add', p.path, 'Add the file…', 'kbtn', f + 'a') + btn('fix-unlist', p.path, 'Take it off the list', 'kbtn', f + 'b');
+    else if (p.type === 'langs') fx = btn('fix-langs', '', 'Add the languages the package uses', 'kbtn', f + 'a') + '<span class="muted">Missing: ' + esc(p.langs.map(langName).join(', ')) + '. After this the editor keeps the list right.</span>';
     else if (p.at) fx = btn('open-doc', p.at, 'Open the ' + kindWord(p.at), 'kbtn', f + 'a');
     return '<li id="at-' + i + '">' + '<span class="' + p.sev + '">' + svg(p.sev === 'e' ? 'i-error' : 'i-warn') + '</span><span><span class="sr">' + (p.sev === 'e' ? 'Error: ' : 'Warning: ') + '</span>' + esc(p.text) + ' ' + qn(p.rule + (p.path ? ' · ' + p.path : '')) + '</span><span class="fixes">' + fx + '</span></li>'; }).join('') + '</ul>';
 }
@@ -341,6 +342,7 @@ var A = {
   /* not right yet */
   'fix-remove': function (p) { change(function () { removePath(p); }); S.solved.stray = 1; afterSolve(); S.focus = 'attn-h'; tell(q(base(p)) + ' is removed from the package. Ctrl+Z puts it back.'); },
   'fix-keep': function (p) { change(function () { listFile(p); S.added[p] = 0; }); S.solved.stray = 1; afterSolve(); reveal(p); S.focus = 'ln-' + rid(p); tell(q(base(p)) + ' stays in the package and is on the list now, as “not used yet”.'); },
+  'fix-langs': function () { change(function () { S.langAuto.all = 1; }); afterSolve(); S.focus = 'attn-h'; tell('Every language the questions use is named in the labels now. The editor keeps that list right from here on.'); },
   'fix-add': function (p) { dlgSupply(p); }, 'fix-unlist': function (p) { change(function () { QtiRp.removeFile(S.pkg, p); }); S.focus = 'attn-h'; tell(q(base(p)) + ' is taken off the list.'); },
   'fix-unlink': function (p) { var us = users(p).filter(function (u) { return idx().docs.has(u); }); change(function () { unlink(p); QtiRp.removeFile(S.pkg, p); }); S.solved.missing = 1; afterSolve(); S.focus = 'attn-h'; tell('The missing ' + (MEDIA[ext(p)] ? 'picture' : 'file') + ' is taken out of ' + nameList(us) + '.'); },
   'supply-go': function (p) { var v = $('#dlg input[name="sf"]:checked').value, us = users(p).filter(function (u) { return idx().docs.has(u); }), png = Uint8Array.from(atob(FIX.PNG), function (c) { return c.charCodeAt(0); });

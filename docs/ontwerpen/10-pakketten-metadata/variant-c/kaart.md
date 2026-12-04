@@ -106,7 +106,7 @@ en wordt wel geschreven; komt het binnen, dan staat het als regel in het etiket 
 | `general` | |
 | – `identifier` › `catalog`, `entry` | automatisch: *Identifier* (entry = identifier van de vraag). Extra: *Add a line* › *Number in another system* (System, Number) |
 | – `title` › `string` | *Title* (is de titel van het document zelf; PKG-04). In een tweede taal een eigen veld. |
-| – `language` | *Language* (is `xml:lang` van het document); elke taal van het etiket en elke taal die in het document voorkomt komt erbij, bij het pakket elke taal van elk document (`md§2.7.1.3`, regel PKG-06). Staat er nergens een taal, dan wordt er geen geschreven (ADR 0038). |
+| – `language` | *Language* (is `xml:lang` van het document); elke taal van het etiket komt erbij. Elke taal die in het document voorkomt ook (bij het pakket: van elk document, de taal van het pakket eerst; `md§2.7.1.3`, regel PKG-06): meteen in een etiket dat de editor zelf maakte, en in een etiket dat met het pakket binnenkwam pas nadat de auteur de taal instelt of bij *Not right yet* kiest voor *Add the languages the package uses*. Daarna houdt de editor de lijst bij. Staat er nergens een taal, dan wordt er geen geschreven (ADR 0038, aanvulling 2026-12-04). |
 | – `description` | *Description* |
 | – `keyword` | *Keywords* (komma's) |
 | – `coverage` | *Add a line* › *Time, place or culture it is about* |

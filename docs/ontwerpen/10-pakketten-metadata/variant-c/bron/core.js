@@ -21,7 +21,7 @@ var SCHEMAS = ['QTI Package', 'QTI Item Bank', 'QTI Test Bank', 'QTI Object Bank
 
 /* ---------- state ---------- */
 var S, H = {}, IDX = null, PROBS = null;
-function fresh() { return { pkg: null, name: '', loose: null, labels: {}, pkgMeta: { title: '', lang: '' }, report: null, tabs: [{ t: 'list' }], cur: 0, open: {}, more: {}, ids: {}, nid: 0, filter: '', show: 'all', fold: {}, tick: {}, row: null, col: 'name', view: 'page', lang: {}, saved: null, changed: false, undo: null, rev: 0, added: {}, rename: null, confirm: null, navFilter: '', arr: {}, glm: {}, done: {}, solved: {}, limit: {}, exported: null, msg: '' }; }
+function fresh() { return { pkg: null, name: '', loose: null, labels: {}, pkgMeta: { title: '', lang: '' }, report: null, tabs: [{ t: 'list' }], cur: 0, open: {}, more: {}, ids: {}, nid: 0, filter: '', show: 'all', fold: {}, tick: {}, row: null, col: 'name', view: 'page', lang: {}, saved: null, changed: false, undo: null, rev: 0, added: {}, rename: null, confirm: null, langAuto: {}, navFilter: '', arr: {}, glm: {}, done: {}, solved: {}, limit: {}, exported: null, msg: '' }; }
 S = fresh();
 var QN = false, DONE = {};
 function done(k) { DONE[k] = 1; $$('#path li').forEach(function (l) { l.classList.toggle('done', !!DONE[l.dataset.s]); }); }
@@ -65,7 +65,7 @@ function isStray(p) { return !idx().listed[p]; }
 
 /* ---------- problems: the model's validation, in the words of the packing list ---------- */
 function mapProblems(val, docs, title) {
-  var out = [], seen = {};
+  var out = [], seen = {}, langs = [];
   val.forEach(function (list, path) {
     list.concat(docs.get(path) ? QtiRp.checkSerializable(docs.get(path)) : []).forEach(function (p) {
       var key = p.messageKey.replace('validation.', ''), o = { sev: p.severity === 'error' ? 'e' : p.severity === 'warning' ? 'w' : 'n', rule: p.ruleId, key: key, text: QtiRp.formatMessage(p), at: path === 'imsmanifest.xml' ? null : path, type: 'doc' }, pr = p.params || {};
@@ -73,6 +73,7 @@ function mapProblems(val, docs, title) {
       else if (key === 'PKG-01.referenced-file-missing') { o.type = 'missing'; o.at = pr.document !== undefined ? String(pr.document) : path; o.path = String(pr.path); o.text = q(title(o.at)) + ' shows ' + q(base(o.path)) + ', which is not in the package.'; }
       else if (key === 'PKG-01.file-missing') { o.type = 'listed'; o.path = String(pr.href); o.text = q(base(o.path)) + ' is on the list of the package, but the file is not there.'; }
       else if (/^(STIM-01|TEST-07|CAT-03)\.file-missing$/.test(key)) { o.type = 'missing'; o.path = QtiRp.resolvePackagePath(path, String(pr.href)) || String(pr.href); o.text = q(title(path)) + ' uses ' + q(base(o.path)) + ', which is not in the package.'; }
+      else if (p.ruleId === 'PKG-06') { o.type = 'langs'; o.at = null; String(pr.languages || '').split(/\s+/).forEach(function (l) { if (l && langs.indexOf(l) < 0) langs.push(l); }); o.langs = langs; o.text = 'The labels in the list of the package do not name every language the questions use.'; }
       else if (key === 'AUTH-11.unknown-or-reversed' && o.at) o.text = q(title(o.at)) + ': the right answer is set to ' + q(String(pr.value)) + ', and there is no such choice. No student can get it right.';
       else if (o.at) o.text = q(title(o.at)) + ': ' + o.text;
       var k = o.type + '|' + (o.path || '') + '|' + (o.at || '') + '|' + (o.type === 'doc' ? o.text : ''); if (seen[k]) return; seen[k] = 1; out.push(o);
@@ -81,7 +82,7 @@ function mapProblems(val, docs, title) {
   /* a missing file that a question shows is one thing to solve, not two */
   out = out.filter(function (o) { return !(o.type === 'listed' && out.some(function (m) { return m.type === 'missing' && m.path === o.path; })); });
   /* errors first; within a severity the files of the package before what is inside a document. The order does not depend on the order the model reports in. */
-  var rank = { e: 0, w: 1, n: 2 }, kind = { missing: 0, listed: 1, stray: 2, doc: 3 }; out.forEach(function (o, i) { o.n = i; });
+  var rank = { e: 0, w: 1, n: 2 }, kind = { missing: 0, listed: 1, stray: 2, langs: 3, doc: 4 }; out.forEach(function (o, i) { o.n = i; });
   return out.sort(function (a, b) { return rank[a.sev] - rank[b.sev] || kind[a.type] - kind[b.type] || a.n - b.n; });
 }
 function probs() {
@@ -119,10 +120,14 @@ function setMeta(el, label, auto, always) {
   if (!m.children.some(function (c) { return c.kind === 'element'; })) el.children = el.children.filter(function (c) { return c !== m; });
 }
 function manualOf(L) { var modes = []; if (L.manual.human) modes.push('human'); if (L.manual.machine) modes.push('externalmachine'); var o = { scoringMode: modes }; if (L.manual.vendor.trim()) o.toolVendor = L.manual.vendor.trim(); return o; }
+/* A label that came in with the package gets the languages of the content only when the author asks for it (the solution of
+   PKG-06, or setting the language); from then on the editor keeps the list. A label the editor made itself gets them at once
+   (ADR 0038, addition of 2026-12-04; ADR 0041). */
+function langsOf(key, auto) { var L = labelOf(key); if (L.hadLom && !S.langAuto.all && !S.langAuto[key]) { auto = Object.assign({}, auto); delete auto.used; } return auto; }
 /* the labels are written into the manifest: QTI metadata by the model (from the question), LOM and curriculum standards from the label */
 function syncLabels() {
   var I = idx(), root = S.pkg.manifest.root;
-  setMeta(root, labelOf(''), pkgAuto(), !!S.pkgMeta.title);
+  setMeta(root, labelOf(''), langsOf('', pkgAuto()), !!S.pkgMeta.title);
   I.res.forEach(function (r) {
     var p = hrefPath(r), k = I.kind[p]; if (!p || !S.pkg.files.has(p)) return; var L = labelOf(p);
     if (k === 'item') {
@@ -130,7 +135,7 @@ function syncLabels() {
       var m = metaEl(r.element); if (m) m.children = m.children.filter(function (c) { return !(c.kind === 'element' && c.ns === QTIM_NS); });
       QtiRp.refreshItemMetadata(S.pkg, r.identifier, I.docs.get(p).root, manualOf(L));
     }
-    setMeta(r.element, L, autoOf(p), k === 'item' || k === 'test');
+    setMeta(r.element, L, langsOf(p, autoOf(p)), k === 'item' || k === 'test');
   });
 }
 function snap() { S.undo = { manifest: structuredClone(S.pkg.manifest), files: new Map(S.pkg.files), labels: structuredClone(S.labels), pkgMeta: Object.assign({}, S.pkgMeta), ids: Object.assign({}, S.ids), tick: Object.assign({}, S.tick), tabs: S.tabs.slice(), cur: S.cur, solved: Object.assign({}, S.solved), added: Object.assign({}, S.added) }; }
@@ -203,7 +208,7 @@ function openPackage(name, map) {
   /* the label of the package and of every line */
   var lomOf = function (el) { var m = metaEl(el); return m ? m.children.filter(function (c) { return c.kind === 'element' && c.ns === LOM_NS; })[0] : null; }, plom = lomOf(root), gen = plom && Label.kids(plom, 'general')[0], t = gen && Label.kids(gen, 'title')[0], s = t && Label.kids(t, 'string')[0], lg = gen && Label.kids(gen, 'language')[0];
   S.pkgMeta = { title: s ? Label.textOf(s) : name.replace(/\.zip$/i, ''), lang: lg ? Label.textOf(lg) : (s && s.attributes.language) || itemsLang() };
-  S.labels[''] = Label.read(metaEl(root), pkgAuto());
+  S.labels[''] = Label.read(metaEl(root), pkgAuto()); S.labels[''].hadLom = !!lomOf(root);
   var keptOf = function (L, f) { L.kept.forEach(function (k) { add(rep.kept, [q(f) + ': a label line from another program (' + (k.el.prefix ? k.el.prefix + ':' : '') + k.el.name + (Label.textOf(k.el) ? ' = ' + Label.textOf(k.el) : '') + ').', 'lom extension']); }); };
   keptOf(S.labels[''], 'The package');
   I.res.forEach(function (res) {
