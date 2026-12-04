@@ -1,0 +1,175 @@
+import type { XmlDocument } from '../xml/nodes';
+import { validate } from './engine';
+import type { PackageInfo, Problem } from './types';
+
+/**
+ * Incremental package validation for background checking (ADR 0005).
+ *
+ * `update(pkg)` returns exactly what {@link validatePackage} returns, but re-validates only the
+ * documents whose own content, or whose package context as the rules actually read it, changed.
+ * The rules are not annotated by hand: each document is validated against a tracking view of the
+ * package that records what the rules look at (a file's existence, one document, the manifest, the
+ * whole list of files or documents). A cached result is reused while the document and everything
+ * it read are unchanged. New rules are therefore covered without changes here.
+ *
+ * Pure data and string hashing only: no DOM, no Node APIs, so it runs in a Web Worker. Documents
+ * are hashed once per object identity; an editor that keeps untouched documents as the same
+ * object (structural sharing) pays only for what it changed.
+ */
+export interface PackageValidator {
+  /** Validates the package; identical to `validatePackage(pkg)`, reusing what did not change. */
+  update(pkg: PackageInfo): Map<string, Problem[]>;
+  /** Package paths validated (not reused) by the last `update`. */
+  readonly lastValidated: readonly string[];
+  /** Forgets everything. */
+  reset(): void;
+}
+
+const MANIFEST_PATH = 'imsmanifest.xml';
+
+/** cyrb53: a fast 53-bit string hash; collisions are as unlikely as for any 53-bit digest. */
+function hashString(s: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+interface CacheEntry {
+  readonly hash: string;
+  /** What the rules read, as dependency key to the value it had. */
+  readonly deps: ReadonlyMap<string, string>;
+  readonly problems: Problem[];
+}
+
+export function createPackageValidator(): PackageValidator {
+  const docHashes = new WeakMap<XmlDocument, string>();
+  let cache = new Map<string, CacheEntry>();
+  let lastValidated: string[] = [];
+
+  const hashOf = (doc: XmlDocument): string => {
+    let h = docHashes.get(doc);
+    if (h === undefined) {
+      h = hashString(JSON.stringify(doc));
+      docHashes.set(doc, h);
+    }
+    return h;
+  };
+
+  return {
+    get lastValidated() {
+      return lastValidated;
+    },
+    reset() {
+      cache = new Map();
+      lastValidated = [];
+    },
+    update(pkg) {
+      const documents = pkg.documents ?? new Map<string, XmlDocument>();
+      let entriesHash: string | undefined;
+      let documentsHash: string | undefined;
+      const hashOfEntries = (): string => (entriesHash ??= hashString(pkg.entries.join('\n')));
+      const hashOfDocuments = (): string =>
+        (documentsHash ??= hashString(
+          [...documents].map(([p, d]) => `${p}\0${hashOf(d)}`).join('\n'),
+        ));
+      const hashOfManifest = (): string => (pkg.manifest ? hashOf(pkg.manifest) : '');
+
+      /** The current value of a dependency key. */
+      const current = (key: string): string => {
+        if (key === 'entries') return hashOfEntries();
+        if (key === 'documents') return hashOfDocuments();
+        if (key === 'manifest') return hashOfManifest();
+        if (key === 'manifest?') return pkg.manifest ? '1' : '0';
+        if (key === 'documents?') return pkg.documents ? '1' : '0';
+        const path = key.slice(key.indexOf(':') + 1);
+        if (key.startsWith('file:')) return pkg.entries.includes(path) ? '1' : '0';
+        const doc = documents.get(path);
+        return doc ? hashOf(doc) : '';
+      };
+
+      const run = (path: string, doc: XmlDocument, own: string): CacheEntry => {
+        const deps = new Map<string, string>();
+        const read = (key: string): void => {
+          if (!deps.has(key)) deps.set(key, current(key));
+        };
+        const entries = new Proxy(pkg.entries as string[], {
+          get(target, prop, receiver) {
+            if (prop === 'includes')
+              return (value: string) => {
+                read(`file:${value}`);
+                return target.includes(value);
+              };
+            if (typeof prop === 'string' && /^\d+$/.test(prop)) read('entries');
+            else if (prop !== 'constructor') read('entries');
+            const v: unknown = Reflect.get(target, prop, receiver);
+            return typeof v === 'function' ? (v as () => unknown).bind(target) : v;
+          },
+        });
+        const view: ReadonlyMap<string, XmlDocument> = {
+          get: (p) => {
+            read(`doc:${p}`);
+            return documents.get(p);
+          },
+          has: (p) => {
+            read(`doc:${p}`);
+            return documents.has(p);
+          },
+          get size() {
+            read('documents');
+            return documents.size;
+          },
+          keys: () => (read('documents'), documents.keys()),
+          values: () => (read('documents'), documents.values()),
+          entries: () => (read('documents'), documents.entries()),
+          forEach: (fn, thisArg) => {
+            read('documents');
+            documents.forEach(fn, thisArg);
+          },
+          [Symbol.iterator]: () => (read('documents'), documents[Symbol.iterator]()),
+        };
+        const tracked = {
+          entries,
+          get manifest() {
+            read('manifest');
+            return pkg.manifest;
+          },
+          get documents() {
+            read('documents?');
+            return pkg.documents ? view : undefined;
+          },
+        };
+        const problems = validate(doc, { package: tracked as PackageInfo, documentPath: path });
+        return { hash: own, deps, problems };
+      };
+
+      const fresh = (path: string, doc: XmlDocument): Problem[] => {
+        const own = hashOf(doc);
+        const hit = cache.get(path);
+        if (hit && hit.hash === own && [...hit.deps].every(([k, v]) => current(k) === v)) {
+          next.set(path, hit);
+          return hit.problems;
+        }
+        const entry = run(path, doc, own);
+        next.set(path, entry);
+        validated.push(path);
+        return entry.problems;
+      };
+
+      const next = new Map<string, CacheEntry>();
+      const validated: string[] = [];
+      const out = new Map<string, Problem[]>();
+      if (pkg.manifest) out.set(MANIFEST_PATH, fresh(MANIFEST_PATH, pkg.manifest));
+      for (const [path, doc] of documents) out.set(path, fresh(path, doc));
+      cache = next;
+      lastValidated = validated;
+      return out;
+    },
+  };
+}

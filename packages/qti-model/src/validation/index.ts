@@ -34,3 +34,4 @@ export {
   type FixInput,
   type FixResult,
 } from './fixes';
+export { createPackageValidator, type PackageValidator } from './incremental';
