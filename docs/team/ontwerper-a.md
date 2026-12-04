@@ -3,20 +3,35 @@
 Stand: 2026-12-04. Dit bestand wordt telkens overschreven; het is geen logboek.
 
 ## Opdracht
-Dekkingsaudit "kan elke QTI 3-feature via de UI ingesteld worden?" (eis uit `docs/specs/01`): de matrix
-`spec/coverage/` naast de besloten ontwerpen (ADR 0012, 0019, 0023, 0027, 0032, 0034, 0042, 0043, 0045)
-en de lopende stappen 8–11. Lever `docs/ontwerpen/dekkingsaudit.md`. Niet committen.
-(Eerder: stap 8 en stap 11 variant A, beide opgeleverd en gecommit: d0966fa, 40c316a.)
+Dekkingsaanvullingen. Uit de dekkingsaudit werken we punten 1, 2, 4 en 5 uit, met als punt 3 de
+custom interaction van ADR 0047. Het zijn kleine aanvullingen op de besloten ontwerpen, in
+`docs/ontwerpen/dekkingsaanvullingen/`. Per punt komt er:
+- een kaartfragment;
+- een toetsenbordpad;
+- XSD-geldige XML;
+- een klikbaar fragment in de stijl van ADR 0031.
+
+Niet zelf committen.
+
+Eerder opgeleverd en gecommit:
+- stap 8 variant A (d0966fa);
+- stap 11 variant A (40c316a);
+- `docs/ontwerpen/dekkingsaudit.md`.
 
 ## Klaar
-- `docs/ontwerpen/dekkingsaudit.md`. §1 bevat de "nergens"-lijst en de open uitzonderingen, §2–13 per
-  categorie waar elk element of attribuut zit (code B/L/X/—). Gemeld aan de lead.
+- `docs/ontwerpen/dekkingsaanvullingen/README.md` bevat per punt het kaartfragment, het pad, de XML en de spec-verwijzingen, plus de bevindingen en wat bewust niet is gedaan.
+- `index.html` is gebouwd uit `bron/` (`node bron/build.mjs`; `--check` klopt met de bronnen).
+- `xml/` bevat zes referentiebestanden.
+- `node bron/test.mjs` is groen in Chromium en WebKit:
+  - 33 controles en 11 axe-standen per engine;
+  - focus nooit op body;
+  - 12 XML-bestanden geldig in libxml2 en Xerces;
+  - de samples zijn ook geldig.
 
 ## Bezig
-- Niets.
+- Niets. De oplevering is gemeld aan de lead.
 
 ## Volgende stap
-- Stap 9 en 10 zijn alleen getoetst aan hun spec-brief en stap 8 alleen aan mijn eigen variant A
-  (blind). Na de ADR's van stap 8–11 de L-rijen in de audit omzetten naar B of —.
-- Het hulpscript dat elementen en attributen in de kaarten zoekt, stond in de scratchpad en is niet
-  bewaard. De werkwijze staat onderaan de audit; opnieuw maken is snel.
+- Na het lead-besluit de rijen uit de README in de kaarten van S2, S3c en S4 overnemen.
+- De voorgestelde waarschuwingsregel (file-loop tegen interaction-loop) gaat naar de spec-analist voor de catalogus.
+- Voor de audit zelf: na de ADR's van stap 8–11 de L-rijen omzetten naar B of —.

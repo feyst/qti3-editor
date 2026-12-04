@@ -1,0 +1,32 @@
+# 0049 — Dekkingsaanvullingen op besloten ontwerpen
+
+Datum: 2026-12-04 · Status: besloten (lead, na de dekkingsaudit)
+
+## Context
+De dekkingsaudit (`docs/ontwerpen/dekkingsaudit.md`) vond QTI 3-onderdelen zonder plek in de UI.
+De harde eis "alles via de UI instelbaar" (`docs/specs/01-visie-en-uitgangspunten.md`) gaat voor een
+uitzondering waar een plek mogelijk is. Uitwerking: `docs/ontwerpen/dekkingsaanvullingen/`
+(README met kaartfragmenten, toetsenbordpaden, XML; klikbaar prototype; XSD-geldig in beide
+validators, getest in Chromium en WebKit).
+
+## Keuze
+1. **Embedded object** (aanvulling op ADR 0019): *Insert › More › Embedded object (old)…* met file,
+   type, maat, fallbacktekst en een parametertabel (Name, Value, Kind DATA/REF, Type). `object` is
+   inline in de XSD en komt daarom in een eigen alinea, zoals een plaatje; de kaart van stap 2 §E
+   wordt daarop aangepast.
+2. **Custom operator** (aanvulling op ADR 0034): *Insert function › Extension › Custom operator* met
+   class, definition, argumenten als formules en attributen uit andere namespaces; formulebalk
+   `CUSTOM(…)`; PREV-03 op de regel.
+3. **Custom interaction** (ADR 0047): *Insert › More › Custom interaction (deprecated)…* met
+   antwoordvariabele, class, XML-bronveld (moet well-formed zijn, anders melding met regelnummer en
+   geen wijziging) en vaste melding "deprecated".
+4. **Template file location** (aanvulling op ADR 0034): *Points › More*; geen, een kopie in het
+   pakket (resourcetype `imsqti_rptemplate_xmlv3p0`, stap 10) of een ander adres.
+5. **Loop op het mediabestand** (aanvulling op ADR 0032): *Properties › Look › Loop the file
+   itself*, met melding als de interactie zelf niet loopt en een fix in één klik.
+
+## Gevolgen
+- Spec-analist: waarschuwingsregel voor `loop` op audio/video terwijl `qti-media-interaction/@loop`
+  false is.
+- Overige audit-punten: 6 in ADR 0046; 7 en 8 in het besluit over stap 10; 9 en de twijfelrijen in
+  ADR 0047.

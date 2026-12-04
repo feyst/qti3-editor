@@ -34,22 +34,25 @@ table.prm input.inp, table.prm select.sel { width: 100%; min-width: 0; }
 .grp2 select[size] { width: 100%; font: var(--qe-fs-m) var(--qe-font-ui); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 2px; }
 .pkgmini { list-style: none; margin: 0; padding: 0; font-size: var(--qe-fs-m); }
 .pkgmini li { padding: 3px 0; border-bottom: 1px solid var(--qe-rule); display: flex; justify-content: space-between; gap: 8px; }
+textarea.src { width: 100%; min-height: 110px; font: 12px/1.45 var(--qe-font-mono); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 6px; background: var(--qe-surface); color: var(--qe-text); }
 .err2 { color: var(--qe-error); font-size: var(--qe-fs-s); }
 </style>
 </head>
 <body>
 <div id="app">
-<header class="demo"><h1>Coverage additions: four places that were missing (audit points 1, 2, 4, 5)</h1>
+<header class="demo"><h1>Coverage additions: five places that were missing (audit points 1–5)</h1>
   <span class="muted">Small additions to the decided designs of steps 2, 3c and 4. Every XML shown is what the editor writes.</span></header>
 <ul class="path" id="paths" aria-label="Paths">
   <li id="p1">1 · Insert › More › Embedded object (old)… with two parameters</li>
   <li id="p2">2 · Rules: Shift+F3 › Extension › Custom operator, with class, definition and arguments</li>
+  <li id="p3">3 · Insert › More › Custom interaction (deprecated)… with an XML source (ADR 0047)</li>
   <li id="p4">4 · Points › More › Template file location, with a copy in the package</li>
   <li id="p5">5 · Media: loop the file itself, and the message when players ignore it</li>
 </ul>
 <div class="stage">
   <section class="frag" aria-labelledby="h-f1"><h2 id="h-f1">1 · Embedded object (step 2, ADR 0019)</h2><p class="lead2">For content a player shows with its own viewer: the HTML <code>object</code> with <code>param</code>. Not in the toolbar or the Insert menu's first level, because a picture, audio or video fits better and not every player shows objects.</p><div id="f1"></div></section>
   <section class="frag" aria-labelledby="h-f2"><h2 id="h-f2">2 · Custom operator (step 4, ADR 0034)</h2><p class="lead2">Insert function › G. Extension. The function exists in the formula notation already; this makes it insertable and editable instead of read-only.</p><div id="f2"></div></section>
+  <section class="frag" aria-labelledby="h-f3"><h2 id="h-f3">3 · Custom interaction (step 3c, ADR 0047)</h2><p class="lead2">Deprecated in QTI 3 but valid: made and edited through an XML source, like the markup of a PCI. The editor checks that it is well-formed; what it means is up to the delivery system.</p><div id="f3"></div></section>
   <section class="frag" aria-labelledby="h-f4"><h2 id="h-f4">4 · Template file location (step 4, ADR 0034)</h2><p class="lead2">A local copy of the 1EdTech template for tools that work offline (<code>template-location</code>). Players that know the template ignore it.</p><div id="f4"></div></section>
   <section class="frag" aria-labelledby="h-f5"><h2 id="h-f5">5 · Loop on the media file (step 3c, ADR 0032)</h2><p class="lead2">The question has its own “at the end it starts again” (<code>loop</code> on the interaction). The file itself can also loop; players that follow the question may ignore that.</p><div id="f5"></div></section>
   <p class="note">Prototype fragments in the style of ADR 0031. Keys: F10 or Alt for the menu, Shift+F3 in a formula for Insert function, Esc closes dialogs and menus.</p>

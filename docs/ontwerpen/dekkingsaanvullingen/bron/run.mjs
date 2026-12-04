@@ -1,4 +1,4 @@
-// The four keyboard paths. Writes each changed item to OUTDIR (and, in Chromium, to ../xml/ as the reference XML).
+// The five keyboard paths. Writes each changed item to OUTDIR (and, in Chromium, to ../xml/ as the reference XML).
 import { writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { open, OUTDIR, here } from './lib.mjs';
@@ -64,6 +64,36 @@ x = await xml('f2');
 t.expect(x.includes('ext:threshold="0.8"') && x.includes('<qti-base-value base-type="string">nl</qti-base-value></qti-custom-operator>'), 'typing in the formula bar keeps the extra setting and adds a third value');
 await t.axe('custom operator in Rules');
 x = await out('f2', 'custom-operator');
+
+// --- 3 · custom interaction (ADR 0047) --------------------------------------------------------------------------------
+t.log('3 · custom interaction');
+await t.focus('f3-xml'); await t.key('F10', 'menu');
+t.expect((await t.check('menu')) === 'm3', 'F10 goes to the menu bar of this window');
+await t.key('Enter', 'open Insert'); for (let i = 0; i < 3; i++) await t.key('ArrowDown');
+await t.key('ArrowRight', 'More'); await t.key('ArrowDown'); await t.key('ArrowDown');
+const c0 = await t.key('Enter', 'Custom interaction (deprecated)…');
+t.expect(c0 === 'c-rid' && (await page.textContent('#dlgtitle')) === 'Custom interaction (deprecated)', 'the dialog opens on Answer name');
+t.expect((await page.textContent('#dlgdesc')).includes('Deprecated in QTI 3; most players cannot show this. Use a portable custom interaction (PCI) instead.'), 'the fixed message is the description of the dialog');
+await page.selectOption('[data-k="c-card"]', 'multiple'); await t.check('cardinality: a set of values');
+await page.selectOption('[data-k="c-bt"]', 'point');
+await page.focus('#dlgroot .btn.primary'); await t.key('Enter', 'insert with an unclosed tag');
+t.expect(await live('Not inserted: Not well-formed XML') && (await t.check('stay')) === 'c-src', 'malformed XML is refused; focus on the source');
+await t.axe('custom interaction dialog with an error');
+await page.fill('[data-k="c-src"]', '<geo:graph xmlns:geo="https://example.org/ns/geo" axis="xy" width="400">\n  <geo:line from="0,0" to="5,10"/>\n</geo:graph>');
+await page.focus('[data-k="c-xadd"]'); await t.key('Enter', 'add attribute');
+await t.type('gridSize'); await t.key('Tab'); await t.type('10');
+await page.focus('#dlgroot .btn.primary'); const c1 = await t.key('Enter', 'insert');
+t.expect(c1 === 'f3-ci' && await live('Custom interaction inserted'), 'inserted; focus on the interaction, properties open');
+x = await out('f3', 'custom-interaction');
+t.expect(x.includes('<qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="point"/>') && x.indexOf('qti-response-declaration') < x.indexOf('qti-outcome-declaration'), 'QTI: response declaration before the outcome declaration');
+t.expect(/<qti-custom-interaction [^>]*response-identifier="RESPONSE"/.test(x) && x.includes('class="graphTool"') && /ext:gridSize="10"/.test(x) && x.includes('<geo:line from="0,0" to="5,10"/>'), 'QTI: custom interaction with class, the foreign attribute and the source as its content');
+t.expect((await page.textContent('#f3 .props2')).includes('Deprecated in QTI 3'), 'Properties repeat the fixed message');
+await t.axe('custom interaction selected');
+await page.fill('[data-k="q-src"]', '<geo:graph xmlns:geo="https://example.org/ns/geo" axis="xy" width="600"><geo:line from="0,0" to="5,10"/></geo:graph>');
+await page.focus('[data-k="q-apply"]'); await t.key('Enter', 'apply in Properties');
+t.expect((await xml('f3')).includes('width="600"') && await live('Custom interaction changed'), 'Properties edit the same source');
+await page.fill('[data-k="q-src"]', '<geo:graph>'); await page.focus('[data-k="q-apply"]'); await t.key('Enter', 'apply broken source');
+t.expect((await t.check('stay')) === 'q-src' && (await xml('f3')).includes('width="600"'), 'a broken source in Properties is refused; the item is unchanged');
 
 // --- 4 · template file location ------------------------------------------------------------------------------------------
 t.log('4 · template file location');

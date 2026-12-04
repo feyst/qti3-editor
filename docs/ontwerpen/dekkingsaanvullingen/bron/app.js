@@ -19,9 +19,9 @@ const mimeOk = (s) => MIME.test(s) && !/[()<>@,;:\\"[\]?=]/.test(s.replace('/', 
 // ---- render with focus kept by data-k ----------------------------------------------------------------------------
 function render() {
   const k = document.activeElement?.dataset?.k; const want = S.focusAfter || k; S.focusAfter = null;
-  $('#f1').innerHTML = f1(); $('#f2').innerHTML = f2(); $('#f4').innerHTML = f4(); $('#f5').innerHTML = f5();
+  $('#f1').innerHTML = f1(); $('#f2').innerHTML = f2(); $('#f3').innerHTML = f3(); $('#f4').innerHTML = f4(); $('#f5').innerHTML = f5();
   const el = want && document.querySelector(`[data-k="${CSS.escape(want)}"]`); if (el && document.activeElement !== el) el.focus();
-  for (const p of ['p1', 'p2', 'p4', 'p5']) $('#' + p).classList.toggle('done', !!S.done[p]);
+  for (const p of ['p1', 'p2', 'p3', 'p4', 'p5']) $('#' + p).classList.toggle('done', !!S.done[p]);
 }
 const xmlPanel = (id, el, label) => `<div class="xmlv"><h3 id="${id}-x">QTI that is written: ${h(label)}</h3><pre tabindex="0" role="region" aria-labelledby="${id}-x" data-k="${id}-xml">${h(snippet(el))}</pre></div>`;
 const win = (title, inner) => `<div class="window frag-w"><div class="titlebar"><span>${h(title)} — QTI Editor</span></div>${inner}</div>`;
@@ -162,6 +162,72 @@ function openCustomArgs() {
 }
 
 // =================================================================================================================
+// 3 · Custom interaction (step 3c, ADR 0047): made and edited through an XML source
+const ciEl = () => q(D.f3, 'qti-custom-interaction')[0];
+const DEPR = 'Deprecated in QTI 3; most players cannot show this. Use a portable custom interaction (PCI) instead.';
+const BTYPES = ['identifier', 'boolean', 'integer', 'float', 'string', 'point', 'pair', 'directedPair', 'duration', 'file', 'uri'];
+/** Parses the source as it would read inside the item: unprefixed elements are QTI elements. */
+function parseSource(src) {
+  const doc = new DOMParser().parseFromString(`<wrap xmlns="${NS}">${src}</wrap>`, 'application/xml');
+  const err = doc.getElementsByTagName('parsererror')[0];
+  if (err) { const m = /line (\d+)/i.exec(err.textContent); return { error: `Not well-formed XML${m ? ` (line ${m[1]})` : ''}: check that every tag is closed and every prefix is declared.` }; }
+  return { nodes: [...doc.documentElement.childNodes] };
+}
+const srcOf = (el) => [...el.childNodes].map((n) => new XMLSerializer().serializeToString(n)).join('').replace(/ xmlns="http:\/\/www.imsglobal.org\/xsd\/imsqtiasi_v3p0"/g, '').trim();
+function ciFields(pre, v, errs = {}) {
+  return `<div class="field"><label for="${pre}-rid">Answer name</label><input class="inp" id="${pre}-rid" data-${pre}c="rid" data-k="${pre}-rid" value="${h(v.rid)}"${errs.rid ? ` aria-invalid="true" aria-describedby="${pre}-rid-e"` : ''}${pre === 'q' ? ' readonly' : ''}>${errs.rid ? `<span class="err2" id="${pre}-rid-e">${h(errs.rid)}</span>` : ''}</div>
+    <div class="field"><label for="${pre}-card">The answer is</label><select class="sel" id="${pre}-card" data-${pre}c="card" data-k="${pre}-card">${[['single', 'one value'], ['multiple', 'a set of values'], ['ordered', 'an ordered list'], ['record', 'a record (several fields)']].map(([c, l]) => `<option value="${c}"${v.card === c ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="field"><label for="${pre}-bt">Kind of value</label><select class="sel" id="${pre}-bt" data-${pre}c="bt" data-k="${pre}-bt"${v.card === 'record' ? ' disabled aria-describedby="' + pre + '-bt-h"' : ''}>${BTYPES.map((b) => `<option${v.bt === b ? ' selected' : ''}>${b}</option>`).join('')}</select>${v.card === 'record' ? `<span class="help" id="${pre}-bt-h">A record has no single kind of value.</span>` : ''}</div>
+    <div class="field"><label for="${pre}-cls">Class</label><input class="inp" id="${pre}-cls" data-${pre}c="cls" data-k="${pre}-cls" value="${h(v.cls)}" aria-describedby="${pre}-cls-h"><span class="help" id="${pre}-cls-h">The delivery system’s own name for it. Optional.</span></div>
+    <div><label for="${pre}-src" class="lbl">XML source</label><textarea class="src" id="${pre}-src" data-${pre}c="src" data-k="${pre}-src" spellcheck="false" aria-describedby="${errs.src ? pre + '-src-e' : pre + '-src-h'}"${errs.src ? ' aria-invalid="true"' : ''}>${h(v.src)}</textarea>${errs.src ? `<p class="err2" id="${pre}-src-e" style="margin:2px 0 6px">${h(errs.src)}</p>` : `<p class="help" id="${pre}-src-h" style="margin:2px 0 6px">Any namespace. Checked for well-formedness; the item is then checked against the QTI schema.</p>`}</div>
+    <h3 style="font-size:var(--qe-fs-m);margin:8px 0 4px">Attributes from other tools</h3>
+    <table class="prm"><caption class="sr">Attributes from other tools</caption><thead><tr><th scope="col">Namespace</th><th scope="col">Name</th><th scope="col">Value</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody>${v.ext.map((x, i) => `<tr><td><input class="inp" data-${pre}x="${i}" data-f="ns" data-k="${pre}-xn${i}" aria-label="Namespace of attribute ${i + 1}" value="${h(x.ns)}"></td><td><input class="inp" data-${pre}x="${i}" data-f="name" data-k="${pre}-xm${i}" aria-label="Name of attribute ${i + 1}" value="${h(x.name)}"></td><td><input class="inp" data-${pre}x="${i}" data-f="value" data-k="${pre}-xv${i}" aria-label="Value of attribute ${i + 1}" value="${h(x.value)}"></td><td><button type="button" class="btn small" data-${pre}xrm="${i}" data-k="${pre}-xr${i}" aria-label="Remove attribute ${i + 1}">×</button></td></tr>`).join('')}</tbody></table>
+    <button type="button" class="btn small" data-${pre}xadd="1" data-k="${pre}-xadd">Add attribute</button>${errs.ext ? `<p class="err2">${h(errs.ext)}</p>` : ''}`;
+}
+function ciErrors(v, d = D.f3) {
+  const e = {};
+  if (!/^[A-Za-z_][\w.-]*$/.test(v.rid)) e.rid = 'Start with a letter; then letters, digits, - _ or .';
+  else if (!ciEl() && [...d.documentElement.children].some((c) => c.getAttribute('identifier') === v.rid)) e.rid = `${v.rid} is already used in this item.`;
+  const p = parseSource(v.src); if (p.error) e.src = p.error;
+  if (v.ext.some((x) => !/^[a-z][\w+.-]*:\S+$/i.test(x.ns) || x.ns === NS || !/^[A-Za-z_][\w.-]*$/.test(x.name))) e.ext = 'An attribute from another tool needs its own namespace (an address, not the QTI one) and a name.';
+  return e;
+}
+function writeCi(el, v) {
+  const d = D.f3; el.setAttribute('response-identifier', v.rid); v.cls ? el.setAttribute('class', v.cls) : el.removeAttribute('class');
+  for (const a of [...el.attributes]) if (a.namespaceURI && a.namespaceURI !== 'http://www.w3.org/2000/xmlns/') el.removeAttributeNode(a);
+  v.ext.forEach((x, i) => el.setAttributeNS(x.ns, `${i ? "ext" + i : "ext"}:${x.name}`, x.value));
+  while (el.firstChild) el.removeChild(el.firstChild);
+  for (const n of parseSource(v.src).nodes) el.appendChild(d.importNode(n, true));
+  let decl = [...d.documentElement.children].find((c) => c.localName === 'qti-response-declaration' && c.getAttribute('identifier') === v.rid);
+  if (!decl) { decl = mk(d, 'qti-response-declaration', { identifier: v.rid }); d.documentElement.insertBefore(decl, d.documentElement.firstElementChild); d.documentElement.insertBefore(d.createTextNode('\n  '), decl.nextSibling); }
+  decl.setAttribute('cardinality', v.card); v.card === 'record' ? decl.removeAttribute('base-type') : decl.setAttribute('base-type', v.bt);
+}
+const readCi = (el) => { const decl = [...D.f3.documentElement.children].find((c) => c.getAttribute('identifier') === el.getAttribute('response-identifier')); return { rid: el.getAttribute('response-identifier'), card: decl?.getAttribute('cardinality') || 'single', bt: decl?.getAttribute('base-type') || 'string', cls: el.getAttribute('class') || '', src: srcOf(el), ext: extOf(el) }; };
+function f3() {
+  const c = ciEl();
+  const body = [...q(D.f3, 'qti-item-body')[0].children].map((el) => el.localName === 'qti-custom-interaction'
+    ? `<div class="obj2 ${S.ciSel ? 'sel' : ''}"><button type="button" class="otab2" data-cisel="1" data-k="f3-ci" aria-pressed="${!!S.ciSel}">Custom interaction (deprecated)${el.getAttribute('class') ? ' · ' + h(el.getAttribute('class')) : ''}</button><p style="margin:0 0 6px" class="warn-t">${DEPR}</p><pre style="margin:0;font:12px/1.4 var(--qe-font-mono);white-space:pre-wrap" class="muted">${h(srcOf(el))}</pre></div>`
+    : `<p>${h(el.textContent)}</p>`).join('');
+  const menu = S.menu === 3 ? `<ul class="menu" role="menu" aria-label="Insert">${MENU1.map((m, i) => m === '-' ? '<li role="separator" class="msep"></li>' : `<li role="none" style="position:relative"><button class="mi" role="menuitem" tabindex="-1" data-mi3="${i}" data-k="mi3-${i}"${m[2] ? ` aria-haspopup="menu" aria-expanded="${S.sub}"` : ''}>${h(m[0])}${m[1] ? `<span class="k">${m[1]}</span>` : m[2] ? '<span class="k">▸</span>' : ''}</button>${m[2] && S.sub ? `<ul class="menu sub" role="menu" aria-label="More">${MORE3.map((s, j) => `<li role="none"><button class="mi" role="menuitem" tabindex="-1" data-ms3="${j}" data-k="ms3-${j}">${h(s[0])}</button></li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>` : '';
+  const props = c && S.ciSel ? `<h3>Custom interaction (deprecated)</h3><p class="notebox" role="note" style="margin-top:0">${DEPR}</p>${ciFields('q', S.ciDraft || readCi(c), S.ciErr || {})}<div style="margin-top:8px;display:flex;gap:6px"><button type="button" class="btn small primary" data-ciapply="1" data-k="q-apply">Apply</button><button type="button" class="btn small danger" data-cidel="1" data-k="q-del">Remove</button></div>` : '<p class="muted">Select an object to see its properties.</p>';
+  return win('draw-a-graph.xml', `<ul class="menubar" role="menubar" aria-label="Menu"><li role="none" style="position:relative"><button class="mtop" role="menuitem" aria-haspopup="menu" aria-expanded="${S.menu === 3}" data-k="m3" data-menu3="1">Insert</button>${menu}</li></ul>
+    <div class="work"><main class="doc" aria-label="Item"><article class="page">${body}</article></main><aside class="side" aria-label="Properties"><div class="sidehead">Properties</div><div class="props2">${props}</div></aside></div>`) + xmlPanel('f3', c || q(D.f3, 'qti-item-body')[0], c ? 'the custom interaction' : 'the item body');
+}
+const MORE3 = [['Ruby text…'], ['Embedded object (old)…'], ['Custom interaction (deprecated)…', null, false, 'ci']];
+function openCiDialog() {
+  const v = { rid: 'RESPONSE', card: 'single', bt: 'string', cls: 'graphTool', src: '<geo:graph xmlns:geo="https://example.org/ns/geo" axis="xy" width="400">\n  <geo:line from="0,0" to="5,10"\n</geo:graph>', ext: [] };
+  const draw = (errs = {}) => { $('#dlgbody').innerHTML = `<p class="help" id="dlgdesc" style="margin-top:0">${DEPR} Only the delivery system it was made for knows what the content means.</p>${ciFields('c', v, errs)}`; };
+  openDialog({ title: 'Custom interaction (deprecated)', desc: true, body: '', wide: true, v, draw, buttons: [{ label: 'Insert', act: 'ok', primary: true }, { label: 'Cancel', act: 'cancel' }],
+    onAct(a) {
+      if (a !== 'ok') return true;
+      const errs = ciErrors(v); if (Object.keys(errs).length) { if (errs.src) S.sawCiError = true; draw(errs); ($('#dlgroot [aria-invalid="true"]') || $('#dlgroot .btn.primary')).focus(); say('Not inserted: ' + Object.values(errs)[0]); return false; }
+      const el = mk(D.f3, 'qti-custom-interaction'); writeCi(el, v);
+      const body = q(D.f3, 'qti-item-body')[0]; body.insertBefore(el, body.children[1] || null);
+      S.ciSel = true; S.focusAfter = 'f3-ci'; S.done.p3 = S.sawCiError === true; say('Custom interaction inserted; the preview cannot show it (PREV-03)'); return true;
+    } });
+}
+
+// =================================================================================================================
 // 4 · Template file location (step 4)
 const rpEl = () => q(D.f4, 'qti-response-processing')[0];
 const PKG4 = () => S.f4.pkg || (S.f4.pkg = ['capital.xml', 'media/map.png']);
@@ -218,9 +284,10 @@ function dlgAct(a) { const d = S.dlg; if (!d) return; if (d.onAct(a) !== false) 
 function redrawDlg(focusK) { S.dlg.draw(); const el = focusK && $(`#dlgroot [data-k="${focusK}"]`); (el || $('#dlgroot .btn.primary')).focus(); }
 
 // ---- events -----------------------------------------------------------------------------------------------------------
-function openMenu1() { S.menu = 1; S.sub = false; render(); $('[data-k="mi1-0"]').focus(); }
-function closeMenu1(refocus = true) { S.menu = null; S.sub = false; S.focusAfter = refocus ? 'm1' : null; render(); }
-function menuItem1(i) { if (MENU1[i][2]) { S.sub = true; render(); $('[data-k="ms1-0"]').focus(); return; } closeMenu1(); say(`${MENU1[i][0]} is not part of this fragment`); }
+function openMenu1(n = 1) { S.menu = n; S.sub = false; render(); $(`[data-k="mi${n}-0"]`).focus(); }
+function closeMenu1(refocus = true) { const n = S.menu || 1; S.menu = null; S.sub = false; S.focusAfter = refocus ? 'm' + n : null; render(); }
+function menuItem1(i) { if (MENU1[i][2]) { S.sub = true; render(); $(`[data-k="ms${S.menu}-0"]`).focus(); return; } closeMenu1(); say(`${MENU1[i][0]} is not part of this fragment`); }
+function subItem3(j) { closeMenu1(false); if (MORE3[j][3] === 'ci') openCiDialog(); else { S.focusAfter = 'm3'; render(); say(`${MORE3[j][0]} is not part of this fragment`); } }
 function subItem1(j) { closeMenu1(false); if (MORE1[j][3] === 'object') { S.focusAfter = null; openObjectDialog(); } else { S.focusAfter = 'm1'; render(); say(`${MORE1[j][0]} is not part of this fragment`); } }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, [data-objsel]'); if (!t) { if (S.menu && !e.target.closest('.menubar')) closeMenu1(false); return; }
@@ -234,11 +301,21 @@ document.addEventListener('click', (e) => {
     if (d.carm !== undefined) { v.args.splice(+d.carm, 1); return redrawDlg('ca-add'); }
     if (d.caxadd) { v.ext.push({ ns: 'https://example.org/ns/fuzzy', name: '', value: '' }); return redrawDlg(`ca-xm${v.ext.length - 1}`); }
     if (d.caxrm !== undefined) { v.ext.splice(+d.caxrm, 1); return redrawDlg('ca-xadd'); }
+    if (d.cxadd) { v.ext.push({ ns: 'https://example.org/ns/geo', name: '', value: '' }); return redrawDlg(`c-xm${v.ext.length - 1}`); }
+    if (d.cxrm !== undefined) { v.ext.splice(+d.cxrm, 1); return redrawDlg('c-xadd'); }
     return;
   }
-  if (d.menu1) { if (S.menu) closeMenu1(); else openMenu1(); return; }
+  if (d.menu1) { if (S.menu) closeMenu1(); else openMenu1(1); return; }
+  if (d.menu3) { if (S.menu) closeMenu1(); else openMenu1(3); return; }
   if (d.mi1 !== undefined) return menuItem1(+d.mi1);
+  if (d.mi3 !== undefined) return menuItem1(+d.mi3);
   if (d.ms1 !== undefined) return subItem1(+d.ms1);
+  if (d.ms3 !== undefined) return subItem3(+d.ms3);
+  if (d.cisel) { S.ciSel = !S.ciSel; S.ciDraft = null; S.ciErr = null; S.focusAfter = 'f3-ci'; render(); return; }
+  if (d.qxadd) { const v = (S.ciDraft = S.ciDraft || readCi(ciEl())); v.ext.push({ ns: 'https://example.org/ns/geo', name: '', value: '' }); S.focusAfter = `q-xm${v.ext.length - 1}`; render(); return; }
+  if (d.qxrm !== undefined) { const v = (S.ciDraft = S.ciDraft || readCi(ciEl())); v.ext.splice(+d.qxrm, 1); S.focusAfter = 'q-xadd'; render(); return; }
+  if (d.ciapply) { const v = S.ciDraft || readCi(ciEl()); const errs = ciErrors(v); if (Object.keys(errs).length) { S.ciErr = errs; S.focusAfter = $('#f3 [data-k^="q-"]') && Object.keys(errs)[0] === 'src' ? 'q-src' : 'q-apply'; render(); say('Not applied: ' + Object.values(errs)[0]); return; } writeCi(ciEl(), v); S.ciDraft = null; S.ciErr = null; S.focusAfter = 'q-apply'; render(); say('Custom interaction changed'); return; }
+  if (d.cidel) { const el = ciEl(); const rid = el.getAttribute('response-identifier'); el.remove(); [...D.f3.documentElement.children].find((c) => c.getAttribute('identifier') === rid)?.remove(); S.ciSel = false; S.focusAfter = 'm3'; render(); say('Custom interaction and its answer variable removed'); return; }
   if (d.objsel) { S.objSel = !S.objSel; S.focusAfter = 'f1-obj'; render(); say(S.objSel ? 'Embedded object selected; properties on the right' : 'Not selected'); return; }
   if (d.padd) { const o = objEl(); const v = readObj(o); v.params.push({ name: 'param' + (v.params.length + 1), value: '', valuetype: 'DATA', type: '' }); writeObj(o, v); S.focusAfter = `p-pn-${v.params.length - 1}`; render(); say('Parameter added'); return; }
   if (d.prm !== undefined) { const o = objEl(); const v = readObj(o); v.params.splice(+d.prm, 1); writeObj(o, v); S.focusAfter = 'p-padd'; render(); say('Parameter removed'); return; }
@@ -256,11 +333,14 @@ document.addEventListener('input', (e) => {
     if (d.ca) { v[d.ca] = t.value; return; }
     if (d.caa !== undefined) { v.args[+d.caa] = t.value; return; }
     if (d.cax !== undefined) { v.ext[+d.cax][d.f] = t.value; return; }
+    if (d.cc) { v[d.cc] = t.value; if (d.cc === 'card') redrawDlg('c-card'); return; }
+    if (d.cx !== undefined) { v.ext[+d.cx][d.f] = t.value; return; }
     if (d.ifg) { S.dlg.st.g = t.value; S.dlg.st.f = null; S.dlg.draw(); $('#if-g').focus(); return; }
     if (d.iff) { S.dlg.st.f = t.value; S.dlg.draw(); $('#if-f').focus(); return; }
     return;
   }
   if (t.id === 'f2-fx') { S.f2.fx = t.value; return; }
+  if (d.qc || d.qx !== undefined) { const v = (S.ciDraft = S.ciDraft || readCi(ciEl())); if (d.qc) v[d.qc] = t.value; else v.ext[+d.qx][d.f] = t.value; if (d.qc === 'card') { S.focusAfter = 'q-card'; render(); } return; }
 });
 document.addEventListener('change', (e) => {
   const t = e.target; const d = t.dataset; if (S.dlg) return;
@@ -288,20 +368,22 @@ document.addEventListener('keydown', (e) => {
   if (S.dlg) {
     if (k === 'Escape') { e.preventDefault(); return dlgAct('cancel'); }
     if (k === 'Tab') { const f = $$('#dlgroot button, #dlgroot input:not([disabled]), #dlgroot select').filter((x) => x.offsetParent); const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } return; }
-    if (k === 'Enter' && t.tagName !== 'BUTTON' && !t.matches('select[size]')) { e.preventDefault(); return dlgAct('ok'); }
+    if (k === 'Enter' && t.tagName !== 'BUTTON' && t.tagName !== 'TEXTAREA' && !t.matches('select[size]')) { e.preventDefault(); return dlgAct('ok'); }
     if (k === 'Enter' && t.matches('select[size]')) { e.preventDefault(); return dlgAct('ok'); }
     return;
   }
-  if (k === 'F10' || (k === 'Alt' && !e.repeat)) { if (t.closest('#f1') || k === 'F10') { e.preventDefault(); $('[data-k="m1"]').focus(); return; } }
+  if (k === 'F10' || (k === 'Alt' && !e.repeat)) { e.preventDefault(); $(t.closest('.frag')?.querySelector('.mtop') ? `[data-k="${t.closest('.frag').querySelector('.mtop').dataset.k}"]` : '[data-k="m1"]').focus(); return; }
   if (t.closest('.menubar')) {
-    if (t.dataset.menu1 && (k === 'ArrowDown' || k === 'Enter' || k === ' ')) { e.preventDefault(); return openMenu1(); }
-    if (t.dataset.mi1 !== undefined) { const items = $$('[data-mi1]'); const i = items.indexOf(t);
+    const n = t.dataset.menu1 ? 1 : t.dataset.menu3 ? 3 : S.menu;
+    if ((t.dataset.menu1 || t.dataset.menu3) && (k === 'ArrowDown' || k === 'Enter' || k === ' ')) { e.preventDefault(); return openMenu1(n); }
+    const mi = t.dataset['mi' + n]; const ms = t.dataset['ms' + n];
+    if (mi !== undefined) { const items = $$(`[data-mi${n}]`); const i = items.indexOf(t);
       if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); items[(i + (k === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
-      else if (k === 'ArrowRight' && MENU1[+t.dataset.mi1][2]) { e.preventDefault(); menuItem1(+t.dataset.mi1); }
+      else if (k === 'ArrowRight' && MENU1[+mi][2]) { e.preventDefault(); menuItem1(+mi); }
       else if (k === 'Escape') { e.preventDefault(); closeMenu1(); } }
-    if (t.dataset.ms1 !== undefined) { const items = $$('[data-ms1]'); const i = items.indexOf(t);
+    if (ms !== undefined) { const items = $$(`[data-ms${n}]`); const i = items.indexOf(t);
       if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); items[(i + (k === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
-      else if (k === 'ArrowLeft' || k === 'Escape') { e.preventDefault(); S.sub = false; render(); $('[data-mi1="4"]').focus(); } }
+      else if (k === 'ArrowLeft' || k === 'Escape') { e.preventDefault(); S.sub = false; render(); $(`[data-mi${n}="4"]`).focus(); } }
     return;
   }
   if (t.id === 'f2-fx') { if (k === 'F3' && e.shiftKey) { e.preventDefault(); return openInsertFunction(); } if (k === 'Enter') { e.preventDefault(); return commitFx(); } if (k === 'Escape') { e.preventDefault(); S.f2.fx = null; S.f2.err = ''; S.focusAfter = 'f2-fx'; render(); } }

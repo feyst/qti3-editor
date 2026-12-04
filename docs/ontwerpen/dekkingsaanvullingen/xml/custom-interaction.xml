@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?><qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd" identifier="graph" title="Draw a graph" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="point"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float">
+    <qti-default-value><qti-value>0</qti-value></qti-default-value>
+  </qti-outcome-declaration>
+  <qti-item-body><p>Draw the graph of y = 2x for x from 0 to 5.</p><qti-custom-interaction response-identifier="RESPONSE" class="graphTool" xmlns:ext="https://example.org/ns/geo" ext:gridSize="10"><geo:graph xmlns:geo="https://example.org/ns/geo" axis="xy" width="400">
+  <geo:line from="0,0" to="5,10"/>
+</geo:graph></qti-custom-interaction><p>Your teacher marks this question.</p></qti-item-body>
+</qti-assessment-item>
