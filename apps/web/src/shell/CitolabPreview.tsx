@@ -2,6 +2,7 @@ import { scoreItem, type ItemScore } from '@qti3-editor/editor';
 import {
   mountPreviewItem,
   type PlayerResult,
+  type PreviewAdjustment,
   type PreviewItem,
 } from '@qti3-editor/preview-citolab';
 import { serializeItem } from '@qti3-editor/qti-model';
@@ -45,6 +46,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
   const [round, setRound] = useState(0);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState<Attempt | null>(null);
+  const [adjustments, setAdjustments] = useState<readonly PreviewAdjustment[]>([]);
   const [logged, setLogged] = useState(playerDifferences().length);
 
   const item = useMemo(() => controller.page.currentItem(doc.id), [controller, doc.id]);
@@ -56,11 +58,13 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     let gone = false;
     setState('loading');
     setAttempt(null);
+    setAdjustments([]);
     mountPreviewItem(el, xml).then(
       (handle) => {
         if (gone) handle.dispose();
         else {
           player.current = handle;
+          setAdjustments(handle.adjustments);
           setState('ready');
         }
       },
@@ -101,6 +105,17 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     setAttempt({ responses, invalid, player: result, engine, comparable, same });
   };
 
+  const named = (list: readonly PreviewAdjustment[]): string =>
+    list
+      .map((a) =>
+        a.value.length > 0
+          ? t('preview.player.adjustedValue', { name: a.identifier, value: a.value.join(' ') })
+          : t('preview.player.adjustedNoValue', { name: a.identifier }),
+      )
+      .join(', ');
+  const fromOutside = adjustments.filter((a) => a.kind !== 'undeclared-variable');
+  const undeclared = adjustments.filter((a) => a.kind === 'undeclared-variable');
+
   const outcomeIds = attempt
     ? Array.from(
         new Set([...Object.keys(attempt.engine.outcomes), ...Object.keys(attempt.player.outcomes)]),
@@ -134,6 +149,19 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         <p className="qe-muted">{t('preview.player.onePlayer')}</p>
         {xml === null ? <p className="qe-muted">{t('preview.noQuestion')}</p> : null}
         {state === 'failed' ? <p role="alert">{t('preview.player.notRendered')}</p> : null}
+        {adjustments.length > 0 ? (
+          <p role="note" data-player-adjusted={adjustments.length}>
+            {fromOutside.length > 0
+              ? `${t('preview.player.adjustedContext', { list: named(fromOutside) })} `
+              : null}
+            {undeclared.length > 0
+              ? `${t('preview.player.adjustedUndeclared', {
+                  list: undeclared.map((a) => a.identifier).join(', '),
+                })} `
+              : null}
+            {t('preview.player.adjustedUnchanged')}
+          </p>
+        ) : null}
         <div ref={host} className="qe-player-host" data-player-state={state} />
         <button
           type="button"

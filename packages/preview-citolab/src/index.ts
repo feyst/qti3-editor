@@ -9,6 +9,10 @@
  * `docs/ontwerpen/11-preview-validatie/citolab-spike.md`.
  */
 
+import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+
+export { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+
 /** Custom element that renders a single QTI assessment item. */
 export const PREVIEW_ITEM_ELEMENT = 'qti-assessment-item';
 
@@ -38,8 +42,18 @@ export interface PlayerResult {
   feedback: PlayerFeedback[];
 }
 
+export interface PreviewOptions {
+  /**
+   * Values from outside the item: per context variable, and per field of QTI_CONTEXT as
+   * `QTI_CONTEXT.<field>`. Without an entry a context variable keeps its own default.
+   */
+  contextValues?: ContextValues;
+}
+
 /** One item rendered by the player. */
 export interface PreviewItem {
+  /** What was changed in the copy the player got, so that it can run the item (see `adapt.ts`). */
+  readonly adjustments: readonly PreviewAdjustment[];
   /** The candidate's answers now, per response identifier; an empty list is "no answer". */
   responses(): Record<string, string[]>;
   /** Response identifiers of the interactions the player calls not valid (min-choices, …). */
@@ -90,14 +104,23 @@ async function ensureStyles(doc: Document): Promise<void> {
 
 /**
  * Renders one item in `host` with the Citolab player and returns a handle to read the answers
- * and to end the attempt. `xml` is the item as the editor would save it.
+ * and to end the attempt. `xml` is the item as the editor would save it; it is parsed into a copy
+ * for the player, and only that copy is adapted.
  */
-export async function mountPreviewItem(host: HTMLElement, xml: string): Promise<PreviewItem> {
+export async function mountPreviewItem(
+  host: HTMLElement,
+  xml: string,
+  options: PreviewOptions = {},
+): Promise<PreviewItem> {
   await loadPreviewRenderer();
   const { qtiTransformItem } = await import('@citolab/qti-components/qti-transformers');
   await ensureStyles(host.ownerDocument);
+  let adjustments: PreviewAdjustment[] = [];
   const fragment = qtiTransformItem()
     .parse(xml)
+    .fn((doc) => {
+      adjustments = adaptForPlayer(doc, options.contextValues);
+    })
     // The player shows catalog cards as ordinary text; they are support content, not item text.
     .fn((doc) => {
       for (const el of Array.from(doc.querySelectorAll('qti-catalog-info'))) el.remove();
@@ -108,7 +131,9 @@ export async function mountPreviewItem(host: HTMLElement, xml: string): Promise<
   if (!item) throw new Error('The player rendered no qti-assessment-item.');
   await item.updateComplete;
 
-  const variables = (): PlayerVariable[] => item.variables;
+  // The variables the copy got in place of context variables are not outcomes of the item.
+  const added = new Set(adjustments.map((a) => a.playerIdentifier));
+  const variables = (): PlayerVariable[] => item.variables.filter((v) => !added.has(v.identifier));
   const feedback = (): PlayerFeedback[] =>
     Array.from(
       host.querySelectorAll<PlayerFeedbackElement>(Object.keys(FEEDBACK_KINDS).join(',')),
@@ -120,6 +145,7 @@ export async function mountPreviewItem(host: HTMLElement, xml: string): Promise<
     }));
 
   return {
+    adjustments,
     responses() {
       const out: Record<string, string[]> = {};
       for (const v of variables()) {

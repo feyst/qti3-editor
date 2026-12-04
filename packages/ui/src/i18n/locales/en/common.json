@@ -326,6 +326,11 @@
       "notCompared": "The scores are not compared: the question has no scoring rules, or it draws its numbers and the player drew its own.",
       "invalid": "The player calls this answer not valid: {{list}}.",
       "feedback": "Feedback the player shows: {{shown}}. Not shown: {{hidden}}.",
+      "adjustedContext": "This player can't read values from outside. In this preview it got them as fixed values: {{list}}.",
+      "adjustedUndeclared": "The question uses names it does not declare: {{list}}. The player got them without a value, so that it does not stop.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} without a value",
+      "adjustedUnchanged": "The question itself is not changed.",
       "logged_one": "{{count}} difference between player and editor logged in this session.",
       "logged_other": "{{count}} differences between player and editor logged in this session."
     }
