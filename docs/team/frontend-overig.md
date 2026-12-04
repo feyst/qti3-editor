@@ -1,20 +1,21 @@
 # Overdracht frontend-overig
 
-Bijgewerkt: 2026-11-27.
+Bijgewerkt: 2026-12-04.
 
 ## Opdracht
-Overige interactie-editors (stap 3c): slider, media, drawing, upload, end attempt, custom, PCI, de zin met velden en de scoringskeuze. Brief: `docs/ontwerpen/03-interactie-editors/3c/definitief/overige.md`, ADR 0032 en 0029. Commits doet de lead.
+XML-weergave afmaken (breed, ingesprongen, licht/donker) en stap 3c afbouwen (slider, media, drawing, upload, end attempt, custom, PCI, zin met velden, scoringskeuze). Brief: `docs/ontwerpen/03-interactie-editors/3c/definitief/overige.md`, ADR 0032 en 0029. Commits doet de lead.
 
 ## Klaar
-- Gedeeld: `interactions/sentence.ts` (DOM-variant van Trans; één sleutel per zin, `defineSentence`, terugval naar lijst), `scoringModel.ts` (ScoringMode in editorstate `scoring`/`points`), `texts-overige.ts`, `ix-overige.css`, `E2E_PORT`/`E2E_OUT` in playwright.config.ts.
-- Slider (fork, klaar): `slider.ts`, `sliderModel.ts`, `interactionProps/slider.tsx`, e2e + tests.
-- Media, drawing, upload, end attempt, custom, PCI: forks hebben veel gebouwd (zie `git log 29399f9`), nog te controleren.
-
-- Scoringskeuze (zelf, klaar): `scoring.ts` (modeOf, per vraag human/externalMachine/none + punten, bereikregel uit `state.range`, `readScoringState`), `itemBridge.ts` (state door naar syncScoring, gate op scoringstate), `ScoringChoice.tsx` (Properties, ook extendedText), `scorerRubric.ts` (AUTH-12-blok), `texts-scoring.ts`, tests `test/scoring/choice3c.test.ts` en `ScoringChoice.test.tsx`.
+- XML-weergave: `prettyXml.ts` (+ test), `.qe-xml` in `app.css` (volle breedte, mono, `white-space: pre`, scrollbaar), `e2e/xml-view.spec.ts` (breedte, mono, inspringing, axe in licht/donker/forced colors, screenshot per modus).
+- Gedeeld 3c: `interactions/sentence.ts`, `scoringModel.ts`, `texts-overige.ts`, `ix-overige.css`, `E2E_PORT`/`E2E_OUT` in playwright.config.ts.
+- Slider, media, drawing, upload, end attempt, custom, PCI: gebouwd (zie `git log 29399f9`).
+- Scoringskeuze: `scoring.ts`, `itemBridge.ts`, `ScoringChoice.tsx`, `scorerRubric.ts`, `texts-scoring.ts`. Nieuw: `interactionProps/index.tsx` zet ScoringChoice in een eigen sectie "Scoring" onder het panel van elke 3a- en 3b-soort (de 3c-soorten en extended text hebben hem in hun eigen panel). Tests: `ScoringChoice.test.tsx` (choice, text-entry, gap-match, hotspot).
 
 ## Bezig
-- Forks media/endattempt/pci verder laten afmaken (rate-limit onderbrak ze).
-- ScoringChoice staat nog niet in Properties van choice/order/match/associate/gap/hottext/text-entry/inline-choice (3a) en 3b; alleen in 3c-kinds en extendedText.
+- Niets; alles hieronder is gedraaid.
 
 ## Volgende stap
-Daarna: volledige lint, typecheck, alle tests en e2e (beide engines), eerlijk rapport aan de lead. Open: EDITOR-id's in packages/editor/README.md bijwerken.
+- Afwijking van overige.md §3: de keuze staat voor 3a/3b in een eigen sectie "Scoring", niet in sectie "Correct answer" (die is per soort anders opgebouwd). Eventueel per panel verplaatsen.
+- EDITOR-id's (`scoring.mode`, `scoring.points`, `scoring.rubric`) in `packages/editor/README.md` en de dekkingsmatrix bijwerken.
+- `packages/editor/test/roundtrip.test.ts` duurt ±160 s en haalt de time-out van 300 s onder zware load.
+- Lint-fout buiten mijn pakketten: `packages/qti-model/test/test-session.test.ts:10` (`int` ongebruikt, model-dev).

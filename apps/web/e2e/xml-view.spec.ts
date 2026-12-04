@@ -18,7 +18,7 @@ test.describe('XML view', () => {
   for (const mode of MODES) {
     test(`fills the document area, is monospace, indented, and axe-clean (${mode.name})`, async ({
       page,
-    }) => {
+    }, info) => {
       await page.emulateMedia(mode.media);
       await openApp(page);
       await newItem(page);
@@ -38,6 +38,9 @@ test.describe('XML view', () => {
       const text = await view.inputValue();
       // Indented for reading; one tag per line for elements that hold elements.
       expect(text).toMatch(/\n {2}<qti-item-body>\n {4}<qti-choice-interaction/);
+      await page.screenshot({
+        path: info.outputPath(`xml-view-${mode.name.replace(' ', '-')}.png`),
+      });
       await expectFocusNotBody(page, 'xml view');
       await expectNoAxeViolations(page, `xml view, ${mode.name}`);
     });

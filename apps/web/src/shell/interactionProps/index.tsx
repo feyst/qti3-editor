@@ -2,9 +2,11 @@ import { kindOf, type EditChange } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { ReactNode } from 'react';
+import { PropertySection } from '@qti3-editor/ui';
 import { editorT } from '../editorTexts';
 import type { Selected } from '../propsParts';
 import { ChoiceProperties } from './choice';
+import { ScoringChoice } from './ScoringChoice';
 import { ExtendedTextProperties } from './extendedText';
 import { InlineChoiceProperties } from './inlineChoice';
 import { TextEntryProperties } from './textEntry';
@@ -80,6 +82,18 @@ const PANELS: Record<string, PropsComponent> = {
   'qti-custom-interaction': CustomProperties,
 };
 
+/** Kinds whose own panel already holds the scoring choice (3c and extended text). */
+const OWN_SCORING = new Set([
+  'qti-extended-text-interaction',
+  'qti-portable-custom-interaction',
+  'qti-slider-interaction',
+  'qti-media-interaction',
+  'qti-drawing-interaction',
+  'qti-upload-interaction',
+  'qti-end-attempt-interaction',
+  'qti-custom-interaction',
+]);
+
 /** Gap match and hottext live in the page as text: their attributes stand in `xmlAttrs`. */
 function structuredXml(node: PMNode): XmlElement | null {
   const names: Record<string, string> = {
@@ -121,7 +135,16 @@ export function InteractionProperties({ sel }: { sel: Selected }) {
       if (change.announce) editor.announce(change.announce);
     },
   };
-  return <Panel ctx={ctx} />;
+  return (
+    <>
+      <Panel ctx={ctx} />
+      {OWN_SCORING.has(xml.name) ? null : (
+        <PropertySection title={editorT('page.props.scoring.mode')} count={1} defaultOpen={false}>
+          <ScoringChoice ctx={ctx} />
+        </PropertySection>
+      )}
+    </>
+  );
 }
 
 /** The Accessibility tab of an interaction that has its own (Reading order of the graphic kinds), or `null`. */

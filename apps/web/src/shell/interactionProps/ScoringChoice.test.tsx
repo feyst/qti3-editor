@@ -53,7 +53,12 @@ function setup(kind = 'extended-text') {
     editor.destroy();
     mount.remove();
   });
-  editor.run('insert.interaction', { kind });
+  editor.run('insert.interaction', {
+    kind,
+    ...(kind === 'hotspot'
+      ? { src: 'images/plant.png', alt: 'A plant', width: 600, height: 380 }
+      : {}),
+  });
   const { runtime, wrapper } = createTestRuntime();
   const id = runtime.store.getState().newItem();
   const context = {
@@ -125,6 +130,18 @@ describe('The scoring choice in Properties sets the XML (overige.md section 3)',
     t.change('scoring.mode', 'none');
     expect(t.xml()).not.toContain('<qti-gte>');
   });
+
+  it.each(['choice', 'text-entry', 'gap-match', 'hotspot'])(
+    'the 3a and 3b kind %s has the scoring choice too',
+    (kind) => {
+      const t = setup(kind);
+      expect((t.control('scoring.mode') as HTMLSelectElement).value).toBe('auto');
+      t.change('scoring.mode', 'human');
+      expect(t.xml()).toMatch(/external-scored="human"/);
+      t.change('scoring.mode', 'none');
+      expect(t.xml()).not.toMatch(/external-scored/);
+    },
+  );
 
   it('has a control id for every control', () => {
     const t = setup();
