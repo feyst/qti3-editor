@@ -18,6 +18,8 @@ Datum: 2026-12-04 · Jury: ux-jury, met het spec-oordeel van de spec-analist
   voorwaardelijke antwoord volgt "a is even".
 - **axe-core 4.14** (WCAG 2.2 AA) getest op het vel, de werkmap of het Variables-blad, Try it en in
   donker (`prefers-color-scheme`).
+- **WebKit** (Playwright WebKit 2388): alle zes paden in elk ontwerp nog een keer in één doorloop, plus
+  axe in licht en donker. Schermafbeeldingen `wk-o<n>-*`.
 - **Het spec-oordeel** van de spec-analist is verwerkt, ook ADR 0029 §2d (float-sleutel afgerond) die
   vandaag naar aanleiding van ontwerp 2 is aangevuld.
 
@@ -148,6 +150,17 @@ Schermafbeeldingen: [jury-screenshots/](jury-screenshots/) (`o1-*`, `o2-*`, `o3-
 Ontwerp 3 laat de meeste QTI-opties alleen op papier: template-block, template-inline, `show-hide="hide"`,
 else-if, exit-template en de outcome-default. Dat is de zware aftrek uit de rubric. Ontwerp 1 mist
 vooral het bewerken in Rules. Ontwerp 2 is het meest volledig gebouwd.
+
+## WebKit
+
+Alle drie werken in WebKit zoals in Chromium; ik vond geen verschil in gedrag.
+- **Ontwerp 1.** Ctrl+Alt+V, *Only draws where…*, *Only in some draws…*, Spatie/F9 in de tabel en
+  Ctrl+Shift+F2 werken. De statusmeldingen zijn gelijk ("Drawn again: 3 new draws, 2 kept").
+- **Ontwerp 2.** Alt+Shift+F, de voorwaarde-dialoog, *Lock*, *Draw again* en Ctrl+F2 werken. Na
+  Ctrl+F2 staat de focus op *Submit answer*, niet in het antwoordveld.
+- **Ontwerp 3.** Ctrl+F9, Alt+F9, F9, de voorwaarde, Number format en *Try draw n…* werken. Ook hier
+  "In draw 1 that is ." en twee statussen bij Check.
+- axe in WebKit: 0 meldingen in alle drie, licht en donker (beginstand), en in Try it.
 
 ## Toegankelijkheid
 
