@@ -32,6 +32,10 @@ Niet committen (lead doet dat). `src/validation` is van model-validatie, test-se
    zip-roundtriptest `packages/conformance/src/package-zip.test.ts` (conformance kreeg `@qti3-editor/platform`
    als devDependency; pnpm-lock.yaml gewijzigd).
 
+9. Prestatie (brief stap 10, eis 6): `test/package-performance.test.ts`, pakket van 200 items, 10 stimuli, 150 media.
+   Gemeten: lezen 15 ms, documenten parsen 10-20 ms, validatePackage 0,5-0,75 s, checkPackageSerializable 0,14 s,
+   finalize 60 ms, schrijven 30 ms (ook pretty), heap +10..70 MB. Test faalt bij open+valideer > 6 s of opslaan > 9 s (3x doel).
+
 ## Bewust niet
 - De standaardwaarden van `primary-configuration`/`secondary-configuration` (modules/module_resolution.js) worden
   niet gevolgd; alleen wat is geschreven telt.
