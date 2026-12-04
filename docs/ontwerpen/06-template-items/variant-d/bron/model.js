@@ -54,22 +54,44 @@ function tRulesXml(rules, ind) {
   }).join('\n');
 }
 
-// --- "shown only when": switches ------------------------------------------------------------------------------
-// A switch is an identifier template variable that gets the value YES when its condition holds (SHOW-01: only an
-// identifier variable can show or hide content). "Only when a is odd" reuses A_IS_EVEN with show-hide="hide".
-const SWITCH_VALUE = 'YES';
-function switchFor(it, cond) {
-  const src = printFormula(cond);
-  let s = it.switches.find((w) => printFormula(w.x) === src);
-  if (!s) {
-    let base = (src.replace(/MOD\(([A-Za-z_][\w]*), 2\) = 0/, '$1_IS_EVEN').replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'SHOWN').toUpperCase().slice(0, 30);
-    if (!/^[A-Z_]/.test(base)) base = 'SHOW_' + base;
-    let id = base; let i = 2; while (allIds(it).includes(id)) id = base + '_' + i++;
-    s = { id, x: cond }; it.switches.push(s);
-  }
-  return s;
+// --- "shown only when" ------------------------------------------------------------------------------------------
+// Everything that depends on the values hangs on ONE template variable (multiple identifier, named SHOWN). A choice
+// is shown when that variable contains the identifier of the choice (info§5.132.4), a template block when it contains
+// the identifier of the block (info§5.145). Per condition the editor writes: if <condition> then SHOWN := SHOWN + id
+// (qti-multiple merges a container and a value and ignores NULL). SHOW-01: only an identifier variable can do this.
+const SHOW_VAR = 'SHOWN';
+const isSwitch = (r, id) => { const s = r.t === 'tcond' && r.br.length === 1 && r.br[0].rules.length === 1 && r.br[0].rules[0]; return !!s && s.t === 'tset' && s.id === id && s.x.q === 'multiple' && s.x.k.length === 2 && s.x.k[0].q === 'variable' && s.x.k[0].a.identifier === id && s.x.k[1].q === 'base-value'; };
+const switchRule = (it, s) => ({ t: 'tcond', br: [{ t: 'if', x: s.x, rules: [{ t: 'tset', id: it.showVar, x: E('multiple', [V(it.showVar), BV('identifier', s.id)]) }] }] });
+/** Own rules: a new rule goes at the end, before a closing "stop here". */
+function pushRule(it, rule) { const r = it.trules; const at = r.length && r[r.length - 1].t === 'texit' ? r.length - 1 : r.length; r.splice(at, 0, rule); }
+/** Own rules: what the page shows (formula per variable, conditions, correct answers) is read from the rules. */
+function derive(it) {
+  const rules = it.trules;
+  for (const v of it.vars) { const set = rules.find((r) => r.t === 'tset' && r.id === v.id); v.x = set ? set.x : null; }
+  it.cons = rules.filter((r) => r.t === 'cons').map((r) => ({ x: r.x })); it.keys = {}; it.defs = {};
+  for (const r of rules) { if (r.t === 'corr') it.keys[r.id] = r.x; if (r.t === 'tdef') it.defs[r.id] = r.x; }
+  it.switches = it.showVar ? rules.filter((r) => isSwitch(r, it.showVar)).map((r) => ({ id: r.br[0].rules[0].x.k[1].text, x: r.br[0].x })) : [];
 }
-const allIds = (it) => [...it.qs.map((q) => q.rid), ...it.vars.map((v) => v.id), ...it.switches.map((s) => s.id), 'SCORE', 'MAXSCORE'];
+function addVar(it, v) {
+  it.vars.push(v);
+  if (it.tmode === 'custom') { let at = 0; it.trules.forEach((r, i) => { if (r.t === 'tset') at = i + 1; }); it.trules.splice(at, 0, { t: 'tset', id: v.id, x: v.x }); }
+}
+function setKey(it, rid, x) {
+  if (it.tmode !== 'custom') { if (x) it.keys[rid] = x; else delete it.keys[rid]; return; }
+  const i = it.trules.findIndex((r) => r.t === 'corr' && r.id === rid);
+  if (i >= 0 && x) it.trules[i].x = x; else if (i >= 0) it.trules.splice(i, 1); else if (x) pushRule(it, { t: 'corr', id: rid, x });
+}
+function addCons(it, x) { if (it.tmode === 'custom') pushRule(it, { t: 'cons', x }); else it.cons.push({ x }); }
+function showWhen(it, target, cond) {
+  if (!it.showVar) { let id = SHOW_VAR; let i = 2; while (allIds(it).includes(id)) id = SHOW_VAR + '_' + i++; it.showVar = id; }
+  if (it.tmode === 'custom') { const r = it.trules.find((r) => isSwitch(r, it.showVar) && r.br[0].rules[0].x.k[1].text === target); if (r) r.br[0].x = cond; else pushRule(it, switchRule(it, { id: target, x: cond })); return it.showVar; }
+  const s = it.switches.find((w) => w.id === target);
+  if (s) s.x = cond; else it.switches.push({ id: target, x: cond });
+  return it.showVar;
+}
+/** The standard form becomes the author's own rules (for a rule the standard form does not have). */
+function toCustom(it) { if (it.tmode === 'custom') return; it.trules = clone(tRulesOf(it)); it.tmode = 'custom'; derive(it); }
+const allIds = (it) => [...it.qs.map((q) => q.rid), ...it.vars.map((v) => v.id), ...(it.showVar ? [it.showVar] : []), ...it.outs.map((o) => o.a.identifier), 'SCORE', 'MAXSCORE'];
 
 // --- reading -------------------------------------------------------------------------------------------------
 function readParts(el) {
@@ -87,7 +109,7 @@ function readItem(xml, file) {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   if (doc.getElementsByTagName('parsererror').length) throw new Error('XML does not parse: ' + file);
   const root = doc.documentElement;
-  const it = { file, id: root.getAttribute('identifier'), title: root.getAttribute('title') || '', lang: root.getAttribute('xml:lang') || 'en', qs: [], body: [], vars: [], cons: [], switches: [], keys: {}, defs: {}, tmode: 'std', trules: [], rpmode: 'template', outs: [] };
+  const it = { file, id: root.getAttribute('identifier'), title: root.getAttribute('title') || '', lang: root.getAttribute('xml:lang') || 'en', qs: [], body: [], vars: [], cons: [], switches: [], showVar: null, keys: {}, defs: {}, tmode: 'std', trules: [], rpmode: 'template', outs: [] };
   const decl = new Map(qkids(root).filter((c) => c.localName === 'qti-response-declaration').map((d) => [d.getAttribute('identifier'), d]));
   for (const d of qkids(root).filter((c) => c.localName === 'qti-outcome-declaration')) { const dv = qkids(d).find((c) => c.localName === 'qti-default-value'); it.outs.push({ a: attrsOf(d), def: dv ? qkids(dv).map((v) => v.textContent) : null }); }
   const tdecls = qkids(root).filter((c) => c.localName === 'qti-template-declaration').map((d) => { const dv = qkids(d).find((c) => c.localName === 'qti-default-value'); return { a: attrsOf(d), def: dv ? qkids(dv).map((v) => v.textContent).join(' ') : '' }; });
@@ -100,7 +122,7 @@ function readItem(xml, file) {
       for (const c of qkids(el).filter((c) => c.localName === 'qti-simple-choice')) q.opts.push({ id: c.getAttribute('identifier'), parts: readParts(c), tid: c.getAttribute('template-identifier') || '', sh: c.getAttribute('show-hide') || 'show' });
       it.body.push({ t: 'q', rid: q.rid });
     } else if (n === 'qti-template-block') {
-      it.body.push({ t: 'tb', tid: el.getAttribute('template-identifier'), v: el.getAttribute('identifier'), sh: el.getAttribute('show-hide') || 'show', parts: readParts(el) });
+      it.body.push({ t: 'tb', tid: el.getAttribute('template-identifier'), v: el.getAttribute('identifier'), sh: el.getAttribute('show-hide') || 'show', parts: (() => { const cb = kids(el).find((c) => c.localName === 'qti-content-body') || el; return readParts(kids(cb)[0] || cb); })() });
     } else {
       const parts = readParts(el);
       for (const p of parts) if (p.te) addQ(el.getElementsByTagNameNS(QTI_NS, 'qti-text-entry-interaction')[0], { kind: 'text', len: p.len });
@@ -110,11 +132,10 @@ function readItem(xml, file) {
   const tp = qkids(root).find((c) => c.localName === 'qti-template-processing');
   const rules = tp ? readTRules(tp) : [];
   // the editor's view: variables (top-level set-template-value of a declared variable), conditions, switches, keys
-  const isSwitch = (r) => r.t === 'tcond' && r.br.length === 1 && r.br[0].rules.length === 1 && r.br[0].rules[0].t === 'tset' && r.br[0].rules[0].x.q === 'base-value' && r.br[0].rules[0].x.text === SWITCH_VALUE;
   for (const d of tdecls) {
     const set = rules.find((r) => r.t === 'tset' && r.id === d.a.identifier);
-    const sw = rules.find((r) => isSwitch(r) && r.br[0].rules[0].id === d.a.identifier);
-    if (sw && d.a['base-type'] === 'identifier') it.switches.push({ id: d.a.identifier, x: sw.br[0].x });
+    const sws = rules.filter((r) => isSwitch(r, d.a.identifier));
+    if (sws.length && !set && !it.showVar && d.a['base-type'] === 'identifier' && d.a.cardinality === 'multiple') { it.showVar = d.a.identifier; for (const r of sws) it.switches.push({ id: r.br[0].rules[0].x.k[1].text, x: r.br[0].x }); }
     else it.vars.push({ id: d.a.identifier, bt: d.a['base-type'] || '', card: d.a.cardinality, x: set ? set.x : null, math: d.a['math-variable'] === 'true', param: d.a['param-variable'] === 'true', def: d.def });
   }
   for (const r of rules) {
@@ -136,7 +157,7 @@ function tRulesOf(it) {
   const r = [];
   for (const v of it.vars) if (v.x) r.push({ t: 'tset', id: v.id, x: v.x });
   for (const c of it.cons) r.push({ t: 'cons', x: c.x });
-  for (const s of it.switches) r.push({ t: 'tcond', br: [{ t: 'if', x: s.x, rules: [{ t: 'tset', id: s.id, x: BV('identifier', SWITCH_VALUE) }] }] });
+  for (const s of it.switches) r.push(switchRule(it, s));
   for (const [id, x] of Object.entries(it.keys)) r.push({ t: 'corr', id, x });
   for (const [id, x] of Object.entries(it.defs)) r.push({ t: 'tdef', id, x });
   return r;
@@ -158,13 +179,13 @@ function writeItem(it) {
     const a = { identifier: v.id, cardinality: v.card || 'single', 'base-type': v.bt || 'integer', 'param-variable': v.param ? 'true' : undefined, 'math-variable': v.math ? 'true' : undefined };
     L.push(v.def !== '' && v.def !== undefined && v.def !== null ? `  <qti-template-declaration${attrStr(a)}>\n    <qti-default-value>\n${String(v.def).split(/\s+/).filter(Boolean).map((x) => `      <qti-value>${esc(x)}</qti-value>`).join('\n')}\n    </qti-default-value>\n  </qti-template-declaration>` : `  <qti-template-declaration${attrStr(a)}/>`);
   }
-  for (const s of it.switches) L.push(`  <qti-template-declaration identifier="${esc(s.id)}" cardinality="single" base-type="identifier"/>`);
+  if (it.showVar) L.push(`  <qti-template-declaration identifier="${esc(it.showVar)}" cardinality="multiple" base-type="identifier"/>`);
   const tr = tRulesOf(it);
   if (tr.length) L.push(`  <qti-template-processing>\n${tRulesXml(tr, '    ')}\n  </qti-template-processing>`);
   L.push('  <qti-item-body>');
   for (const b of it.body) {
     if (b.t === 'p') L.push(`    <${b.tag || 'p'}>${partsXml(it, b.parts)}</${b.tag || 'p'}>`);
-    else if (b.t === 'tb') L.push(`    <qti-template-block template-identifier="${esc(b.tid)}" identifier="${esc(b.v)}"${b.sh === 'hide' ? ' show-hide="hide"' : ''}>\n      <p>${partsXml(it, b.parts)}</p>\n    </qti-template-block>`);
+    else if (b.t === 'tb') L.push(`    <qti-template-block template-identifier="${esc(b.tid)}" identifier="${esc(b.v)}"${b.sh === 'hide' ? ' show-hide="hide"' : ''}>\n      <qti-content-body>\n        <p>${partsXml(it, b.parts)}</p>\n      </qti-content-body>\n    </qti-template-block>`);
     else {
       const q = it.qs.find((x) => x.rid === b.rid);
       L.push(`    <qti-choice-interaction response-identifier="${esc(q.rid)}" max-choices="${q.max}">`);
@@ -212,9 +233,19 @@ function envOf(it) {
   const m = new Map();
   for (const q of it.qs) m.set(q.rid, { kind: 'response', b: q.bt, c: q.card });
   for (const v of it.vars) m.set(v.id, { kind: 'template', b: v.bt || 'any', c: v.card || 'single' });
-  for (const s of it.switches) m.set(s.id, { kind: 'template', b: 'identifier', c: 'single' });
+  if (it.showVar) m.set(it.showVar, { kind: 'template', b: 'identifier', c: 'multiple' });
   for (const o of it.outs) m.set(o.a.identifier, { kind: 'outcome', b: o.a['base-type'], c: o.a.cardinality });
   return { decl: (id) => m.get(id) };
+}
+/** Does a formula fit what it is assigned to? Types must match exactly (TPL-01); a bare whole number becomes a decimal one for a decimal target. */
+function fitTarget(it, id, n) {
+  const d = envOf(it).decl(id); const { t, errs } = typeOf(it, n);
+  if (errs.length) return { err: errs[0].msg };
+  if (!d || !t || t.b === 'any' || d.b === 'any') return { n };
+  if (d.b === 'float' && n.q === 'base-value' && n.a['base-type'] === 'integer') return { n: BV('float', n.text) };
+  if (t.b === d.b || (t.b === 'num' && (d.b === 'float' || d.b === 'integer'))) return { n };
+  const nm = (b) => (b === 'integer' ? 'whole numbers' : b === 'float' ? 'decimal numbers' : b);
+  return { err: `${id} takes ${nm(d.b)}; this formula gives ${plainType(t)} (TPL-01).${d.b === 'integer' && t.b === 'float' ? ' Round it, for example ROUND(…).' : d.b === 'float' && t.b === 'integer' ? ' Add 0.0 to make it a decimal number.' : ''}` };
 }
 function typeOf(it, x) { const errs = []; const t = checkExpr(x, envOf(it), errs); return { t, errs: errs.filter((e) => e.sev !== 'warning') }; }
 
@@ -228,8 +259,11 @@ function draw(it, seed, xml = writeItem(it)) {
   // does a right answer score? response processing with the correct responses of this draw
   const right = {}; for (const q of it.qs) right[q.rid] = r.correctResponses[q.rid] ?? null;
   for (const q of it.qs) if (right[q.rid] === null && q.correct.length) right[q.rid] = q.card === 'single' ? QtiRp.single(q.bt, q.bt === 'integer' || q.bt === 'float' ? +q.correct[0] : q.correct[0]) : QtiRp.container(q.card, q.bt, q.correct);
+  // a student types what is shown: a decimal answer with a rounding tail (7.109999999999999) cannot be typed
+  const tails = [];
+  for (const q of it.qs) { const v = right[q.rid]; if (v && v.cardinality === 'single' && v.baseType === 'float' && typeof v.value === 'number' && +v.value.toFixed(6) !== v.value) { tails.push(q.rid); right[q.rid] = QtiRp.single('float', +v.value.toFixed(6)); } }
   const rp = QtiRp.runResponseProcessing(root, { responses: right, templateValues: r.templateValues, correctResponses: r.correctResponses, defaults: r.defaults });
-  const res = { seed, values: r.templateValues, correct: r.correctResponses, defaults: r.defaults, tries: r.attempts, failed: r.constraintsFailed, rightScore: rp.outcomes.SCORE };
+  const res = { seed, values: r.templateValues, correct: r.correctResponses, defaults: r.defaults, tries: r.attempts, failed: r.constraintsFailed, rightScore: rp.outcomes.SCORE, tails };
   if (memo.size > 600) memo.clear();
   memo.set(key, res); return res;
 }
@@ -238,27 +272,10 @@ const hasVal = (v, id) => !!v && (v.cardinality === 'single' ? String(v.value) =
 /** Is content with template-identifier/identifier/show-hide visible in this draw (info§5.145, §5.132.3)? */
 const shownIn = (d, tid, v, sh) => { const hit = hasVal(d.values[tid], v); return sh === 'hide' ? !hit : hit; };
 
-// --- printed variables: how a player shows a value (display only, info§7.30) --------------------------------------
-function printValue(pv, d) {
-  const v = d ? d.values[pv.identifier] : undefined;
-  if (v === undefined) return null;
-  if (v === null) return '';
-  const one = (bt, x) => {
-    if ((bt === 'integer' || bt === 'float') && typeof x === 'number') {
-      let s;
-      const m = pv.format && /^%([+\- 0#]*)(\d*)(?:\.(\d+))?([dieEfgGxXo])$/.exec(pv.format);
-      if (m) { const p = m[3] !== undefined ? +m[3] : undefined; const c = m[4]; s = c === 'f' ? x.toFixed(p ?? 6) : c === 'e' || c === 'E' ? x.toExponential(p ?? 6) : c === 'g' || c === 'G' ? String(+x.toPrecision(p || 6)) : c === 'x' || c === 'X' || c === 'o' ? Math.trunc(x).toString(c === 'o' ? 8 : 16) : String(Math.trunc(x)); if (c === 'E' || c === 'X' || c === 'G') s = s.toUpperCase(); if (m[1].includes('+') && x >= 0) s = '+' + s; }
-      else if (pv.base && bt === 'integer') s = x.toString(+pv.base);
-      else s = QtiRp.formatScalar(bt, x);
-      if (pv['power-form'] === 'true' && /e/i.test(s)) { const [mm, ee] = s.split(/e/i); s = `${mm} × 10^${+ee}`; }
-      return s;
-    }
-    return QtiRp.formatScalar(bt, x);
-  };
-  if (v.cardinality === 'single') return one(v.baseType, v.value);
-  if (v.cardinality === 'record') { const f = pv.field && v.value[pv.field]; return f ? one(f.baseType, f.value) : ''; }
-  if (pv.index) { const iv = /^-?\d+$/.test(pv.index) ? +pv.index : d.values[pv.index] && d.values[pv.index].value; const x = v.value[+iv - 1]; return x === undefined ? '' : one(v.baseType, x); }
-  return v.value.map((x) => one(v.baseType, x)).join(pv.delimiter ?? ';');
-}
+// --- printed variables: the text a player shows (info§7.30, ADR 0035), by the engine -------------------------------
+/** {text, parts, messages} of a qti-printed-variable in a draw; null without a draw. */
+function printed(pv, d) { return d ? QtiRp.renderPrintedVariable({ attributes: pv }, (id) => d.values[id]) : null; }
+const printValue = (pv, d) => { const r = printed(pv, d); return r ? r.text ?? '' : null; };
+const printHtml = (pv, d) => printed(pv, d).parts.map((p) => (p.superscript ? `<sup>${esc(p.text)}</sup>` : esc(p.text))).join('');
 
 if (typeof module !== 'undefined') module.exports = {};

@@ -3,13 +3,15 @@
 //   at most 100 tries for qti-template-constraint, then the defaults);
 // - the item session (ADR 0033: template values fixed for the session) and response processing for the score;
 // - the rule catalog (ADR 0007) for the problem list (TPL-01, TPL-02, SHOW-01, PV-01, ...).
-// The prototype never evaluates an expression itself.
+// - the text of a qti-printed-variable (ADR 0035).
+// The prototype never evaluates an expression and never formats a value itself.
 export { parseXml } from '../../../../../packages/qti-model/src/xml/parse';
 export {
   runTemplateProcessing,
   runResponseProcessing,
   createItemSession,
   seededRandom,
+  renderPrintedVariable,
   formatScalar,
   single,
   container,

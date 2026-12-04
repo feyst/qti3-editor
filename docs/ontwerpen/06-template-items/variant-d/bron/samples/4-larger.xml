@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="larger" title="The larger number"
+    adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="integer"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="1">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float">
+    <qti-default-value>
+      <qti-value>1</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="LEVEL" cardinality="single" base-type="integer"/>
+  <qti-template-declaration identifier="a" cardinality="single" base-type="integer">
+    <qti-default-value>
+      <qti-value>7</qti-value>
+    </qti-default-value>
+  </qti-template-declaration>
+  <qti-template-declaration identifier="b" cardinality="single" base-type="integer">
+    <qti-default-value>
+      <qti-value>4</qti-value>
+    </qti-default-value>
+  </qti-template-declaration>
+  <qti-template-declaration identifier="big" cardinality="single" base-type="integer"/>
+  <qti-template-processing>
+    <qti-set-template-value identifier="a">
+      <qti-random-integer min="10" max="99"/>
+    </qti-set-template-value>
+    <qti-set-template-value identifier="b">
+      <qti-random-integer min="10" max="99"/>
+    </qti-set-template-value>
+    <qti-template-constraint>
+      <qti-not>
+        <qti-equal tolerance-mode="exact">
+          <qti-variable identifier="a"/>
+          <qti-variable identifier="b"/>
+        </qti-equal>
+      </qti-not>
+    </qti-template-constraint>
+    <qti-template-condition>
+      <qti-template-if>
+        <qti-gt>
+          <qti-variable identifier="a"/>
+          <qti-variable identifier="b"/>
+        </qti-gt>
+        <qti-set-template-value identifier="big">
+          <qti-variable identifier="a"/>
+        </qti-set-template-value>
+      </qti-template-if>
+      <qti-template-else>
+        <qti-set-template-value identifier="big">
+          <qti-variable identifier="b"/>
+        </qti-set-template-value>
+      </qti-template-else>
+    </qti-template-condition>
+    <qti-set-correct-response identifier="RESPONSE">
+      <qti-variable identifier="big"/>
+    </qti-set-correct-response>
+    <qti-set-default-value identifier="LEVEL">
+      <qti-integer-divide>
+        <qti-variable identifier="big"/>
+        <qti-base-value base-type="integer">10</qti-base-value>
+      </qti-integer-divide>
+    </qti-set-default-value>
+    <qti-exit-template/>
+  </qti-template-processing>
+  <qti-item-body>
+    <p>Which number is larger: <qti-printed-variable identifier="a"/> or <qti-printed-variable identifier="b"/>?</p>
+    <p>Answer: <qti-text-entry-interaction response-identifier="RESPONSE" expected-length="4"/></p>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>
