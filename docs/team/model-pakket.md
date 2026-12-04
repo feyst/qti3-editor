@@ -26,6 +26,12 @@ Niet committen (lead doet dat). `src/validation` is van model-validatie, test-se
 7. `documentReferences`: `template-location` (document), PCI `primary-path`/`fallback-path`/
    `primary-configuration`/`secondary-configuration`, `video@poster`, `a@href` (media).
 
+8. (ontwerper-b) `repointReferences(pkg, from, to)`: verwijzingen naar een ander bestand laten wijzen; `writePackage`
+   schrijft documenten met ASI 3.0.0-schemaLocation als 3.0.1 (melding `cp.upgraded.document-schema-location`,
+   niet bij `cpVersion: 'preserve'`); `cp.packageMessagesEn` (`src/cp/messages.en.ts`, test dekt alle codes);
+   zip-roundtriptest `packages/conformance/src/package-zip.test.ts` (conformance kreeg `@qti3-editor/platform`
+   als devDependency; pnpm-lock.yaml gewijzigd).
+
 ## Bewust niet
 - De standaardwaarden van `primary-configuration`/`secondary-configuration` (modules/module_resolution.js) worden
   niet gevolgd; alleen wat is geschreven telt.

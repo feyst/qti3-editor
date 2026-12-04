@@ -236,9 +236,19 @@ describe('package as a map of files', () => {
     const out = writePackage(pkg as QtiPackage);
     expect([...out.files.keys()].sort()).toEqual([...files.keys()].sort());
     expect(out.messages.map((m) => m.code)).toContain('cp.upgraded.schemaversion');
-    // Everything but the manifest is passed through byte for byte.
-    for (const [p, bytes] of files)
-      if (p !== 'imsmanifest.xml') expect(out.files.get(p)).toEqual(bytes);
+    // Everything but the manifest is passed through byte for byte, except a QTI document that names
+    // the ASI 3.0.0 schema: that is written with the 3.0.1 schema (ADR 0006).
+    for (const [p, bytes] of files) {
+      if (p === 'imsmanifest.xml') continue;
+      const upgraded = out.messages.some(
+        (m) => m.code === 'cp.upgraded.document-schema-location' && m.params?.['path'] === p,
+      );
+      if (upgraded) {
+        expect(cp.bytesToText(out.files.get(p) as Uint8Array)).toContain(
+          'imsqti_asiv3p0p1_v1p0.xsd',
+        );
+      } else expect(out.files.get(p)).toEqual(bytes);
+    }
   });
 
   it('reports problems without refusing to read', () => {
