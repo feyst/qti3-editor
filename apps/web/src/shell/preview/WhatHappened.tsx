@@ -1,0 +1,181 @@
+import type { PlayerResult } from '@qti3-editor/preview-citolab';
+import type { AttemptEntry, FeedbackLine, TraceLine } from './sitting';
+import { pt } from './texts';
+
+/** One attempt in the margin: what the engine has, and what the player reported beside it. */
+export interface HappenedEntry {
+  entry: AttemptEntry;
+  player: PlayerResult;
+  /** The player's score is not the editor's (NULL against 0 counts). */
+  differs: boolean;
+  /**
+   * An adaptive item: the player and the editor disagree on `completed`, which closes the session
+   * (ADR 0033, point 4). For other items the state is not compared.
+   */
+  doneDiffers: boolean;
+}
+
+const lexical = (v: string | string[] | null | undefined): string =>
+  v === null || v === undefined ? '' : Array.isArray(v) ? v.join(' ') : v;
+
+const or = (text: string): string => (text === '' ? pt('happened.noValue') : text);
+
+function ruleLine(line: TraceLine): string {
+  if (line.kind === 'rule')
+    return pt('happened.assigned', {
+      variable: line.variable ?? '',
+      value: or(line.value ?? ''),
+    });
+  const taken = line.taken ?? 'none';
+  return pt(`happened.branch.${taken}`);
+}
+
+/** Why the student sees this feedback, or not: the reason of the model in a sentence. */
+function feedbackLine(f: FeedbackLine): string {
+  const params = { name: f.identifier, outcome: f.outcome, value: or(f.value) };
+  const off = f.feedbackOff ? ` ${pt('happened.fb.off')}` : '';
+  if (f.reason === 'shown-by-outcome')
+    return pt(f.hides ? 'happened.fb.shownByHide' : 'happened.fb.shown', params) + off;
+  if (f.reason === 'outcome-null') return pt('happened.fb.null', params) + off;
+  if (f.reason === 'hidden-by-hide') return pt('happened.fb.hide', params) + off;
+  if (f.reason === 'identifier-not-in-value') return pt('happened.fb.other', params) + off;
+  return pt('happened.fb.modalOff', params);
+}
+
+/** Whether the player shows this feedback; undefined: the player does not have it. */
+const playerShows = (player: PlayerResult, f: FeedbackLine): boolean | undefined =>
+  player.feedback.find(
+    (p) => p.kind === f.kind && p.identifier === f.identifier && p.outcomeIdentifier === f.outcome,
+  )?.shown;
+
+function Attempt({ item, nullScore }: { item: HappenedEntry; nullScore: string }) {
+  const { entry, player } = item;
+  const answers = Object.entries(entry.given).filter(([, v]) => v.length > 0);
+  // The state of the session is not an outcome of the rules; the sitting says it in words.
+  const ids = Array.from(
+    new Set([...Object.keys(entry.outcomes), ...Object.keys(player.outcomes)]),
+  ).filter((id) => id !== 'completionStatus');
+  return (
+    <li className="qe-margin-note" data-attempt={entry.attempt} tabIndex={-1}>
+      <h3>{pt('happened.attempt', { n: entry.attempt })}</h3>
+      {entry.counted ? null : <p>{pt('happened.notCounted')}</p>}
+      <p data-attempt-answer>
+        {answers.length === 0
+          ? pt('happened.answeredNothing')
+          : pt('happened.answered', {
+              list: answers.map(([id, v]) => `${id} = ${v.join(' ')}`).join(', '),
+            })}
+      </p>
+      <p data-attempt-score={entry.score === null ? 'null' : String(entry.score)}>
+        {entry.score === null ? nullScore : pt('happened.score', { score: entry.score })}
+      </p>
+      {entry.feedback.length > 0 ? (
+        <ul className="qe-margin-feedback">
+          {entry.feedback.map((f) => (
+            <li
+              key={`${f.kind}-${f.outcome}-${f.identifier}`}
+              data-attempt-feedback={f.visible ? 'shown' : 'hidden'}
+            >
+              {feedbackLine(f)}
+              {playerShows(player, f) === !f.visible && !f.feedbackOff ? (
+                <span data-players-differ-feedback>
+                  {' '}
+                  {pt(f.visible ? 'happened.playerHides' : 'happened.playerShows')}
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {item.differs ? (
+        <p data-players-differ>
+          {player.ok
+            ? pt('happened.differ', {
+                player: or(lexical(player.outcomes['SCORE'])),
+                engine: entry.score === null ? pt('happened.noValue') : entry.score,
+              })
+            : pt('happened.playerFailed', { error: player.error ?? '' })}
+        </p>
+      ) : null}
+      {item.doneDiffers ? (
+        <p data-players-differ-done>
+          {pt('happened.differDone', {
+            player: pt(
+              lexical(player.outcomes['completionStatus']) === 'completed'
+                ? 'happened.done'
+                : 'happened.notDone',
+            ),
+            engine: pt(
+              entry.completionStatus === 'completed' ? 'happened.done' : 'happened.notDone',
+            ),
+          })}
+        </p>
+      ) : null}
+      <details className="qe-details">
+        <summary>{pt('happened.details')}</summary>
+        <table className="qe-margin-values">
+          <caption>{pt('happened.values')}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{pt('happened.value')}</th>
+              <th scope="col">{pt('happened.editor')}</th>
+              <th scope="col">{pt('happened.player')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ids.map((id) => (
+              <tr key={id}>
+                <th scope="row">
+                  <code className="qe-qtiname">{id}</code>
+                </th>
+                <td>{or(entry.outcomes[id] ?? '')}</td>
+                <td>{or(lexical(player.outcomes[id]))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="qe-margin-sub">{pt('happened.rules')}</p>
+        {entry.trace.length === 0 ? (
+          <p>{pt('happened.noRules')}</p>
+        ) : (
+          <ol className="qe-margin-rules">
+            {entry.trace.map((line, i) => (
+              <li key={`${line.path}-${String(i)}`}>
+                <code className="qe-qtiname">{line.element}</code> {ruleLine(line)}
+              </li>
+            ))}
+          </ol>
+        )}
+      </details>
+    </li>
+  );
+}
+
+/** The margin of Try it: per attempt the answer, the score, the feedback and the details. */
+export function WhatHappened({
+  entries,
+  outside,
+  nullScore,
+}: {
+  entries: readonly HappenedEntry[];
+  /** The values from outside this sitting runs with, as a sentence part; empty: none. */
+  outside: string;
+  /** The engine's sentence for a score without a value (PREV-02). */
+  nullScore: string;
+}) {
+  return (
+    <aside className="qe-margin" aria-label={pt('happened.title')} data-what-happened>
+      <h2>{pt('happened.title')}</h2>
+      <ol className="qe-margin-list" aria-live="polite">
+        <li className="qe-margin-note">
+          <p>{pt('happened.started')}</p>
+          {outside === '' ? null : <p>{pt('sentence.outside', { list: outside })}</p>}
+          {entries.length === 0 ? <p className="qe-muted">{pt('happened.nothingYet')}</p> : null}
+        </li>
+        {entries.map((item) => (
+          <Attempt key={item.entry.attempt} item={item} nullScore={nullScore} />
+        ))}
+      </ol>
+    </aside>
+  );
+}

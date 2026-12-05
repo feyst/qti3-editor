@@ -1,6 +1,6 @@
 ## Opdracht
-De Citolab-player is de standaardpreview (besluit lead bij ADR 0001, gebruikerstest 2026-12-04
-bevinding #3): vlag weg, plaatshouder weg, e2e aangepast. Niet committen.
+ADR 0052 (preview en validatie, variant C "The margin") in de app bouwen, in vier plakken, op de
+Citolab-preview. Per plak een patch op HEAD voor de lead; niet zelf committen.
 
 ## Klaar
 - Stap 11 variant C: `index.html`, `kaart.md`, `rationale.md`, `bron/` (opgeleverd, zie Bezig).
@@ -22,24 +22,24 @@ outcomes en trace). Het scenario staat als zin boven de pagina en volledig in Pr
 heeft een tab *Checkup* (per soort of per vraag, "Fix all").
 
 ## Bezig
-Opgeleverd aan de lead op 2026-12-05, niet gecommit:
-- `apps/web/src/shell/Shell.tsx` toont altijd `CitolabPreview`; de vlag `citolabPreview` is weg.
-- `PreviewView.tsx` (plaatshouder) is verwijderd; `ResultPanel` staat in `PreviewResult.tsx` en leest
-  `doc.preview.given` (`store.ts`, `controller.ts`: `{ given: Record<string, string[]> | null }`).
-- `CitolabPreview.tsx`: schrijft de antwoorden naar `doc.preview.given`, heeft de Read aloud-knop en
-  zet de focus na Ctrl+F2 op het eerste onderdeel van de vraag.
-- E2E aangepast: `citolab-preview.spec.ts` (12 tests), `shell.spec.ts` en
-  `interaction-choice.spec.ts` (preview via de player). Deze zijn groen in Chromium en WebKit.
-- Gebruikerstest #10: de vergelijkingstabel toont het antwoord in beide kolommen en geen
-  `completionStatus` meer; het paneel *Result* toont de uitslag van de poging.
-- Patch voor de lead: `/tmp/claude-1000/s/158815333352/scratchpad/patches/ontwerper-c-preview.patch`
-  (alleen eigen hunks). In een schone worktree op dc088fb: `tsc` schoon, `preview.test` groen, de
-  drie e2e-specs 62 keer groen in Chromium en WebKit.
-- `citolab-issues.md` issue 1: de geldige `QTI_CONTEXT`-vorm (met `qti-field-value`) crasht ook.
+Plak 1 is opgeleverd als patch (2026-12-05):
+`/tmp/claude-1000/s/158815333352/scratchpad/patches/ontwerper-c-0052-plak1.patch`.
+- `apps/web/src/shell/preview/`: `sitting.ts` (scenario + item session van het model, antwoordcontrole
+  via `checkResponses`, feedback via `itemFeedbackVisibility`), `SittingProperties.tsx` (rechterpaneel
+  *Properties of this sitting*), `WhatHappened.tsx` (de kantlijn), `texts.ts` (`tryView.*`, `pt()`).
+- `CitolabPreview.tsx`: de zin boven de vraag, de player, de kantlijn; focus naar de notitie als de
+  zitting voorbij is. `doc.preview` is `{ scenario, run, changed }`.
+- Toetsen (`packages/ui/src/keys/keymap.ts`): `view.preview` F5 (web: Ctrl+F2), `view.previewSecond`
+  Ctrl+F2 op desktop, `view.startAgain` Shift+F5 (niet op het web).
+- De naam is *Try it* (werkbalk, menu); `PreviewResult.tsx` en `preview.test.tsx` zijn weg.
+- Tests: `preview/sitting.test.ts` (5), `e2e/citolab-preview.spec.ts` (8 tests × 2 engines).
+
+Nog niet in plak 1: *Show solution* en *allow review* doen na de laatste poging nog niets in de player
+(de instellingen staan er wel); de eigen melding van de player (`validate(true)`); templatewaarden
+trekken/vastzetten, PNP, `view` en taal in het scenario; `withResolvedMedia` van ontwerper-a.
 
 ## Volgende stap
-Wachten tot de lead de patch commit. De volledige e2e in de gedeelde werkmap was op 2026-12-05 niet
-groen door werk van anderen (o.a. "Key binding table breaks the forbidden list" voor
-`insert.template.printed`); opnieuw draaien als de werkmap stil is. Daarna zijn de previewbestanden
-van `frontend-editor`. Open: scenario-invoer doorgeven als `contextValues`; `completionStatus`
-"incomplete" bij een ongeldig antwoord als mogelijk vijfde Citolab-issue.
+Plak 2: de problemenkaartjes in de kantlijn van de pagina (F8 eerst door de errors, focus naar de
+volgende melding, fixvolgorde uit `fixesFor`; commit f5a35b9 zet de volgorde in het model). Daarna
+plak 3 (Checkup) en 4 (Show hidden ¶; "The voice reads" en het glossariumknopje in overleg met
+frontend-overig). De volledige e2e opnieuw draaien als de werkmap stil is.

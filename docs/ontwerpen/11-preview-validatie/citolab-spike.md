@@ -19,9 +19,9 @@ verder; de kosten zitten in wat de player niet doet of anders doet (lijst ondera
 | `apps/web/e2e/citolab-preview.spec.ts` | drie tests, Chromium en WebKit |
 | `packages/ui/.../en/common.json` | de teksten onder `preview.player.*` |
 
-**Aanzetten:** niet meer nodig. Sinds 2026-12-05 is dit de standaardpreview (*Preview as student*,
-Ctrl+F2); de vlag `citolabPreview` bestaat niet meer. Het paneel *Result* rechts toont de antwoorden
-en de score van de eigen engine (`PreviewResult.tsx`).
+**Aanzetten:** niet meer nodig. Sinds 2026-12-05 is dit *Try it* (F5 op desktop, Ctrl+F2 op het web;
+ADR 0052); de vlag `citolabPreview` bestaat niet meer. De kantlijn *What happened* toont per poging
+het antwoord, de score van de eigen engine en de feedback (`apps/web/src/shell/preview/`).
 
 **Getest:** `E2E_PORT=4391 E2E_OUT=dist-e2e-citolab pnpm exec playwright test e2e/citolab-preview.spec.ts`
 in `apps/web`: zes keer groen (drie tests, twee engines). De tests maken een vraag in de editor, kiezen

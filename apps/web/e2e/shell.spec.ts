@@ -48,7 +48,9 @@ test.describe('shell, keyboard only', () => {
     await press(page, 'Space');
     await page.getByRole('button', { name: 'Check answer' }).focus();
     await press(page, 'Enter');
-    await expect(page.getByRole('complementary', { name: 'Result' })).toContainText('MAXSCORE');
+    await expect(
+      page.getByRole('complementary', { name: 'What happened' }).locator('[data-attempt="1"]'),
+    ).toContainText('Score:');
 
     // Esc returns to the page; the question is still there.
     await press(page, 'Escape');

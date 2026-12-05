@@ -11,7 +11,8 @@ import { CONTROLS, qtiName, type ControlId } from './controls';
 import { editorT } from './editorTexts';
 import { useShell, useShellState } from './context';
 import { accessibilityCount, PageAccessibility, PageProperties } from './PageProperties';
-import { ResultPanel } from './PreviewResult';
+import { SittingProperties } from './preview/SittingProperties';
+import { pt } from './preview/texts';
 import { STRUCTURE_NODES } from './structure';
 import { activeDoc, type Doc, type ItemAttributes, type PropsTab } from './store';
 import { TestProperties } from './test/TestProperties'; // ---- 8 test ----
@@ -38,7 +39,7 @@ export function PropertiesPanel() {
     count > 0
       ? `${t('props.tabs.accessibility')} (${String(count)})`
       : t('props.tabs.accessibility');
-  const title = preview ? t('result.title') : t('props.tabs.properties');
+  const title = preview ? pt('props.title') : t('props.tabs.properties');
 
   return (
     <>
@@ -51,7 +52,7 @@ export function PropertiesPanel() {
         </div>
       ) : preview ? (
         <div className="qe-side-body">
-          <ResultPanel doc={doc} />
+          <SittingProperties doc={doc} />
         </div>
       ) : (
         <PanelTabs

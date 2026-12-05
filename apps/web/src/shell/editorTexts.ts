@@ -25,6 +25,7 @@ import {
 } from '@qti3-editor/editor';
 import { validationMessagesEn } from '@qti3-editor/qti-model';
 import { i18n } from '../i18n';
+import { TRY_ENGINE_TEXTS, TRY_VIEW_TEXTS } from './preview/texts';
 import { SCORING_VIEW_TEXTS } from './scoring/texts';
 import { TEST_VIEW_TEXTS } from './test/texts'; // ---- 8 test ----
 import { CATALOG_VIEW_TEXTS } from './a11y/catalogTexts';
@@ -49,6 +50,8 @@ export const APP_TEXTS = {
   ...SIMULATE_TEXTS, // ---- a11y simulate ----
   ...CHECK_APP_TEXTS,
   ...SCORING_VIEW_TEXTS,
+  ...TRY_VIEW_TEXTS,
+  ...TRY_ENGINE_TEXTS,
   ...TEST_VIEW_TEXTS, // ---- 8 test ----
   ...CATALOG_VIEW_TEXTS,
   // ---- 3c pci ----

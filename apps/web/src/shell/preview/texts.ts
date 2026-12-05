@@ -1,0 +1,115 @@
+import { rp } from '@qti3-editor/qti-model';
+import { editorT } from '../editorTexts';
+
+/**
+ * UI texts of Try it (`tryView.*`, ADR 0052). English is the source language. What the engine
+ * reports comes from `previewMessagesEn` and `responseMessagesEn` in `packages/qti-model` (see
+ * `TRY_ENGINE_TEXTS` below); no text here repeats one of those.
+ */
+export const TRY_VIEW_TEXTS = {
+  'tryView.sentence.lead': 'You try this as a student with {{attempts}}, {{feedback}}.',
+  'tryView.sentence.adaptive':
+    'You try this as a student, {{feedback}}. The question repeats itself until it is done.',
+  'tryView.sentence.attempts_one': '{{count}} attempt',
+  'tryView.sentence.attempts_other': '{{count}} attempts',
+  'tryView.sentence.attemptsAny': 'as many attempts as wanted',
+  'tryView.sentence.feedbackOn': 'with feedback',
+  'tryView.sentence.feedbackOff': 'without feedback after the last attempt',
+  'tryView.sentence.validate': 'An answer that is not valid is refused.',
+  'tryView.sentence.outside': 'Values from outside: {{list}}.',
+  'tryView.sentence.change': 'Change…',
+  'tryView.onePlayer':
+    'This is one player: Citolab qti-components. Another player may place and style things differently.',
+  'tryView.notRendered': 'The player could not show this question.',
+  'tryView.notStarted': 'The sitting could not start: {{error}}',
+  'tryView.restarted': 'The sitting started again with the new settings.',
+  'tryView.startedAgain': 'The sitting started again.',
+  'tryView.invalid': 'This answer cannot be handed in yet.',
+  'tryView.over': 'The sitting is over: no attempts are left.',
+  'tryView.left_one': '{{count}} attempt left.',
+  'tryView.left_other': '{{count}} attempts left.',
+
+  'tryView.props.title': 'Properties of this sitting',
+  'tryView.props.hint': 'A change starts the sitting again.',
+  'tryView.props.attempts': 'Attempts',
+  'tryView.props.attemptsAny': 'As many as wanted',
+  'tryView.props.attemptsAdaptive':
+    'This question repeats itself: the number of attempts does not apply.',
+  'tryView.props.showFeedback': 'Show feedback after the last attempt',
+  'tryView.props.allowReview': 'The student may look back',
+  'tryView.props.showSolution': 'The student may see the solution',
+  'tryView.props.validate': 'Refuse an answer that is not valid',
+  'tryView.props.outside': 'Values from outside',
+  'tryView.props.outsideHint': 'A test or a delivery system gives these. Empty means no value.',
+  'tryView.props.outsideNone': 'This question reads no values from outside.',
+  'tryView.props.context.candidateIdentifier': 'Student (QTI_CONTEXT)',
+  'tryView.props.context.testIdentifier': 'Test (QTI_CONTEXT)',
+  'tryView.props.context.environmentIdentifier': 'Environment (QTI_CONTEXT)',
+  'tryView.props.defaults': 'Back to the usual settings',
+
+  'tryView.happened.title': 'What happened',
+  'tryView.happened.started': 'The sitting started.',
+  'tryView.happened.nothingYet': 'Answer the question and choose Check answer.',
+  'tryView.happened.attempt': 'Attempt {{n}}',
+  'tryView.happened.notCounted': 'This did not count as an attempt.',
+  'tryView.happened.answered': 'Answered: {{list}}.',
+  'tryView.happened.answeredNothing': 'Nothing was answered.',
+  'tryView.happened.score': 'Score: {{score}}.',
+  'tryView.happened.fb.shown': '“{{name}}” shows: {{outcome}} is {{value}}.',
+  'tryView.happened.fb.shownByHide':
+    '“{{name}}” shows: it hides when {{outcome}} holds it, and {{outcome}} is {{value}}.',
+  'tryView.happened.fb.null': '“{{name}}” does not show: nothing gave {{outcome}} a value.',
+  'tryView.happened.fb.other': '“{{name}}” does not show: {{outcome}} is {{value}}.',
+  'tryView.happened.fb.hide': '“{{name}}” does not show: {{outcome}} holds it, and then it hides.',
+  'tryView.happened.fb.modalOff':
+    '“{{name}}” does not show: feedback is off after the last attempt in this sitting.',
+  'tryView.happened.fb.off':
+    'Feedback is off after the last attempt, so the values from the start of the attempt decide.',
+  'tryView.happened.playerShows': 'This player shows it; players can differ.',
+  'tryView.happened.playerHides': 'This player does not show it; players can differ.',
+  'tryView.happened.differ':
+    'Players can differ: this player gives the score {{player}}, the editor {{engine}}.',
+  'tryView.happened.playerFailed': 'The player stopped: {{error}}. The score of the editor stands.',
+  'tryView.happened.differDone':
+    'Players can differ: this player calls the question {{player}}, the editor {{engine}}. That decides whether the sitting goes on.',
+  'tryView.happened.done': 'done',
+  'tryView.happened.notDone': 'not done',
+  'tryView.happened.noValue': 'no value',
+  'tryView.happened.details': 'Details',
+  'tryView.happened.values': 'Values after this attempt',
+  'tryView.happened.value': 'Value',
+  'tryView.happened.editor': 'The editor',
+  'tryView.happened.player': 'This player',
+  'tryView.happened.rules': 'Rules that ran',
+  'tryView.happened.noRules': 'No rule ran.',
+  'tryView.happened.branch.if': 'the condition held',
+  'tryView.happened.branch.else-if': 'a later condition held',
+  'tryView.happened.branch.else': 'no condition held: the rest was taken',
+  'tryView.happened.branch.none': 'no condition held',
+  'tryView.happened.assigned': '{{variable}} became {{value}}',
+} as const;
+
+/**
+ * What the engine reports (`preview.*`, `response.*`), registered as i18n keys under its own codes
+ * (ADR 0052, decision 7): `{x}` becomes `{{x}}`, so a translation needs no change in the engine.
+ */
+export const TRY_ENGINE_TEXTS: Record<string, string> = Object.fromEntries(
+  Object.entries({ ...rp.previewMessagesEn, ...rp.responseMessagesEn }).map(([key, text]) => [
+    key,
+    text.replaceAll(/\{(\w+)\}/g, '{{$1}}'),
+  ]),
+);
+
+/** The text of a message of the engine, by its code. */
+export const engineText = (code: string, params: Record<string, string | number> = {}): string =>
+  editorT(code, params);
+
+type Plain<K> = K extends `${infer B}_one` | `${infer B}_other` ? B : K;
+
+export type TryTextKey = Plain<
+  keyof typeof TRY_VIEW_TEXTS extends `tryView.${infer K}` ? K : never
+>;
+
+/** A text of Try it. */
+export const pt = (key: TryTextKey, params?: Record<string, string | number>): string =>
+  editorT(`tryView.${key}`, params);

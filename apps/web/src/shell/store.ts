@@ -8,6 +8,7 @@ import type {
 } from '@qti3-editor/editor';
 import { AUTHOR } from '@qti3-editor/editor';
 import type { RecoverySummary, SaveStatus } from '@qti3-editor/platform';
+import { defaultScenario, type Scenario } from './preview/sitting';
 
 export interface PackageItemSummary {
   readonly id: string;
@@ -92,8 +93,11 @@ export interface Doc {
   status: SaveStatus;
   lastChangeKey: string | null;
   page: PageUi;
-  /** The answers handed in in the preview, per response variable; null: nothing handed in yet. */
-  preview: { given: Record<string, string[]> | null };
+  /**
+   * Try it: the scenario of the sitting, a counter that starts it again, and whether the last
+   * start came from a change of the scenario (ADR 0052).
+   */
+  preview: { scenario: Scenario; run: number; changed: boolean };
   problemCursor: number;
 }
 
@@ -174,7 +178,7 @@ function blankDoc(id: string, title = ''): Doc {
     status: { kind: 'never' },
     lastChangeKey: null,
     page: emptyPageUi(),
-    preview: { given: null },
+    preview: { scenario: defaultScenario(), run: 0, changed: false },
     problemCursor: -1,
   };
 }

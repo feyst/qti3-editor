@@ -64,7 +64,24 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
 
   // ---- 8 test ---- a test has only its outline (no page, item views or preview yet)
   const hasItem = () => hasDoc() && doc()?.view !== 'test';
-  for (const view of ['page', 'structure', 'xml', 'scoring', 'preview'] as const) {
+  // Try it: the same key goes there and back (ADR 0052).
+  for (const id of ['view.preview', 'view.previewSecond'])
+    bind(
+      id,
+      () => {
+        if (doc()?.view === 'preview') c.backToEditing();
+        else c.setView('preview');
+      },
+      hasItem,
+    );
+  bind(
+    'view.startAgain',
+    () => {
+      c.startAgain();
+    },
+    () => doc()?.view === 'preview',
+  );
+  for (const view of ['page', 'structure', 'xml', 'scoring'] as const) {
     bind(
       `view.${view}`,
       () => {

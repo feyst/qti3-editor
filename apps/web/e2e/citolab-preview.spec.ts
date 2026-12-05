@@ -75,15 +75,15 @@ const OUTSIDE = `<?xml version="1.0" encoding="UTF-8"?>
 </qti-assessment-item>
 `;
 
-async function outsideInPlayer(page: Page): Promise<void> {
+async function fileInPlayer(page: Page, xml: string, env?: string): Promise<void> {
   const path = '/Documents/outside.zip';
   const bytes = zipPackage(
     createPackageData([
       textFile('imsmanifest.xml', '<manifest/>'),
-      textFile('items/outside.xml', OUTSIDE),
+      textFile('items/outside.xml', xml),
     ]),
   );
-  await openApp(page);
+  await openApp(page, env);
   await page.evaluate(
     ([at, data]) => {
       const hooks = window.__qti3;
@@ -101,14 +101,78 @@ async function outsideInPlayer(page: Page): Promise<void> {
   await item.focus();
   await press(page, 'Enter');
   await expect(page.locator('#qe-doc-panel [data-qe-object="interaction"]')).toHaveCount(1);
+}
+
+async function outsideInPlayer(page: Page): Promise<void> {
+  await fileInPlayer(page, OUTSIDE);
   await press(page, 'Control+F2');
   await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
 }
 
-test.describe('Preview with the Citolab player', () => {
-  test('values from outside: the player scores with them and the preview says what it did', async ({
+/** Two of three must be chosen; the author wrote the message for too few. */
+const TWO = OUTSIDE.replace(/<qti-context-declaration[\s\S]*?<\/qti-context-declaration>\s*/, '')
+  .replace(
+    'cardinality="single" base-type="identifier">\n    <qti-correct-response><qti-value>B</qti-value>',
+    'cardinality="multiple" base-type="identifier">\n    <qti-correct-response><qti-value>A</qti-value><qti-value>B</qti-value>',
+  )
+  .replace(
+    'max-choices="1"',
+    'min-choices="2" max-choices="2" data-min-selections-message="Pick two pigments."',
+  )
+  .replace(
+    /<qti-response-processing>[\s\S]*<\/qti-response-processing>/,
+    '<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>',
+  );
+
+/** A block for the wrong answer and a pop-up for the right one, both on FEEDBACK. */
+const FEEDBACK = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="feedback1" title="Outside" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+    <qti-correct-response><qti-value>B</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+      <qti-prompt>Which pigment makes a leaf green?</qti-prompt>
+      <qti-simple-choice identifier="A">Xanthophyll</qti-simple-choice>
+      <qti-simple-choice identifier="B">Chlorophyll</qti-simple-choice>
+    </qti-choice-interaction>
+    <qti-feedback-block outcome-identifier="FEEDBACK" identifier="wrong" show-hide="show">
+      <qti-content-body><p>Look at the colour again.</p></qti-content-body>
+    </qti-feedback-block>
+  </qti-item-body>
+  <qti-response-processing>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-match><qti-variable identifier="RESPONSE"/><qti-correct identifier="RESPONSE"/></qti-match>
+        <qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">1</qti-base-value></qti-set-outcome-value>
+        <qti-set-outcome-value identifier="FEEDBACK"><qti-base-value base-type="identifier">right</qti-base-value></qti-set-outcome-value>
+      </qti-response-if>
+      <qti-response-else>
+        <qti-set-outcome-value identifier="FEEDBACK"><qti-base-value base-type="identifier">wrong</qti-base-value></qti-set-outcome-value>
+      </qti-response-else>
+    </qti-response-condition>
+  </qti-response-processing>
+  <qti-modal-feedback outcome-identifier="FEEDBACK" identifier="right" show-hide="show">
+    <qti-content-body><p>Well done.</p></qti-content-body>
+  </qti-modal-feedback>
+</qti-assessment-item>
+`;
+
+const margin = (page: Page) => page.getByRole('complementary', { name: 'What happened' });
+const attempt = (page: Page, n: number) => margin(page).locator(`[data-attempt="${String(n)}"]`);
+const sitting = (page: Page) => page.locator('[data-sitting-props]');
+const check = (page: Page) => page.getByRole('button', { name: 'Check answer' });
+const choice = (page: Page, text: string) =>
+  page.locator('.qe-player-host qti-simple-choice', { hasText: text });
+
+test.describe('Try it with the Citolab player (ADR 0052)', () => {
+  test('values from outside: the default first, then the value the author gives in Properties of this sitting', async ({
     page,
   }) => {
+    // Axe over the player takes long in WebKit.
+    test.slow();
     await outsideInPlayer(page);
     const note = page.locator('[data-player-adjusted]');
     await expect(note).toHaveAttribute('data-player-adjusted', '2');
@@ -116,106 +180,224 @@ test.describe('Preview with the Citolab player', () => {
     await expect(note).toContainText('LEVEL = basic');
     await expect(note).toContainText('does not declare: GHOST');
     await expect(note).toContainText('The question itself is not changed.');
+    await expect(page.locator('[data-sitting-sentence]')).toContainText(
+      'Values from outside: LEVEL = basic.',
+    );
 
-    const host = page.locator('.qe-player-host');
     // The copy carries the value; the context declaration is gone from it.
-    await expect(host.locator('qti-context-declaration')).toHaveCount(0);
-    await host.locator('qti-simple-choice', { hasText: 'Chlorophyll' }).click();
-    await page.getByRole('button', { name: 'Check answer' }).click();
+    await expect(page.locator('.qe-player-host qti-context-declaration')).toHaveCount(0);
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
 
-    // The player did not stop, and it used LEVEL = basic: 2 points, not 1.
-    const verdict = page.locator('[data-player-verdict]');
-    await expect(verdict).not.toContainText('could not score');
-    await expect(verdict).toHaveAttribute('data-player-verdict', 'true');
-    const table = page.locator('.qe-player-compare table');
-    await expect(
-      table.locator('tr', { hasText: 'SCORE' }).first().locator('td').first(),
-    ).toHaveText('2');
+    // The player did not stop, and both used LEVEL = basic: 2 points, not 1.
+    await expect(attempt(page, 1).locator('[data-attempt-score]')).toHaveAttribute(
+      'data-attempt-score',
+      '2',
+    );
+    await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
     // What the copy got in place of the value from outside is not an outcome of the question.
-    await expect(table.locator('tr', { hasText: 'LEVEL' })).toHaveCount(0);
-    await expect(table.locator('tr', { hasText: 'GHOST' })).toHaveCount(0);
+    await attempt(page, 1).locator('summary').click();
+    const values = attempt(page, 1).locator('table');
+    await expect(values.locator('tr', { hasText: 'SCORE' })).toContainText(/2\s*2/);
+    await expect(values.locator('tr', { hasText: 'LEVEL' })).toHaveCount(0);
+    await expect(values.locator('tr', { hasText: 'GHOST' })).toHaveCount(0);
+    await expect(values.locator('tr', { hasText: 'completionStatus' })).toHaveCount(0);
+    await expect(attempt(page, 1)).toContainText('SCORE became 2');
 
-    await expectNoAxeViolations(page, 'player preview with adjusted values');
+    await expectNoAxeViolations(page, 'Try it with adjusted values and an attempt');
 
-    // The author's question still has its context declaration: back, and into the preview again.
+    // Another value from outside: the sitting starts again and says so; now 1 point in both.
+    const level = sitting(page).locator('[data-context="LEVEL"]');
+    await expect(level).toHaveValue('basic');
+    await level.fill('advanced');
+    await press(page, 'Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'started again' })).toContainText(
+      'with the new settings',
+    );
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await expect(note).toContainText('LEVEL = advanced');
+    await expect(margin(page).locator('[data-attempt]')).toHaveCount(0);
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1).locator('[data-attempt-score]')).toHaveAttribute(
+      'data-attempt-score',
+      '1',
+    );
+    await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
+
+    // The author's question still has its context declaration, and the sitting keeps its value.
     await press(page, 'Escape');
     await press(page, 'Control+F2');
     await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
-    await expect(note).toContainText('LEVEL = basic');
+    await expect(note).toContainText('LEVEL = advanced');
   });
 
   test('a question without values from outside gets no such note', async ({ page }) => {
     await questionInPlayer(page);
     await expect(page.locator('[data-player-adjusted]')).toHaveCount(0);
+    await expect(sitting(page)).toContainText('This question reads no values from outside.');
   });
-  test('the player renders the item, the answer comes back, both scores agree', async ({
+
+  test('one attempt: the answer, the score and the end of the sitting stand in the margin', async ({
     page,
   }) => {
+    // Axe over the player takes long in WebKit.
+    test.slow();
     const elsewhere = await questionInPlayer(page);
-    await expectFocusNotBody(page, 'into the player preview');
-    const host = page.locator('.qe-player-host');
-    await expect(host.locator('qti-assessment-item')).toContainText('Which pigment?');
+    await expectFocusNotBody(page, 'into Try it');
+    await expect(page.locator('.qe-player-host qti-assessment-item')).toContainText(
+      'Which pigment?',
+    );
+    await expect(page.locator('[data-sitting-sentence]')).toContainText(
+      'You try this as a student with 1 attempt, with feedback.',
+    );
+    await expect(margin(page)).toContainText('The sitting started.');
 
-    // Right answer: clicked in the player, scored by the player and by the editor's engine.
-    await host.locator('qti-simple-choice', { hasText: 'Chlorophyll' }).click();
-    await page.getByRole('button', { name: 'Check answer' }).click();
-    const verdict = page.locator('[data-player-verdict]');
-    await expect(verdict).toHaveAttribute('data-player-verdict', 'true');
-    await expect(verdict).toContainText('the same score: 1');
-    const table = page.locator('.qe-player-compare table');
-    await expect(table.locator('tr', { hasText: 'RESPONSE' })).toContainText('ChoiceB');
-    await expect(table.locator('tr', { hasText: 'SCORE' }).first()).toContainText(/1\s*1/);
+    // Right answer: clicked in the player, scored by the editor's engine; the player agrees.
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText('Answered: RESPONSE = ChoiceB.');
+    await expect(attempt(page, 1)).toContainText('Score: 1.');
+    await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
+    await expect(page.locator('[data-sitting-left]')).toHaveText(
+      'The sitting is over: no attempts are left.',
+    );
+    await expect(check(page)).toBeDisabled();
 
-    await expectNoAxeViolations(page, 'player preview with a result');
+    await expectNoAxeViolations(page, 'Try it with a result');
 
-    // Start again, wrong answer: 0 in both.
+    // Start again, wrong answer: 0.
     await page.getByRole('button', { name: 'Start again' }).click();
     await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
-    await expect(verdict).toHaveCount(0);
-    await host.locator('qti-simple-choice', { hasText: 'Xanthophyll' }).click();
-    await page.getByRole('button', { name: 'Check answer' }).click();
-    await expect(verdict).toContainText('the same score: 0');
+    await expect(margin(page).locator('[data-attempt]')).toHaveCount(0);
+    await choice(page, 'Xanthophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText('Score: 0.');
     await expect(page.locator('[data-player-log]')).toHaveAttribute('data-player-log', '0');
 
     // Nothing left the computer.
     expect(elsewhere).toEqual([]);
 
     await press(page, 'Escape');
-    await expectFocusNotBody(page, 'back from the player preview');
+    await expectFocusNotBody(page, 'back from Try it');
   });
 
-  test('keyboard: a choice can be reached and chosen without the mouse', async ({ page }) => {
-    await questionInPlayer(page);
-    for (let i = 0; i < 12; i++) {
-      if (await page.evaluate(() => document.activeElement?.localName === 'qti-simple-choice'))
-        break;
-      await press(page, 'Tab');
-    }
-    await press(page, 'Space');
-    await page.getByRole('button', { name: 'Check answer' }).click();
-    await expect(page.locator('.qe-player-compare tr', { hasText: 'RESPONSE' })).toContainText(
-      'ChoiceA',
-    );
-  });
-
-  test('Ctrl+F2 lands in the question, and the Result panel shows the answer and the score', async ({
+  test('keyboard: Ctrl+F2 lands in the question; a choice is chosen without the mouse', async ({
     page,
   }) => {
     await questionInPlayer(page);
     await expect
       .poll(() => page.evaluate(() => document.activeElement?.localName))
       .toBe('qti-simple-choice');
-    const result = page.getByRole('complementary', { name: 'Result' });
-    await expect(result).toContainText('MAXSCORE');
-    await page.locator('.qe-player-host qti-simple-choice', { hasText: 'Chlorophyll' }).click();
-    await page.getByRole('button', { name: 'Check answer' }).click();
-    await expect(result.getByRole('status')).toContainText('score 1 of 1');
-    await expect(result).toContainText('ChoiceB');
-    // One result: the table under the page does not contradict the panel (user test #10).
-    const table = page.locator('.qe-player-compare table');
-    await expect(table.locator('tr', { hasText: 'RESPONSE' })).toContainText(/ChoiceB\s*ChoiceB/);
-    await expect(table.locator('tr', { hasText: 'completionStatus' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Start again' }).click();
-    await expect(result.getByRole('status')).not.toContainText('score 1 of 1');
+    await press(page, 'Space');
+    await check(page).focus();
+    await press(page, 'Enter');
+    await expect(attempt(page, 1)).toContainText('RESPONSE = ChoiceA');
+  });
+
+  test('two attempts: twice wrong is not possible, the second attempt ends the sitting', async ({
+    page,
+  }) => {
+    // Axe over the player takes long in WebKit.
+    test.slow();
+    await questionInPlayer(page);
+    await sitting(page).getByLabel('Attempts').selectOption('2');
+    await expect(page.getByRole('status').filter({ hasText: 'started again' })).toBeVisible();
+    await expect(page.locator('[data-sitting-sentence]')).toContainText('with 2 attempts');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await choice(page, 'Xanthophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText('Score: 0.');
+    await expect(page.locator('[data-sitting-left]')).toHaveText('1 attempt left.');
+    await expect(check(page)).toBeEnabled();
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 2)).toContainText('Score: 1.');
+    await expect(page.locator('[data-sitting-left]')).toContainText('The sitting is over');
+    await expect(check(page)).toBeDisabled();
+
+    // The sentence takes the author to the settings.
+    await page.getByRole('button', { name: 'Change…' }).click();
+    await expect(sitting(page).getByLabel('Attempts')).toBeFocused();
+    await expectNoAxeViolations(page, 'Try it after two attempts');
+  });
+
+  test('an answer that is not valid is refused only when the sitting says so, with the author’s message', async ({
+    page,
+  }) => {
+    await fileInPlayer(page, TWO);
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await sitting(page).getByLabel('Refuse an answer that is not valid').check();
+    await expect(page.locator('[data-sitting-sentence]')).toContainText(
+      'An answer that is not valid is refused.',
+    );
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    const refused = page.locator('[data-sitting-invalid]');
+    await expect(refused).toHaveRole('alert');
+    await expect(refused).toContainText('Pick two pigments.');
+    await expect(margin(page).locator('[data-attempt]')).toHaveCount(0);
+    // Without the setting the same answer is taken and scored. (Choosing a second answer is not
+    // used here: WebKit drops the first one in this player, see citolab-issues.md, issue 2.)
+    await sitting(page).getByLabel('Refuse an answer that is not valid').uncheck();
+    await expect(refused).toHaveCount(0);
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(refused).toHaveCount(0);
+    await expect(attempt(page, 1)).toContainText('Answered: RESPONSE = B.');
+  });
+
+  test('feedback: the margin says which feedback shows and why; without show-feedback none after the last attempt', async ({
+    page,
+  }) => {
+    await fileInPlayer(page, FEEDBACK);
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    const block = page.locator('.qe-player-host qti-feedback-block');
+    await choice(page, 'Xanthophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText('“wrong” shows: FEEDBACK is wrong.');
+    await expect(attempt(page, 1)).toContainText('“right” does not show: FEEDBACK is wrong.');
+    await expect(attempt(page, 1).locator('[data-players-differ-feedback]')).toHaveCount(0);
+    await expect(block).toBeVisible();
+    await expect(block).toContainText('Look at the colour again.');
+
+    // Feedback off after the last attempt: the student sees none, and the margin says why.
+    await sitting(page).getByLabel('Show feedback after the last attempt').uncheck();
+    await expect(page.locator('[data-sitting-sentence]')).toContainText(
+      'without feedback after the last attempt',
+    );
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText(
+      '“right” does not show: feedback is off after the last attempt in this sitting.',
+    );
+    await expect(page.locator('.qe-player-host')).toHaveAttribute('data-feedback', 'off');
+    await expect(block).toBeHidden();
+    await expect(page.locator('.qe-player-host qti-modal-feedback')).toBeHidden();
+  });
+
+  test('desktop: F5 goes to Try it and back, Shift+F5 starts again', async ({ page }) => {
+    await fileInPlayer(page, OUTSIDE, 'os:linux,runtime:tauri');
+    await press(page, 'F5');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1)).toBeVisible();
+    await check(page).focus();
+    await page.getByRole('button', { name: 'Start again' }).focus();
+    await press(page, 'Shift+F5');
+    await expect(page.locator('[data-sitting-run]')).toHaveAttribute('data-sitting-run', '1');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'The sitting started again.' }),
+    ).toBeVisible();
+    await expect(margin(page).locator('[data-attempt]')).toHaveCount(0);
+    await press(page, 'F5');
+    await expect(page.locator('[data-citolab-preview]')).toHaveCount(0);
+    await expectFocusNotBody(page, 'back from Try it with F5');
   });
 });

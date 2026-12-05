@@ -328,9 +328,20 @@ export function createController(deps: ControllerDeps) {
     if (!current) return;
     state().update(current.id, (d) => {
       d.view = view;
-      if (view === 'preview') d.preview = { given: null };
+      // The scenario stays as the author left it for this item; the sitting starts again.
+      if (view === 'preview') d.preview = { ...d.preview, run: 0, changed: false };
     });
     focusView(view, current.id);
+  }
+
+  /** Try it: the same sitting from the start (Shift+F5). */
+  function startAgain(): void {
+    const current = doc();
+    if (current?.view !== 'preview') return;
+    state().update(current.id, (d) => {
+      d.preview.run += 1;
+      d.preview.changed = false;
+    });
   }
 
   function backToEditing(): void {
@@ -875,6 +886,7 @@ export function createController(deps: ControllerDeps) {
     announce,
     setView,
     backToEditing,
+    startAgain,
     activate,
     openPackage,
     openItem,
