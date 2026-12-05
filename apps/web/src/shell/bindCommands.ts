@@ -3,6 +3,7 @@ import { GALLERY, galleryCheck } from './gallery';
 import type { ShellController } from './controller';
 import type { ControllerDeps } from './controller';
 import { activeDoc, START_ID } from './store';
+import { drawAgainCommand, focusDraws, hasDraws } from './template/drawsStore';
 
 /**
  * Connects command ids to the controller. A command that is not bound here is "planned":
@@ -171,6 +172,48 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
       });
     },
     onPage,
+  );
+  // ---- 6 template (ADR 0045) ---- the value of a variable (Ctrl+F9), Draws (F9)
+  bind(
+    'insert.template.printed',
+    () => {
+      const current = doc();
+      if (!current) return;
+      if (current.view !== 'page') c.setView('page');
+      const selection = c.page.editor(current.id)?.view.state.selection;
+      const text = selection
+        ? selection.$from.doc.textBetween(selection.from, selection.to, ' ')
+        : '';
+      state().update(current.id, (d) => {
+        d.page.dialog = {
+          kind: 'templateValue',
+          from: selection?.from ?? 0,
+          to: selection?.to ?? 0,
+          text,
+        };
+      });
+    },
+    hasItem,
+  );
+  const withDraws = () => {
+    const current = doc();
+    return current !== null && hasItem() && hasDraws(c.page.currentItem(current.id));
+  };
+  bind(
+    'template.drawAgain',
+    () => {
+      const current = doc();
+      if (current) drawAgainCommand(c, current.id);
+    },
+    withDraws,
+  );
+  bind(
+    'template.draws',
+    () => {
+      if (doc()?.view !== 'page') c.setView('page');
+      window.requestAnimationFrame(() => focusDraws());
+    },
+    withDraws,
   );
   bind('interaction.tryIt', page('interaction.tryIt'), onPage);
   bind('item.changeType', page('interaction.changeType'), onPage);

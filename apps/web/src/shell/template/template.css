@@ -1,0 +1,129 @@
+/* Template items (ADR 0045): the field in the text, the Draws table and the dialog. ADR 0031 tokens. */
+
+/* The field «a» on the page: shaded like a merge field, so it reads as "filled in later". */
+.qe-printed-variable {
+  background: var(--qe-page-ok-weak);
+  border-bottom: 1px solid var(--qe-page-object-rule);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Draws table: on the desk under the sheet, as wide as the sheet. */
+.qe-draws {
+  max-width: 55.3846rem;
+  margin: 0 auto var(--qe-space-6);
+  padding: var(--qe-space-3) var(--qe-space-4) var(--qe-space-4);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  border: 1px solid var(--qe-rule-strong);
+  font: var(--qe-fs-ui) / 1.4 var(--qe-font-ui);
+}
+.qe-draws-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--qe-space-2) var(--qe-space-4);
+  margin-bottom: var(--qe-space-2);
+}
+.qe-draws-title {
+  margin: 0;
+  font-size: var(--qe-fs-m);
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-draws-help {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--qe-text-muted);
+}
+.qe-draws-key {
+  margin-inline-start: var(--qe-space-2);
+  font: inherit;
+  color: var(--qe-text-muted);
+}
+.qe-draws-wrap {
+  overflow-x: auto;
+}
+.qe-draws-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.qe-draws-table th,
+.qe-draws-table td {
+  padding: var(--qe-space-1) var(--qe-space-2);
+  border-bottom: 1px solid var(--qe-rule-strong);
+  text-align: start;
+  vertical-align: top;
+}
+.qe-draws-table thead th {
+  background: var(--qe-panel);
+  font-weight: var(--qe-weight-semibold);
+  white-space: nowrap;
+}
+.qe-draws-table tbody th {
+  font-weight: var(--qe-weight-regular, 400);
+}
+.qe-draws-col,
+.qe-draws-seed {
+  display: block;
+}
+.qe-draws-seed,
+.qe-draws-says,
+.qe-draws-note {
+  color: var(--qe-text-muted);
+}
+.qe-draws-name {
+  font-weight: var(--qe-weight-semibold);
+  margin-inline-end: var(--qe-space-2);
+}
+.qe-draws-note,
+.qe-draws-table .qe-linkbtn {
+  margin-inline-start: var(--qe-space-2);
+}
+.qe-draws-lock {
+  margin-top: var(--qe-space-1);
+}
+.qe-draws-lock[aria-pressed='true'] {
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-draws-table td.is-locked {
+  background: var(--qe-accent-weak);
+}
+.qe-draws-table td.is-wrong {
+  color: var(--qe-error);
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-draws-warnings {
+  margin: var(--qe-space-2) 0 0;
+  padding-inline-start: var(--qe-space-4);
+  color: var(--qe-error);
+}
+
+/* The dialog. */
+.qe-tpl-range {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--qe-space-3);
+}
+.qe-tpl-formula {
+  font-family: var(--qe-font-mono, ui-monospace, monospace);
+}
+
+@media (forced-colors: active) {
+  .qe-printed-variable {
+    background: Canvas;
+    border-bottom: 1px solid CanvasText;
+  }
+  .qe-draws {
+    border-color: CanvasText;
+  }
+  /* Pressed is a thick border and bold text: system colour pairs differ per engine. */
+  .qe-draws .qe-draws-lock[aria-pressed='true'] {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 2px solid Highlight;
+  }
+  .qe-draws-table td.is-locked {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}

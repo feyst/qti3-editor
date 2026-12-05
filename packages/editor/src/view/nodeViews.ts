@@ -152,7 +152,7 @@ export function nodeLabel(t: Translate, node: PMNode): string {
     case 'math':
       return formulaLabel(t, node);
     case 'printed_variable':
-      return t('editor.page.object.printedVariable');
+      return printedLabel(t, node);
     default:
       return blockName(t, node);
   }
@@ -424,6 +424,18 @@ function mathToDom(el: XmlElement): Element {
   return out;
 }
 
+// ---- 6 template ----
+const printedName = (node: PMNode): string =>
+  ((node.attrs['xml'] as XmlElement | null)?.attributes['identifier'] ?? '').trim();
+
+/** "Value of a": the accessible name of a `qti-printed-variable` on the page (ADR 0045). */
+function printedLabel(t: Translate, node: PMNode): string {
+  const name = printedName(node);
+  return name
+    ? t('editor.page.object.printedVariableOf', { name })
+    : t('editor.page.object.printedVariable');
+}
+
 function inlineAtomView(
   env: NodeViewEnv,
   type: string,
@@ -482,17 +494,14 @@ export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstr
       }),
       inlineKindView(env),
     ),
-    printed_variable: inlineAtomView(
-      env,
-      'printed_variable',
-      (t) => t('editor.page.object.printedVariable'),
-      (_n, dom) => {
-        const s = document.createElement('span');
-        s.setAttribute('aria-hidden', 'true');
-        s.textContent = env.t('editor.page.object.printedVariable');
-        dom.replaceChildren(s);
-      },
-    ),
+    // ---- 6 template ---- the field «a» of ADR 0045: the name of the variable, not a fixed word
+    printed_variable: inlineAtomView(env, 'printed_variable', printedLabel, (node, dom) => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      const name = printedName(node);
+      s.textContent = name ? `«${name}»` : env.t('editor.page.object.printedVariable');
+      dom.replaceChildren(s);
+    }),
     math: inlineAtomView(env, 'math', formulaLabel, (node, dom) => {
       const el = xmlOf(node);
       const wrap = document.createElement('span');

@@ -32,6 +32,7 @@ import { CHECK_APP_TEXTS } from './a11y/texts';
 import { SPEECH_APP_TEXTS } from './a11y/speechTexts'; // ---- a11y speech ----
 import { PCI_PROPS_TEXTS } from './interactionProps/pciTexts';
 import { ENDATTEMPT_PROPS_TEXTS } from './interactionProps/endAttemptTexts';
+import { TEMPLATE_VIEW_TEXTS } from './template/texts';
 
 /**
  * The texts of the page: the engine's own keys (`editor.page.*`, `editor.paste.*`), the
@@ -40,6 +41,7 @@ import { ENDATTEMPT_PROPS_TEXTS } from './interactionProps/endAttemptTexts';
  * `keySeparator: false`. English is the source language (ADR 0002).
  */
 export const APP_TEXTS = {
+  ...TEMPLATE_VIEW_TEXTS, // ---- 6 template (ADR 0045) ----
   // ---- a11y speech (ADR 0043) ----
   ...SPEECH_TEXTS,
   ...SPEECH_APP_TEXTS,

@@ -149,7 +149,7 @@
         "title": "Template content",
         "block": "Template block",
         "inline": "Template inline",
-        "printed": "Printed variable"
+        "printed": "Value of a variable…"
       },
       "stimulus": "Shared stimulus…",
       "toolsMenu": {
@@ -195,6 +195,8 @@
       "nextProblem": "Next problem",
       "previousProblem": "Previous problem",
       "scoring": "Scoring…",
+      "draws": "Draws",
+      "drawAgain": "Draw again",
       "changeType": "Change question type…",
       "feedback": "Feedback…",
       "accessibility": "Accessibility…",

@@ -2,6 +2,7 @@ import type { I18nKey } from '@qti3-editor/ui';
 import { CATALOG_CONTROLS } from './a11y/catalogControls';
 import { editorT, type AppTextKey } from './editorTexts';
 import { A11Y_CONTROLS } from './a11y/controls';
+import { TEMPLATE_CONTROLS } from './template/controls';
 
 /**
  * Stable control ids of every UI control in the shell that sets a QTI element or attribute.
@@ -1393,6 +1394,7 @@ export const CONTROLS = {
     where: 'properties',
   },
   ...CATALOG_CONTROLS,
+  ...TEMPLATE_CONTROLS, // ---- 6 template (ADR 0045) ----
 } as const satisfies Record<string, ControlInfo>;
 
 export type ControlId = keyof typeof CONTROLS;

@@ -16,6 +16,7 @@ import { CatalogDialog } from './a11y/CatalogDialog'; // ---- a11y catalog ----
 import { PciInsertDialog } from './PciInsertDialog';
 import { InteractionFileDialog } from './InteractionFileDialog';
 import { LongDescriptionDialog } from './a11y/LongDescriptionDialog';
+import { ValueDialog } from './template/ValueDialog'; // ---- 6 template ----
 import type { Doc } from './store';
 
 type FormulaRequest = Extract<DialogRequest, { kind: 'formula' }>;
@@ -32,6 +33,7 @@ export function PageDialogs({ doc }: { doc: Doc }) {
   // ---- a11y check ----
   if (request.kind === 'longDescription')
     return <LongDescriptionDialog doc={doc} request={request} />;
+  if (request.kind === 'templateValue') return <ValueDialog doc={doc} request={request} />; // ---- 6 template ----
   // ---- 3c pci ----
   if (request.kind === 'pciInsert') return <PciInsertDialog doc={doc} />;
   // ---- 3c media ----

@@ -205,6 +205,8 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     sep(),
     item('item.changeType', 'menu.item.changeType'),
     item('item.scoring', 'menu.item.scoring'),
+    item('template.draws', 'menu.item.draws'), // ---- 6 template ----
+    item('template.drawAgain', 'menu.item.drawAgain'),
     item('item.feedback', 'menu.item.feedback'),
     item('item.accessibility', 'menu.item.accessibility'),
     sep(),

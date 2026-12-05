@@ -3,6 +3,7 @@ import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
+import { AnswerVisibility } from '../template/AnswerVisibility'; // ---- 6 template ----
 import type { InteractionPropsContext } from '.';
 
 const identifier = (el: { attributes: Record<string, string | undefined> }) =>
@@ -169,6 +170,7 @@ export function ChoiceProperties({ ctx }: { ctx: InteractionPropsContext }) {
           </Row>
         </PropertySection>
       )}
+      {order ? null : <AnswerVisibility ctx={ctx} />}
       <PropertySection
         title={editorT('page.props.choice.answerVariable')}
         count={1}

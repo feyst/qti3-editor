@@ -62,6 +62,9 @@ export type DialogRequest =
   // ---- a11y check (ADR 0043) ----
   /** Shift+F10 on a picture: its card `long-description` (a thin adapter, one place to replace). */
   | { kind: 'longDescription'; pos: number }
+  // ---- 6 template (ADR 0045) ----
+  /** Ctrl+F9: a `qti-printed-variable` at `from`; with `text`, the selected words become the variable. */
+  | { kind: 'templateValue'; from: number; to: number; text: string }
   // ---- 3c pci ----
   | { kind: 'pciInsert' }
   // ---- 3c media ----

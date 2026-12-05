@@ -1,0 +1,106 @@
+/**
+ * UI texts of the template items (ADR 0045): the dialog *Insert the value of a variable*, the
+ * Draws table under the page and *When is each answer shown?*. Keys `template.*` in the `editor`
+ * namespace. Formula names are never translated (ADR 0034 point 3).
+ */
+export const TEMPLATE_VIEW_TEXTS = {
+  // ---- dialog ----
+  'template.value.title': 'Insert the value of a variable',
+  'template.value.titleConvert': 'Make “{{text}}” a variable',
+  'template.value.intro':
+    'The text gets a field. Every student sees another value there; the Draws table under the page shows which.',
+  'template.value.introConvert':
+    '“{{text}}” is replaced by a field. Every student sees another value there; the Draws table under the page shows which.',
+  'template.value.which': 'Which variable',
+  'template.value.new': 'A new variable',
+  'template.value.existing': '{{name}}: {{says}}',
+  'template.value.name': 'Name',
+  'template.value.nameHint': 'Short, without spaces. You use it in formulas, for example a * b.',
+  'template.value.kind': 'What it is',
+  'template.value.kind.integer': 'A whole number',
+  'template.value.kind.decimal': 'A number with decimals',
+  'template.value.kind.words': 'One of these words',
+  'template.value.kind.formula': 'Calculated from other values',
+  'template.value.from': 'From',
+  'template.value.to': 'Up to and including',
+  'template.value.step': 'In steps of',
+  'template.value.decimals': 'Decimals',
+  'template.value.words': 'Words, one per line',
+  'template.value.formula': 'Formula',
+  'template.value.formulaHint':
+    'For example a * b or ROUND(a / 2). Use the names of the variables.',
+  'template.value.insert': 'Insert',
+  'template.value.cancel': 'Cancel',
+  'template.value.error.name.empty': 'Give the variable a name.',
+  'template.value.error.name.invalid':
+    'A name starts with a letter and has only letters, digits, dots, dashes and underscores.',
+  'template.value.error.name.taken': 'This item already has something with that name.',
+  'template.value.error.name.reserved': 'That name is built in. Choose another one.',
+  'template.value.error.kind.range':
+    'Fill in two numbers; the first must not be larger than the second.',
+  'template.value.error.kind.step': 'Steps are a whole number of 1 or more.',
+  'template.value.error.kind.decimals': 'Decimals are a whole number from 1 to 10.',
+  'template.value.error.kind.noWords': 'Type at least one word.',
+  'template.value.error.kind.emptyFormula': 'Type a formula.',
+  'template.value.error.kind.formula': 'The formula is not right yet: {{message}}',
+  'template.value.error.kind.formulaType': 'This formula gives nothing the text can show.',
+  'template.value.error.place': 'Put the cursor in a text first; a value goes inside a sentence.',
+  'template.value.done': 'Field «{{name}}» inserted: {{says}}. The Draws table shows five draws.',
+  'template.value.doneExisting': 'Field «{{name}}» inserted.',
+  // ---- what a variable is, as a sentence ----
+  'template.says.integer': 'a whole number from {{min}} to {{max}}',
+  'template.says.integerStep': 'a whole number from {{min}} to {{max}}, in steps of {{step}}',
+  'template.says.decimal': 'a number from {{min}} to {{max}} with {{decimals}} decimals',
+  'template.says.words': 'one of: {{words}}',
+  'template.says.formula': 'calculated: {{formula}}',
+  'template.says.own': 'set by your own rules',
+  // ---- draws ----
+  'template.draws.title': 'Draws',
+  'template.draws.help':
+    'What five students get. The values come from the template processing of the item itself.',
+  'template.draws.again': 'Draw again',
+  'template.draws.againHint': 'F9',
+  'template.draws.column': 'Draw {{n}}',
+  'template.draws.seed': 'seed {{seed}}',
+  'template.draws.lock': 'Lock',
+  'template.draws.lockName': 'Lock draw {{n}}',
+  'template.draws.variable': 'Variable',
+  'template.draws.notInText': 'not in the text',
+  'template.draws.remove': 'Remove',
+  'template.draws.removeName': 'Remove the variable {{name}}',
+  'template.draws.removed': 'Variable {{name}} removed.',
+  'template.draws.inUse': 'Variable {{name}} is still used in a rule or in the text.',
+  'template.draws.correct': 'Correct answer',
+  'template.draws.correctOf': 'Correct answer, question {{n}}',
+  'template.draws.shown': 'Answers shown',
+  'template.draws.shownOf': 'Answers shown, question {{n}}',
+  'template.draws.allShown': 'all',
+  'template.draws.noneShown': 'none',
+  'template.draws.tries': 'Tries needed',
+  'template.draws.triesFailed': '{{n}}, not met: defaults used',
+  'template.draws.rightScores': 'A right answer scores',
+  'template.draws.noKey': 'no correct answer set',
+  'template.draws.scoreOf': '{{score}} of {{max}}',
+  'template.draws.scoreZero': '{{score}}: check the scoring',
+  'template.draws.empty': '(nothing)',
+  'template.draws.failed':
+    'Draw {{n}}: the conditions were not met in {{tries}} tries. Students get the starting values instead.',
+  'template.draws.zeroScore':
+    'Draw {{n}}: the right answer does not score. Check the correct answer and the scoring.',
+  'template.draws.drawn': 'New draws.',
+  'template.draws.drawnLocked': 'New draws. {{count}} locked and kept.',
+  'template.draws.allLocked': 'Every draw is locked; nothing to draw.',
+  'template.draws.locked': 'Draw {{n}} is locked: Draw again keeps it.',
+  'template.draws.unlocked': 'Draw {{n}} is open again.',
+  // ---- shown only when ----
+  'template.show.title': 'When is each answer shown?',
+  'template.show.help':
+    'Leave a box empty to always show the answer. Or type a condition with your variables, for example a >= 5.',
+  'template.show.field': 'Show {{letter}} only when',
+  'template.show.always': 'always',
+  'template.show.reads': 'Reads as: only when {{reads}}',
+  'template.show.own': 'Set by your own rules ({{variable}}). Change it in Scoring.',
+  'template.show.error': 'This is not a condition yet: {{message}}',
+  'template.show.done': 'Answer {{letter}} is shown only when {{reads}}.',
+  'template.show.cleared': 'Answer {{letter}} is always shown.',
+} as const;

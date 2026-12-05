@@ -9,6 +9,7 @@ import { MaterialsLine } from './a11y/MaterialsLine'; // ---- a11y catalog ----
 import { PasteBar } from './PasteBar';
 import { ShowBar } from './ShowBar';
 import { activeDoc, type Doc } from './store';
+import { DrawsPanel } from './template/DrawsPanel'; // ---- 6 template ----
 
 /**
  * The item page (vlak.md): one ProseMirror view for the item body. The editor lives in the
@@ -44,6 +45,7 @@ export function PageView({ doc }: { doc: Doc }) {
       <article className="qe-page" aria-label={t('doc.paragraphLabel')}>
         <div ref={hostRef} className="qe-sheet-host" />
       </article>
+      <DrawsPanel doc={doc} />
       <PageDialogs doc={doc} />
       <ObjectMenu doc={doc} />
     </div>
