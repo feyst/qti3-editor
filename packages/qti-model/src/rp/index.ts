@@ -19,6 +19,46 @@ export {
   type AreaMapping,
 } from './declarations';
 export { evaluate as evaluateExpression, OPERATORS, type Operator } from './operators';
+export {
+  evaluateTraced,
+  type EvaluateOptions,
+  type EvaluationStep,
+  type TracedEvaluation,
+} from './evaluate';
+export {
+  drawTemplate,
+  drawSet,
+  type Draw,
+  type DrawOptions,
+  type DrawSet,
+  type DrawSetOptions,
+} from './draws';
+export {
+  findSectionScores,
+  sectionScoreOutcome,
+  sectionOfScoreOutcome,
+  ensureSectionScore,
+  pruneSectionScores,
+  syncSectionScoreWeights,
+  buildPathRule,
+  readPathRule,
+  setPathRule,
+  jumpTargets,
+  jumpSkips,
+  type SectionScore,
+  type PathOp,
+  type PathKind,
+  type PathRule,
+} from './section-score';
+export {
+  runTest,
+  outcomeRuleSets,
+  wrongResponses,
+  type RunTestOptions,
+  type TestAnswer,
+  type TestRun,
+  type OutcomeRuleSet,
+} from './test-run';
 export { executeRules, TemplateRestart, type Signal } from './rules';
 export {
   createContext,
