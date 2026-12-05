@@ -33,6 +33,8 @@ import {
   readScoringState,
   type ScoredInteraction,
   type ScoringInfo,
+  feedbackNeedsRules,
+  syncFeedbackRules,
   syncScoring,
 } from './scoring';
 
@@ -436,15 +438,28 @@ function syncDeclarations(
     };
     changed = true;
   }
+  // Feedback marks that no rule sets yet need the standard form, not a template (ADR 0029 2b).
+  const needsFeedbackRules =
+    !adaptive &&
+    feedbackNeedsRules(
+      children,
+      ordered.map((i) => i.id),
+    );
   const scoring = syncScoring(children, {
+    ...(needsFeedbackRules ? { noTemplate: true } : {}),
     adaptive,
     adaptiveBefore,
     hintsChanged,
     interactions: ordered,
     previousIds: [...originals.keys()],
     previousExternal: [...originals.values()].filter((x) => isExternalInteraction(x.name)).length,
-    changed: interactionsChanged(original, children, ordered, originals),
+    changed: needsFeedbackRules || interactionsChanged(original, children, ordered, originals),
   });
+  if (!adaptive)
+    syncFeedbackRules(
+      children,
+      ordered.map((i) => i.id),
+    );
   if (JSON.stringify(children) !== JSON.stringify(written.root.children)) changed = true;
   if (!changed) return { item: written, scoring };
   return { item: { ...written, root: { ...written.root, children } }, scoring };

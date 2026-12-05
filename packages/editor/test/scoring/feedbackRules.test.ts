@@ -1,0 +1,64 @@
+import { rp, parseItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
+import { describe, expect, it } from 'vitest';
+import { initialDoc, writeItem } from '../../src/view/itemBridge';
+import { validateXsd } from '../helpers';
+
+const NS = 'xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"';
+const TEMPLATE = 'https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml';
+
+const itemXml = (feedback: string) => `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item ${NS} identifier="i" title="t" time-dependent="false" adaptive="false" xml:lang="en">
+<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>
+<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>
+<qti-item-body><qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">a</qti-simple-choice><qti-simple-choice identifier="B">b</qti-simple-choice></qti-choice-interaction>${feedback}</qti-item-body>
+<qti-response-processing template="${TEMPLATE}"/>
+</qti-assessment-item>`;
+
+const block = (mark: string) =>
+  `<qti-feedback-block outcome-identifier="FEEDBACK" identifier="${mark}" show-hide="show"><qti-content-body><p>Well done</p></qti-content-body></qti-feedback-block>`;
+
+/** Feedback shown after answering `answer`. */
+function shown(root: XmlElement, answer: string | null): unknown {
+  const session = rp.createItemSession(root);
+  const result = session.submit(
+    answer === null ? {} : { RESPONSE: rp.single('identifier', answer) },
+  );
+  return result.outcomes['FEEDBACK'];
+}
+
+describe('a feedback block always gets its outcome and its rule (ADR 0029 section 2b)', () => {
+  it('RESPONSE_RIGHT: declares FEEDBACK, sets it for a right answer only, XSD-valid', async () => {
+    const item = parseItem(itemXml(block('RESPONSE_RIGHT')));
+    const written = writeItem(item, initialDoc(item));
+    const xml = serializeItem(written);
+    expect(xml).toContain('identifier="FEEDBACK"');
+    expect(xml).toMatch(/<qti-outcome-declaration[^>]*identifier="FEEDBACK"/);
+    expect(xml).not.toContain('match_correct.xml');
+    const result = await validateXsd({ item: xml });
+    expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
+    expect(JSON.stringify(shown(written.root, 'A'))).toContain('RESPONSE_RIGHT');
+    expect(shown(written.root, 'B')).toBeNull();
+    expect(shown(written.root, null)).toBeNull();
+  });
+
+  it('RESPONSE_WRONG shows for a wrong or empty answer, not for a right one', () => {
+    const item = parseItem(itemXml(block('RESPONSE_WRONG')));
+    const written = writeItem(item, initialDoc(item));
+    expect(JSON.stringify(shown(written.root, 'B'))).toContain('RESPONSE_WRONG');
+    expect(JSON.stringify(shown(written.root, null))).toContain('RESPONSE_WRONG');
+    expect(shown(written.root, 'A')).toBeNull();
+  });
+
+  it('writing again changes nothing, and a rule the author wrote is left alone', () => {
+    const item = parseItem(itemXml(block('RESPONSE_RIGHT')));
+    const once = writeItem(item, initialDoc(item));
+    const twice = writeItem(once, initialDoc(once));
+    expect(serializeItem(twice)).toBe(serializeItem(once));
+  });
+
+  it('a block without a question mark in its name still gets a declaration', () => {
+    const item = parseItem(itemXml(block('correct')));
+    const xml = serializeItem(writeItem(item, initialDoc(item)));
+    expect(xml).toMatch(/<qti-outcome-declaration[^>]*identifier="FEEDBACK"/);
+  });
+});

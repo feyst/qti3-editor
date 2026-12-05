@@ -5,6 +5,7 @@ import {
   deriveSituations,
   hiddenBlocks,
   isBlockVisible,
+  defaultConditionOf,
   SHOW_TEXTS,
   situationLabelKey,
   STUDENT_BEFORE,
@@ -191,5 +192,15 @@ describe('hiddenBlocks', () => {
     expect(hiddenBlocks(doc(feedback('HINT')), STUDENT_BEFORE, ctx)[0]?.reasonKey).toBe(
       'editor.page.show.notShown.feedbackCustom',
     );
+  });
+});
+
+describe('defaultConditionOf: the marks of ADR 0029 section 2b', () => {
+  it('reads <R>_RIGHT and <R>_WRONG, and nothing for <R>_EMPTY or a name of its own', () => {
+    expect(defaultConditionOf('RESPONSE_RIGHT')).toBe('right');
+    expect(defaultConditionOf('RESPONSE_2_WRONG')).toBe('wrong');
+    expect(defaultConditionOf('RESPONSE_EMPTY')).toBeNull();
+    expect(defaultConditionOf('hint')).toBeNull();
+    expect(defaultConditionOf('correct')).toBe('right');
   });
 });

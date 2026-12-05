@@ -232,10 +232,19 @@ function insertCommand(
       return OK;
     }
     case 'insert.feedbackBlock': {
+      // The block shows for a right answer to the (first) question, so that it has a rule that
+      // sets it (ADR 0029 section 2b); the rule is written on save. Without a question: plain.
+      let question: string | undefined;
+      state.doc.descendants((n) => {
+        const rid = (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'];
+        if (rid && question === undefined) question = rid;
+        return true;
+      });
+      const mark = question === undefined ? 'correct' : `${question}_RIGHT`;
       const node = nodeType('feedback_block').create(
         {
           'outcome-identifier': (args['outcomeIdentifier'] as string | undefined) ?? 'FEEDBACK',
-          identifier: (args['identifier'] as string | undefined) ?? 'correct',
+          identifier: (args['identifier'] as string | undefined) ?? mark,
           'show-hide': (args['showHide'] as string | undefined) ?? 'show',
         },
         nodeType('paragraph').create(),

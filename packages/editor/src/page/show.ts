@@ -76,6 +76,9 @@ export interface ShowContext {
 
 export function defaultConditionOf(identifier: string): 'wrong' | 'right' | null {
   const id = identifier.toLowerCase();
+  // The marks of ADR 0029 section 2b: `<R>_RIGHT` and `<R>_WRONG`.
+  if (/.+_wrong$/.test(id)) return 'wrong';
+  if (/.+_right$/.test(id)) return 'right';
   if (/^(wrong|incorrect|false|fout|onjuist)/.test(id)) return 'wrong';
   if (/^(right|correct|true|goed|juist)/.test(id)) return 'right';
   return null;

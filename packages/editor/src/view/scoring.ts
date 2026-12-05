@@ -1255,3 +1255,125 @@ function syncHintRules(children: XmlNode[], options: SyncOptions, info: ScoringI
   );
   appendHintRules(children, list, known.form === 'standard' ? known.tail.length : 0);
 }
+
+// ---- feedback marks (ADR 0029 section 2b, ADR 0042) -------------------------------------------
+
+/** A feedback element of the item body with a mark of the form `<R>_RIGHT|WRONG|EMPTY`. */
+export interface FeedbackMark {
+  outcome: string;
+  mark: string;
+  response: string;
+  kind: 'RIGHT' | 'WRONG' | 'EMPTY';
+}
+
+/** The feedback marks the item body uses, in document order, for the given responses. */
+export function feedbackMarks(
+  children: readonly XmlNode[],
+  ids: readonly string[],
+): FeedbackMark[] {
+  const out: FeedbackMark[] = [];
+  const walk = (el: XmlElement) => {
+    if (el.name === 'qti-feedback-block' || el.name === 'qti-feedback-inline') {
+      const outcome = el.attributes['outcome-identifier'];
+      const mark = el.attributes['identifier'];
+      const m = mark === undefined ? null : /^(.+)_(RIGHT|WRONG|EMPTY)$/.exec(mark);
+      const response = m?.[1];
+      const kind = m?.[2] as FeedbackMark['kind'] | undefined;
+      if (outcome && mark && response && kind && ids.includes(response))
+        if (!out.some((o) => o.mark === mark && o.outcome === outcome))
+          out.push({ outcome, mark, response, kind });
+    }
+    for (const c of el.children) if (isEl(c)) walk(c);
+  };
+  for (const c of children) if (isEl(c, 'qti-item-body')) walk(c);
+  return out;
+}
+
+/** The identifiers of the feedback elements of the body that have no declared outcome. */
+function undeclaredFeedbackOutcomes(children: readonly XmlNode[]): string[] {
+  const used = new Set<string>();
+  const walk = (el: XmlElement) => {
+    if (el.name === 'qti-feedback-block' || el.name === 'qti-feedback-inline') {
+      const id = el.attributes['outcome-identifier'];
+      if (id) used.add(id);
+    }
+    for (const c of el.children) if (isEl(c)) walk(c);
+  };
+  for (const c of children) if (isEl(c, 'qti-item-body')) walk(c);
+  return [...used].filter((id) => outcomeDecl(children, id) === undefined);
+}
+
+/**
+ * Whether the item needs the response processing to set feedback marks that are not set yet;
+ * in that case a response processing template must become the standard form first.
+ */
+export function feedbackNeedsRules(children: readonly XmlNode[], ids: readonly string[]): boolean {
+  const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
+  const body = rpEl ? JSON.stringify(rpEl) : '';
+  return feedbackMarks(children, ids).some((m) => !body.includes(`"${m.mark}"`));
+}
+
+/** The test that makes `R` right: the test of its scoring rule (ADR 0029 section 2b). */
+function rightTest(id: string, known: Recognised): XmlElement | null {
+  const found = known.rules.find((r) => r.id === id);
+  if (!found) return null;
+  if (found.kind === 'mapping' || found.kind === 'area') return null;
+  const branch = meaningful(found.element)[0];
+  const test = branch && isEl(branch) ? meaningful(branch)[0] : undefined;
+  return test && isEl(test) ? test : null;
+}
+
+/**
+ * The declarations and rules that the feedback elements of the body need, written so that the
+ * editor never leaves a feedback element without a way to be shown: the outcome (`multiple`
+ * `identifier`, no default, SHOW-01) and, for the marks of ADR 0029 section 2b, one rule per mark
+ * after the scoring. Rules the author wrote (any rule that already mentions the mark) are never
+ * changed. Works on `children` in place; the response processing must be the standard form.
+ */
+export function syncFeedbackRules(children: XmlNode[], ids: readonly string[]): void {
+  for (const id of undeclaredFeedbackOutcomes(children))
+    insertInOrder(
+      children,
+      q('qti-outcome-declaration', {
+        identifier: id,
+        cardinality: 'multiple',
+        'base-type': 'identifier',
+      }),
+    );
+  const known = recognise(children, ids);
+  if (known.form !== 'standard') return;
+  const marks = feedbackMarks(children, ids);
+  const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
+  if (!rpEl) return;
+  const body = JSON.stringify(rpEl);
+  const added: XmlElement[] = [];
+  for (const m of marks) {
+    if (body.includes(`"${m.mark}"`)) continue;
+    const test = rightTest(m.response, known);
+    if (!test) continue;
+    const empty = q('qti-is-null', {}, [variable(m.response)]);
+    const hasEmpty = marks.some((x) => x.response === m.response && x.kind === 'EMPTY');
+    const when =
+      m.kind === 'RIGHT'
+        ? test
+        : m.kind === 'EMPTY'
+          ? empty
+          : hasEmpty
+            ? q('qti-and', {}, [q('qti-not', {}, [empty]), q('qti-not', {}, [test])])
+            : q('qti-or', {}, [empty, q('qti-not', {}, [test])]);
+    added.push(
+      condition(
+        when,
+        q('qti-set-outcome-value', { identifier: m.outcome }, [
+          q('qti-multiple', {}, [
+            variable(m.outcome),
+            q('qti-base-value', { 'base-type': 'identifier' }, [textNode(m.mark)]),
+          ]),
+        ]),
+      ),
+    );
+  }
+  if (added.length === 0) return;
+  const at = children.indexOf(rpEl);
+  children[at] = { ...rpEl, children: [...rpEl.children, ...added] };
+}
