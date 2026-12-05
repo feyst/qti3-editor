@@ -43,3 +43,8 @@ formules.
 - Model-dev: `readAs` (welke inhoud een leerling met bepaalde supports krijgt en wat er gezegd
   wordt) als functie in `packages/qti-model`, gedeeld door editor, Simulate PNP en preview (stap 11).
 - Bouw in `packages/editor`/`apps/web` na feedback (ADR 0042).
+
+## Aanvulling 2026-12-05: sneltoets voorlezen
+Ctrl+Alt+Space kan niet: Ctrl+Alt is AltGr op Windows en Linux, Control+Option is VoiceOver op
+macOS, en Space-combinaties staan op de verboden lijst (`packages/ui/src/keys/forbidden.ts`).
+*Read aloud* krijgt Ctrl+Shift+9 (macOS ⌥⌘9).

@@ -39,3 +39,8 @@ Overnemen uit B: Alt+F9/F9 vanaf het vel; voorwaarden typen in rekentekens met "
 ## Gevolgen
 - Bouw na scoring (ADR 0034) en feedback (ADR 0042) in `packages/editor`/`apps/web`; één engine
   (`runTemplateProcessing`, `createItemSession`) voor tabel, Try it en preview.
+
+## Aanvulling 2026-12-05: sneltoets variabele invoegen
+Alt+Shift+F kan niet: op macOS typt ⌥⇧F een teken (verboden lijst, `packages/ui/src/keys/forbidden.ts`).
+*Insert › Variable* krijgt Ctrl+F9 (macOS ⌘F9), het "veld invoegen" van Word, passend bij de
+samenvoegbrief. F9 blijft *Draw again*.
