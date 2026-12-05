@@ -517,6 +517,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§2.8.2#Main2p8p2',
       'info§2.8.3#Main2p8p3',
       'info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode',
+      'info§5.157.1#DataCharacteristic_TestFeedback.Attr_access',
       'info§5.23#Data_BranchRule',
       'info§5.86#Data_LogicSingle',
     ],

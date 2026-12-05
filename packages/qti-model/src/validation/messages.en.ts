@@ -220,6 +220,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The duration can only be used in a time-dependent item.',
   'validation.TEST-02.exit-section-at-top':
     'EXIT_SECTION on a section directly in a test part has no enclosing section to leave.',
+  'validation.TEST-09.during-feedback':
+    'This feedback is set to show during the test, but the test part {element} is submitted all at once: its outcomes only exist after submitting, so the feedback shows at the end.',
   'validation.TEST-09.reads-outcome-before-submission':
     'The {kind} of "{element}" reads an outcome, but a simultaneous test part computes outcomes only after submission, so it sees defaults or values from an earlier part.',
   'validation.TEST-01.nonlinear-ignored':

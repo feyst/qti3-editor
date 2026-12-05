@@ -11,6 +11,8 @@ const itemDoc = (inner = '<qti-item-body><p>x</p></qti-item-body>', attrs = ''):
   item(inner, attrs);
 
 const simultaneous = 'navigation-mode="linear" submission-mode="simultaneous"';
+const tf = (access: string): string =>
+  `<qti-test-feedback outcome-identifier="FB" show-hide="show" identifier="x" access="${access}"><qti-content-body><p>f</p></qti-content-body></qti-test-feedback>`;
 const branchOnScore = (target: string): string =>
   `<qti-branch-rule target="${target}"><qti-lt><qti-variable identifier="SCORE_A"/><qti-base-value base-type="integer">3</qti-base-value></qti-lt></qti-branch-rule>`;
 
@@ -67,6 +69,26 @@ export const testCases: RuleCase[] = [
     name: 'simultaneous linear part: a branch rule on a section reads an outcome',
     xml: t1(sec(branchOnScore('EXIT_TEST') + itemRef('a', 'a.xml')), simultaneous),
     expect: ['reads-outcome-before-submission'],
+    severities: ['warning'],
+  },
+  {
+    rule: 'TEST-09',
+    polarity: 'positive',
+    name: 'individual part: feedback during the test is fine',
+    xml: test(part(sec(itemRef('a', 'a.xml')) + tf('during'))),
+  },
+  {
+    rule: 'TEST-09',
+    polarity: 'positive',
+    name: 'simultaneous part: feedback at the end is fine',
+    xml: test(part(sec(itemRef('a', 'a.xml')) + tf('atEnd'), simultaneous)),
+  },
+  {
+    rule: 'TEST-09',
+    polarity: 'negative',
+    name: 'simultaneous part: feedback during the test works as at the end',
+    xml: test(part(sec(itemRef('a', 'a.xml')) + tf('during'), simultaneous)),
+    expect: ['during-feedback'],
     severities: ['warning'],
   },
   {

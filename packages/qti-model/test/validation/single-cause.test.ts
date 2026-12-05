@@ -3,7 +3,9 @@ import { parseDocument, parseItem } from '../../src';
 import { checkQtiMetadata, deriveQtiMetadata } from '../../src/cp';
 import {
   checkPackageSerializable,
+  checkSerializable,
   isQtiDocument,
+  mergeProblems,
   validate,
   validatePackage,
 } from '../../src/validation';
@@ -157,5 +159,34 @@ describe('one cause, one report across STIM-01, TEST-07, PKG-01, PKG-03 and CAT-
       (byFile.get(path) ?? []).filter((p) => p.ruleId === 'PKG-01').map((p) => p.path);
     expect(hits('imsmanifest.xml')).toEqual([]);
     expect(hits('s.xml')).toEqual(['/qti-assessment-stimulus[1]/qti-stylesheet[1]@href']);
+  });
+});
+
+describe('one cause, one report between the rules and the XSD check', () => {
+  const merged = (xml: string): string[] => {
+    const doc = parseDocument(xml);
+    return mergeProblems(validate(doc), checkSerializable(doc)).map((p) =>
+      p.messageKey.replace('validation.', ''),
+    );
+  };
+
+  it('[info§5.20.8] a dangling ARIA reference is IDREF-01 once, not also XSD.dangling-idref', () => {
+    const xml = item('<qti-item-body><p aria-details="gone">x</p></qti-item-body>');
+    expect(merged(xml).filter((k) => k.includes('dangling'))).toEqual(['IDREF-01.dangling']);
+    expect(checkSerializable(parseDocument(xml)).map((p) => p.messageKey)).toContain(
+      'validation.XSD.dangling-idref',
+    );
+  });
+
+  it('[info§5.20.8] a doubled id is IDREF-01 once, not also XSD.duplicate-id', () => {
+    const xml = item('<qti-item-body><p id="a">x</p><p id="a">y</p></qti-item-body>');
+    expect(merged(xml).filter((k) => k.includes('duplicate'))).toEqual(['IDREF-01.duplicate-id']);
+  });
+
+  it('[info§5.20.8] a catalog reference with no catalog is CAT-01 once', () => {
+    const xml = item('<qti-item-body><p data-catalog-idref="c1">x</p></qti-item-body>');
+    expect(merged(xml).filter((k) => k.includes('dangling') || k.startsWith('CAT-01'))).toEqual([
+      'CAT-01.no-catalog',
+    ]);
   });
 });

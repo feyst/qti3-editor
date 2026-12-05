@@ -1,6 +1,6 @@
 # 0046 — Toets-samensteller (ontwerpstap 8)
 
-Datum: 2026-12-04 · Status: besloten (team, op advies van de jury)
+Datum: 2026-12-04 · Status: besloten (team, op advies van de jury); aanvulling bp 5 besloten door de lead 2026-12-05
 
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
@@ -42,3 +42,136 @@ kolom per afname op het Rules-blad, "Add the next n unused questions".
 
 ## Gevolgen
 - Bouw na stap 6 in `packages/editor`/`apps/web`; toetspreview (stap 11) gebruikt hetzelfde verloop.
+
+## Aanvulling 2026-12-05: plekken voor wat in A alleen geschetst was (bp 5)
+
+### Besluit (lead, 2026-12-05)
+Per onderdeel de plek, uitgaande van `docs/ontwerpen/08-toets-samensteller/variant-a/kaart.md` (§1, §2,
+§6, §8). De afstemming met ontwerper-b (bouwt de Outline) staat onder elk punt. Voor alle punten geldt:
+wat de editor alleen-lezen of "not simulated" toont, krijgt in Properties een zin die zegt waarom.
+
+**1. Adaptive selection** (`qti-adaptive-selection` met `qti-adaptive-engine-ref`, `-settings-ref`,
+`qti-usagedata-ref`, `qti-metadata-ref`; info§5.3, info§7.3).
+- Spec:
+  - de container levert gegevens aan een externe CAT-engine (IMS CAT 1.0), die bepaalt welke items
+    volgen;
+  - engine-ref is verplicht [1], de andere drie zijn optioneel [0..1], elk met `identifier` en `href`;
+  - in een sectie is het in de XSD een keuze: óf adaptive selection, óf `qti-selection`/`qti-ordering`;
+  - info§5.3: "implementation issues … MUST be addressed to ensure consistent behavior with other QTI
+    features such as Selection, Ordering, Branching".
+- Plek: Properties van een sectie › *Selection and order*, een keuzelijst met drie waarden:
+  - *All*;
+  - *Choose n of m*;
+  - *Chosen by an adaptive engine*. Daarbij vervallen *Choose n* en *Shuffle* (XSD-keuze). In hetzelfde
+    blok komen vier rijen: *Engine* (verplicht), *Settings*, *Usage data* en *Metadata*. Elke rij heeft
+    *File…* (een bestand uit het pakket, of importeren) en een identifier die de editor uit de
+    bestandsnaam voorstelt.
+- Outline: in de kolom *Selection and order* staat "adaptive engine".
+- Try the test:
+  - createTestSession meldt `rp.adaptive-selection-unsupported` en neemt geen items uit de sectie op;
+  - Try the test toont die melding ("not simulated", ADR 0015) en slaat de sectie over;
+  - de kolom Points en MAXSCORE kennen de sectie dus niet. Daar staat "—" met "chosen during the test".
+    De spec laat open hoe een maximum over een adaptieve sectie bepaald wordt; dat hoort bij de engine.
+- Sprongen: een sprong náár of over een adaptieve sectie blijft kiesbaar; de spec verbiedt dat niet.
+  Properties zegt dat de engine bepaalt wat er in de sectie gebeurt. De spec eist alleen dat de
+  implementatie de samenhang "addresses", niet hoe.
+- Bestanden:
+  - de engine-, settings- en metadata-bestanden worden een `file` van de toets-resource (ADR 0015,
+    punt 10 "Media als file of als eigen resource");
+  - usage data krijgt het resourcetype `qtiusagedata/xml` volgens de XSD (ADR 0015, punt 10).
+- Afstemming ontwerper-b: past zo.
+
+**2. Section-ref** (`qti-assessment-section-ref`, `identifier`, `href`; info§7.5).
+- Spec:
+  - verwijst naar een XML-document met één `qti-assessment-section` als root (resourcetype
+    `imsqti_section_xmlv3p0`, impl§6.2.8);
+  - het geheel gedraagt zich als dezelfde toets met de sectie erin ("facade");
+  - branch rules mogen naar de ref springen, niet naar secties daarbinnen ("treat referred sections as
+    leaf nodes");
+  - hetzelfde bestand mag vaker gebruikt worden, met een eigen identifier per ref (TEST-04, TEST-07).
+- Plek:
+  - Test › *Insert section from file…*: een sectiebestand uit het pakket, of importeren;
+  - in de Outline een rij "Section file: <titel uit het bestand>" met een eigen soortlabel;
+  - opengeklapt zijn de kinderen alleen-lezen rijen. Verplaatsen, Delete en Insert geven daar een
+    melding;
+  - geërfde instellingen (bijv. item-session-control van het part) staan grijs met hun bron, volgens de
+    facade-regel;
+  - Properties: *Identifier* en *File* zijn bewerkbaar, de rest is alleen-lezen. *Copy into this test*
+    vervangt de ref door een gewone sectie, met nieuwe identifiers bij een botsing (TEST-04/07); het
+    bestand blijft.
+- Sprongdoelen: in de dialoog is de ref één doel en de secties erbinnen staan er niet in. `jumpTargets`
+  in het model (model-dev) moet dat net zo doen.
+- Verloop: createTestSession lost refs op via `options.sections`, die de app uit het pakket meegeeft.
+- Opslaan: het pakket krijgt een dependency van de toets op de sectie-resource (ADR 0051, model).
+- Afstemming ontwerper-b: past.
+
+**3. Rubric block op toets, part en sectie, en stylesheet op toetsniveau** (`qti-rubric-block` van type
+TestRubricBlockDType, info§5.160; `qti-stylesheet`, info§7.36).
+- Spec:
+  - `view` is verplicht: een lijst uit author, candidate, proctor, scorer, testConstructor en tutor;
+  - `use` is optioneel: instructions, scoring, navigation of `ext:…`. Op itemniveau is `use` wél
+    verplicht;
+  - inhoud: `qti-stylesheet*`, `qti-content-body`, `qti-catalog-info?`, `qti-printed-variable?`. De
+    printed variable is hier één los kind ná de tekst, niet in de tekst;
+  - rubric blocks mogen niet genest worden;
+  - de plaats in de XSD-volgorde: bij de toets na `qti-stylesheet` en vóór de parts; bij een part of
+    sectie na tijd en selectie, vóór de kinderen.
+- Plek:
+  - Test › Insert › *Instructions…* op het geselecteerde niveau;
+  - in de Outline een rij "Instructions" bovenaan dat niveau, met als titel de eerste regel tekst en
+    "For: …" in de instellingenkolom;
+  - Properties: *For* (view, meerdere vinkjes, minstens één), *Use* (keuzelijst, mag leeg), *Show a test
+    value after the text* (de printed variable: keuzelijst van toets-outcomes, formaat zoals stap 2,
+    ADR 0035), *Style sheets…* en Accessibility (catalog, stap 7).
+- De tekst bewerken in een **eigen documenttab**, zoals een gedeelde tekst (ADR 0050):
+  - Enter op de rij opent de rubric als pagina met het documentvlak van stap 2, met een schema zonder
+    interacties (de content-body van een toetsrubric kent ze niet);
+  - Ctrl+W of de tab sluiten brengt je terug op de rij.
+- Stylesheet op de toets: Test › *Style sheets…* (href, type, media, title) als dialoog, zoals Format ›
+  *Item stylesheets…* (ADR 0019). Properties van de toetsrij toont "Style sheets: n".
+- Afstemming ontwerper-b: rij en documenttab komen van ontwerper-b. Een dialoog of het zijpaneel is te
+  smal voor opgemaakte tekst.
+
+**4. Test feedback "during" en op een part** (`qti-test-feedback`, info§5.157).
+- Spec:
+  - `access` is atEnd of during: "directly following outcome processing (during the test) or at the end
+    of the qti-test-part or qti-assessment-test";
+  - de feedback staat in `qti-assessment-test` of in `qti-test-part`;
+  - `outcome-identifier` wijst naar een outcome met base-type identifier, single of multiple;
+  - `show-hide` werkt zoals bij feedback block.
+- Plek: blad Test score › tabel *Feedback* met de kolommen:
+  - *When*: At the end / After each answer;
+  - *For*: The test / Part n;
+  - *Show or hide*: zoals stap 5, ADR 0042;
+  - *Title*;
+  - de drempel of eigen voorwaarde.
+- De inhoud bewerken in dezelfde documenttab als bij 3, zonder interacties (TestFeedbackFlowContentBody),
+  net als modal feedback (ADR 0042).
+- In de Outline staat alleen een rij "Feedback (n)" onder de toets of het part. Enter gaat naar Test
+  score.
+- Bij de standaard Test score schrijft de editor de regel die de outcome zet (ADR 0046 §6). Met *Edit
+  rules myself* kiest de auteur de outcome.
+- Simultaneous part:
+  - de spec zegt: "response processing cannot take place until the testPart is complete … feedback
+    cannot be seen during the test" (info§5.159.5);
+  - daarom biedt *When* bij feedback op een simultaneous part *After each answer* niet aan, met die
+    zin als uitleg. Op toetsniveau blijft de keuze bestaan: bij meer parts kan outcome processing tussen
+    de parts lopen (spec-correctie bij het schrijven van TEST-09, 2026-12-05);
+  - gelezen `access="during"` in zo'n part blijft staan, met een waarschuwing: TEST-09
+    variant `during-feedback` in de regelcatalogus.
+- Afstemming ontwerper-b: past op Test score, niet in de Outline.
+
+**5. Eigen declaraties op toetsniveau** (`qti-outcome-declaration`, `qti-context-declaration` in
+`qti-assessment-test`; info§4.5, info§5.34).
+- Plek: blad Rules › *Variables*, hetzelfde onderdeel als *Variables* in de scoring-editor
+  (ADR 0034 §1), met alle attributen van de outcome-declaratie:
+  - interpretation, long-interpretation;
+  - normal-min/-max, mastery-value;
+  - view, external-scored, variable-identifier-ref;
+  - interpolation table.
+
+  `qti-match-table` blijft de uitzondering van ADR 0014.
+- Variabelen die de editor zelf maakt (SCORE, MAXSCORE, PERCENT, `SCORE_<sectie>`, FEEDBACK), staan in
+  dezelfde lijst met "written by the editor".
+- In de Outline geen rijen. Properties van de toetsrij toont "Variables: n — Edit on Rules".
+- Afstemming ontwerper-b: akkoord.

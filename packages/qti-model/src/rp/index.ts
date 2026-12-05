@@ -59,6 +59,18 @@ export {
   type TestRun,
   type OutcomeRuleSet,
 } from './test-run';
+export {
+  feedbackVisibility,
+  itemSessionClosed,
+  itemFeedbackVisibility,
+  type ItemFeedbackState,
+  type ItemFeedbackEntry,
+  type FeedbackInput,
+  type FeedbackVisibilityReason,
+  type FeedbackVisibility,
+  type ItemFeedbackInput,
+  type TestFeedbackInput,
+} from './feedback-visibility';
 export { executeRules, TemplateRestart, type Signal } from './rules';
 export {
   createContext,

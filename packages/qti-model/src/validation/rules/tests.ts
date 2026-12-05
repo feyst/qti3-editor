@@ -55,9 +55,26 @@ const OUTCOME_READERS = [
 export const TEST_09 = defineRule({
   id: 'TEST-09',
   scopes: TEST_DOCS,
-  messages: ['reads-outcome-before-submission'],
+  messages: ['reads-outcome-before-submission', 'during-feedback'],
   check(ctx, report) {
     for (const el of ctx.elements) {
+      // info§5.159.5: test feedback cannot be seen during the test; outcome processing of a
+      // simultaneous part runs after submission, so `during` works as `atEnd` (info§5.157.1).
+      if (isQ(el, 'qti-test-feedback') && attr(el, 'access') === 'during') {
+        const owner = ctx.parent(el);
+        if (
+          owner &&
+          isQ(owner, 'qti-test-part') &&
+          attr(owner, 'submission-mode') === 'simultaneous'
+        )
+          report(
+            el,
+            'during-feedback',
+            { element: attr(owner, 'identifier') ?? '' },
+            { attribute: 'access' },
+          );
+        continue;
+      }
       if (!isQ(el, 'qti-pre-condition', 'qti-branch-rule')) continue;
       const owner = ctx.parent(el);
       if (!owner || !isQ(owner, 'qti-assessment-item-ref', 'qti-assessment-section')) continue;

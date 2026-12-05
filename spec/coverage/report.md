@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 87.7% (6717/7657)**, **tests 33.3% (2565/7705)**.
+Elements and attributes together: **UI 87.7% (6717/7657)**, **tests 33.3% (2566/7705)**.
 
 ## Elements and attributes
 
@@ -19,7 +19,7 @@ Elements and attributes together: **UI 87.7% (6717/7657)**, **tests 33.3% (2565/
 | Interacties en hun kind-elementen | 92.7% (38/41) | 92.7% (38/41) | 88.2% (1804/2045) | 29.1% (596/2050) |
 | Response processing en expressietaal | 87.7% (64/73) | 100.0% (73/73) | 51.4% (37/72) | 62.5% (45/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 63.8% (51/80) | 35.0% (28/80) | 93.9% (4092/4357) | 29.7% (1296/4363) |
-| Feedback (modal, block, inline, test) | 25.0% (2/8) | 62.5% (5/8) | 88.1% (171/194) | 30.9% (60/194) |
+| Feedback (modal, block, inline, test) | 25.0% (2/8) | 62.5% (5/8) | 88.1% (171/194) | 31.4% (61/194) |
 | Templates (declaraties, processing, template-content) | 0.0% (0/18) | 72.2% (13/18) | 87.4% (221/253) | 33.6% (85/253) |
 | Toets (test, test part, sections, outcome processing) | 29.6% (8/27) | 74.1% (20/27) | 74.4% (87/117) | 24.4% (29/119) |
 | Stimulus | 0.0% (0/3) | 33.3% (1/3) | 80.6% (54/67) | 23.9% (16/67) |
@@ -34,7 +34,7 @@ Elements and attributes together: **UI 87.7% (6717/7657)**, **tests 33.3% (2565/
 | Interacties en hun kind-elementen | 6.5% (132/2045) | 6.6% (136/2050) |
 | Response processing en expressietaal | 51.4% (37/72) | 62.5% (45/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.6% (27/4357) | 6.0% (261/4363) |
-| Feedback (modal, block, inline, test) | 3.1% (6/194) | 10.8% (21/194) |
+| Feedback (modal, block, inline, test) | 3.1% (6/194) | 11.3% (22/194) |
 | Templates (declaraties, processing, template-content) | 0.4% (1/253) | 13.0% (33/253) |
 | Toets (test, test part, sections, outcome processing) | 27.4% (32/117) | 13.4% (16/119) |
 | Stimulus | 0.0% (0/67) | 1.5% (1/67) |
@@ -58,9 +58,9 @@ Elements and attributes together: **UI 87.7% (6717/7657)**, **tests 33.3% (2565/
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1962; linked to at least one matrix row: 1769.
-- References to a section without a matrix row, in tests that link to no row at all: 70.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 30.
+- Tests that name a spec reference: 1986; linked to at least one matrix row: 1775.
+- References to a section without a matrix row, in tests that link to no row at all: 81.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 32.
 - References that match no matrix row (typo or stale anchor): 3.
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 negative: manifest LOM covers the union of the languages of all documents; empty xml:lang does not count)`
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 negative: resource LOM without language, and with only one of two languages used)`

@@ -71,3 +71,29 @@ export function checkPackageSerializable(pkg: PackageInfo): Map<string, Problem[
   }
   return out;
 }
+
+/**
+ * One list for the problems list: the rule problems of {@link validate} plus the XSD problems of
+ * {@link checkSerializable}, with one report per cause. A dangling reference or a doubled id that a
+ * rule already reports (IDREF-01, CAT-01: plain language, with a fix) is not shown a second time as
+ * `XSD.dangling-idref` / `XSD.duplicate-id`. The XSD problems stay the guard for export; this is
+ * only the list the teacher sees. Order: rule problems first, then the remaining XSD problems.
+ */
+export function mergeProblems(rules: readonly Problem[], xsd: readonly Problem[]): Problem[] {
+  const keyOf = (p: Problem, value: unknown): string =>
+    `${p.location.attribute ?? ''}\0${typeof value === 'string' ? value : ''}`;
+  const covered = new Set<string>();
+  for (const p of rules) {
+    if (p.ruleId === 'IDREF-01')
+      covered.add(`${p.messageKey.split('.').pop() ?? ''}\0${keyOf(p, p.params['id'])}`);
+    else if (p.ruleId === 'CAT-01') covered.add(`path\0${p.path}`);
+  }
+  const kept = xsd.filter((p) => {
+    const variant = p.messageKey.split('.').pop() ?? '';
+    if (variant !== 'dangling-idref' && variant !== 'duplicate-id') return true;
+    if (covered.has(`path\0${p.path}`)) return false;
+    const name = variant === 'dangling-idref' ? 'dangling' : 'duplicate-id';
+    return !covered.has(`${name}\0${keyOf(p, p.params['value'])}`);
+  });
+  return [...rules, ...kept];
+}

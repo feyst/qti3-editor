@@ -1,6 +1,6 @@
 # 0051 — Pakketten en metadata (ontwerpstap 10)
 
-Datum: 2026-12-05 · Status: besloten (team, op advies van de jury)
+Datum: 2026-12-05 · Status: besloten (team, op advies van de jury); aanvulling CSM besloten door de lead 2026-12-05
 
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
@@ -67,3 +67,55 @@ Overnemen uit B:
 - Model: een functie voor de talenlijst van het pakket; `usedBy`, `retargetReference` en
   `removeReferences` in `packages/qti-model/src/cp` voor de herstelacties.
 - Bouw in `apps/web` na de toets-samensteller (ADR 0046) en samen met het pakketblad van ADR 0050.
+
+## Aanvulling 2026-12-05: leerdoelen (CSM/CASE) in het etiket
+
+### Besluit (lead, 2026-12-05)
+Het besluit hierboven noemt de curriculum-standaarden (`csm:*`, 7 elementen; spec-brief 10 §4) niet.
+De plek uit de kaart van variant C (§4) wordt overgenomen, met de grenzen die de XSD stelt.
+
+**Spec.** Curriculum Standards Metadata koppelt leerdoelen en CASE-identifiers aan een toets of item
+(impl§2.1.3, impl§6.4). In CP 3.0.1 mag `csmd:curriculumStandardsMetadataSet` hoogstens één keer
+voorkomen in `manifest/metadata` en in `resource/metadata`: na `schema`/`schemaversion`
+respectievelijk `qtiMetadata`, vóór `lom` (`ManifestMetadataDType`, `ResourceMetadataDType`).
+Binnen de set (CSM 1.1-XSD):
+- `curriculumStandardsMetadata+` met `@providerId?`;
+- daarin `setOfGUIDs+` met `@region?` en `@version?`;
+- daarin `labelledGUID+` met `label?`, `caseItemURI?` (xs:anyURI) en `GUID` (verplicht);
+- op de set zelf `@resourceLabel?` en `@resourcePartId?` ("identify the resource part e.g. a QTI-Item
+  within a QTI-Assessment").
+
+| Spec | Plek |
+|---|---|
+| `curriculumStandardsMetadataSet` | Etiket › sectie *Learning goals*, voor het pakket (manifest) en voor elke regel (resource) |
+| `labelledGUID` | één doel: *Add a learning goal*, *Remove this goal* |
+| – `label` | *Goal* |
+| – `caseItemURI` | *Web address*; moet een geldige URI zijn |
+| – `GUID` | *Code*, verplicht. Leeg gelaten stelt de editor het laatste padsegment van het adres voor, zichtbaar in het veld en te wijzigen (zo staat het in het CASE-voorbeeld van impl§6.4). Zonder adres en zonder code wordt het doel niet geschreven en volgt een melding. |
+| `curriculumStandardsMetadata/@providerId` | per doel *Whose list, region, version…* › *Whose list* |
+| `setOfGUIDs/@region`, `@version` | daar ook: *Country or region*, *Version of the list*. Doelen met dezelfde drie waarden komen in één `setOfGUIDs` onder één `curriculumStandardsMetadata`. |
+| `@resourceLabel`, `@resourcePartId` | *Goals for a part only…* › *Goals are about* (vrije tekst) en *Part* (keuzelijst met de identifiers uit het document: item-refs en outcome-declaraties bij een toets, outcome-declaraties bij een item; vrije invoer mag ook) |
+
+Grenzen en gedrag:
+1. **Eén set per etiket.** De XSD staat één set per `metadata` toe, dus *Part* geldt voor alle doelen
+   van dat etiket. Een tweede deel kiezen kan niet. De UI zegt dat bij *Goals for a part only…* en
+   biedt geen tweede set aan. Doelen per item in een toets horen op het etiket van het item zelf.
+2. **Gelezen vorm bewaren.** Een gelezen indeling (volgorde, sets met dezelfde provider/region/version
+   apart) blijft staan tot de auteur een doel toevoegt of wijzigt. Daarna schrijft de editor de
+   samengevoegde vorm (zoals ADR 0040 §4).
+3. **Niet aangeboden, wel bewaard:**
+   - CSM in `file/metadata`: geldig, want de CSM-namespace is geïmporteerd in `grpStrict.any`;
+   - CSM in een extern LOM-bestand (impl§6.3);
+   - een outcome-declaratie als eigen resource `imsqti_outcomes_xmlv3p0` met CSM (impl§6.4).
+
+   Het aankomstverslag noemt ze onder *Kept as it arrived*. Een plek in de UI voor outcomes-resources
+   laat ik open: de spec geeft alleen een voorbeeld, geen eis.
+4. **Meerdere vragen tegelijk:** *Label for these n…* kan een doel aan alle gekozen etiketten
+   toevoegen. Het voegt toe en vervangt niets ("nothing is overwritten without you", ADR 0050).
+5. **Model:** de csm-lezer en -schrijver in `packages/qti-model/src/cp/metadata.ts` bestaan. Matrix:
+   de 7 csm-rijen hebben `design` ADR 0051 (aanvulling CSM).
+
+Open in de spec: de betekenis van `providerId`, `region` en `version` is alleen in de XSD-annotaties
+beschreven ("originator of the GUID scheme", "geographical/socio-political/etc. region", "any
+relevant versioning information"). Er is geen vocabulaire. De editor biedt daarom vrije tekst, met
+de waarden die al in het pakket staan als suggestie.

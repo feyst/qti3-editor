@@ -20,6 +20,7 @@ export { formatMessage, validationMessagesEn } from './messages.en';
 export {
   checkPackageSerializable,
   isQtiDocument,
+  mergeProblems,
   summarizeByRule,
   validateDocuments,
   validatePackage,

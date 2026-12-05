@@ -90,7 +90,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [PKG-06](#pkg-06) | Taal in de LOM-metadata ontbreekt of is onvolledig | lom:lom in manifest/metadata en in resource/metadata | spec | warning | – |
 | [PKG-07](#pkg-07) | Vreemd element in de metadata van een bestand | imscp:file/imscp:metadata in het manifest | spec | error | opmerking |
 | [TEST-08](#test-08) | Geen lege secties | qti-assessment-section | spec | error | – |
-| [TEST-09](#test-09) | Sprong op punten in een simultaan test part | qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-asses… | spec | warning | – |
+| [TEST-09](#test-09) | Uitkomsten tijdens een simultaan test part | qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-asses… | spec | warning | – |
 | [LANG-01](#lang-01) | lang en xml:lang spreken elkaar niet tegen | de 117 elementen met zowel lang als xml:lang | spec | warning | – |
 | [EXPR-04](#expr-04) | Verboden attribuutwaarden in expressies | qti-round-to, qti-equal-rounded, qti-index, qti-repeat, qti-pattern-match/@pa… | spec | error | – |
 | [INLINE-01](#inline-01) | required en min-choices bij inline choice | qti-inline-choice-interaction | spec | error | – |
@@ -959,14 +959,14 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 
 ## TEST-09
 
-**Sprong op punten in een simultaan test part.** In een test part met submission-mode simultaneous lopen response en outcome processing pas als het part is ingeleverd (info §2.8.2, §2.9). Een qti-pre-condition of qti-branch-rule op een qti-assessment-item-ref of qti-assessment-section binnen dat part die een uitkomst leest (qti-variable, qti-test-variables, qti-number-*, qti-outcome-minimum/-maximum), ziet dus nog de defaults of waarden uit een eerder part, niet de punten van dit part. Warning: een variabele die alleen uit een eerder part komt, klopt wel. Pre-conditions en branch rules op het test part zelf vallen erbuiten; die zien de punten wel. In nonlinear parts geldt TEST-01 (ADR 0036).
+**Uitkomsten tijdens een simultaan test part.** In een test part met submission-mode simultaneous lopen response en outcome processing pas als het part is ingeleverd (info §2.8.2, §2.9). Een qti-pre-condition of qti-branch-rule op een qti-assessment-item-ref of qti-assessment-section binnen dat part die een uitkomst leest (qti-variable, qti-test-variables, qti-number-*, qti-outcome-minimum/-maximum), ziet dus nog de defaults of waarden uit een eerder part, niet de punten van dit part. Warning: een variabele die alleen uit een eerder part komt, klopt wel. Pre-conditions en branch rules op het test part zelf vallen erbuiten; die zien de punten wel. In nonlinear parts geldt TEST-01 (ADR 0036). Tweede geval (ADR 0046, aanvulling 2026-12-05 punt 4): qti-test-feedback met access="during" in een test part met submission-mode simultaneous. 'During' betekent 'directly following outcome processing' (info §5.157.1), maar in zo'n part kan dat pas na het inleveren van het part en 'feedback cannot be seen during the test' (info §5.159.5); de feedback werkt dan als atEnd. Warning, geen error: het document is geldig. Test feedback op toetsniveau valt erbuiten: bij meer parts kan outcome processing tussen de parts lopen.
 
-- Context: qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-assessment-section in qti-test-part[@submission-mode='simultaneous']
-- Controle: `expressie bevat qti-variable, qti-test-variables, qti-number-correct/-incorrect/-presented/-responded/-selected, qti-outcome-minimum of qti-outcome-maximum ⇒ warning.`
+- Context: qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-assessment-section in qti-test-part[@submission-mode='simultaneous']; qti-test-feedback[@access='during'] als kind van qti-test-part[@submission-mode='simultaneous']
+- Controle: `(1) expressie bevat qti-variable, qti-test-variables, qti-number-correct/-incorrect/-presented/-responded/-selected, qti-outcome-minimum of qti-outcome-maximum ⇒ warning 'reads-outcome-before-submission'. (2) qti-test-feedback/@access = 'during' en de ouder is een qti-test-part met submission-mode 'simultaneous' ⇒ warning 'during-feedback' op de qti-test-feedback.`
 - Categorie: spec
 - Ernst: warning
-- specRef: `info§2.8.2#Main2p8p2`, `info§2.8.3#Main2p8p3`, `info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode`, `info§5.23#Data_BranchRule`, `info§5.86#Data_LogicSingle`
-- Bron: info-model
+- specRef: `info§2.8.2#Main2p8p2`, `info§2.8.3#Main2p8p3`, `info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode`, `info§5.157.1#DataCharacteristic_TestFeedback.Attr_access`, `info§5.23#Data_BranchRule`, `info§5.86#Data_LogicSingle`
+- Bron: info-model, editor (ADR 0046)
 
 ## LANG-01
 

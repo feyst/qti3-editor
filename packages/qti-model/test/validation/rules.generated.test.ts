@@ -573,22 +573,31 @@ describe('validation rules (catalog cases)', () => {
       'TEST-02 negative: EXIT_SECTION on a section directly in a test part is a warning (ADR 0037)',
     );
   });
-  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: individual part: a branch rule on a section may read an outcome', () => {
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.157.1#DataCharacteristic_TestFeedback.Attr_access | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: individual part: a branch rule on a section may read an outcome', () => {
     runCase('TEST-09 positive: individual part: a branch rule on a section may read an outcome');
   });
-  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: simultaneous: a rule on the test part itself may read an outcome', () => {
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.157.1#DataCharacteristic_TestFeedback.Attr_access | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: simultaneous: a rule on the test part itself may read an outcome', () => {
     runCase('TEST-09 positive: simultaneous: a rule on the test part itself may read an outcome');
   });
-  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: simultaneous: a pre-condition without outcome expressions', () => {
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.157.1#DataCharacteristic_TestFeedback.Attr_access | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: simultaneous: a pre-condition without outcome expressions', () => {
     runCase('TEST-09 positive: simultaneous: a pre-condition without outcome expressions');
   });
-  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: simultaneous and nonlinear: TEST-01 reports it, not TEST-09', () => {
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.157.1#DataCharacteristic_TestFeedback.Attr_access | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: simultaneous and nonlinear: TEST-01 reports it, not TEST-09', () => {
     runCase('TEST-09 positive: simultaneous and nonlinear: TEST-01 reports it, not TEST-09');
   });
-  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 negative: simultaneous linear part: a branch rule on a section reads an outcome', () => {
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.157.1#DataCharacteristic_TestFeedback.Attr_access | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 negative: simultaneous linear part: a branch rule on a section reads an outcome', () => {
     runCase(
       'TEST-09 negative: simultaneous linear part: a branch rule on a section reads an outcome',
     );
+  });
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.157.1#DataCharacteristic_TestFeedback.Attr_access | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: individual part: feedback during the test is fine', () => {
+    runCase('TEST-09 positive: individual part: feedback during the test is fine');
+  });
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.157.1#DataCharacteristic_TestFeedback.Attr_access | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 positive: simultaneous part: feedback at the end is fine', () => {
+    runCase('TEST-09 positive: simultaneous part: feedback at the end is fine');
+  });
+  it('[info§2.8.2#Main2p8p2 | info§2.8.3#Main2p8p3 | info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode | info§5.157.1#DataCharacteristic_TestFeedback.Attr_access | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-09 negative: simultaneous part: feedback during the test works as at the end', () => {
+    runCase('TEST-09 negative: simultaneous part: feedback during the test works as at the end');
   });
   it('[info§2.8.3#Main2p8p3 | info§5.23#Data_BranchRule | info§5.86#Data_LogicSingle] TEST-01 positive: pre-condition in a linear test part', () => {
     runCase('TEST-01 positive: pre-condition in a linear test part');
