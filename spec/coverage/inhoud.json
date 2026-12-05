@@ -136505,8 +136505,14 @@
       "attributeCount": 0,
       "specRef": "info§6.4.23#AbstractAttribute_BlockGroup_include",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/validation/rules/tests.ts#TEST_08; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/xinclude.ts#resolveIncludes; packages/qti-model/src/xinclude.ts#findIncludes",
+      "tests": [
+        "packages/qti-model/test/xinclude.test.ts::the official example: an item body that includes an interaction (rtest01) > replaces the include by the root of the fragment and leaves the input alone",
+        "packages/qti-model/test/xinclude.test.ts::what is not followed stays, with a message (info§6.4.23 binding note) > an include with xpointer: QTI forbids it",
+        "packages/qti-model/test/xinclude.test.ts::the engine follows includes in rules > response rules from a fragment run (ResponseRuleGroup)",
+        "packages/qti-model/test/xinclude.test.ts::the test session follows includes in the test, in sections and in items > a whole section included in the test part, with its own relative hrefs",
+        "packages/qti-model/test/xinclude.test.ts::schema validity of an include in a section (SectionPart) > a test with xi:include in a section validates against the ASI 3.0.1 XSD"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [

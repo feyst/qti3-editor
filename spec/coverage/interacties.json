@@ -5709,9 +5709,10 @@
       "attributeCount": 1,
       "specRef": "info§7.8#Derived_ContextUniqueIDRef",
       "uiLocation": "Properties › PCI › Context variables checkbox (pci.contextVariable)",
-      "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_01; packages/editor/src/view/interactions/pciModel.ts#pciInfo",
+      "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_01; packages/editor/src/view/interactions/pciModel.ts#pciInfo; packages/qti-model/src/rp/context-variables.ts#pciContextVariables",
       "tests": [
-        "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML"
+        "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML",
+        "packages/qti-model/test/context-variables.test.ts::qti-context-variable of a portable custom interaction (info§5.106.6) > lists the variables a PCI asks for, in order"
       ],
       "status": "getest",
       "design": {
@@ -5738,9 +5739,10 @@
       "declaredIn": "ContextUniqueIDRefDType",
       "specRef": "info§7.8.1#DerivedCharacteristic_ContextUniqueIDRef.Attr_identifier",
       "uiLocation": "Properties › PCI › Context variables checkbox (pci.contextVariable; QTI_CONTEXT or declared names)",
-      "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_01; packages/editor/src/view/interactions/pciModel.ts#pciInfo",
+      "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_01; packages/editor/src/view/interactions/pciModel.ts#pciInfo; packages/qti-model/src/rp/context-variables.ts#undeclaredContextVariables",
       "tests": [
-        "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML"
+        "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML",
+        "packages/qti-model/test/context-variables.test.ts::qti-context-variable of a portable custom interaction (info§5.106.6) > reports the ones nobody declares; QTI_CONTEXT always resolves"
       ],
       "status": "getest",
       "design": {

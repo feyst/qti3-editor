@@ -4564,8 +4564,13 @@
       "specRef": "info§7.40#Derived_TimeLimits",
       "uiLocation": "Test › Properties › Time (created when a limit is set)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/test-time-limits.test.ts::max-time of the test (info§7.40.2, impl§4.3) > counts from the start of the session and reports what is left",
+        "packages/qti-model/test/test-time-limits.test.ts::sections inside a part (info§2.8.5, impl§4.3) > a section runs from the moment the candidate enters it",
+        "packages/qti-model/test/test-time-limits.test.ts::items (info§7.40: the controlled time of an item is its duration) > an item over its max-time cannot be submitted, but next() goes on despite allow-skipping false",
+        "packages/qti-model/test/test-time-limits.test.ts::the fixtures are schema-valid > time limits at test, part, section and item level validate against the ASI 3.0.1 XSD"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4596,8 +4601,13 @@
       "specRef": "info§7.40.1#DerivedCharacteristic_TimeLimits.Attr_min-time",
       "uiLocation": "Test › Properties › Time › Minimum time (minutes)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/test-time-limits.test.ts::min-time (info§7.40.1: sections and items, linear navigation only) > next() is refused while an item is younger than min-time and the position stays",
+        "packages/qti-model/test/test-time-limits.test.ts::min-time (info§7.40.1: sections and items, linear navigation only) > a nonlinear part ignores min-time",
+        "packages/qti-model/test/test-time-limits.test.ts::min-time of a part and of the test always applies (info§7.40.1, §2.8.5) > a part cannot be left before its min-time, also when it is nonlinear",
+        "packages/qti-model/test/test-time-limits.test.ts::min-time is checked against the real next step, branch rules included (info§7.40.1) > a branch rule that jumps out of a section does not skip its min-time"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4628,8 +4638,12 @@
       "specRef": "info§7.40.2#DerivedCharacteristic_TimeLimits.Attr_max-time",
       "uiLocation": "Test › Properties › Time › Maximum time (minutes)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/test-time-limits.test.ts::max-time of the test (info§7.40.2, impl§4.3) > is not exceeded at exactly max-time, only beyond it",
+        "packages/qti-model/test/test-time-limits.test.ts::max-time of the test (info§7.40.2, impl§4.3) > refuses a submit after the limit and next() ends the test, skipping the rest",
+        "packages/qti-model/test/test-time-limits.test.ts::sections inside a part (info§2.8.5, impl§4.3) > the part limit locks the part even when the section still has time; next() ends the part"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4656,8 +4670,12 @@
       "specRef": "info§7.40.3#DerivedCharacteristic_TimeLimits.Attr_allow-late-submission",
       "uiLocation": "Test › Properties › Time › Allow late submission",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/test-time-limits.test.ts::max-time of the test (info§7.40.2, impl§4.3) > accepts a late response when allow-late-submission is true (info§7.40.3) and flags it",
+        "packages/qti-model/test/test-time-limits.test.ts::max-time of the test (info§7.40.2, impl§4.3) > allow-late-submission defaults to false",
+        "packages/qti-model/test/test-time-limits.test.ts::sections inside a part (info§2.8.5, impl§4.3) > one expired level without late submission refuses even when another allows it"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",

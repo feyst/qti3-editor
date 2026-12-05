@@ -587,10 +587,13 @@
       "attributeCount": 3,
       "specRef": "info§5.34#Data_ContextDeclaration",
       "uiLocation": "Test › Rules › Variables › New variable, kind Context › Add variable",
-      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration; packages/qti-model/src/rp/context-variables.ts#readContextDeclarations; packages/qti-model/src/rp/context-variables.ts#setContextDeclaration; packages/qti-model/src/rp/context-variables.ts#removeContextDeclaration",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
+        "packages/qti-model/test/context-variables.test.ts::the test binds QTI_CONTEXT for itself and its items > a context variable declared by an item gets the value the engine binds, else its default",
+        "packages/qti-model/test/context-variables.test.ts::editing context declarations (info§5.34) > adds a declaration as the first child of an item and of a test, and reads it back",
+        "packages/qti-model/test/context-variables.test.ts::editing context declarations (info§5.34) > is pure and the result is XSD-valid, in the item and in the test"
       ],
       "status": "getest",
       "design": {
@@ -618,10 +621,12 @@
       "declaredIn": "ContextDeclarationDType",
       "specRef": "info§5.34.1#DataCharacteristic_ContextDeclaration.Attr_identifier",
       "uiLocation": "Test › Rules › Variables › New variable (kind Context) / Name; Scoring › Variables › Name (rename existing item declarations)",
-      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration; packages/qti-model/src/rp/context-variables.ts#setContextDeclaration",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
+        "packages/qti-model/test/context-variables.test.ts::editing context declarations (info§5.34) > refuses QTI_CONTEXT, an empty identifier, an unknown base type and a missing base type",
+        "packages/qti-model/test/context-variables.test.ts::QTI_CONTEXT always resolves (info§2.2.2.1) > has three string fields, empty when nobody set them"
       ],
       "status": "getest",
       "design": {
@@ -654,9 +659,10 @@
       "declaredIn": "ContextDeclarationDType",
       "specRef": "info§5.34.2#DataCharacteristic_ContextDeclaration.Attr_cardinality",
       "uiLocation": "Test › Rules › Variables › New variable › Cardinality; detail › Cardinality",
-      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration; packages/qti-model/src/rp/context-variables.ts#setContextDeclaration",
       "tests": [
-        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
+        "packages/qti-model/test/context-variables.test.ts::editing context declarations (info§5.34) > replaces in place, with a record needing no base type"
       ],
       "status": "getest",
       "design": {
@@ -696,9 +702,10 @@
       "declaredIn": "ContextDeclarationDType",
       "specRef": "info§5.34.3#DataCharacteristic_ContextDeclaration.Attr_base-type",
       "uiLocation": "Test › Rules › Variables › New variable › Type; detail › Type",
-      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration; packages/qti-model/src/rp/context-variables.ts#setContextDeclaration",
       "tests": [
-        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
+        "packages/qti-model/test/context-variables.test.ts::editing context declarations (info§5.34) > refuses QTI_CONTEXT, an empty identifier, an unknown base type and a missing base type"
       ],
       "status": "getest",
       "design": {
