@@ -1,12 +1,35 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
 import {
   expectFocusNotBody,
   expectNoAxeViolations,
+  insertChoice,
   newItem,
   openApp,
   press,
   sheet,
 } from './helpers';
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+/** Both validators of spec/tools (libxml2 and Xerces) on the written item. */
+function expectXsdValid(xml: string, name: string): void {
+  const dir = mkdtempSync(join(tmpdir(), 'qe-a11y-catalog-xsd-'));
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, name);
+  writeFileSync(file, xml);
+  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
+    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
+      cwd: REPO,
+      encoding: 'utf8',
+    });
+    expect(out, tool).toMatch(/1 valid, 0 invalid/);
+  }
+}
 
 /** Catalog and companion materials of the accessibility step (ADR 0043; info 5.26-5.29, 5.33). */
 
@@ -79,6 +102,31 @@ test('Shift+F10 on words: glossary, then focus is back in the page and the XML h
   const xml = await xmlView(page);
   expect(xml).toContain('<qti-catalog id="glossary-average-speed">');
   expect(xml.match(/data-catalog-idref="glossary-average-speed"/g)).toHaveLength(2);
+});
+
+// ASI 3.0.1 XSD (AssessmentItemDType): qti-catalog-info comes after the body and before the
+// response processing. The saved item must be valid in both validators when it has a catalog and
+// the response processing of a choice question; no other test combined the two.
+test('a glossary and a choice question: the item is XSD-valid in both validators, catalog after the body', async ({
+  page,
+}) => {
+  await itemWithWords(page);
+  await insertChoice(page);
+  await selectText(page, 'average speed');
+  await press(page, 'Shift+F10');
+  await page.locator('[data-object-menu] [data-item-id="a11y.glossary"]').click();
+  const dialog = page.locator('[data-dialog-id="catalog-glossary"]');
+  await dialog
+    .locator('[data-control-id="catalog.glossary.definition"]')
+    .fill('How far you go in one hour.');
+  await dialog.locator('[data-button-id="ok"]').click();
+  await expect(dialog).toBeHidden();
+  const xml = await xmlView(page);
+  const at = (tag: string): number => xml.indexOf(`<${tag}`);
+  expect(at('qti-response-processing')).toBeGreaterThan(-1);
+  expect(at('qti-item-body')).toBeLessThan(at('qti-catalog-info'));
+  expect(at('qti-catalog-info')).toBeLessThan(at('qti-response-processing'));
+  expectXsdValid(xml, 'glossary-and-choice.xml');
 });
 
 test('translate a word: one entry per language with xml:lang and one default', async ({ page }) => {

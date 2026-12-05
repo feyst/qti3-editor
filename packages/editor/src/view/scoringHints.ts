@@ -1,4 +1,5 @@
 import { createElement, text, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
+import { insertInItemOrder } from './itemChildren';
 
 /**
  * The hint rules of the adaptive-safe form (ADR 0029 section 2a, overige.md 5.3), kept apart from
@@ -126,30 +127,6 @@ export function hasHintRules(children: readonly XmlNode[]): boolean {
   return rpEl !== undefined && meaningful(rpEl).some((p) => isHintRule(p) || isGuardGroup(p));
 }
 
-const ORDER = [
-  'qti-context-declaration',
-  'qti-response-declaration',
-  'qti-outcome-declaration',
-  'qti-template-declaration',
-  'qti-template-processing',
-  'qti-assessment-stimulus-ref',
-  'qti-companion-materials-info',
-  'qti-stylesheet',
-  'qti-catalog-info',
-  'qti-item-body',
-  'qti-response-processing',
-  'qti-modal-feedback',
-];
-
-function insertInOrder(children: XmlNode[], el: XmlElement): void {
-  const rank = ORDER.indexOf(el.name);
-  let at = 0;
-  children.forEach((c, i) => {
-    if (isEl(c) && ORDER.indexOf(c.name) <= rank) at = i + 1;
-  });
-  children.splice(at, 0, el);
-}
-
 /** Rule 2 for one hint button: the hint comes at FEEDBACK once and stays. */
 function hintRule(id: string): XmlElement {
   const block = identifierValue(hintBlockId(id));
@@ -220,14 +197,14 @@ export function appendHintRules(
       ];
     }
     children[at] = { ...rpEl, children: [...parts, ...rules] };
-  } else insertInOrder(children, q('qti-response-processing', {}, rules));
+  } else insertInItemOrder(children, q('qti-response-processing', {}, rules));
   if (
     buttons.some((b) => b.hint) &&
     !children.some(
       (c) => isEl(c, 'qti-outcome-declaration') && c.attributes['identifier'] === 'FEEDBACK',
     )
   )
-    insertInOrder(
+    insertInItemOrder(
       children,
       q('qti-outcome-declaration', {
         identifier: 'FEEDBACK',

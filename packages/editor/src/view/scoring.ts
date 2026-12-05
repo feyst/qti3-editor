@@ -9,6 +9,7 @@ import {
   stripHintRules,
   type HintButton,
 } from './scoringHints';
+import { insertInItemOrder } from './itemChildren';
 
 /**
  * The scoring of the item follows its interactions (ADR 0029): one question gets the standard
@@ -598,30 +599,6 @@ export function recognise(children: readonly XmlNode[], ids: readonly string[]):
 
 // ---- writing ------------------------------------------------------------------------------------
 
-const ORDER = [
-  'qti-context-declaration',
-  'qti-response-declaration',
-  'qti-outcome-declaration',
-  'qti-template-declaration',
-  'qti-template-processing',
-  'qti-assessment-stimulus-ref',
-  'qti-companion-materials-info',
-  'qti-stylesheet',
-  'qti-catalog-info',
-  'qti-item-body',
-  'qti-response-processing',
-  'qti-modal-feedback',
-];
-
-function insertInOrder(children: XmlNode[], el: XmlElement): void {
-  const rank = ORDER.indexOf(el.name);
-  let at = 0;
-  children.forEach((c, i) => {
-    if (isEl(c) && ORDER.indexOf(c.name) <= rank) at = i + 1;
-  });
-  children.splice(at, 0, el);
-}
-
 function outcome(
   id: string,
   attrs: Record<string, string>,
@@ -647,7 +624,7 @@ function putOutcome(
     (c) => isEl(c, 'qti-outcome-declaration') && c.attributes['identifier'] === id,
   );
   if (at < 0) {
-    insertInOrder(children, edit(fresh()));
+    insertInItemOrder(children, edit(fresh()));
     return;
   }
   const decl = children[at];
@@ -677,7 +654,7 @@ function setRp(children: XmlNode[], next: XmlElement | null): void {
   if (next === null) {
     if (at >= 0) children.splice(at, 1);
   } else if (at >= 0) children[at] = next;
-  else insertInOrder(children, next);
+  else insertInItemOrder(children, next);
 }
 
 const fmt = (n: number): string => String(Math.round(n * 1e6) / 1e6);
@@ -1332,7 +1309,7 @@ function rightTest(id: string, known: Recognised): XmlElement | null {
  */
 export function syncFeedbackRules(children: XmlNode[], ids: readonly string[]): void {
   for (const id of undeclaredFeedbackOutcomes(children))
-    insertInOrder(
+    insertInItemOrder(
       children,
       q('qti-outcome-declaration', {
         identifier: id,

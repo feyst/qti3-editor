@@ -37,6 +37,7 @@ import {
   syncFeedbackRules,
   syncScoring,
 } from './scoring';
+import { insertInItemOrder } from './itemChildren';
 
 /** The document of the item body, or one empty paragraph when the item has none. */
 export function initialDoc(item: ItemDocument, extra: { pciCheck?: PciOpenCheck } = {}): PMNode {
@@ -118,33 +119,8 @@ export function declaredKey(root: XmlElement, interaction: XmlElement): string[]
   return elementsOf(correct, 'qti-value').map((v) => textOf(v).trim());
 }
 
-/** Order of the children of `qti-assessment-item` (ASI 3.0.1). */
-const ORDER = [
-  'qti-context-declaration',
-  'qti-response-declaration',
-  'qti-outcome-declaration',
-  'qti-template-declaration',
-  'qti-template-processing',
-  'qti-assessment-stimulus-ref',
-  'qti-companion-materials-info',
-  'qti-stylesheet',
-  'qti-catalog-info',
-  'qti-item-body',
-  'qti-response-processing',
-  'qti-modal-feedback',
-];
-
 const isEl = (n: XmlNode, name?: string): n is XmlElement =>
   n.kind === 'element' && (name === undefined || n.name === name);
-
-function insertInOrder(children: XmlNode[], el: XmlElement): void {
-  const rank = ORDER.indexOf(el.name);
-  let at = 0;
-  children.forEach((c, i) => {
-    if (isEl(c) && ORDER.indexOf(c.name) <= rank) at = i + 1;
-  });
-  children.splice(at, 0, el);
-}
 
 interface Binding {
   cardinality: 'single' | 'multiple' | 'ordered';
@@ -314,7 +290,7 @@ function syncStringDeclarations(
       (c) => isEl(c, 'qti-response-declaration') && c.attributes['identifier'] === sid,
     );
     if (exists) continue;
-    insertInOrder(
+    insertInItemOrder(
       children,
       createElement('qti-response-declaration', {
         identifier: sid,
@@ -377,7 +353,7 @@ function syncDeclarations(
   for (const [id, { xml, state }] of inDoc) {
     const binding = kindOf(xml.name)?.declare(xml, [], state) ?? bindingOf(xml);
     if (declared.has(id) || !binding) continue;
-    insertInOrder(
+    insertInItemOrder(
       children,
       createElement('qti-response-declaration', {
         identifier: id,

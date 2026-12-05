@@ -4,6 +4,7 @@ import {
   type XmlElement,
   type XmlNode,
 } from '@qti3-editor/qti-model';
+import { insertInItemOrder } from '../view/itemChildren';
 import { qel, textNode } from '../scoring/xmlUtil';
 
 /**
@@ -334,19 +335,6 @@ const withRoot = (item: ItemDocument, root: XmlElement): ItemDocument => ({
   root: root as ItemDocument['root'],
 });
 
-/** Where `qti-companion-materials-info` goes: before the stylesheets and the body (XSD order). */
-function insertAt(root: XmlElement): number {
-  const later = [
-    'qti-stylesheet',
-    'qti-item-body',
-    'qti-catalog-info',
-    'qti-response-processing',
-    'qti-modal-feedback',
-  ];
-  const i = root.children.findIndex((c) => c.kind === 'element' && later.includes(c.name));
-  return i < 0 ? root.children.length : i;
-}
-
 /**
  * Writes the materials into the item. Nothing left (and nothing foreign in the element) removes
  * `qti-companion-materials-info`. Elements of other namespaces stay, after the known ones.
@@ -377,10 +365,7 @@ export function writeMaterials(item: ItemDocument, data: MaterialsData): ItemDoc
       children: root.children.map((c) => (c === current ? next : c)),
     });
   }
-  const at = insertAt(root);
-  const el = qel(INFO_PARENT, {}, children);
-  return withRoot(item, {
-    ...root,
-    children: [...root.children.slice(0, at), el, ...root.children.slice(at)],
-  });
+  const placed = [...root.children];
+  insertInItemOrder(placed, qel(INFO_PARENT, {}, children));
+  return withRoot(item, { ...root, children: placed });
 }

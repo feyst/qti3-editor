@@ -4,6 +4,7 @@ import {
   type XmlElement,
   type XmlNode,
 } from '@qti3-editor/qti-model';
+import { insertInItemOrder } from '../view/itemChildren';
 import { qel, textNode } from '../scoring/xmlUtil';
 
 /**
@@ -272,22 +273,10 @@ function withRoot(item: ItemDocument, root: XmlElement): ItemDocument {
   return { ...item, root: root as ItemDocument['root'] };
 }
 
-/** Where `qti-catalog-info` goes: after the body, before response processing (XSD order). */
+/** Where `qti-catalog-info` goes: after the body, before response processing (the XSD order). */
 function insertCatalogInfo(root: XmlElement, info: XmlElement): XmlElement {
   const children = [...root.children];
-  const after = ['qti-item-body', 'qti-stylesheet', 'qti-companion-materials-info'];
-  const before = ['qti-response-processing', 'qti-modal-feedback'];
-  let at = children.length;
-  const firstAfter = children.findIndex((c) => c.kind === 'element' && before.includes(c.name));
-  if (firstAfter >= 0) at = firstAfter;
-  else {
-    let last = -1;
-    children.forEach((c, i) => {
-      if (c.kind === 'element' && after.includes(c.name)) last = i;
-    });
-    if (last >= 0) at = last + 1;
-  }
-  children.splice(at, 0, info);
+  insertInItemOrder(children, info);
   return { ...root, children };
 }
 
