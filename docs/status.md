@@ -20,7 +20,7 @@ WIP-commit "pause checkpoint" van 2026-11-30; zie per teamlid de sectie Bezig.
 | 8 Toets-samensteller | Besloten: ADR 0046 |
 | 9 Stimuli | Besloten: ADR 0050 |
 | 10 Pakketten | Besloten: ADR 0051 |
-| 11 Preview/validatie | A, B, C binnen; jury-anon klaar → spec-oordeel → jury (na stap 10) |
+| 11 Preview/validatie | Besloten: ADR 0052 |
 
 Anonimisering: mapping ontwerp-n → variant staat alleen bij de lead (niet in de repo).
 

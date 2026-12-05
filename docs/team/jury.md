@@ -1,6 +1,6 @@
 # Overdracht — jury
 
-**Opdracht**: jury stap 5, 7, 6, 8, 9 en 10 (pakketten en metadata). Briefs:
+**Opdracht**: jury stap 5, 7, 6, 8, 9, 10 en 11 (preview en validatie). Briefs:
 `docs/ontwerpen/<stap>/brief.md`. Alleen `jury-anon/` beoordelen, niet `variant-*`.
 
 **Klaar**:
@@ -12,15 +12,18 @@
 - Stap 10: `docs/ontwerpen/10-pakketten-metadata/jury.md`, spec-oordeel en auditpunten 7/8 verwerkt,
   Chromium + WebKit, export in beide validators geldig.
   - Ontwerp 1 64, 2 61, 3 46. Winnaar 1, nummer twee 2.
+- Stap 11: `docs/ontwerpen/11-preview-validatie/jury.md`, spec-oordeel verwerkt (C1 zelf nagespeeld),
+  Chromium + WebKit, exports gevalideerd.
+  - Ontwerp 1 54, 2 69, 3 51. Winnaar 2, nummer twee 1.
 - Elk rapport is met spec-oordeel; screenshots staan in `<stap>/jury-screenshots/`. Lead geïnformeerd.
 - Eerder af: 4, 3b, 0b, 3c.
 
-**Bezig**: stap 11 (preview en validatie), `docs/ontwerpen/11-preview-validatie/jury-anon/`; nog geen rapport.
+**Bezig**: niets; wacht op de volgende stap van de lead.
 
-**Volgende stap**: stap 11 doorklikken (6 paden, Chromium + WebKit), rapport naar `11-preview-validatie/jury.md`.
+**Volgende stap**: volgende jury-opdracht van de lead afwachten; werkwijze zoals in de rapporten hierboven.
 
 Hulpmiddelen staan in de scratchpad `j5/` (gaan verloren bij een herstart):
 - `serve.mjs`: statische server op 8765, root = repo.
 - Chromium met CDP op 9333.
 - `run.mjs <n> <stap.js>` (Chromium) en `wk.mjs` (WebKit, start elke keer vers): houdt de paginastaat vast tussen de stappen; `STEP=<map>`.
-- Stap 10: stapbestanden in `j5/t10/`, exports in `j5/x10/o1..o3`.
+- Stap 10/11: stapbestanden in `j5/t10/`, `j5/t11/`; exports in `j5/x10/`, `j5/x11/o1..o3`.
