@@ -108,6 +108,16 @@ export {
 } from './generated/schema';
 export { hasElementOnlyContent, typeChain } from './schema-info';
 export {
+  renameItemRef,
+  renameItemVariable,
+  renameTestOutcome,
+  RESERVED_VARIABLES,
+  variableReferences,
+  type RenameKind,
+  type RenameRefusal,
+  type RenameResult,
+} from './rename';
+export {
   groupPackageProblems,
   type Checkup,
   type CheckupInput,

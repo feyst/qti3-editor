@@ -1,0 +1,351 @@
+import { attributesOf, checkAttributeValue } from './attributes';
+import { ELEMENTS } from './generated/schema';
+import { QTI_ASI_NAMESPACE } from './namespaces';
+import { standardTemplate } from './rp/templates';
+import { typeChain } from './schema-info';
+import type { XmlElement } from './xml/nodes';
+
+/**
+ * Safe renaming of identifiers with every reference (ADR 0046, ADR 0050/0051). All functions are
+ * pure: they return a new tree, or the tree they got when they refuse.
+ *
+ * Which attributes refer to a variable is derived from the generated XSD tables: the attributes of
+ * kind `identifier` that the tables declare for the elements below. The XSD types do not tell a
+ * variable reference from a declaring identifier (both are `IdentifierDType`), so what a reference
+ * is lives in two small tables of names (`REFERENCE_ATTRIBUTES`, `REFERENCE_ELEMENTS`). The test in
+ * `test/rename.test.ts` checks them against the schema, element by element: every `identifier`
+ * attribute of the XSD is classified as a reference, a declaration or an identity, so a new one
+ * in a later XSD fails the test instead of being missed.
+ *
+ * Spec: info§2.2 (variables and their identifiers; `completionStatus`, `numAttempts`, `duration` are
+ * the built-in item variables, info§2.2.2), info§5.64 to §5.77 (variable declarations), info§2.11
+ * (expressions that read a variable by `identifier`), info§5.157 (test feedback), TEST-04 (identifiers of
+ * a test are unique and have no dot), BIND-* (a name is declared once per item).
+ */
+
+export type RenameKind =
+  | 'declaration'
+  | 'interaction'
+  | 'feedback'
+  | 'template-element'
+  | 'printed-variable'
+  | 'expression'
+  | 'rule'
+  | 'branch'
+  | 'item-ref';
+
+export type RenameRefusal =
+  | 'unknown-name'
+  | 'invalid-name'
+  | 'name-taken'
+  | 'reserved-name'
+  | 'fixed-by-template'
+  | 'managed-by-score'
+  | 'unchanged';
+
+export interface RenameResult {
+  /** The renamed tree; the tree that came in when `changed` is false. */
+  readonly element: XmlElement;
+  readonly changed: boolean;
+  /** Why nothing changed. */
+  readonly refused?: RenameRefusal;
+  /** Number of places changed per kind: "Renamed in 4 places" is `total`. */
+  readonly counts: Readonly<Partial<Record<RenameKind, number>>>;
+  readonly total: number;
+}
+
+/** Built-in item variables (info§2.2.2): never renamed, never a new name. */
+export const RESERVED_VARIABLES: readonly string[] = [
+  'completionStatus',
+  'numAttempts',
+  'duration',
+];
+
+// ---- what refers to a variable, checked against the XSD tables ---------------------------------
+
+/** Attributes (any element that has them) that hold the identifier of a variable. */
+export const REFERENCE_ATTRIBUTES: Readonly<Record<string, RenameKind>> = {
+  'response-identifier': 'interaction',
+  'outcome-identifier': 'feedback',
+  'template-identifier': 'template-element',
+  'string-identifier': 'template-element',
+  'variable-identifier-ref': 'declaration',
+};
+
+/** Elements whose `identifier` holds the identifier of a variable. */
+export const REFERENCE_ELEMENTS: Readonly<Record<string, RenameKind>> = {
+  'qti-variable': 'expression',
+  'qti-correct': 'expression',
+  'qti-default': 'expression',
+  'qti-map-response': 'expression',
+  'qti-map-response-point': 'expression',
+  'qti-lookup-outcome-value': 'expression',
+  'qti-printed-variable': 'printed-variable',
+  'qti-set-outcome-value': 'rule',
+  'qti-set-template-value': 'rule',
+  'qti-set-correct-response': 'rule',
+  'qti-set-default-value': 'rule',
+};
+
+/** The declarations of an item and of a test. */
+const DECLARATIONS = [
+  'qti-response-declaration',
+  'qti-outcome-declaration',
+  'qti-template-declaration',
+] as const;
+
+interface Reference {
+  readonly element: string;
+  readonly attribute: string;
+  readonly kind: RenameKind;
+}
+
+const identifierAttributes = (element: string): string[] => {
+  const types = (ELEMENTS as Readonly<Record<string, { types: readonly string[] } | undefined>>)[
+    element
+  ]?.types;
+  const out = new Set<string>();
+  for (const t of types ?? [])
+    for (const c of typeChain(t))
+      for (const [name, info] of Object.entries(c.attributes))
+        if (info.kind === 'identifier' && info.integrity !== 'id') out.add(name);
+  return [...out];
+};
+
+let cache: readonly Reference[] | undefined;
+/** Every (element, attribute) of the XSD tables that refers to a variable. */
+export function variableReferences(): readonly Reference[] {
+  if (cache) return cache;
+  const out: Reference[] = [];
+  for (const element of Object.keys(ELEMENTS)) {
+    for (const attribute of identifierAttributes(element)) {
+      const byName = REFERENCE_ATTRIBUTES[attribute];
+      const byElement = attribute === 'identifier' ? REFERENCE_ELEMENTS[element] : undefined;
+      const kind = byName ?? byElement;
+      if (kind) out.push({ element, attribute, kind });
+    }
+  }
+  cache = out;
+  return out;
+}
+
+const isAsi = (e: XmlElement): boolean => e.ns === QTI_ASI_NAMESPACE;
+
+function descendants(root: XmlElement): XmlElement[] {
+  const out: XmlElement[] = [root];
+  for (const c of root.children) if (c.kind === 'element') out.push(...descendants(c));
+  return out;
+}
+
+/** Rewrites the references in the tree in place and counts them. */
+function rewrite(
+  root: XmlElement,
+  refs: readonly Reference[],
+  rule: (value: string, ref: Reference, e: XmlElement) => string | undefined,
+  counts: Partial<Record<RenameKind, number>>,
+): void {
+  const byElement = new Map<string, Reference[]>();
+  for (const r of refs) byElement.set(r.element, [...(byElement.get(r.element) ?? []), r]);
+  for (const e of descendants(root)) {
+    if (!isAsi(e)) continue;
+    for (const ref of byElement.get(e.name) ?? []) {
+      const value = e.attributes[ref.attribute];
+      if (value === undefined) continue;
+      const next = rule(value, ref, e);
+      if (next === undefined || next === value) continue;
+      e.attributes[ref.attribute] = next;
+      counts[ref.kind] = (counts[ref.kind] ?? 0) + 1;
+    }
+  }
+}
+
+const total = (counts: Partial<Record<RenameKind, number>>): number =>
+  Object.values(counts).reduce((n, v) => n + v, 0);
+
+const refuse = (element: XmlElement, refused: RenameRefusal): RenameResult => ({
+  element,
+  changed: false,
+  refused,
+  counts: {},
+  total: 0,
+});
+
+function validName(name: string): boolean {
+  const info = attributesOf('qti-outcome-declaration')?.all.find((a) => a.name === 'identifier');
+  return !!info && name !== '' && checkAttributeValue(info, name) === undefined;
+}
+
+function done(element: XmlElement, counts: Partial<Record<RenameKind, number>>): RenameResult {
+  return { element, changed: true, counts, total: total(counts) };
+}
+
+// ---- item variables -----------------------------------------------------------------------------
+
+const declarationsOf = (root: XmlElement, names: readonly string[]): XmlElement[] =>
+  root.children.filter(
+    (c): c is XmlElement => c.kind === 'element' && isAsi(c) && names.includes(c.name),
+  );
+
+/** Names the standard response-processing template of the item reads and writes. */
+function templateNames(item: XmlElement): Set<string> {
+  const names = new Set<string>();
+  const rp = item.children.find(
+    (c): c is XmlElement => c.kind === 'element' && c.name === 'qti-response-processing',
+  );
+  const uri = rp?.attributes['template'];
+  const tpl = uri === undefined ? undefined : standardTemplate(uri);
+  if (!tpl) return names;
+  const elementRefs = variableReferences().filter((r) => r.attribute === 'identifier');
+  rewrite(
+    structuredClone(tpl),
+    elementRefs,
+    (v) => {
+      names.add(v);
+      return undefined;
+    },
+    {},
+  );
+  return names;
+}
+
+/**
+ * Renames a response, outcome or template variable of an item and every reference to it:
+ * interactions (`response-identifier`), feedback (`outcome-identifier`), template elements
+ * (`template-identifier`, `string-identifier`), printed variables, expressions
+ * (`qti-variable`, `qti-correct`, `qti-default`, `qti-map-response*`, `qti-lookup-outcome-value`)
+ * and rules (`qti-set-*`) in response processing and template processing, including
+ * `qti-template-constraint`, and `variable-identifier-ref` of a declaration.
+ *
+ * Refuses (the item comes back unchanged, with the reason) when `from` is not declared, `to` is not
+ * a valid identifier (XSD `IdentifierDType`) or is already declared in the item, either is a
+ * built-in variable (`completionStatus`, `numAttempts`, `duration`), or the item uses a standard
+ * response-processing template that names `from` (`RESPONSE`, `SCORE`, ... are part of the template).
+ */
+export function renameItemVariable(item: XmlElement, from: string, to: string): RenameResult {
+  if (from === to) return refuse(item, 'unchanged');
+  const declarations = declarationsOf(item, DECLARATIONS);
+  if (!declarations.some((d) => d.attributes['identifier'] === from)) {
+    return refuse(item, RESERVED_VARIABLES.includes(from) ? 'reserved-name' : 'unknown-name');
+  }
+  if (!validName(to)) return refuse(item, 'invalid-name');
+  if (RESERVED_VARIABLES.includes(from) || RESERVED_VARIABLES.includes(to)) {
+    return refuse(item, 'reserved-name');
+  }
+  if (
+    declarations.some((d) => d.attributes['identifier'] === to) ||
+    RESERVED_VARIABLES.includes(to)
+  ) {
+    return refuse(item, 'name-taken');
+  }
+  if (templateNames(item).has(from)) return refuse(item, 'fixed-by-template');
+  const next = structuredClone(item);
+  const counts: Partial<Record<RenameKind, number>> = {};
+  for (const d of declarationsOf(next, DECLARATIONS)) {
+    if (d.attributes['identifier'] === from) {
+      d.attributes['identifier'] = to;
+      counts.declaration = (counts.declaration ?? 0) + 1;
+    }
+  }
+  rewrite(next, variableReferences(), (v) => (v === from ? to : undefined), counts);
+  return done(next, counts);
+}
+
+// ---- test outcomes ------------------------------------------------------------------------------
+
+/** Outcomes the standard test score makes and keeps (readTestScore recognises them by name). */
+const MANAGED = /^(SCORE|MAXSCORE|PERCENT|FEEDBACK|CATEGORY_.+|SCORE_.+)$/;
+
+/** Reference attributes of a test that point at the test's own outcomes. */
+const TEST_OUTCOME_REFERENCES = (): Reference[] =>
+  variableReferences().filter(
+    (r) =>
+      (r.attribute === 'identifier' &&
+        [
+          'qti-variable',
+          'qti-set-outcome-value',
+          'qti-lookup-outcome-value',
+          'qti-printed-variable',
+        ].includes(r.element)) ||
+      (r.attribute === 'outcome-identifier' && r.element === 'qti-test-feedback'),
+  );
+
+/**
+ * Renames an outcome of the test and every reference to it: outcome processing (`qti-variable`,
+ * `qti-set-outcome-value`, `qti-lookup-outcome-value`), printed variables in rubric blocks, test
+ * feedback (`outcome-identifier`, so the feedback keeps showing; the identifiers of the feedback
+ * values are not touched) and the branch rules and pre-conditions of parts, sections and item refs.
+ * `qti-test-variables`, `qti-outcome-maximum` and the like name item variables and stay.
+ *
+ * Refuses for an outcome the standard test score manages (SCORE, MAXSCORE, PERCENT, FEEDBACK,
+ * CATEGORY_*, SCORE_<section>): the score settings would no longer find it.
+ */
+export function renameTestOutcome(test: XmlElement, from: string, to: string): RenameResult {
+  if (from === to) return refuse(test, 'unchanged');
+  const declared = declarationsOf(test, ['qti-outcome-declaration', 'qti-context-declaration']);
+  if (!declared.some((d) => d.attributes['identifier'] === from))
+    return refuse(test, 'unknown-name');
+  if (!validName(to)) return refuse(test, 'invalid-name');
+  if (MANAGED.test(from) || MANAGED.test(to)) return refuse(test, 'managed-by-score');
+  if (declared.some((d) => d.attributes['identifier'] === to)) return refuse(test, 'name-taken');
+  const next = structuredClone(test);
+  const counts: Partial<Record<RenameKind, number>> = {};
+  for (const d of declarationsOf(next, ['qti-outcome-declaration'])) {
+    if (d.attributes['identifier'] === from) {
+      d.attributes['identifier'] = to;
+      counts.declaration = (counts.declaration ?? 0) + 1;
+    }
+  }
+  rewrite(next, TEST_OUTCOME_REFERENCES(), (v) => (v === from ? to : undefined), counts);
+  return done(next, counts);
+}
+
+// ---- item refs of a test ------------------------------------------------------------------------
+
+const STRUCTURE = [
+  'qti-test-part',
+  'qti-assessment-section',
+  'qti-assessment-section-ref',
+  'qti-assessment-item-ref',
+];
+
+/**
+ * Renames an item ref of a test: its `identifier`, every `itemId.VARIABLE` in the expressions of
+ * the test (`qti-variable`, `qti-correct`, `qti-default`, `qti-map-response*`) and the `target` of
+ * branch rules. `include-category` and `exclude-category` are categories, not identifiers of
+ * refs, and stay. The new name must be unique among parts, sections and item refs of the whole
+ * test and contain no dot (TEST-04).
+ */
+export function renameItemRef(test: XmlElement, from: string, to: string): RenameResult {
+  if (from === to) return refuse(test, 'unchanged');
+  const all = descendants(test).filter((e) => isAsi(e) && STRUCTURE.includes(e.name));
+  const ref = all.find(
+    (e) => e.name === 'qti-assessment-item-ref' && e.attributes['identifier'] === from,
+  );
+  if (!ref) return refuse(test, 'unknown-name');
+  if (!validName(to) || to.includes('.')) return refuse(test, 'invalid-name');
+  if (all.some((e) => e.attributes['identifier'] === to)) return refuse(test, 'name-taken');
+  const next = structuredClone(test);
+  const counts: Partial<Record<RenameKind, number>> = {};
+  for (const e of descendants(next)) {
+    if (isAsi(e) && e.name === 'qti-assessment-item-ref' && e.attributes['identifier'] === from) {
+      e.attributes['identifier'] = to;
+      counts['item-ref'] = (counts['item-ref'] ?? 0) + 1;
+    }
+    if (isAsi(e) && e.name === 'qti-branch-rule' && e.attributes['target'] === from) {
+      e.attributes['target'] = to;
+      counts.branch = (counts.branch ?? 0) + 1;
+    }
+  }
+  const prefixed = variableReferences().filter(
+    (r) => r.attribute === 'identifier' && r.kind === 'expression',
+  );
+  rewrite(
+    next,
+    prefixed,
+    (v) => (v.startsWith(`${from}.`) ? `${to}${v.slice(from.length)}` : undefined),
+    counts,
+  );
+  return done(next, counts);
+}
+
+export type { Reference as VariableReference };
