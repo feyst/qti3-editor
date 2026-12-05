@@ -272,6 +272,7 @@ Ontbreekt nog:
 - de melding "niet vergeleken" bij template-items;
 - `validate-responses` en simultaneous-feedback in *Try the test*.
 
-Voor de lead:
-- extra tijd alleen op max-time, en hoe met `fixed-minutes` en `unlimited` om te gaan (§6.5);
-- NULL-score en *Players can differ* in één regel, zoals ADR 0018 vraagt (§6.4).
+Besloten (lead, 2026-12-05; aanvulling ADR 0052):
+- extra tijd: alleen max-time op alle niveaus, `unlimited` dwingt geen max-time af, `fixed-minutes`
+  op de max-time van de toets (§6.5);
+- NULL-score en *Players can differ* als één regel met de fix (§6.4).

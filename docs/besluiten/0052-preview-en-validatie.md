@@ -1,6 +1,6 @@
 # 0052 — Preview en validatie (ontwerpstap 11)
 
-Datum: 2026-12-05 · Status: besloten (team, op advies van de jury)
+Datum: 2026-12-05 · Status: besloten (team, op advies van de jury); aangevuld 2026-12-05 (extra tijd, lege score)
 
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
@@ -110,3 +110,33 @@ Overnemen uit A:
 - Bouw in `apps/web` op de preview-ombouw van ontwerper-c (Citolab als standaard, `PreviewResult`).
 - Model: de functie voor feedback-zichtbaarheid (beslispunt 4) en de volgorde van fixes per
   antwoordtype (herstelpunt 3) in `packages/qti-model`.
+
+## Aanvulling 2026-12-05: extra tijd uit de PNP en de melding bij een lege score
+Besluit (lead, 2026-12-05), op advies van de spec-analist (spec-brief stap 11, §6.4 en §6.5).
+
+**A. Extra tijd** (`additional-testing-time` in de AfA PNP 3.0, impl§5.2.4)
+- Wat de spec zegt:
+  - info§2.8.5: "the durations may be changed depending on the relevant accessibility values in
+    the Personal Needs & Preferences settings";
+  - impl§5.2.4 kent drie vormen: `time-multiplier`, `fixed-minutes` en `unlimited`. Het voorbeeld
+    gaat over de toetstijd ("original testing time … 60 minutes … 90 minutes").
+- **Open in de spec:** of de extra tijd ook geldt voor part, sectie en item, en of hij min-time
+  verlengt.
+- Besluit:
+  1. **`time-multiplier`** schaalt alleen **max-time**, op alle niveaus (toets, part, sectie, item).
+     Min-time blijft zoals gedeclareerd: langer moeten wachten is geen ondersteuning.
+  2. **`unlimited`**: max-time wordt op geen enkel niveau afgedwongen. Min-time blijft.
+  3. **`fixed-minutes`**: de minuten komen bij de max-time van de **toets**, alleen als de toets er
+     een heeft. Part, sectie en item blijven zoals gedeclareerd.
+  4. Zonder `additional-testing-time` in de PNP verandert er niets.
+- De effectieve limieten staan naast de gedeclareerde. `position.timeLimits` houdt de gedeclareerde
+  waarden, `time()` geeft de effectieve. De preview laat beide zien.
+- Gevolg voor model-dev: `timeFactor` in `createTestSession` schaalt nu ook min-time. Dat wordt
+  alleen max-time, en `unlimited` en `fixed-minutes` komen erbij. Op de 1EdTech-lijst.
+
+**B. Lege score en *Players can differ*** (ADR 0018, aanvulling punt 2)
+- Is de score van onze engine NULL en geeft de player 0, dan toont de kantlijn **één regel** met de
+  fix: "With no answer the score is empty here; other players may give 0", met de vorm van het
+  template (`qti-is-null` → 0) als oplossing.
+- Er komen dus geen twee losse regels (de NULL-score van PREV-02 en *Players can differ*).
+- In het verschillenlog blijft de score van de engine `null`, niet 0 (spec-brief stap 11, §6.4).
