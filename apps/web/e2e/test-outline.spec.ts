@@ -45,8 +45,21 @@ const EXAM = `<?xml version="1.0" encoding="UTF-8"?>
 </qti-assessment-test>
 `;
 
+/** A section file (info§7.5): `q1` clashes with the test, so a copy renames it (TEST-04). */
+const EXTRA = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-section xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="extra" title="Extra questions" visible="true">
+  <qti-item-session-control show-feedback="true"/>
+  <qti-assessment-item-ref identifier="q1" href="../items/q5.xml"/>
+  <qti-assessment-item-ref identifier="q6" href="../items/q6.xml"/>
+</qti-assessment-section>
+`;
+
 async function openPackage(page: Page): Promise<void> {
-  const files = [textFile('imsmanifest.xml', '<manifest/>'), textFile('tests/exam.xml', EXAM)];
+  const files = [
+    textFile('imsmanifest.xml', '<manifest/>'),
+    textFile('tests/exam.xml', EXAM),
+    textFile('sections/extra.xml', EXTRA),
+  ];
   for (let n = 1; n <= 6; n += 1)
     files.push(textFile(`items/q${String(n)}.xml`, item(n, n % 2 ? 1 : 2)));
   const bytes = zipPackage(createPackageData(files));
@@ -497,6 +510,90 @@ test.describe('Test outline', () => {
     expectXsdValid(xml, 'own-rules-exam.xml', xsdDir());
   });
 
+  test('a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await openPackage(page);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section B');
+    await toolbar(page).getByRole('button', { name: 'Insert section from file…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Insert section from file' });
+    await expect(dialog.getByRole('radio', { name: /Extra questions/ })).toBeChecked();
+    await expectNoAxeViolations(page, 'insert section from file, light');
+    await dialog.getByRole('button', { name: 'Insert' }).click();
+    await expect(dialog).toBeHidden();
+    const ref = rowOf(page, 'sectionRef', 'Extra questions');
+    await expect(ref).toBeFocused();
+    expect((await idsInOrder(page)).slice(-2)).toEqual(['4:q1', '4:q6']);
+    // The rows of the file are read-only and inherit from the part above the ref (facade).
+    const inside = grid(page).locator('tr[data-in-file]').filter({ hasText: 'q6' });
+    await expect(inside).toHaveAttribute(
+      'aria-label',
+      /in section file \.\.\/sections\/extra\.xml, read-only/,
+    );
+    await inside.click();
+    await inside.focus();
+    await press(page, 'Delete');
+    await expect(inside).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'cannot be changed here' }),
+    ).toBeAttached();
+    await press(page, 'Control+Shift+8');
+    await expect(inside.locator('.qe-to-settings')).toContainText('Attempts: 2 (from part p1)');
+    await expect(inside.locator('.qe-to-settings')).toContainText('Show feedback: yes');
+    await expect(props(page).locator('[data-in-file-note]')).toContainText('sections/extra.xml');
+    await expectNoAxeViolations(page, 'rows of a section file, light');
+    // Properties of the ref: the title comes from the file.
+    await focusRowOf(page, 'sectionRef', 'Extra questions');
+    await expect(props(page).getByLabel('Title', { exact: true })).toHaveValue('Extra questions');
+
+    // Section B: chosen by an adaptive engine. Choose n and Shuffle go (XSD choice).
+    await focusRowOf(page, 'section', 'Section B');
+    await props(page).getByLabel('Questions', { exact: true }).selectOption('adaptive');
+    const engine = props(page).locator('[data-adaptive-ref="engine"]');
+    await engine.getByLabel('File', { exact: true }).fill('../cat/engine.xml');
+    await expect(engine.getByLabel('Identifier', { exact: true })).toHaveValue('engine');
+    await expect(rowOf(page, 'section', 'Section B')).toContainText('adaptive engine');
+    await expect(rowOf(page, 'section', 'Section B')).toContainText('chosen during the test');
+    await expectNoAxeViolations(page, 'adaptive selection, light');
+
+    // Try the test: the questions of the file are asked, the adaptive section is not simulated.
+    await props(page).getByRole('tab', { name: 'Try the test' }).click();
+    await props(page).getByRole('button', { name: 'Run' }).click();
+    await expect(props(page).locator('[data-try-item="q6"]')).toContainText('Question 6');
+    await expect(props(page)).toContainText('Not simulated');
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    let xml = await savedFile(page, PKG, 'tests/exam.xml');
+    expect(xml).toContain(
+      '<qti-assessment-section-ref href="../sections/extra.xml" identifier="extra"/>',
+    );
+    expect(xml).toContain(
+      '<qti-adaptive-engine-ref href="../cat/engine.xml" identifier="engine"/>',
+    );
+    expect(xml).not.toContain('<qti-selection');
+    expectXsdValid(xml, 'section-ref-exam.xml', xsdDir());
+
+    // Copy into this test: an ordinary section, q1 renamed because the test has a q1.
+    await props(page).getByRole('tab', { name: 'Properties' }).click();
+    await focusRowOf(page, 'sectionRef', 'Extra questions');
+    await props(page).getByRole('button', { name: 'Copy into this test' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'q1 → q1_2' })).toBeAttached();
+    await expect(rowOf(page, 'section', 'Extra questions')).toBeVisible();
+    await expect(grid(page).locator('tr[data-in-file]')).toHaveCount(0);
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    xml = await savedFile(page, PKG, 'tests/exam.xml');
+    expect(xml).not.toContain('qti-assessment-section-ref');
+    expect(xml).toContain('identifier="q1_2"');
+    expect(xml).toContain('href="../items/q5.xml"');
+    expectXsdValid(xml, 'section-copied-exam.xml', xsdDir());
+  });
+
   test('a new test from Start: one part and a section, questions added, saved valid', async ({
     page,
   }) => {
@@ -561,9 +658,9 @@ test.describe('Test outline', () => {
 
   for (const scheme of ['dark', 'forced'] as const) {
     test(`axe is clean in ${scheme === 'dark' ? 'dark' : 'forced colours'}`, async ({ page }) => {
-      // Seven axe runs (outline, jump dialog, Try, Rules, Test score, own rules, style sheets), each
-      // a few seconds in WebKit.
-      test.setTimeout(120_000);
+      // Eight axe runs (outline, jump dialog, Try, Rules, Test score, own rules, style sheets,
+      // section file), each a few seconds in WebKit.
+      test.setTimeout(150_000);
       await page.emulateMedia(
         scheme === 'dark' ? { colorScheme: 'dark' } : { forcedColors: 'active' },
       );
@@ -625,6 +722,17 @@ test.describe('Test outline', () => {
       await toolbar(page).getByRole('button', { name: 'Style sheets…' }).click();
       await page.getByRole('button', { name: 'Add a style sheet' }).click();
       await expectNoAxeViolations(page, `style sheets dialog ${scheme}`);
+      await press(page, 'Escape');
+      // A section file with its read-only rows.
+      await page.getByRole('tab', { name: 'Outline' }).click();
+      await focusRowOf(page, 'section', 'Section B');
+      await toolbar(page).getByRole('button', { name: 'Insert section from file…' }).click();
+      await page
+        .getByRole('dialog', { name: 'Insert section from file' })
+        .getByRole('button', { name: 'Insert' })
+        .click();
+      await expect(grid(page).locator('tr[data-in-file]').first()).toBeVisible();
+      await expectNoAxeViolations(page, `section file ${scheme}`);
     });
   }
 });

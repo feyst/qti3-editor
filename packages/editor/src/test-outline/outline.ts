@@ -3,6 +3,7 @@ import {
   getAttribute,
   isElement,
   type XmlElement,
+  type XmlNode,
 } from '@qti3-editor/qti-model';
 import { rulesOf, type RuleInfo } from './rules';
 import {
@@ -144,6 +145,11 @@ export interface OutlineRow {
   readonly settings: readonly EffectiveSetting[];
   /** For a rule row: the rule. */
   readonly rule: RuleInfo | null;
+  /**
+   * For a row inside a section file (under its section ref): the ref's `href`. Such rows are
+   * read-only; `path` is the path of the ref (info§7.5, "treat referred sections as leaf nodes").
+   */
+  readonly inFile: string | null;
 }
 
 export interface OutlineOptions {
@@ -155,7 +161,13 @@ export interface OutlineOptions {
   readonly itemTitle?: (href: string) => string | undefined;
   /** Highest score of the item a ref points to, when known. */
   readonly itemPoints?: (href: string) => number | undefined;
+  /** The section a section ref points to, with its hrefs relative to the test, when known. */
+  readonly sectionFile?: (href: string) => XmlElement | undefined;
 }
+
+/** The key of a row inside a section file: the ref's key, a colon and the path in the file. */
+export const inFileKey = (refPath: NodePath, sub: readonly number[]): string =>
+  `${pathKey(refPath)}:${sub.join('.')}`;
 
 /** Outline children of an element with their index in `children`. */
 export function outlineChildren(el: XmlElement): { el: XmlElement; index: number }[] {
@@ -178,7 +190,10 @@ function pointsOf(el: XmlElement, opts: OutlineOptions): number | null {
     const w = weight ? Number(getAttribute(weight, 'value')) : 1;
     return Number.isFinite(w) ? max * w : max;
   }
-  if (kind === 'sectionRef') return null;
+  if (kind === 'sectionRef') {
+    const file = opts.sectionFile?.(getAttribute(el, 'href') ?? '');
+    return file ? pointsOf(file, opts) : null;
+  }
   if (
     kind === 'section' &&
     (qtiChild(el, 'qti-selection') || qtiChild(el, 'qti-adaptive-selection'))
@@ -201,7 +216,9 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
     if (!kind) return;
     if (opts.show === 'headings' && (kind === 'itemRef' || kind === 'sectionRef')) return;
     const key = pathKey(path);
-    const kids = outlineChildren(el).filter(
+    const file =
+      kind === 'sectionRef' ? opts.sectionFile?.(getAttribute(el, 'href') ?? '') : undefined;
+    const kids = outlineChildren(file ?? el).filter(
       (c) => opts.show === 'all' || (kindOf(c.el) !== 'itemRef' && kindOf(c.el) !== 'sectionRef'),
     );
     const expanded = !opts.collapsed.has(key);
@@ -233,6 +250,7 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       points: null,
       settings: [],
       rule,
+      inFile: null,
     });
     // "Only if …" above the element, the jump below it (kaart.md §5): where they work.
     for (const r of rules) if (r.kind === 'pre-condition') rows.push(ruleRow(r));
@@ -241,7 +259,7 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       path,
       kind,
       level,
-      title: titleOf(el, opts.itemTitle),
+      title: file ? titleOf(file) : titleOf(el, opts.itemTitle),
       identifier: getAttribute(el, 'identifier') ?? '',
       href: kind === 'itemRef' || kind === 'sectionRef' ? (getAttribute(el, 'href') ?? '') : null,
       hasChildren: kids.length > 0,
@@ -280,9 +298,101 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       points: pointsOf(el, opts),
       settings,
       rule: null,
+      inFile: null,
     });
-    if (expanded) for (const child of kids) visit(child.el, [...path, child.index], level + 1);
+    if (expanded && file)
+      for (const child of kids)
+        visitFile(child.el, path, [child.index], level + 1, getAttribute(el, 'href') ?? '');
+    else if (expanded) for (const child of kids) visit(child.el, [...path, child.index], level + 1);
     for (const r of rules) if (r.kind === 'branch-rule') rows.push(ruleRow(r));
+  };
+  /** A row inside a section file: read-only, settings from the file, else from above the ref. */
+  const visitFile = (
+    el: XmlElement,
+    refPath: NodePath,
+    sub: number[],
+    level: number,
+    href: string,
+  ) => {
+    const kind = kindOf(el);
+    if (!kind) return;
+    if (opts.show === 'headings' && (kind === 'itemRef' || kind === 'sectionRef')) return;
+    const key = inFileKey(refPath, sub);
+    const kids = outlineChildren(el).filter(
+      (c) => opts.show === 'all' || (kindOf(c.el) !== 'itemRef' && kindOf(c.el) !== 'sectionRef'),
+    );
+    const expanded = !opts.collapsed.has(key);
+    const file = opts.sectionFile?.(href);
+    // The chain inside the file, from its section down to this node.
+    const chain: XmlElement[] = [];
+    let at: XmlElement | undefined = file;
+    for (const i of sub) {
+      if (!at) break;
+      chain.push(at);
+      const next: XmlNode | undefined = at.children[i];
+      at = next && isElement(next) ? next : undefined;
+    }
+    chain.push(el);
+    const setting = (attr: SessionAttr): EffectiveSetting => {
+      for (let n = chain.length - 1; n >= 0; n -= 1) {
+        const step = chain[n];
+        const control = step ? qtiChild(step, 'qti-item-session-control') : undefined;
+        const value = control ? getAttribute(control, attr) : undefined;
+        if (step && value !== undefined)
+          return {
+            attr,
+            value,
+            own: n === chain.length - 1,
+            source: { path: refPath, kind: kindOf(step) ?? 'section', title: titleOf(step) },
+          };
+      }
+      return { ...effectiveSetting(doc, refPath, attr, opts.itemTitle), own: false };
+    };
+    const selection = kind === 'section' ? qtiChild(el, 'qti-selection') : undefined;
+    const ordering = kind === 'section' ? qtiChild(el, 'qti-ordering') : undefined;
+    const select = selection ? Number(getAttribute(selection, 'select')) : NaN;
+    rows.push({
+      key,
+      path: refPath,
+      kind,
+      level,
+      title: titleOf(el, opts.itemTitle),
+      identifier: getAttribute(el, 'identifier') ?? '',
+      href: kind === 'itemRef' || kind === 'sectionRef' ? (getAttribute(el, 'href') ?? '') : null,
+      hasChildren: kids.length > 0,
+      expanded,
+      part: null,
+      section:
+        kind === 'section'
+          ? {
+              children: outlineChildren(el).length,
+              select: Number.isFinite(select) ? select : null,
+              withReplacement: selection
+                ? getAttribute(selection, 'with-replacement') === 'true'
+                : false,
+              shuffle: ordering ? getAttribute(ordering, 'shuffle') === 'true' : false,
+              visible: getAttribute(el, 'visible') !== 'false',
+              adaptive: qtiChild(el, 'qti-adaptive-selection') !== undefined,
+            }
+          : null,
+      itemRef:
+        kind === 'itemRef'
+          ? {
+              required: getAttribute(el, 'required') === 'true',
+              fixed: getAttribute(el, 'fixed') === 'true',
+              category: getAttribute(el, 'category') ?? '',
+            }
+          : null,
+      attempts: setting('max-attempts'),
+      time: ownTimeLimits(el),
+      points: pointsOf(el, opts),
+      settings: SESSION_SETTINGS.map((s) => setting(s.attr)).filter((s) => s.source !== null),
+      rule: null,
+      inFile: href,
+    });
+    if (expanded)
+      for (const child of kids)
+        visitFile(child.el, refPath, [...sub, child.index], level + 1, href);
   };
   visit(doc.root, [], 1);
   return rows;

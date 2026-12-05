@@ -39,6 +39,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.sel.children': '{{count}} in it',
   'testView.sel.choose': 'choose {{select}} of {{count}}',
   'testView.sel.withReplacement': 'may repeat',
+  'testView.sel.adaptive': 'adaptive engine',
+  'testView.points.adaptive': '— chosen during the test',
   'testView.sel.shuffled': 'shuffled',
   'testView.sel.invisible': 'not shown as a section',
   'testView.sel.linear': 'linear',
@@ -461,6 +463,54 @@ export const TEST_VIEW_TEXTS = {
   'testView.props.stylesheets': 'Style sheets: {{count}}',
   'testView.props.variables': 'Variables: {{count}} — Edit on Rules',
   'testView.props.toRules': 'Go to Rules',
+  'testView.edit.sectionRefAdded': 'Section file {{title}} added. Its questions stay in the file.',
+  'testView.edit.sectionCopied':
+    '{{title}} is now a section of this test. The file stays in the package.',
+  'testView.edit.sectionCopiedRenamed':
+    '{{title}} is now a section of this test. Renamed because they were already in the test: {{names}}.',
+  'testView.edit.inSectionFile':
+    'This is part of the section file {{file}} and cannot be changed here. Change the file, or choose Copy into this test.',
+  'testView.edit.notASectionFile': 'Select a section file first.',
+  'testView.inFileRow': 'in section file {{file}}, read-only',
+
+  'testView.sectionFile.open': 'Insert section from file…',
+  'testView.sectionFile.title': 'Insert section from file',
+  'testView.sectionFile.intro':
+    'The section stays in its own file: the test points to it. Use the same file in more tests, or copy it into this test later.',
+  'testView.sectionFile.none':
+    'The package has no section files. A section file has one section as its root.',
+  'testView.sectionFile.list': 'Section files in the package',
+  'testView.sectionFile.count': '{{count}} sections and questions',
+  'testView.sectionFile.count_one': '1 section or question',
+  'testView.sectionFile.inTest': 'already in the test',
+  'testView.sectionFile.ok': 'Insert',
+
+  'testView.props.titleSectionFile': 'From the section file.',
+  'testView.props.sectionFile': 'Section file',
+  'testView.props.sectionFileNote':
+    'The {{count}} sections and questions of this file are shown in the outline but cannot be changed here. Inherited settings apply as if the section were in the test.',
+  'testView.props.sectionFileMissing': 'The file is not in the package.',
+  'testView.props.copyIntoTest': 'Copy into this test',
+  'testView.props.copyIntoTestHint':
+    'Replaces the reference with an ordinary section you can change. Identifiers that are already in the test get a new one. The file stays.',
+  'testView.props.inFile': 'In a section file',
+  'testView.props.inFileNote':
+    'This is part of the section file {{file}}. Change it in that file, or select the section file and choose Copy into this test.',
+  'testView.props.selectionMode': 'Questions',
+  'testView.props.mode.all': 'All',
+  'testView.props.mode.choose': 'Choose some of the {{count}}',
+  'testView.props.mode.adaptive': 'Chosen by an adaptive engine',
+  'testView.props.adaptiveChooseEngine':
+    'Choose the engine file to let an adaptive engine choose the questions.',
+  'testView.props.adaptive.engine': 'Engine (required)',
+  'testView.props.adaptive.settings': 'Settings',
+  'testView.props.adaptive.usageData': 'Usage data',
+  'testView.props.adaptive.metadata': 'Metadata',
+  'testView.props.adaptiveFile': 'File',
+  'testView.props.adaptiveFileHint': 'Path from the test file. Empty removes it.',
+  'testView.props.adaptivePick': 'From the package',
+  'testView.props.adaptivePickNone': 'Choose a file…',
+  'testView.props.adaptiveEngineFirst': 'Set the engine first.',
 } as const;
 
 export type TestTextKey = keyof typeof TEST_VIEW_TEXTS extends `testView.${infer K}` ? K : never;

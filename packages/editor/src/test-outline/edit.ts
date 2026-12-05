@@ -56,7 +56,12 @@ export type EditMessage =
   | 'variableExists'
   | 'variableInUse'
   | 'variableByEditor'
-  | 'stylesheetsChanged';
+  | 'stylesheetsChanged'
+  | 'sectionRefAdded'
+  | 'sectionCopied'
+  | 'sectionCopiedRenamed'
+  | 'inSectionFile'
+  | 'notASectionFile';
 
 /**
  * Inserts `child` where the XSD wants it, after the last sibling of the same or an earlier kind
@@ -130,45 +135,56 @@ export function addPart(doc: TestDocument): EditResult {
  */
 export function addSection(doc: TestDocument, at: NodePath): EditResult {
   const next = clone(doc);
-  const el = elementAt(next, at);
+  const section = newSection(next);
+  const index = placeSection(next, at, section);
+  if (!index) return same(doc, at, 'noSection');
+  return {
+    doc: next,
+    selected: index,
+    changed: true,
+    message: 'sectionAdded',
+    params: { title: getAttribute(section, 'title') ?? '' },
+  };
+}
+
+/**
+ * Puts a new section (or section ref) where *Add section* goes: after the selected section, ref or
+ * the section of the selected item, or at the end of the selected (or last) part. Changes `doc`;
+ * returns the path of the new node, or null when there is no part.
+ */
+export function placeSection(doc: TestDocument, at: NodePath, node: XmlElement): NodePath | null {
+  const el = elementAt(doc, at);
   const kind = el ? kindOf(el) : null;
   let parentAt: NodePath;
   let insertAt: number;
   if (!el || kind === 'test') {
-    const last = partsOf(next.root).pop();
-    if (!last) return same(doc, at, 'noSection');
+    const last = partsOf(doc.root).pop();
+    if (!last) return null;
     parentAt = [last.index];
     insertAt = -1;
   } else if (kind === 'part') {
     parentAt = at;
     insertAt = -1;
   } else {
-    const sectionAt = kind === 'section' ? at : parentPath(at);
+    const sectionAt = kind === 'section' || kind === 'sectionRef' ? at : parentPath(at);
     parentAt = parentPath(sectionAt);
     insertAt = lastIndex(sectionAt) + 1;
   }
-  const parent = elementAt(next, parentAt);
-  if (!parent) return same(doc, at, 'noSection');
-  const section = newSection(next);
+  const parent = elementAt(doc, parentAt);
+  if (!parent) return null;
   let index: number;
   if (insertAt === -1) {
     // At the end of the outline children, before what follows them (test feedback).
     const kids = outlineChildren(parent);
     const lastKid = kids[kids.length - 1];
     index = lastKid ? lastKid.index + 1 : -1;
-    if (index === -1) index = insertOrdered(parent, section);
-    else parent.children.splice(index, 0, section);
+    if (index === -1) index = insertOrdered(parent, node);
+    else parent.children.splice(index, 0, node);
   } else {
     index = insertAt;
-    parent.children.splice(index, 0, section);
+    parent.children.splice(index, 0, node);
   }
-  return {
-    doc: next,
-    selected: [...parentAt, index],
-    changed: true,
-    message: 'sectionAdded',
-    params: { title: getAttribute(section, 'title') ?? '' },
-  };
+  return [...parentAt, index];
 }
 
 export interface ItemToAdd {

@@ -94,7 +94,20 @@ export function TryPanel({ doc }: { doc: Doc }) {
   };
 
   const run = tried?.run;
-  const titleOf = (id: string) => testOutline.namedNode(state.doc, id, test.itemTitle);
+  /** The title of a part, section or question; one in a section file is found in its rows. */
+  const titleOf = (id: string) => {
+    const named = testOutline.namedNode(state.doc, id, test.itemTitle);
+    if (named.title !== id || id.startsWith('EXIT_')) return named;
+    const row = testOutline
+      .outlineRows(state.doc, {
+        show: 'all',
+        collapsed: new Set(),
+        itemTitle: test.itemTitle,
+        sectionFile: test.sectionFile,
+      })
+      .find((r) => r.inFile !== null && r.identifier === id);
+    return row ? { ...named, title: row.title } : named;
+  };
 
   return (
     <div className="qe-to-try" data-test-try>

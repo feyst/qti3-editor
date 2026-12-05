@@ -19,6 +19,7 @@ import { OwnRuleDialog } from './OwnRuleDialog';
 import { RuleDialog } from './RuleDialog';
 import { focusOwnRow, RulesSheet } from './RulesSheet';
 import { ScoreSheet } from './ScoreSheet';
+import { SectionFileDialog } from './SectionFileDialog';
 import { StylesheetsDialog } from './StylesheetsDialog';
 import type { TestSheet } from './state';
 import { useTestStore } from './state';
@@ -71,6 +72,7 @@ export function TestView({ doc }: { doc: Doc }) {
   const test = useTest(doc);
   const { state, apply, select, patch, controller } = test;
   const [adding, setAdding] = useState(false);
+  const [addingFile, setAddingFile] = useState(false);
   const gridRef = useRef<HTMLTableElement>(null);
 
   const collapsed = useMemo(() => new Set(state?.collapsed ?? []), [state?.collapsed]);
@@ -82,6 +84,7 @@ export function TestView({ doc }: { doc: Doc }) {
             collapsed,
             itemTitle: test.itemTitle,
             itemPoints: test.itemPoints,
+            sectionFile: test.sectionFile,
           })
         : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -107,22 +110,32 @@ export function TestView({ doc }: { doc: Doc }) {
 
   if (!state) return null;
   const selected = rows.find((r) => r.key === selectedKey) ?? rows[0];
-  const at = pathFromKey(selectedKey);
+  const at = selected?.path ?? pathFromKey(selectedKey);
+  /** A row inside a section file is read-only (info§7.5): say so instead of editing. */
+  const inFile = selected?.inFile ?? null;
+  const refuseInFile = (): boolean => {
+    if (inFile === null) return false;
+    controller.announce(tt('edit.inSectionFile', { file: inFile }));
+    return true;
+  };
 
   const run = (result: testOutline.EditResult) => {
     apply(result);
     focusRow(testOutline.pathKey(result.selected));
   };
   const addSection = () => {
+    if (refuseInFile()) return;
     run(testOutline.addSection(state.doc, at));
   };
   const addPart = () => {
     run(testOutline.addPart(state.doc));
   };
   const moveBy = (direction: testOutline.MoveDirection) => {
+    if (refuseInFile()) return;
     run(testOutline.move(state.doc, at, direction));
   };
   const removeSelected = () => {
+    if (refuseInFile()) return;
     const rule = selected?.rule;
     if (rule) run(testOutline.setRule(state.doc, rule.owner, rule.index, null));
     else run(testOutline.remove(state.doc, at));
@@ -130,6 +143,7 @@ export function TestView({ doc }: { doc: Doc }) {
   /** The part, section or item ref a new rule belongs to: the selected one, or the owner of a rule. */
   const ruleOwner = selected?.rule ? selected.rule.owner : at;
   const openRule = (kind: testOutline.RuleKind, index?: number) => {
+    if (refuseInFile()) return;
     const count = testOutline.rulesOf(state.doc, ruleOwner).length;
     patch({
       ruleDialog: { owner: testOutline.pathKey(ruleOwner), index: index ?? count, kind },
@@ -285,8 +299,8 @@ export function TestView({ doc }: { doc: Doc }) {
   };
 
   const sel = selected;
-  const canMove = sel !== undefined && sel.kind !== 'test' && sel.kind !== 'rule';
-  const canRule = sel !== undefined && sel.kind !== 'test' && sel.kind !== 'sectionRef';
+  const canMove = sel !== undefined && sel.kind !== 'test' && sel.kind !== 'rule' && !inFile;
+  const canRule = sel !== undefined && sel.kind !== 'test' && sel.kind !== 'sectionRef' && !inFile;
   const lastRun = state.tryRun && state.tryRun.doc === state.doc ? state.tryRun.run : null;
   const toolButton = (label: string, onPress: () => void, extra: { disabled?: boolean } = {}) => (
     <button
@@ -328,7 +342,10 @@ export function TestView({ doc }: { doc: Doc }) {
         {toolButton(tt('addPart'), addPart)}
         {toolButton(tt('addSection'), addSection)}
         {toolButton(tt('addQuestions'), () => {
-          setAdding(true);
+          if (!refuseInFile()) setAdding(true);
+        })}
+        {toolButton(tt('sectionFile.open'), () => {
+          if (!refuseInFile()) setAddingFile(true);
         })}
         <span className="qe-to-sep" aria-hidden="true" />
         {toolButton(
@@ -530,6 +547,7 @@ export function TestView({ doc }: { doc: Doc }) {
                     : '',
                   time ? tt('rowTime', { value: time }) : '',
                   row.points !== null ? tt('rowPoints', { points: row.points }) : '',
+                  row.inFile ? tt('inFileRow', { file: row.inFile }) : '',
                   ...lines,
                 ]
                   .filter(Boolean)
@@ -546,7 +564,8 @@ export function TestView({ doc }: { doc: Doc }) {
                     data-test-row={row.key}
                     data-field-id={`test-row-${row.key}`}
                     data-kind={row.kind}
-                    className="qe-to-row"
+                    data-in-file={row.inFile ?? undefined}
+                    className={row.inFile ? 'qe-to-row qe-to-infile' : 'qe-to-row'}
                     onClick={() => {
                       select(row.key);
                     }}
@@ -600,7 +619,12 @@ export function TestView({ doc }: { doc: Doc }) {
                     </td>
                     <td role="gridcell">{time}</td>
                     <td role="gridcell" className="qe-to-num">
-                      {row.points ?? (row.kind === 'itemRef' ? tt('points.unknown') : '')}
+                      {row.points ??
+                        (row.kind === 'itemRef'
+                          ? tt('points.unknown')
+                          : row.section?.adaptive
+                            ? tt('points.adaptive')
+                            : '')}
                     </td>
                   </tr>
                 );
@@ -652,6 +676,16 @@ export function TestView({ doc }: { doc: Doc }) {
         />
       ) : null}
       {state.stylesheetsOpen ? <StylesheetsDialog doc={doc} onClose={() => undefined} /> : null}
+      {addingFile ? (
+        <SectionFileDialog
+          doc={doc}
+          at={at}
+          onClose={() => {
+            setAddingFile(false);
+            focusRow(useTestStore.getState().docs[doc.id]?.selected ?? selectedKey, true);
+          }}
+        />
+      ) : null}
       {adding ? (
         <AddQuestionsDialog
           doc={doc}

@@ -21,6 +21,7 @@ export {
   SESSION_SETTINGS,
   TIME_ATTRS,
   effectiveSetting,
+  inFileKey,
   outlineChildren,
   outlineRows,
   ownTimeLimits,
@@ -41,6 +42,7 @@ export {
   addPart,
   addSection,
   move,
+  placeSection,
   remove,
   setNodeAttribute,
   setSelection,
@@ -110,3 +112,16 @@ export {
   variableInUse,
 } from './variables';
 export type { TestStylesheet, TestVariable } from './variables';
+export {
+  ADAPTIVE_REFS,
+  adaptiveOf,
+  adaptiveRefIdentifier,
+  addSectionRef,
+  copySectionIntoTest,
+  readSectionFile,
+  rebaseSection,
+  refIdentifier,
+  selectionMode,
+  setAdaptiveRef,
+} from './sections';
+export type { AdaptiveRefKey, SelectionMode } from './sections';

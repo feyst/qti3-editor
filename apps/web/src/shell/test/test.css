@@ -313,6 +313,22 @@ h3.qe-to-h {
   text-align: end;
 }
 
+/* Rows inside a section file are read-only (info§7.5): grey like inherited values. */
+.qe-to-infile .qe-to-title,
+.qe-to-infile .qe-to-kind,
+.qe-to-infile td {
+  color: var(--qe-text-muted);
+}
+.qe-to-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--qe-space-1) var(--qe-space-3);
+  margin: var(--qe-space-2) 0 0;
+}
+.qe-to-dl dd {
+  margin: 0;
+}
+
 /* Rules sheet: own rules, variables (ADR 0046 §6, aanvulling 2026-12-05 §5) */
 .qe-to-own tbody th {
   white-space: nowrap;

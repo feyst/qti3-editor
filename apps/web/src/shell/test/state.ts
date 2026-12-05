@@ -41,6 +41,8 @@ export interface TestDocState {
   variableSelected: string;
   /** Test › *Style sheets…* is open. */
   stylesheetsOpen: boolean;
+  /** Path key of a section switched to *Chosen by an adaptive engine* before its engine is set. */
+  adaptivePending: string | null;
 }
 
 export interface OwnRuleDialogState {
@@ -108,6 +110,7 @@ export const useTestStore = create<Store>((set, get) => ({
           ownRuleDialog: null,
           variableSelected: '',
           stylesheetsOpen: false,
+          adaptivePending: null,
         },
       },
     }));

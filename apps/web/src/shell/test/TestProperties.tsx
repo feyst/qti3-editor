@@ -16,11 +16,18 @@ import {
   sourceText,
   valueText,
 } from './format';
+import { useSectionFiles } from './SectionFileDialog';
 import { TryPanel } from './TryPanel';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_-]*$/;
+const ADAPTIVE_ELEMENT: Record<testOutline.AdaptiveRefKey, string> = {
+  engine: 'qti-adaptive-engine-ref',
+  settings: 'qti-adaptive-settings-ref',
+  usageData: 'qti-usagedata-ref',
+  metadata: 'qti-metadata-ref',
+};
 
 /**
  * Properties of what is selected in the outline (ADR 0046, kaart.md sections 1–4): title and
@@ -64,7 +71,13 @@ export function TestProperties({ doc }: { doc: Doc }) {
   return (
     <>
       {tabs}
-      {state.side === 'try' ? <TryPanel doc={doc} /> : <NodeProperties doc={doc} />}
+      {state.side === 'try' ? (
+        <TryPanel doc={doc} />
+      ) : state.selected.includes(':') ? (
+        <InFileProperties doc={doc} rowKey={state.selected} />
+      ) : (
+        <NodeProperties doc={doc} />
+      )}
     </>
   );
 }
@@ -72,6 +85,9 @@ export function TestProperties({ doc }: { doc: Doc }) {
 function NodeProperties({ doc }: { doc: Doc }) {
   const test = useTest(doc);
   const showQti = useShellState((s) => s.showQtiNames);
+  const pkgItems = useShellState((s) => s.pkg?.items);
+  const sectionFiles = useSectionFiles(doc);
+  const { controller } = test;
   const state = test.state;
   if (!state) return null;
   const at = testOutline.pathFromKey(state.selected);
@@ -133,7 +149,46 @@ function NodeProperties({ doc }: { doc: Doc }) {
 
   // ---- general ----
   const general: ReactNode[] = [];
-  if (kind === 'itemRef') {
+  if (kind === 'sectionRef') {
+    const section = test.sectionFile(getAttribute(el, 'href') ?? '');
+    const files = sectionFiles;
+    const here = getAttribute(el, 'href') ?? '';
+    const herePath = testOutline.resolveHref(state.filePath, here);
+    general.push(
+      row(
+        'test.title',
+        tt('props.title'),
+        'title',
+        (f) => (
+          <input
+            {...f}
+            type="text"
+            className="qe-input"
+            readOnly
+            value={section ? testOutline.titleOf(section) : ''}
+          />
+        ),
+        { hint: section ? tt('props.titleSectionFile') : tt('props.sectionFileMissing') },
+      ),
+      row('test.sectionFile', tt('props.file'), 'href', (f) => (
+        <select
+          {...f}
+          className="qe-input"
+          value={herePath}
+          onChange={(e) =>
+            setAttr('href', testOutline.relativeHref(state.filePath, e.target.value))
+          }
+        >
+          {files.some((x) => x.path === herePath) ? null : <option value={herePath}>{here}</option>}
+          {files.map((x) => (
+            <option key={x.path} value={x.path}>
+              {`${x.title} (${x.path})`}
+            </option>
+          ))}
+        </select>
+      )),
+    );
+  } else if (kind === 'itemRef') {
     general.push(
       row(
         'test.title',
@@ -235,44 +290,107 @@ function NodeProperties({ doc }: { doc: Doc }) {
   );
 
   // ---- selection and order ----
-  if (kind === 'section' && testOutline.qtiChild(el, 'qti-adaptive-selection')) {
+  if (kind === 'sectionRef') {
+    const section = test.sectionFile(getAttribute(el, 'href') ?? '');
     sections.push(
-      <PropertySection key="selection" title={tt('props.selection')}>
-        <p className="qe-to-note" data-adaptive>
-          {tt('props.adaptive')}
+      <PropertySection key="sectionFile" title={tt('props.sectionFile')}>
+        <p className="qe-to-note" data-section-file-note>
+          {section
+            ? tt('props.sectionFileNote', {
+                count: testOutline.outlineChildren(section).length,
+              })
+            : tt('props.sectionFileMissing')}
         </p>
-        <p className="qe-prop-hint qe-to-hint">{tt('rule.adaptive')}</p>
+        <div className="qe-to-btnrow">
+          <button
+            type="button"
+            className="qe-btn"
+            data-copy-into-test
+            disabled={!section}
+            onClick={() => {
+              if (!section) return;
+              const result = testOutline.copySectionIntoTest(state.doc, at, section);
+              test.apply(result);
+            }}
+          >
+            {tt('props.copyIntoTest')}
+          </button>
+        </div>
+        <p className="qe-prop-hint qe-to-hint">{tt('props.copyIntoTestHint')}</p>
       </PropertySection>,
     );
-  } else if (kind === 'section') {
+  }
+  if (kind === 'section') {
     const selection = testOutline.qtiChild(el, 'qti-selection');
     const ordering = testOutline.qtiChild(el, 'qti-ordering');
     const count = testOutline.outlineChildren(el).length;
     const select = selection ? (getAttribute(selection, 'select') ?? '') : '';
     const repeat = selection ? getAttribute(selection, 'with-replacement') === 'true' : false;
     const visible = getAttribute(el, 'visible') !== 'false';
+    const written = testOutline.selectionMode(el);
+    const mode = state.adaptivePending === pathKey && written !== 'adaptive' ? 'adaptive' : written;
+    const setMode = (next: testOutline.SelectionMode) => {
+      if (next === mode) return;
+      test.patch({ adaptivePending: next === 'adaptive' ? pathKey : null });
+      if (next === 'adaptive') {
+        controller.announce(tt('props.adaptiveChooseEngine'));
+        return;
+      }
+      let result = testOutline.setAdaptiveRef(state.doc, at, 'engine', null);
+      const base = result.doc;
+      result = testOutline.setSelection(
+        base,
+        at,
+        next === 'choose' ? Math.max(1, count - 1) : null,
+        false,
+      );
+      test.apply({ ...result, changed: base !== state.doc || result.changed });
+    };
+    const adaptive = testOutline.adaptiveOf(state.doc, at);
+    const packageFiles = (pkgItems ?? []).map((i) => i.id);
     sections.push(
       <PropertySection key="selection" title={tt('props.selection')}>
-        <TextField
-          key={`select-${pathKey}`}
-          controlId="test.select"
-          label={tt('props.choose')}
-          qtiName="qti-selection/@select"
-          showQti={showQti}
-          hint={`${tt('props.chooseOf', { count })}. ${tt('props.chooseHint')}`}
-          value={select}
-          inputMode="numeric"
-          validate={(v) =>
-            v.trim() === '' || /^[1-9]\d*$/.test(v.trim()) ? null : tt('props.chooseBad')
-          }
-          onCommit={(v) =>
-            test.apply(
-              testOutline.setSelection(state.doc, at, v.trim() ? Number(v.trim()) : null, repeat),
-              `select-${pathKey}`,
-            )
-          }
-        />
-        {selection
+        {row(
+          'test.selectionMode',
+          tt('props.selectionMode'),
+          'qti-selection | qti-adaptive-selection',
+          (f) => (
+            <select
+              {...f}
+              className="qe-input"
+              value={mode}
+              onChange={(e) => {
+                setMode(e.target.value as testOutline.SelectionMode);
+              }}
+            >
+              <option value="all">{tt('props.mode.all')}</option>
+              <option value="choose">{tt('props.mode.choose', { count })}</option>
+              <option value="adaptive">{tt('props.mode.adaptive')}</option>
+            </select>
+          ),
+        )}
+        {mode === 'choose' ? (
+          <TextField
+            key={`select-${pathKey}`}
+            controlId="test.select"
+            label={tt('props.choose')}
+            qtiName="qti-selection/@select"
+            showQti={showQti}
+            hint={`${tt('props.chooseOf', { count })}. ${tt('props.chooseHint')}`}
+            value={select}
+            inputMode="numeric"
+            validate={(v) =>
+              v.trim() === '' || /^[1-9]\d*$/.test(v.trim()) ? null : tt('props.chooseBad')
+            }
+            onCommit={(v) =>
+              test.apply(
+                testOutline.setSelection(state.doc, at, v.trim() ? Number(v.trim()) : null, repeat),
+                `select-${pathKey}`,
+              )
+            }
+          />
+        ) : null}
+        {mode === 'choose' && selection
           ? check(
               'test.withReplacement',
               tt('props.withReplacement'),
@@ -281,12 +399,88 @@ function NodeProperties({ doc }: { doc: Doc }) {
               (v) => test.apply(testOutline.setSelection(state.doc, at, Number(select), v)),
             )
           : null}
-        {check(
-          'test.shuffle',
-          tt('props.shuffle'),
-          'qti-ordering/@shuffle',
-          ordering ? getAttribute(ordering, 'shuffle') === 'true' : false,
-          (v) => test.apply(testOutline.setShuffle(state.doc, at, v)),
+        {mode === 'adaptive' ? (
+          <div className="qe-to-adaptive" data-adaptive>
+            <p className="qe-prop-hint qe-to-hint">{tt('rule.adaptive')}</p>
+            {testOutline.ADAPTIVE_REFS.map((key) => {
+              const ref = adaptive?.[key];
+              const off = key !== 'engine' && !adaptive;
+              const commit = (href: string, identifier?: string) => {
+                const now = ref?.href ?? '';
+                const id =
+                  identifier ??
+                  (!ref || ref.identifier === testOutline.adaptiveRefIdentifier(now, key)
+                    ? testOutline.adaptiveRefIdentifier(href, key)
+                    : ref.identifier);
+                const result = testOutline.setAdaptiveRef(state.doc, at, key, {
+                  identifier: id,
+                  href,
+                });
+                test.apply(result, `adaptive-${key}-${pathKey}`);
+                if (key === 'engine' && href.trim()) test.patch({ adaptivePending: null });
+              };
+              const label = tt(`props.adaptive.${key}` as TestTextKey);
+              return (
+                <fieldset key={key} className="qe-to-fieldset" data-adaptive-ref={key}>
+                  <legend>{label}</legend>
+                  {off ? <p className="qe-prop-hint">{tt('props.adaptiveEngineFirst')}</p> : null}
+                  <TextField
+                    key={`adaptive-href-${key}-${pathKey}`}
+                    controlId={`test.adaptive.${key}.href`}
+                    label={tt('props.adaptiveFile')}
+                    qtiName={`${ADAPTIVE_ELEMENT[key]}/@href`}
+                    showQti={showQti}
+                    hint={tt('props.adaptiveFileHint')}
+                    value={ref?.href ?? ''}
+                    onCommit={(v) => {
+                      if (!off) commit(v);
+                    }}
+                  />
+                  {packageFiles.length
+                    ? row(`test.adaptive.${key}.pick`, tt('props.adaptivePick'), '', (f) => (
+                        <select
+                          {...f}
+                          className="qe-input"
+                          value=""
+                          disabled={off}
+                          onChange={(e) => {
+                            if (e.target.value)
+                              commit(testOutline.relativeHref(state.filePath, e.target.value));
+                          }}
+                        >
+                          <option value="">{tt('props.adaptivePickNone')}</option>
+                          {packageFiles.map((path) => (
+                            <option key={path} value={path}>
+                              {path}
+                            </option>
+                          ))}
+                        </select>
+                      ))
+                    : null}
+                  <TextField
+                    key={`adaptive-id-${key}-${pathKey}-${ref?.identifier ?? ''}`}
+                    controlId={`test.adaptive.${key}.identifier`}
+                    label={tt('props.identifier')}
+                    qtiName={`${ADAPTIVE_ELEMENT[key]}/@identifier`}
+                    showQti={showQti}
+                    value={ref?.identifier ?? ''}
+                    validate={(v) => (IDENTIFIER.test(v) ? null : tt('props.identifierBad'))}
+                    onCommit={(v) => {
+                      if (ref) commit(ref.href, v);
+                    }}
+                  />
+                </fieldset>
+              );
+            })}
+          </div>
+        ) : (
+          check(
+            'test.shuffle',
+            tt('props.shuffle'),
+            'qti-ordering/@shuffle',
+            ordering ? getAttribute(ordering, 'shuffle') === 'true' : false,
+            (v) => test.apply(testOutline.setShuffle(state.doc, at, v)),
+          )
         )}
         {check('test.visible', tt('props.visible'), 'visible', visible, (v) =>
           setAttr('visible', v ? 'true' : 'false'),
@@ -354,31 +548,32 @@ function NodeProperties({ doc }: { doc: Doc }) {
       }
     />
   );
-  sections.push(
-    <PropertySection key="time" title={tt('props.time')}>
-      {timeField('max-time', tt('props.maxTime'))}
-      {timeField(
-        'min-time',
-        tt('props.minTime'),
-        kind === 'section' || kind === 'itemRef' ? tt('props.minTimeHint') : undefined,
-      )}
-      {check(
-        'test.late',
-        tt('props.late'),
-        'allow-late-submission',
-        limits['allow-late-submission'] === 'true',
-        (v) =>
-          test.apply(
-            testOutline.setTimeLimit(
-              state.doc,
-              at,
-              'allow-late-submission',
-              v ? 'true' : undefined,
+  if (kind !== 'sectionRef')
+    sections.push(
+      <PropertySection key="time" title={tt('props.time')}>
+        {timeField('max-time', tt('props.maxTime'))}
+        {timeField(
+          'min-time',
+          tt('props.minTime'),
+          kind === 'section' || kind === 'itemRef' ? tt('props.minTimeHint') : undefined,
+        )}
+        {check(
+          'test.late',
+          tt('props.late'),
+          'allow-late-submission',
+          limits['allow-late-submission'] === 'true',
+          (v) =>
+            test.apply(
+              testOutline.setTimeLimit(
+                state.doc,
+                at,
+                'allow-late-submission',
+                v ? 'true' : undefined,
+              ),
             ),
-          ),
-      )}
-    </PropertySection>,
-  );
+        )}
+      </PropertySection>,
+    );
 
   // ---- per item (session control) ----
   if (kind !== 'test' && kind !== 'sectionRef') {
@@ -524,6 +719,64 @@ function NodeProperties({ doc }: { doc: Doc }) {
         {kindText(kind)} · {crumbs}
       </p>
       {sections}
+    </div>
+  );
+}
+
+/**
+ * A row inside a section file (info§7.5): read-only, with where it comes from and how to change it
+ * (ADR 0046 aanvulling §2: "wat de editor alleen-lezen toont, krijgt in Properties een zin die zegt
+ * waarom").
+ */
+function InFileProperties({ doc, rowKey }: { doc: Doc; rowKey: string }) {
+  const test = useTest(doc);
+  const state = test.state;
+  if (!state) return null;
+  const row = testOutline
+    .outlineRows(state.doc, {
+      show: 'all',
+      collapsed: new Set(),
+      itemTitle: test.itemTitle,
+      itemPoints: test.itemPoints,
+      sectionFile: test.sectionFile,
+    })
+    .find((r) => r.key === rowKey);
+  if (!row || row.kind === 'rule') return null;
+  const att = row.attempts;
+  return (
+    <div className="qe-to-props" data-test-properties data-in-file-props>
+      <p className="qe-breadcrumb">
+        <span className="qe-sr">{tt('props.crumbs')}: </span>
+        {kindText(row.kind)} · {row.title}
+      </p>
+      <PropertySection title={tt('props.inFile')}>
+        <p className="qe-to-note" data-in-file-note>
+          {tt('props.inFileNote', { file: row.inFile ?? '' })}
+        </p>
+        <dl className="qe-to-dl">
+          <dt>{tt('props.identifier')}</dt>
+          <dd>
+            <code>{row.identifier}</code>
+          </dd>
+          {row.href ? (
+            <>
+              <dt>{tt('props.file')}</dt>
+              <dd>
+                <code>{row.href}</code>
+              </dd>
+            </>
+          ) : null}
+          {att ? (
+            <>
+              <dt>{tt('setting.max-attempts')}</dt>
+              <dd>
+                {valueText('max-attempts', att.value)}{' '}
+                <span className="qe-to-src">{sourceText(att)}</span>
+              </dd>
+            </>
+          ) : null}
+        </dl>
+      </PropertySection>
     </div>
   );
 }

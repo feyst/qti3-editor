@@ -37,6 +37,8 @@ export function selectionText(row: Row, itemsInTest: number): string {
   }
   if (row.section) {
     const s = row.section;
+    if (s.adaptive)
+      return [tt('sel.adaptive'), s.visible ? '' : tt('sel.invisible')].filter(Boolean).join(', ');
     return [
       s.select !== null
         ? tt('sel.choose', { select: s.select, count: s.children })

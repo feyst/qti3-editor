@@ -48,6 +48,20 @@ export function itemInfoOf(xml: string): ItemInfo | null {
   }
 }
 
+const sectionCache = new Map<string, XmlElement | null>();
+/** A section file read and rebased to the test, remembered per text and place. */
+function cachedSection(xml: string, sectionPath: string, testPath: string): XmlElement | null {
+  const key = `${sectionPath}\n${testPath}\n${xml}`;
+  if (!sectionCache.has(key)) {
+    const section = testOutline.readSectionFile(xml);
+    sectionCache.set(
+      key,
+      section ? testOutline.rebaseSection(section, sectionPath, testPath) : null,
+    );
+  }
+  return sectionCache.get(key) ?? null;
+}
+
 const infoCache = new Map<string, ItemInfo | null>();
 /** {@link itemInfoOf}, remembered per file text. */
 function cachedItemInfo(xml: string): ItemInfo | null {
@@ -73,6 +87,12 @@ export function useTest(doc: Doc) {
   const itemTitle = (href: string) =>
     items(testOutline.resolveHref(filePath, href))?.title || undefined;
   const itemPoints = (href: string) => items(testOutline.resolveHref(filePath, href))?.points;
+  /** The section a section ref of the test points to, its hrefs relative to the test. */
+  const sectionFile = (href: string): XmlElement | undefined => {
+    const path = testOutline.resolveHref(filePath, href);
+    const text = controller.packageText(path);
+    return text === null ? undefined : (cachedSection(text, path, filePath) ?? undefined);
+  };
 
   /** Applies an edit: history, tab title, change count and what to say. */
   const apply = (result: testOutline.EditResult, key?: string) => {
@@ -106,5 +126,16 @@ export function useTest(doc: Doc) {
     useTestStore.getState().patch(id, change);
   };
 
-  return { state, apply, select, patch, items, itemTitle, itemPoints, controller, store };
+  return {
+    state,
+    apply,
+    select,
+    patch,
+    items,
+    itemTitle,
+    itemPoints,
+    sectionFile,
+    controller,
+    store,
+  };
 }

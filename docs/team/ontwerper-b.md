@@ -9,30 +9,31 @@ Per plak een patch met alleen eigen hunks op HEAD: `<scratchpad>/patches/ontwerp
 enz., getest in een eigen worktree. Niet committen.
 
 ## Klaar
-- Plak 1 en 2 van ADR 0046 staan op main (625659a, 6d68fdd, b193c0c).
-- **Plak 3a** (2026-12-05), groen in de werkmap:
-  - model `packages/editor/src/test-outline/`: `ownRules.ts` (outcome processing als regels van de
-    scoring-editor via hernoemen; invoegen, wijzigen, verplaatsen, verwijderen, Otherwise (if);
-    sectiescores van sprongen vergrendeld), `variables.ts` (declaraties van de toets op
-    `readDeclarations`/`writeDeclaration`, "written by the editor", in gebruik via `rp.outcomeUsers`;
-    stylesheets). `edit.ts`: `insertOrdered` gebruikt nu `insertInOrder` van het model (XSD-volgorde,
-    één bron). Test: `test/test-outline/ownRules.test.ts` (10, XSD libxml2).
-  - app `apps/web/src/shell/test/`: RulesSheet (standaard alleen-lezen + *Edit rules myself…* met
-    bevestiging; eigen regels als grid met werkbalk en toetsen), OwnRuleDialog, VariablesPanel (alle
-    attributen, opzoektabel), StylesheetsDialog (werkbalk *Style sheets…*), ScoreSheet (na eigen
-    regels alleen gewichten), TestProperties (toetsrij: "Style sheets: n", "Variables: n").
-  - e2e `apps/web/e2e/test-outline.spec.ts`: 14/14 in Chromium en WebKit; axe licht/donker/forced;
-    opgeslagen toets geldig in libxml2 en Xerces.
+- Plak 1, 2 en 3a van ADR 0046 staan op main (625659a, 6d68fdd, b193c0c, d5177b0).
+- **Plak 3b** (2026-12-05), groen in de werkmap:
+  - model `packages/editor/src/test-outline/sections.ts`: `readSectionFile`, `rebaseSection` (hrefs
+    van het sectiebestand naar de toets), `addSectionRef` (plaats als *Add section*, via nieuwe
+    `placeSection` in `edit.ts`), `copySectionIntoTest` (`rp.copyIntoTest`), `selectionMode`,
+    `adaptiveOf`/`setAdaptiveRef` (`rp.setAdaptiveSelection`), `adaptiveRefIdentifier`.
+    `outline.ts`: optie `sectionFile`, rijen uit het bestand met `inFile` en sleutel `<ref>:<pad>`,
+    instellingen uit het bestand of van boven de ref; punten van de ref uit het bestand.
+    Test: `test/test-outline/sections.test.ts` (8, XSD libxml2).
+  - app: `SectionFileDialog.tsx` (werkbalk *Insert section from file…*), `useTest.sectionFile`,
+    TestView (alleen-lezen rijen, melding bij bewerken), TestProperties (section-ref: titel uit
+    bestand, File-keuze, *Copy into this test*; rij in bestand: `InFileProperties`; sectie: keuze
+    All / Choose / Adaptive met vier refs), TryPanel (titels van vragen uit een sectiebestand),
+    format (kolom "adaptive engine", punten "— chosen during the test").
+  - e2e 16/16 in Chromium en WebKit, axe licht/donker/forced, beide validators.
 - Ontwerpstappen 3b t/m 11 variant B: opgeleverd (zie `docs/ontwerpen/<stap>/variant-b/`).
 
 ## Bezig
-- Patch 3a bouwen en in worktree `<scratchpad>/wt-b3` controleren; dan melden aan de lead.
+- Patch 3b (`<scratchpad>/patches/ontwerper-b-0046-3b.patch`) in worktree controleren en melden.
 
 ## Volgende stap
-- 3b: *Insert section from file…* / *Copy into this test* (`rp.copyIntoTest`), adaptive selection in
-  Properties van een sectie (`rp.readAdaptiveSelection`/`setAdaptiveSelection`).
-- 3c: Instructions (rubric, `rp.addRubricBlock` e.a.) en test feedback during/part
-  (`rp.readTestFeedback`/`setTestFeedback`, TEST-09 during-feedback) met de tekst in een documenttab
-  (afstemmen met frontend-editor over het documentvlak).
+- 3c: Instructions (rubric, `rp.addRubricBlock`/`setRubricBlock`/`readRubricBlocks`) en test
+  feedback during/part (`rp.readTestFeedback`/`setTestFeedback`, TEST-09 during-feedback) met de
+  tekst in een documenttab (afstemmen met frontend-editor over het documentvlak).
+- Niet gedaan in 3b: *importeren* van een sectiebestand of engine-bestand van schijf (vraagt een
+  haak in de gedeelde controller om een bestand aan het pakket toe te voegen).
 - e2e: vanuit `apps/web`: `E2E_PORT=4397 E2E_OUT=<scratchpad>/dist-b npx playwright test
   e2e/test-outline.spec.ts --output=<scratchpad>/pw-out`.
