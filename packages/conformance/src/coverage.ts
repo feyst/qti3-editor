@@ -4,6 +4,7 @@ import { COVERAGE_DIR, REPO_ROOT, SPEC_DIR } from './paths';
 import { loadRpCaseFiles, refsOf } from './rp/load';
 import { loadOutcomeCaseFiles, loadTemplateCaseFiles } from './rp/extra-load';
 import { loadSessionCaseFiles, sessionRefsOf } from './rp/session-load';
+import { loadTestSessionCaseFiles, testSessionRefsOf } from './rp/test-session-load';
 import { loadValidationCaseFiles } from './validation/load';
 
 /** The subset of a matrix row (spec/coverage, 04-qti3-scope) the coverage test needs. */
@@ -150,6 +151,7 @@ export function discoverSpecTests(
   const excluded = exclude.map((e) => resolve(REPO_ROOT, e));
   let wiresRpCases = false;
   let wiresSessionCases = false;
+  let wiresTestSessionCases = false;
   let wiresTemplateCases = false;
   let wiresOutcomeCases = false;
   let wiresValidationCases = false;
@@ -164,6 +166,8 @@ export function discoverSpecTests(
       // 0017), so this check also looks at the excluded self-test directory.
       if (/\brunRpCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text)) wiresRpCases = true;
       if (/\brunSessionCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text)) wiresSessionCases = true;
+      if (/\brunTestSessionCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text))
+        wiresTestSessionCases = true;
       if (/\brunTemplateCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text))
         wiresTemplateCases = true;
       if (/\brunOutcomeCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text)) wiresOutcomeCases = true;
@@ -205,6 +209,20 @@ export function discoverSpecTests(
         if (c.skip ?? (c.ambiguity && !c.ambiguity.decision)) continue;
         for (const ref of sessionRefsOf(file, c)) {
           found.push({ ref, testId: `packages/conformance/session-cases/${file.file}#${c.id}` });
+        }
+      }
+    }
+  }
+  // The same for runTestSessionCases (walks through a test, ADR 0036/0037).
+  if (wiresTestSessionCases) {
+    for (const file of loadTestSessionCaseFiles()) {
+      for (const c of file.cases) {
+        if (c.skip ?? (c.ambiguity && !c.ambiguity.decision)) continue;
+        for (const ref of testSessionRefsOf(file, c)) {
+          found.push({
+            ref,
+            testId: `packages/conformance/test-session-cases/${file.file}#${c.id}`,
+          });
         }
       }
     }

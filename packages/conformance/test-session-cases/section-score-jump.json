@@ -1,0 +1,211 @@
+{
+  "subject": "points of a section decide a jump (ADR 0037)",
+  "specRef": ["info§2.9", "info§5.23"],
+  "context": "test-session",
+  "cases": [
+    {
+      "id": "section-score-jump",
+      "title": "fewer than 2 points in section A: the test jumps from A to C",
+      "specRef": ["info§2.9", "info§5.23", "info§2.11.2"],
+      "ambiguity": {
+        "question": "How does a path rule use the points of a section, when qti-test-variables may not appear in a branch rule or pre-condition (EXPR-02)?",
+        "decidedBy": "ADR 0037",
+        "decision": "Standard form: a test outcome SCORE_<section> that outcome processing computes with a NULL guard from qti-test-variables, and that the path rule reads with qti-variable."
+      },
+      "note": "q01 right (1), q02 wrong, q03 wrong: SCORE_S_A is 1, below 2, so the branch rule on S_A jumps to S_C and S_B (q04) is skipped.",
+      "test": "<qti-outcome-declaration identifier='SCORE_S_A' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-test-part identifier='P1' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S_A' title='S_A' visible='true'><qti-branch-rule target='S_C'><qti-lt><qti-variable identifier='SCORE_S_A'/><qti-base-value base-type='float'>2</qti-base-value></qti-lt></qti-branch-rule><qti-assessment-item-ref identifier='q01' href='items/q01.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='q02' href='items/q02.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='q03' href='items/q03.xml'></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier='S_B' title='S_B' visible='true'><qti-assessment-item-ref identifier='q04' href='items/q04.xml'></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier='S_C' title='S_C' visible='true'><qti-assessment-item-ref identifier='q05' href='items/q05.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part><qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-not><qti-is-null><qti-test-variables section-identifier='S_A' variable-identifier='SCORE'/></qti-is-null></qti-not><qti-set-outcome-value identifier='SCORE_S_A'><qti-sum><qti-test-variables section-identifier='S_A' variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-if></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "q01": {},
+        "q02": {},
+        "q03": {},
+        "q04": {},
+        "q05": {}
+      },
+      "steps": [
+        {
+          "submit": "A"
+        },
+        {
+          "next": true
+        },
+        {
+          "submit": "B"
+        },
+        {
+          "next": true
+        },
+        {
+          "submit": "B"
+        },
+        {
+          "next": true
+        },
+        {
+          "submit": "A"
+        },
+        {
+          "next": true
+        }
+      ],
+      "expected": {
+        "plan": ["q01", "q02", "q03", "q04", "q05"],
+        "steps": [
+          {
+            "outcomes": {
+              "SCORE_S_A": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1
+              }
+            }
+          },
+          {
+            "position": "q02"
+          },
+          {
+            "outcomes": {
+              "SCORE_S_A": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1
+              }
+            }
+          },
+          {
+            "position": "q03"
+          },
+          {
+            "outcomes": {
+              "SCORE_S_A": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1
+              }
+            }
+          },
+          {
+            "position": "q05",
+            "skipped": ["q04"],
+            "items": {
+              "q04": "skipped"
+            }
+          },
+          {},
+          {
+            "position": null,
+            "state": "closed",
+            "attempted": ["q01", "q02", "q03", "q05"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "section-score-no-jump",
+      "title": "2 points in section A: the test goes on with B",
+      "specRef": ["info§2.9", "info§5.23"],
+      "ambiguity": {
+        "question": "How does a path rule use the points of a section, when qti-test-variables may not appear in a branch rule or pre-condition (EXPR-02)?",
+        "decidedBy": "ADR 0037",
+        "decision": "Standard form: a test outcome SCORE_<section> that outcome processing computes with a NULL guard from qti-test-variables, and that the path rule reads with qti-variable."
+      },
+      "test": "<qti-outcome-declaration identifier='SCORE_S_A' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-test-part identifier='P1' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S_A' title='S_A' visible='true'><qti-branch-rule target='S_C'><qti-lt><qti-variable identifier='SCORE_S_A'/><qti-base-value base-type='float'>2</qti-base-value></qti-lt></qti-branch-rule><qti-assessment-item-ref identifier='q01' href='items/q01.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='q02' href='items/q02.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='q03' href='items/q03.xml'></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier='S_B' title='S_B' visible='true'><qti-assessment-item-ref identifier='q04' href='items/q04.xml'></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier='S_C' title='S_C' visible='true'><qti-assessment-item-ref identifier='q05' href='items/q05.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part><qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-not><qti-is-null><qti-test-variables section-identifier='S_A' variable-identifier='SCORE'/></qti-is-null></qti-not><qti-set-outcome-value identifier='SCORE_S_A'><qti-sum><qti-test-variables section-identifier='S_A' variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-if></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "q01": {},
+        "q02": {},
+        "q03": {},
+        "q04": {},
+        "q05": {}
+      },
+      "steps": [
+        {
+          "submit": "A"
+        },
+        {
+          "next": true
+        },
+        {
+          "submit": "A"
+        },
+        {
+          "next": true
+        },
+        {
+          "submit": "B"
+        },
+        {
+          "next": true
+        }
+      ],
+      "expected": {
+        "plan": ["q01", "q02", "q03", "q04", "q05"],
+        "steps": [
+          {},
+          {
+            "position": "q02"
+          },
+          {
+            "outcomes": {
+              "SCORE_S_A": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2
+              }
+            }
+          },
+          {
+            "position": "q03"
+          },
+          {
+            "outcomes": {
+              "SCORE_S_A": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2
+              }
+            }
+          },
+          {
+            "position": "q04",
+            "skipped": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "section-score-guard",
+      "title": "before any item of the section has a value, SCORE_S_A stays at its default 0 (the NULL guard)",
+      "specRef": ["info§2.9", "info§2.11.2"],
+      "ambiguity": {
+        "question": "How does a path rule use the points of a section, when qti-test-variables may not appear in a branch rule or pre-condition (EXPR-02)?",
+        "decidedBy": "ADR 0037",
+        "decision": "Standard form: a test outcome SCORE_<section> that outcome processing computes with a NULL guard from qti-test-variables, and that the path rule reads with qti-variable."
+      },
+      "test": "<qti-outcome-declaration identifier='SCORE_S_A' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-test-part identifier='P1' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S_A' title='S_A' visible='true'><qti-branch-rule target='S_C'><qti-lt><qti-variable identifier='SCORE_S_A'/><qti-base-value base-type='float'>2</qti-base-value></qti-lt></qti-branch-rule><qti-assessment-item-ref identifier='q01' href='items/q01.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='q02' href='items/q02.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='q03' href='items/q03.xml'></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier='S_B' title='S_B' visible='true'><qti-assessment-item-ref identifier='q04' href='items/q04.xml'></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier='S_C' title='S_C' visible='true'><qti-assessment-item-ref identifier='q05' href='items/q05.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part><qti-outcome-processing><qti-outcome-condition><qti-outcome-if><qti-not><qti-is-null><qti-test-variables section-identifier='S_A' variable-identifier='SCORE'/></qti-is-null></qti-not><qti-set-outcome-value identifier='SCORE_S_A'><qti-sum><qti-test-variables section-identifier='S_A' variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value></qti-outcome-if></qti-outcome-condition></qti-outcome-processing>",
+      "items": {
+        "q01": {},
+        "q02": {},
+        "q03": {},
+        "q04": {},
+        "q05": {}
+      },
+      "steps": [
+        {
+          "finish": true
+        }
+      ],
+      "expected": {
+        "steps": [
+          {
+            "outcomes": {
+              "SCORE_S_A": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 0
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

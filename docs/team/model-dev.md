@@ -83,7 +83,25 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
   pattern-mask telt als geldig.
 - Alle `rp.*`-codes hebben een Engelse tekst (`rp.rpMessagesEn`, `rp.formatModelMessage`); test in `rp.test.ts`.
 
+- Conformance voor de toetssessie (`packages/conformance`): `test-session-cases/*.json` (ADR 0036/0037:
+  overgeslagen items, EXIT_SECTION/-TESTPART/-TEST, SCORE_<sectie>-sprong, simultane part), types/loader/
+  runner/engine in `src/rp/test-session-{types,load,run,engine}.ts`, `src/rp/test-session.test.ts`
+  (bedrading, XSD-geldigheid van de gegenereerde toetsen en items, en de officiële voorbeeldtoetsen waarvan
+  alle items aanwezig zijn, in drie scenario's, met `KNOWN_DEFECTS` voor fouten in de voorbeelden zelf);
+  `coverage.ts` kent `runTestSessionCases`.
+- Trace: `template-exhausted` (de laatste mislukking als de pogingen op zijn); `failures` in het
+  preview-signaal is nu 100 bij 100 pogingen (was 99: alleen herstarts geteld).
+- `ProcessingOptions.lockedTemplateValues` / `ItemSessionOptions.lockedTemplateValues` (ADR 0014
+  "Lock values"): vastgezette templatevariabelen blijven staan, ook bij herstarts; onbekende naam geeft
+  `rp.locked-value-unknown`. Tests in `test/rp.test.ts`.
+
 ## Volgende stap
+- Af: `readAs`-conformancetests (`packages/conformance/src/read-as.test.ts`) op de BPIG-catalogusvoorbeelden
+  en de data-ssml-voorbeelden uit de spec (voorbeeld 4 daar heeft een typefout, `&#x34;`; vastgelegd in de
+  test). `readAs` leest `data-reading-type` op card-entries (impl§5.1.1), zoekt catalogs ook in
+  rubric-blocks en slaat `qti-catalog-info` over bij het voorlezen. Niet gedaan: `aria-label` op spans
+  (screenreader leest het label) zit niet in `readAs`.
+- Afstemmen met model-validatie over `suppressConflicts` (ADR 0048).
 - Alle lijst-items van de lead zijn af. Wachten op feedback van frontend-overig/ontwerper-a op readAs;
   `suppressConflicts` als validatieregel aan model-validatie voorstellen.
 

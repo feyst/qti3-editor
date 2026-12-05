@@ -31,6 +31,13 @@ export interface ProcessingOptions {
   responses?: Readonly<Record<string, Value>>;
   /** Template-variable values as they stand after template processing. */
   templateValues?: Readonly<Record<string, Value>>;
+  /**
+   * Template variables to keep fixed (the preview's "Lock values", ADR 0014): they start from
+   * the given value and `qti-set-template-value` leaves them alone, also after a restart of a
+   * `qti-template-constraint`. The rest of the template processing runs as usual. A name that is
+   * not a template variable is reported (`rp.locked-value-unknown`) and ignored.
+   */
+  lockedTemplateValues?: Readonly<Record<string, Value>>;
   /** Correct responses set by template processing (`qti-set-correct-response`). */
   correctResponses?: Readonly<Record<string, Value>>;
   /** Default values set by template processing (`qti-set-default-value`). */
@@ -113,7 +120,12 @@ export function createContext(root: XmlElement, options: ProcessingOptions = {})
     trace: options.trace ? new Tracer(options.trace, root) : undefined,
     imageSizes: new Map([...readImageSizes(root), ...Object.entries(options.imageSizes ?? {})]),
     state: { restarts: 0, exhausted: false },
+    locked: new Map(),
   };
+  for (const [name, v] of Object.entries(normaliseAll(options.lockedTemplateValues))) {
+    if (declarations.get(name)?.kind === 'template') ctx.locked.set(name, v);
+    else messages.push({ code: 'rp.locked-value-unknown', params: { identifier: name } });
+  }
   initialiseValues(ctx, options);
   return ctx;
 }
@@ -142,9 +154,11 @@ function initialiseValues(ctx: RpContext, options: ProcessingOptions): void {
         v = Object.hasOwn(responses, d.identifier) ? (responses[d.identifier] ?? null) : dflt;
         break;
       case 'template':
-        v = Object.hasOwn(templateValues, d.identifier)
-          ? (templateValues[d.identifier] ?? null)
-          : dflt;
+        v = ctx.locked.has(d.identifier)
+          ? (ctx.locked.get(d.identifier) ?? null)
+          : Object.hasOwn(templateValues, d.identifier)
+            ? (templateValues[d.identifier] ?? null)
+            : dflt;
         break;
       case 'context':
         v = Object.hasOwn(variables, d.identifier) ? (variables[d.identifier] ?? null) : dflt;

@@ -52,7 +52,7 @@ describe('checkResponses (impl§4.4.2.7 validate-responses; constraints from the
 
   it('[info§5.55 required (gap)] a required gap must be filled; a gap-match counts the gap-text use', () => {
     const x = item(
-      `<qti-gap-match-interaction response-identifier="R"><qti-gap-text identifier="T" match-max="1">t</qti-gap-text><qti-gap-text identifier="U" match-max="1">u</qti-gap-text><p><qti-gap identifier="G1" required="true"/><qti-gap identifier="G2"/></p></qti-gap-match-interaction>`,
+      `<qti-gap-match-interaction response-identifier="R" max-associations="0"><qti-gap-text identifier="T" match-max="1">t</qti-gap-text><qti-gap-text identifier="U" match-max="1">u</qti-gap-text><p><qti-gap identifier="G1" required="true"/><qti-gap identifier="G2"/></p></qti-gap-match-interaction>`,
     );
     expect(kinds(x, { R: pairs(['T', 'G2']) })).toEqual(['required']);
     expect(kinds(x, { R: pairs(['T', 'G1']) })).toEqual([]);
@@ -88,7 +88,7 @@ describe('checkResponses (impl§4.4.2.7 validate-responses; constraints from the
     expect(kinds(x, { R: rp.single('string', '1234') })).toEqual(['pattern-mask']);
     expect(kinds(x, { R: rp.single('string', '') })).toEqual([]);
     expect(kinds(x, {})).toEqual([]);
-    // XSD-only classes are translated; a pattern JavaScript cannot compile is not checked.
+    // XSD-only classes are translated; a pattern that cannot be translated is reported, not checked.
     const nm = item(
       `<p><qti-text-entry-interaction response-identifier="R" pattern-mask="\\i\\c*"/></p>`,
     );
@@ -97,7 +97,7 @@ describe('checkResponses (impl§4.4.2.7 validate-responses; constraints from the
     const broken = item(
       `<p><qti-text-entry-interaction response-identifier="R" pattern-mask="(("/></p>`,
     );
-    expect(kinds(broken, { R: rp.single('string', 'x') })).toEqual([]);
+    expect(kinds(broken, { R: rp.single('string', 'x') })).toEqual(['pattern-unchecked']);
   });
 
   it('[info§5.92 min-plays, max-plays] the response is the number of plays', () => {
@@ -107,6 +107,65 @@ describe('checkResponses (impl§4.4.2.7 validate-responses; constraints from the
     expect(kinds(x, {})).toEqual(['min-plays']);
     expect(kinds(x, { R: rp.int(1) })).toEqual([]);
     expect(kinds(x, { R: rp.int(3) })).toEqual(['max-plays']);
+  });
+
+  it('[info§5.30.2 | info§5.8.2] a missing max-choices or max-associations is 1, not unlimited (XSD default)', () => {
+    const two = item(`<qti-choice-interaction response-identifier="R"/>`);
+    expect(kinds(two, { R: ids('A', 'B') })).toEqual(['max-choices']);
+    expect(
+      kinds(item(`<qti-select-point-interaction response-identifier="R"/>`), { R: ids('A', 'B') }),
+    ).toEqual([]);
+    const assoc = item(`<qti-associate-interaction response-identifier="R"/>`);
+    expect(kinds(assoc, { R: pairs(['A', 'B'], ['C', 'D']) })).toEqual(['max-associations']);
+  });
+
+  it('[info§5.74.3] min-choices on an inline choice makes an answer necessary, with its message', () => {
+    const x = item(
+      `<p><qti-inline-choice-interaction response-identifier="R" min-choices="1" data-min-selections-message="Pick"/></p>`,
+    );
+    const [v] = rp.checkResponses(x, {});
+    expect([v?.kind, v?.customMessage]).toEqual(['required', 'Pick']);
+    expect(
+      kinds(item(`<p><qti-inline-choice-interaction response-identifier="R"/></p>`), {}),
+    ).toEqual([]);
+  });
+
+  it('[info§5.162.5] pattern-mask is an XSD regex: ^ and $ are ordinary characters, \\d is a Unicode digit, \\w excludes punctuation', () => {
+    const t = (pattern: string, answer: string): string[] =>
+      kinds(
+        item(
+          `<p><qti-text-entry-interaction response-identifier="R" pattern-mask="${pattern}"/></p>`,
+        ),
+        {
+          R: rp.single('string', answer),
+        },
+      );
+    expect(t('^[0-9]+$', '123')).toEqual(['pattern-mask']);
+    expect(t('^[0-9]+$', '^123$')).toEqual([]);
+    expect(t('\\d+', '١٢٣')).toEqual([]);
+    expect(t('\\w+', 'ab-c')).toEqual(['pattern-mask']);
+    expect(t('\\w+', 'abc')).toEqual([]);
+    expect(t('\\i\\c*', 'é1')).toEqual([]);
+    expect(t('\\I', 'a')).toEqual(['pattern-mask']);
+    expect(t('a\\-b', 'a-b')).toEqual([]);
+  });
+
+  it('[info§5.162.5] a pattern that cannot be translated is reported as advisory, not silently valid', () => {
+    for (const pattern of ['[a-z-[aeiou]]', '\\p{IsBasicLatin}+', '((']) {
+      const x = item(
+        `<p><qti-text-entry-interaction response-identifier="R" pattern-mask="${pattern}"/></p>`,
+      );
+      const v = rp.checkResponses(x, { R: rp.single('string', 'b') });
+      expect(
+        v.map((m) => [m.kind, m.blocking]),
+        pattern,
+      ).toEqual([['pattern-unchecked', false]]);
+    }
+    const ok = rp.checkResponses(
+      item(`<qti-choice-interaction response-identifier="R" min-choices="1"/>`),
+      {},
+    );
+    expect(ok.every((m) => m.blocking)).toBe(true);
   });
 
   it('every violation has an English text', () => {

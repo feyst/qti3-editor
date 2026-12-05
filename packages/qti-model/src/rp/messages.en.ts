@@ -47,6 +47,7 @@ export const processingMessagesEn: Readonly<Record<string, string>> = {
   'rp.printed-variable-index-range': 'The index {index} is outside the container of {size} values.',
   'rp.printed-variable-size-limit': 'The number is longer than {limit} characters.',
   'rp.printed-variable-unresolved': 'The variable "{value}" in {attribute} could not be resolved.',
+  'rp.locked-value-unknown': '"{identifier}" is not a template variable; it cannot be locked.',
   'rp.session-closed': 'The item session has ended.',
   'rp.template-constraint-exhausted':
     'The template constraint was not met after {attempts} attempts.',

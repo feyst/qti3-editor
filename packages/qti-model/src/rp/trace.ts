@@ -27,7 +27,9 @@
  *   variable and the value that was stored (after the integer-to-float widening); it is absent
  *   when the rule did not assign (an error, reported in the messages of the result).
  * - `exit` marks `qti-exit-response`, `-test` and `-template`. `template-restart` marks a failed
- *   `qti-template-constraint` that starts template processing again (info§5.150).
+ *   `qti-template-constraint` that starts template processing again (info§5.150). The last failure,
+ *   when the attempts have run out (ADR 0014), is `template-exhausted`: it does not restart, so a
+ *   constraint that failed N times has N-1 `template-restart` events and one `template-exhausted`.
  * - `phase` is `template`, `response` or `outcome`; an item session adds `attempt` (1-based, the
  *   invocation of response processing; template processing is attempt 0).
  * - Tracing never changes the result and never throws into the engine: an exception of the
@@ -75,7 +77,8 @@ export type TraceEvent =
       readonly takenPath: string | null;
     })
   | (TraceBase & { readonly kind: 'exit' })
-  | (TraceBase & { readonly kind: 'template-restart' });
+  | (TraceBase & { readonly kind: 'template-restart' })
+  | (TraceBase & { readonly kind: 'template-exhausted' });
 
 export type TraceSink = (event: TraceEvent) => void;
 

@@ -793,3 +793,49 @@ describe('English texts of the rp codes', () => {
     expect([...codes].filter((c) => rp.rpMessagesEn[c] === undefined)).toEqual([]);
   });
 });
+
+describe('lockedTemplateValues (ADR 0014, "Lock values")', () => {
+  const tpl = `<qti-assessment-item xmlns="${QTI_ASI_NAMESPACE}" identifier="i" title="t" time-dependent="false">
+    <qti-template-declaration identifier="A" cardinality="single" base-type="integer"/>
+    <qti-template-declaration identifier="B" cardinality="single" base-type="integer"/>
+    <qti-template-processing>
+      <qti-set-template-value identifier="A"><qti-random-integer min="1" max="9"/></qti-set-template-value>
+      <qti-set-template-value identifier="B"><qti-random-integer min="1" max="9"/></qti-set-template-value>
+      <qti-template-constraint><qti-not><qti-equal><qti-variable identifier="A"/><qti-variable identifier="B"/></qti-equal></qti-not></qti-template-constraint>
+    </qti-template-processing>
+    <qti-item-body><p>x</p></qti-item-body></qti-assessment-item>`;
+  const doc = parseItem(tpl).root;
+  const val = (r: { templateValues: Record<string, rp.Value> }, id: string): unknown =>
+    (r.templateValues[id] as rp.SingleValue).value;
+
+  it('[info§2.7.3 | info§5.150] a locked variable keeps its value while the others are drawn again, constraint restarts included', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const r = runTemplateProcessing(doc, {
+        random: rp.seededRandom(seed),
+        lockedTemplateValues: { A: rp.int(4) },
+      });
+      expect(val(r, 'A')).toBe(4);
+      expect(val(r, 'B')).not.toBe(4); // the constraint still holds, with A = 4
+      expect(r.messages).toEqual([]);
+    }
+  });
+
+  it('[info§5.150] a lock that makes the constraint impossible runs out of attempts and says so', () => {
+    const r = runTemplateProcessing(doc, {
+      random: rp.seededRandom(1),
+      lockedTemplateValues: { A: rp.int(4), B: rp.int(4) },
+    });
+    expect(r.constraintsFailed).toBe(true);
+    expect(r.attempts).toBe(100);
+  });
+
+  it('a name that is not a template variable is reported and ignored; a session honours the lock once', () => {
+    const r = runTemplateProcessing(doc, { lockedTemplateValues: { NOPE: rp.int(1) } });
+    expect(r.messages.map((m) => m.code)).toEqual(['rp.locked-value-unknown']);
+    const s = rp.createItemSession(doc, {
+      random: rp.seededRandom(2),
+      lockedTemplateValues: { A: rp.int(7) },
+    });
+    expect(s.templateValues['A']).toEqual(rp.int(7));
+  });
+});

@@ -106,7 +106,7 @@ describe('preview signals (layer 3)', () => {
     expect(s[0]?.detail.constraints).toEqual([
       {
         path: '/qti-assessment-item[1]/qti-template-processing[1]/qti-template-constraint[1]',
-        failures: 99,
+        failures: 100, // 99 restarts and the last failure that gave up
       },
     ]);
     // a satisfiable one gives no signal

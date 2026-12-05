@@ -14,17 +14,20 @@ import type { Value } from './value';
  *   graphic-gap-match.
  * - `match-min` / `match-max` on `qti-simple-associable-choice`, `qti-gap-text`, `qti-gap-img`,
  *   `qti-associable-hotspot`: the number of pairs the choice is in. 0 for max = no limit.
- * - `required` on `qti-gap` (the gap must be filled) and `qti-inline-choice-interaction`.
+ * - `required` on `qti-gap` (the gap must be filled); `required` and `min-choices` on
+ *   `qti-inline-choice-interaction`.
  * - `min-strings` / `max-strings` and `pattern-mask` on `qti-extended-text-interaction`;
  *   `pattern-mask` on `qti-text-entry-interaction`. Empty strings do not count (NULL).
  * - `min-plays` / `max-plays` on `qti-media-interaction`: the response is the number of plays.
  * - The custom messages `data-min-selections-message`, `data-max-selections-message` and
  *   `data-patternmask-message` are passed on in `customMessage` for the matching violations.
  *
- * Reading choices (documented): an order interaction without `min-choices` needs all its choices
- * ordered (the validation rule of the catalog says the same). A `pattern-mask` is an XSD regular
- * expression, matched against the whole string (`\i` and `\c` are translated); one that
- * JavaScript cannot compile is not checked and counts as valid.
+ * Order and graphic-order without `min-choices`: "all of the choices must be ordered and
+ * max-choices is ignored" (info§5.97.2, info§5.61.1). A `pattern-mask` is an XSD regular
+ * expression (`xsdToJs`), matched against the whole string; one that cannot be translated is
+ * not checked and gives the advisory `pattern-unchecked` (`blocking: false`), never silence.
+ * Defaults (XSD): max-choices 1 for choice, hottext, hotspot and position-object (0 for
+ * select-point), max-associations 1 for all association interactions.
  */
 
 export type ResponseViolationKind =
@@ -39,7 +42,9 @@ export type ResponseViolationKind =
   | 'max-strings'
   | 'pattern-mask'
   | 'min-plays'
-  | 'max-plays';
+  | 'max-plays'
+  /** Advisory: the pattern-mask could not be translated, so it was not checked. */
+  | 'pattern-unchecked';
 
 export interface ResponseViolation extends ModelMessage {
   readonly kind: ResponseViolationKind;
@@ -48,6 +53,8 @@ export interface ResponseViolation extends ModelMessage {
   readonly params: Readonly<Record<string, string | number>>;
   readonly interaction: XmlElement;
   readonly response: string;
+  /** `false` for advisory messages (`pattern-unchecked`): the response is not invalid because of them. */
+  readonly blocking: boolean;
   /** The author's `data-*-message` for this violation, if the interaction has one. */
   readonly customMessage?: string;
 }
@@ -103,6 +110,12 @@ const ASSOCIATIONS = [
   'qti-graphic-associate-interaction',
   'qti-graphic-gap-match-interaction',
 ];
+const DEFAULT_MAX_CHOICES_ONE = [
+  'qti-choice-interaction',
+  'qti-hottext-interaction',
+  'qti-hotspot-interaction',
+  'qti-position-object-interaction',
+];
 const ORDER = ['qti-order-interaction', 'qti-graphic-order-interaction'];
 const CHOICE_ELEMENTS = [
   'qti-simple-choice',
@@ -114,11 +127,101 @@ const CHOICE_ELEMENTS = [
   'qti-simple-associable-choice',
 ];
 
-/** An XSD pattern is anchored by definition, JavaScript's is not; `\i` and `\c` are XSD only. */
+/**
+ * Translates an XSD regular expression (info§5.162.5 refers to Appendix F of XML Schema) to
+ * JavaScript, or returns undefined when it cannot be done faithfully. In XSD `^` and `$` are
+ * ordinary characters (the expression always matches the whole string); `\d` is `\p{Nd}`; `\w`
+ * is everything but punctuation, separators and other; `\i` and `\c` are the XML name
+ * (start) characters. Not translated: class subtraction (`[a-z-[aeiou]]`), `\p{IsBlock}`, and
+ * `\w`, `\W`, `\I`, `\C` inside a character class.
+ */
+export function xsdToJs(pattern: string): string | undefined {
+  const NAME_START = String.raw`\p{L}_:`;
+  const NAME_CHAR = String.raw`\p{L}\p{Nd}._:\-\p{M}`;
+  let out = '';
+  let inClass = false;
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i] as string;
+    if (c === '\\') {
+      const n = pattern[i + 1];
+      if (n === undefined) return undefined;
+      i++;
+      if (n === 'p' || n === 'P') {
+        const end = pattern.indexOf('}', i);
+        const name = pattern.slice(i + 2, end);
+        if (pattern[i + 1] !== '{' || end < 0 || name.startsWith('Is')) return undefined;
+        out += `\\${n}{${name}}`;
+        i = end;
+        continue;
+      }
+      switch (n) {
+        case 'd':
+          out += String.raw`\p{Nd}`;
+          break;
+        case 'D':
+          out += String.raw`\P{Nd}`;
+          break;
+        case 'i':
+          out += inClass ? NAME_START : `[${NAME_START}]`;
+          break;
+        case 'c':
+          out += inClass ? NAME_CHAR : `[${NAME_CHAR}]`;
+          break;
+        case 'I':
+        case 'C':
+        case 'w':
+        case 'W': {
+          if (inClass) return undefined;
+          const set =
+            n === 'I'
+              ? `[^${NAME_START}]`
+              : n === 'C'
+                ? `[^${NAME_CHAR}]`
+                : n === 'w'
+                  ? String.raw`[^\p{P}\p{Z}\p{C}]`
+                  : String.raw`[\p{P}\p{Z}\p{C}]`;
+          out += set;
+          break;
+        }
+        case 's':
+        case 'S':
+        case 'n':
+        case 'r':
+        case 't':
+          out += `\\${n}`;
+          break;
+        case '-':
+          out += inClass ? '\\-' : '-';
+          break;
+        default:
+          if (!/[\\|.^?*+{}()[\]$]/.test(n)) return undefined;
+          out += `\\${n}`;
+      }
+      continue;
+    }
+    if (inClass) {
+      if (c === '[') return undefined; // class subtraction `-[`
+      if (c === ']') inClass = false;
+      out += c;
+    } else if (c === '[') {
+      inClass = true;
+      out += c;
+      if (pattern[i + 1] === '^') {
+        out += '^';
+        i++;
+      }
+    } else if (c === '^' || c === '$') {
+      out += `\\${c}`;
+    } else out += c;
+  }
+  return inClass ? undefined : out;
+}
+
 function xsdMatcher(pattern: string): ((s: string) => boolean) | undefined {
+  const js = xsdToJs(pattern);
+  if (js === undefined) return undefined;
   try {
-    const translated = pattern.replace(/\\i/g, '[A-Za-z_:]').replace(/\\c/g, '[-A-Za-z0-9._:]');
-    const re = new RegExp(`^(?:${translated})$`, 'u');
+    const re = new RegExp(`^(?:${js})$`, 'u');
     return (s) => re.test(s);
   } catch {
     return undefined;
@@ -148,6 +251,7 @@ export function checkResponses(
       params: { response, ...params },
       interaction,
       response,
+      blocking: true,
       ...(custom !== undefined && custom !== '' ? { customMessage: custom } : {}),
     });
   };
@@ -167,7 +271,11 @@ export function checkResponses(
 
     if (CHOICES.includes(el.name)) {
       const min = num(el, 'min-choices');
-      const max = num(el, 'max-choices');
+      // Defaults of max-choices (XSD, info§5.30.2 choice, §5.66.1 hottext, §5.68.2 hotspot,
+      // §5.107.3 position-object: 1; §5.128.2 select-point: 0 = no limit). For order and
+      // graphic-order max-choices counts only with min-choices (info§5.97.2, §5.61.1).
+      const max =
+        num(el, 'max-choices') ?? (DEFAULT_MAX_CHOICES_ONE.includes(el.name) ? 1 : undefined);
       // An order interaction without min-choices needs every choice ordered.
       const needed = min ?? (ORDER.includes(el.name) ? q(el, ...CHOICE_ELEMENTS).length : 0);
       if (needed > 0 && count < needed) {
@@ -185,11 +293,12 @@ export function checkResponses(
 
     if (ASSOCIATIONS.includes(el.name)) {
       const min = num(el, 'min-associations');
-      const max = num(el, 'max-associations');
+      // Default 1 for every association interaction (info§5.8.2 associate, §5.57.3 gap-match, ...).
+      const max = num(el, 'max-associations') ?? 1;
       if (min !== undefined && min > 0 && count < min) {
         add(el, rid, 'min-associations', { count, limit: min }, 'data-min-selections-message');
       }
-      if (max !== undefined && max > 0 && count > max) {
+      if (max > 0 && count > max) {
         add(el, rid, 'max-associations', { count, limit: max }, 'data-max-selections-message');
       }
       const pairs = items(value).filter((p): p is readonly [unknown, unknown] => Array.isArray(p));
@@ -211,12 +320,12 @@ export function checkResponses(
       }
     }
 
-    if (
-      el.name === 'qti-inline-choice-interaction' &&
-      isTrue(el.attributes['required']) &&
-      count === 0
-    ) {
-      add(el, rid, 'required', {});
+    if (el.name === 'qti-inline-choice-interaction') {
+      // `required` and `min-choices` (info§5.74.3, default 0): either makes an answer necessary.
+      const min = num(el, 'min-choices') ?? 0;
+      if ((isTrue(el.attributes['required']) || min > 0) && count === 0) {
+        add(el, rid, 'required', {}, 'data-min-selections-message');
+      }
     }
 
     if (el.name === 'qti-extended-text-interaction' || el.name === 'qti-text-entry-interaction') {
@@ -234,7 +343,11 @@ export function checkResponses(
       const pattern = el.attributes['pattern-mask'];
       if (pattern !== undefined && pattern !== '') {
         const match = xsdMatcher(pattern);
-        if (match && strings.some((s) => !match(s))) {
+        if (!match) {
+          add(el, rid, 'pattern-unchecked', { pattern });
+          const last = out.pop();
+          if (last) out.push({ ...last, blocking: false });
+        } else if (strings.some((s) => !match(s))) {
           add(el, rid, 'pattern-mask', { pattern }, 'data-patternmask-message');
         }
       }
@@ -268,6 +381,7 @@ export const responseMessagesEn: Readonly<Record<string, string>> = {
   'response.min-strings': 'Enter at least {limit} answers (now {count}).',
   'response.max-strings': 'Enter at most {limit} answers (now {count}).',
   'response.pattern-mask': 'The answer does not have the required form.',
+  'response.pattern-unchecked': 'The pattern "{pattern}" could not be checked here.',
   'response.min-plays': 'Play the media at least {limit} times (now {count}).',
   'response.max-plays': 'The media may be played at most {limit} times (now {count}).',
 };

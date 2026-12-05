@@ -109,6 +109,8 @@ export interface RpContext {
   readonly imageSizes: ReadonlyMap<string, ImageSize>;
   /** Template processing: how often `qti-template-constraint` has restarted the run. */
   readonly state: { restarts: number; exhausted: boolean };
+  /** Template variables kept fixed (`ProcessingOptions.lockedTemplateValues`). */
+  readonly locked: Map<string, Value>;
 }
 
 export function report(

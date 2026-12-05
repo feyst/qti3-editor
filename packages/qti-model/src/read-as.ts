@@ -49,11 +49,33 @@ export interface ReadAsCard {
   readonly word: string;
 }
 
+export type ReadAsSegment =
+  | {
+      readonly kind: 'text';
+      readonly text: string;
+      /** `prosody` rate of data-ssml (`slow`, `fast`, `80%`, ...), when set around this text. */
+      readonly rate?: string;
+      /** `phoneme` of data-ssml around this text. */
+      readonly phoneme?: { readonly ph: string; readonly alphabet?: string };
+    }
+  | {
+      readonly kind: 'pause';
+      /** `break` of data-ssml: a strength (`weak`..`x-strong`) and/or a CSS time (`500ms`). */
+      readonly strength?: string;
+      readonly time?: string;
+    };
+
 export interface ReadAsBlock {
   readonly index: number;
   readonly element: XmlElement;
   /** What the voice says, whitespace normalised. `''` without a reader or when all is quiet. */
   readonly spoken: string;
+  /**
+   * The same speech in pieces, for a voice that takes rate and pauses: text with the `prosody`
+   * rate and `phoneme` of the data-ssml around it, and the pauses of `break`. `spoken` is the
+   * flat text of these, `' … '` for a pause.
+   */
+  readonly segments: readonly ReadAsSegment[];
   readonly cards: readonly ReadAsCard[];
   /** The block itself is not read by this reader. */
   readonly quietBlock: boolean;
@@ -77,7 +99,6 @@ export interface ReadAsResult {
   readonly tools: readonly ReadAsTool[];
 }
 
-
 const elementsOf = (e: XmlElement): XmlElement[] =>
   e.children.filter((c): c is XmlElement => c.kind === 'element');
 
@@ -93,29 +114,54 @@ interface Card {
   lang: string;
 }
 
-function readCatalogs(root: XmlElement, lang: string): Map<string, Card[]> {
+function readCatalogs(
+  root: XmlElement,
+  lang: string,
+  reader: ReadAsReader | undefined,
+): Map<string, Card[]> {
   const out = new Map<string, Card[]>();
-  for (const info of elementsOf(root).filter((e) => e.name === 'qti-catalog-info')) {
+  // A `qti-catalog-info` sits in the item and in rubric blocks and the like (info§5.28: the
+  // catalog is in the same item as the content that points to it).
+  const infos: XmlElement[] = [];
+  const find = (e: XmlElement): void => {
+    for (const c of elementsOf(e)) {
+      if (c.name === 'qti-catalog-info') infos.push(c);
+      else find(c);
+    }
+  };
+  find(root);
+  for (const info of infos) {
     for (const cat of elementsOf(info).filter((e) => e.name === 'qti-catalog')) {
       const id = cat.attributes['id'];
       if (id === undefined) continue;
       const cards = elementsOf(cat)
         .filter((c) => c.name === 'qti-card')
-        .map((card): Card => {
-          const entries = elementsOf(card).filter((e) => e.name === 'qti-card-entry');
+        .flatMap((card): Card[] => {
+          // An entry with `data-reading-type` is for that reader only (impl§5.1.1, the "spoken"
+          // support with reading-type computer-read-aloud); one without applies to every reader.
+          const all = elementsOf(card).filter((e) => e.name === 'qti-card-entry');
+          const own = all.filter((e) => e.attributes['data-reading-type'] === reader);
+          const entries =
+            own.length > 0
+              ? own
+              : all.filter((e) => e.attributes['data-reading-type'] === undefined);
           const pick =
             entries.find((e) => lang !== '' && e.attributes['xml:lang'] === lang) ??
             entries.find((e) => e.attributes['default'] === 'true') ??
             entries[0];
+          // Entries that are all for another reader: this card gives this reader nothing.
+          if (all.length > 0 && !pick) return [];
           const src = pick ?? card;
           const file = elementsOf(src).find((e) => e.name === 'qti-file-href');
           const html = elementsOf(src).find((e) => e.name === 'qti-html-content');
-          return {
-            support: card.attributes['support'] ?? '',
-            text: html ? clean(textOf(html)) : '',
-            file: file ? clean(textOf(file)) : '',
-            lang: pick?.attributes['xml:lang'] ?? '',
-          };
+          return [
+            {
+              support: card.attributes['support'] ?? '',
+              text: html ? clean(textOf(html)) : '',
+              file: file ? clean(textOf(file)) : '',
+              lang: pick?.attributes['xml:lang'] ?? '',
+            },
+          ];
         });
       out.set(id, [...(out.get(id) ?? []), ...cards]);
     }
@@ -126,7 +172,7 @@ function readCatalogs(root: XmlElement, lang: string): Map<string, Card[]> {
 interface Ssml {
   sub?: { alias?: string };
   'say-as'?: { 'interpret-as'?: string };
-  phoneme?: { ph?: string };
+  phoneme?: { ph?: string; alphabet?: string };
   prosody?: { rate?: string };
   break?: { strength?: string; time?: string };
 }
@@ -150,10 +196,36 @@ const suppressed = (value: string | undefined): readonly ReadAsReader[] =>
       ? [value]
       : [];
 
+/** Normalises the white space of the text pieces, merges equal neighbours, drops empty ones. */
+function tidy(segs: readonly ReadAsSegment[]): ReadAsSegment[] {
+  const out: ReadAsSegment[] = [];
+  for (const g of segs) {
+    if (g.kind === 'pause') {
+      out.push(g);
+      continue;
+    }
+    const text = g.text.replace(/\s+/g, ' ');
+    const last = out.at(-1);
+    if (
+      last?.kind === 'text' &&
+      last.rate === g.rate &&
+      last.phoneme?.ph === g.phoneme?.ph &&
+      last.phoneme?.alphabet === g.phoneme?.alphabet
+    ) {
+      out[out.length - 1] = { ...last, text: last.text + text };
+    } else out.push({ ...g, text });
+  }
+  const first = out[0];
+  if (first?.kind === 'text') out[0] = { ...first, text: first.text.trimStart() };
+  const end = out.at(-1);
+  if (end?.kind === 'text') out[out.length - 1] = { ...end, text: end.text.trimEnd() };
+  return out.filter((g) => g.kind === 'pause' || g.text !== '');
+}
+
 export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsResult {
   const reader = options.reader;
   const supports = new Set(options.supports ?? []);
-  const catalogs = readCatalogs(root, options.lang ?? '');
+  const catalogs = readCatalogs(root, options.lang ?? '', reader);
   const body = elementsOf(root).find((e) => e.name === 'qti-item-body');
   const changes: ReadAsChange[] = [];
   const blocks: ReadAsBlock[] = [];
@@ -161,13 +233,26 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
   (body ? elementsOf(body) : []).forEach((top, index) => {
     const cards: ReadAsCard[] = [];
     const quiet: string[] = [];
-    let spoken = '';
+    const segs: ReadAsSegment[] = [];
     let quietBlock = false;
     const note = (code: string, params: Record<string, string | number> = {}): void => {
       changes.push({ code, params, block: index });
     };
 
-    const walk = (e: XmlElement, quietAbove: boolean): void => {
+    interface Style {
+      rate?: string;
+      phoneme?: { ph: string; alphabet?: string };
+    }
+    const say = (text: string, style: Style): void => {
+      segs.push({
+        kind: 'text',
+        text,
+        ...(style.rate !== undefined ? { rate: style.rate } : {}),
+        ...(style.phoneme ? { phoneme: style.phoneme } : {}),
+      });
+    };
+    const walk = (e: XmlElement, quietAbove: boolean, style: Style): void => {
+      if (e.name === 'qti-catalog-info') return; // the alternatives are not part of the page
       const a = e.attributes;
       const off =
         quietAbove ||
@@ -192,7 +277,7 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
         note('readas.emphasis', { word });
       }
       if (reader === undefined) {
-        for (const c of elementsOf(e)) walk(c, off);
+        for (const c of elementsOf(e)) walk(c, off, style);
         return;
       }
       if (off && !quietAbove) {
@@ -202,10 +287,10 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
       }
       if (off) return;
       if (e.ns === MATHML_NAMESPACE && e.name === 'math') {
-        const card =
-          reader === 'computer-read-aloud' ? own.find((k) => k.support === 'spoken') : undefined;
+        // A spoken card is for every reader unless its entry names one (ADR 0039, readCatalogs).
+        const card = own.find((k) => k.support === 'spoken');
         const said = card?.text ?? a['alttext'] ?? word;
-        spoken += ` ${said} `;
+        say(` ${said} `, style);
         note('readas.formula', {
           source: card ? 'spoken-card' : a['alttext'] !== undefined ? 'alttext' : 'tokens',
           text: said,
@@ -215,41 +300,58 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
       if (e.name === 'img' && e.ns === QTI_ASI_NAMESPACE) {
         const alt = a['alt'];
         if (alt === undefined || alt === '') note('readas.image-skipped');
-        else spoken += ` ${alt} `;
+        else say(` ${alt} `, style);
         return;
       }
-      const spokenCard =
-        reader === 'computer-read-aloud' ? own.find((k) => k.support === 'spoken') : undefined;
+      const spokenCard = own.find((k) => k.support === 'spoken');
       if (spokenCard) {
-        spoken += ` ${spokenCard.text} `;
+        say(` ${spokenCard.text} `, style);
         note('readas.spoken-card', { word, text: spokenCard.text });
         return;
       }
       const s = parseDataSsml(a['data-ssml']);
       const alias = s.sub?.alias;
       const interpret = s['say-as']?.['interpret-as'];
+      const inner: Style = {
+        ...style,
+        ...(s.prosody?.rate !== undefined ? { rate: s.prosody.rate } : {}),
+        ...(s.phoneme?.ph !== undefined
+          ? {
+              phoneme: {
+                ph: s.phoneme.ph,
+                ...(s.phoneme.alphabet !== undefined ? { alphabet: s.phoneme.alphabet } : {}),
+              },
+            }
+          : {}),
+      };
       if (alias !== undefined) {
-        spoken += alias;
+        say(alias, inner);
         note('readas.say-sub', { word, alias });
       } else if (interpret === 'characters' || interpret === 'spell-out') {
-        spoken += word.split('').join(' ');
+        say(word.split('').join(' '), inner);
         note('readas.say-as', { word, as: interpret });
       } else {
         if (interpret !== undefined) note('readas.say-as', { word, as: interpret });
         if (s.phoneme?.ph !== undefined) note('readas.say-phoneme', { word, ph: s.phoneme.ph });
         if (s.prosody?.rate !== undefined) note('readas.say-rate', { word, rate: s.prosody.rate });
         for (const c of e.children) {
-          if (c.kind === 'text') spoken += c.value;
-          else if (c.kind === 'element') walk(c, off);
+          if (c.kind === 'text') say(c.value, inner);
+          else if (c.kind === 'element') walk(c, off, inner);
         }
       }
       if (s.break !== undefined) {
-        spoken += ' … ';
+        segs.push({
+          kind: 'pause',
+          ...(s.break.strength !== undefined ? { strength: s.break.strength } : {}),
+          ...(s.break.time !== undefined ? { time: s.break.time } : {}),
+        });
         note('readas.pause', { word, strength: s.break.strength ?? '', time: s.break.time ?? '' });
       }
     };
-    walk(top, false);
-    blocks.push({ index, element: top, spoken: clean(spoken), cards, quietBlock, quiet });
+    walk(top, false, {});
+    const segments = tidy(segs);
+    const spoken = clean(segments.map((g) => (g.kind === 'text' ? g.text : ' … ')).join(''));
+    blocks.push({ index, element: top, spoken, segments, cards, quietBlock, quiet });
   });
 
   const tools: ReadAsTool[] = [];

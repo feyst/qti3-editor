@@ -179,6 +179,24 @@ describe('trace: the shape of the events (ADR 0034 nr. 2)', () => {
     expect(events.at(-1)).not.toHaveProperty('assigned');
   });
 
+  it('[info§5.150#Data_TemplateConstraint] the last failure, when the attempts run out, is template-exhausted: N failures are N-1 restarts and one exhausted', () => {
+    const events: rp.TraceEvent[] = [];
+    const doc = parseItem(
+      item(`<qti-template-declaration identifier="A" cardinality="single" base-type="integer"/>
+        <qti-template-processing>
+          <qti-template-constraint><qti-base-value base-type="boolean">false</qti-base-value></qti-template-constraint>
+        </qti-template-processing>`),
+    );
+    const r = runTemplateProcessing(doc.root, {
+      policy: { maxTemplateAttempts: 5 },
+      trace: (e) => events.push(e),
+    });
+    expect(r.constraintsFailed).toBe(true);
+    expect(r.attempts).toBe(5);
+    expect(events.filter((e) => e.kind === 'template-restart')).toHaveLength(4);
+    expect(events.filter((e) => e.kind === 'template-exhausted')).toHaveLength(1);
+  });
+
   it('[info§2.5.1] rules of a standard template carry the template URI as source', () => {
     const { events, result } = run(
       item(

@@ -1,5 +1,5 @@
 import { parseDocument, parseItem, rp } from '@qti3-editor/qti-model';
-import type { ItemStatus, TestSessionEngine, TestSessionObservation } from './test-session-types';
+import type { TestSessionEngine, TestSessionObservation } from './test-session-types';
 import type { RpValue } from './types';
 
 /** The test-session engine of `@qti3-editor/qti-model` behind the runner's interface. */
@@ -26,14 +26,14 @@ export const qtiModelTestSessionEngine: TestSessionEngine = {
         state: session.state,
         outcomes: session.outcomes as Record<string, RpValue>,
         skipped,
-        items: Object.fromEntries(records.map((r) => [r.identifier, r.status as ItemStatus])),
+        items: Object.fromEntries(records.map((r) => [r.identifier, r.status])),
         attempted: records.filter((r) => r.attempted).map((r) => r.identifier),
         messages,
       };
     };
     const steps = input.steps.map((s) => {
       if (s.action === 'submit') {
-        const r = session.submit(s.responses as Record<string, rp.Value>, {
+        const r = session.submit(s.responses, {
           ...(s.duration === undefined ? {} : { duration: s.duration }),
         });
         return observe(

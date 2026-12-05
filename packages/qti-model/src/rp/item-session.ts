@@ -42,7 +42,13 @@ export type SessionState = 'initial' | 'interacting' | 'closed';
 
 export interface ItemSessionOptions extends Pick<
   ProcessingOptions,
-  'random' | 'policy' | 'resolveTemplate' | 'environment' | 'imageSizes' | 'variables'
+  | 'random'
+  | 'policy'
+  | 'resolveTemplate'
+  | 'environment'
+  | 'imageSizes'
+  | 'variables'
+  | 'lockedTemplateValues'
 > {
   /**
    * Template-variable values, correct responses and defaults of an earlier template processing.
@@ -140,7 +146,8 @@ export function createItemSession(
   const adaptive = asBool(item.attributes['adaptive']);
   // Trace events get the number of the attempt they belong to (0: template processing).
   let currentAttempt = 0;
-  const { trace, templateDefaults, ...rest } = options;
+  // The lock only applies to the template processing the session runs itself, once.
+  const { trace, templateDefaults, lockedTemplateValues, ...rest } = options;
   const base: ProcessingOptions = {
     ...rest,
     ...(trace
@@ -156,10 +163,11 @@ export function createItemSession(
     options.templateValues === undefined &&
     options.correctResponses === undefined &&
     options.defaults === undefined
-      ? runTemplateProcessing(
-          item,
-          templateDefaults ? { ...base, defaults: templateDefaults } : base,
-        )
+      ? runTemplateProcessing(item, {
+          ...base,
+          ...(templateDefaults ? { defaults: templateDefaults } : {}),
+          ...(lockedTemplateValues ? { lockedTemplateValues } : {}),
+        })
       : undefined;
   const templateValues = options.templateValues ?? ownTemplate?.templateValues ?? {};
   const correctResponses = options.correctResponses ?? ownTemplate?.correctResponses ?? {};

@@ -1,0 +1,225 @@
+{
+  "subject": "items skipped in a test (ADR 0036)",
+  "specRef": ["info§2.8.3"],
+  "context": "test-session",
+  "cases": [
+    {
+      "id": "pre-condition-skips-item",
+      "title": "a false pre-condition skips the item: selected, not attempted",
+      "specRef": ["info§2.8.3.1", "info§2.11.2.5", "info§2.11.2.3"],
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expressions look at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected: it counts in qti-number-selected and in qti-outcome-maximum/-minimum, not in qti-number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it."
+      },
+      "note": "Items q1 (1 point), q2 (2) and q3 (3); q2 is skipped. SEL and MAX count q2 (selected, normal-maximum 2): 3 and 6. PRES counts the two presented items. TOTAL sums the SCORE of q1 and q3 only (4); the skipped item has no value, so qti-test-variables ignores it.",
+      "test": "<qti-outcome-declaration identifier='SEL' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-outcome-declaration identifier='PRES' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-outcome-declaration identifier='MAX' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-test-part identifier='P1' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S1' title='S1' visible='true'><qti-assessment-item-ref identifier='q1' href='items/q1.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='q2' href='items/q2.xml'><qti-pre-condition><qti-base-value base-type='boolean'>false</qti-base-value></qti-pre-condition></qti-assessment-item-ref><qti-assessment-item-ref identifier='q3' href='items/q3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part><qti-outcome-processing>\n<qti-set-outcome-value identifier='SEL'><qti-number-selected/></qti-set-outcome-value>\n<qti-set-outcome-value identifier='PRES'><qti-number-presented/></qti-set-outcome-value>\n<qti-set-outcome-value identifier='MAX'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value>\n<qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value>\n</qti-outcome-processing>",
+      "items": {
+        "q1": {
+          "score": 1
+        },
+        "q2": {
+          "score": 2
+        },
+        "q3": {
+          "score": 3
+        }
+      },
+      "steps": [
+        {
+          "submit": "A"
+        },
+        {
+          "next": true
+        },
+        {
+          "submit": "A"
+        },
+        {
+          "next": true
+        }
+      ],
+      "expected": {
+        "plan": ["q1", "q2", "q3"],
+        "steps": [
+          {
+            "outcomes": {
+              "SEL": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 3
+              },
+              "MAX": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 6
+              },
+              "PRES": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1
+              },
+              "TOTAL": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1
+              }
+            }
+          },
+          {
+            "position": "q3",
+            "skipped": ["q2"],
+            "items": {
+              "q1": "presented",
+              "q2": "skipped"
+            }
+          },
+          {
+            "outcomes": {
+              "SEL": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 3
+              },
+              "MAX": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 6
+              },
+              "PRES": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2
+              },
+              "TOTAL": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 4
+              }
+            },
+            "attempted": ["q1", "q3"]
+          },
+          {
+            "position": null,
+            "state": "closed",
+            "items": {
+              "q1": "presented",
+              "q2": "skipped",
+              "q3": "presented"
+            },
+            "attempted": ["q1", "q3"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "branch-rule-skips-item",
+      "title": "a branch rule that jumps over an item skips it: selected, not attempted",
+      "specRef": ["info§5.23", "info§2.11.2.5", "info§2.11.2.3"],
+      "ambiguity": {
+        "question": "A pre-condition or branch rule skips an item that was selected: is it in the sub-set of items that the test-level expressions look at?",
+        "decidedBy": "ADR 0036",
+        "decision": "A skipped item is selected: it counts in qti-number-selected and in qti-outcome-maximum/-minimum, not in qti-number-presented, -responded, -correct, -incorrect, and qti-test-variables ignores it."
+      },
+      "note": "Items q1 (1 point), q2 (2) and q3 (3); q2 is skipped. SEL and MAX count q2 (selected, normal-maximum 2): 3 and 6. PRES counts the two presented items. TOTAL sums the SCORE of q1 and q3 only (4); the skipped item has no value, so qti-test-variables ignores it.",
+      "test": "<qti-outcome-declaration identifier='SEL' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-outcome-declaration identifier='PRES' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-outcome-declaration identifier='MAX' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-outcome-declaration identifier='TOTAL' cardinality='single' base-type='float'><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-test-part identifier='P1' navigation-mode='linear' submission-mode='individual'><qti-assessment-section identifier='S1' title='S1' visible='true'><qti-assessment-item-ref identifier='q1' href='items/q1.xml'><qti-branch-rule target='q3'><qti-base-value base-type='boolean'>true</qti-base-value></qti-branch-rule></qti-assessment-item-ref><qti-assessment-item-ref identifier='q2' href='items/q2.xml'></qti-assessment-item-ref><qti-assessment-item-ref identifier='q3' href='items/q3.xml'></qti-assessment-item-ref></qti-assessment-section></qti-test-part><qti-outcome-processing>\n<qti-set-outcome-value identifier='SEL'><qti-number-selected/></qti-set-outcome-value>\n<qti-set-outcome-value identifier='PRES'><qti-number-presented/></qti-set-outcome-value>\n<qti-set-outcome-value identifier='MAX'><qti-sum><qti-outcome-maximum outcome-identifier='SCORE'/></qti-sum></qti-set-outcome-value>\n<qti-set-outcome-value identifier='TOTAL'><qti-sum><qti-test-variables variable-identifier='SCORE'/></qti-sum></qti-set-outcome-value>\n</qti-outcome-processing>",
+      "items": {
+        "q1": {
+          "score": 1
+        },
+        "q2": {
+          "score": 2
+        },
+        "q3": {
+          "score": 3
+        }
+      },
+      "steps": [
+        {
+          "submit": "A"
+        },
+        {
+          "next": true
+        },
+        {
+          "submit": "A"
+        },
+        {
+          "next": true
+        }
+      ],
+      "expected": {
+        "plan": ["q1", "q2", "q3"],
+        "steps": [
+          {
+            "outcomes": {
+              "SEL": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 3
+              },
+              "MAX": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 6
+              },
+              "PRES": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1
+              },
+              "TOTAL": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 1
+              }
+            }
+          },
+          {
+            "position": "q3",
+            "skipped": ["q2"],
+            "items": {
+              "q1": "presented",
+              "q2": "skipped"
+            }
+          },
+          {
+            "outcomes": {
+              "SEL": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 3
+              },
+              "MAX": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 6
+              },
+              "PRES": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 2
+              },
+              "TOTAL": {
+                "cardinality": "single",
+                "baseType": "float",
+                "value": 4
+              }
+            },
+            "attempted": ["q1", "q3"]
+          },
+          {
+            "position": null,
+            "state": "closed",
+            "items": {
+              "q1": "presented",
+              "q2": "skipped",
+              "q3": "presented"
+            },
+            "attempted": ["q1", "q3"]
+          }
+        ]
+      }
+    }
+  ]
+}

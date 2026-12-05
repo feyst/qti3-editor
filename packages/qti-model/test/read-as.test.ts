@@ -115,11 +115,47 @@ describe('readAs: reading aloud (info§5.20.9, info§5.20.10 data-ssml)', () => 
   });
 });
 
+describe('readAs: segments with rate and pauses (data-ssml prosody, break)', () => {
+  it('[info§5.20.10] prosody rate applies to the text inside; break is a pause segment; spoken stays the flat text', () => {
+    const r = readAs(
+      item(
+        `<p>one <span data-ssml='{"prosody":{"rate":"slow"}}'>two <b>three</b></span> four<span data-ssml='{"break":{"strength":"strong","time":"500ms"}}'> five</span> six</p>`,
+      ),
+      { reader: 'computer-read-aloud' },
+    );
+    const b = r.blocks[0];
+    expect(b?.segments).toEqual([
+      { kind: 'text', text: 'one ' },
+      { kind: 'text', text: 'two three', rate: 'slow' },
+      { kind: 'text', text: ' four five' },
+      { kind: 'pause', strength: 'strong', time: '500ms' },
+      { kind: 'text', text: ' six' },
+    ]);
+    expect(b?.spoken).toBe('one two three four five … six');
+  });
+
+  it('[info§5.20.10] phoneme goes with its text; a block without a reader has no segments', () => {
+    const r = readAs(
+      item(
+        `<p>say <span data-ssml='{"phoneme":{"ph":"təˈmɑːtoʊ","alphabet":"ipa"}}'>tomato</span></p>`,
+      ),
+      {
+        reader: 'screen-reader',
+      },
+    );
+    expect(r.blocks[0]?.segments).toEqual([
+      { kind: 'text', text: 'say ' },
+      { kind: 'text', text: 'tomato', phoneme: { ph: 'təˈmɑːtoʊ', alphabet: 'ipa' } },
+    ]);
+    expect(readAs(item(`<p>x</p>`)).blocks[0]?.segments).toEqual([]);
+  });
+});
+
 describe('readAs: formulas and the spoken card (ADR 0043 nr. 4)', () => {
   const math = (attrs = ''): string =>
     `<p>water <m:math ${attrs} alttext="water formula"><m:mi>H</m:mi><m:mn>2</m:mn><m:mi>O</m:mi></m:math></p>`;
 
-  it('[info§5.28] a spoken card wins over alttext, alttext over the tokens; not for a screen reader', () => {
+  it('[info§5.28] a spoken card wins over alttext, alttext over the tokens; a card whose entry has no reading-type is for every reader (ADR 0039)', () => {
     const cat = CATALOG;
     expect(speak(math('data-catalog-idref="c1"'), { supports: ['spoken'] }, cat)).toBe(
       'water H two O',
@@ -132,7 +168,7 @@ describe('readAs: formulas and the spoken card (ADR 0043 nr. 4)', () => {
         reader: 'screen-reader',
         supports: ['spoken'],
       }).blocks[0]?.spoken,
-    ).toBe('water water formula');
+    ).toBe('water H two O');
     expect(speak(`<p><m:math><m:mi>x</m:mi><m:mo>+</m:mo><m:mn>1</m:mn></m:math></p>`)).toBe('x+1');
   });
 
@@ -142,6 +178,26 @@ describe('readAs: formulas and the spoken card (ADR 0043 nr. 4)', () => {
       supports: ['spoken'],
     });
     expect(r.blocks[0]?.spoken).toBe('drink H two O');
+  });
+});
+
+describe('readAs: reading-type of a card entry (impl§5.1.1)', () => {
+  const cat = `<qti-catalog-info><qti-catalog id="c1"><qti-card support="spoken">
+    <qti-card-entry data-reading-type="computer-read-aloud"><qti-html-content>for the voice</qti-html-content></qti-card-entry>
+  </qti-card></qti-catalog></qti-catalog-info>`;
+  const body = `<p data-catalog-idref="c1">written</p>`;
+
+  it('[impl§5.1.1] an entry with data-reading-type is for that reader only; a catalog in a rubric block is found', () => {
+    expect(speak(body, { supports: ['spoken'] }, cat)).toBe('for the voice');
+    const sr = readAs(item(body, cat), { reader: 'screen-reader', supports: ['spoken'] });
+    expect(sr.blocks[0]?.spoken).toBe('written');
+    expect(sr.blocks[0]?.cards).toEqual([]);
+    const rubric = item(
+      `<qti-rubric-block view="candidate"><qti-content-body><p data-catalog-idref="c1">written</p></qti-content-body>${cat}</qti-rubric-block>`,
+    );
+    expect(
+      readAs(rubric, { reader: 'computer-read-aloud', supports: ['spoken'] }).blocks[0]?.spoken,
+    ).toBe('for the voice');
   });
 });
 

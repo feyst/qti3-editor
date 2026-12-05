@@ -288,7 +288,8 @@ export function previewSignals(
   if (template?.constraintsFailed) {
     const failures = new Map<string, number>();
     for (const e of events)
-      if (e.kind === 'template-restart') failures.set(e.path, (failures.get(e.path) ?? 0) + 1);
+      if (e.kind === 'template-restart' || e.kind === 'template-exhausted')
+        failures.set(e.path, (failures.get(e.path) ?? 0) + 1);
     signals.push(
       signal(
         'template-constraint-unsatisfiable',

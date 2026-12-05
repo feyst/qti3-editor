@@ -86,6 +86,7 @@ function executeRule(rule: XmlElement, ctx: RpContext): Signal {
             throw new TemplateRestart();
           }
           ctx.state.exhausted = true;
+          ctx.trace?.emit(rule, { kind: 'template-exhausted' });
           report(ctx, 'rp.template-constraint-exhausted', {
             attempts: ctx.policy.maxTemplateAttempts,
           });
@@ -220,6 +221,9 @@ function setValue(
   if (!decl) return;
   const v = firstExpression(rule, ctx);
   if (v === undefined) return;
+  // A locked template variable keeps its value (the expression is still evaluated, so the random
+  // stream is the same as without the lock).
+  if (kind === 'template' && ctx.locked.has(decl.identifier)) return;
   const c = coerce(v, decl, ctx);
   if (c === undefined) {
     report(ctx, 'rp.assignment-type-mismatch', { identifier: decl.identifier });
