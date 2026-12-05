@@ -43,6 +43,13 @@ export type {
   RequiredAttributes,
   StimulusDocument,
   StimulusElement,
+  ItemRefElement,
+  SectionDocument,
+  SectionElement,
+  SectionRefElement,
+  TestDocument,
+  TestElement,
+  TestPartElement,
 } from './model';
 export {
   childElements,
@@ -82,6 +89,33 @@ export {
   type ItemParts,
   type SerializeQtiOptions,
 } from './item';
+
+export {
+  addItemRef,
+  addSection,
+  addTestPart,
+  createItemRef,
+  createSection,
+  createSectionDocument,
+  createSectionRef,
+  createTest,
+  createTestPart,
+  listItemRefs,
+  parseSection,
+  parseTest,
+  removeStructureNode,
+  sectionStructure,
+  serializeSection,
+  serializeTest,
+  testStructure,
+  type ItemRefEntry,
+  type NewSection,
+  type NewTest,
+  type NewTestPart,
+  type StructureNode,
+  type TestPartNode,
+  type TestStructure,
+} from './test-document';
 
 // Generated schema (types and tables)
 export type {

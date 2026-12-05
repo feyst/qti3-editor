@@ -19,7 +19,7 @@ export type AsiVersion = '3.0.0' | '3.0.1';
 /** Parse any XML document (no check on the root element). */
 export const parseDocument = parseXml;
 
-function parseRoot<N extends string>(xml: string, expected: N): XmlDocument<QtiElement<N>> {
+export function parseRoot<N extends string>(xml: string, expected: N): XmlDocument<QtiElement<N>> {
   const doc = parseXml(xml);
   if (doc.root.ns !== QTI_ASI_NAMESPACE || doc.root.name !== expected) {
     throw new QtiParseError('qti.unexpected-root', {
@@ -81,7 +81,7 @@ function schemaLocationOf(root: XmlElement): [attribute: string, value: string] 
   return undefined;
 }
 
-function serializeQti(doc: XmlDocument, options: SerializeQtiOptions): string {
+export function serializeQti(doc: XmlDocument, options: SerializeQtiOptions): string {
   const { asiVersion = '3.0.1', ...rest } = options;
   const loc = asiVersion === '3.0.1' ? schemaLocationOf(doc.root) : undefined;
   if (loc && asiVersionOf(doc) === '3.0.0') {

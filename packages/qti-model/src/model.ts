@@ -69,6 +69,13 @@ export type ItemElement = QtiElement<'qti-assessment-item'>;
 export type StimulusElement = QtiElement<'qti-assessment-stimulus'>;
 export type ItemDocument = XmlDocument<ItemElement>;
 export type StimulusDocument = XmlDocument<StimulusElement>;
+export type TestElement = QtiElement<'qti-assessment-test'>;
+export type TestDocument = XmlDocument<TestElement>;
+export type TestPartElement = QtiElement<'qti-test-part'>;
+export type SectionElement = QtiElement<'qti-assessment-section'>;
+export type SectionDocument = XmlDocument<SectionElement>;
+export type ItemRefElement = QtiElement<'qti-assessment-item-ref'>;
+export type SectionRefElement = QtiElement<'qti-assessment-section-ref'>;
 
 /** Narrowing guard: a node is an element. */
 export function isElement(node: XmlNode): node is XmlElement {
