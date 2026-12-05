@@ -320,6 +320,6 @@ Nog niet op main: de flow-modus voor stimulus (`flowUse.ts`, `flowDoc.ts`, `expl
 STIM-01, PKG-01, PKG-02, PKG-03, CAT-01, CAT-03, AUTH-07, AUTH-16, EXT-01, IDREF-01, INC-01 en de
 XSD.
 
-Er zijn twee voorstellen voor de lead:
-- **STIM-02** (plaatsing zonder ref, warning, impl§3.7.7);
-- een **AUTH-warning** voor vraagelementen in een gedeelde tekst (§4.2).
+Besloten (lead, 2026-12-05), beide als warning en opgenomen in de catalogus:
+- **STIM-02**: een plaatsing zonder ref (impl§3.7.7);
+- **AUTH-20**: vraagelementen in een gedeelde tekst (§4.2; ADR 0015, correctie 2026-12-05).

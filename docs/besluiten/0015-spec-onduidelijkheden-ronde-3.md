@@ -1,6 +1,6 @@
 # 0015 — Spec-onduidelijkheden, ronde 3 (stap 8–11)
 
-Datum: 2026-11-26 · Status: besloten (team, op advies van de spec-analist)
+Datum: 2026-11-26 · Status: besloten (team, op advies van de spec-analist); gecorrigeerd 2026-12-05 (punt 9 van stap 9)
 
 Bron: open punten in `docs/ontwerpen/{08,09,10,11}-*/spec-brief.md`.
 
@@ -10,7 +10,7 @@ Bron: open punten in `docs/ontwerpen/{08,09,10,11}-*/spec-brief.md`.
 | 8 | Lege sectie: XSD staat het toe, Information Model niet | Fout in de validatielaag (regel TEST-08); tijdelijk toegestaan in het model, nooit in de output. |
 | 8 | Adaptive selection (CAT) | Lezen, bewaren en de vier verwijzingen bewerkbaar maken; geen simulatie. |
 | 8 | Extensies in `qti-selection`/`qti-ordering` | Lezen en bewaren, niet bewerkbaar. |
-| 9 | Stimulus body met interacties: Information Model ja, XSD nee | De XSD volgen: geen interacties in stimuli; afwijkend materiaal geeft een validatiefout. Op de 1EdTech-lijst. |
+| 9 | Stimulus body met interacties: Information Model ja, XSD nee | De XSD volgen: geen interacties in stimuli; afwijkend materiaal geeft een validatiefout. Op de 1EdTech-lijst. *Gecorrigeerd 2026-12-05, zie onder.* |
 | 9 | Plaatsing van de stimulus in het item | "Place stimulus here" schrijft `data-stimulus-idref` en `class="qti-shared-stimulus"` (`impl` §3.7); zonder plaatsing beslist de player. |
 | 9 | Companion materials op toetsniveau bestaan niet | Hulpfunctie in de toets-samensteller die dezelfde companion materials naar elk item schrijft. |
 | 10 | AfA DRD alleen via `cpext:variant`, dat CP 3.0.1 verbiedt | Lezen uit 3.0.0-pakketten en **in het geheugen** bewaren (niet in 3.0.1-output; zie de aanvulling hieronder), niet aanbieden in de UI. Uitzondering op "feature-compleet", vastgelegd in de dekkingsmatrix met deze ADR als reden. Op de 1EdTech-lijst. |
@@ -104,3 +104,22 @@ een element aan** voor een kandidaat met die support.
      het wordt alleen aangeboden aan een kandidaat met die support in de PNP.
    - Na de stap gelden de gewone regels voor catalogi (ADR 0043).
 4. Wat niet in punt 3 past, valt weg zoals in de vorige aanvulling, met de waarden in het verslag.
+
+## Correctie (lead, 2026-12-05): vraagelementen in een stimulus
+Punt 9 van stap 9 ging uit van een onjuiste lezing van de XSD.
+
+- `StimulusBodyDType` weigert interacties, feedback, template-elementen en printed variables
+  **alleen op het hoogste niveau**. Genest in een `div` of `p` zijn ze XSD-geldig (nagerekend met
+  `spec/tools/validate.mjs`, proeven s1, s2 en s6 in de spec-brief van stap 9, §4.2).
+  info§5.137 noemt interacties in de stimulus body zelfs uitdrukkelijk.
+- De spec zegt niet waar zulke elementen hun variabelen vandaan halen; een stimulus declareert niets.
+- **Beleid:**
+  - de editor biedt ze in een gedeelde tekst niet aan (ADR 0050 herstel 7);
+  - gelezen materiaal met zulke elementen wordt bewaard;
+  - het krijgt een **warning** en geen validatiefout: regel AUTH-20 "Vraagelementen in een
+    gedeelde tekst".
+- Daarnaast meldt STIM-02 (warning, impl§3.7.7) een `data-stimulus-idref` zonder bijbehorende
+  stimulus-ref.
+- Het punt blijft op de 1EdTech-lijst: waarom noemt het Information Model interacties, en waaraan
+  binden ze?
+
