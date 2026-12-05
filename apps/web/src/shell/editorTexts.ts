@@ -35,6 +35,7 @@ import { SIMULATE_TEXTS } from './a11y/simulateTexts'; // ---- a11y simulate ---
 import { PCI_PROPS_TEXTS } from './interactionProps/pciTexts';
 import { ENDATTEMPT_PROPS_TEXTS } from './interactionProps/endAttemptTexts';
 import { TEMPLATE_VIEW_TEXTS } from './template/texts';
+import { SHARED_ATTRIBUTE_TEXTS } from './attributes/texts';
 
 /**
  * The texts of the page: the engine's own keys (`editor.page.*`, `editor.paste.*`), the
@@ -43,6 +44,7 @@ import { TEMPLATE_VIEW_TEXTS } from './template/texts';
  * `keySeparator: false`. English is the source language (ADR 0002).
  */
 export const APP_TEXTS = {
+  ...SHARED_ATTRIBUTE_TEXTS,
   ...TEMPLATE_VIEW_TEXTS, // ---- 6 template (ADR 0045) ----
   // ---- a11y speech (ADR 0043) ----
   ...SPEECH_TEXTS,

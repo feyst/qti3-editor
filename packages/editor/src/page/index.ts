@@ -8,3 +8,4 @@ export * from './paste';
 export * from './problems';
 export { headingShift, markSpecs, nodeSpecs, schema } from './schema';
 export * from './show';
+export * from './sharedAttributes';

@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { coveredByHost, keepsXml, type HostRows } from './covered';
+
+const host = (over: Partial<HostRows>): HostRows => ({
+  type: 'paragraph',
+  hasLanguage: true,
+  textKind: false,
+  ownAccessibility: false,
+  keepsXml: false,
+  ...over,
+});
+
+describe('coveredByHost: what other rows of Properties already set', () => {
+  it('a text block: id, label, dir, lang, class, role and aria are covered; data-ssml and xml:base are not', () => {
+    const c = coveredByHost(host({}));
+    for (const n of ['id', 'label', 'dir', 'lang', 'class', 'role', 'aria-label', 'aria-live'])
+      expect(c(n), n).toBe(true);
+    expect(c('data-ssml')).toBe(false);
+    expect(c('xml:base')).toBe(false);
+  });
+
+  it('a picture: class is not covered (no style picker); lang is not covered (no Language row)', () => {
+    const c = coveredByHost(host({ type: 'image', hasLanguage: false }));
+    expect(c('class')).toBe(false);
+    expect(c('lang')).toBe(false);
+    expect(c('id')).toBe(true);
+  });
+
+  it('an object that keeps its XML (interaction, video): nothing is covered', () => {
+    for (const type of ['interaction', 'interaction_inline', 'media']) {
+      const c = coveredByHost(host({ type, hasLanguage: false, keepsXml: true }));
+      for (const n of ['id', 'class', 'dir', 'role', 'aria-label', 'data-qti-suppress-tts'])
+        expect(c(n), `${type} ${n}`).toBe(false);
+    }
+  });
+
+  it('keepsXml reads the node attributes', () => {
+    expect(keepsXml({ attrs: { xml: null } })).toBe(true);
+    expect(keepsXml({ attrs: { xmlAttrs: {} } })).toBe(true);
+    expect(keepsXml({ attrs: { id: null } })).toBe(false);
+  });
+});

@@ -3,6 +3,7 @@ import { CATALOG_CONTROLS } from './a11y/catalogControls';
 import { editorT, type AppTextKey } from './editorTexts';
 import { A11Y_CONTROLS } from './a11y/controls';
 import { TEMPLATE_CONTROLS } from './template/controls';
+import { SHARED_ATTRIBUTE_CONTROLS } from './attributes/controls';
 
 /**
  * Stable control ids of every UI control in the shell that sets a QTI element or attribute.
@@ -20,6 +21,7 @@ export interface ControlInfo {
 
 export const CONTROLS = {
   ...A11Y_CONTROLS,
+  ...SHARED_ATTRIBUTE_CONTROLS,
   'item.title': {
     xsdPath: 'qti-assessment-item/@title',
     labelKey: 'props.item.title',

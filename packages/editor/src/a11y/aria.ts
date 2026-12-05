@@ -10,6 +10,8 @@
  * The attribute names and value spaces below are read from the XSD (`imsqti_asiv3p0_v1p0.xsd`).
  */
 
+import { attributesOf, type SharedAttribute } from '@qti3-editor/qti-model';
+
 export type AriaKind =
   | 'boolean'
   | 'enum'
@@ -30,72 +32,45 @@ export interface AriaAttribute {
   readonly options?: readonly string[];
 }
 
-const attr = (name: string, kind: AriaKind, options?: readonly string[]): AriaAttribute => ({
-  name,
-  kind,
-  ...(options ? { options } : {}),
-});
+/** The aria attributes that name other elements by `id` (the XSD types them as plain strings, `info§5.2#Data_ARIABase`). */
+const IDREF_LISTS: ReadonlySet<string> = new Set([
+  'controls',
+  'describedby',
+  'flowto',
+  'labelledby',
+  'owns',
+]);
 
-const TRI = ['true', 'false', 'undefined'] as const;
+function ariaKindOf(a: SharedAttribute): { kind: AriaKind; options?: readonly string[] } {
+  const short = a.name.replace(/^aria-/, '');
+  switch (a.kind) {
+    case 'boolean':
+      return { kind: 'boolean' };
+    case 'enum':
+      return { kind: 'enum', options: a.values ?? [] };
+    case 'list':
+      return {
+        kind: 'tokens',
+        options: [...new Set((a.itemValues ?? []).flatMap((v) => v.split(/\s+/)))],
+      };
+    case 'integer':
+      return { kind: a.min === 1 ? 'positive' : a.min === 0 ? 'nonNegative' : 'integer' };
+    case 'number':
+      return { kind: 'decimal' };
+    case 'identifier':
+      return { kind: 'idref' };
+    default:
+      return { kind: IDREF_LISTS.has(short) ? 'idrefs' : 'string' };
+  }
+}
 
-/** All 46 attributes, in the order of the XSD. */
-export const ARIA_ATTRIBUTES: readonly AriaAttribute[] = [
-  attr('controls', 'idrefs'),
-  attr('describedby', 'idrefs'),
-  attr('flowto', 'idrefs'),
-  attr('label', 'string'),
-  attr('labelledby', 'idrefs'),
-  attr('level', 'positive'),
-  attr('live', 'enum', ['off', 'polite', 'assertive']),
-  attr('orientation', 'enum', ['vertical', 'horizontal']),
-  attr('owns', 'idrefs'),
-  attr('hidden', 'boolean'),
-  attr('activedescendant', 'idref'),
-  attr('atomic', 'boolean'),
-  attr('autocomplete', 'enum', ['inline', 'list', 'both', 'none']),
-  attr('busy', 'boolean'),
-  attr('checked', 'enum', ['true', 'false', 'mixed', 'undefined']),
-  attr('disabled', 'boolean'),
-  attr('expanded', 'enum', TRI),
-  attr('haspopup', 'boolean'),
-  attr('invalid', 'enum', ['true', 'false', 'grammar', 'spelling']),
-  attr('multiline', 'boolean'),
-  attr('multiselectable', 'boolean'),
-  attr('posinset', 'positive'),
-  attr('pressed', 'enum', ['true', 'false', 'mixed', 'undefined']),
-  attr('readonly', 'boolean'),
-  attr('relevant', 'tokens', ['additions', 'removals', 'text', 'all']),
-  attr('required', 'boolean'),
-  attr('selected', 'enum', TRI),
-  attr('setsize', 'integer'),
-  attr('sort', 'enum', ['ascending', 'descending', 'none', 'other']),
-  attr('valuemax', 'decimal'),
-  attr('valuemin', 'decimal'),
-  attr('valuenow', 'decimal'),
-  attr('valuetext', 'string'),
-  attr('modal', 'boolean'),
-  attr('current', 'enum', [
-    'page',
-    'step',
-    'location',
-    'date',
-    'time',
-    'true',
-    'false',
-    'undefined',
-  ]),
-  attr('placeholder', 'string'),
-  attr('colcount', 'nonNegative'),
-  attr('rowcount', 'nonNegative'),
-  attr('colindex', 'nonNegative'),
-  attr('rowindex', 'nonNegative'),
-  attr('colspan', 'nonNegative'),
-  attr('rowspan', 'nonNegative'),
-  attr('keyshortcuts', 'string'),
-  attr('roledescription', 'string'),
-  attr('errormessage', 'idref'),
-  attr('details', 'idref'),
-];
+/**
+ * All 46 attributes, in the order of the XSD. Read from the XSD through the model (`attributesOf`
+ * of a content element), so there is no table of our own: names, order and values are the schema's.
+ */
+export const ARIA_ATTRIBUTES: readonly AriaAttribute[] = (attributesOf('p')?.shared ?? [])
+  .filter((a) => a.name.startsWith('aria-') && a.offered)
+  .map((a): AriaAttribute => ({ name: a.name.replace(/^aria-/, ''), ...ariaKindOf(a) }));
 
 export type AriaName =
   | 'controls'

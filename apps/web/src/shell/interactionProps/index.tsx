@@ -159,6 +159,12 @@ const ACCESSIBILITY: Record<string, PropsComponent> = {
   'qti-position-object-stage': ({ ctx }) => <PointAccessibility ctx={ctx} kind="position-object" />,
 };
 
+/** The interaction has its own Accessibility panel (`InteractionAccessibility` returns it). */
+export function hasOwnAccessibility(node: Selected['node']): boolean {
+  const xml = node.attrs['xml'] as XmlElement | null | undefined;
+  return xml?.name !== undefined && xml.name in ACCESSIBILITY;
+}
+
 export function InteractionAccessibility({ sel }: { sel: Selected }): ReactNode {
   const { node, editor, pos } = sel;
   const xml = node.attrs['xml'] as XmlElement | null;

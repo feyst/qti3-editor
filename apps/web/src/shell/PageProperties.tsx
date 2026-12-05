@@ -23,7 +23,13 @@ import { AltTextPanel } from './a11y/AltTextPanel';
 import { AllAriaAttributes, AriaStateRows } from './a11y/AriaRows';
 import { CatalogSection } from './a11y/CatalogSection';
 import { BlockSuppressRow, SpeechSection, suppressCount } from './a11y/SpeechSection';
-import { InteractionAccessibility, InteractionProperties } from './interactionProps';
+import {
+  hasOwnAccessibility,
+  InteractionAccessibility,
+  InteractionProperties,
+} from './interactionProps';
+import { coveredByHost, keepsXml } from './attributes/covered';
+import { SharedAttributes } from './attributes/SharedAttributes';
 import type { Doc } from './store';
 
 /** Page controls of vlak.md sections 9, 11, 12 and 13 (the selected node on the page). */
@@ -518,13 +524,17 @@ export function PageProperties({ doc }: { doc: Doc }) {
       ) : null}
       <OwnFields sel={sel} />
       {HAS_LANGUAGE.has(type) ? <LanguageRow sel={sel} /> : null}
-      {type !== 'image' &&
+      {!keepsXml(node) &&
+      type !== 'image' &&
       type !== 'interaction' &&
       type !== 'interaction_inline' &&
       !TEXT_KIND.has(type) ? (
         <ClassPicker key={`${String(pos)}-${type}`} sel={sel} />
       ) : null}
-      {type === 'interaction' || type === 'interaction_inline' || TEXT_KIND.has(type) ? null : (
+      {type === 'interaction' ||
+      type === 'interaction_inline' ||
+      TEXT_KIND.has(type) ||
+      keepsXml(node) ? null : (
         <PropertySection title={editorT('page.props.advanced')} count={3} defaultOpen={false}>
           <TextRow
             id="page.id"
@@ -561,6 +571,16 @@ export function PageProperties({ doc }: { doc: Doc }) {
           </Row>
         </PropertySection>
       )}
+      <SharedAttributes
+        sel={sel}
+        covered={coveredByHost({
+          type,
+          hasLanguage: HAS_LANGUAGE.has(type),
+          textKind: TEXT_KIND.has(type),
+          ownAccessibility: type === 'interaction' && hasOwnAccessibility(node),
+          keepsXml: keepsXml(node),
+        })}
+      />
     </>
   );
 }
@@ -585,6 +605,17 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
   if (node.type.name === 'interaction') {
     const own = InteractionAccessibility({ sel });
     if (own) return own;
+  }
+  // Interactions, audio and video keep their attributes in their XML: the rows below would write
+  // into node attributes they do not have. Their ARIA attributes are in Properties › Attributes.
+  if (keepsXml(node)) {
+    return (
+      <>
+        <p className="qe-empty">{editorT('page.attr.seeProperties')}</p>
+        <CatalogSection sel={sel} />
+        <SpeechSection sel={sel} />
+      </>
+    );
   }
   const { aria } = common(node);
   const role = attrString(node, 'role');
