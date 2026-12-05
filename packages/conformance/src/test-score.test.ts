@@ -17,8 +17,22 @@ const settings: rp.TestScoreSettings = {
   weighted: true,
   categories: ['geography'],
   feedback: [
-    { threshold: 70, identifier: 'FB_70', title: 'Good' },
-    { threshold: 40, identifier: 'FB_40', title: 'Almost there' },
+    {
+      threshold: 70,
+      identifier: 'FB_70',
+      title: 'Good',
+      access: 'atEnd',
+      partId: null,
+      showHide: 'show',
+    },
+    {
+      threshold: 40,
+      identifier: 'FB_40',
+      title: 'Almost there',
+      access: 'atEnd',
+      partId: null,
+      showHide: 'show',
+    },
   ],
 };
 

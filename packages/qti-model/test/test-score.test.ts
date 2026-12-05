@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseItem, parseXml, QTI_ASI_NAMESPACE, rp, type XmlElement } from '../src';
+import { parseItem, parseXml, QTI_ASI_NAMESPACE, rp, serializeXml, type XmlElement } from '../src';
+import { validateXsd } from './helpers/validate';
 
 const NS = QTI_ASI_NAMESPACE;
 const example = parseXml(
@@ -45,8 +46,22 @@ const percent: rp.TestScoreSettings = {
   weighted: false,
   categories: [],
   feedback: [
-    { threshold: 70, identifier: 'FB_70', title: 'Good' },
-    { threshold: 40, identifier: 'FB_40', title: 'Almost' },
+    {
+      threshold: 70,
+      identifier: 'FB_70',
+      title: 'Good',
+      access: 'atEnd',
+      partId: null,
+      showHide: 'show',
+    },
+    {
+      threshold: 40,
+      identifier: 'FB_40',
+      title: 'Almost',
+      access: 'atEnd',
+      partId: null,
+      showHide: 'show',
+    },
   ],
 };
 
@@ -63,14 +78,98 @@ describe('standard test score (ADR 0046 decision 3)', () => {
           weighted,
           categories: ['geo', 'math'],
           feedback: [
-            { threshold: 70, identifier: 'FB_70', title: 'Good' },
-            { threshold: 40.5, identifier: 'FB_40_5', title: '' },
+            {
+              threshold: 70,
+              identifier: 'FB_70',
+              title: 'Good',
+              access: 'atEnd',
+              partId: null,
+              showHide: 'show',
+            },
+            {
+              threshold: 40.5,
+              identifier: 'FB_40_5',
+              title: '',
+              access: 'atEnd',
+              partId: null,
+              showHide: 'show',
+            },
           ],
         };
         const t = rp.writeTestScore(bare, s);
         expect(rp.readTestScore(t)).toEqual(s);
         expect(rp.writeTestScore(t, s)).toEqual(t); // idempotent
       }
+  });
+
+  it('[info§5.157] feedback keeps access, part and show-hide; a feedback in a part is not duplicated at test level; XSD-valid', async () => {
+    const withPart = bare;
+    const s: rp.TestScoreSettings = {
+      kind: 'sum',
+      weighted: false,
+      categories: [],
+      feedback: [
+        {
+          threshold: 70,
+          identifier: 'FB_70',
+          title: 'Good',
+          access: 'during',
+          partId: 'P1',
+          showHide: 'show',
+        },
+        {
+          threshold: 40,
+          identifier: 'FB_40',
+          title: '',
+          access: 'atEnd',
+          partId: null,
+          showHide: 'hide',
+        },
+      ],
+    };
+    const t = rp.writeTestScore(withPart, s);
+    const valid = async (root: XmlElement): Promise<void> => {
+      const xml = serializeXml({
+        declaration: { version: '1.0', encoding: 'UTF-8' },
+        prologue: [],
+        root,
+        epilogue: [],
+      });
+      expect((await validateXsd({ 'test.xml': xml }))['test.xml']?.errors).toEqual([]);
+    };
+    await valid(t);
+    expect(rp.readTestScore(t)).toEqual(s);
+    expect(
+      rp.readTestFeedback(t).map((f) => [f.identifier, f.partId, f.access, f.showHide]),
+    ).toEqual([
+      ['FB_70', 'P1', 'during', 'show'],
+      ['FB_40', null, 'atEnd', 'hide'],
+    ]);
+    // Move one to a part by hand, then write again: no second copy.
+    const moved = rp.setTestFeedback(t, {
+      identifier: 'FB_40',
+      outcomeIdentifier: 'FEEDBACK',
+      access: 'atEnd',
+      showHide: 'hide',
+      partId: 'P1',
+    });
+    const again = rp.writeTestScore(moved, rp.readTestScore(moved) as rp.TestScoreSettings);
+    await valid(again);
+    expect(rp.readTestFeedback(again).filter((f) => f.identifier === 'FB_40')).toHaveLength(1);
+    expect(rp.readTestFeedback(again).find((f) => f.identifier === 'FB_40')?.partId).toBe('P1');
+    expect(rp.writeTestScore(again, rp.readTestScore(again) as rp.TestScoreSettings)).toEqual(
+      again,
+    );
+    expect(
+      rp
+        .writeTestScore(t, { ...s, feedback: [] })
+        .children.some(
+          (c) =>
+            c.kind === 'element' &&
+            c.name === 'qti-test-part' &&
+            c.children.some((k) => k.kind === 'element' && k.name === 'qti-test-feedback'),
+        ),
+    ).toBe(false);
   });
 
   it('[ADR 0046] own rules read as null; section scores stay first and are not "own rules"', () => {

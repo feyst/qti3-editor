@@ -194,6 +194,31 @@ describe('rubric blocks (info§5.130)', () => {
   });
 });
 
+describe('printed variable of a rubric block (info§5.130, info§5.160)', () => {
+  it('[info§5.160] sets, reads and removes the one printed variable after the content body; XSD-valid', async () => {
+    const t0 = rp.addRubricBlock(test, null, ['candidate']);
+    const t = rp.setRubricBlock(t0, null, 0, {
+      printedVariable: { identifier: 'SCORE', format: '%.1f', powerForm: true, base: '10' },
+    });
+    expect(rp.readRubricBlocks(t)[0]?.printedVariable).toEqual({
+      identifier: 'SCORE',
+      format: '%.1f',
+      base: '10',
+      powerForm: true,
+    });
+    const el = rp.readRubricBlocks(t)[0]?.element as XmlElement;
+    expect(names(el)).toEqual(['qti-content-body', 'qti-printed-variable']);
+    await expectValid(t);
+    const replaced = rp.setRubricBlock(t, null, 0, { printedVariable: { identifier: 'MAX' } });
+    expect(names(rp.readRubricBlocks(replaced)[0]?.element as XmlElement)).toEqual([
+      'qti-content-body',
+      'qti-printed-variable',
+    ]);
+    const gone = rp.setRubricBlock(replaced, null, 0, { printedVariable: null });
+    expect(rp.readRubricBlocks(gone)[0]?.printedVariable).toBeUndefined();
+  });
+});
+
 describe('copyIntoTest (ADR 0046; TEST-04, TEST-07)', () => {
   const section = parseXml(
     `<qti-assessment-section xmlns="${NS}" identifier="Sec" title="Shared" visible="true">

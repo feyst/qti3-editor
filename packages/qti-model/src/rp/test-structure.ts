@@ -171,7 +171,53 @@ export interface RubricBlockEntry {
   readonly index: number;
   readonly views: readonly string[];
   readonly use?: string;
+  /** The single `qti-printed-variable` after the content body (info§5.130, info§5.160). */
+  readonly printedVariable?: PrintedVariableSettings;
   readonly element: XmlElement;
+}
+
+export interface PrintedVariableSettings {
+  readonly identifier: string;
+  readonly format?: string;
+  readonly base?: string;
+  readonly index?: string;
+  readonly powerForm?: boolean;
+  readonly field?: string;
+  readonly delimiter?: string;
+  readonly mappingIndicator?: string;
+}
+
+const PV_ATTRS = [
+  ['format', 'format'],
+  ['base', 'base'],
+  ['index', 'index'],
+  ['field', 'field'],
+  ['delimiter', 'delimiter'],
+  ['mappingIndicator', 'mapping-indicator'],
+] as const;
+
+function readPrinted(el: XmlElement): PrintedVariableSettings | undefined {
+  const pv = kids(el, 'printed-variable')[0];
+  if (!pv) return undefined;
+  const out: { -readonly [K in keyof PrintedVariableSettings]: PrintedVariableSettings[K] } = {
+    identifier: attr(pv, 'identifier') ?? '',
+  };
+  for (const [key, name] of PV_ATTRS) {
+    const v = attr(pv, name);
+    if (v !== undefined) out[key] = v;
+  }
+  const power = attr(pv, 'power-form');
+  if (power !== undefined) out.powerForm = power === 'true';
+  return out;
+}
+
+function writePrinted(el: XmlElement, value: PrintedVariableSettings | null): void {
+  el.children = el.children.filter((c) => !isQ(c, 'printed-variable'));
+  if (!value) return;
+  const pv = mk('printed-variable', { identifier: value.identifier });
+  for (const [key, name] of PV_ATTRS) setAttr(pv, name, value[key]);
+  if (value.powerForm !== undefined) pv.attributes['power-form'] = String(value.powerForm);
+  el.children.push(pv);
 }
 
 /** The rubric blocks of the test, its parts and sections (info§5.130), in document order. */
@@ -180,11 +226,13 @@ export function readRubricBlocks(test: XmlElement): RubricBlockEntry[] {
   const add = (owner: XmlElement, id: string | null): void => {
     kids(owner, 'rubric-block').forEach((el, index) => {
       const use = attr(el, 'use');
+      const pv = readPrinted(el);
       out.push({
         ownerId: id,
         index,
         views: (attr(el, 'view') ?? '').split(/\s+/).filter(Boolean),
         ...(use !== undefined ? { use } : {}),
+        ...(pv ? { printedVariable: pv } : {}),
         element: el,
       });
     });
@@ -225,7 +273,12 @@ export function setRubricBlock(
   test: XmlElement,
   ownerId: string | null,
   index: number,
-  change: { views?: readonly string[]; use?: string | null },
+  change: {
+    views?: readonly string[];
+    use?: string | null;
+    /** Null removes it; it is the one printed variable after the content body. */
+    printedVariable?: PrintedVariableSettings | null;
+  },
 ): XmlElement {
   const next = clone(test);
   const owner = ownerOf(next, ownerId);
@@ -233,6 +286,7 @@ export function setRubricBlock(
   if (!el) return test;
   if (change.views) el.attributes['view'] = change.views.join(' ');
   if (change.use !== undefined) setAttr(el, 'use', change.use ?? undefined);
+  if (change.printedVariable !== undefined) writePrinted(el, change.printedVariable);
   return next;
 }
 

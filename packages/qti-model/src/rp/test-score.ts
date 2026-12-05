@@ -1,3 +1,4 @@
+import { insertInOrder } from '../child-order';
 import type { XmlElement, XmlNode } from '../xml/nodes';
 import {
   allElements,
@@ -29,6 +30,12 @@ export interface TestScoreFeedback {
   /** The identifier of the `qti-test-feedback`, kept as the key of its content. */
   readonly identifier: string;
   readonly title: string;
+  /** `access` of the feedback (info§5.157): after outcome processing, or when the part/test ends. Default `atEnd`. */
+  readonly access?: 'atEnd' | 'during';
+  /** Where the feedback stands: `null` (default) in the test, or the identifier of a part. */
+  readonly partId?: string | null;
+  /** `show-hide` (default `show`). */
+  readonly showHide?: 'show' | 'hide';
 }
 
 export interface TestScoreSettings {
@@ -128,10 +135,22 @@ const textOf = (e: XmlElement): string =>
     .join('')
     .trim();
 
-function testFeedbacks(test: XmlElement): XmlElement[] {
-  return kids(test, 'test-feedback').filter(
-    (f) => f.attributes['outcome-identifier'] === 'FEEDBACK',
-  );
+interface Placed {
+  readonly el: XmlElement;
+  readonly parent: XmlElement;
+  readonly partId: string | null;
+}
+
+/** The `qti-test-feedback` of FEEDBACK, in the test and in its parts. */
+function placedFeedbacks(test: XmlElement): Placed[] {
+  const of = (parent: XmlElement, partId: string | null): Placed[] =>
+    kids(parent, 'test-feedback')
+      .filter((f) => f.attributes['outcome-identifier'] === 'FEEDBACK')
+      .map((el) => ({ el, parent, partId }));
+  return [
+    ...of(test, null),
+    ...kids(test, 'test-part').flatMap((p) => of(p, p.attributes['identifier'] ?? null)),
+  ];
 }
 
 /** The feedback branches of the rule that sets FEEDBACK, as thresholds with identifiers. */
@@ -161,8 +180,8 @@ export function readTestScore(test: XmlElement): TestScoreSettings | null {
   if (rest.length === 0) {
     return { kind: 'sum', weighted: false, categories: [], feedback: [], empty: true };
   }
-  const titles = new Map(
-    testFeedbacks(test).map((f) => [f.attributes['identifier'] ?? '', f.attributes['title'] ?? '']),
+  const placed = new Map(
+    placedFeedbacks(test).map((f) => [f.el.attributes['identifier'] ?? '', f]),
   );
   let kind: 'sum' | 'percent' = 'sum';
   let weighted = false;
@@ -172,7 +191,16 @@ export function readTestScore(test: XmlElement): TestScoreSettings | null {
     if (r.name === 'qti-outcome-condition') {
       const parsed = readFeedbackRule(r);
       if (!parsed) return null;
-      feedback = parsed.map((p) => ({ ...p, title: titles.get(p.identifier) ?? '' }));
+      feedback = parsed.map((p) => {
+        const f = placed.get(p.identifier);
+        return {
+          ...p,
+          title: f?.el.attributes['title'] ?? '',
+          access: f?.el.attributes['access'] === 'during' ? 'during' : 'atEnd',
+          partId: f?.partId ?? null,
+          showHide: f?.el.attributes['show-hide'] === 'hide' ? 'hide' : 'show',
+        };
+      });
       continue;
     }
     const id = r.name === 'qti-set-outcome-value' ? r.attributes['identifier'] : undefined;
@@ -247,22 +275,28 @@ export function writeTestScore(test: XmlElement, settings: TestScoreSettings): X
     ...op.children.filter((c) => sections.has(c as XmlElement)),
     ...standardRules(settings),
   ];
-  // test feedback
-  const old = new Map(testFeedbacks(next).map((f) => [f.attributes['identifier'] ?? '', f]));
-  next.children = next.children.filter(
-    (c) => !(isQ(c, 'test-feedback') && c.attributes['outcome-identifier'] === 'FEEDBACK'),
+  // test feedback (in the test or in a part; the content of one whose identifier stays is kept)
+  const old = new Map(
+    placedFeedbacks(next).map((f) => [f.el.attributes['identifier'] ?? '', f.el]),
   );
+  for (const f of placedFeedbacks(next)) {
+    f.parent.children = f.parent.children.filter((c) => c !== f.el);
+  }
   for (const f of [...settings.feedback].sort((a, b) => b.threshold - a.threshold)) {
     const keep = old.get(f.identifier);
     const el =
       keep ?? mk('test-feedback', {}, [mk('content-body', {}, [{ ...mk('p'), name: 'p' }])]);
-    el.attributes['access'] = 'atEnd';
+    el.attributes['access'] = f.access ?? 'atEnd';
     el.attributes['outcome-identifier'] = 'FEEDBACK';
     el.attributes['identifier'] = f.identifier;
-    el.attributes['show-hide'] = 'show';
+    el.attributes['show-hide'] = f.showHide ?? 'show';
     if (f.title) el.attributes['title'] = f.title;
     else Reflect.deleteProperty(el.attributes, 'title');
-    next.children.push(el);
+    const part =
+      f.partId == null
+        ? undefined
+        : kids(next, 'test-part').find((p) => p.attributes['identifier'] === f.partId);
+    insertInOrder(part ?? next, el);
   }
   return syncSectionScoreWeights(next);
 }

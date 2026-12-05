@@ -76,6 +76,7 @@ export {
   type TestFeedbackShown,
   type RubricBlockEntry,
   type RubricView,
+  type PrintedVariableSettings,
   type CopyIntoTestOptions,
   type CopyIntoTestResult,
   type AdaptiveRef,
