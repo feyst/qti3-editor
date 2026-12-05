@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" identifier="test-score" title="Standard test score" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd">
+  <qti-outcome-declaration base-type="float" cardinality="single" identifier="SCORE_S_A" view="author">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration base-type="float" cardinality="single" identifier="SCORE">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration><qti-outcome-declaration base-type="float" cardinality="single" identifier="MAXSCORE"/><qti-outcome-declaration base-type="float" cardinality="single" identifier="PERCENT"/><qti-outcome-declaration base-type="float" cardinality="single" identifier="CATEGORY_geography"/><qti-outcome-declaration base-type="identifier" cardinality="single" identifier="FEEDBACK"/>
+  <qti-test-part identifier="P1" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="S_A" title="Section A" visible="true">
+      <qti-branch-rule target="S_C">
+        <qti-lt>
+          <qti-variable identifier="SCORE_S_A"/>
+          <qti-base-value base-type="float">2</qti-base-value>
+        </qti-lt>
+      </qti-branch-rule>
+      <qti-assessment-item-ref category="geography" href="items/q01.xml" identifier="q01"><qti-weight identifier="WEIGHT" value="2"/></qti-assessment-item-ref>
+      <qti-assessment-item-ref href="items/q02.xml" identifier="q02"/>
+      <qti-assessment-item-ref href="items/q03.xml" identifier="q03"/>
+    </qti-assessment-section>
+    <qti-assessment-section identifier="S_B" title="Section B" visible="true">
+      <qti-assessment-item-ref href="items/q04.xml" identifier="q04"/>
+    </qti-assessment-section>
+    <qti-assessment-section identifier="S_C" title="Section C" visible="true">
+      <qti-assessment-item-ref href="items/q05.xml" identifier="q05"/>
+    </qti-assessment-section>
+  </qti-test-part>
+  <qti-outcome-processing><qti-outcome-condition>
+      <qti-outcome-if>
+        <qti-not>
+          <qti-is-null>
+            <qti-test-variables section-identifier="S_A" variable-identifier="SCORE" weight-identifier="WEIGHT"/>
+          </qti-is-null>
+        </qti-not>
+        <qti-set-outcome-value identifier="SCORE_S_A">
+          <qti-sum>
+            <qti-test-variables section-identifier="S_A" variable-identifier="SCORE" weight-identifier="WEIGHT"/>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-outcome-if>
+    </qti-outcome-condition><qti-set-outcome-value identifier="SCORE"><qti-sum><qti-test-variables variable-identifier="SCORE" weight-identifier="WEIGHT"/></qti-sum></qti-set-outcome-value><qti-set-outcome-value identifier="MAXSCORE"><qti-sum><qti-outcome-maximum outcome-identifier="SCORE" weight-identifier="WEIGHT"/></qti-sum></qti-set-outcome-value><qti-set-outcome-value identifier="PERCENT"><qti-divide><qti-product><qti-base-value base-type="float">100.0</qti-base-value><qti-variable identifier="SCORE"/></qti-product><qti-variable identifier="MAXSCORE"/></qti-divide></qti-set-outcome-value><qti-set-outcome-value identifier="CATEGORY_geography"><qti-sum><qti-test-variables include-category="geography" variable-identifier="SCORE" weight-identifier="WEIGHT"/></qti-sum></qti-set-outcome-value><qti-outcome-condition><qti-outcome-if><qti-gte><qti-variable identifier="PERCENT"/><qti-base-value base-type="float">70</qti-base-value></qti-gte><qti-set-outcome-value identifier="FEEDBACK"><qti-base-value base-type="identifier">FB_70</qti-base-value></qti-set-outcome-value></qti-outcome-if><qti-outcome-else-if><qti-gte><qti-variable identifier="PERCENT"/><qti-base-value base-type="float">40</qti-base-value></qti-gte><qti-set-outcome-value identifier="FEEDBACK"><qti-base-value base-type="identifier">FB_40</qti-base-value></qti-set-outcome-value></qti-outcome-else-if></qti-outcome-condition></qti-outcome-processing>
+<qti-test-feedback access="atEnd" identifier="FB_70" outcome-identifier="FEEDBACK" show-hide="show" title="Good"><qti-content-body><p/></qti-content-body></qti-test-feedback><qti-test-feedback access="atEnd" identifier="FB_40" outcome-identifier="FEEDBACK" show-hide="show" title="Almost there"><qti-content-body><p/></qti-content-body></qti-test-feedback></qti-assessment-test>

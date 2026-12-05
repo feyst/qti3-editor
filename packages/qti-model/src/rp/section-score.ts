@@ -35,15 +35,15 @@ const PATH_OPS: readonly PathOp[] = ['lt', 'lte', 'gt', 'gte', 'equal'];
 
 // ---- tree helpers -------------------------------------------------------------------------
 
-const isQ = (n: XmlNode, name?: string): n is XmlElement =>
+export const isQ = (n: XmlNode, name?: string): n is XmlElement =>
   n.kind === 'element' &&
   n.ns === QTI_ASI_NAMESPACE &&
   (name === undefined || n.name === 'qti-' + name.replace(/^qti-/, ''));
 
-const kids = (e: XmlElement, name?: string): XmlElement[] =>
+export const kids = (e: XmlElement, name?: string): XmlElement[] =>
   e.children.filter((c): c is XmlElement => isQ(c, name));
 
-function mk(
+export function mk(
   name: string,
   attributes: Record<string, string> = {},
   children: XmlNode[] = [],
@@ -59,9 +59,9 @@ function mk(
   };
 }
 
-const clone = <T>(x: T): T => structuredClone(x);
+export const clone = <T>(x: T): T => structuredClone(x);
 
-function allElements(root: XmlElement): XmlElement[] {
+export function allElements(root: XmlElement): XmlElement[] {
   const out: XmlElement[] = [];
   const visit = (e: XmlElement): void => {
     for (const c of e.children) {
@@ -100,7 +100,7 @@ function testVariables(e: XmlElement | undefined): { section?: string; weight?: 
   };
 }
 
-interface Found extends SectionScore {
+export interface Found extends SectionScore {
   readonly condition: XmlElement;
 }
 
@@ -145,7 +145,7 @@ function isStandardDeclaration(decl: XmlElement): boolean {
   return t !== undefined && t !== '' && Number(t) === 0;
 }
 
-function findFound(test: XmlElement): Found[] {
+export function findFound(test: XmlElement): Found[] {
   const op = kids(test, 'outcome-processing')[0];
   if (!op) return [];
   const decls = new Map(

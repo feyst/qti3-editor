@@ -71,6 +71,15 @@ export {
   type ItemFeedbackInput,
   type TestFeedbackInput,
 } from './feedback-visibility';
+export {
+  readTestScore,
+  writeTestScore,
+  setItemWeight,
+  testHasWeights,
+  testCategories,
+  type TestScoreSettings,
+  type TestScoreFeedback,
+} from './test-score';
 export { executeRules, TemplateRestart, type Signal } from './rules';
 export {
   createContext,
