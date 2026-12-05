@@ -115,3 +115,163 @@ Alle open punten hieronder zijn besloten volgens het advies in [ADR 0015](../../
 4. **Validatie tijdens typen of bij opslaan.** De spec zegt niets. Advies: XSD en regels
    doorlopend op de achtergrond (zoals spellingcontrole, F8 uit ADR 0005), met een volledige run
    bij opslaan en export.
+
+## 6. Spec-toets voor de bouw van ADR 0052 (2026-12-05)
+§4 was al bezet, daarom staat de spec-toets hier. Per onderdeel: wat de spec eist, wat er op main
+staat en wat ontbreekt.
+
+Op main:
+- het model: `rp.createItemSession`, `rp.itemFeedbackVisibility`/`feedbackVisibility`,
+  `rp.checkResponses`, `rp.createTestSession` met `now` en `timeFactor`, `createManualClock` en
+  `createScaledClock`;
+- *Try it*: `apps/web/src/shell/preview/sitting.ts`, `SittingProperties.tsx`, `WhatHappened.tsx` en
+  `CitolabPreview.tsx`;
+- een UI voor *Try the test* is er nog niet. Voor de toets toets ik dus alleen het model.
+
+### 6.1 Instellingen van de sitting (`info§7.19#Derived_ItemSessionControl`)
+| Instelling | Spec | Main | Oordeel |
+|---|---|---|---|
+| `max-attempts` | Niet-adaptief: afwezig = 1, 0 = onbeperkt. Adaptief: genegeerd (§7.19.1). | `createItemSession` (default 1, telt alleen tellende pogingen, ADR 0033 punt 1). `defaultScenario` zet 1. | ✓, met één fout: `attemptsLeft` in `sitting.ts` rekent met `numAttempts`. Na een hintpoging met `count-attempt="false"` toont het daardoor één poging te weinig. Moet de getelde pogingen gebruiken. |
+| `show-feedback` | Alleen na de laatste poging; default false (§7.19.2). | `feedbackVisibility` volgt ADR 0033 §1–5. De preview start met aan (ADR 0015). | Model ✓. **UI fout**, zie §6.2. |
+| `allow-review` | Alleen na de laatste poging; default true. Bij false mag de kandidaat body en antwoorden niet meer zien (§7.19.3). | Alleen gebruikt in `feedbackVisibility`. Na sluiten wordt de player `inert`. Dat is feitelijk review, ook als allow-review uit staat. | **Ontbreekt.** Met uit: de vraag na de laatste poging niet meer tonen, of zeggen "the student does not see the question again". |
+| `show-solution` | Mag de kandidaat in de solution state brengen; default false (§7.19.4). Antwoorden worden "temporarily replaced by the correct values … (or NULL if none was declared)" (info§2.2.1). | Instelbaar, maar er is geen solution-weergave. `ItemAttemptSession.correctResponses` levert de waarden, ook die template processing zette. | **Ontbreekt.** Een knop *Show the solution* alleen als de instelling aan staat. Interacties zonder correct response tonen als "no solution". |
+| `validate-responses` | Bij true mag de kandidaat pas inleveren met geldige antwoorden voor alle interacties. Geldt alleen in een part met individual submission (§7.19.7). | `Sitting.invalid` met de blokkerende `checkResponses`. Een eigen melding van de auteur gaat vóór. | ✓ voor een los item. In de toets geeft het model hem alleen door (`position`, lezing 5). De UI moet hem in individual afdwingen en in simultaneous negeren. |
+| `allow-skipping` | Default true. Overslaan = alle responsen op default of NULL. Bij false mag de kandidaat niet **inleveren** voordat minstens één respons een niet-default waarde heeft. Een item zonder responsvariabelen kan niet worden overgeslagen. Alleen in individual (§7.19.6). | Niet in het scenario van een los item; dat is terecht, want het geldt alleen in een toets. In `createTestSession` weigert `next` alleen zolang er nog geen inzending is. | **Afwijking in het model:** (a) een inzending met alleen NULL- of defaultwaarden wordt geaccepteerd, terwijl de spec die juist moet weigeren; (b) een item zonder responsvariabelen moet zonder inzending verder kunnen. Voor model-dev. |
+| `allow-comment` | Default false (§7.19.5). | Doorgegeven, niet getoond. | Mag weg uit de preview: er wordt niets mee gescoord. |
+
+Verder bij de pogingen:
+- **Defaults van responsen.** Responsen beginnen als NULL en krijgen hun default "at the start of the
+  first attempt" (info§2.2.2.2).
+  - `responseValues` in `sitting.ts` zet voor elke gedeclareerde respons die niet in `given` staat
+    expliciet `null`. Daardoor ziet de engine NULL en niet de default (`processing.ts`, regel 163).
+  - Geeft de player bij een onaangeraakte interactie geen waarde terug, dan rekent de engine verkeerd
+    en verschijnt er onterecht *Players can differ*.
+  - Advies: een respons die niet in `given` staat weglaten (dan neemt de engine de default). Een
+    respons die de kandidaat leegmaakte, blijft NULL. Nagaan wat `handle.responses()` teruggeeft.
+- **`duration`** loopt op over alle pogingen (info§2.2.2.2). *Try it* geeft per poging geen tijd
+  mee, dus `duration` blijft 0.
+  - Bij een `time-dependent` item met een regel op `duration` geeft de preview dan een ander
+    resultaat dan een player.
+  - Advies: de tijd van de poging meegeven (`submit(…, { duration })`).
+- **Rapportage.** Bij een niet-adaptief item zonder limiet telt de eerste set outcomes; bij
+  `max-attempts` > 1 de laatste (`reportedOutcomes`, ADR 0033 punt 3).
+  - De kantlijn toont per poging de score. Dat mag, maar de regel "the score that counts" hoort
+    `reportedOutcomes` te volgen.
+
+### 6.2 Zichtbaarheid van feedback (`rp.itemFeedbackVisibility`; info§5.49, §5.52, §5.93, §7.19)
+- Model: klopt met de outcome-regel.
+  - Een `show`-element is zichtbaar als de outcome de identifier bevat (bij een container: als hij
+    erin zit).
+  - `show-hide="hide"` keert dat om. NULL bevat niets, dus een `hide`-element is dan zichtbaar.
+  - Vóór de eerste poging is er geen modal feedback en volgt de geïntegreerde feedback de
+    startwaarden.
+  - Tijdens de pogingen vóór de laatste volgt de feedback de outcomes; `max-attempts="0"` telt als
+    meer dan 1 (ADR 0033 punt 5).
+  - Na de laatste poging met `show-feedback="false"`: geen modal feedback, en geïntegreerde feedback
+    volgens de **defaults** (§7.19.3).
+  - Testfeedback volgt `access` en `submission-mode` (info§5.157, ADR 0036).
+- **Fout in de UI** (`app.css`, `.qe-player-host[data-feedback='off']`): als feedback uit staat,
+  verbergt de CSS **alle** `qti-feedback-block`, `qti-feedback-inline` en `qti-modal-feedback`.
+  - Dat is precies het "alles weg" dat ADR 0033 punt 2 afwijst. Een `hide`-element dat bij de
+    defaults zichtbaar is, hoort zichtbaar te blijven.
+  - Advies: per element de uitkomst van `itemFeedbackVisibility` toepassen (bijv. een
+    `data-visible` per identifier), niet één schakelaar op de host.
+- **Genest.** Feedback in feedback mag (info§5.49), en geneste elementen worden los beoordeeld.
+  - De kantlijn kan "shown" zeggen voor een element in een verborgen ouder.
+  - Advies: een element is alleen zichtbaar als al zijn feedback-voorouders zichtbaar zijn.
+  - De spec zegt het voor interacties ("When an interaction is contained in a hidden feedback element
+    it must also be hidden", info§5.49). Voor feedback volgt het uit het verbergen van inhoud.
+- **Adaptief met `allow-review="true"`**: de code negeert `show-feedback` meteen na de afronding,
+  niet pas in review.
+  - De spec zegt het bij review ("should be ignored for adaptive items when allow-review is 'true'.
+    When in the review state, the final values …", §7.19.3).
+  - Het verschil is alleen zichtbaar als de preview na de afronding iets anders toont dan review.
+    Dat doet hij niet, dus dit is geen fout. Wel een notitie voor *Try the test*.
+- **Simultaneous**: "feedback cannot be seen during the test" (info§2.8.2). *Try the test* mag in
+  een simultaneous part geen itemfeedback tonen tot het part voorbij is.
+  - Adaptieve items zijn daar "not compatible": melden, niet uitvoeren.
+
+### 6.3 `completionStatus` bij adaptieve items (`info§2.2.2.3`, ADR 0033 aanvulling)
+- Model ✓:
+  - `not_attempted` → `unknown` bij de eerste poging;
+  - alleen de response processing verandert de waarde;
+  - `completed` sluit een adaptief item;
+  - een niet-adaptief item wordt alleen door `max-attempts` gesloten, nooit door `completed`.
+- UI ✓: `doneDiffers` vergelijkt alleen bij een adaptief item en alleen als de player niet faalde
+  (ADR 0052 herstel 1). Bij een niet-adaptief item vergelijkt hij niet. De kantlijn laat
+  `completionStatus` buiten de outcomelijst en zegt het in woorden.
+- Let op voor de bouw:
+  - een adaptief item zonder regel die `completed` zet, sluit nooit. De preview moet dan een eigen
+    *End the sitting* hebben. De spec staat dat toe: "candidate, time or exception" kan altijd
+    sluiten (§2.2.2.3).
+  - ADAPT-01 waarschuwt hier al statisch voor.
+
+### 6.4 *Players can differ* (NULL tegenover 0; ADR 0018 aanvulling, ADR 0052 herstel 1)
+- ✓:
+  - `differs` vergelijkt `SCORE` als getal of NULL, dus NULL tegenover 0 telt als verschil;
+  - een player die faalt, geeft "The player stopped: …" en geen verschil tussen players;
+  - een verschil in feedback per element wordt alleen genoemd als feedback niet uit staat.
+- **Fout in het logboek:** `logPlayerDifference` schrijft `engine: entry.score ?? 0`. Een NULL van
+  onze engine komt zo als 0 in het log, terwijl juist dat verschil voor de conformance-tester telt.
+  Moet `null` blijven.
+- **Afwijking van ADR 0018 punt 2:** de kantlijn geeft NULL-score en *Players can differ* als twee
+  regels. Het besluit vraagt om één melding met de fix (de vorm van het template, `qti-is-null` →
+  0).
+- **Template-items worden niet vergeleken**, omdat de player zelf trekt. Dat is juist zolang de
+  player niet dezelfde waarden krijgt. Wel in de kantlijn zeggen dat er dan niet vergeleken is,
+  zodat het ontbreken van de melding niets betekent.
+- Alleen `SCORE` wordt vergeleken. Andere outcomes (bijv. `FEEDBACK`) staan alleen in de details.
+  Dat volgt ADR 0052 ("bij elk scoreverschil").
+
+### 6.5 Tijdslimieten en `timeFactor` in *Try the test* (info§2.8.5, §7.40, impl§4.3, impl§5.2.4)
+- Model ✓ (getest; matrix na e987430):
+  - de klok komt van buiten, de spec-lezingen a–d staan in `test-session.ts` punt 6;
+  - `allow-late-submission` (§7.40.3);
+  - min-time geldt voor secties en items alleen bij linear, en altijd voor part en toets (§7.40.1,
+    §2.8.5);
+  - `createScaledClock` en `createManualClock` laten de auteur tijd versnellen of springen.
+
+  Wat de UI moet laten zien:
+  - de effectieve limieten (`time()`) naast de gedeclareerde (`position.timeLimits`);
+  - de vergrendeling (`position.locked`);
+  - `rp.min-time-not-reached`;
+  - `rp.late-submission-accepted`.
+- **PNP en extra tijd.** info§2.8.5 zegt alleen "the durations may be changed depending on the
+  relevant accessibility values". `additional-testing-time` (AfA PNP 3.0, impl§5.2.4) kent drie
+  vormen: `time-multiplier`, `fixed-minutes` of `unlimited`, en de default is `unlimited`.
+  - `timeFactor` dekt alleen `time-multiplier`. Advies:
+    - **unlimited**: max-time niet afdwingen; min-time blijft;
+    - **fixed-minutes**: de minuten bij de max-time van de toets optellen. Het voorbeeld in
+      impl§5.2.4 gaat over de toetstijd: "original testing time is 60 minutes … 90 minutes".
+  - **Open in de spec:**
+    - of de extra tijd ook geldt voor part, sectie en item;
+    - of ze ook geldt voor **min-time**.
+
+    `timeFactor` schaalt nu min-time én max-time op alle niveaus. Extra tijd op een min-time laat
+    de kandidaat langer wachten, en dat is geen ondersteuning. Advies: alleen max-time schalen, op
+    alle niveaus. Dat is een besluit voor de lead.
+  - Een gelezen PNP zonder `additional-testing-time` geeft factor 1, niet `unlimited`. De default
+    van impl§5.2.4 geldt alleen als het element er staat zonder keuze. Volgens de XSD kan dat niet,
+    want de choice is verplicht.
+- Ook in de toets geldt simultaneous = één poging per item, en geen feedback tijdens het part
+  (info§2.8.2; §6.2 hierboven).
+
+### 6.6 Samengevat voor de bouw
+Fouten (spec of ADR wijkt af):
+1. Feedback-uit-CSS verbergt alle feedback (§6.2).
+2. Het log schrijft NULL als 0 (§6.4).
+3. `allow-skipping` in het model: inzending met alleen default of NULL, en items zonder responsen
+   (§6.1; model-dev).
+4. `attemptsLeft` na een hintpoging (§6.1).
+5. Defaults van responsen overschreven met NULL (§6.1).
+
+Ontbreekt nog:
+- de review- en solution-weergave volgens `allow-review` en `show-solution`;
+- `duration` per poging;
+- *End the sitting* voor een adaptief item;
+- de melding "niet vergeleken" bij template-items;
+- `validate-responses` en simultaneous-feedback in *Try the test*.
+
+Voor de lead:
+- extra tijd alleen op max-time, en hoe met `fixed-minutes` en `unlimited` om te gaan (§6.5);
+- NULL-score en *Players can differ* in één regel, zoals ADR 0018 vraagt (§6.4).
