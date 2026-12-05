@@ -80,6 +80,8 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.move-last-file':
     'The file "{path}" is the only file of resource "{resource}"; a resource without a file is not allowed.',
   'cp.organizations-removed': '{count} organization(s) were taken out of the manifest.',
+  'cp.lom-multiple':
+    'The metadata record "{source}" has {count} of {element}; the LOM profile allows exactly one (or none). The first one is shown, the others are kept.',
   'cp.rename-empty': 'The name cannot be empty.',
   'cp.rename-forbidden-character':
     'The name "{name}" has a character that is not allowed in a file name ({characters}), or ends in a dot or a space.',

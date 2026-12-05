@@ -76,6 +76,7 @@ export {
   readCurriculumStandards,
   readLom,
   addExternalLom,
+  checkLomMultiplicity,
   readLomRecords,
   setCurriculumStandards,
   setExternalLom,
@@ -84,6 +85,8 @@ export {
   type CurriculumStandards,
   type Localised,
   type LomAnnotation,
+  type LomExtraFields,
+  type LomRequirement,
   type LomClassification,
   type LomContributor,
   type LomFields,
@@ -158,6 +161,7 @@ export {
   type ImportFileResult,
   type ImportKind,
 } from './import-file';
+export { LOM_EXTRA_KEYS, LOM_VOCABULARIES } from './lom-extra';
 export {
   checkFileName,
   checkNewFile,

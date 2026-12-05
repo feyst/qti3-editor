@@ -24,11 +24,33 @@ describe('importFile (impl§6, PKG-01..04, ADR 0013)', () => {
         bytes('<usageData xmlns="http://www.imsglobal.org/xsd/imsqti_usagedata_v3p0"/>'),
       ),
     ).toBe('usage-data');
+    // impl§6.2, info§2.12: any other ASI element is an inclusion fragment
+    expect(cp.detectKind(bytes(`<div xmlns="${NS}"><p>x</p></div>`))).toBe('fragment');
+    expect(cp.detectKind(bytes(`<qti-choice-interaction xmlns="${NS}"/>`))).toBe('fragment');
     expect(cp.detectKind(bytes('<svg xmlns="http://www.w3.org/2000/svg"/>'))).toBe('file');
     expect(cp.detectKind(bytes('not xml'))).toBe('file');
     expect(cp.detectKind(new Uint8Array([0x89, 0x50]))).toBe('file');
     // same local name, wrong namespace
     expect(cp.detectKind(bytes('<qti-assessment-item identifier="q"/>'))).toBe('file');
+  });
+
+  it('imports a fragment as an imsqti_fragment_xmlv3p0 resource with a dependency (impl§6.2)', () => {
+    const pkg = cp.createPackage({ identifier: 'P' });
+    cp.importFile(pkg, { path: 'items/q1.xml', bytes: bytes(item) });
+    const owner = res(pkg, 'items/q1.xml')?.identifier;
+    const frag = `<div xmlns="${NS}"><p>shared</p></div>`;
+    const r = cp.importFile(pkg, {
+      path: 'fragments/f1.xml',
+      bytes: bytes(frag),
+      ...(owner === undefined ? {} : { dependencyOf: owner }),
+    });
+    expect(r).toMatchObject({ ok: true, kind: 'fragment' });
+    expect(res(pkg, 'fragments/f1.xml')?.type).toBe('imsqti_fragment_xmlv3p0');
+    expect(new TextDecoder().decode(pkg.files.get('fragments/f1.xml'))).toBe(frag);
+    expect(res(pkg, 'items/q1.xml')?.dependencies).toContain(r.identifier);
+    expect(
+      cp.importFile(pkg, { path: 'fragments/f2.txt', bytes: bytes(frag) }).messages[0]?.code,
+    ).toBe('cp.import-extension');
   });
 
   it('imports an item as a resource with its own bytes, whatever the file was called before', () => {

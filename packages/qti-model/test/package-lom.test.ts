@@ -8,40 +8,67 @@ const manifestXml = (pkg: cp.QtiPackage): string =>
 
 const FULL: cp.LomPatch = {
   title: { en: 'Fractions' },
+  coverage: [{ en: 'Netherlands' }, { en: 'Primary school', nl: 'Basisschool' }],
+  structure: 'atomic',
+  aggregationLevel: '1',
   context: ['school'],
   difficulty: 'easy',
   endUserRoles: ['learner', 'teacher'],
-  ageRanges: ['10-12'],
+  ageRanges: [{ '': '10-12' }],
   learningTime: 'PT30M',
+  interactivityType: 'active',
+  interactivityLevel: 'high',
+  semanticDensity: 'medium',
+  educationalDescription: { en: 'Practice', nl: 'Oefenen' },
+  educationalLanguages: ['nl', 'en'],
   size: '2048',
   locations: ['https://example.org/q1'],
   duration: 'PT5M',
+  installationRemarks: { en: 'Unzip first' },
+  otherPlatformRequirements: { en: 'Needs a screen' },
+  requirements: [
+    {
+      orComposites: [
+        { type: 'operating system', name: 'ms-windows', minimumVersion: '10' },
+        { type: 'browser', name: 'any' },
+      ],
+    },
+  ],
   cost: false,
   contributors: [{ role: 'publisher', entities: ['Acme Press'], date: '2026-12-05' }],
+  metadataIdentifiers: [{ catalog: 'URI', entry: 'https://example.org/meta/1' }],
+  metadataContributors: [{ role: 'creator', entities: ['A. Teacher'], date: '2026-12-02' }],
   metadataSchemas: ['LOMv1.0'],
+  metadataLanguage: 'nl',
   classifications: [
     {
       purpose: 'discipline',
       paths: [
         {
-          source: 'CSCOPE',
+          source: { en: 'CSCOPE' },
           taxons: [
-            { id: 'M1', entry: 'Mathematics' },
-            { id: 'M1.2', entry: 'Fractions' },
+            { id: 'M1', entry: { en: 'Mathematics', nl: 'Wiskunde' } },
+            { id: 'M1.2', entry: { en: 'Fractions' } },
           ],
         },
       ],
-      description: 'Maths',
-      keywords: ['fractions'],
+      description: { en: 'Maths' },
+      keywords: [{ en: 'fractions', nl: 'breuken' }],
     },
-    { purpose: 'educational level', paths: [{ taxons: [{ entry: 'Year 6' }] }] },
+    { purpose: 'educational level', paths: [{ taxons: [{ entry: { '': 'Year 6' } }] }] },
   ],
-  annotations: [{ entity: 'A. Teacher', date: '2026-12-01', description: 'Used in class' }],
+  annotations: [
+    {
+      entity: 'A. Teacher',
+      date: '2026-12-01',
+      description: { en: 'Used in class', nl: 'In de klas gebruikt' },
+    },
+  ],
   relations: [
     {
       kind: 'isbasedon',
       identifiers: [{ catalog: 'URI', entry: 'https://example.org/orig' }],
-      description: 'Original',
+      description: { en: 'Original' },
     },
   ],
 };
@@ -81,8 +108,8 @@ describe('the rest of the LOM profile (ADR 0051 §2; md§2.7)', () => {
     );
     const reopened = cp.readPackage(new Map([['imsmanifest.xml', cp.textToBytes(xml)]]))
       .package as cp.QtiPackage;
-    const next = [...(FULL.classifications ?? [])];
-    next[0] = { ...(next[0] as cp.LomClassification), description: 'Mathematics' };
+    const next = [...(cp.readLomRecords(reopened, 'manifest')[0]?.fields.classifications ?? [])];
+    next[0] = { ...(next[0] as cp.LomClassification), description: { en: 'Mathematics' } };
     cp.setLom(reopened, 'manifest', { classifications: next });
     const out = manifestXml(reopened);
     expect(out).toContain('language="nl">Year 6');
@@ -90,43 +117,20 @@ describe('the rest of the LOM profile (ADR 0051 §2; md§2.7)', () => {
     expect(out).not.toContain('>Maths<');
     expect(
       cp.readLomRecords(reopened, 'manifest')[0]?.fields.classifications?.[0]?.description,
-    ).toBe('Mathematics');
+    ).toEqual({ en: 'Mathematics' });
   });
 
   it('an empty value removes the field and the category it empties; the author role is left to `authors`', () => {
     const pkg = make();
     cp.setLom(pkg, 'manifest', { ...FULL, authors: ['Jo'] });
-    cp.setLom(pkg, 'manifest', {
-      context: [],
-      difficulty: undefined,
-      endUserRoles: [],
-      ageRanges: [],
-      learningTime: '',
-      size: undefined,
-      locations: [],
-      duration: undefined,
-      cost: undefined,
-      contributors: [],
-      metadataSchemas: [],
-      classifications: [],
-      annotations: [],
-      relations: [],
-    });
+    cp.setLom(pkg, 'manifest', Object.fromEntries(cp.LOM_EXTRA_KEYS.map((k) => [k, undefined])));
     const fields = cp.readLomRecords(pkg, 'manifest')[0]?.fields;
     expect(fields?.authors).toEqual(['Jo']);
-    for (const k of [
-      'context',
-      'difficulty',
-      'size',
-      'cost',
-      'contributors',
-      'classifications',
-      'annotations',
-      'relations',
-    ])
-      expect(fields).not.toHaveProperty(k);
+    for (const k of cp.LOM_EXTRA_KEYS) expect(fields).not.toHaveProperty(k);
     const xml = manifestXml(pkg);
     expect(xml).not.toContain('<lom:educational');
+    expect(xml).not.toContain('<lom:metaMetadata');
+    expect(xml).not.toContain('<lom:relation');
     expect(xml).not.toContain('<lom:technical');
     expect(xml).not.toContain('<lom:classification');
     expect(xml).toContain('Jo');
@@ -264,5 +268,122 @@ describe('another metadata record in a file (ADR 0041 §3)', () => {
     expect(
       cp.addExternalLom(make(), 'R1', { path: 'meta/en.xml', language: 'en' }).messages[0]?.code,
     ).toBe('cp.resource-unknown');
+  });
+});
+
+describe('what a change leaves alone (ADR 0013, ADR 0038)', () => {
+  const reopen = (pkg: cp.QtiPackage, edit: (xml: string) => string): cp.QtiPackage =>
+    cp.readPackage(new Map([['imsmanifest.xml', cp.textToBytes(edit(manifestXml(pkg)))]]))
+      .package as cp.QtiPackage;
+
+  it('keeps the languages of the strings of a classification and the elements it does not know', () => {
+    const pkg = make();
+    cp.setLom(pkg, 'manifest', FULL);
+    const reopened = reopen(pkg, (xml) =>
+      xml
+        .replace(
+          '<lom:string language="en">Maths</lom:string>',
+          '<lom:string language="en" x="1">Maths</lom:string><lom:string language="fr">Maths FR</lom:string>',
+        )
+        .replace(
+          '</lom:classification>',
+          '<x:note xmlns:x="urn:x">keep</x:note></lom:classification>',
+        ),
+    );
+    const fields = cp.readLomRecords(reopened, 'manifest')[0]?.fields;
+    const next = [...(fields?.classifications ?? [])];
+    // change the English text only; the French string is not mentioned in the model's value
+    next[0] = {
+      ...(next[0] as cp.LomClassification),
+      description: { ...(next[0]?.description ?? {}), en: 'Mathematics' },
+    };
+    cp.setLom(reopened, 'manifest', { classifications: next });
+    const out = manifestXml(reopened);
+    expect(out).toContain('language="en" x="1">Mathematics</lom:string>');
+    expect(out).toContain('language="fr">Maths FR</lom:string>');
+    expect(out).toContain('keep</x:note>');
+  });
+
+  it('never sets a language that was not there: a text without a language stays without one', () => {
+    const pkg = make();
+    cp.setLom(pkg, 'manifest', {
+      annotations: [{ entity: 'T', description: { '': 'plain' } }],
+    });
+    const reopened = reopen(pkg, (x) => x);
+    const next = [
+      { entity: 'T', description: { '': 'plain, changed' } } satisfies cp.LomAnnotation,
+    ];
+    cp.setLom(reopened, 'manifest', { annotations: next });
+    expect(manifestXml(reopened)).toContain('<lom:string>plain, changed</lom:string>');
+    expect(manifestXml(reopened)).not.toContain('language=');
+  });
+
+  it('a field that may occur once leaves the surplus elements of a record alone; reading shows the first', () => {
+    const pkg = make();
+    cp.setLom(pkg, 'manifest', { difficulty: 'easy' });
+    const reopened = reopen(pkg, (xml) =>
+      xml.replace(
+        '</lom:educational>',
+        '<lom:difficulty><lom:source>LOMv1.0</lom:source><lom:value>difficult</lom:value></lom:difficulty></lom:educational>',
+      ),
+    );
+    expect(cp.readLomRecords(reopened, 'manifest')[0]?.fields.difficulty).toBe('easy');
+    const before = serializeXml(reopened.manifest);
+    cp.setLom(reopened, 'manifest', { difficulty: 'easy' });
+    expect(serializeXml(reopened.manifest)).toBe(before);
+    cp.setLom(reopened, 'manifest', { difficulty: 'medium' });
+    expect(manifestXml(reopened)).toContain('>medium<');
+    expect(manifestXml(reopened)).toContain('>difficult<');
+    cp.setLom(reopened, 'manifest', { difficulty: undefined });
+    expect(manifestXml(reopened)).not.toContain('<lom:difficulty');
+  });
+
+  it('the groups of the profile that the first version lacked: coverage, structure, metadata record, requirements, educational extras', () => {
+    const pkg = make();
+    cp.setLom(pkg, 'manifest', FULL);
+    const f = cp.readLomRecords(pkg, 'manifest')[0]?.fields;
+    expect(f?.coverage).toEqual([
+      { en: 'Netherlands' },
+      { en: 'Primary school', nl: 'Basisschool' },
+    ]);
+    expect(f).toMatchObject({
+      structure: 'atomic',
+      aggregationLevel: '1',
+      metadataLanguage: 'nl',
+      interactivityType: 'active',
+      interactivityLevel: 'high',
+      semanticDensity: 'medium',
+      educationalLanguages: ['nl', 'en'],
+      installationRemarks: { en: 'Unzip first' },
+    });
+    expect(f?.requirements?.[0]?.orComposites).toHaveLength(2);
+    expect(manifestXml(pkg)).toContain('<lom:metadataschema>LOMv1.0</lom:metadataschema>');
+  });
+});
+
+describe('checkLomMultiplicity (md§2.7)', () => {
+  it('warns about an element that occurs too often or a relation without kind or resource, and changes nothing', () => {
+    const pkg = make();
+    cp.setLom(pkg, 'manifest', {
+      difficulty: 'easy',
+      relations: [{ kind: 'references', identifiers: [{ entry: 'x' }] }],
+    });
+    expect(cp.checkLomMultiplicity(pkg, 'manifest')).toEqual([]);
+    const xml = manifestXml(pkg)
+      .replace(
+        '</lom:educational>',
+        '<lom:difficulty><lom:value>hard</lom:value></lom:difficulty></lom:educational>',
+      )
+      .replace('</lom:relation>', '</lom:relation><lom:relation><lom:resource/></lom:relation>');
+    const reopened = cp.readPackage(new Map([['imsmanifest.xml', cp.textToBytes(xml)]]))
+      .package as cp.QtiPackage;
+    const before = serializeXml(reopened.manifest);
+    const w = cp.checkLomMultiplicity(reopened, 'manifest');
+    expect(w.map((m) => [m.code, m.severity, m.params?.['element'], m.params?.['count']])).toEqual([
+      ['cp.lom-multiple', 'warning', 'educational/difficulty', '2'],
+      ['cp.lom-multiple', 'warning', 'relation/kind', '0'],
+    ]);
+    expect(serializeXml(reopened.manifest)).toBe(before);
+    expect(cp.packageMessagesEn['cp.lom-multiple']).toBeTruthy();
   });
 });

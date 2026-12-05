@@ -22,6 +22,23 @@ import type { XmlElement, XmlNode } from '../xml/nodes';
 import { parseXml } from '../xml/parse';
 import { serializeXml } from '../xml/serialize';
 import { checkNewFile } from './filenames';
+import {
+  applyStrings,
+  category,
+  kids,
+  lomEl,
+  lomText,
+  lomVocab,
+  path,
+  readStrings,
+  stringElements,
+  tidy,
+  textOf,
+  vcard,
+  vcardName,
+  type Localised,
+} from './lom-xml';
+import { applyExtra, lomMultiplicity, readExtra, type LomExtraFields } from './lom-extra';
 import { addResource, canonicalResourceType, getResources, type PackageMessage } from './manifest';
 import { CP_NAMESPACE, CSM_NAMESPACE, LOM_NAMESPACE, QTI_METADATA_NAMESPACE } from './namespaces';
 import {
@@ -34,11 +51,18 @@ import {
   type QtiPackage,
 } from './package';
 
-/** A text per language. The key `''` is a text without a language. */
-export type Localised = Readonly<Record<string, string>>;
+export type { Localised };
+export type {
+  LomAnnotation,
+  LomClassification,
+  LomContributor,
+  LomExtraFields,
+  LomRelation,
+  LomRequirement,
+} from './lom-extra';
 
 /** The LOM elements the editor edits (the label of a package, spec brief stap 10). */
-export interface LomFields {
+export interface LomFields extends LomExtraFields {
   /** `general/identifier`. */
   identifiers: ReadonlyArray<{ catalog?: string; entry: string }>;
   /** `general/title`. */
@@ -63,269 +87,10 @@ export interface LomFields {
   copyright?: boolean;
   /** `rights/description`. */
   rights: Localised;
-  // ---- the rest of the profile a teacher meets (ADR 0051 §2; present only when the record has them) ----
-  /** `educational/context/value` (`school`, `higher education`, `training`, `other`). */
-  context?: readonly string[];
-  /** `educational/difficulty/value` (`very easy` to `very difficult`). */
-  difficulty?: string;
-  /** `educational/intendedEndUserRole/value` (`teacher`, `author`, `learner`, `manager`). */
-  endUserRoles?: readonly string[];
-  /** `educational/typicalAgeRange`, the first string of each (e.g. `10-12`). */
-  ageRanges?: readonly string[];
-  /** `educational/typicalLearningTime/duration` (an ISO 8601 duration, e.g. `PT30M`). */
-  learningTime?: string;
-  /** `technical/size` (bytes, as text). */
-  size?: string;
-  /** `technical/location`. */
-  locations?: readonly string[];
-  /** `technical/duration/duration` (an ISO 8601 duration). */
-  duration?: string;
-  /** `rights/cost/value` as a boolean. */
-  cost?: boolean;
-  /** `lifeCycle/contribute` of every role except `author` (see `authors`). */
-  contributors?: readonly LomContributor[];
-  /** `metaMetadata/metadataschema`. */
-  metadataSchemas?: readonly string[];
-  /** `classification`, one entry per element. */
-  classifications?: readonly LomClassification[];
-  /** `annotation`, one entry per element. */
-  annotations?: readonly LomAnnotation[];
-  /** `relation`, one entry per element. */
-  relations?: readonly LomRelation[];
-}
-
-export interface LomContributor {
-  /** `role/value`, e.g. `publisher`, `editor`, `validator`. */
-  role: string;
-  /** `entity`, as the formatted name (vCard `FN`). */
-  entities: readonly string[];
-  /** `date/dateTime`. */
-  date?: string;
-}
-
-export interface LomClassification {
-  /** `purpose/value`, e.g. `discipline`, `educational level`. */
-  purpose?: string;
-  /** `taxonPath`: a source and a path of taxons (`id` and `entry`). */
-  paths: ReadonlyArray<{
-    source?: string;
-    taxons: ReadonlyArray<{ id?: string; entry?: string }>;
-  }>;
-  description?: string;
-  keywords?: readonly string[];
-}
-
-export interface LomAnnotation {
-  /** `entity`, as the formatted name (vCard `FN`). */
-  entity?: string;
-  /** `date/dateTime`. */
-  date?: string;
-  description?: string;
-}
-
-export interface LomRelation {
-  /** `kind/value`, e.g. `isbasedon`, `references`. */
-  kind?: string;
-  /** `resource/identifier`. */
-  identifiers: ReadonlyArray<{ catalog?: string; entry: string }>;
-  /** `resource/description`. */
-  description?: string;
 }
 
 /** What {@link applyLom} changes: a member that is present replaces that field, an empty value removes it. */
 export type LomPatch = { [K in keyof LomFields]?: LomFields[K] | undefined };
-
-const LOM_VOCABULARY_SOURCE = 'LOMv1.0';
-
-// ---- element helpers -----------------------------------------------------------------------------
-
-const kids = (el: XmlElement, name?: string): XmlElement[] =>
-  el.children.filter(
-    (c): c is XmlElement => c.kind === 'element' && (name === undefined || c.name === name),
-  );
-const textOf = (el: XmlElement): string =>
-  el.children
-    .map((c) => (c.kind === 'text' ? c.value : ''))
-    .join('')
-    .trim();
-const lomEl = (
-  name: string,
-  children: XmlNode[] = [],
-  attributes: Record<string, string> = {},
-): XmlElement => ({
-  kind: 'element',
-  name,
-  prefix: 'lom',
-  ns: LOM_NAMESPACE,
-  namespaces: {},
-  attributes,
-  children,
-});
-const lomText = (name: string, value: string): XmlElement => lomEl(name, [{ kind: 'text', value }]);
-const lomVocab = (name: string, value: string): XmlElement =>
-  lomEl(name, [lomText('source', LOM_VOCABULARY_SOURCE), lomText('value', value)]);
-const path = (el: XmlElement | undefined, ...names: string[]): XmlElement | undefined => {
-  let at = el;
-  for (const n of names) at = at ? kids(at, n)[0] : undefined;
-  return at;
-};
-
-/** The `string` children of a LangString element, as a text per language. */
-function readStrings(el: XmlElement, into: Record<string, string>): void {
-  for (const s of kids(el, 'string')) {
-    const lang = s.attributes['language'] ?? '';
-    // Two strings with one language: the first wins on read, both stay in the tree until written.
-    if (!(lang in into)) into[lang] = textOf(s);
-  }
-}
-
-function stringElements(value: Localised): XmlElement[] {
-  return Object.entries(value)
-    .filter(([, v]) => v !== '')
-    .map(([lang, v]) =>
-      lomEl('string', [{ kind: 'text', value: v }], lang === '' ? {} : { language: lang }),
-    );
-}
-
-/** The category element `name` of the record (created at the end when `create`). */
-function category(lom: XmlElement, name: string, create: boolean): XmlElement | undefined {
-  const found = kids(lom, name)[0];
-  if (found || !create) return found;
-  const made = lomEl(name);
-  lom.children.push(made);
-  return made;
-}
-
-/** Removes empty categories that this code emptied. */
-function tidy(lom: XmlElement): void {
-  lom.children = lom.children.filter(
-    (c) => !(c.kind === 'element' && c.ns === LOM_NAMESPACE && c.children.length === 0),
-  );
-}
-
-// ---- the extra fields: reading ---------------------------------------------------------------------
-
-const firstString = (el: XmlElement | undefined): string | undefined => {
-  const t = el ? kids(el, 'string')[0] : undefined;
-  return t ? textOf(t) : undefined;
-};
-const vocabText = (el: XmlElement | undefined): string | undefined => {
-  const v = el ? path(el, 'value') : undefined;
-  return v ? textOf(v) : undefined;
-};
-const dateText = (el: XmlElement | undefined): string | undefined => {
-  const d = el ? path(el, 'dateTime') : undefined;
-  return d ? textOf(d) : undefined;
-};
-const some = <T>(list: Array<T | undefined>): T[] =>
-  list.filter((x): x is T => x !== undefined && x !== '');
-
-function readContributor(c: XmlElement): LomContributor {
-  const date = dateText(path(c, 'date'));
-  return {
-    role: vocabText(path(c, 'role')) ?? '',
-    entities: kids(c, 'entity').map((e) => vcardName(textOf(e))),
-    ...(date === undefined ? {} : { date }),
-  };
-}
-
-function readClassification(c: XmlElement): LomClassification {
-  const purpose = vocabText(path(c, 'purpose'));
-  const description = firstString(path(c, 'description'));
-  const keywords = some(kids(c, 'keyword').map(firstString));
-  return {
-    ...(purpose === undefined ? {} : { purpose }),
-    paths: kids(c, 'taxonPath').map((tp) => {
-      const source = firstString(path(tp, 'source'));
-      return {
-        ...(source === undefined ? {} : { source }),
-        taxons: kids(tp, 'taxon').map((t) => {
-          const id = path(t, 'id');
-          const entry = firstString(path(t, 'entry'));
-          return {
-            ...(id === undefined ? {} : { id: textOf(id) }),
-            ...(entry === undefined ? {} : { entry }),
-          };
-        }),
-      };
-    }),
-    ...(description === undefined ? {} : { description }),
-    ...(keywords.length === 0 ? {} : { keywords }),
-  };
-}
-
-function readAnnotation(a: XmlElement): LomAnnotation {
-  const entity = path(a, 'entity');
-  const date = dateText(path(a, 'date'));
-  const description = firstString(path(a, 'description'));
-  return {
-    ...(entity === undefined ? {} : { entity: vcardName(textOf(entity)) }),
-    ...(date === undefined ? {} : { date }),
-    ...(description === undefined ? {} : { description }),
-  };
-}
-
-function readRelation(r: XmlElement): LomRelation {
-  const kind = vocabText(path(r, 'kind'));
-  const resource = path(r, 'resource');
-  const description = firstString(resource ? path(resource, 'description') : undefined);
-  return {
-    ...(kind === undefined ? {} : { kind }),
-    identifiers: (resource ? kids(resource, 'identifier') : []).map((i) => {
-      const catalog = path(i, 'catalog');
-      return {
-        ...(catalog ? { catalog: textOf(catalog) } : {}),
-        entry: textOf(path(i, 'entry') ?? i),
-      };
-    }),
-    ...(description === undefined ? {} : { description }),
-  };
-}
-
-/** The extra fields of `lom`, only those the record has. */
-function readExtra(lom: XmlElement): Partial<LomFields> {
-  const out: { -readonly [K in keyof LomFields]?: LomFields[K] } = {};
-  const edu = path(lom, 'educational');
-  const list = (v: string[]): string[] | undefined => (v.length > 0 ? v : undefined);
-  if (edu) {
-    const context = list(some(kids(edu, 'context').map(vocabText)));
-    if (context) out.context = context;
-    const difficulty = vocabText(path(edu, 'difficulty'));
-    if (difficulty) out.difficulty = difficulty;
-    const roles = list(some(kids(edu, 'intendedEndUserRole').map(vocabText)));
-    if (roles) out.endUserRoles = roles;
-    const ages = list(some(kids(edu, 'typicalAgeRange').map(firstString)));
-    if (ages) out.ageRanges = ages;
-    const time = path(edu, 'typicalLearningTime', 'duration');
-    if (time && textOf(time) !== '') out.learningTime = textOf(time);
-  }
-  const tech = path(lom, 'technical');
-  if (tech) {
-    const size = path(tech, 'size');
-    if (size && textOf(size) !== '') out.size = textOf(size);
-    const locations = list(some(kids(tech, 'location').map(textOf)));
-    if (locations) out.locations = locations;
-    const duration = path(tech, 'duration', 'duration');
-    if (duration && textOf(duration) !== '') out.duration = textOf(duration);
-  }
-  const cost = vocabText(path(lom, 'rights', 'cost'));
-  if (cost === 'yes' || cost === 'no') out.cost = cost === 'yes';
-  const contributors = kids(path(lom, 'lifeCycle') ?? lomEl('x'), 'contribute')
-    .map(readContributor)
-    .filter((c) => c.role !== 'author');
-  if (contributors.length > 0) out.contributors = contributors;
-  const schemas = list(
-    some(kids(path(lom, 'metaMetadata') ?? lomEl('x'), 'metadataschema').map(textOf)),
-  );
-  if (schemas) out.metadataSchemas = schemas;
-  const classifications = kids(lom, 'classification').map(readClassification);
-  if (classifications.length > 0) out.classifications = classifications;
-  const annotations = kids(lom, 'annotation').map(readAnnotation);
-  if (annotations.length > 0) out.annotations = annotations;
-  const relations = kids(lom, 'relation').map(readRelation);
-  if (relations.length > 0) out.relations = relations;
-  return out;
-}
 
 // ---- reading ----------------------------------------------------------------------------------------
 
@@ -380,12 +145,6 @@ export function readLom(lom: XmlElement): LomFields {
   return { ...fields, ...readExtra(lom) };
 }
 
-const vcard = (name: string): string => `BEGIN:VCARD\nVERSION:2.1\nFN:${name}\nEND:VCARD`;
-function vcardName(text: string): string {
-  const m = /^FN[^:\n]*:(.*)$/m.exec(text);
-  return (m?.[1] ?? text).trim();
-}
-
 // ---- writing ----------------------------------------------------------------------------------------
 
 /** Replaces the langstring field `cat/name` (the first element holds all strings; others are removed). */
@@ -399,7 +158,7 @@ function setLangString(lom: XmlElement, cat: string, name: string, value: Locali
   if (strings.length === 0) {
     if (first) parent.children = parent.children.filter((c) => c !== first);
   } else if (first) {
-    first.children = strings;
+    applyStrings(first, value);
   } else parent.children.push(lomEl(name, strings));
 }
 
@@ -413,210 +172,6 @@ function setValues(parent: XmlElement, name: string, elements: XmlElement[]): vo
   parent.children = parent.children.filter((c) => !old.includes(c as XmlElement));
   parent.children.splice(Math.min(at, parent.children.length), 0, ...elements);
 }
-
-// ---- the extra fields: writing -------------------------------------------------------------------
-
-/** Stable text of a value (keys in order), to tell whether a field was changed. */
-const canon = (v: unknown): string =>
-  JSON.stringify(v, (_k, x: unknown) =>
-    x && typeof x === 'object' && !Array.isArray(x)
-      ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b)))
-      : x,
-  );
-
-/**
- * Makes the children `name` of `parent` (those that pass `only`) say `items`. An element whose
- * content already reads as an item is kept as it is, with whatever else it holds (a language, an
- * extension element); only new items are built and only items that are gone are removed.
- */
-function reconcile<T>(
-  parent: XmlElement,
-  name: string,
-  items: readonly T[],
-  read: (el: XmlElement) => T,
-  build: (item: T) => XmlElement,
-  only: (el: XmlElement) => boolean = () => true,
-): void {
-  const existing = kids(parent, name).filter(only);
-  const used = new Set<XmlElement>();
-  const result = items.map((item) => {
-    const key = canon(item);
-    const hit = existing.find((e) => !used.has(e) && canon(read(e)) === key);
-    if (hit) {
-      used.add(hit);
-      return hit;
-    }
-    return build(item);
-  });
-  const first = existing[0];
-  const at = first ? parent.children.indexOf(first) : parent.children.length;
-  parent.children = parent.children.filter((c) => !existing.includes(c as XmlElement));
-  parent.children.splice(Math.min(at, parent.children.length), 0, ...result);
-}
-
-const texts = (v: readonly string[] | undefined): string[] => (v ?? []).filter((x) => x !== '');
-const one = (v: string | undefined): string[] => (v === undefined || v === '' ? [] : [v]);
-const langString = (name: string, text: string): XmlElement =>
-  lomEl(name, [lomText('string', text)]);
-const dateEl = (date: string): XmlElement => lomEl('date', [lomText('dateTime', date)]);
-
-function applyExtra(lom: XmlElement, patch: LomPatch, has: (k: keyof LomFields) => boolean): void {
-  const inCategory = (
-    name: string,
-    fields: ReadonlyArray<keyof LomFields>,
-    fill: (cat: XmlElement) => void,
-    willHave: boolean,
-  ): void => {
-    if (!fields.some(has)) return;
-    const cat = category(lom, name, willHave);
-    if (cat) fill(cat);
-  };
-  const edu = ['context', 'difficulty', 'endUserRoles', 'ageRanges', 'learningTime'] as const;
-  inCategory(
-    'educational',
-    edu,
-    (c) => {
-      if (has('context'))
-        reconcile(c, 'context', texts(patch.context), vocabOr, (v) => lomVocab('context', v));
-      if (has('difficulty'))
-        reconcile(c, 'difficulty', one(patch.difficulty), vocabOr, (v) =>
-          lomVocab('difficulty', v),
-        );
-      if (has('endUserRoles'))
-        reconcile(c, 'intendedEndUserRole', texts(patch.endUserRoles), vocabOr, (v) =>
-          lomVocab('intendedEndUserRole', v),
-        );
-      if (has('ageRanges'))
-        reconcile(
-          c,
-          'typicalAgeRange',
-          texts(patch.ageRanges),
-          (e) => firstString(e) ?? '',
-          (v) => langString('typicalAgeRange', v),
-        );
-      if (has('learningTime'))
-        reconcile(
-          c,
-          'typicalLearningTime',
-          one(patch.learningTime),
-          (e) => textOf(path(e, 'duration') ?? e),
-          (v) => lomEl('typicalLearningTime', [lomText('duration', v)]),
-        );
-    },
-    edu.some(
-      (k) =>
-        has(k) && (Array.isArray(patch[k]) ? texts(patch[k] as string[]).length > 0 : !!patch[k]),
-    ),
-  );
-  inCategory(
-    'technical',
-    ['size', 'locations', 'duration'],
-    (c) => {
-      if (has('size')) reconcile(c, 'size', one(patch.size), textOf, (v) => lomText('size', v));
-      if (has('locations'))
-        reconcile(c, 'location', texts(patch.locations), textOf, (v) => lomText('location', v));
-      if (has('duration'))
-        reconcile(
-          c,
-          'duration',
-          one(patch.duration),
-          (e) => textOf(path(e, 'duration') ?? e),
-          (v) => lomEl('duration', [lomText('duration', v)]),
-        );
-    },
-    !!patch.size || texts(patch.locations).length > 0 || !!patch.duration,
-  );
-  inCategory(
-    'rights',
-    ['cost'],
-    (c) => {
-      reconcile(
-        c,
-        'cost',
-        patch.cost === undefined ? [] : [patch.cost ? 'yes' : 'no'],
-        vocabOr,
-        (v) => lomVocab('cost', v),
-      );
-    },
-    patch.cost !== undefined,
-  );
-  inCategory(
-    'lifeCycle',
-    ['contributors'],
-    (c) => {
-      reconcile(
-        c,
-        'contribute',
-        (patch.contributors ?? []).filter((x) => x.role !== '' && x.role !== 'author'),
-        readContributor,
-        (x) =>
-          lomEl('contribute', [
-            lomVocab('role', x.role),
-            ...texts(x.entities).map((e) => lomText('entity', vcard(e))),
-            ...(x.date ? [dateEl(x.date)] : []),
-          ]),
-        (e) => vocabText(path(e, 'role')) !== 'author',
-      );
-    },
-    (patch.contributors ?? []).length > 0,
-  );
-  inCategory(
-    'metaMetadata',
-    ['metadataSchemas'],
-    (c) => {
-      reconcile(c, 'metadataschema', texts(patch.metadataSchemas), textOf, (v) =>
-        lomText('metadataschema', v),
-      );
-    },
-    texts(patch.metadataSchemas).length > 0,
-  );
-  if (has('classifications'))
-    reconcile(lom, 'classification', patch.classifications ?? [], readClassification, (x) =>
-      lomEl('classification', [
-        ...(x.purpose ? [lomVocab('purpose', x.purpose)] : []),
-        ...x.paths.map((p) =>
-          lomEl('taxonPath', [
-            ...(p.source ? [langString('source', p.source)] : []),
-            ...p.taxons.map((t) =>
-              lomEl('taxon', [
-                ...(t.id ? [lomText('id', t.id)] : []),
-                ...(t.entry ? [langString('entry', t.entry)] : []),
-              ]),
-            ),
-          ]),
-        ),
-        ...(x.description ? [langString('description', x.description)] : []),
-        ...texts(x.keywords).map((k) => langString('keyword', k)),
-      ]),
-    );
-  if (has('annotations'))
-    reconcile(lom, 'annotation', patch.annotations ?? [], readAnnotation, (x) =>
-      lomEl('annotation', [
-        ...(x.entity ? [lomText('entity', vcard(x.entity))] : []),
-        ...(x.date ? [dateEl(x.date)] : []),
-        ...(x.description ? [langString('description', x.description)] : []),
-      ]),
-    );
-  if (has('relations'))
-    reconcile(lom, 'relation', patch.relations ?? [], readRelation, (x) =>
-      lomEl('relation', [
-        ...(x.kind ? [lomVocab('kind', x.kind)] : []),
-        lomEl('resource', [
-          ...x.identifiers
-            .filter((i) => i.entry !== '')
-            .map((i) =>
-              lomEl('identifier', [
-                ...(i.catalog ? [lomText('catalog', i.catalog)] : []),
-                lomText('entry', i.entry),
-              ]),
-            ),
-          ...(x.description ? [langString('description', x.description)] : []),
-        ]),
-      ]),
-    );
-}
-
-const vocabOr = (e: XmlElement): string => vocabText(e) ?? '';
 
 /**
  * Applies `patch` to the record in place. A member that is present replaces its field; an empty
@@ -980,6 +535,36 @@ export function addExternalLom(
     children: [],
   });
   return { identifier, messages: check.messages };
+}
+
+/**
+ * Warnings (`cp.lom-multiple`) for the elements of the records of the owner that occur more often
+ * than the LOM profile allows, or a relation without its `kind` or `resource` (md§2.7). The XSD
+ * accepts them, so this is the only guard; nothing is changed.
+ */
+export function checkLomMultiplicity(pkg: QtiPackage, owner: MetadataOwner): PackageMessage[] {
+  const out: PackageMessage[] = [];
+  const own = embeddedLom(metadataOf(pkg, owner, false));
+  const records: Array<[string, XmlElement]> = own ? [['manifest', own]] : [];
+  if (owner !== 'manifest' && !isFileOwner(owner))
+    for (const r of readLomRecords(pkg, owner))
+      if (r.source !== 'manifest') {
+        const lom = externalLom(pkg, r.source)?.root;
+        if (lom) records.push([r.source, lom]);
+      }
+  for (const [source, lom] of records)
+    for (const m of lomMultiplicity(lom))
+      out.push({
+        code: 'cp.lom-multiple',
+        severity: 'warning',
+        params: {
+          owner: owner === 'manifest' ? '' : owner.resource,
+          source,
+          element: m.path,
+          count: String(m.count),
+        },
+      });
+  return out;
 }
 
 // ---- curriculum standards (CSM) -----------------------------------------------------------------------

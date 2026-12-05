@@ -10,10 +10,14 @@ import { uniqueId, type QtiPackage } from './package';
 
 /**
  * Resource types a file can be added with when it is not an item, test or stimulus (impl§6, CP
- * 3.0.1 XSD `imscp:resource/@type`, which lists both): a section file of the test composer and a
- * usage data file.
+ * 3.0.1 XSD `imscp:resource/@type`, which lists all): a section file of the test composer, a
+ * usage data file and an inclusion fragment (impl§6.2, info§2.12).
  */
-export const TYPED_RESOURCE_TYPES = ['imsqti_section_xmlv3p0', 'qtiusagedata/xml'] as const;
+export const TYPED_RESOURCE_TYPES = [
+  'imsqti_section_xmlv3p0',
+  'qtiusagedata/xml',
+  'imsqti_fragment_xmlv3p0',
+] as const;
 export type TypedResourceType = (typeof TYPED_RESOURCE_TYPES)[number];
 
 export interface TypedResource {
@@ -55,7 +59,16 @@ export function addTypedResource(pkg: QtiPackage, init: TypedResource): TypedRes
   if (init.dependencyOf !== undefined) {
     test = getResources(pkg.manifest.root).find((r) => r.identifier === init.dependencyOf);
     if (!test) return fail('cp.resource-unknown', { resource: init.dependencyOf });
-    if (canonicalResourceType(test.type) !== 'imsqti_test_xmlv3p0')
+    const owners =
+      init.type === 'imsqti_fragment_xmlv3p0'
+        ? [
+            'imsqti_item_xmlv3p0',
+            'imsqti_stimulus_xmlv3p0',
+            'imsqti_test_xmlv3p0',
+            'imsqti_section_xmlv3p0',
+          ]
+        : ['imsqti_test_xmlv3p0'];
+    if (!owners.includes(canonicalResourceType(test.type)))
       return fail('cp.typed-resource-not-test', { resource: init.dependencyOf, type: test.type });
   }
   const name = check.to.slice(check.to.lastIndexOf('/') + 1);

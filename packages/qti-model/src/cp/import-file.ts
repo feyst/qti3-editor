@@ -25,6 +25,7 @@ import { addTypedResource } from './typed';
  * | `qti-assessment-test` (ASI)                               | `test`       | `imsqti_test_xmlv3p0`    |
  * | `qti-assessment-section` (ASI)                            | `section`    | `imsqti_section_xmlv3p0` |
  * | `usageData` (`imsqti_usagedata_v3p0`)                     | `usage-data` | `qtiusagedata/xml`       |
+ * | any other element in the ASI namespace (`div`, ...)       | `fragment`   | `imsqti_fragment_xmlv3p0`|
  * | anything else (images, audio, other XML, not XML at all)  | `file`       | none: `finalizePackage` gives it to the resource that uses it |
  *
  * The bytes are stored exactly as given (ADR 0013: nothing of an incoming file is rewritten). A QTI
@@ -34,13 +35,14 @@ import { addTypedResource } from './typed';
  * when `ok` is false.
  */
 
-export type ImportKind = 'item' | 'stimulus' | 'test' | 'section' | 'usage-data' | 'file';
+export type ImportKind =
+  'item' | 'stimulus' | 'test' | 'section' | 'usage-data' | 'fragment' | 'file';
 
 export interface ImportFile {
   /** Package path of the new file (folder and name). */
   readonly path: string;
   readonly bytes: Uint8Array;
-  /** The resource identifier of a test that needs a section or usage data file (PKG-03). */
+  /** The resource identifier of the document that needs a section, usage data or fragment file (PKG-03). */
   readonly dependencyOf?: string;
 }
 
@@ -62,6 +64,7 @@ const RESOURCE_TYPES = {
   test: 'imsqti_test_xmlv3p0',
   section: 'imsqti_section_xmlv3p0',
   'usage-data': 'qtiusagedata/xml',
+  fragment: 'imsqti_fragment_xmlv3p0',
 } as const;
 
 /** The kind of a file by its content. */
@@ -77,6 +80,7 @@ export function detectKind(bytes: Uint8Array): ImportKind {
     if (root.name === 'qti-assessment-stimulus') return 'stimulus';
     if (root.name === 'qti-assessment-test') return 'test';
     if (root.name === 'qti-assessment-section') return 'section';
+    return 'fragment';
   }
   if (root.ns === USAGE_DATA_NAMESPACE && root.name === 'usageData') return 'usage-data';
   return 'file';
@@ -108,7 +112,7 @@ export function importFile(pkg: QtiPackage, init: ImportFile): ImportFileResult 
     };
   }
 
-  if (kind === 'section' || kind === 'usage-data') {
+  if (kind === 'section' || kind === 'usage-data' || kind === 'fragment') {
     const r = addTypedResource(pkg, {
       href: path,
       type: RESOURCE_TYPES[kind],
