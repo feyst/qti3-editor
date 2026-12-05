@@ -101,6 +101,124 @@ Valkuilen:
 - De auteur moet een clone kunnen **voorvertonen** met concrete waarden, en meerdere keren opnieuw
   kunnen trekken; zonder dat zie je niet of de constraint werkt.
 
+## 4. Spec-toets per regel voor plak 3 (2026-12-05)
+Per regel: wat de XSD eist (ASI 3.0.1, `TemplateProcessingDType` e.v.), wat de spec daarbovenop
+eist, en wat de huidige code (werkmap *Before the question*, `scoring/ruleOps.ts`,
+`template/rules.ts`) daar al mee doet. De XSD-proeven c1–c8 zijn nagerekend met
+`spec/tools/validate.mjs` (libxml2).
+
+**Voor alle regels**
+- XSD: `qti-template-processing` heeft 1..n regels uit precies zes soorten:
+  - `qti-set-template-value`, `qti-set-correct-response` en `qti-set-default-value`;
+  - `qti-template-condition`;
+  - `qti-template-constraint`;
+  - `qti-exit-template`.
+
+  Er is geen fragment, lookup of `xi:include` zoals in response processing: de werkmap mag in
+  dialect `template` dus nooit *Group*, *Look up* of een include aanbieden of schrijven. Een lege
+  `qti-template-processing` is ongeldig (c2); `withTemplateRules` laat het element dan al weg.
+- Een expressie in een templateregel "must not refer to the value of a response variable or outcome
+  variable. It may only refer to the values of the template variables" (`info§6.50`). De XSD dwingt
+  dat niet af: c6 (`qti-variable identifier="RESPONSE"` in `qti-set-template-value`) is geldig.
+  - Nu geeft `envOf(root)` de formule alle declaraties. In template-formules horen alleen
+    templatevariabelen en vaste waarden.
+  - **Open in de spec**: `qti-correct`/`qti-default` (lezen de sleutel of default van een response,
+    niet "the value") en contextvariabelen zoals `QTI_CONTEXT`. Advies: niet aanbieden, wel bewaren
+    bij lezen.
+  - Toetsexpressies nooit (EXPR-02).
+- De regels lopen in volgorde; een gewijzigde variabele heeft in de volgende regels de nieuwe waarde
+  (`info§6.50`). Template processing draait één keer, vlak voor de eerste poging (impl§3.7.4).
+
+**If / Otherwise if / Otherwise** (`qti-template-condition`, `info§5.149`, `§5.154`, `§5.153`)
+- XSD:
+  - precies één `qti-template-if` als eerste, dan `qti-template-else-if` 0..n, dan
+    `qti-template-else` 0..1 als laatste. Een Otherwise zonder If is ongeldig (c4);
+  - in een If of Otherwise if staat eerst precies één expressie en dan 0..n regels. Lege takken zijn
+    geldig (c3);
+  - Otherwise bevat alleen regels (0..n).
+- Spec: de expressie is boolean en single (RP-03). NULL telt als niet-waar: dan door naar de
+  volgende tak. Nesten mag onbeperkt.
+- UI-eisen:
+  - Otherwise alleen aanbieden als er nog geen is;
+  - Otherwise if nooit na Otherwise;
+  - een If met een conceptvoorwaarde schrijft de hele condition niet (`ruleOk`).
+
+  `moveRule` en `deleteRows` bewaken dit al (`branchCannotMove`, `useIfRow`).
+
+**Draw again** (`qti-template-constraint`, `info§5.150`, impl§3.7.4, ADR 0014 punt 6)
+- XSD: precies één expressie; een lege constraint is ongeldig (c7). Een concept wordt dus niet
+  geschreven (`ruleOk` doet dat al).
+- Spec:
+  - de expressie is boolean en single;
+  - bij onwaar of NULL krijgen de templatevariabelen hun default en begint template processing
+    opnieuw. Dat herhaalt zich tot de expressie waar is of het maximum is bereikt (100, ADR 0014);
+  - **na het maximum** gelden de defaults uit de declaraties, en daarna "processing then continues
+    with the next rule after the constraint". Regels ná de constraint draaien dus wél, met de
+    defaults. De ∅-melding moet dat zeggen, niet "niets gaat door";
+  - "It is the responsibility of the author to provide default values for any variables assigned
+    under a qti-template-constraint". Voorstel: een waarschuwing als een templatevariabele vóór een
+    constraint wordt gezet en geen `qti-default-value` heeft.
+- **Alleen direct in `qti-template-processing`**: "may occur anywhere as a child of
+  qti-template-processing. It may not be used as a child of any other element" (`info§5.150`).
+  - De XSD staat hem ook in een If of Otherwise toe (c1 is geldig). Hier is de spec dus strenger,
+    en de editor volgt de spec.
+  - Nu kan de werkmap een constraint in een tak zetten: `insertRule` met de cursor in een tak, en
+    `moveRule 'in'`. Eis:
+    - *Draw again* met de cursor in een tak komt direct ná de buitenste condition op het topniveau,
+      met een melding;
+    - *Move in* weigert met een reden;
+    - een gelezen geneste constraint blijft staan (ADR 0013) en krijgt een melding. Daarvoor is een
+      catalogusregel nodig (voorstel TPL-03, error).
+- Meerdere constraints mogen. Twee achter elkaar zijn gelijk aan één met `and`.
+
+**Set correct answer** (`qti-set-correct-response`, `info§6.50.5`, `§5.130`)
+- XSD: `identifier` is verplicht, en er volgt precies één expressie.
+- Spec:
+  - het doel is een **responsevariabele** (TPL-01);
+  - de expressie heeft hetzelfde base-type en dezelfde cardinality als de declaratie (`§5.130.2`).
+    Integer en float worden niet stil omgezet; dat moet met `qti-truncate`, `qti-round` of
+    `qti-integer-to-float` (`§5.130`);
+  - de nieuwe sleutel vervangt voor deze clone `qti-correct-response`, en `qti-correct` in de
+    scoring leest hem (impl§3.7.4).
+- Hoort bij: AUTH-17 (vaste sleutel in een variërende vraag) en, bij een float-sleutel, ADR 0029 §2d.
+- Nu controleert `checkValueText` de formule niet tegen het type van het doel. TPL-01 vangt dat pas
+  in de problemenlijst. Eis: bij invoer toetsen tegen base-type en cardinality van het gekozen doel,
+  met de reden.
+
+**Set starting value** (`qti-set-default-value`, `info§6.50.4`, `§5.130`)
+- XSD: zoals hierboven.
+- Spec:
+  - het doel is een **response- of outcomevariabele**, géén templatevariabele (TPL-01). De default
+    van een templatevariabele staat in de declaratie, of in `qti-template-default` op de item-ref;
+  - typeregel als hierboven.
+- Wat het doet:
+  - bij een outcome is dit de waarde waarop hij vóór elke response processing wordt teruggezet bij
+    een niet-adaptief item (`info§2.5`, `§2.2.2.3`). Bij een adaptief item is het alleen de
+    beginwaarde;
+  - bij een response is het de beginwaarde van de interactie.
+  - Meer zegt de spec niet.
+- `templateTargets(…, 'default')` geeft response en outcome: dat klopt.
+
+**Stop** (`qti-exit-template`, `info§6.50.2`)
+- XSD: leeg element zonder inhoud (c8). Het mag overal staan waar een regel mag: op het topniveau,
+  in een If, Otherwise if of Otherwise.
+- Spec: "terminates template processing immediately". Regels erna draaien niet, ook geen constraint
+  erna: die wordt dan niet getoetst.
+- Voorstel (keuze, geen spec-eis): een opmerking op de rij als een Stop op het topniveau staat en er
+  nog regels volgen ("Rules after Stop never run").
+
+**Codecommentaar**
+- De paragraafnummers in de kop van `packages/editor/src/template/rules.ts` kloppen niet; die
+  nummers horen bij andere klassen. Juist zijn:
+  - `qti-template-processing` `§5.156`;
+  - `qti-template-condition` `§5.149`;
+  - `qti-template-constraint` `§5.150`;
+  - `qti-set-template-value` `§5.130`/`§6.50.1`;
+  - `qti-set-correct-response` `§6.50.5`;
+  - `qti-set-default-value` `§6.50.4`;
+  - `qti-exit-template` `§6.50.2`.
+- In `scoring/rules.ts:27` moet "info 5.110 and 5.131" worden: "info §4.6 (ResponseProcessing) en §5.156 (TemplateProcessing)".
+
 ## Validatieregels die deze stap raakt
 TPL-01, TPL-02, SHOW-01, SHOW-02, PV-01, RP-03 (voorwaarden boolean), EXPR-01, EXPR-02, DECL-01,
 DECL-02, VAL-01, PCI-02.

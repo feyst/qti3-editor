@@ -1,6 +1,6 @@
 # 0046 — Toets-samensteller (ontwerpstap 8)
 
-Datum: 2026-12-04 · Status: besloten (team, op advies van de jury); aanvulling bp 5 besloten door de lead 2026-12-05
+Datum: 2026-12-04 · Status: besloten (team, op advies van de jury); aanvulling bp 5 besloten door de lead 2026-12-05; correctie bp 3 (printed variable in de tekst) door de lead 2026-12-05
 
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
@@ -113,6 +113,13 @@ TestRubricBlockDType, info§5.160; `qti-stylesheet`, info§7.36).
     verplicht;
   - inhoud: `qti-stylesheet*`, `qti-content-body`, `qti-catalog-info?`, `qti-printed-variable?`. De
     printed variable is hier één los kind ná de tekst, niet in de tekst;
+  - **Correctie (lead, 2026-12-05)** op de vorige regel: die was te stellig. Naast het losse kind ná
+    de tekst mag `qti-printed-variable` ook ín de tekst staan, binnen een `<p>`, `<span>` of ander
+    HTML-element (HTMLTextDType/DivDType; voorbeeld impl§4.8.4 "Your score is …"). Alleen direct in
+    `qti-content-body` mag hij niet (TestRubricBlockContentBodyDType; daarop doelt info§5.161). Besluit:
+    de rubric-pagina en test feedback staan een printed variable in de tekst toe, met een keuzelijst
+    van de toets-outcomes. Een alinea met een printed variable wordt altijd als expliciete `<p>`
+    geschreven;
   - rubric blocks mogen niet genest worden;
   - de plaats in de XSD-volgorde: bij de toets na `qti-stylesheet` en vóór de parts; bij een part of
     sectie na tijd en selectie, vóór de kinderen.
