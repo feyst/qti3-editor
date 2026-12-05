@@ -695,6 +695,48 @@ export function createController(deps: ControllerDeps) {
     return false;
   }
 
+  /**
+   * The errors that stop an export, split into what the author's changes made and what was wrong
+   * when the item arrived (ADR 0013, supplement of 2026-12-05). The list itself is the page's own.
+   */
+  function exportErrors(): { fresh: Problem[]; inherited: Problem[] } {
+    const current = doc();
+    if (!current) return { fresh: [], inherited: [] };
+    const errors = problemsOf(current).filter((p) => p.severity === 'error');
+    const left = new Map<string, number>();
+    for (const p of page.newInvalid(current.id)) left.set(p.ruleId, (left.get(p.ruleId) ?? 0) + 1);
+    const fresh: Problem[] = [];
+    const inherited: Problem[] = [];
+    for (const p of errors) {
+      const n = left.get(p.ruleId) ?? 0;
+      if (n > 0) {
+        left.set(p.ruleId, n - 1);
+        fresh.push(p);
+      } else inherited.push(p);
+    }
+    return { fresh, inherited };
+  }
+
+  /** "Export item…": the item as XML, after the gate of {@link guardExport} (ADR 0013). */
+  function exportItem(): void {
+    const current = doc();
+    if (!current || !guardExport()) return;
+    const item = page.currentItem(current.id);
+    if (!item) return;
+    const name = suggestedNameFor(current.id).replaceAll(/[^\w.-]+/g, '-') || 'item';
+    const url = URL.createObjectURL(
+      new Blob([itemToXml(item)], { type: 'application/xml;charset=utf-8' }),
+    );
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${name}.xml`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    announce(editorT('page.export.itemDone', { name: `${name}.xml` }));
+  }
+
   function saveAs(): void {
     if (doc() && env.canSaveInPlace) state().setDialog({ kind: 'save' });
   }
@@ -907,6 +949,8 @@ export function createController(deps: ControllerDeps) {
     save,
     saveAs,
     guardExport,
+    exportErrors,
+    exportItem,
     requestClose,
     closeNow,
     suggestedName,

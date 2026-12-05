@@ -35,6 +35,13 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   if (env.canSaveInPlace) bind('file.openFolder', () => void c.openPackage('folder'));
   bind('file.save', () => void c.save(), hasDoc);
   bind(
+    'file.export.item',
+    () => {
+      c.exportItem();
+    },
+    hasDoc,
+  );
+  bind(
     'view.readAloud',
     () => {
       toggleReadAloud();

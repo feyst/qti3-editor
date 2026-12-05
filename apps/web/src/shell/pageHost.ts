@@ -20,7 +20,7 @@ import {
   type PciSaveDiff,
   type Situation,
 } from '@qti3-editor/editor';
-import type { ItemDocument } from '@qti3-editor/qti-model';
+import { validation, type ItemDocument } from '@qti3-editor/qti-model';
 import { undoDepth } from '@tiptap/pm/history';
 import type { EditorState } from '@tiptap/pm/state';
 import { applyAttrs, itemToXml } from './itemModel';
@@ -35,6 +35,10 @@ interface PageSession {
   editor: PageEditor | null;
   /** The editor state while the page is not shown (switching views keeps the undo history). */
   state: EditorState | null;
+  /** The item as it arrived. */
+  opened: ItemDocument;
+  /** Made on first use from `opened` (a package of many items must not validate all on opening). */
+  inherited: validation.InvalidQtiBaseline | null;
   /** A command to run as soon as the page is mounted (a new item that starts with a question). */
   pending: { id: PageCommandId; args?: Record<string, unknown> } | null;
   // ---- 3c pci ----
@@ -91,6 +95,8 @@ export function createPageHost(deps: PageHostDeps) {
       item,
       editor: null,
       state: null,
+      opened: item,
+      inherited: null,
       pending,
       baseline:
         text === null || written === null
@@ -303,6 +309,15 @@ export function createPageHost(deps: PageHostDeps) {
     session.editor = null;
   }
 
+  /** The errors the author's changes made, apart from what was wrong when the item arrived. */
+  function newInvalid(docId: string): validation.Problem[] {
+    const session = sessions.get(docId);
+    const now = currentItem(docId);
+    if (!session || !now) return [];
+    session.inherited ??= validation.invalidQtiBaseline(session.opened);
+    return validation.newInvalidQti(session.inherited, now);
+  }
+
   function forget(docId: string): void {
     unmount(docId);
     window.clearTimeout(timers.get(docId));
@@ -426,6 +441,7 @@ export function createPageHost(deps: PageHostDeps) {
     register,
     has,
     currentItem,
+    newInvalid,
     editItem,
     stepItem,
     canStepItem,

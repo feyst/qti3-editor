@@ -11,6 +11,13 @@ export function ExportBlockedDialog() {
   const { env, controller, store } = useShell();
   const doc = useShellState((s) => activeDoc(s));
   const errors = doc ? controller.problemsOf(doc).filter((p) => p.severity === 'error') : [];
+  // What the author's changes made, apart from what was wrong when the item arrived (ADR 0013).
+  const { fresh, inherited } = doc ? controller.exportErrors() : { fresh: [], inherited: [] };
+  const groups = [
+    { key: 'fresh', title: editorT('page.export.fresh'), list: fresh },
+    { key: 'inherited', title: editorT('page.export.inherited'), list: inherited },
+  ].filter((g) => g.list.length > 0);
+  const split = groups.length > 1;
   const close = () => {
     store.getState().setDialog(null);
   };
@@ -38,13 +45,20 @@ export function ExportBlockedDialog() {
       dialogId="export-blocked"
     >
       <p>{editorT('page.a11y.export.intro')}</p>
-      <ul className="qe-a11y-export-list" data-export-errors>
-        {errors.map((p) => (
-          <li key={p.id}>
-            {p.message} <span className="qe-prop-hint">{p.place}</span>
-          </li>
+      <div data-export-errors>
+        {groups.map((g) => (
+          <section key={g.key} data-export-group={g.key}>
+            {split ? <h3 className="qe-prop-hint">{g.title}</h3> : null}
+            <ul className="qe-a11y-export-list">
+              {g.list.map((p) => (
+                <li key={p.id}>
+                  {p.message} <span className="qe-prop-hint">{p.place}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
     </ShellDialog>
   );
 }

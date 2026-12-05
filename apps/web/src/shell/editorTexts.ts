@@ -273,6 +273,9 @@ export const APP_TEXTS = {
   'page.props.scoring.margin.invalid': 'Use one or two numbers of zero or more.',
   'page.props.scoring.margin.lower': 'Lowest value counts',
   'page.props.scoring.margin.upper': 'Highest value counts',
+  'page.export.itemDone': 'Exported {{name}}.',
+  'page.export.fresh': 'Made by your changes',
+  'page.export.inherited': 'Already wrong when the item arrived',
   'page.props.scoring.storedIn': 'Stored in',
   'page.props.scoring.rubric': 'For the scorer',
   'page.props.scoring.rubricHelp':
