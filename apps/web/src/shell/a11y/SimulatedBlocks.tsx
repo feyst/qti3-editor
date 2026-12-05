@@ -1,0 +1,56 @@
+import { useMemo } from 'react';
+import { useShell } from '../context';
+import { editorT } from '../editorTexts';
+import type { Doc } from '../store';
+import { supportLabel } from './simulateLabels';
+import { blockText, PRESETS, simulate, type SimProfile } from './simulate';
+
+/**
+ * The blocks of the item as a student with these supports gets them (ADR 0043, Simulate PNP):
+ * the text of each block with the alternatives that apply, and what a voice would say. A pure
+ * view on `readAs`; it keeps no state and writes nothing, so the preview can put it next to the
+ * question with the supports it keeps in the sitting.
+ */
+export function SimulatedBlocks({
+  doc,
+  supports,
+  profile,
+}: {
+  doc: Doc;
+  supports: readonly string[];
+  /** The rest of the profile (reader, language, emphasis); the supports win over its own. */
+  profile?: Partial<SimProfile>;
+}) {
+  const { controller } = useShell();
+  const item = controller.page.currentItem(doc.id);
+  const p = useMemo<SimProfile>(
+    () => ({ ...PRESETS.nothing, ...profile, supports }),
+    [profile, supports],
+  );
+  const result = useMemo(() => (item ? simulate(item, p) : null), [item, p]);
+  if (!result) return null;
+  return (
+    <ol className="qe-a11y-blocks" data-simulated-blocks>
+      {result.blocks.map((b) => (
+        <li key={b.index} data-simulated-block={b.index}>
+          <p>{blockText(b.element)}</p>
+          {b.cards.map((c, i) => (
+            <p key={i} className="qe-a11y-hint" data-simulated-card={c.support}>
+              <strong>{supportLabel(c.support)}</strong>
+              {c.word !== '' ? ` (${editorT('a11y.simulate.forWord', { word: c.word })})` : ''}
+              {': '}
+              {c.text !== '' ? c.text : editorT('a11y.simulate.file', { file: c.file })}
+            </p>
+          ))}
+          {p.reader !== '' ? (
+            <p className="qe-a11y-hint" data-simulated-spoken>
+              <strong>{editorT('a11y.simulate.spoken')}</strong>
+              {': '}
+              {b.quietBlock ? editorT('a11y.simulate.notRead') : b.spoken}
+            </p>
+          ) : null}
+        </li>
+      ))}
+    </ol>
+  );
+}

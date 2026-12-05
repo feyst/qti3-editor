@@ -42,4 +42,10 @@ export const SIMULATE_TEXTS = {
   'a11y.simulate.file': 'File {{file}}',
   'a11y.simulate.forWord': 'For “{{word}}”',
   'a11y.simulate.toolsHeading': 'Tools',
+  'a11y.voice.title': 'The voice reads',
+  'a11y.voice.block': 'Block {{n}}',
+  'a11y.voice.isReadAs': 'is read as',
+  'a11y.voice.skipped': 'skipped',
+  'a11y.voice.notRead': 'not read aloud',
+  'a11y.voice.none': 'This item has nothing for a voice to read.',
 } as const;

@@ -1,3 +1,4 @@
+import { readCatalogs, supportLabelKey } from '@qti3-editor/editor';
 import {
   readAs,
   readAsMessagesEn,
@@ -103,6 +104,21 @@ export function simulate(item: ItemDocument, p: SimProfile): ReadAsResult {
     ...(p.lang ? { lang: p.lang } : {}),
     keywordEmphasis: p.emphasis,
     tools: p.tools,
+  });
+}
+
+/**
+ * The supports that do something in this item: those with a card in a catalog, with the label key
+ * the dialog uses (`supportLabelKey`). The list the preview offers under Properties of the sitting.
+ */
+export function supportsInItem(
+  item: ItemDocument,
+): { support: string; labelKey: string; params?: { name: string } }[] {
+  const seen = new Set<string>();
+  for (const cat of readCatalogs(item)) for (const card of cat.cards) seen.add(card.support);
+  return [...seen].map((support) => {
+    const { key, params } = supportLabelKey(support);
+    return { support, labelKey: key, ...(params ? { params } : {}) };
   });
 }
 
