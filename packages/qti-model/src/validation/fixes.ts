@@ -6,7 +6,7 @@
  * user. `all` marks fixes that are safe to apply to every problem of the rule at once.
  *
  * Rules with fixes: ALT-01, MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01,
- * AUTH-16, BIND-03, FB-01 (only `identifier-never-set`).
+ * AUTH-16, BIND-03, PKG-07, FB-01 (only `identifier-never-set`).
  */
 import type { ModelMessage } from '../messages';
 import type { XmlDocument, XmlElement } from '../xml/nodes';
@@ -211,6 +211,12 @@ const MAKERS: Readonly<Record<string, Maker>> = {
       }),
     ];
   },
+  'PKG-07': () => [
+    def('remove', 'PKG-07', (el, doc) => {
+      remove(doc, el);
+      return undefined;
+    }),
+  ],
   'EXT-01': (el, _doc, problem) => {
     const name = String(problem.params['attribute'] ?? '');
     const off = def(
@@ -337,6 +343,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.ARIA-02.remove-role': 'Take the role off',
   'fix.OUTCOME-01.move-into-range': 'Make it {value}',
   'fix.OUTCOME-01.remove-mastery': 'Take the mastery value off',
+  'fix.PKG-07.remove': 'Remove the element from the file metadata',
   'fix.EXT-01.lang-to-xml-lang': 'Make "{value}" the language of the question',
   'fix.EXT-01.remove-attribute': 'Take it off',
   'fix.AUTH-16.set-language': 'Set the language',

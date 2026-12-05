@@ -136,6 +136,20 @@ describe('section scores (ADR 0037 §2)', () => {
   });
 });
 
+describe('section-ref in jumps (info§7.5)', () => {
+  it('[info§7.5] a skipped qti-assessment-section-ref is a section (a leaf), not an item', () => {
+    const t = parseXml(
+      plain(
+        sec('S_A', ['q1']) +
+          `<qti-assessment-section-ref identifier="R1" href="r1.xml"/>` +
+          sec('S_C', ['q6']),
+      ),
+    ).root;
+    expect(rp.jumpTargets(t, 'S_A')).toContain('R1');
+    expect(rp.jumpSkips(t, 'S_A', 'S_C')).toEqual({ sections: ['R1'], items: [], parts: [] });
+  });
+});
+
 describe('path rules and jumps (info§2.8.3.2)', () => {
   it('[info§2.8.3.2] build and read a rule; a formula of your own is null', () => {
     const el = rp.buildPathRule('branch-rule', { outcome: 'SCORE_S_A', op: 'lt', value: 3 }, 'S_C');
@@ -192,6 +206,11 @@ describe('path rules and jumps (info§2.8.3.2)', () => {
       sections: [],
       items: ['q4', 'q5'],
       parts: [],
+    });
+    expect(rp.jumpSkips(test, 'S_A', 'EXIT_TEST')).toEqual({
+      sections: ['S_B', 'S_C', 'S_X'],
+      items: ['q3', 'q4', 'q5', 'q6', 'q9'],
+      parts: ['P2'],
     });
     expect(rp.jumpSkips(test, 'S_A', 'EXIT_TESTPART').items).toEqual(['q3', 'q4', 'q5', 'q6']);
   });

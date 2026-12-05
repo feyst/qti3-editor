@@ -126,6 +126,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'Mapping float values is unreliable because floats are compared exactly.',
   'validation.MAP-01.invalid-map-key': 'The key "{key}" is not a valid {baseType}.',
   'validation.MAP-01.duplicate-map-key': 'The key "{key}" is mapped more than once.',
+  'validation.PKG-07.foreign-element':
+    'The metadata of the file "{path}" (resource {resource}) contains {element}, which the package schema does not know.',
   'validation.DECL-03.undeclared': 'The variable "{identifier}" is not declared.',
   'validation.DECL-03.not-a-response':
     '"{identifier}" is declared, but not as a response variable; {element} needs a response variable.',

@@ -517,8 +517,8 @@ export function jumpTargets(test: XmlElement, ownerId: string): string[] {
  * What a jump skips, statically: the sections that lie wholly between the owner and the target
  * and every item ref between them, within the same part. For a part owner the skipped parts are
  * in `parts` (with their sections and items). `EXIT_SECTION` skips the rest of the enclosing
- * section, `EXIT_TESTPART` and `EXIT_TEST` the rest of the part (`EXIT_TEST` also skips later
- * parts, which are not listed).
+ * section, `EXIT_TESTPART` the rest of the part, `EXIT_TEST` also all later parts (in `parts`, with
+ * their sections and items).
  */
 export function jumpSkips(
   test: XmlElement,
@@ -530,16 +530,17 @@ export function jumpSkips(
   const at = flat.findIndex((e) => e.id === ownerId);
   const owner = flat[at];
   if (!owner) return none;
-  let from = owner.end;
+  const from = owner.end;
   let to: number;
   if (target === 'EXIT_SECTION') {
     let s = owner.parent;
     while (flat[s] && flat[s]?.kind === 'item') s = flat[s]?.parent ?? -1;
     to = flat[s]?.end ?? from;
-  } else if (target === 'EXIT_TESTPART' || target === 'EXIT_TEST') {
+  } else if (target === 'EXIT_TEST') {
+    to = flat.length;
+  } else if (target === 'EXIT_TESTPART') {
     const part = flat[partOf(flat, at)];
     to = owner.kind === 'part' ? owner.end : (part?.end ?? from);
-    if (owner.kind === 'part') from = owner.end;
   } else {
     const t = flat.findIndex((e, i) => e.id === target && i >= owner.end);
     if (t < 0) return none;
@@ -548,7 +549,8 @@ export function jumpSkips(
   const out = { sections: [] as string[], items: [] as string[], parts: [] as string[] };
   flat.slice(from, to).forEach((e) => {
     // A section that holds the target (or ends after the range) is only partly skipped.
-    if (e.kind === 'item') out.items.push(e.id);
+    if (isQ(e.el, 'assessment-section-ref')) out.sections.push(e.id);
+    else if (e.kind === 'item') out.items.push(e.id);
     else if (e.end <= to) (e.kind === 'part' ? out.parts : out.sections).push(e.id);
   });
   return out;

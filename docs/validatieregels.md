@@ -88,6 +88,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [PKG-04](#pkg-04) | Identifier in metadata en item stemmen overeen | lom:general/lom:identifier, lom:general/lom:title in de resource-metadata | spec | error | – |
 | [PKG-05](#pkg-05) | Veilig importeren | import van elk XML-bestand en elk zip-bestand | spec | error | opmerking |
 | [PKG-06](#pkg-06) | Taal in de LOM-metadata ontbreekt of is onvolledig | lom:lom in manifest/metadata en in resource/metadata | spec | warning | – |
+| [PKG-07](#pkg-07) | Vreemd element in de metadata van een bestand | imscp:file/imscp:metadata in het manifest | spec | error | opmerking |
 | [TEST-08](#test-08) | Geen lege secties | qti-assessment-section | spec | error | – |
 | [TEST-09](#test-09) | Sprong op punten in een simultaan test part | qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-asses… | spec | warning | – |
 | [LANG-01](#lang-01) | lang en xml:lang spreken elkaar niet tegen | de 117 elementen met zowel lang als xml:lang | spec | warning | – |
@@ -932,6 +933,18 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: warning
 - specRef: `md§2.7.1.3#Gen3`, `md§2.7#LOM`
 - Bron: md-bind, editor (ADR 0038, 0041)
+
+## PKG-07
+
+**Vreemd element in de metadata van een bestand.** imscp:file/imscp:metadata (FileMetadataDType) laat alleen elementen uit een andere namespace dan die van CP toe, met processContents="strict": 'the namespace for the imported element must be defined in the instance, and the schema must be imported' (CP 3.0.1-XSD, grpStrict.any). Een element is dus alleen geldig als het schema van zijn namespace in de CP-XSD geïmporteerd is: LOM, CSM, QTI-metadata of CP-extensie. Een element zonder namespace, uit de CP-namespace zelf of uit een andere namespace maakt het manifest XSD-ongeldig. De editor bewaart zo'n element verliesvrij en gooit het nooit stil weg; de auteur haalt het weg (ADR 0051 herstel 4, aanvulling ADR 0013 van 2026-12-05).
+
+- Context: imscp:file/imscp:metadata in het manifest
+- Controle: `voor elk element-kind e van resource/file/metadata: namespace(e) = ∅ of namespace(e) ∉ {LOM, CSM, QTI-metadata, CP-extensie} ⇒ error 'foreign-element' op e (parameters: resource = resource/@identifier, path = file/@href, element = {ns}local). Een element uit een geïmporteerde namespace dat daar niet als globaal element bestaat, valt hier buiten: dat meldt de XSD-validatie zelf.`
+- Categorie: spec
+- Ernst: error
+- specRef: `impl§6#h.5esb962k7g83`
+- Bron: xsd (cp-3.0.1: FileMetadataDType, grpStrict.any: xs:any namespace="##other" processContents="strict"), editor (ADR 0051, 0013)
+- **Correctie (opmerking):** Een gewone XSD-eis: libxml2 en Xerces melden beide de fout (nagerekend: 'No matching global element declaration available, but demanded by the strict wildcard' / cvc-complex-type.2.4.c). De regel staat hier zodat de melding per element de fix Remove krijgt en Export en Check package blokkeren; Save niet (ADR 0013).
 
 ## TEST-08
 

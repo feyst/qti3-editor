@@ -749,6 +749,19 @@ describe('validation rules (catalog cases)', () => {
       'PKG-06 negative: manifest LOM covers the union of the languages of all documents; empty xml:lang does not count',
     );
   });
+  it('[impl§6#h.5esb962k7g83] PKG-07 positive: LOM in file metadata is a known namespace', () => {
+    runCase('PKG-07 positive: LOM in file metadata is a known namespace');
+  });
+  it('[impl§6#h.5esb962k7g83] PKG-07 negative: an element from another namespace, and one without a namespace, in file metadata', () => {
+    runCase(
+      'PKG-07 negative: an element from another namespace, and one without a namespace, in file metadata',
+    );
+  });
+  it('[impl§6#h.5esb962k7g83] PKG-07 deviation: QTI metadata in file metadata is an imported namespace: not reported here (the XSD judges its content)', () => {
+    runCase(
+      'PKG-07 deviation: QTI metadata in file metadata is an imported namespace: not reported here (the XSD judges its content)',
+    );
+  });
   it('[md§2.7#LOM | info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier] PKG-04 positive: metadata identifier and title equal those of the item', () => {
     runCase('PKG-04 positive: metadata identifier and title equal those of the item');
   });

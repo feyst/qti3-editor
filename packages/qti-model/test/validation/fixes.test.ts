@@ -173,3 +173,18 @@ describe('fixes per rule (design 11 C, finding 9)', () => {
     expect(applyFix(doc, aria, 'remove-role').document).toBe(doc);
   });
 });
+
+describe('PKG-07 fix: remove a foreign element from file metadata', () => {
+  const CP = 'http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1';
+  const manifest = `<manifest xmlns="${CP}" identifier="m"><organizations/><resources><resource identifier="a" type="imsqti_item_xmlv3p0" href="a.xml"><file href="a.xml"><metadata><x:one xmlns:x="urn:e"/><x:two xmlns:x="urn:e"/></metadata></file></resource></resources></manifest>`;
+
+  it('[impl§6] removes exactly the element of the problem, one at a time, leaving the input untouched', () => {
+    const first = fixes(manifest, 'PKG-07', 'remove');
+    expect(first.offered).toEqual(['remove']);
+    expect(first.after).not.toContain('x:one');
+    expect(first.after).toContain('x:two');
+    const second = fixes(first.after, 'PKG-07', 'remove');
+    expect(second.after).not.toContain('x:two');
+    expect(problemsOf(second.after, 'PKG-07')).toEqual([]);
+  });
+});

@@ -263,6 +263,47 @@ export const packageCases: RuleCase[] = [
     },
     expect: ['lom-language-incomplete'],
   },
+  // PKG-07
+  {
+    rule: 'PKG-07',
+    polarity: 'positive',
+    name: 'LOM in file metadata is a known namespace',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(
+          '<resource identifier="a" type="imsqti_item_xmlv3p0" href="a.xml"><file href="a.xml"><metadata><lom:lom><lom:general><lom:language>en</lom:language></lom:general></lom:lom></metadata></file></resource>',
+        ),
+        'a.xml': itemDoc(),
+      },
+    },
+  },
+  {
+    rule: 'PKG-07',
+    polarity: 'negative',
+    name: 'an element from another namespace, and one without a namespace, in file metadata',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(
+          '<resource identifier="a" type="imsqti_item_xmlv3p0" href="a.xml"><file href="a.xml"><metadata><x:note xmlns:x="urn:example">n</x:note><note xmlns="">m</note></metadata></file></resource>',
+        ),
+        'a.xml': itemDoc(),
+      },
+    },
+    expect: ['foreign-element', 'foreign-element'],
+  },
+  {
+    rule: 'PKG-07',
+    polarity: 'deviation',
+    name: 'QTI metadata in file metadata is an imported namespace: not reported here (the XSD judges its content)',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(
+          '<resource identifier="a" type="imsqti_item_xmlv3p0" href="a.xml"><file href="a.xml"><metadata><qtm:qtiMetadata xmlns:qtm="http://www.imsglobal.org/xsd/imsqti_metadata_v3p0"/></metadata></file></resource>',
+        ),
+        'a.xml': itemDoc(),
+      },
+    },
+  },
   // PKG-04
   {
     rule: 'PKG-04',

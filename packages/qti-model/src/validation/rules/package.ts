@@ -1,3 +1,5 @@
+import { languageGap, languagesUsed } from '../../cp/languages';
+import { findForeignFileMetadata } from '../../cp/manifest';
 import { QTI_ASI_NAMESPACE } from '../../namespaces';
 import type { XmlDocument, XmlElement } from '../../xml/nodes';
 import { attr, isQ, kids, qDescendants, textOf } from '../context';
@@ -357,16 +359,6 @@ export const PKG_04 = defineRule({
 
 // ---- PKG-06 -------------------------------------------------------------------------------------
 
-/** The non-empty xml:lang values in use in a document (root and descendants), as written. */
-function languagesIn(doc: XmlDocument): string[] {
-  const out = new Set<string>();
-  for (const el of [doc.root, ...qDescendants(doc.root)]) {
-    const v = attr(el, 'xml:lang')?.trim();
-    if (v) out.add(v);
-  }
-  return [...out];
-}
-
 /**
  * PKG-06 (md§2.7.1.3): the LOM record of a manifest or resource has one `general/language` value
  * for each language the associated documents use. No LOM record: no report (metadata is optional
@@ -390,7 +382,7 @@ export const PKG_06 = defineRule({
         report(lom, 'lom-language-missing', { languages: used.join(' ') });
         return;
       }
-      const missing = used.filter((u) => !declared.includes(u.toLowerCase()));
+      const missing = languageGap(declared, used);
       if (missing.length > 0)
         report(lom, 'lom-language-incomplete', { languages: missing.join(' ') });
     };
@@ -399,14 +391,33 @@ export const PKG_06 = defineRule({
     // The manifest record covers every QTI document of the package.
     const all = new Set<string>();
     for (const doc of pkg.documents.values())
-      if (isQ(doc.root)) for (const l of languagesIn(doc)) all.add(l);
+      if (isQ(doc.root)) for (const l of languagesUsed(doc)) all.add(l);
     for (const lom of loms(ctx.root)) check(lom, [...all]);
     for (const r of resourcesOf(ctx.root)) {
       const docPath = r.href === undefined ? undefined : resolvePackagePath(undefined, r.href);
       const doc = docPath === undefined ? undefined : pkg.documents.get(docPath);
       if (!doc || !isQ(doc.root)) continue;
-      for (const lom of loms(r.el)) check(lom, languagesIn(doc));
+      for (const lom of loms(r.el)) check(lom, languagesUsed(doc));
     }
+  },
+});
+
+/**
+ * PKG-07 (CP 3.0.1 XSD, `FileMetadataDType`: `##other`, `processContents="strict"`): a foreign
+ * element in `file/metadata` is only valid when its schema is imported. The editor keeps it and the
+ * author removes it (ADR 0051, ADR 0013): this blocks export, never Save.
+ */
+export const PKG_07 = defineRule({
+  id: 'PKG-07',
+  scopes: ['manifest'],
+  messages: ['foreign-element'],
+  check(ctx, report) {
+    for (const f of findForeignFileMetadata(ctx.root))
+      report(f.node, 'foreign-element', {
+        resource: f.resource,
+        path: f.path,
+        element: f.element,
+      });
   },
 });
 

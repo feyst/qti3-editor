@@ -1505,6 +1505,26 @@
       "category": "spec"
     },
     {
+      "id": "PKG-07",
+      "title": "Vreemd element in de metadata van een bestand",
+      "requirement": "imscp:file/imscp:metadata (FileMetadataDType) laat alleen elementen uit een andere namespace dan die van CP toe, met processContents=\"strict\": 'the namespace for the imported element must be defined in the instance, and the schema must be imported' (CP 3.0.1-XSD, grpStrict.any). Een element is dus alleen geldig als het schema van zijn namespace in de CP-XSD geïmporteerd is: LOM, CSM, QTI-metadata of CP-extensie. Een element zonder namespace, uit de CP-namespace zelf of uit een andere namespace maakt het manifest XSD-ongeldig. De editor bewaart zo'n element verliesvrij en gooit het nooit stil weg; de auteur haalt het weg (ADR 0051 herstel 4, aanvulling ADR 0013 van 2026-12-05).",
+      "context": "imscp:file/imscp:metadata in het manifest",
+      "check": "voor elk element-kind e van resource/file/metadata: namespace(e) = ∅ of namespace(e) ∉ {LOM, CSM, QTI-metadata, CP-extensie} ⇒ error 'foreign-element' op e (parameters: resource = resource/@identifier, path = file/@href, element = {ns}local). Een element uit een geïmporteerde namespace dat daar niet als globaal element bestaat, valt hier buiten: dat meldt de XSD-validatie zelf.",
+      "severity": "error",
+      "specRef": [
+        "impl§6#h.5esb962k7g83"
+      ],
+      "source": [
+        "xsd (cp-3.0.1: FileMetadataDType, grpStrict.any: xs:any namespace=\"##other\" processContents=\"strict\")",
+        "editor (ADR 0051, 0013)"
+      ],
+      "correction": {
+        "kind": "opmerking",
+        "note": "Een gewone XSD-eis: libxml2 en Xerces melden beide de fout (nagerekend: 'No matching global element declaration available, but demanded by the strict wildcard' / cvc-complex-type.2.4.c). De regel staat hier zodat de melding per element de fix Remove krijgt en Export en Check package blokkeren; Save niet (ADR 0013)."
+      },
+      "category": "spec"
+    },
+    {
       "id": "TEST-08",
       "title": "Geen lege secties",
       "requirement": "Een sectie bevat minstens één item-ref, sectie of section-ref. De XSD staat een lege sectie toe; het Information Model niet.",

@@ -46,6 +46,8 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - `usedBy(pkg, target)` (ADR 0050, `src/cp/used-by.ts`, export via cp/index.ts): items die een pad gebruiken (stimulus-ref, bestand, stylesheet; wat de getoonde stimulus gebruikt telt mee; tests/secties tellen niet) of een companion-materiaal (`{ material: 'qti-calculator' }`); één keer per item; werkt op `QtiPackage` of op `{ documents }`; `materialsOf(doc)`. Test `test/cp-used-by.test.ts`.
 - `checkSerializable`: ID/IDREF-integriteit voor alle xs:ID/xs:IDREF(S)-attributen uit de XSD (generator schrijft `integrity` per attribuut in `generated/schema.ts`): `duplicate-id` en `dangling-idref` (ook aria-*, text-entry `response-identifier` zonder declaratie). Gecontroleerd met validate-xerces; tests in `test/validation/serializable.test.ts`.
 - DECL-03 (variabele niet gedeclareerd / geen response / geen mapping), in `rules/variables.ts`, cases in `cases/processing.ts`; corpusbaseline onveranderd.
+- PKG-06 gebruikt nu `cp/languages.ts` (`languagesUsed`, `languageGap`; ADR 0051), geen eigen `languagesIn` meer.
+- PKG-07 (error): vreemd element in `file/metadata` (ADR 0051/0013), regel via `cp.findForeignFileMetadata` in `rules/package.ts`; fix `remove` in fixes.ts (haalt precies het gemelde element weg); cases (positief/negatief/deviation) en fixtest.
 - Stand: tsc, eslint en `test/validation` groen.
 
 ## Werkwijze

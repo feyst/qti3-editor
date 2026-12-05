@@ -494,6 +494,12 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'spec',
     specRef: ['md§2.7.1.3#Gen3', 'md§2.7#LOM'],
   },
+  'PKG-07': {
+    severity: 'error',
+    category: 'spec',
+    specRef: ['impl§6#h.5esb962k7g83'],
+    correction: 'opmerking',
+  },
   'TEST-08': {
     severity: 'error',
     category: 'spec',
