@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   parseDocument,
+  parsePath,
+  resolvePath,
   QTI_ASI_NAMESPACE,
   readAs,
   readAsMessagesEn,
@@ -256,5 +258,46 @@ describe('readAs: supports and the catalog (info§5.20.8, info§5.28)', () => {
     expect(
       rp.formatModelMessage({ code: 'readas.pause', params: { word: 'x' } }, readAsMessagesEn),
     ).toBe('A pause after "x".');
+  });
+});
+
+describe('readAs: stable path per change (ADR 0052, preview marks the block)', () => {
+  const doc = parseDocument(
+    `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false" xml:lang="en">
+      <qti-item-body><p>One</p><p>Two <span data-ssml='{"sub":{"alias":"Speech"}}'>SSML</span> <span data-qti-suppress-tts="computer-read-aloud">quiet</span></p></qti-item-body></qti-assessment-item>`,
+  );
+  const result = readAs(doc.root, { reader: 'computer-read-aloud' });
+
+  it('[info§5.20.10] the path of a change is the element of the word, blockPath the block; block stays', () => {
+    const sub = result.changes.find((c) => c.code === 'readas.say-sub');
+    expect(sub).toMatchObject({
+      block: 1,
+      path: '/qti-assessment-item[1]/qti-item-body[1]/p[2]/span[1]',
+      blockPath: '/qti-assessment-item[1]/qti-item-body[1]/p[2]',
+    });
+    const quiet = result.changes.find((c) => c.code === 'readas.not-read');
+    expect(quiet?.path).toBe('/qti-assessment-item[1]/qti-item-body[1]/p[2]/span[2]');
+    expect(result.blocks.map((b) => b.path)).toEqual([
+      '/qti-assessment-item[1]/qti-item-body[1]/p[1]',
+      '/qti-assessment-item[1]/qti-item-body[1]/p[2]',
+    ]);
+  });
+
+  it('[info§5.20.10] every path resolves back to the element with resolvePath', () => {
+    for (const c of result.changes) {
+      const p = parsePath(c.path);
+      expect(p, c.code).toBeDefined();
+      if (p) expect(resolvePath(doc, p), c.code).toBeDefined();
+    }
+  });
+
+  it('a change for a block keeps its path when a block is added before it', () => {
+    const more = parseDocument(
+      `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false" xml:lang="en">
+        <qti-item-body><p>New</p><p>One</p><p>Two <span data-ssml='{"sub":{"alias":"Speech"}}'>SSML</span></p></qti-item-body></qti-assessment-item>`,
+    );
+    const r = readAs(more.root, { reader: 'computer-read-aloud' });
+    expect(r.changes[0]?.block).toBe(2);
+    expect(r.changes[0]?.blockPath).toBe('/qti-assessment-item[1]/qti-item-body[1]/p[3]');
   });
 });

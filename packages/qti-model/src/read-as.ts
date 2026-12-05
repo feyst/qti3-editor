@@ -1,5 +1,6 @@
 import type { ModelMessage } from './messages';
 import { MATHML_NAMESPACE, QTI_ASI_NAMESPACE } from './namespaces';
+import { buildPaths, pathToString } from './validation/path';
 import type { XmlElement, XmlNode } from './xml/nodes';
 
 /**
@@ -71,6 +72,8 @@ export type ReadAsSegment =
 export interface ReadAsBlock {
   readonly index: number;
   readonly element: XmlElement;
+  /** Stable path of the block element, as in {@link ReadAsChange.path}. */
+  readonly path: string;
   /** What the voice says, whitespace normalised. `''` without a reader or when all is quiet. */
   readonly spoken: string;
   /**
@@ -89,6 +92,15 @@ export interface ReadAsBlock {
 /** A thing that differs for this student; `code` + `params` are translated by the UI (ADR 0002). */
 export interface ReadAsChange extends ModelMessage {
   readonly block: number;
+  /**
+   * Stable path of the element the change belongs to, in the text form of the validation paths
+   * (`/qti-assessment-item[1]/qti-item-body[1]/p[2]/span[1]`, 1-based, relative to the root given
+   * to `readAs`; `resolvePath` finds it again). It survives edits elsewhere in the body, unlike
+   * `block`, the index in the body. For a word inside a block it is the element of that word.
+   */
+  readonly path: string;
+  /** Path of the top-level block of the body, `''` for a change that is not in a block (tools). */
+  readonly blockPath: string;
 }
 
 export interface ReadAsTool {
@@ -232,14 +244,23 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
   const body = elementsOf(root).find((e) => e.name === 'qti-item-body');
   const changes: ReadAsChange[] = [];
   const blocks: ReadAsBlock[] = [];
+  const paths = buildPaths(root);
+  const pathOf = (el: XmlElement): string => {
+    const steps = paths.get(el);
+    return steps ? pathToString({ steps }) : '';
+  };
 
   (body ? elementsOf(body) : []).forEach((top, index) => {
     const cards: ReadAsCard[] = [];
     const quiet: string[] = [];
     const segs: ReadAsSegment[] = [];
     let quietBlock = false;
-    const note = (code: string, params: Record<string, string | number> = {}): void => {
-      changes.push({ code, params, block: index });
+    const noteAt = (
+      el: XmlElement,
+      code: string,
+      params: Record<string, string | number> = {},
+    ): void => {
+      changes.push({ code, params, block: index, path: pathOf(el), blockPath: pathOf(top) });
     };
 
     interface Style {
@@ -256,6 +277,9 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
     };
     const walk = (e: XmlElement, quietAbove: boolean, style: Style): void => {
       if (e.name === 'qti-catalog-info') return; // the alternatives are not part of the page
+      const note = (code: string, params: Record<string, string | number> = {}): void => {
+        noteAt(e, code, params);
+      };
       const a = e.attributes;
       const off =
         quietAbove ||
@@ -374,7 +398,16 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
     walk(top, false, {});
     const segments = tidy(segs);
     const spoken = clean(segments.map((g) => (g.kind === 'text' ? g.text : ' … ')).join(''));
-    blocks.push({ index, element: top, spoken, segments, cards, quietBlock, quiet });
+    blocks.push({
+      index,
+      element: top,
+      path: pathOf(top),
+      spoken,
+      segments,
+      cards,
+      quietBlock,
+      quiet,
+    });
   });
 
   const tools: ReadAsTool[] = [];
@@ -396,7 +429,13 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
       if (kind === undefined) continue;
       const first = elementsOf(t)[0];
       tools.push({ kind, detail: clean(textOf(first ?? t)) });
-      changes.push({ code: 'readas.tool', block: -1, params: { kind } });
+      changes.push({
+        code: 'readas.tool',
+        block: -1,
+        params: { kind },
+        path: pathOf(t),
+        blockPath: '',
+      });
     }
   }
   return { blocks, changes, tools };
