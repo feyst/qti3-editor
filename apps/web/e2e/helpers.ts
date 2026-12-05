@@ -68,12 +68,21 @@ export async function runCommand(
 ): Promise<void> {
   await press(page, 'Alt+q');
   await page.keyboard.type(query);
-  const hit = option
-    ? page.getByRole('option', { name: option }).first()
-    : page.getByRole('option').first();
-  await expect(hit).toBeVisible();
-  if (option) await hit.click();
-  else await press(page, 'Enter');
+  if (option) {
+    const hit = page.getByRole('option', { name: option }).first();
+    await expect(hit).toBeVisible();
+    await hit.click();
+    return;
+  }
+  // Without `option` the first command wins, by keyboard (a click would move the focus): settings
+  // whose QTI name contains the query (aria-checked for "Check") rank above commands.
+  const options = page.getByRole('option');
+  await expect(options.first()).toBeVisible();
+  const at = await options.evaluateAll((els) =>
+    els.findIndex((el) => (el.textContent ?? '').includes('Command ·')),
+  );
+  for (let i = 0; i < Math.max(at, 0); i += 1) await press(page, 'ArrowDown');
+  await press(page, 'Enter');
 }
 
 /** Inserts a multiple choice question at the cursor and waits for the object frame. */
