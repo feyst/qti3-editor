@@ -48,6 +48,8 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
     'The schema location of "{path}" was updated to QTI 3.0.1.',
   'cp.upgraded.resource-type':
     'The type of resource "{resource}" was changed from "{from}" to "{to}".',
+  'cp.file-metadata-foreign':
+    'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be validated and makes the manifest invalid. Remove it to export.',
   'cp.file-metadata-dropped':
     'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be written in a valid manifest and was left out.',
   'cp.file-exists': 'The file "{path}" already exists.',

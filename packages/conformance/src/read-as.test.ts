@@ -105,7 +105,7 @@ describe.skipIf(skipWithoutSpec('examples'))('readAs on the official catalog exa
         'Two surveyors, A and P',
       );
       const sr = readAs(x, { reader: 'screen-reader', supports: ['spoken'] });
-      expect(flat(sr.blocks.map((b) => b.spoken).join(' '))).toContain('Two surveyors, A and P');
+      expect(flat(sr.blocks.map((b) => b.spoken).join(' '))).toContain('Two surveyors, A, and P');
       // The formula is read from its alttext.
       expect(heard).toContain('Angle T, A, P,');
       // The glossary and the translation are cards on the word "Examine".

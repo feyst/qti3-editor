@@ -2,6 +2,8 @@
 name = "qti3-editor-desktop"
 version = "0.1.0"
 description = "QTI 3 Editor desktop shell (Tauri 2)"
+# MIT: the source of this crate is ours. The GPL-3.0-only applies to the bundled app as a whole,
+# because it includes @citolab/qti-components (ADR 0003, LICENSING.md); see bundle.license in tauri.conf.json.
 license = "MIT"
 edition = "2024"
 publish = false

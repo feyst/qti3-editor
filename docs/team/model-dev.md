@@ -95,12 +95,17 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
   "Lock values"): vastgezette templatevariabelen blijven staan, ook bij herstarts; onbekende naam geeft
   `rp.locked-value-unknown`. Tests in `test/rp.test.ts`.
 
+- `rp.evaluateTraced` (ADR 0034, "Evaluate formula"): waarde plus stap per (sub)expressie, operanden eerst; test/evaluate.test.ts.
+- `rp.drawTemplate(item, seed, opts)` en `rp.drawSet(item, {count, keep, startAt, lockedTemplateValues})` (ADR 0045 nr. 5, ADR 0014): trekkingen met templatewaarden, correcte antwoorden, attempts, constraintsFailed, `rightScore` ("A right answer scores"), `roundingTails`; dubbele trekking schuift naar de volgende seed; `next` voor "Draw again". Test: test/draws.test.ts. Nog geen antwoord van ontwerper-d of er velden ontbreken.
+- readAs: `aria-label` op spans (screen-reader vervangt inhoud).
+
 ## Volgende stap
+- Deel 3 (ADR 0046 slice 2, voor ontwerper-b): sectiescore-helpers (SCORE_<S> per ADR 0037 §2) en uitkomst per regel uit `createTestSession`; wacht op antwoord van ontwerper-b, bouw anders zelf op ADR 0037. Deel 2: velden uitbreiden op verzoek van ontwerper-d.
 - Af: `readAs`-conformancetests (`packages/conformance/src/read-as.test.ts`) op de BPIG-catalogusvoorbeelden
   en de data-ssml-voorbeelden uit de spec (voorbeeld 4 daar heeft een typefout, `&#x34;`; vastgelegd in de
   test). `readAs` leest `data-reading-type` op card-entries (impl§5.1.1), zoekt catalogs ook in
-  rubric-blocks en slaat `qti-catalog-info` over bij het voorlezen. Niet gedaan: `aria-label` op spans
-  (screenreader leest het label) zit niet in `readAs`.
+  rubric-blocks en slaat `qti-catalog-info` over bij het voorlezen. `aria-label` (vervangt de inhoud) en `aria-hidden="true"` (overgeslagen) gelden voor de screenreader, niet voor
+  de computerstem; formule: spoken-kaart > aria-label > alttext > tokens.
 - Afstemmen met model-validatie over `suppressConflicts` (ADR 0048).
 - Alle lijst-items van de lead zijn af. Wachten op feedback van frontend-overig/ontwerper-a op readAs;
   `suppressConflicts` als validatieregel aan model-validatie voorstellen.

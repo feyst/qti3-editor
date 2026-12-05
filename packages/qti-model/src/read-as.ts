@@ -18,6 +18,9 @@ import type { XmlElement, XmlNode } from './xml/nodes';
  *   writing it (single quotes, `&quot;`, hex and decimal character references) give the same
  *   attribute value after XML parsing, so one `JSON.parse` reads them all. Keys: `sub`, `say-as`,
  *   `phoneme`, `prosody`, `break`.
+ * - ARIA: for a screen reader `aria-label` replaces the content (the accessible name, e.g. the
+ *   spans `aria-label="A, "` of the official example qti3-choice-aria-mathml-catalog) and
+ *   `aria-hidden="true"` is skipped; the computer read-aloud voice reads the text as written.
  * - ADR 0039/0043 nr. 4: the pronunciation of a formula comes from a `spoken` card, or else from
  *   the MathML `alttext`, never from `data-ssml` on the formula; without both, its token text.
  * - info§5.28 card `support` `spoken`: other words for the read-aloud voice (not a screen reader).
@@ -256,8 +259,14 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
       const a = e.attributes;
       const off =
         quietAbove ||
-        (reader !== undefined && suppressed(a['data-qti-suppress-tts']).includes(reader));
+        (reader !== undefined && suppressed(a['data-qti-suppress-tts']).includes(reader)) ||
+        // A screen reader skips what is aria-hidden (the computer voice reads the text anyway).
+        (reader === 'screen-reader' && a['aria-hidden'] === 'true');
       const word = clean(textOf(e));
+      const ariaLabel = (attrs: XmlElement['attributes']): string | undefined => {
+        const l = attrs['aria-label'];
+        return reader === 'screen-reader' && l !== undefined && l.trim() !== '' ? l : undefined;
+      };
       const own = (catalogs.get(a['data-catalog-idref'] ?? '') ?? []).filter((k) =>
         supports.has(k.support),
       );
@@ -289,10 +298,17 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
       if (e.ns === MATHML_NAMESPACE && e.name === 'math') {
         // A spoken card is for every reader unless its entry names one (ADR 0039, readCatalogs).
         const card = own.find((k) => k.support === 'spoken');
-        const said = card?.text ?? a['alttext'] ?? word;
+        const label = ariaLabel(a);
+        const said = card?.text ?? label ?? a['alttext'] ?? word;
         say(` ${said} `, style);
         note('readas.formula', {
-          source: card ? 'spoken-card' : a['alttext'] !== undefined ? 'alttext' : 'tokens',
+          source: card
+            ? 'spoken-card'
+            : label !== undefined
+              ? 'aria-label'
+              : a['alttext'] !== undefined
+                ? 'alttext'
+                : 'tokens',
           text: said,
         });
         return;
@@ -307,6 +323,13 @@ export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsRes
       if (spokenCard) {
         say(` ${spokenCard.text} `, style);
         note('readas.spoken-card', { word, text: spokenCard.text });
+        return;
+      }
+      // A screen reader says the accessible name instead of the content (ARIA aria-label).
+      const label = ariaLabel(a);
+      if (label !== undefined) {
+        say(label, style);
+        note('readas.aria-label', { word, label });
         return;
       }
       const s = parseDataSsml(a['data-ssml']);
@@ -436,6 +459,7 @@ export const readAsMessagesEn: Readonly<Record<string, string>> = {
   'readas.formula': 'The formula is read as "{text}" (from {source}).',
   'readas.image-skipped': 'An image without a description is skipped.',
   'readas.spoken-card': 'For "{word}" the voice reads "{text}".',
+  'readas.aria-label': 'A screen reader says "{label}" for "{word}".',
   'readas.say-sub': '"{word}" is said as "{alias}".',
   'readas.say-as': '"{word}" is said as {as}.',
   'readas.say-phoneme': '"{word}" is said in the sounds /{ph}/.',

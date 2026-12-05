@@ -172,6 +172,16 @@ jobs:
         with:
           manifest-path: apps/desktop/src-tauri/Cargo.toml
           command: check licenses bans
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - name: Rust third-party notices are current
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo about generate about.hbs > "$RUNNER_TEMP/notices-rust.txt"
+          diff -u THIRD-PARTY-NOTICES-RUST.txt "$RUNNER_TEMP/notices-rust.txt" \
+            || { echo "::error::THIRD-PARTY-NOTICES-RUST.txt is out of date: run pnpm notices:rust"; exit 1; }
 
   tauri-check:
     name: Tauri check (${{ matrix.platform }})

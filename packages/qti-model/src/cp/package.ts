@@ -20,6 +20,7 @@ import {
   getResources,
   parseManifest,
   writeManifest,
+  type ForeignFileMetadataPolicy,
   type ManifestDocument,
   type NewManifest,
   type PackageMessage,
@@ -244,9 +245,16 @@ function upgradeAsiLocation(bytes: Uint8Array): Uint8Array | undefined {
  */
 export function writePackage(
   pkg: QtiPackage,
-  options: { cpVersion?: '3.0.1' | 'preserve'; pretty?: boolean } = {},
+  options: {
+    cpVersion?: '3.0.1' | 'preserve';
+    pretty?: boolean;
+    foreignFileMetadata?: ForeignFileMetadataPolicy;
+  } = {},
 ): { files: Map<string, Uint8Array>; messages: PackageMessage[] } {
   const written = writeManifest(pkg.manifest, {
+    ...(options.foreignFileMetadata === undefined
+      ? {}
+      : { foreignFileMetadata: options.foreignFileMetadata }),
     ...(options.cpVersion === undefined ? {} : { cpVersion: options.cpVersion }),
     ...(options.pretty === undefined ? {} : { pretty: options.pretty }),
   });
@@ -957,4 +965,154 @@ export function repointReferences(
   if (!pkg.files.has(target)) throw new QtiParseError('cp.file-missing', { path: target });
   if (target === from) return { documents: [] };
   return { documents: rewriteDocumentReferences(pkg, from, target) };
+}
+
+// ---- references inside one document -------------------------------------------------------------------------
+
+/** The reference of an element (attribute or, for `qti-file-href`, text) when it resolves to `target`. */
+function referenceTargets(
+  el: XmlElement,
+  documentPath: string,
+): Array<{ attribute: string | undefined; value: string; resolved: string }> {
+  const out: Array<{ attribute: string | undefined; value: string; resolved: string }> = [];
+  for (const [attribute, value] of Object.entries(el.attributes)) {
+    if (value === undefined || !REFERENCE_ATTRIBUTES.has(attribute)) continue;
+    const resolved = resolvePackagePath(documentPath, value);
+    if (resolved !== undefined && resolved !== '') out.push({ attribute, value, resolved });
+  }
+  if (el.name === 'qti-file-href') {
+    const value = el.children
+      .map((c) => (c.kind === 'text' ? c.value : ''))
+      .join('')
+      .trim();
+    const resolved = resolvePackagePath(documentPath, value);
+    if (resolved !== undefined && resolved !== '')
+      out.push({ attribute: undefined, value, resolved });
+  }
+  return out;
+}
+
+/**
+ * Points the references in one document that resolve to `oldPath` at `newPath` (package paths;
+ * `documentPath` is where the document lives, since relative references depend on it). Changes the
+ * document in place; the caller serialises it and, for the manifest, runs {@link finalizePackage}.
+ * Works on every reference of {@link documentReferences}: `img`, `object`, `source`, `qti-stylesheet`,
+ * stimulus, item and section references, `qti-file-href`, PCI modules, `template-location`.
+ * `?query` and `#fragment` stay.
+ *
+ * @returns how many references were changed.
+ */
+export function retargetReference(
+  doc: XmlDocument,
+  documentPath: string,
+  oldPath: string,
+  newPath: string,
+): number {
+  let changed = 0;
+  walkElements(doc.root, (el) => {
+    for (const ref of referenceTargets(el, documentPath)) {
+      if (ref.resolved !== oldPath) continue;
+      const next = `${relativeReference(documentPath, newPath)}${suffixOf(ref.value)}`;
+      if (ref.attribute === undefined) el.children = [{ kind: 'text', value: next }];
+      else el.attributes[ref.attribute] = next;
+      changed++;
+    }
+  });
+  return changed;
+}
+
+/**
+ * The attributes an element cannot do without. An element that loses all of these goes whole (an
+ * `img` without `src` is invalid); an element that loses another reference only loses the attribute.
+ */
+const REQUIRED_REFERENCE: Readonly<Record<string, readonly string[]>> = {
+  img: ['src'],
+  object: ['data'],
+  source: ['src'],
+  track: ['src'],
+  'qti-stylesheet': ['href'],
+  'qti-assessment-stimulus-ref': ['href'],
+  'qti-assessment-item-ref': ['href'],
+  'qti-assessment-section-ref': ['href'],
+  'qti-interaction-module': ['primary-path', 'fallback-path'],
+};
+/** Parents that are not valid without content once the reference inside is gone. */
+const NEEDS_CONTENT = new Set([
+  'qti-interaction-modules',
+  'qti-card',
+  'qti-catalog',
+  'qti-catalog-info',
+  'p',
+]);
+
+const isBlank = (c: XmlNode): boolean => c.kind === 'text' && c.value.trim() === '';
+
+/**
+ * Takes the references to `targetPath` out of one document (in place), so that it stays valid
+ * (used when a file is deleted and the author chooses to remove what used it):
+ * - an element that cannot exist without the reference goes (`img`, `object`, `source`, `track`,
+ *   `qti-stylesheet`, stimulus/item/section references, `qti-file-href`; a PCI module when both of its
+ *   paths are gone);
+ * - a link (`a`) is unwrapped: its content stays;
+ * - any other attribute (`poster`, `longdesc`, `template-location`, configuration paths) is dropped;
+ * - a container that is left empty goes with it when the schema needs content in it (`p`,
+ *   `qti-card`, `qti-catalog`, `qti-catalog-info`, `qti-interaction-modules`).
+ *
+ * @returns how many references were removed.
+ */
+export function removeReferences(
+  doc: XmlDocument,
+  documentPath: string,
+  targetPath: string,
+): number {
+  let removed = 0;
+  const visit = (el: XmlElement): void => {
+    const kept: XmlNode[] = [];
+    for (const c of el.children) {
+      if (c.kind !== 'element') {
+        kept.push(c);
+        continue;
+      }
+      visit(c);
+      const hits = referenceTargets(c, documentPath).filter((r) => r.resolved === targetPath);
+      if (hits.length === 0) {
+        kept.push(c);
+        continue;
+      }
+      removed += hits.length;
+      if (c.name === 'qti-file-href') continue;
+      if (c.name === 'a' && hits.some((h) => h.attribute === 'href')) {
+        kept.push(...c.children);
+        continue;
+      }
+      const drop = new Set(hits.flatMap((h) => (h.attribute === undefined ? [] : [h.attribute])));
+      c.attributes = Object.fromEntries(
+        Object.entries(c.attributes).filter(([name]) => !drop.has(name)),
+      );
+      const needs = REQUIRED_REFERENCE[c.name];
+      if (needs && !needs.some((a) => c.attributes[a] !== undefined)) continue;
+      kept.push(c);
+    }
+    el.children = kept;
+  };
+  // Containers that were empty before this call stay; the ones this call emptied go (bottom up).
+  const before = new Set<XmlElement>();
+  walkElements(doc.root, (el) => {
+    if (el.children.every(isBlank)) before.add(el);
+  });
+  const prune = (el: XmlElement): void => {
+    for (const c of el.children) if (c.kind === 'element') prune(c);
+    el.children = el.children.filter(
+      (c) =>
+        !(
+          c.kind === 'element' &&
+          NEEDS_CONTENT.has(c.name) &&
+          !before.has(c) &&
+          c.children.every(isBlank)
+        ),
+    );
+  };
+  visit(doc.root);
+  if (removed > 0) prune(doc.root);
+  return removed;
 }

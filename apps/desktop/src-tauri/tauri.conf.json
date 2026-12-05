@@ -48,8 +48,37 @@
     },
     "linux": {
       "appimage": {
-        "bundleMediaFramework": true
+        "bundleMediaFramework": true,
+        "files": {
+          "/usr/share/doc/qti-3-editor/LICENSE.txt": "../../../licenses/GPL-3.0.txt",
+          "/usr/share/doc/qti-3-editor/LICENSE-MIT.txt": "../../../licenses/MIT.txt",
+          "/usr/share/doc/qti-3-editor/NOTICE.txt": "../../../licenses/NOTICE.txt",
+          "/usr/share/doc/qti-3-editor/THIRD-PARTY-NOTICES-RUST.txt": "THIRD-PARTY-NOTICES-RUST.txt"
+        }
+      },
+      "deb": {
+        "files": {
+          "/usr/share/doc/qti-3-editor/LICENSE.txt": "../../../licenses/GPL-3.0.txt",
+          "/usr/share/doc/qti-3-editor/LICENSE-MIT.txt": "../../../licenses/MIT.txt",
+          "/usr/share/doc/qti-3-editor/NOTICE.txt": "../../../licenses/NOTICE.txt",
+          "/usr/share/doc/qti-3-editor/THIRD-PARTY-NOTICES-RUST.txt": "THIRD-PARTY-NOTICES-RUST.txt",
+          "/usr/share/doc/qti-3-editor/copyright": "../../../licenses/GPL-3.0.txt"
+        }
+      },
+      "rpm": {
+        "files": {
+          "/usr/share/licenses/qti-3-editor/LICENSE.txt": "../../../licenses/GPL-3.0.txt",
+          "/usr/share/licenses/qti-3-editor/LICENSE-MIT.txt": "../../../licenses/MIT.txt",
+          "/usr/share/licenses/qti-3-editor/NOTICE.txt": "../../../licenses/NOTICE.txt",
+          "/usr/share/licenses/qti-3-editor/THIRD-PARTY-NOTICES-RUST.txt": "THIRD-PARTY-NOTICES-RUST.txt"
+        }
       }
+    },
+    "resources": {
+      "../../../licenses/GPL-3.0.txt": "licenses/LICENSE.txt",
+      "../../../licenses/MIT.txt": "licenses/LICENSE-MIT.txt",
+      "../../../licenses/NOTICE.txt": "licenses/NOTICE.txt",
+      "THIRD-PARTY-NOTICES-RUST.txt": "licenses/THIRD-PARTY-NOTICES-RUST.txt"
     }
   }
 }

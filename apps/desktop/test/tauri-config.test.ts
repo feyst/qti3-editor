@@ -7,7 +7,12 @@ const read = (path: string): unknown =>
 interface TauriConfig {
   version: string;
   build: { frontendDist: string; beforeBuildCommand: string };
-  bundle: { license: string; macOS: { signingIdentity: string } };
+  bundle: {
+    license: string;
+    macOS: { signingIdentity: string };
+    resources: Record<string, string>;
+    linux: Record<'deb' | 'rpm' | 'appimage', { files: Record<string, string> }>;
+  };
 }
 
 const config = read('../src-tauri/tauri.conf.json') as TauriConfig;
@@ -26,5 +31,25 @@ describe('tauri.conf.json', () => {
   it('declares GPL-3.0-only for installers and ad-hoc signs on macOS (ADR 0003, 0004)', () => {
     expect(config.bundle.license).toBe('GPL-3.0-only');
     expect(config.bundle.macOS.signingIdentity).toBe('-');
+  });
+
+  it('ships the GPL text and the notices as files in every installer (ADR 0003)', () => {
+    const names = ['LICENSE.txt', 'LICENSE-MIT.txt', 'NOTICE.txt', 'THIRD-PARTY-NOTICES-RUST.txt'];
+    const target = (files: Record<string, string>): string[] =>
+      Object.keys(files).map((p) => p.replace(/^.*\//, ''));
+    expect(Object.values(config.bundle.resources).sort()).toEqual(
+      names.map((n) => `licenses/${n}`).sort(),
+    );
+    for (const kind of ['deb', 'rpm', 'appimage'] as const)
+      expect(target(config.bundle.linux[kind].files)).toEqual(expect.arrayContaining(names));
+    expect(Object.keys(config.bundle.linux.deb.files)).toContain(
+      '/usr/share/doc/qti-3-editor/copyright',
+    );
+    // every source file exists
+    for (const src of [
+      ...Object.keys(config.bundle.resources),
+      ...Object.values(config.bundle.linux.deb.files),
+    ])
+      expect(() => readFileSync(new URL(`../src-tauri/${src}`, import.meta.url))).not.toThrow();
   });
 });

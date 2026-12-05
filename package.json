@@ -17,7 +17,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "e2e": "turbo run e2e",
-    "licenses:check": "node scripts/check-licenses.mjs"
+    "licenses:check": "node scripts/check-licenses.mjs",
+    "notices:rust": "cd apps/desktop/src-tauri && cargo about generate about.hbs > THIRD-PARTY-NOTICES-RUST.txt"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

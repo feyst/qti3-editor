@@ -147,7 +147,10 @@ export interface UpgradeResult {
  * and resources stay, the relation goes). Every change is a message; a 3.0.1 manifest is returned
  * unchanged. The input document is not modified.
  */
-export function upgradeManifest(doc: ManifestDocument): UpgradeResult {
+export function upgradeManifest(
+  doc: ManifestDocument,
+  options: { foreignFileMetadata?: ForeignFileMetadataPolicy } = {},
+): UpgradeResult {
   const messages: PackageMessage[] = [];
   const copy = structuredClone(doc);
   const root = copy.root;
@@ -182,12 +185,16 @@ export function upgradeManifest(doc: ManifestDocument): UpgradeResult {
       r.element.children = r.element.children.filter((c) => !r.variants.includes(c as XmlElement));
       messages.push({
         code: 'cp.variant-dropped',
-        params: { resource: r.identifier, count: r.variants.length },
+        params: {
+          resource: r.identifier,
+          count: r.variants.length,
+          ...droppedVariantValues(r.variants),
+        },
         severity: 'warning',
       });
     }
   }
-  dropForeignFileMetadata(root, messages);
+  handleForeignFileMetadata(root, options.foreignFileMetadata ?? 'report', messages);
   return { document: copy, messages };
 }
 
@@ -204,27 +211,70 @@ const FILE_METADATA_NAMESPACES: ReadonlySet<string> = new Set([
   'http://www.w3.org/XML/1998/namespace',
 ]);
 
-/** Removes, from the copy that is about to be written, what `file/metadata` cannot hold; every removal is a warning. */
-function dropForeignFileMetadata(root: XmlElement, messages: PackageMessage[]): void {
-  for (const r of getResources(root)) {
-    for (const file of cpChildren(r.element, 'file')) {
-      for (const md of cpChildren(file, 'metadata')) {
-        md.children = md.children.filter((c) => {
-          if (c.kind !== 'element' || (c.ns !== null && FILE_METADATA_NAMESPACES.has(c.ns)))
-            return true;
-          messages.push({
-            code: 'cp.file-metadata-dropped',
-            params: {
+/** An element in `file/metadata` that the CP 3.0.1 schema cannot validate (its namespace is not imported). */
+export interface ForeignFileMetadata {
+  readonly resource: string;
+  /** `file/@href`. */
+  readonly path: string;
+  /** `{namespace}name`. */
+  readonly element: string;
+  /** The `metadata` element that holds it, and the element itself. */
+  readonly holder: XmlElement;
+  readonly node: XmlElement;
+}
+
+/** The foreign elements in the `file/metadata` of the manifest, in document order. */
+export function findForeignFileMetadata(root: XmlElement): ForeignFileMetadata[] {
+  const out: ForeignFileMetadata[] = [];
+  for (const r of getResources(root))
+    for (const file of cpChildren(r.element, 'file'))
+      for (const md of cpChildren(file, 'metadata'))
+        for (const c of md.children)
+          if (c.kind === 'element' && (c.ns === null || !FILE_METADATA_NAMESPACES.has(c.ns)))
+            out.push({
               resource: r.identifier,
               path: file.attributes['href'] ?? '',
               element: c.ns === null ? c.name : `{${c.ns}}${c.name}`,
-            },
-            severity: 'warning',
-          });
-          return false;
-        });
-      }
-    }
+              holder: md,
+              node: c,
+            });
+  return out;
+}
+
+/**
+ * Takes the foreign elements out of `file/metadata` (the author's "Remove", ADR 0051: the editor
+ * never drops one on its own). Changes the manifest in place; `only` limits it to some of
+ * {@link findForeignFileMetadata}. Returns what was removed.
+ */
+export function removeForeignFileMetadata(
+  root: XmlElement,
+  only?: (f: ForeignFileMetadata) => boolean,
+): ForeignFileMetadata[] {
+  const hits = findForeignFileMetadata(root).filter((f) => only === undefined || only(f));
+  for (const f of hits) f.holder.children = f.holder.children.filter((c) => c !== f.node);
+  return hits;
+}
+
+/**
+ * What to do on writing with a foreign element in `file/metadata`: `'report'` (default) keeps it and
+ * reports an error `cp.file-metadata-foreign`, so that the caller blocks the export until the author
+ * removes it (ADR 0051, ADR 0013); `'drop'` leaves it out of the written copy with a warning
+ * `cp.file-metadata-dropped` (the model keeps it).
+ */
+export type ForeignFileMetadataPolicy = 'report' | 'drop';
+
+function handleForeignFileMetadata(
+  root: XmlElement,
+  policy: ForeignFileMetadataPolicy,
+  messages: PackageMessage[],
+): void {
+  for (const f of findForeignFileMetadata(root)) {
+    messages.push({
+      code: policy === 'drop' ? 'cp.file-metadata-dropped' : 'cp.file-metadata-foreign',
+      params: { resource: f.resource, path: f.path, element: f.element },
+      severity: policy === 'drop' ? 'warning' : 'error',
+    });
+    if (policy === 'drop') f.holder.children = f.holder.children.filter((c) => c !== f.node);
   }
 }
 
@@ -246,9 +296,42 @@ export function isManifestElementOnly(el: XmlElement): boolean {
   );
 }
 
+/**
+ * What a dropped `cpext:variant` said (ADR 0015, aanvulling: the report names what is lost):
+ * `variants` the variant identifiers, `variantOf` the resources they were variants of
+ * (`identifierref`), `fields` the AfA DRD values (`accessForAllResource`, impl§6.6) as
+ * `name=value; ...` in document order, so that the author can record them elsewhere.
+ */
+function droppedVariantValues(variants: readonly XmlElement[]): Record<string, string> {
+  const ids: string[] = [];
+  const of: string[] = [];
+  const fields: string[] = [];
+  const leaves = (el: XmlElement, into: string[]): void => {
+    const sub = el.children.filter((c): c is XmlElement => c.kind === 'element');
+    if (sub.length === 0) {
+      const value = textOf(el).trim();
+      if (value !== '') into.push(`${el.name}=${value}`);
+    } else for (const c of sub) leaves(c, into);
+  };
+  const find = (el: XmlElement, name: string): XmlElement[] =>
+    el.children
+      .filter((c): c is XmlElement => c.kind === 'element')
+      .flatMap((c) => (c.name === name ? [c] : find(c, name)));
+  for (const v of variants) {
+    const id = v.attributes['identifier'];
+    if (id !== undefined) ids.push(id);
+    const ref = v.attributes['identifierref'];
+    if (ref !== undefined) of.push(ref);
+    for (const drd of find(v, 'accessForAllResource')) leaves(drd, fields);
+  }
+  return { variants: ids.join(', '), variantOf: of.join(', '), fields: fields.join('; ') };
+}
+
 export interface WriteManifestOptions extends SerializeOptions {
   /** `'3.0.1'` (default) upgrades a copy (ADR 0006); `'preserve'` writes the document as read. */
   cpVersion?: '3.0.1' | 'preserve';
+  /** Foreign elements in `file/metadata`; see {@link ForeignFileMetadataPolicy}. */
+  foreignFileMetadata?: ForeignFileMetadataPolicy;
 }
 
 /** Canonical XML of a manifest, upgraded to CP 3.0.1 by default; the messages say what changed. */
@@ -256,10 +339,10 @@ export function writeManifest(
   doc: ManifestDocument,
   options: WriteManifestOptions = {},
 ): { xml: string; messages: PackageMessage[] } {
-  const { cpVersion = '3.0.1', ...base } = options;
+  const { cpVersion = '3.0.1', foreignFileMetadata, ...base } = options;
   const rest: SerializeOptions = { ...base, elementOnly: isManifestElementOnly };
   if (cpVersion === 'preserve') return { xml: serializeXml(doc, rest), messages: [] };
-  const up = upgradeManifest(doc);
+  const up = upgradeManifest(doc, foreignFileMetadata === undefined ? {} : { foreignFileMetadata });
   return { xml: serializeXml(up.document, rest), messages: up.messages };
 }
 

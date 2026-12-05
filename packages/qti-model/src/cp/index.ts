@@ -9,13 +9,17 @@ export {
   canonicalResourceType,
   cpVersionOf,
   createManifest,
+  findForeignFileMetadata,
   getResources,
   isManifestElementOnly,
   parseManifest,
+  removeForeignFileMetadata,
   upgradeManifest,
   writeManifest,
   type CpElement,
   type CpVersion,
+  type ForeignFileMetadata,
+  type ForeignFileMetadataPolicy,
   type ManifestDocument,
   type ManifestElement,
   type NewManifest,
@@ -51,7 +55,9 @@ export {
   readPackage,
   refreshItemMetadata,
   removeFile,
+  removeReferences,
   repointReferences,
+  retargetReference,
   renameFile,
   resolvePackagePath,
   resourceFilePaths,
@@ -78,6 +84,7 @@ export {
   type LomRecord,
   type MetadataOwner,
 } from './metadata';
+export { materialsOf, usedBy, type UsedBy, type UsedByPackage, type UsedByTarget } from './used-by';
 export { packageMessagesEn } from './messages.en';
 export {
   openPackageData,
@@ -87,3 +94,10 @@ export {
   type OpenedQtiPackage,
   type PackageDataLike,
 } from './package-data';
+export {
+  languageGap,
+  languageList,
+  languagesUsed,
+  packageLanguagesUsed,
+  resourceLanguagesUsed,
+} from './languages';

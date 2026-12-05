@@ -48,6 +48,21 @@ Niet committen (lead doet dat). `src/validation` is van model-validatie, test-se
    manifest en items naar `$QTI_ROUNDTRIP_OUT` zodat de Xerces-job ze ook valideert. Volledige `tauri build` op Linux slaagt
    (AppImage, deb, rpm). Open: Rust-notices (cargo-about) ontbreken in de bundel; `format:check` faalt op WIP-bestanden van anderen.
 
+12. (ontwerper-d) `cp.retargetReference(doc, documentPath, oldPath, newPath)` en `cp.removeReferences(doc, documentPath, targetPath)`
+   (`cp/package.ts`, per document, ter plekke; verwijderen houdt het item XSD-geldig). `cp.variant-dropped` geeft ook
+   `variants`, `variantOf` en `fields` (DRD-waarden) mee; `packageMessagesEn` bijgewerkt.
+
+13. Rust-notices: `apps/desktop/src-tauri/about.toml`, `about.hbs`, `THIRD-PARTY-NOTICES-RUST.txt` (cargo-about 0.9.3, lokaal
+   geinstalleerd; `pnpm notices:rust`), als resources en als los bestand in deb (`/usr/share/doc/qti-3-editor`, ook `copyright`),
+   rpm (`/usr/share/licenses/qti-3-editor`) en AppImage; CI-stap in job `rust-licenses` (diff). Volledige `tauri build` slaagt.
+   Cargo.toml heeft de licentie-uitleg als commentaar.
+14. Talenlijst (ADR 0051 §3): `cp/languages.ts`: `languagesUsed`, `packageLanguagesUsed`, `resourceLanguagesUsed`, `languageGap`,
+   `languageList`. TODO model-validatie: PKG-06 (`validation/rules/package.ts`, `languagesIn` + vergelijking) en de fix laten
+   deze functies gebruiken.
+15. Vreemd element in `file/metadata` (ADR 0051 C4): writePackage laat het nu staan en meldt error `cp.file-metadata-foreign`
+   (export blokkeren); `foreignFileMetadata: 'drop'` laat het weg met waarschuwing; `findForeignFileMetadata` /
+   `removeForeignFileMetadata` voor de Remove-actie.
+
 ## Bewust niet
 - De standaardwaarden van `primary-configuration`/`secondary-configuration` (modules/module_resolution.js) worden
   niet gevolgd; alleen wat is geschreven telt.

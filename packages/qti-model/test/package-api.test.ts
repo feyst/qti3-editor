@@ -416,7 +416,7 @@ describe('writePackage({ pretty }) indents the manifest (impl§6)', () => {
 });
 
 describe('foreign element in file/metadata (impl§6.3, XSD FileMetadataDType strict wildcard)', () => {
-  it('is not written, with a warning, so that the manifest stays valid; in memory it is kept', async () => {
+  it('is reported as an error, never dropped on its own; removed by the author or dropped on request (ADR 0051)', async () => {
     const pkg = build();
     const r = resource(pkg, 'items/q2.xml') as cp.ResourceInfo;
     const file = r.element.children.find(
@@ -451,26 +451,110 @@ describe('foreign element in file/metadata (impl§6.3, XSD FileMetadataDType str
         },
       ],
     });
+    const params = {
+      resource: r.identifier,
+      path: 'items/q2.xml',
+      element: '{urn:example:foreign}thing',
+    };
+    // Default: kept in the output and reported as an error, so that the caller blocks the export.
     const out = writePackage(pkg);
-    expect(out.messages.filter((m) => m.code === 'cp.file-metadata-dropped')).toEqual([
-      expect.objectContaining({
-        severity: 'warning',
-        params: {
-          resource: r.identifier,
-          path: 'items/q2.xml',
-          element: '{urn:example:foreign}thing',
-        },
-      }),
+    expect(out.messages.filter((m) => m.code === 'cp.file-metadata-foreign')).toEqual([
+      expect.objectContaining({ severity: 'error', params }),
     ]);
-    const xml = dec(out.files.get('imsmanifest.xml'));
+    expect(dec(out.files.get('imsmanifest.xml'))).toContain('urn:example:foreign');
+    expect(cp.findForeignFileMetadata(pkg.manifest.root).map((f) => f.element)).toEqual([
+      '{urn:example:foreign}thing',
+    ]);
+    // On request the written copy leaves it out, with a warning; the model keeps it.
+    const dropped = writePackage(pkg, { foreignFileMetadata: 'drop' });
+    expect(dropped.messages.filter((m) => m.code === 'cp.file-metadata-dropped')).toEqual([
+      expect.objectContaining({ severity: 'warning', params }),
+    ]);
+    const xml = dec(dropped.files.get('imsmanifest.xml'));
     expect(xml).not.toContain('urn:example:foreign');
     expect(xml).toContain('<lom:lom/>');
-    expect(file.children.length).toBe(1); // the model keeps it
+    expect(file.children.length).toBe(1);
     expect((await validateXsd({ m: xml }))['m']).toMatchObject({ valid: true });
     // preserve writes what was read
     expect(cp.writeManifest(pkg.manifest, { cpVersion: 'preserve' }).xml).toContain(
       'urn:example:foreign',
     );
+    // The author's Remove: only this takes it out of the model; then nothing is reported.
+    expect(cp.removeForeignFileMetadata(pkg.manifest.root).map((f) => f.element)).toEqual([
+      '{urn:example:foreign}thing',
+    ]);
+    expect(cp.findForeignFileMetadata(pkg.manifest.root)).toEqual([]);
+    const clean = writePackage(pkg);
+    expect(clean.messages.filter((m) => m.severity === 'error')).toEqual([]);
+    expect((await validateXsd({ m: dec(clean.files.get('imsmanifest.xml')) }))['m']).toMatchObject({
+      valid: true,
+    });
+  });
+});
+
+describe('invalid incoming content stays lossless (ADR 0013 addendum; impl§6.3)', () => {
+  const withForeign = (): QtiPackage => {
+    const pkg = build();
+    const r = resource(pkg, 'items/q2.xml') as cp.ResourceInfo;
+    const file = r.element.children.find(
+      (c): c is XmlElement => c.kind === 'element' && c.name === 'file',
+    ) as XmlElement;
+    file.children.push({
+      kind: 'element',
+      name: 'metadata',
+      prefix: null,
+      ns: file.ns,
+      namespaces: {},
+      attributes: {},
+      children: [
+        {
+          kind: 'element',
+          name: 'thing',
+          prefix: 'x',
+          ns: 'urn:example:foreign',
+          namespaces: { x: 'urn:example:foreign' },
+          attributes: { id: 'one' },
+          children: [{ kind: 'text', value: 'kept' }],
+        },
+      ],
+    });
+    return pkg;
+  };
+  const canon = (files: Map<string, Uint8Array>): string =>
+    canonicalForm(parseDocument(dec(files.get('imsmanifest.xml'))));
+
+  it('opens and saves a package with a foreign element unchanged (c14n) and reports the error each time', () => {
+    const first = writePackage(withForeign());
+    const opened = readPackage(first.files).package as QtiPackage;
+    expect(cp.findForeignFileMetadata(opened.manifest.root)).toHaveLength(1);
+    const saved = writePackage(opened);
+    expect(canon(saved.files)).toBe(canon(first.files));
+    expect(saved.messages.filter((m) => m.code === 'cp.file-metadata-foreign')).toEqual([
+      expect.objectContaining({ severity: 'error' }),
+    ]);
+    // A second round changes nothing either.
+    expect(canon(writePackage(readPackage(saved.files).package as QtiPackage).files)).toBe(
+      canon(first.files),
+    );
+  });
+
+  it('writes an edit of the foreign element as the author made it, valid once Removed', async () => {
+    const pkg = withForeign();
+    const [hit] = cp.findForeignFileMetadata(pkg.manifest.root);
+    expect(hit?.element).toBe('{urn:example:foreign}thing');
+    cp.removeForeignFileMetadata(pkg.manifest.root);
+    cp.setLom(
+      pkg,
+      { resource: (resource(pkg, 'items/q2.xml') as cp.ResourceInfo).identifier },
+      {
+        title: { en: 'Edited' },
+      },
+    );
+    const out = writePackage(pkg);
+    expect(out.messages.filter((m) => m.severity === 'error')).toEqual([]);
+    expect((await validateXsd({ m: dec(out.files.get('imsmanifest.xml')) }))['m']).toMatchObject({
+      valid: true,
+    });
   });
 });
 
@@ -780,5 +864,171 @@ describe('English texts of the cp.* codes', () => {
     const table = cp.packageMessagesEn;
     expect([...codes].filter((c) => !(c in table))).toEqual([]);
     expect(Object.keys(table).filter((c) => !codes.has(c))).toEqual([]);
+  });
+});
+
+describe('retargetReference and removeReferences (info§5 path attributes, info§7.17)', () => {
+  const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+  const itemWith = (body: string, head = ''): string =>
+    `<qti-assessment-item xmlns="${NS}" identifier="i" title="I" adaptive="false" time-dependent="false">${head}<qti-item-body>${body}</qti-item-body></qti-assessment-item>`;
+
+  it('retargets every kind of reference to the old file, relative to the document', () => {
+    const doc = parseDocument(
+      itemWith(
+        '<p><img src="../media/a.png#x" alt="a"/><object data="../media/a.png" type="image/png"/></p><p><a href="../media/b.png">l</a></p>',
+        '<qti-assessment-stimulus-ref identifier="s" href="../media/a.png"/>',
+      ),
+    );
+    expect(cp.retargetReference(doc, 'items/i.xml', 'media/a.png', 'img/deep/c.png')).toBe(3);
+    const out = serializeXml(doc);
+    expect(out).toContain('src="../img/deep/c.png#x"');
+    expect(out).toContain('data="../img/deep/c.png"');
+    expect(out).toContain('href="../img/deep/c.png"');
+    expect(out).toContain('href="../media/b.png"'); // another file: untouched
+    expect(cp.retargetReference(doc, 'items/i.xml', 'media/a.png', 'x.png')).toBe(0);
+  });
+
+  it('retargets qti-file-href text and a document in another folder', () => {
+    const doc = parseDocument(
+      itemWith(
+        '<qti-catalog-info><qti-catalog id="c"><qti-card support="s"><qti-file-href mime-type="image/png">a.png</qti-file-href></qti-card></qti-catalog></qti-catalog-info>',
+      ),
+    );
+    expect(cp.retargetReference(doc, 'items/deep/i.xml', 'items/deep/a.png', 'm/b.png')).toBe(1);
+    expect(serializeXml(doc)).toContain('>../../m/b.png<');
+  });
+
+  it('removes what cannot exist without the reference and keeps the item XSD-valid', async () => {
+    const doc = parseDocument(
+      itemWith(
+        '<p><img src="../media/a.png" alt="a"/></p><p>text <img src="../media/a.png" alt="a"/> more</p><p><a href="../media/a.png">see <b>this</b></a></p><p><img src="../media/keep.png" alt="k"/></p>',
+        '<qti-assessment-stimulus-ref identifier="s" href="../media/a.png"/><qti-stylesheet href="../media/a.png" type="text/css"/>',
+      ),
+    );
+    expect(cp.removeReferences(doc, 'items/i.xml', 'media/a.png')).toBe(5);
+    const out = serializeXml(doc);
+    expect(out).not.toContain('a.png');
+    expect(out).toContain('<p>text  more</p>'); // the paragraph with text stays
+    expect(out).toContain('<p>see <b>this</b></p>'); // the link is unwrapped
+    expect(out).toContain('keep.png');
+    expect(out).not.toContain('stimulus-ref');
+    expect(out.match(/<p>/g)).toHaveLength(3); // the paragraph that held only the image went
+    expect((await validateXsd({ i: out }))['i']).toMatchObject({ valid: true });
+    expect(cp.removeReferences(doc, 'items/i.xml', 'media/a.png')).toBe(0);
+  });
+
+  it('removes a PCI module and its container, a catalog card, and drops loose attributes', () => {
+    const doc = parseDocument(
+      itemWith(
+        '<qti-portable-custom-interaction response-identifier="R" custom-interaction-type-identifier="x" module="x"><qti-interaction-modules primary-configuration="../m/c.js"><qti-interaction-module id="x" primary-path="../m/a.js" fallback-path="../m/b.js"/></qti-interaction-modules></qti-portable-custom-interaction><qti-catalog-info><qti-catalog id="c"><qti-card support="s"><qti-file-href mime-type="image/png">../cat/d.png</qti-file-href></qti-card></qti-catalog></qti-catalog-info><video src="../m/v.mp4" poster="../m/p.png"/>',
+        '<qti-response-processing template-location="../rp/t.xml"/>',
+      ),
+    );
+    expect(cp.removeReferences(doc, 'items/i.xml', 'm/a.js')).toBe(1);
+    expect(serializeXml(doc)).toContain('fallback-path="../m/b.js"'); // one path left: the module stays
+    expect(cp.removeReferences(doc, 'items/i.xml', 'm/b.js')).toBe(1);
+    expect(serializeXml(doc)).not.toContain('qti-interaction-module id'); // no path left
+    expect(cp.removeReferences(doc, 'items/i.xml', 'cat/d.png')).toBe(1);
+    expect(serializeXml(doc)).not.toContain('qti-catalog-info');
+    expect(cp.removeReferences(doc, 'items/i.xml', 'rp/t.xml')).toBe(1);
+    expect(serializeXml(doc)).toContain('<qti-response-processing/>');
+    expect(cp.removeReferences(doc, 'items/i.xml', 'm/p.png')).toBe(1);
+    expect(serializeXml(doc)).toMatch(/<video[^>]*src="..\/m\/v.mp4"/);
+    expect(serializeXml(doc)).not.toContain('poster');
+    // the container left empty went with its configuration attribute
+    expect(serializeXml(doc)).not.toContain('primary-configuration');
+  });
+
+  it('leaves a paragraph that was empty before alone', () => {
+    const doc = parseDocument(itemWith('<p/><p><img src="a.png" alt="a"/></p>'));
+    cp.removeReferences(doc, 'i.xml', 'a.png');
+    expect(serializeXml(doc)).toContain('<qti-item-body><p/></qti-item-body>');
+  });
+});
+
+describe('cp.variant-dropped names what is lost (ADR 0015, aanvulling)', () => {
+  it('carries the variant ids, what they are a variant of, and the AfA DRD values', () => {
+    const xml = `<manifest xmlns="${cp.CP_NAMESPACE}" xmlns:cpext="${cp.CP_EXTENSION_NAMESPACE}" xmlns:drd="http://www.imsglobal.org/xsd/qti/qtiv3p0/imsafa3p0drd_v1p0" identifier="M"><metadata><schema>QTI Package</schema><schemaversion>3.0.0</schemaversion></metadata><organizations/><resources><resource identifier="R1" type="imsqti_item_xmlv3p0" href="i.xml"><file href="i.xml"/><cpext:variant identifier="V1" identifierref="R2"><cpext:metadata><drd:accessForAllResource><drd:languageOfAdaptation>nl</drd:languageOfAdaptation><drd:isAdaptationOf>R2</drd:isAdaptationOf></drd:accessForAllResource></cpext:metadata></cpext:variant><cpext:variant identifier="V2"><cpext:metadata/></cpext:variant></resource><resource identifier="R2" type="webcontent" href="a.png"><file href="a.png"/></resource></resources></manifest>`;
+    const up = cp.upgradeManifest(cp.parseManifest(xml));
+    expect(up.messages.find((m) => m.code === 'cp.variant-dropped')?.params).toEqual({
+      resource: 'R1',
+      count: 2,
+      variants: 'V1, V2',
+      variantOf: 'R2',
+      fields: 'languageOfAdaptation=nl; isAdaptationOf=R2',
+    });
+  });
+});
+
+describe('languages of a package (ADR 0051 §3, ADR 0038; md§2.7.1.3)', () => {
+  const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+  const item = (id: string, lang: string | undefined, body = '<p>x</p>'): Uint8Array =>
+    cp.textToBytes(
+      `<qti-assessment-item xmlns="${NS}" identifier="${id}" title="${id}" adaptive="false" time-dependent="false"${lang === undefined ? '' : ` xml:lang="${lang}"`}><qti-item-body>${body}</qti-item-body></qti-assessment-item>`,
+    );
+  const make = (): QtiPackage => {
+    const pkg = cp.createPackage({ identifier: 'P' });
+    cp.addFile(pkg, 'a.xml', item('a', 'nl', '<p xml:lang="en">x</p><p xml:lang="NL">y</p>'));
+    cp.addFile(pkg, 'b.xml', item('b', undefined));
+    cp.addFile(pkg, 'c.xml', item('c', 'fr', '<p xml:lang="">z</p>'));
+    cp.addFile(pkg, 'lom.xml', cp.textToBytes('<lom xmlns="http://ltsc.ieee.org/xsd/LOM"/>'));
+    for (const f of ['c.xml', 'a.xml', 'b.xml'])
+      cp.addResource(pkg.manifest.root, {
+        identifier: `R-${f}`,
+        type: 'imsqti_item_xmlv3p0',
+        href: f,
+        files: [f],
+      });
+    return pkg;
+  };
+
+  it('lists the languages a document uses, as written, once each, never an empty one', () => {
+    expect(cp.languagesUsed(parseDocument(dec(make().files.get('a.xml'))))).toEqual([
+      'nl',
+      'en',
+      'NL',
+    ]);
+    expect(cp.languagesUsed(parseDocument(dec(make().files.get('b.xml'))))).toEqual([]);
+    expect(cp.languagesUsed(parseDocument(dec(make().files.get('c.xml'))))).toEqual(['fr']);
+  });
+
+  it('lists the languages of the package in manifest order and ignores non-QTI xml', () => {
+    expect(cp.packageLanguagesUsed(make())).toEqual(['fr', 'nl', 'en', 'NL']);
+    expect(cp.resourceLanguagesUsed(make(), 'R-a.xml')).toEqual(['nl', 'en', 'NL']);
+    expect(cp.resourceLanguagesUsed(make(), 'R-b.xml')).toEqual([]);
+    expect(cp.resourceLanguagesUsed(make(), 'NOPE')).toEqual([]);
+  });
+
+  it('reports the gap without regard to case, and never invents a language', () => {
+    expect(cp.languageGap(['nl'], ['nl', 'en', 'NL'])).toEqual(['en']);
+    expect(cp.languageGap(['NL', 'EN'], ['nl', 'en'])).toEqual([]);
+    expect(cp.languageGap([], ['nl'])).toEqual(['nl']);
+    expect(cp.languageGap(['nl'], [])).toEqual([]);
+  });
+
+  it('builds the list to write: content language first, nothing that was listed dropped', () => {
+    expect(
+      cp.languageList({ content: 'nl', declared: ['en', 'de'], used: ['nl', 'fr', 'EN'] }),
+    ).toEqual(['nl', 'en', 'de', 'fr']);
+    expect(cp.languageList({ declared: ['en'], used: ['nl'] })).toEqual(['en', 'nl']);
+    expect(cp.languageList({})).toEqual([]);
+    // the whole round trip: set the content language on a record that lists others
+    const pkg = make();
+    cp.setLom(pkg, 'manifest', { languages: ['en'] });
+    const declared = cp.readLomRecords(pkg, 'manifest')[0]?.fields.languages ?? [];
+    cp.setLom(pkg, 'manifest', {
+      languages: cp.languageList({ content: 'nl', declared, used: cp.packageLanguagesUsed(pkg) }),
+    });
+    expect(cp.readLomRecords(pkg, 'manifest')[0]?.fields.languages).toEqual(
+      ['nl', 'en', 'fr', 'NL'].filter(
+        (l, i, a) => a.findIndex((x) => x.toLowerCase() === l.toLowerCase()) === i,
+      ),
+    );
+    expect(
+      cp.languageGap(
+        cp.readLomRecords(pkg, 'manifest')[0]?.fields.languages ?? [],
+        cp.packageLanguagesUsed(pkg),
+      ),
+    ).toEqual([]);
   });
 });

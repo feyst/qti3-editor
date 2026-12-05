@@ -151,6 +151,23 @@ describe('readAs: segments with rate and pauses (data-ssml prosody, break)', () 
   });
 });
 
+describe('readAs: aria-label and aria-hidden for a screen reader', () => {
+  const body = `<p>Points <span aria-label="A, ">A</span> and <span aria-hidden="true">hidden</span>P</p>`;
+
+  it('[info§5.20] a screen reader says the aria-label instead of the content and skips aria-hidden; the computer voice reads the text', () => {
+    const sr = readAs(item(body), { reader: 'screen-reader' });
+    expect(sr.blocks[0]?.spoken).toBe('Points A, and P');
+    expect(sr.changes.map((c) => c.code)).toEqual(['readas.aria-label', 'readas.not-read']);
+    expect(speak(body)).toBe('Points A and hiddenP');
+  });
+
+  it('[info§5.20] aria-label on a formula wins over alttext; a spoken card still wins over aria-label', () => {
+    const m = `<p><m:math aria-label="the label" alttext="the alttext"><m:mi>x</m:mi></m:math></p>`;
+    expect(readAs(item(m), { reader: 'screen-reader' }).blocks[0]?.spoken).toBe('the label');
+    expect(speak(m)).toBe('the alttext');
+  });
+});
+
 describe('readAs: formulas and the spoken card (ADR 0043 nr. 4)', () => {
   const math = (attrs = ''): string =>
     `<p>water <m:math ${attrs} alttext="water formula"><m:mi>H</m:mi><m:mn>2</m:mn><m:mi>O</m:mi></m:math></p>`;
