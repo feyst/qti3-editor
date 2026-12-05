@@ -48,8 +48,7 @@ import { ScoringView } from './scoring/ScoringView';
 import { TestView } from './test/TestView'; // ---- 8 test ----
 import { PackagePanel } from './PackagePanel';
 import { PageView } from './PageView';
-import { CITOLAB_PREVIEW_FLAG, CitolabPreview } from './CitolabPreview';
-import { PreviewView } from './PreviewView';
+import { CitolabPreview } from './CitolabPreview';
 import { PropertiesPanel } from './PropertiesPanel';
 import { createSearchSources } from './searchSources';
 import { StartView } from './StartView';
@@ -814,12 +813,8 @@ function DocumentBody({ doc }: { doc: Doc }) {
     case 'page':
       return <PageView doc={doc} />;
     case 'preview':
-      // Spike: the Citolab player, behind a per-computer flag (ADR 0001, design step 11).
-      return flags.get(CITOLAB_PREVIEW_FLAG) ? (
-        <CitolabPreview doc={doc} />
-      ) : (
-        <PreviewView doc={doc} />
-      );
+      // The item as the Citolab player shows it (ADR 0001).
+      return <CitolabPreview doc={doc} />;
     case 'scoring':
       return <ScoringView doc={doc} />;
     case 'test': // ---- 8 test ----

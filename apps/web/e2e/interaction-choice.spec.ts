@@ -107,8 +107,8 @@ test.describe('multiple choice on the page', () => {
       'true',
     );
     await press(page, 'Control+F2');
-    await expect.poll(async () => (await active(page)).tag).toBe('INPUT');
-    await page.getByRole('radio', { name: 'Chlorophyll' }).check();
+    await expect.poll(async () => (await active(page)).tag).toBe('QTI-SIMPLE-CHOICE');
+    await page.locator('.qe-player-host qti-simple-choice', { hasText: 'Chlorophyll' }).click();
     await page.getByRole('button', { name: 'Check answer' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Correct' }).first()).toContainText(
       'score 1 of 1',

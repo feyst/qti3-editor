@@ -1,7 +1,6 @@
 ## Opdracht
-Workaround in `packages/preview-citolab` (spike achter de vlag `citolabPreview`, ADR 0001/0003): een
-item met contextvariabelen of een niet-gedeclareerde verwijzing laat de Citolab-player niet meer
-crashen, met een zichtbare melding. Niet committen.
+De Citolab-player is de standaardpreview (besluit lead bij ADR 0001, gebruikerstest 2026-12-04
+bevinding #3): vlag weg, plaatshouder weg, e2e aangepast. Niet committen.
 
 ## Klaar
 - Stap 11 variant C: `index.html`, `kaart.md`, `rationale.md`, `bron/` (opgeleverd, zie Bezig).
@@ -23,21 +22,24 @@ outcomes en trace). Het scenario staat als zin boven de pagina en volledig in Pr
 heeft een tab *Checkup* (per soort of per vraag, "Fix all").
 
 ## Bezig
-Niets. Opgeleverd aan de lead op 2026-12-04, niet gecommit:
-- `packages/preview-citolab/src/adapt.ts` (+ `adapt.test.ts`, 8 tests): `adaptForPlayer(doc, values)`
-  past alleen de kopie voor de player aan: `qti-context-declaration` wordt een
-  `qti-outcome-declaration` met de waarde van buiten (of de eigen default), `qti-field-value` op
-  `QTI_CONTEXT` wordt een variabele `QTI_CONTEXT_<veld>`, een niet-gedeclareerde `qti-variable`
-  krijgt een declaratie zonder waarde. Geeft terug wat is aangepast.
-- `src/index.ts`: `mountPreviewItem(host, xml, { contextValues })`, `adjustments` op het handvat; de
-  toegevoegde variabelen staan niet in `endAttempt().outcomes`.
-- `apps/web/src/shell/CitolabPreview.tsx`: melding `[data-player-adjusted]` (`role="note"`), sleutels
-  `preview.player.adjusted*` in `packages/ui/src/i18n/locales/en/common.json`.
-- `apps/web/e2e/citolab-preview.spec.ts`: item met LEVEL (context) en GHOST (niet gedeclareerd) via
-  een pakket op de geheugenschijf; 10 tests groen in Chromium en WebKit.
+Opgeleverd aan de lead op 2026-12-05, niet gecommit:
+- `apps/web/src/shell/Shell.tsx` toont altijd `CitolabPreview`; de vlag `citolabPreview` is weg.
+- `PreviewView.tsx` (plaatshouder) is verwijderd; `ResultPanel` staat in `PreviewResult.tsx` en leest
+  `doc.preview.given` (`store.ts`, `controller.ts`: `{ given: Record<string, string[]> | null }`).
+- `CitolabPreview.tsx`: schrijft de antwoorden naar `doc.preview.given`, heeft de Read aloud-knop en
+  zet de focus na Ctrl+F2 op het eerste onderdeel van de vraag.
+- E2E aangepast: `citolab-preview.spec.ts` (12 tests), `shell.spec.ts` en
+  `interaction-choice.spec.ts` (preview via de player). Deze zijn groen in Chromium en WebKit.
+- Gebruikerstest #10: de vergelijkingstabel toont het antwoord in beide kolommen en geen
+  `completionStatus` meer; het paneel *Result* toont de uitslag van de poging.
+- Patch voor de lead: `/tmp/claude-1000/s/158815333352/scratchpad/patches/ontwerper-c-preview.patch`
+  (alleen eigen hunks). In een schone worktree op dc088fb: `tsc` schoon, `preview.test` groen, de
+  drie e2e-specs 62 keer groen in Chromium en WebKit.
+- `citolab-issues.md` issue 1: de geldige `QTI_CONTEXT`-vorm (met `qti-field-value`) crasht ook.
 
 ## Volgende stap
-Wachten op de lead. Open: de app heeft nog geen scenario-invoer, dus `CitolabPreview` geeft geen
-`contextValues` door en de player krijgt de defaults; zodra het scenario van stap 11 er is, die
-waarden doorgeven. Bekende afwijking van de player: NULL `<` 3 is daar waar (spec: NULL). Het
-WebKit-gedrag bij `max-choices` moet iemand in Safari bevestigen.
+Wachten tot de lead de patch commit. De volledige e2e in de gedeelde werkmap was op 2026-12-05 niet
+groen door werk van anderen (o.a. "Key binding table breaks the forbidden list" voor
+`insert.template.printed`); opnieuw draaien als de werkmap stil is. Daarna zijn de previewbestanden
+van `frontend-editor`. Open: scenario-invoer doorgeven als `contextValues`; `completionStatus`
+"incomplete" bij een ongeldig antwoord als mogelijk vijfde Citolab-issue.

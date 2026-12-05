@@ -1,7 +1,7 @@
 import { scoreItem } from '@qti3-editor/editor';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { ResultPanel } from './PreviewView';
+import { ResultPanel } from './PreviewResult';
 import { activeDoc } from './store';
 import { createTestRuntime } from './testing';
 
@@ -24,7 +24,7 @@ describe('the preview score is the engine score, the same as Try it', () => {
     host.querySelectorAll<HTMLButtonElement>('button[data-ix="mark"]')[1]?.click();
 
     runtime.store.getState().update(id, (d) => {
-      d.preview = { answerId: 'ChoiceB', submitted: true };
+      d.preview = { given: { RESPONSE: ['ChoiceB'] } };
     });
     const doc = activeDoc(runtime.store.getState());
     if (!doc) throw new Error('no doc');
@@ -39,7 +39,7 @@ describe('the preview score is the engine score, the same as Try it', () => {
 
     // A wrong answer scores 0 in both.
     runtime.store.getState().update(id, (d) => {
-      d.preview = { answerId: 'ChoiceA', submitted: true };
+      d.preview = { given: { RESPONSE: ['ChoiceA'] } };
     });
     expect(scoreItem(item, { RESPONSE: ['ChoiceA'] }).score).toBe(0);
   });

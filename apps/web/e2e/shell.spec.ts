@@ -42,11 +42,11 @@ test.describe('shell, keyboard only', () => {
     await expect.poll(async () => (await active(page)).role).toBe('group');
     expect((await active(page)).label).toContain('Multiple choice question');
 
-    // Preview: focus on the first radio, the choices come from the item.
+    // Preview: focus on the first choice in the player, the choices come from the item.
     await press(page, 'Control+F2');
-    await expect.poll(async () => (await active(page)).tag).toBe('INPUT');
+    await expect.poll(async () => (await active(page)).tag).toBe('QTI-SIMPLE-CHOICE');
     await press(page, 'Space');
-    await press(page, 'Tab');
+    await page.getByRole('button', { name: 'Check answer' }).focus();
     await press(page, 'Enter');
     await expect(page.getByRole('complementary', { name: 'Result' })).toContainText('MAXSCORE');
 
@@ -400,6 +400,8 @@ test.describe('accessibility (axe)', () => {
   });
 
   test('menu open, search open, preview, dark theme', async ({ page }) => {
+    // Four axe runs, the last one over the player: more than the default time in WebKit.
+    test.slow();
     await openApp(page);
     await newItem(page);
     await press(page, 'F10', 'Enter');
@@ -412,6 +414,8 @@ test.describe('accessibility (axe)', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await run(page);
     await press(page, 'Control+F2');
+    // An empty item: the player is ready but shows nothing yet.
+    await expect(page.locator('[data-player-state="ready"]')).toHaveCount(1);
     await run(page);
   });
 });

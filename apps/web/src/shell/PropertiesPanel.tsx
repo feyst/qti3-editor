@@ -11,7 +11,7 @@ import { CONTROLS, qtiName, type ControlId } from './controls';
 import { editorT } from './editorTexts';
 import { useShell, useShellState } from './context';
 import { accessibilityCount, PageAccessibility, PageProperties } from './PageProperties';
-import { ResultPanel } from './PreviewView';
+import { ResultPanel } from './PreviewResult';
 import { STRUCTURE_NODES } from './structure';
 import { activeDoc, type Doc, type ItemAttributes, type PropsTab } from './store';
 import { TestProperties } from './test/TestProperties'; // ---- 8 test ----

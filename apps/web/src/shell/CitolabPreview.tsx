@@ -8,12 +8,10 @@ import {
 import { serializeItem } from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ReadAloudButton } from './a11y/ReadAloud';
 import { useShell } from './context';
 import { logPlayerDifference, playerDifferences } from './playerLog';
 import type { Doc } from './store';
-
-/** Name of the per-computer flag that turns this preview on (`flags.get`). */
-export const CITOLAB_PREVIEW_FLAG = 'citolabPreview';
 
 interface Attempt {
   responses: Record<string, string[]>;
@@ -34,13 +32,13 @@ const asNumber = (v: string | string[] | null | undefined): number | null => {
 };
 
 /**
- * Spike (ADR 0001, design step 11): the item rendered by Citolab qti-components, with the score
- * of the editor's own engine next to the score the player reports. Behind the flag
- * `citolabPreview`; see `docs/ontwerpen/11-preview-validatie/citolab-spike.md`.
+ * The preview (ADR 0001): the item rendered by Citolab qti-components, with the score of the
+ * editor's own engine next to the score the player reports. See
+ * `docs/ontwerpen/11-preview-validatie/citolab-spike.md`.
  */
 export function CitolabPreview({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
-  const { controller } = useShell();
+  const { store, controller } = useShell();
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<PreviewItem | null>(null);
   const [round, setRound] = useState(0);
@@ -64,6 +62,9 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         if (gone) handle.dispose();
         else {
           player.current = handle;
+          // Ctrl+F2 lands on Back to editing while the player loads; go on to the question.
+          if (document.activeElement?.hasAttribute('data-back-to-editing'))
+            el.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
           setAdjustments(handle.adjustments);
           setState('ready');
         }
@@ -102,6 +103,9 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
       });
       setLogged(playerDifferences().length);
     }
+    store.getState().update(doc.id, (d) => {
+      d.preview = { given: responses };
+    });
     setAttempt({ responses, invalid, player: result, engine, comparable, same });
   };
 
@@ -120,6 +124,8 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     ? Array.from(
         new Set([...Object.keys(attempt.engine.outcomes), ...Object.keys(attempt.player.outcomes)]),
       )
+        // The session state is not an outcome of the scoring rules; Result shows it once.
+        .filter((id) => id !== 'completionStatus')
     : [];
 
   return (
@@ -129,6 +135,9 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
           type="button"
           className="qe-btn"
           onClick={() => {
+            store.getState().update(doc.id, (d) => {
+              d.preview = { given: null };
+            });
             setRound((n) => n + 1);
           }}
         >
@@ -144,6 +153,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         >
           {t('preview.backToEditing')}
         </button>
+        <ReadAloudButton doc={doc} />
       </div>
       <article className="qe-page qe-page-preview">
         <p className="qe-muted">{t('preview.player.onePlayer')}</p>
@@ -204,7 +214,8 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
                   <th scope="row">
                     <code className="qe-qtiname">{id}</code>
                   </th>
-                  <td colSpan={2}>{value.join(' ') || '–'}</td>
+                  <td>{value.join(' ') || '–'}</td>
+                  <td>{value.join(' ') || '–'}</td>
                 </tr>
               ))}
               {outcomeIds.map((id) => (

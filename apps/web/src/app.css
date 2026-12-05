@@ -1818,7 +1818,7 @@ span.qe-flagged.qe-flag-error {
   scroll-padding-top: calc(var(--qe-h-ctrl) * 2.5);
 }
 
-/* Spike: the Citolab player next to the editor's engine (flag citolabPreview). */
+/* The preview: the Citolab player next to the editor's engine. */
 .qe-player-compare {
   max-width: 46rem;
   margin: 1rem auto;

@@ -15,12 +15,13 @@ verder; de kosten zitten in wat de player niet doet of anders doet (lijst ondera
 | `packages/preview-citolab/src/index.ts` | `mountPreviewItem(host, xml)`: laadt de player en zijn stylesheet pas bij gebruik, tekent het item, en geeft `responses()`, `invalid()`, `endAttempt()` (outcomes, numAttempts, welke feedback de player toont) en `dispose()` |
 | `apps/web/src/shell/CitolabPreview.tsx` | de preview achter de vlag: item van de player, *Check answer*, daaronder een tabel "This player / The editor" per outcome en één zin met het oordeel |
 | `apps/web/src/shell/playerLog.ts` | het logboek van verschillen, in het geheugen van de sessie |
-| `apps/web/src/shell/Shell.tsx` | één regel: met de vlag aan `CitolabPreview`, anders de bestaande `PreviewView` |
+| `apps/web/src/shell/Shell.tsx` | toont `CitolabPreview` als preview (sinds 2026-12-05 de standaard; de plaatshouder `PreviewView` is weg) |
 | `apps/web/e2e/citolab-preview.spec.ts` | drie tests, Chromium en WebKit |
 | `packages/ui/.../en/common.json` | de teksten onder `preview.player.*` |
 
-**Aanzetten:** `localStorage.setItem('qti3-editor.flag.citolabPreview', '1')` en herladen; daarna
-*Preview as student* (Ctrl+F2). Zonder vlag verandert er niets.
+**Aanzetten:** niet meer nodig. Sinds 2026-12-05 is dit de standaardpreview (*Preview as student*,
+Ctrl+F2); de vlag `citolabPreview` bestaat niet meer. Het paneel *Result* rechts toont de antwoorden
+en de score van de eigen engine (`PreviewResult.tsx`).
 
 **Getest:** `E2E_PORT=4391 E2E_OUT=dist-e2e-citolab pnpm exec playwright test e2e/citolab-preview.spec.ts`
 in `apps/web`: zes keer groen (drie tests, twee engines). De tests maken een vraag in de editor, kiezen

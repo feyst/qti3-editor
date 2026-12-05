@@ -92,7 +92,8 @@ export interface Doc {
   status: SaveStatus;
   lastChangeKey: string | null;
   page: PageUi;
-  preview: { answerId: string | null; submitted: boolean };
+  /** The answers handed in in the preview, per response variable; null: nothing handed in yet. */
+  preview: { given: Record<string, string[]> | null };
   problemCursor: number;
 }
 
@@ -173,7 +174,7 @@ function blankDoc(id: string, title = ''): Doc {
     status: { kind: 'never' },
     lastChangeKey: null,
     page: emptyPageUi(),
-    preview: { answerId: null, submitted: false },
+    preview: { given: null },
     problemCursor: -1,
   };
 }

@@ -10,8 +10,8 @@ import {
 } from './helpers';
 
 /**
- * Spike (ADR 0001, design step 11): the Citolab player behind the flag `citolabPreview`, with the
- * score of the editor's engine next to the score of the player.
+ * The preview (ADR 0001): the Citolab player, with the score of the editor's engine next to the
+ * score of the player.
  */
 async function questionInPlayer(page: Page): Promise<string[]> {
   const elsewhere: string[] = [];
@@ -19,9 +19,6 @@ async function questionInPlayer(page: Page): Promise<string[]> {
     const url = new URL(r.url());
     if (url.hostname !== 'localhost' && !/^(data|blob|about):$/.test(url.protocol))
       elsewhere.push(r.url());
-  });
-  await page.addInitScript(() => {
-    window.localStorage.setItem('qti3-editor.flag.citolabPreview', '1');
   });
   await openApp(page);
   await newItem(page);
@@ -86,9 +83,6 @@ async function outsideInPlayer(page: Page): Promise<void> {
       textFile('items/outside.xml', OUTSIDE),
     ]),
   );
-  await page.addInitScript(() => {
-    window.localStorage.setItem('qti3-editor.flag.citolabPreview', '1');
-  });
   await openApp(page);
   await page.evaluate(
     ([at, data]) => {
@@ -111,7 +105,7 @@ async function outsideInPlayer(page: Page): Promise<void> {
   await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
 }
 
-test.describe('Citolab preview (flag citolabPreview)', () => {
+test.describe('Preview with the Citolab player', () => {
   test('values from outside: the player scores with them and the preview says what it did', async ({
     page,
   }) => {
@@ -204,12 +198,24 @@ test.describe('Citolab preview (flag citolabPreview)', () => {
     );
   });
 
-  test('without the flag the preview is the placeholder', async ({ page }) => {
-    await openApp(page);
-    await newItem(page);
-    await insertChoice(page);
-    await press(page, 'Control+F2');
-    await expect(page.locator('[data-citolab-preview]')).toHaveCount(0);
-    await expect(page.locator('.qe-preview')).toBeVisible();
+  test('Ctrl+F2 lands in the question, and the Result panel shows the answer and the score', async ({
+    page,
+  }) => {
+    await questionInPlayer(page);
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.localName))
+      .toBe('qti-simple-choice');
+    const result = page.getByRole('complementary', { name: 'Result' });
+    await expect(result).toContainText('MAXSCORE');
+    await page.locator('.qe-player-host qti-simple-choice', { hasText: 'Chlorophyll' }).click();
+    await page.getByRole('button', { name: 'Check answer' }).click();
+    await expect(result.getByRole('status')).toContainText('score 1 of 1');
+    await expect(result).toContainText('ChoiceB');
+    // One result: the table under the page does not contradict the panel (user test #10).
+    const table = page.locator('.qe-player-compare table');
+    await expect(table.locator('tr', { hasText: 'RESPONSE' })).toContainText(/ChoiceB\s*ChoiceB/);
+    await expect(table.locator('tr', { hasText: 'completionStatus' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Start again' }).click();
+    await expect(result.getByRole('status')).not.toContainText('score 1 of 1');
   });
 });

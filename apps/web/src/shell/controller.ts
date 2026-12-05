@@ -187,10 +187,7 @@ export function createController(deps: ControllerDeps) {
       );
     } else {
       focusSoon(
-        () =>
-          docPanel()?.querySelector<HTMLElement>('[data-preview-choice]') ??
-          docPanel()?.querySelector<HTMLElement>('[data-back-to-editing]') ??
-          null,
+        () => docPanel()?.querySelector<HTMLElement>('[data-back-to-editing]') ?? null,
         fallback,
       );
     }
@@ -311,7 +308,7 @@ export function createController(deps: ControllerDeps) {
     if (!current) return;
     state().update(current.id, (d) => {
       d.view = view;
-      if (view === 'preview') d.preview = { answerId: null, submitted: false };
+      if (view === 'preview') d.preview = { given: null };
     });
     focusView(view, current.id);
   }
