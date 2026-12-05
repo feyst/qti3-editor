@@ -145,6 +145,13 @@ export {
   type SaveReport,
 } from './save-report';
 export {
+  moveFileToResource,
+  removeOrganizations,
+  setPackageProperties,
+  setResourceType,
+  type PackageProperties,
+} from './package-props';
+export {
   detectKind,
   importFile,
   type ImportFile,

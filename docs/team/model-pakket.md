@@ -84,3 +84,7 @@ Niets open binnen de opdracht. UI-laag (ontwerper-c/frontend) kan `renameFile`, 
 ## Bijgewerkt: pakketbouw-steun (ADR 0050/0051)
 - Klaar: `src/cp/filenames.ts` (`checkFileName`, `renameFileChecked`: extensie vast, verboden tekens/hoofdletterbotsing geweigerd, spatie = waarschuwing + koppelteken-voorstel, %20 in alle verwijzingen) en `src/cp/bulk.ts` (`setLomForRows`, `setManualMetadataForRows`, `lomValueGroups`), tests in `test/package-bulk.test.ts`. `baseOf` in `package.ts` nu geexporteerd. Model-dev doet Make shared text, make a copy, Point to, Mark as a draft.
 - Volgende stap: afstemmen met model-dev als die `package.ts`/`metadata.ts` raakt.
+
+## Stand: punt 12 en atomische app-data (worktree, patch)
+- Worktree `<scratchpad>/wt-p12` (op 652a4ea), patch `<scratchpad>/patches/model-pakket-p12.patch`. Nieuw: `cp/package-props.ts` (`setPackageProperties`, `setResourceType`, `moveFileToResource`, `removeOrganizations`), tests `test/package-props.test.ts` (9, XSD); exports en `cp.*`-teksten in `cp/index.ts`/`messages.en.ts` (raakt bestanden die blok 2 ook aanpast: mogelijk een kleine merge).
+- Platform/Rust: recent-lijst, `package.zip`, `intermediates.json` en `meta.json` van herstelkopieën via `writeFileAtomic(path, data, 'appData')`; Rust `base`-header met pad-controle (`app_data_relative`); ADR 0004 aanvulling bijgewerkt. `xml:base` bewust niet.

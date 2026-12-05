@@ -68,6 +68,18 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
     'The resource "{resource}" keeps its metadata in the manifest or has no metadata file yet; a record in a file of its own is not added next to it.',
   'cp.lom-language-exists':
     'The resource "{resource}" has a metadata record in "{language}" already.',
+  'cp.package-identifier-invalid':
+    'The package identifier "{identifier}" must start with a letter or an underscore and may hold letters, digits, dots, hyphens and underscores.',
+  'cp.package-identifier-taken':
+    'The identifier "{identifier}" is the identifier of a resource already.',
+  'cp.resource-type-unknown':
+    'The type "{type}" of resource "{resource}" is not a resource type of QTI packages.',
+  'cp.resource-type-mismatch':
+    'The file "{path}" of resource "{resource}" is a QTI {kind}, but its type is now "{type}".',
+  'cp.move-same-resource': 'The file "{path}" belongs to resource "{resource}" already.',
+  'cp.move-last-file':
+    'The file "{path}" is the only file of resource "{resource}"; a resource without a file is not allowed.',
+  'cp.organizations-removed': '{count} organization(s) were taken out of the manifest.',
   'cp.rename-empty': 'The name cannot be empty.',
   'cp.rename-forbidden-character':
     'The name "{name}" has a character that is not allowed in a file name ({characters}), or ends in a dot or a space.',

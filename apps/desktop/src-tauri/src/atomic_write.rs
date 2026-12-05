@@ -2,6 +2,8 @@
 //! (ADR 0051 §5, "Opslaan"). The webview calls `write_file_atomic` with the bytes as the raw body
 //! and the path in the `path` header (percent-encoded).
 //!
+//! - With the header `base: appData` the path is relative to the app-data folder (recent list,
+//!   recovery copies): it may not leave that folder, and the folders on the way are created.
 //! - The command writes only paths that are inside the fs scope: the file the user chose in the
 //!   save dialog, or a file in a folder the user picked. It does not widen the scope; a path that is
 //!   not allowed (or is forbidden, like the granted-paths list) is refused.
@@ -12,11 +14,11 @@
 use std::{
     fs,
     io::{self, Write},
-    path::{Path, PathBuf},
+    path::{Component, Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
 };
 use tauri::{
-    AppHandle, Runtime,
+    AppHandle, Manager, Runtime,
     ipc::{InvokeBody, Request},
 };
 use tauri_plugin_fs::FsExt;
@@ -80,6 +82,15 @@ fn percent_decode(text: &str) -> Option<String> {
     String::from_utf8(out).ok()
 }
 
+/// A path relative to the app-data folder: only plain names, no `..`, no root, no drive.
+fn app_data_relative(text: &str) -> Option<PathBuf> {
+    let path = Path::new(text);
+    if text.is_empty() || !path.components().all(|c| matches!(c, Component::Normal(_))) {
+        return None;
+    }
+    Some(path.to_path_buf())
+}
+
 #[tauri::command]
 pub fn write_file_atomic<R: Runtime>(
     app: AppHandle<R>,
@@ -94,7 +105,22 @@ pub fn write_file_atomic<R: Runtime>(
         .and_then(|v| v.to_str().ok())
         .and_then(percent_decode)
         .ok_or("missing or unreadable path header")?;
-    let path = PathBuf::from(path);
+    let from_app_data = request
+        .headers()
+        .get("base")
+        .and_then(|v| v.to_str().ok())
+        == Some("appData");
+    let path = if from_app_data {
+        let relative = app_data_relative(&path).ok_or("the path leaves the app-data folder")?;
+        let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+        let full = dir.join(relative);
+        if let Some(parent) = full.parent() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        full
+    } else {
+        PathBuf::from(path)
+    };
     if !app.fs_scope().is_allowed(&path) {
         return Err(format!(
             "not allowed on the configured scope: {}",
@@ -170,6 +196,19 @@ mod tests {
         assert_eq!(percent_decode("%2"), None);
         assert_eq!(percent_decode("%ZZ"), None);
         assert_eq!(percent_decode("%FF"), None);
+    }
+
+    #[test]
+    fn an_app_data_path_stays_inside_the_folder() {
+        assert_eq!(
+            app_data_relative("recovery/a/data.zip"),
+            Some(PathBuf::from("recovery/a/data.zip"))
+        );
+        for bad in ["", "../x", "a/../../x", "/etc/passwd", "a/./b/../../.."] {
+            assert_eq!(app_data_relative(bad), None, "{bad}");
+        }
+        #[cfg(windows)]
+        assert_eq!(app_data_relative("C:\\x"), None);
     }
 
     #[test]

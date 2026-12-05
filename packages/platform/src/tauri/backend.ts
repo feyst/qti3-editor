@@ -90,7 +90,7 @@ export function createTauriBackend(options: TauriBackendOptions): StorageBackend
     }
   };
   const writeRecent = async (rows: RecentRow[]): Promise<void> => {
-    await deps.fs.writeFile(
+    await deps.fs.writeFileAtomic(
       RECENT_FILE,
       new TextEncoder().encode(JSON.stringify(rows.slice(0, MAX_RECENT))),
       'appData',

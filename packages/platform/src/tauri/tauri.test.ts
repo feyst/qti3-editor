@@ -10,6 +10,10 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 const pkg = (item = '<a/>') =>
   createPackageData([textFile('imsmanifest.xml', '<m/>'), textFile('items/q1.xml', item)]);
 
+/** Paths written by the atomic command outside the app-data folder (the user's files). */
+const userWrites = (disk: { atomicWrites: string[] }) =>
+  disk.atomicWrites.filter((p) => !p.startsWith('/appdata/'));
+
 /** In-memory disk shared by "app launches"; app data lives under /appdata. */
 class Disk {
   readonly files = new Map<string, Uint8Array>();
@@ -59,7 +63,8 @@ class Disk {
           this.files.set(p, data);
           return Promise.resolve();
         },
-        writeFileAtomic: (path, data) => {
+        writeFileAtomic: (path, data, base) => {
+          path = this.abs(path, base);
           this.check(path);
           if (this.failAtomic > 0 && --this.failAtomic === 0) {
             // a failing write must not touch the target
@@ -239,9 +244,9 @@ describe('Tauri storage (plugin-dialog + plugin-fs)', () => {
     disk.failAtomic = 1;
     await expect(opened.document.save(pkg('<v2/>'))).rejects.toThrow();
     expect(disk.files.get('/home/me/Exam.zip')).toBe(before);
-    expect(disk.atomicWrites).toEqual([]);
+    expect(userWrites(disk)).toEqual([]);
     await opened.document.save(pkg('<v3/>'));
-    expect(disk.atomicWrites).toEqual(['/home/me/Exam.zip']);
+    expect(userWrites(disk)).toEqual(['/home/me/Exam.zip']);
   });
 
   it('writes the files of a folder through the atomic command, the manifest last', async () => {
@@ -257,7 +262,7 @@ describe('Tauri storage (plugin-dialog + plugin-fs)', () => {
         textFile('items/b.xml', '<b/>'),
       ]),
     );
-    expect(disk.atomicWrites).toEqual([
+    expect(userWrites(disk)).toEqual([
       '/pkgs/p/items/a.xml',
       '/pkgs/p/items/b.xml',
       '/pkgs/p/imsmanifest.xml',
@@ -273,6 +278,14 @@ describe('Tauri storage (plugin-dialog + plugin-fs)', () => {
     expect((await platform.storage.openPackage())?.data.files).toHaveLength(2);
     expect((await platform.storage.openPackage())?.data.files[0]?.path).toBe('item.xml');
     expect(await platform.storage.openPackage()).toBeNull();
+  });
+
+  it('writes the recent list through the atomic command', async () => {
+    const disk = new Disk();
+    disk.files.set('/a/Exam.zip', zipPackage(pkg()));
+    disk.picks.push('/a/Exam.zip');
+    await launch(disk).storage.openPackage();
+    expect(disk.atomicWrites).toContain('/appdata/recent.json');
   });
 
   it('keeps recent paths in app data across launches', async () => {
@@ -328,6 +341,31 @@ describe('Tauri recovery in the app-data folder', () => {
     await doc.flushRecovery();
     return doc;
   };
+
+  it('writes the recovery copy through the atomic command, meta.json last', async () => {
+    const disk = new Disk();
+    const doc = await unsaved(launch(disk));
+    const own = disk.atomicWrites.filter((p) => p.includes(doc.id));
+    expect(own.map((p) => p.slice(p.lastIndexOf('/') + 1))).toEqual([
+      'package.zip',
+      'intermediates.json',
+      'meta.json',
+    ]);
+    expect(own.every((p) => p.startsWith('/appdata/'))).toBe(true);
+  });
+
+  it('a recovery write that fails leaves no meta.json, so the half copy is not offered', async () => {
+    const disk = new Disk();
+    const platform = launch(disk);
+    const doc = platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({ data: pkg('<x/>'), intermediates: [] }));
+    disk.failAtomic = 2; // data.zip is written, intermediates.json fails
+    doc.recordChange();
+    await doc.flushRecovery().catch(() => undefined);
+    await settle();
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    expect(await launch(disk).recovery.list()).toHaveLength(0);
+  });
 
   it('offers a crashed window’s copy after it went stale, with data and intermediates', async () => {
     const disk = new Disk();

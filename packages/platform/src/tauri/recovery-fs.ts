@@ -38,13 +38,14 @@ export function createFsRecoveryPersistence(deps: TauriDeps): RecoveryPersistenc
   return {
     async put(record) {
       await fs.mkdir(dir(record.id), 'appData');
-      await fs.writeFile(`${dir(record.id)}/${DATA}`, zipPackage(record.data), 'appData');
-      await fs.writeFile(
+      await fs.writeFileAtomic(`${dir(record.id)}/${DATA}`, zipPackage(record.data), 'appData');
+      await fs.writeFileAtomic(
         `${dir(record.id)}/${INTERMEDIATES}`,
         encode(record.intermediates),
         'appData',
       );
-      await fs.writeFile(`${dir(record.id)}/${META}`, encode(toMeta(record)), 'appData');
+      // meta.json goes last: a copy without it is not offered, so a crash before it loses nothing
+      await fs.writeFileAtomic(`${dir(record.id)}/${META}`, encode(toMeta(record)), 'appData');
     },
     async listMeta() {
       if (!(await fs.exists(ROOT, 'appData'))) return [];

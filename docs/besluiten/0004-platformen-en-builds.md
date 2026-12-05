@@ -254,8 +254,10 @@ liet een halve zip achter. Nu schrijft de Rust-opdracht `write_file_atomic` (`ap
 
 Een map als doel schrijft elk bestand zo, `imsmanifest.xml` als laatste, en verwijdert daarna wat
 niet meer bestaat. Een crash tussendoor kan nog een mengsel van oude en nieuwe bestanden geven, maar
-nooit een half bestand. De recent-lijst en de herstelkopieën in app-data schrijven nog met `plugin-fs`
-(een kapotte lijst wordt genegeerd; een herstelkopie zonder `meta.json` wordt niet aangeboden).
+nooit een half bestand. De recent-lijst en de herstelkopieën in app-data gaan er ook doorheen, met de
+header `base: appData` (het pad is dan relatief aan app-data, mag er niet uit, en de mappen worden
+aangemaakt); `meta.json` van een herstelkopie blijft als laatste, zodat een halve kopie niet wordt
+aangeboden. Alleen de hartslagbestanden van het venster (een tijdstempel) schrijven nog met `plugin-fs`.
 
 ## Bronnen
 
