@@ -101,3 +101,22 @@ export {
   packageLanguagesUsed,
   resourceLanguagesUsed,
 } from './languages';
+export {
+  lomValueGroups,
+  setLomForRows,
+  setManualMetadataForRows,
+  type BulkOptions,
+  type BulkResult,
+  type RowValueGroup,
+} from './bulk';
+export { checkFileName, renameFileChecked, type FileNameCheck } from './filenames';
+export {
+  copyStimulusForItem,
+  makeSharedText,
+  markAsDraft,
+  pointReferences,
+  suggestReplacement,
+  type MakeSharedTextOptions,
+  type ReplacementSuggestion,
+  type SharedTextResult,
+} from './package-edit';

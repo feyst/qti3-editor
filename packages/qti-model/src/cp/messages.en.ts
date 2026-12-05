@@ -52,9 +52,24 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
     'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be validated and makes the manifest invalid. Remove it to export.',
   'cp.file-metadata-dropped':
     'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be written in a valid manifest and was left out.',
+  'cp.rename-empty': 'The name cannot be empty.',
+  'cp.rename-forbidden-character':
+    'The name "{name}" has a character that is not allowed in a file name ({characters}), or ends in a dot or a space.',
+  'cp.rename-reserved-name': 'The name "{name}" is reserved on Windows.',
+  'cp.rename-extension': 'The extension stays {extension}; only the name can change.',
+  'cp.rename-case-conflict':
+    'The name "{path}" differs from "{other}" only in upper and lower case.',
+  'cp.rename-space':
+    'The name "{path}" has a space. A hyphen is safer: "{suggestion}". Every reference is written with %20 if you keep the space.',
   'cp.file-exists': 'The file "{path}" already exists.',
   'cp.lom-external':
     'The metadata of "{resource}" is in the file "{path}"; edit it there instead of in the manifest.',
   'cp.not-qti': 'The file "{path}" is not a QTI item, stimulus or test, and there is no manifest.',
   'cp.not-lom': 'The file "{path}" is not a LOM metadata record.',
+  'cp.item-unreadable':
+    'The document "{path}" is not a readable item (or has no item body or reference).',
+  'cp.blocks-invalid': 'The selection of blocks in "{path}" is empty or does not exist.',
+  'cp.shared-text-not-allowed':
+    'A shared text cannot hold {element}: only text, tables, pictures, MathML, audio and video.',
+  'cp.identifier-exists': 'The identifier "{identifier}" is already in use.',
 };

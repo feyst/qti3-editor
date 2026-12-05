@@ -14,7 +14,7 @@ const itemXml = (id: string): XmlElement =>
   parseItem(
     `<qti-assessment-item xmlns="${NS}" identifier="${id}" title="t" time-dependent="false">
     <qti-response-declaration identifier="R" cardinality="single" base-type="integer"><qti-correct-response><qti-value>4</qti-value></qti-correct-response></qti-response-declaration>
-    <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+    <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="1"/>
     <qti-item-body><p>x</p></qti-item-body>
     <qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier="R"/><qti-correct identifier="R"/></qti-match>
       <qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">1</qti-base-value></qti-set-outcome-value></qti-response-if>
@@ -69,5 +69,28 @@ describe('runTest and the per-rule record of a session (ADR 0046 slice 2, ADR 00
     const run = rp.runTest(test, { items, answer: () => 'skip' });
     expect(run.items.every((i) => !i.attempted)).toBe(true);
     expect(score(run.outcomes, 'SCORE')).toBe(0);
+  });
+
+  it('[info§7.5, ADR 0036] an item from a qti-assessment-section-ref counts in MAXSCORE and SCORE', () => {
+    const t = parseXml(`<qti-assessment-test xmlns="${NS}" identifier="t" title="t">
+      <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+      <qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float"/>
+      <qti-test-part identifier="p1" navigation-mode="linear" submission-mode="individual">
+        <qti-assessment-section identifier="A" title="A" visible="true"><qti-assessment-item-ref identifier="q01" href="items/q01.xml"/><qti-assessment-item-ref identifier="q02" href="items/q02.xml"/></qti-assessment-section>
+        <qti-assessment-section-ref identifier="R" href="extra.xml"/>
+        <qti-assessment-section identifier="C" title="C" visible="true"><qti-assessment-item-ref identifier="q05" href="items/q05.xml"/></qti-assessment-section>
+      </qti-test-part>
+      <qti-outcome-processing>
+        <qti-set-outcome-value identifier="SCORE"><qti-sum><qti-test-variables variable-identifier="SCORE"/></qti-sum></qti-set-outcome-value>
+        <qti-set-outcome-value identifier="MAXSCORE"><qti-sum><qti-outcome-maximum outcome-identifier="SCORE"/></qti-sum></qti-set-outcome-value>
+      </qti-outcome-processing></qti-assessment-test>`).root;
+    const extra = parseXml(
+      `<qti-assessment-section xmlns="${NS}" identifier="X" title="X" visible="true"><qti-assessment-item-ref identifier="q06" href="items/q06.xml"/></qti-assessment-section>`,
+    ).root;
+    const all = { ...items, 'items/q06.xml': itemXml('q06') };
+    const run = rp.runTest(t, { items: all, sections: { 'extra.xml': extra } });
+    expect(run.items.map((i) => i.identifier)).toContain('q06');
+    expect(score(run.outcomes, 'MAXSCORE')).toBe(4);
+    expect(score(run.outcomes, 'SCORE')).toBe(4);
   });
 });

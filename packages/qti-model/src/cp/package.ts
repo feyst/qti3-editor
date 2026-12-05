@@ -109,7 +109,7 @@ export function resolvePackagePath(from: string, href: string): string | undefin
 }
 
 /** Directory prefix from `xml:base` on the manifest and (optionally) the resource element. */
-function baseOf(manifest: XmlElement, resource?: XmlElement): string {
+export function baseOf(manifest: XmlElement, resource?: XmlElement): string {
   const join = (a: string, b: string | undefined): string =>
     b === undefined ? a : `${a}${b.endsWith('/') || b === '' ? b : `${b}/`}`;
   const resources = manifest.children.find(
@@ -777,7 +777,7 @@ const isXmlPath = (p: string): boolean => /\.xml$/i.test(p);
 const dirOf = (p: string): string => (p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '');
 
 /** The relative reference from the document at `from` to the file at `target` (both package paths). */
-function relativeReference(from: string, target: string): string {
+export function relativeReference(from: string, target: string): string {
   const a = dirOf(from)
     .split('/')
     .filter((x) => x !== '');
@@ -1115,4 +1115,25 @@ export function removeReferences(
   visit(doc.root);
   if (removed > 0) prune(doc.root);
   return removed;
+}
+
+/**
+ * Rewrites the references in `root` (the tree of a document that lived at `fromPath`) so that they
+ * keep pointing at the same files from a document at `toPath`: for content that moves to another
+ * folder. In place; `?query` and `#fragment` stay.
+ *
+ * @returns how many references were rewritten.
+ */
+export function rebaseReferences(root: XmlElement, fromPath: string, toPath: string): number {
+  let changed = 0;
+  walkElements(root, (el) => {
+    for (const ref of referenceTargets(el, fromPath)) {
+      const next = `${relativeReference(toPath, ref.resolved)}${suffixOf(ref.value)}`;
+      if (next === ref.value) continue;
+      if (ref.attribute === undefined) el.children = [{ kind: 'text', value: next }];
+      else el.attributes[ref.attribute] = next;
+      changed++;
+    }
+  });
+  return changed;
 }

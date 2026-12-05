@@ -79,3 +79,8 @@ Niet committen (lead doet dat). `src/validation` is van model-validatie, test-se
 ## Volgende stap
 Niets open binnen de opdracht. UI-laag (ontwerper-c/frontend) kan `renameFile`, `removeFile`, `setLom`,
 `readLomRecords`, `setCurriculumStandards` gebruiken; i18n-teksten voor de nieuwe `cp.*`-codes ontbreken nog.
+
+
+## Bijgewerkt: pakketbouw-steun (ADR 0050/0051)
+- Klaar: `src/cp/filenames.ts` (`checkFileName`, `renameFileChecked`: extensie vast, verboden tekens/hoofdletterbotsing geweigerd, spatie = waarschuwing + koppelteken-voorstel, %20 in alle verwijzingen) en `src/cp/bulk.ts` (`setLomForRows`, `setManualMetadataForRows`, `lomValueGroups`), tests in `test/package-bulk.test.ts`. `baseOf` in `package.ts` nu geexporteerd. Model-dev doet Make shared text, make a copy, Point to, Mark as a draft.
+- Volgende stap: afstemmen met model-dev als die `package.ts`/`metadata.ts` raakt.

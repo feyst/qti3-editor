@@ -557,6 +557,8 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     };
   };
 
+  const envTest = options.sections ? inlineSectionRefs(test, options.sections) : test;
+
   const environment = (): TestEnvironment => {
     const sessions: Record<string, EnvironmentItem> = {};
     const byRef = new Map<string, Node[]>();
@@ -572,7 +574,7 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
       if (item)
         sessions[ref.id] = { item, responses: {}, outcomes: {}, attempted: false, selected: false };
     }
-    const base = createTestEnvironment(test, sessions);
+    const base = createTestEnvironment(envTest, sessions);
     return {
       ...base,
       itemVariable(ref, variable) {
@@ -580,7 +582,7 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
         const list = byRef.get(ref);
         const occurrence = m ? list?.[Number(m[1]) - 1] : undefined;
         if (m && occurrence) {
-          return createTestEnvironment(test, { [ref]: itemEnv(occurrence) }).itemVariable?.(
+          return createTestEnvironment(envTest, { [ref]: itemEnv(occurrence) }).itemVariable?.(
             ref,
             m[2] ?? '',
           );
@@ -1146,6 +1148,36 @@ function allItemRefs(test: XmlElement): Array<{ id: string; href: string }> {
   };
   walk(test);
   return out;
+}
+
+/**
+ * The test with every `qti-assessment-section-ref` replaced by the section it refers to (under the
+ * identifier of the reference, as the plan names it), so that `qti-test-variables`,
+ * `qti-outcome-maximum` and the like see the items of referred sections too (info§7.5: referred
+ * sections are part of the test; ADR 0036). Unresolved references stay as they are.
+ */
+function inlineSectionRefs(
+  el: XmlElement,
+  sections: Readonly<Record<string, XmlElement>> | undefined,
+  depth = 0,
+): XmlElement {
+  return {
+    ...el,
+    children: el.children.map((c) => {
+      if (c.kind !== 'element') return c;
+      if (c.name === 'qti-assessment-section-ref' && depth < 16) {
+        const doc = sections?.[c.attributes['href'] ?? ''];
+        if (doc) {
+          const inlined = inlineSectionRefs(doc, sections, depth + 1);
+          const id = c.attributes['identifier'] ?? doc.attributes['identifier'];
+          return id === undefined
+            ? inlined
+            : { ...inlined, attributes: { ...inlined.attributes, identifier: id } };
+        }
+      }
+      return inlineSectionRefs(c, sections, depth);
+    }),
+  };
 }
 
 /** Seeded generator (mulberry32), values in [0, 1). */
