@@ -411,7 +411,7 @@ const isRule = (n: XmlNode): n is XmlElement => isQ(n, 'branch-rule') || isQ(n, 
  * Sets, replaces (`index` < number of rules) or appends (`index` >= number of rules) a path rule
  * of the owner, at its XSD place (before the other children; pre-conditions before branch rules).
  * `index` counts the owner's pre-conditions and branch rules together, in document order.
- * `null` removes the rule and then prunes unused section scores. A rule that reads a section
+ * Replacing a rule of the same kind keeps its place. Unused section scores are pruned afterwards. A rule that reads a section
  * score that is not there yet gets it made.
  */
 export function setPathRule(
@@ -425,7 +425,13 @@ export function setPathRule(
   if (!owner) return test;
   const rules = owner.children.filter(isRule);
   const old = rules[index];
-  if (old) owner.children = owner.children.filter((c) => c !== old);
+  let replaced = false;
+  if (old && rule && isQ(old, rule.kind)) {
+    // Same kind: replace in place; the order of rules matters (the first true branch rule wins, info§7.4).
+    const at = owner.children.indexOf(old);
+    owner.children[at] = buildPathRule(rule.kind, rule, rule.target);
+    replaced = true;
+  } else if (old) owner.children = owner.children.filter((c) => c !== old);
   if (rule) {
     const fresh = buildPathRule(rule.kind, rule, rule.target);
     const lastOf = (pred: (e: XmlElement) => boolean): number => {
@@ -439,13 +445,13 @@ export function setPathRule(
       rule.kind === 'pre-condition'
         ? lastOf((e) => isQ(e, 'pre-condition')) + 1
         : Math.max(lastOf(isRule), -1) + 1;
-    owner.children.splice(at, 0, fresh);
+    if (!replaced) owner.children.splice(at, 0, fresh);
     const section = sectionOfScoreOutcome(next, rule.outcome);
     if (section !== null && !findSectionScores(next).some((s) => s.outcome === rule.outcome)) {
       next = ensureSectionScore(next, section).test;
     }
   }
-  return rule === null ? pruneSectionScores(next) : next;
+  return pruneSectionScores(next);
 }
 
 // ---- jumps ---------------------------------------------------------------------------------------

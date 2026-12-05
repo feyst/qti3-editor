@@ -136,6 +136,34 @@ describe('section scores (ADR 0037 §2)', () => {
   });
 });
 
+describe('setPathRule keeps the order (info§7.4)', () => {
+  it('[info§7.4] replacing a branch rule keeps its place among several', () => {
+    const r = (v: number, target: string): rp.PathRule => ({
+      kind: 'branch-rule',
+      outcome: 'SCORE_S_A',
+      op: 'lt',
+      value: v,
+      target,
+    });
+    let t = rp.setPathRule(test, 'S_A', 0, r(1, 'S_B'));
+    t = rp.setPathRule(t, 'S_A', 1, r(2, 'S_C'));
+    t = rp.setPathRule(t, 'S_A', 0, r(3, 'q6'));
+    const owner = rp.findSectionScores(t).length;
+    expect(owner).toBe(1);
+    const sec = JSON.stringify(t);
+    expect(sec.indexOf('"3"')).toBeLessThan(sec.indexOf('"2"'));
+    // replacing the only reader with a rule on another outcome prunes the unused score
+    const gone = rp.setPathRule(rp.setPathRule(test, 'S_A', 0, r(1, 'S_B')), 'S_A', 0, {
+      kind: 'branch-rule',
+      outcome: 'SCORE',
+      op: 'lt',
+      value: 1,
+      target: 'S_B',
+    });
+    expect(rp.findSectionScores(gone)).toEqual([]);
+  });
+});
+
 describe('section-ref in jumps (info§7.5)', () => {
   it('[info§7.5] a skipped qti-assessment-section-ref is a section (a leaf), not an item', () => {
     const t = parseXml(
