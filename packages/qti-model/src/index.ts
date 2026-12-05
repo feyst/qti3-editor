@@ -107,6 +107,17 @@ export {
   SCHEMA_SOURCE,
 } from './generated/schema';
 export { hasElementOnlyContent, typeChain } from './schema-info';
+export {
+  attributesOf,
+  checkAttributeValue,
+  elementNames,
+  isDataAttributeName,
+  sharedAttributesOf,
+  type AttributeDescription,
+  type ElementAttributes,
+  type SharedAttribute,
+  type SharedAttributeGroup,
+} from './attributes';
 
 // Response, template and outcome processing (src/rp/). Value helpers and types live under `rp`.
 export * as rp from './rp/index';

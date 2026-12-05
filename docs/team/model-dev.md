@@ -101,9 +101,11 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
 - ADR 0052 punt 4: `rp.feedbackVisibility(input)` (rp/feedback-visibility.ts) geeft {visible, reason, basis, feedbackOff} voor modal/block/inline en test feedback; `rp.itemSessionClosed`. Test: test/feedback-visibility.test.ts (11).
 - ADR 0046 besl.3 (ontwerper-b): `rp/test-score.ts` (readTestScore, writeTestScore, setItemWeight, testHasWeights, testCategories). Referentievoorbeeld docs/besluiten/voorbeelden/0046-toetsscore.xml (libxml2-geldig; conformance/src/test-score.test.ts). `rp.itemFeedbackVisibility` (per feedback-element) erbij.
 - ADR 0050/0051 pakketbouw (verdeeld met model-pakket, die renameFileChecked/checkFileName en setLomForRows doet): `cp/package-edit.ts` met `makeSharedText`, `copyStimulusForItem`, `suggestReplacement`, `pointReferences`, `markAsDraft`; `cp.rebaseReferences` in package.ts. Test: test/package-edit.test.ts (7, XSD-geldig). Bug gefixt: items uit een section-ref tellen mee in test-variabelen/MAXSCORE (test-session.ts `inlineSectionRefs`).
+- Gedeelde attributen: `src/attributes.ts` (`attributesOf`, `sharedAttributesOf`, `elementNames`, `isDataAttributeName`, `checkAttributeValue`): per element uit de XSD de toegestane attributen en de gedeelde set (id/class/label, lang/xml:lang/dir, role+aria-*, catalog/tts/ssml, xml:base), met waardetype, limieten en `offered=false` voor de typefout `aria-keyshorts` (ADR 0011). Generator (`scripts/generate.ts`) en `generated/schema.ts` uitgebreid: `itemValues`, `members`, `min`, `max`, `pattern`. Test: test/attributes.test.ts (8). qti-model 1664 groen.
 - readAs: `aria-label` op spans (screen-reader vervangt inhoud).
 
 ## Volgende stap
+- Gedeelde attributen: lead wijst de UI-bouw (één sectie Properties op `attributesOf`) aan frontend toe; model is klaar.
 - Deel 2: velden van `drawTemplate` uitbreiden op verzoek van ontwerper-d. Deel 3: reageren op feedback van ontwerper-b.
 - Af: `readAs`-conformancetests (`packages/conformance/src/read-as.test.ts`) op de BPIG-catalogusvoorbeelden
   en de data-ssml-voorbeelden uit de spec (voorbeeld 4 daar heeft een typefout, `&#x34;`; vastgelegd in de

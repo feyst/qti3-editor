@@ -27,6 +27,8 @@ interface SimpleDesc {
   enum?: string[];
   list?: SimpleDesc;
   union?: SimpleDesc[];
+  pattern?: string[];
+  facets?: Record<string, string>;
 }
 interface AttrDecl {
   name: string;
@@ -237,6 +239,19 @@ function attrKind(d: SimpleDesc): string {
   }
 }
 
+/** Inclusive numeric limits of a simple type: facets and the built-in positive/non-negative types. */
+function numericLimits(d: SimpleDesc): { min?: number; max?: number } {
+  const out: { min?: number; max?: number } = {};
+  if (d.base === 'xs:positiveInteger') out.min = 1;
+  if (d.base === 'xs:nonNegativeInteger') out.min = 0;
+  const f = d.facets;
+  if (f?.minInclusive !== undefined && !Number.isNaN(Number(f.minInclusive)))
+    out.min = Number(f.minInclusive);
+  if (f?.maxInclusive !== undefined && !Number.isNaN(Number(f.maxInclusive)))
+    out.max = Number(f.maxInclusive);
+  return out;
+}
+
 /** ID/IDREF integrity (xs:ID, xs:IDREF, xs:IDREFS): checked by Xerces, not by libxml2. */
 function attrIntegrity(d: SimpleDesc): string | undefined {
   if (d.base === 'xs:ID') return 'id';
@@ -278,6 +293,15 @@ export interface AttributeInfo {
   readonly values?: readonly string[];
   /** Kind of the items of a list attribute. */
   readonly itemKind?: AttributeKind;
+  /** Enumeration values of the items of a list attribute (e.g. \`aria-relevant\`). */
+  readonly itemValues?: readonly string[];
+  /** Kinds of the members of a union (e.g. \`xml:lang\`: a language or the empty string). */
+  readonly members?: readonly AttributeKind[];
+  /** Inclusive limits of a numeric attribute (\`minInclusive\`, \`maxInclusive\`, positiveInteger = 1, ...). */
+  readonly min?: number;
+  readonly max?: number;
+  /** XSD patterns of a string attribute: the value must match one of them (anchored). */
+  readonly pattern?: readonly string[];
   /** xs:ID (unique in the file), xs:IDREF or xs:IDREFS (must match an ID in the file). */
   readonly integrity?: 'id' | 'idref' | 'idrefs';
   readonly default?: string;
@@ -444,7 +468,15 @@ for (const name of typeNames) {
     if (a.use === 'required') info.required = true;
     info.kind = attrKind(a.type);
     if (a.type.enum) info.values = a.type.enum;
-    if (a.type.base === 'list' && a.type.list) info.itemKind = attrKind(a.type.list);
+    if (a.type.base === 'list' && a.type.list) {
+      info.itemKind = attrKind(a.type.list);
+      if (a.type.list.enum) info.itemValues = a.type.list.enum;
+    }
+    if (a.type.base === 'union' && a.type.union) info.members = a.type.union.map(attrKind);
+    const limits = numericLimits(a.type);
+    if (limits.min !== undefined) info.min = limits.min;
+    if (limits.max !== undefined) info.max = limits.max;
+    if (a.type.pattern?.length) info.pattern = a.type.pattern;
     const integrity = attrIntegrity(a.type);
     if (integrity) info.integrity = integrity;
     if (a.default !== undefined) info.default = a.default;
