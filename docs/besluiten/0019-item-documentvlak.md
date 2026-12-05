@@ -1,6 +1,6 @@
 # 0019 — Item-documentvlak (ontwerpstap 2)
 
-Datum: 2026-11-26 · Status: besloten (team, op advies van de jury)
+Datum: 2026-11-26 · Status: besloten (team, op advies van de jury); aanvulling xi:include door de lead 2026-12-05
 
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel en a11y-check
@@ -45,3 +45,83 @@ die export blokkeert (ADR 0013).
 ## Vervolg
 Schermlezer-spike (NVDA, JAWS, VoiceOver) op een ProseMirror-vlak met interactieve objecten,
 vóór de bouw van het documentvlak: eigenaar toegankelijkheid + een frontend-dev.
+
+## Aanvulling 2026-12-05: `xi:include` (een ingevoegd fragment)
+
+### Besluit (lead, 2026-12-05)
+Een include krijgt een kleine UI en geen uitzondering in de matrix, omdat alles in de UI instelbaar
+moet zijn. De bouw ligt bij frontend-editor.
+
+**Spec**
+- info§2.12:
+  - een include "is treated as if it was actually an instance of the root element of the fragment
+    referred to by the 'href'";
+  - "the xpointer mechanism defined by the XInclude specification MUST NOT be used";
+  - "all included fragments must be treated as parsed xml";
+  - de inhoud moet in de context van het item kloppen. Een interactie uit een fragment hoort
+    bijvoorbeeld bij een response die het item declareert.
+- Waar een include mag staan: in inhoud (flow, inline, block en rubric), in response- en
+  outcome-regels en als SectionPart in een toets (info§9.4.1, Include).
+- XSD (`XInclude.xsd`, W3C 2001):
+  - `href` is optioneel en van type `xs:anyURI`;
+  - `parse` is `xml` of `text`, standaard `xml`;
+  - `xpointer`, `encoding`, `accept` en `accept-language` zijn optioneel;
+  - `xi:fallback` heeft gemengde inhoud en mag zelf weer een include bevatten.
+- Verpakking: een fragment is een eigen resource (info§2.12), met type `imsqti_fragment_xmlv3p0`,
+  "QTI 3 inclusion (XInclude)" (impl§6.2, CP 3.0.1-XSD).
+
+**Properties van het include-blok**
+
+1. ***Included file*** (`href`):
+   - Keuzelijst met de bestanden van het pakket:
+     - eerst de resources van type `imsqti_fragment_xmlv3p0`;
+     - in een toets ook `imsqti_section_xmlv3p0`.
+   - Geschreven als URI-referentie relatief aan het document, met `%20` voor een spatie (ADR 0051,
+     beslispunt 4).
+   - Een include zonder `href` krijgt een melding. De XSD staat dat toe, maar zonder xpointer
+     verwijst zo'n include naar niets. Dit is een keuze van de editor, geen spec-regel.
+   - Bij een keuze krijgt de resource van het document een dependency op de resource van het
+     fragment (ADR 0015).
+2. ***Fallback text*** (`xi:fallback`):
+   - een tekstveld; leeg betekent dat er geen `xi:fallback` wordt geschreven;
+   - bevat een gelezen fallback elementen, dan toont het veld "contains markup" alleen-lezen, en
+     blijft de fallback zoals hij was (ADR 0013).
+3. ***Open the included file*** opent het fragment in een eigen documenttab, net als een gedeelde
+   tekst (ADR 0050).
+4. **Voorbeeld van de inhoud**:
+   - de gevolgde inhoud, alleen-lezen, via `resolveIncludes` (`packages/qti-model/src/xinclude.ts`);
+   - kan de editor de include niet volgen (onbekend bestand, kringverwijzing, `xpointer`,
+     `parse="text"`), dan staat de melding van het model op die plek.
+5. **Niet aangeboden, wel bewaard bij lezen (ADR 0013):**
+   - `xpointer` is in QTI verboden (MUST NOT). Bij lezen volgt een opmerking met *Remove*.
+   - `parse`: de editor schrijft het niet; de standaard is `xml`. Staat er `parse="text"`, dan
+     volgt een opmerking ("QTI treats an included file as XML") met *Remove*.
+   - `encoding`, `accept` en `accept-language` hebben alleen zin bij `parse="text"` of bij
+     ophalen over HTTP. Ze zijn alleen te zien met *QTI names*.
+6. **Controle in context:** Checkup controleert het item met de includes gevolgd, zodat een
+   interactie uit een fragment bij een gedeclareerde response hoort (info§2.12).
+
+**Invoegen: Insert › Include from file…** (besluit lead 2026-12-05; alles moet via de UI instelbaar zijn)
+- Het menu-item staat aan op elke plek waar een include mag staan (info§9.4.1):
+  - in de inhoud, als blok of in de tekst;
+  - in de regels van de Scoring-werkmap en van de toets;
+  - in een toetssectie, als SectionPart.
+
+  Elders staat het uit, met de reden erbij, zoals bij de andere invoegregels.
+- De dialoog heeft twee wegen:
+  - **Kies een fragment** uit het pakket: resources van type `imsqti_fragment_xmlv3p0`, en in een
+    toets ook `imsqti_section_xmlv3p0`;
+  - **Importeer een bestand** via `cp.importFile`. Een XML-bestand in de QTI-namespace met een
+    ander root-element dan item, stimulus, test of sectie wordt een resource van type
+    `imsqti_fragment_xmlv3p0`.
+
+    `detectKind` geeft zo'n bestand nu nog `file`. Dat is werk voor model-pakket: een soort
+    `fragment` erbij.
+- De editor schrijft `<xi:include href="…"/>`, met `href` relatief aan het document. Hij schrijft
+  geen `parse` en geen `xpointer`. De fallback is daarna in Properties in te vullen.
+- De resource van het document krijgt een dependency op de resource van het fragment (ADR 0015).
+  Undo haalt include en dependency samen weg.
+- Het voorbeeld toont meteen de gevolgde inhoud. Past die niet in de context (info§2.12), dan
+  toont Checkup dat op de include.
+- Catalogusregel INC-01 (error, info§2.12) meldt een gelezen `xpointer` of `parse="text"`. De
+  XSD keurt beide goed, dus zonder deze regel ziet Checkup ze niet.
