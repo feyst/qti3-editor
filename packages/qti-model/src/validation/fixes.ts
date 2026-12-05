@@ -11,7 +11,9 @@
 import type { ModelMessage } from '../messages';
 import type { XmlDocument, XmlElement } from '../xml/nodes';
 import { attr, isQ, qDescendants, textOf } from './context';
+import { validate } from './engine';
 import { resolvePath } from './path';
+import { checkSerializable } from './serializable';
 import { NEEDS_DESCRIPTION_ATTRIBUTE } from './rules/structure';
 import type { Problem } from './types';
 
@@ -294,12 +296,49 @@ const MAKERS: Readonly<Record<string, Maker>> = {
   },
 };
 
-/** The fixes of a problem; empty when the rule has none or the tree changed under the path. */
+/** Counts the errors of a document by rule and variant, XSD errors included. */
+function errorCounts(doc: XmlDocument): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const p of [...validate(doc), ...checkSerializable(doc)]) {
+    if (p.severity !== 'error') continue;
+    out.set(p.messageKey, (out.get(p.messageKey) ?? 0) + 1);
+  }
+  return out;
+}
+
+/**
+ * Puts the fixes in the order the UI shows them (ADR 0052, herstelpunt 3). Each fix is tried on a
+ * copy and the document is validated again: a fix that makes a new error (more errors of some kind
+ * than before: MINMAX-01 "most 3" on a single response makes BIND-03) goes last, and a fix that
+ * leaves the problem standing goes after the ones that solve it. Otherwise the order of the
+ * rule's table stays. A fix that needs a value from the user cannot be tried and keeps its place.
+ * So the fix that fits the answer type comes first without a rule knowing about answer types.
+ */
+function ranked(doc: XmlDocument, problem: Problem, defs: FixDef[]): FixDef[] {
+  if (defs.length < 2) return defs;
+  const before = errorCounts(doc);
+  const scored = defs.map((f, index) => {
+    if (f.input) return { f, index, rank: 0 };
+    const copy = structuredClone(doc);
+    const el = resolvePath(copy, problem.location);
+    if (!el || f.run(el, copy, undefined)) return { f, index, rank: 0 };
+    const after = errorCounts(copy);
+    const worse = [...after].some(([k, n]) => n > (before.get(k) ?? 0));
+    const stays = (after.get(problem.messageKey) ?? 0) >= (before.get(problem.messageKey) ?? 0);
+    return { f, index, rank: (worse ? 2 : 0) + (stays ? 1 : 0) };
+  });
+  return scored.sort((x, y) => x.rank - y.rank || x.index - y.index).map((x) => x.f);
+}
+
+/**
+ * The fixes of a problem, best first (see {@link ranked}); empty when the rule has none or the
+ * tree changed under the path.
+ */
 export function fixesFor(doc: XmlDocument, problem: Problem): Fix[] {
   const make = MAKERS[problem.ruleId];
   const el = resolvePath(doc, problem.location);
   if (!make || !el) return [];
-  return make(el, doc, problem).map((f) => ({
+  return ranked(doc, problem, make(el, doc, problem)).map((f) => ({
     id: f.id,
     labelKey: f.labelKey,
     params: f.params,

@@ -48,6 +48,7 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - DECL-03 (variabele niet gedeclareerd / geen response / geen mapping), in `rules/variables.ts`, cases in `cases/processing.ts`; corpusbaseline onveranderd.
 - PKG-06 gebruikt nu `cp/languages.ts` (`languagesUsed`, `languageGap`; ADR 0051), geen eigen `languagesIn` meer.
 - PKG-07 (error): vreemd element in `file/metadata` (ADR 0051/0013), regel via `cp.findForeignFileMetadata` in `rules/package.ts`; fix `remove` in fixes.ts (haalt precies het gemelde element weg); cases (positief/negatief/deviation) en fixtest.
+- Volgorde van fixes (ADR 0052 herstel 3): `fixesFor` probeert elke fix op een kopie en valideert opnieuw; een fix die een nieuwe error maakt komt laatst, een fix die het probleem laat staan na de oplossende; verder blijft de tabelvolgorde. Test in fixes.test.ts. Volgende: TEST-09-variant (access="during" in simultaneous part) bouwen zodra spec-analist hem in de catalogus zet.
 - Stand: tsc, eslint en `test/validation` groen.
 
 ## Werkwijze

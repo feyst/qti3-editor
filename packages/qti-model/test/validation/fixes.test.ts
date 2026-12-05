@@ -53,6 +53,23 @@ describe('fixes per rule (design 11 C, finding 9)', () => {
       expect(problemsOf(fixes(xml, 'MINMAX-01', id).after, 'MINMAX-01')).toEqual([]);
   });
 
+  it('[info§5.93] fix order (ADR 0052): the fix that fits the answer type first, one that makes a new error last', () => {
+    const single = withLang(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        body(choiceInt('min-choices="3" max-choices="1"')),
+    );
+    // "Lower the most" to 3 would give a single response that allows 3 choices (BIND-03).
+    const a = fixes(single, 'MINMAX-01', 'raise-min');
+    expect(a.offered).toEqual(['raise-min', 'lower-max']);
+    expect(problemsOf(a.after, 'BIND-03')).toEqual([]);
+    expect(problemsOf(fixes(single, 'MINMAX-01', 'lower-max').after, 'BIND-03')).toHaveLength(1);
+    const multiple = withLang(
+      resp('RESPONSE', 'multiple', 'identifier', correct('A')) +
+        body(choiceInt('min-choices="3" max-choices="1"')),
+    );
+    expect(fixes(multiple, 'MINMAX-01', 'lower-max').offered).toEqual(['lower-max', 'raise-min']);
+  });
+
   it('[info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier] ID-01: an identifier of its own', () => {
     const xml = withLang(
       resp('RESPONSE', 'single', 'identifier', correct('A')) +
