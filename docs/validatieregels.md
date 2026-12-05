@@ -51,6 +51,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [LABEL-01](#label-01) | label vraagt tool-name en tool-version | qti-item-body en zijn nakomelingen met @label, behalve qti-printed-variable e… | spec | error | – |
 | [DECL-01](#decl-01) | Variabele-identifiers zijn uniek en niet gereserveerd | qti-context-declaration, qti-response-declaration, qti-outcome-declaration, q… | spec | error | – |
 | [DECL-02](#decl-02) | Base-type hoort bij de cardinality | alle vier soorten declaraties | spec | error | – |
+| [DECL-03](#decl-03) | Expressies verwijzen naar een gedeclareerde variabele | qti-variable, qti-default, qti-correct, qti-map-response, qti-map-response-po… | spec | error | – |
 | [VAL-01](#val-01) | Waarden passen bij de declaratie | qti-correct-response, qti-default-value (in alle declaraties) | spec | error | – |
 | [MAP-01](#map-01) | Mapping en area-mapping passen bij het base-type | qti-mapping, qti-area-mapping, qti-map-entry | spec | error | – |
 | [RP-02](#rp-02) | Regels schrijven naar een passende variabele | qti-set-outcome-value, qti-lookup-outcome-value | spec | error | – |
@@ -518,6 +519,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Categorie: spec
 - Ernst: error
 - specRef: `info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type`
+- Bron: info-model
+
+## DECL-03
+
+**Expressies verwijzen naar een gedeclareerde variabele.** Een expressie leest alleen variabelen die gedeclareerd zijn of ingebouwd zijn: 'All variables must be declared except for the built-in session variables' (info §2.2.2). qti-variable en qti-default verwijzen naar een context-, response-, outcome- of templatedeclaratie van het item, of naar een ingebouwde variabele (completionStatus, numAttempts, duration, QTI_CONTEXT). qti-correct, qti-map-response en qti-map-response-point verwijzen naar een response-declaratie; qti-map-response vereist daarin een qti-mapping en qti-map-response-point een qti-area-mapping ('the associated mapping, which must have been declared', info §7.22). In een toets: een identifier zonder punt in qti-variable of qti-default verwijst naar een context- of outcomedeclaratie van de toets, naar duration of naar QTI_CONTEXT (info §2.2.2.1); een identifier met een punt (itemref.VAR, itemref.n.VAR, ook bij qti-correct) valt onder TEST-07 en wordt hier niet gecontroleerd. Andere verwijzingen hebben al een eigen regel en worden hier niet nog eens gemeld: response-identifier (BIND-01), outcome-identifier en template-identifier op inhoud (SHOW-01), qti-printed-variable (PV-01), qti-set-outcome-value en qti-lookup-outcome-value (RP-02), template-regels (TPL-01), variabelen in operatorattributen (TPL-02), PCI (PCI-01, PCI-02).
+
+- Context: qti-variable, qti-default, qti-correct, qti-map-response, qti-map-response-point in qti-template-processing, qti-template-constraint, qti-response-processing (incl. fragmenten), qti-outcome-processing, qti-pre-condition en qti-branch-rule
+- Controle: `item: @identifier ∈ declaraties ∪ {completionStatus, numAttempts, duration, QTI_CONTEXT} (qti-variable, qti-default) ⇒ anders 'undeclared'; qti-correct/qti-map-response/qti-map-response-point: @identifier ∈ response-declaraties ⇒ anders 'undeclared' of 'not-a-response' (wel gedeclareerd, andere soort); qti-map-response ⇒ declaratie heeft qti-mapping, qti-map-response-point ⇒ qti-area-mapping, anders 'no-mapping'. toets: identifier zonder '.' ∈ toetsdeclaraties ∪ {duration, QTI_CONTEXT}, anders 'undeclared'. Parameters: identifier, element.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§2.2.2#Variables`, `info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier`, `info§7.12.1#DerivedCharacteristic_Default.Attr_identifier`, `info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier`, `info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier`, `info§2.11.1.6#ExpMapResponsePoint`
 - Bron: info-model
 
 ## VAL-01

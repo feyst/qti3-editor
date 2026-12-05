@@ -10,6 +10,7 @@ import {
   setOut,
   tmpl,
   v,
+  test,
   type RuleCase,
 } from '../builders';
 
@@ -286,6 +287,56 @@ export const processingCases: RuleCase[] = [
       `<qti-lookup-outcome-value identifier="SCORE">${bv('integer', '1')}</qti-lookup-outcome-value><qti-lookup-outcome-value identifier="L">${bv('string', 'a')}</qti-lookup-outcome-value>`,
     ),
     expect: ['no-lookup-table', 'lookup-input-type'],
+  },
+  {
+    rule: 'DECL-03',
+    polarity: 'positive',
+    name: 'declared and built-in variables, a response with a mapping',
+    xml: item(
+      resp(
+        'R',
+        'single',
+        'identifier',
+        '<qti-mapping default-value="0"><qti-map-entry map-key="A" mapped-value="1"/></qti-mapping>',
+      ) +
+        outc() +
+        body(choiceInt().replace('RESPONSE', 'R')) +
+        rp(
+          score(
+            `<qti-sum>${v('SCORE')}${v('duration')}${v('numAttempts')}<qti-map-response identifier="R"/><qti-default identifier="SCORE"/><qti-correct identifier="R"/></qti-sum>`,
+          ),
+        ),
+    ),
+  },
+  {
+    rule: 'DECL-03',
+    polarity: 'positive',
+    name: 'QTI_CONTEXT is built in and a context declaration is declared',
+    xml: base(
+      '<qti-context-declaration identifier="CTX" cardinality="single" base-type="float"/>',
+      score(`<qti-sum>${v('CTX')}${v('QTI_CONTEXT')}</qti-sum>`),
+    ),
+  },
+  {
+    rule: 'DECL-03',
+    polarity: 'negative',
+    name: 'undeclared variable, a variable that is no response, a response without mapping',
+    xml: base(
+      '',
+      score(
+        `<qti-sum>${v('NOPE')}<qti-correct identifier="SCORE"/><qti-map-response identifier="RESPONSE"/><qti-map-response-point identifier="MISSING"/></qti-sum>`,
+      ),
+    ),
+    expect: ['undeclared', 'not-a-response', 'no-mapping', 'undeclared'],
+  },
+  {
+    rule: 'DECL-03',
+    polarity: 'negative',
+    name: 'in a test: an identifier without a dot must be a test declaration or built in',
+    xml: test(
+      `<qti-outcome-declaration identifier="T" cardinality="single" base-type="float"/><qti-outcome-processing><qti-set-outcome-value identifier="T"><qti-sum>${v('gone')}${v('i1.SCORE')}${v('duration')}</qti-sum></qti-set-outcome-value></qti-outcome-processing>`,
+    ),
+    expect: ['undeclared'],
   },
   {
     rule: 'RP-03',

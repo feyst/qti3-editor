@@ -441,6 +441,22 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.130#Data_SetValue | info§5.87#Data_LookupOutcomeValue] RP-02 negative: lookup without table, and with the wrong input type', () => {
     runCase('RP-02 negative: lookup without table, and with the wrong input type');
   });
+  it('[info§2.2.2#Variables | info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier | info§7.12.1#DerivedCharacteristic_Default.Attr_identifier | info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier | info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier | info§2.11.1.6#ExpMapResponsePoint] DECL-03 positive: declared and built-in variables, a response with a mapping', () => {
+    runCase('DECL-03 positive: declared and built-in variables, a response with a mapping');
+  });
+  it('[info§2.2.2#Variables | info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier | info§7.12.1#DerivedCharacteristic_Default.Attr_identifier | info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier | info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier | info§2.11.1.6#ExpMapResponsePoint] DECL-03 positive: QTI_CONTEXT is built in and a context declaration is declared', () => {
+    runCase('DECL-03 positive: QTI_CONTEXT is built in and a context declaration is declared');
+  });
+  it('[info§2.2.2#Variables | info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier | info§7.12.1#DerivedCharacteristic_Default.Attr_identifier | info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier | info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier | info§2.11.1.6#ExpMapResponsePoint] DECL-03 negative: undeclared variable, a variable that is no response, a response without mapping', () => {
+    runCase(
+      'DECL-03 negative: undeclared variable, a variable that is no response, a response without mapping',
+    );
+  });
+  it('[info§2.2.2#Variables | info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier | info§7.12.1#DerivedCharacteristic_Default.Attr_identifier | info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier | info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier | info§2.11.1.6#ExpMapResponsePoint] DECL-03 negative: in a test: an identifier without a dot must be a test declaration or built in', () => {
+    runCase(
+      'DECL-03 negative: in a test: an identifier without a dot must be a test declaration or built in',
+    );
+  });
   it('[info§5.117#Data_ResponseIf | info§5.150#Data_TemplateConstraint] RP-03 positive: boolean condition', () => {
     runCase('RP-03 positive: boolean condition');
   });

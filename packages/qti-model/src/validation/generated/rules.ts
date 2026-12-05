@@ -235,6 +235,18 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'spec',
     specRef: ['info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type'],
   },
+  'DECL-03': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§2.2.2#Variables',
+      'info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier',
+      'info§7.12.1#DerivedCharacteristic_Default.Attr_identifier',
+      'info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier',
+      'info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier',
+      'info§2.11.1.6#ExpMapResponsePoint',
+    ],
+  },
   'VAL-01': {
     severity: 'error',
     category: 'spec',

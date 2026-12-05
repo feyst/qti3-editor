@@ -257,3 +257,57 @@ export const TIME_01 = defineRule({
     }
   },
 });
+
+/** Elements whose variable references DECL-03 checks, by what they must refer to. */
+const READS_ANY = ['qti-variable', 'qti-default'];
+const READS_RESPONSE = ['qti-correct', 'qti-map-response', 'qti-map-response-point'];
+/** Where such references occur: the processing parts, constraints, conditions and branch rules. */
+const REFERENCE_CONTEXTS = [
+  'qti-template-processing',
+  'qti-template-constraint',
+  'qti-response-processing',
+  'qti-outcome-processing',
+  'qti-pre-condition',
+  'qti-branch-rule',
+];
+
+/**
+ * info §2.2.2: all variables must be declared except the built-in session variables. The other
+ * references have a rule of their own (BIND-01, SHOW-01, PV-01, RP-02, TPL-01, TPL-02, PCI-01,
+ * PCI-02) and `itemref.VAR` in a test belongs to TEST-07.
+ */
+export const DECL_03 = defineRule({
+  id: 'DECL-03',
+  scopes: ['item', 'test'],
+  messages: ['undeclared', 'not-a-response', 'no-mapping'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el, ...READS_ANY, ...READS_RESPONSE)) continue;
+      if (!ctx.ancestors(el).some((a) => isQ(a, ...REFERENCE_CONTEXTS))) continue;
+      const id = attr(el, 'identifier');
+      if (id === undefined) continue;
+      const params = { identifier: id, element: el.name };
+      if (ctx.kind === 'test') {
+        if (!isQ(el, ...READS_ANY) || id.includes('.')) continue;
+        if (!RESERVED.includes(id) && !ctx.variables.find(id))
+          report(el, 'undeclared', params, { attribute: 'identifier' });
+        continue;
+      }
+      if (isQ(el, ...READS_ANY)) {
+        if (!RESERVED.includes(id) && !ctx.variables.find(id))
+          report(el, 'undeclared', params, { attribute: 'identifier' });
+        continue;
+      }
+      const decl = ctx.variables.find(id, 'response');
+      if (!decl) {
+        report(el, ctx.variables.find(id) ? 'not-a-response' : 'undeclared', params, {
+          attribute: 'identifier',
+        });
+        continue;
+      }
+      const needs = el.name === 'qti-map-response-point' ? 'qti-area-mapping' : 'qti-mapping';
+      if (el.name !== 'qti-correct' && kids(decl.el, needs).length === 0)
+        report(el, 'no-mapping', params, { attribute: 'identifier' });
+    }
+  },
+});

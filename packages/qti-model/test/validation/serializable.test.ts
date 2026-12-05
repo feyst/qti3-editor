@@ -30,6 +30,26 @@ describe('checkSerializable (ADR 0013)', () => {
     expect(variants(ok)).toEqual([]);
   });
 
+  // Each of these is rejected by Xerces (cvc-id.1, cvc-id.2) and accepted by libxml2.
+  it('[info§5.20.8] an id used twice is reported as duplicate-id (xs:ID)', () => {
+    expect(variants(item(body('<p id="a">x</p><p id="a">y</p>')))).toEqual(['duplicate-id']);
+    expect(variants(item(body('<p id="a">x</p><p id="b">y</p>')))).toEqual([]);
+  });
+
+  it('[info§5.20.8] an ARIA reference to no id is dangling-idref, per value of an IDREFS list', () => {
+    expect(variants(item(body('<p id="a" aria-labelledby="a nowhere">x</p>')))).toEqual([
+      'dangling-idref',
+    ]);
+    expect(variants(item(body('<p id="a" aria-labelledby="a">x</p>')))).toEqual([]);
+    expect(variants(item(body('<p aria-details="gone">x</p>')))).toEqual(['dangling-idref']);
+  });
+
+  it('[info§7.47] a text entry for a response that is not declared is dangling-idref (xs:IDREF to the declaration)', () => {
+    const entry = '<p><qti-text-entry-interaction response-identifier="RESPONSE"/></p>';
+    expect(variants(item(body(entry)))).toEqual(['dangling-idref']);
+    expect(variants(item(resp('RESPONSE', 'single', 'string') + body(entry)))).toEqual([]);
+  });
+
   it('reports a missing required attribute', () => {
     expect(variants(item('<qti-outcome-declaration identifier="S" base-type="float"/>'))).toEqual([
       'missing-attribute',

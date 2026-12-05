@@ -27,7 +27,7 @@ export interface Fix {
   readonly labelKey: string;
   readonly params: Readonly<Record<string, string | number>>;
   readonly input?: FixInput;
-  /** Safe to apply to all problems of this rule in the document. */
+  /** Safe to apply to all problems of this rule in the file. */
   readonly all?: boolean;
 }
 

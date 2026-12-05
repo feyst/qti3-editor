@@ -843,6 +843,27 @@
       "category": "spec"
     },
     {
+      "id": "DECL-03",
+      "title": "Expressies verwijzen naar een gedeclareerde variabele",
+      "requirement": "Een expressie leest alleen variabelen die gedeclareerd zijn of ingebouwd zijn: 'All variables must be declared except for the built-in session variables' (info §2.2.2). qti-variable en qti-default verwijzen naar een context-, response-, outcome- of templatedeclaratie van het item, of naar een ingebouwde variabele (completionStatus, numAttempts, duration, QTI_CONTEXT). qti-correct, qti-map-response en qti-map-response-point verwijzen naar een response-declaratie; qti-map-response vereist daarin een qti-mapping en qti-map-response-point een qti-area-mapping ('the associated mapping, which must have been declared', info §7.22). In een toets: een identifier zonder punt in qti-variable of qti-default verwijst naar een context- of outcomedeclaratie van de toets, naar duration of naar QTI_CONTEXT (info §2.2.2.1); een identifier met een punt (itemref.VAR, itemref.n.VAR, ook bij qti-correct) valt onder TEST-07 en wordt hier niet gecontroleerd. Andere verwijzingen hebben al een eigen regel en worden hier niet nog eens gemeld: response-identifier (BIND-01), outcome-identifier en template-identifier op inhoud (SHOW-01), qti-printed-variable (PV-01), qti-set-outcome-value en qti-lookup-outcome-value (RP-02), template-regels (TPL-01), variabelen in operatorattributen (TPL-02), PCI (PCI-01, PCI-02).",
+      "context": "qti-variable, qti-default, qti-correct, qti-map-response, qti-map-response-point in qti-template-processing, qti-template-constraint, qti-response-processing (incl. fragmenten), qti-outcome-processing, qti-pre-condition en qti-branch-rule",
+      "check": "item: @identifier ∈ declaraties ∪ {completionStatus, numAttempts, duration, QTI_CONTEXT} (qti-variable, qti-default) ⇒ anders 'undeclared'; qti-correct/qti-map-response/qti-map-response-point: @identifier ∈ response-declaraties ⇒ anders 'undeclared' of 'not-a-response' (wel gedeclareerd, andere soort); qti-map-response ⇒ declaratie heeft qti-mapping, qti-map-response-point ⇒ qti-area-mapping, anders 'no-mapping'. toets: identifier zonder '.' ∈ toetsdeclaraties ∪ {duration, QTI_CONTEXT}, anders 'undeclared'. Parameters: identifier, element.",
+      "severity": "error",
+      "specRef": [
+        "info§2.2.2#Variables",
+        "info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier",
+        "info§7.12.1#DerivedCharacteristic_Default.Attr_identifier",
+        "info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier",
+        "info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier",
+        "info§2.11.1.6#ExpMapResponsePoint"
+      ],
+      "source": [
+        "info-model"
+      ],
+      "correction": null,
+      "category": "spec"
+    },
+    {
       "id": "VAL-01",
       "title": "Waarden passen bij de declaratie",
       "requirement": "De qti-value's in qti-correct-response en qti-default-value moeten geldige waarden van het base-type zijn; bij single precies één waarde; de volgorde telt alleen bij ordered. Bij record heeft elke qti-value een field-identifier en een base-type; buiten record horen die attributen er niet.",

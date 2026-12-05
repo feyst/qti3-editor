@@ -237,6 +237,15 @@ function attrKind(d: SimpleDesc): string {
   }
 }
 
+/** ID/IDREF integrity (xs:ID, xs:IDREF, xs:IDREFS): checked by Xerces, not by libxml2. */
+function attrIntegrity(d: SimpleDesc): string | undefined {
+  if (d.base === 'xs:ID') return 'id';
+  if (d.base === 'xs:IDREF') return 'idref';
+  if (d.base === 'xs:IDREFS') return 'idrefs';
+  if (d.base === 'list' && d.list?.base === 'xs:IDREF') return 'idrefs';
+  return undefined;
+}
+
 const typeNames = [...types.keys()].sort();
 const out: string[] = [];
 const emit = (s: string): void => {
@@ -269,6 +278,8 @@ export interface AttributeInfo {
   readonly values?: readonly string[];
   /** Kind of the items of a list attribute. */
   readonly itemKind?: AttributeKind;
+  /** xs:ID (unique in the file), xs:IDREF or xs:IDREFS (must match an ID in the file). */
+  readonly integrity?: 'id' | 'idref' | 'idrefs';
   readonly default?: string;
   readonly fixed?: string;
 }
@@ -434,6 +445,8 @@ for (const name of typeNames) {
     info.kind = attrKind(a.type);
     if (a.type.enum) info.values = a.type.enum;
     if (a.type.base === 'list' && a.type.list) info.itemKind = attrKind(a.type.list);
+    const integrity = attrIntegrity(a.type);
+    if (integrity) info.integrity = integrity;
     if (a.default !== undefined) info.default = a.default;
     if (a.fixed !== undefined) info.fixed = a.fixed;
     attrs[a.name] = info;

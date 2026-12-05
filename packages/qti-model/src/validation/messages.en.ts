@@ -126,6 +126,11 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'Mapping float values is unreliable because floats are compared exactly.',
   'validation.MAP-01.invalid-map-key': 'The key "{key}" is not a valid {baseType}.',
   'validation.MAP-01.duplicate-map-key': 'The key "{key}" is mapped more than once.',
+  'validation.DECL-03.undeclared': 'The variable "{identifier}" is not declared.',
+  'validation.DECL-03.not-a-response':
+    '"{identifier}" is declared, but not as a response variable; {element} needs a response variable.',
+  'validation.DECL-03.no-mapping':
+    'The response variable "{identifier}" has no mapping for {element} to use.',
   'validation.RP-02.undeclared': 'The outcome "{identifier}" is not declared.',
   'validation.RP-02.type-mismatch':
     'The outcome "{identifier}" has type {expected}, but the expression gives {found}. Integers and floats are not converted automatically.',
@@ -349,6 +354,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.XSD.unexpected-child': 'The element {child} is not allowed here, inside {parent}.',
   'validation.XSD.dangling-idref':
     'The value "{value}" of "{attribute}" does not refer to an id in this file (xs:IDREF).',
+  'validation.XSD.duplicate-id':
+    'The value "{value}" of "{attribute}" is used more than once in this file (xs:ID).',
   'validation.XSD.incomplete-content': 'The element {parent} is missing required content.',
 };
 

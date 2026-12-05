@@ -57,7 +57,7 @@ const ncName = (s: string): string => {
 };
 
 /**
- * Opens what the platform read: a package, or one loose QTI document.
+ * Opens what the platform read: a package, or one loose QTI file.
  * `opened` is `undefined` (with an error message) when it is neither: no manifest and not a single
  * readable QTI document (`cp.no-manifest`, `cp.not-qti`), or a manifest that cannot be read.
  */

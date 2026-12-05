@@ -16,6 +16,8 @@ export interface AttributeInfo {
   readonly values?: readonly string[];
   /** Kind of the items of a list attribute. */
   readonly itemKind?: AttributeKind;
+  /** xs:ID (unique in the file), xs:IDREF or xs:IDREFS (must match an ID in the file). */
+  readonly integrity?: 'id' | 'idref' | 'idrefs';
   readonly default?: string;
   readonly fixed?: string;
 }
@@ -4041,11 +4043,11 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
           'emphasis',
         ],
       },
-      'aria-controls': { kind: 'string' },
-      'aria-describedby': { kind: 'string' },
-      'aria-flowto': { kind: 'string' },
+      'aria-controls': { kind: 'string', integrity: 'idrefs' },
+      'aria-describedby': { kind: 'string', integrity: 'idrefs' },
+      'aria-flowto': { kind: 'string', integrity: 'idrefs' },
       'aria-label': { kind: 'string' },
-      'aria-labelledby': { kind: 'string' },
+      'aria-labelledby': { kind: 'string', integrity: 'idrefs' },
       'aria-level': { kind: 'integer' },
       'aria-live': { kind: 'enum', values: ['off', 'polite', 'assertive'], default: 'off' },
       'aria-orientation': {
@@ -4053,9 +4055,9 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
         values: ['vertical', 'horizontal'],
         default: 'horizontal',
       },
-      'aria-owns': { kind: 'string' },
+      'aria-owns': { kind: 'string', integrity: 'idrefs' },
       'aria-hidden': { kind: 'boolean', default: 'false' },
-      'aria-activedescendant': { kind: 'identifier' },
+      'aria-activedescendant': { kind: 'identifier', integrity: 'idref' },
       'aria-atomic': { kind: 'boolean', default: 'false' },
       'aria-autocomplete': {
         kind: 'enum',
@@ -4121,8 +4123,8 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       'aria-rowspan': { kind: 'integer' },
       'aria-keyshortcuts': { kind: 'string' },
       'aria-roledescription': { kind: 'string' },
-      'aria-errormessage': { kind: 'identifier' },
-      'aria-details': { kind: 'identifier' },
+      'aria-errormessage': { kind: 'identifier', integrity: 'idref' },
+      'aria-details': { kind: 'identifier', integrity: 'idref' },
     },
     content: 'p0',
   },
@@ -4209,11 +4211,11 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
           'emphasis',
         ],
       },
-      'aria-controls': { kind: 'string' },
-      'aria-describedby': { kind: 'string' },
-      'aria-flowto': { kind: 'string' },
+      'aria-controls': { kind: 'string', integrity: 'idrefs' },
+      'aria-describedby': { kind: 'string', integrity: 'idrefs' },
+      'aria-flowto': { kind: 'string', integrity: 'idrefs' },
       'aria-label': { kind: 'string' },
-      'aria-labelledby': { kind: 'string' },
+      'aria-labelledby': { kind: 'string', integrity: 'idrefs' },
       'aria-level': { kind: 'integer' },
       'aria-live': { kind: 'enum', values: ['off', 'polite', 'assertive'], default: 'off' },
       'aria-orientation': {
@@ -4221,9 +4223,9 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
         values: ['vertical', 'horizontal'],
         default: 'horizontal',
       },
-      'aria-owns': { kind: 'string' },
+      'aria-owns': { kind: 'string', integrity: 'idrefs' },
       'aria-hidden': { kind: 'boolean', default: 'false' },
-      'aria-activedescendant': { kind: 'identifier' },
+      'aria-activedescendant': { kind: 'identifier', integrity: 'idref' },
       'aria-atomic': { kind: 'boolean', default: 'false' },
       'aria-autocomplete': {
         kind: 'enum',
@@ -4289,8 +4291,8 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       'aria-rowspan': { kind: 'integer' },
       'aria-keyshorts': { kind: 'string' },
       'aria-roledescription': { kind: 'string' },
-      'aria-errormessage': { kind: 'identifier' },
-      'aria-details': { kind: 'identifier' },
+      'aria-errormessage': { kind: 'identifier', integrity: 'idref' },
+      'aria-details': { kind: 'identifier', integrity: 'idref' },
     },
   },
   AdaptiveHrefDType: {
@@ -4501,7 +4503,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'ARIABaseDType',
     mixed: false,
     attributes: {
-      id: { kind: 'identifier' },
+      id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
       'xml:lang': { kind: 'union' },
@@ -4509,7 +4511,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       'xml:base': { kind: 'uri' },
       'response-identifier': { required: true, kind: 'identifier' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
-      'data-catalog-idref': { kind: 'identifier' },
+      'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
       'data-qti-suppress-tts': {
         kind: 'enum',
         values: ['computer-read-aloud', 'screen-reader', 'all'],
@@ -4522,13 +4524,13 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'ARIABaseDType',
     mixed: false,
     attributes: {
-      id: { kind: 'identifier' },
+      id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
       'xml:lang': { kind: 'union' },
       label: { kind: 'string' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
-      'data-catalog-idref': { kind: 'identifier' },
+      'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
       'data-qti-suppress-tts': {
         kind: 'enum',
         values: ['computer-read-aloud', 'screen-reader', 'all'],
@@ -4541,13 +4543,13 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'ARIABaseEmptyDType',
     mixed: false,
     attributes: {
-      id: { kind: 'identifier' },
+      id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
       'xml:lang': { kind: 'union' },
       label: { kind: 'string' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
-      'data-catalog-idref': { kind: 'identifier' },
+      'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
       'data-qti-suppress-tts': {
         kind: 'enum',
         values: ['computer-read-aloud', 'screen-reader', 'all'],
@@ -4559,7 +4561,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'ARIABaseDType',
     mixed: false,
     attributes: {
-      id: { kind: 'identifier' },
+      id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
       'xml:lang': { kind: 'union' },
@@ -4567,7 +4569,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       'response-identifier': { required: true, kind: 'identifier' },
       'xml:base': { kind: 'uri' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
-      'data-catalog-idref': { kind: 'identifier' },
+      'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
       'data-qti-suppress-tts': {
         kind: 'enum',
         values: ['computer-read-aloud', 'screen-reader', 'all'],
@@ -4580,14 +4582,14 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'ARIABaseDType',
     mixed: false,
     attributes: {
-      id: { kind: 'identifier' },
+      id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
       'xml:lang': { kind: 'union' },
       label: { kind: 'string' },
       'response-identifier': { required: true, kind: 'identifier' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
-      'data-catalog-idref': { kind: 'identifier' },
+      'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
       'data-qti-suppress-tts': {
         kind: 'enum',
         values: ['computer-read-aloud', 'screen-reader', 'all'],
@@ -4600,14 +4602,14 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'ARIABaseDType',
     mixed: false,
     attributes: {
-      id: { kind: 'identifier' },
+      id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
       'xml:lang': { kind: 'union' },
       label: { kind: 'string' },
       'xml:base': { kind: 'uri' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
-      'data-catalog-idref': { kind: 'identifier' },
+      'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
       'data-qti-suppress-tts': {
         kind: 'enum',
         values: ['computer-read-aloud', 'screen-reader', 'all'],
@@ -4621,14 +4623,14 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'ARIABaseEmptyDType',
     mixed: false,
     attributes: {
-      id: { kind: 'identifier' },
+      id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
       'xml:lang': { kind: 'union' },
       label: { kind: 'string' },
       'xml:base': { kind: 'uri' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
-      'data-catalog-idref': { kind: 'identifier' },
+      'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
       'data-qti-suppress-tts': {
         kind: 'enum',
         values: ['computer-read-aloud', 'screen-reader', 'all'],
@@ -4692,7 +4694,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   },
   CatalogDType: {
     mixed: false,
-    attributes: { id: { required: true, kind: 'identifier' } },
+    attributes: { id: { required: true, kind: 'identifier', integrity: 'id' } },
     content: 'p237',
   },
   CatalogInfoDType: { mixed: false, attributes: {}, content: 'p238' },
@@ -5179,12 +5181,12 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   ItemBodyDType: {
     mixed: false,
     attributes: {
-      id: { kind: 'identifier' },
+      id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       'xml:lang': { kind: 'union' },
       label: { kind: 'string' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
-      'data-catalog-idref': { kind: 'identifier' },
+      'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
     },
     content: 'p317',
   },
@@ -5448,7 +5450,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       'normal-minimum': { kind: 'number', default: '0.0' },
       'mastery-value': { kind: 'number' },
       'external-scored': { kind: 'enum', values: ['externalMachine', 'human'] },
-      'variable-identifier-ref': { kind: 'identifier' },
+      'variable-identifier-ref': { kind: 'identifier', integrity: 'idref' },
     },
     content: 'p342',
   },
@@ -5512,7 +5514,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   },
   PositionObjectStageDType: {
     mixed: false,
-    attributes: { id: { kind: 'identifier' } },
+    attributes: { id: { kind: 'identifier', integrity: 'id' } },
     content: 'p360',
     anyAttribute: true,
   },
@@ -5520,7 +5522,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'EmptyPrimitiveTypeDType',
     mixed: false,
     attributes: {
-      id: { kind: 'identifier' },
+      id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       'xml:lang': { kind: 'union' },
       label: { kind: 'string' },
@@ -5590,7 +5592,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   ResponseDeclarationDType: {
     mixed: false,
     attributes: {
-      identifier: { required: true, kind: 'identifier' },
+      identifier: { required: true, kind: 'identifier', integrity: 'id' },
       cardinality: {
         required: true,
         kind: 'enum',
@@ -5743,7 +5745,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   },
   SimpleMatchSetDType: {
     mixed: false,
-    attributes: { id: { kind: 'identifier' } },
+    attributes: { id: { kind: 'identifier', integrity: 'id' } },
     content: 'p404',
     anyAttribute: true,
   },
@@ -6005,9 +6007,9 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'BaseSequenceXBaseEmptyDType',
     mixed: false,
     attributes: {
-      'response-identifier': { required: true, kind: 'identifier' },
+      'response-identifier': { required: true, kind: 'identifier', integrity: 'idref' },
       base: { kind: 'integer', default: '10' },
-      'string-identifier': { kind: 'identifier' },
+      'string-identifier': { kind: 'identifier', integrity: 'idref' },
       'expected-length': { kind: 'integer' },
       'pattern-mask': { kind: 'string' },
       'placeholder-text': { kind: 'string' },

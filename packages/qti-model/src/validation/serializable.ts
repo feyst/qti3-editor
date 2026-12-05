@@ -281,30 +281,54 @@ function walk(el: XmlElement, typeName: string | undefined, issues: Issue[]): vo
 }
 
 /**
- * `data-catalog-idref` is an `xs:IDREF` in the ASI XSD: a validator that checks ID/IDREF integrity
- * (Xerces; libxml2 here does not) rejects a value that is no `id` in the file. CAT-01 reports the
- * same cause as a rule for the teacher; this is the XSD view of it.
+ * ID/IDREF integrity (xs:ID, xs:IDREF, xs:IDREFS in the ASI XSD): a validator that checks it
+ * (Xerces; libxml2 here does not) rejects an xs:ID value used twice in the file and an IDREF that
+ * is no ID in the file. Which attributes this concerns comes from the generated tables
+ * (`integrity`): `id` and a response declaration's `identifier`, against `data-catalog-idref`,
+ * the ARIA references, a text entry's `response-identifier` and others. CAT-01 reports a dangling
+ * catalog reference as a rule for the teacher; this is the XSD view of it.
  */
-function danglingCatalogRefs(root: XmlElement, issues: Issue[]): void {
+function idIntegrity(root: XmlElement, rootType: string | undefined, issues: Issue[]): void {
   const ids = new Set<string>();
-  const refs: XmlElement[] = [];
-  const visit = (el: XmlElement): void => {
-    const id = Object.hasOwn(el.attributes, 'id') ? el.attributes['id'] : undefined;
-    if (id !== undefined) ids.add(id.trim());
-    if (Object.hasOwn(el.attributes, 'data-catalog-idref')) refs.push(el);
-    for (const c of el.children) if (c.kind === 'element') visit(c);
+  const refs: Array<{ el: XmlElement; attribute: string; values: string[] }> = [];
+  const visit = (el: XmlElement, typeName: string | undefined): void => {
+    const known = typeName === undefined ? undefined : mergedAttributes(typeName).attrs;
+    for (const [name, raw] of Object.entries(el.attributes)) {
+      const kind = known?.get(name)?.integrity;
+      const value = (raw ?? '').trim();
+      // An `id` the tables do not declare as xs:ID (foreign elements, `qti-interaction-module`) is
+      // no ID for a validator, but a reference to it is not a dangling one in our reading either.
+      if (kind === undefined) {
+        if (name === 'id') ids.add(value);
+        continue;
+      }
+      if (kind === 'id') {
+        if (ids.has(value))
+          issues.push({
+            el,
+            variant: 'duplicate-id',
+            params: { attribute: name, value },
+            attribute: name,
+          });
+        ids.add(value);
+      } else {
+        refs.push({
+          el,
+          attribute: name,
+          values: kind === 'idrefs' ? value.split(/\s+/) : [value],
+        });
+      }
+    }
+    for (const c of el.children) {
+      if (c.kind !== 'element') continue;
+      visit(c, c.ns === QTI_ASI_NAMESPACE ? childTypeName(typeName, c.name) : undefined);
+    }
   };
-  visit(root);
-  for (const el of refs) {
-    const value = (el.attributes['data-catalog-idref'] ?? '').trim();
-    if (!ids.has(value))
-      issues.push({
-        el,
-        variant: 'dangling-idref',
-        params: { attribute: 'data-catalog-idref', value },
-        attribute: 'data-catalog-idref',
-      });
-  }
+  visit(root, rootType);
+  for (const { el, attribute, values } of refs)
+    for (const value of values)
+      if (value !== '' && !ids.has(value))
+        issues.push({ el, variant: 'dangling-idref', params: { attribute, value }, attribute });
 }
 
 /**
@@ -322,7 +346,7 @@ export function checkSerializable(doc: XmlDocument): Problem[] {
     issues.push({ el: root, variant: 'unknown-root', params: { element: root.name } });
   } else {
     walk(root, elementInfo[root.name]?.types[0], issues);
-    danglingCatalogRefs(root, issues);
+    idIntegrity(root, elementInfo[root.name]?.types[0], issues);
   }
   const paths = buildPaths(root);
   return issues.map((i) => {
@@ -362,4 +386,5 @@ export const XSD_MESSAGE_VARIANTS = [
   'unexpected-child',
   'incomplete-content',
   'dangling-idref',
+  'duplicate-id',
 ] as const;
