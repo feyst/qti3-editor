@@ -109,6 +109,12 @@ export {
   type BulkResult,
   type RowValueGroup,
 } from './bulk';
+export {
+  renameDocument,
+  type RenameDocumentKind,
+  type RenameDocumentRefusal,
+  type RenameDocumentResult,
+} from './rename-document';
 export { checkFileName, checkNewFile, renameFileChecked, type FileNameCheck } from './filenames';
 export {
   addTypedResource,

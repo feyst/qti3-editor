@@ -66,6 +66,8 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.typed-resource-not-test':
     'The resource "{resource}" is not a test (it is "{type}"), so a file cannot depend on it here.',
   'cp.stimulus-unreadable': 'The shared text "{path}" cannot be read.',
+  'cp.rename-reference-kept':
+    'The reference "{identifier}" in {path} was not renamed: the new name is not possible there ({reason}).',
   'cp.stimulus-not-a-resource': 'The shared text "{path}" is not a resource of the package.',
   'cp.file-exists': 'The file "{path}" already exists.',
   'cp.lom-external':

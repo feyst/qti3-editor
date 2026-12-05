@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   cp,
+  descendants,
   parseDocument,
   parseStimulus,
   serializeXml,
@@ -170,5 +171,99 @@ describe('unlinkSharedText', () => {
     expect(cp.unlinkSharedText(pkg, 'items/q1.xml', 'nope')).toMatchObject({ ok: false });
     expect(cp.unlinkSharedText(pkg, 'items/none.xml', 'story')).toMatchObject({ ok: false });
     expect(dec(pkg.files.get('items/q1.xml'))).toBe(before);
+  });
+});
+
+describe('renameDocument (PKG-03, PKG-04, TEST-04, info§7.6)', () => {
+  const testXml = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="${NS}" identifier="T1" title="Test">
+  <qti-outcome-declaration identifier="TOTAL" cardinality="single" base-type="float"/>
+  <qti-test-part identifier="P" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="S" title="S" visible="true">
+      <qti-assessment-item-ref identifier="q1" href="../items/q1.xml"/>
+      <qti-assessment-item-ref identifier="q2" href="../items/q2.xml"/>
+    </qti-assessment-section>
+  </qti-test-part>
+  <qti-outcome-processing><qti-set-outcome-value identifier="TOTAL"><qti-variable identifier="q1.SCORE"/></qti-set-outcome-value></qti-outcome-processing>
+</qti-assessment-test>`;
+
+  function withTest(): QtiPackage {
+    const pkg = build();
+    cp.addTest(pkg, testXml, { path: 'tests/t1.xml', identifier: 'T1' });
+    cp.finalizePackage(pkg);
+    return pkg;
+  }
+
+  it('renames an item with its resource, the dependency, the LOM entry and the item ref of the test', async () => {
+    const pkg = withTest();
+    const r = cp.renameDocument(pkg, 'items/q1.xml', 'vraag1');
+    expect(r).toMatchObject({ ok: true, changed: true });
+    expect(r.counts).toMatchObject({
+      document: 1,
+      resource: 1,
+      dependencies: 1,
+      itemRefs: 1,
+      testReferences: 1,
+      lom: 1,
+    });
+    expect(r.total).toBe(6);
+    expect(dec(pkg.files.get('items/q1.xml'))).toContain('identifier="vraag1"');
+    expect(res(pkg, 'items/q1.xml')?.identifier).toBe('RES-vraag1');
+    expect(res(pkg, 'tests/t1.xml')?.dependencies).toContain('RES-vraag1');
+    expect(res(pkg, 'tests/t1.xml')?.dependencies).not.toContain('RES-q1');
+    const t = dec(pkg.files.get('tests/t1.xml'));
+    expect(t).toContain('href="../items/q1.xml" identifier="vraag1"');
+    expect(t).toContain('identifier="vraag1.SCORE"');
+    expect(t).toContain('href="../items/q2.xml" identifier="q2"');
+    await expectValid(pkg);
+  });
+
+  it('renames a stimulus with its stimulus refs and placements; a resource name a person chose stays', async () => {
+    const pkg = build('<div data-stimulus-idref="story"><p>x</p></div>');
+    cp.linkSharedText(pkg, 'items/q1.xml', 'stimuli/story.xml');
+    const own = res(pkg, 'stimuli/story.xml')?.identifier ?? '';
+    for (const el of descendants(pkg.manifest.root)) {
+      if (el.attributes['identifier'] === own) el.attributes['identifier'] = 'MY-STORY';
+      if (el.attributes['identifierref'] === own) el.attributes['identifierref'] = 'MY-STORY';
+    }
+    const r = cp.renameDocument(pkg, 'stimuli/story.xml', 'verhaal');
+    expect(r.counts).toMatchObject({ document: 1, stimulusRefs: 1, placements: 1 });
+    expect(r.counts.resource).toBeUndefined();
+    const xml = dec(pkg.files.get('items/q1.xml'));
+    expect(xml).toContain('identifier="verhaal"');
+    expect(xml).toContain('data-stimulus-idref="verhaal"');
+    expect(xml).not.toContain('"story"');
+    expect(res(pkg, 'items/q1.xml')?.dependencies).toContain('MY-STORY');
+    await expectValid(pkg);
+  });
+
+  it('renames a test', () => {
+    const pkg = withTest();
+    const r = cp.renameDocument(pkg, 'tests/t1.xml', 'toets');
+    expect(r.counts).toMatchObject({ document: 1, resource: 1 });
+    expect(res(pkg, 'tests/t1.xml')?.identifier).toBe('RES-toets');
+  });
+
+  it('refuses without changing anything', () => {
+    const pkg = withTest();
+    const before = [...pkg.files.entries()].map(([k, v]) => [k, dec(v)]);
+    expect(cp.renameDocument(pkg, 'items/q1.xml', 'q2').refused).toBe('name-taken');
+    expect(cp.renameDocument(pkg, 'items/q1.xml', 'a.b').refused).toBe('invalid-name');
+    expect(cp.renameDocument(pkg, 'items/q1.xml', '1x').refused).toBe('invalid-name');
+    expect(cp.renameDocument(pkg, 'items/q1.xml', 'q1').refused).toBe('unchanged');
+    expect(cp.renameDocument(pkg, 'items/nope.xml', 'x').refused).toBe('unknown-document');
+    expect([...pkg.files.entries()].map(([k, v]) => [k, dec(v)])).toEqual(before);
+  });
+
+  it('leaves an item ref that a person named differently, and warns when the new name is taken in the test', () => {
+    const pkg = withTest();
+    const t = dec(pkg.files.get('tests/t1.xml')).replace(
+      'identifier="q1" href',
+      'identifier="eerste" href',
+    );
+    pkg.files.set('tests/t1.xml', cp.textToBytes(t));
+    const r = cp.renameDocument(pkg, 'items/q1.xml', 'vraag1');
+    expect(r.counts.itemRefs).toBeUndefined();
+    expect(dec(pkg.files.get('tests/t1.xml'))).toContain('identifier="eerste"');
   });
 });
