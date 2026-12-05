@@ -85,6 +85,13 @@ export {
   type MetadataOwner,
 } from './metadata';
 export { materialsOf, usedBy, type UsedBy, type UsedByPackage, type UsedByTarget } from './used-by';
+export {
+  itemsUsing,
+  usageViews,
+  type ItemsUsing,
+  type UsageView,
+  type UsageViewKind,
+} from './usage-views';
 export { packageMessagesEn } from './messages.en';
 export {
   openPackageData,
@@ -115,6 +122,20 @@ export {
   type RenameDocumentRefusal,
   type RenameDocumentResult,
 } from './rename-document';
+export {
+  saveReport,
+  type CatalogCardOffer,
+  type LostFileMetadata,
+  type LostVariant,
+  type SaveReport,
+} from './save-report';
+export {
+  detectKind,
+  importFile,
+  type ImportFile,
+  type ImportFileResult,
+  type ImportKind,
+} from './import-file';
 export { checkFileName, checkNewFile, renameFileChecked, type FileNameCheck } from './filenames';
 export {
   addTypedResource,

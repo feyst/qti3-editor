@@ -52,6 +52,13 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
     'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be validated and makes the manifest invalid. Remove it to export.',
   'cp.file-metadata-dropped':
     'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be written in a valid manifest and was left out.',
+  'cp.report.variant-lost':
+    'Resource "{resource}": the variant relation ({variants}, variant of {variantOf}) and its accessibility values ({fields}) cannot be stored in QTI 3.0.1 and are not written.',
+  'cp.report.catalog-card-offer':
+    'Resource "{resource}": the file(s) {files} of its variant "{variantResource}" can be added as a catalog card instead. This is not the same: the file is offered to a candidate with that support, it no longer replaces the item.',
+  'cp.report.file-metadata-lost':
+    'The element {element} in the metadata of "{path}" (resource "{resource}") is not written.',
+  'cp.import-extension': 'The file "{path}" is a QTI {kind}; its name must end in .xml.',
   'cp.rename-empty': 'The name cannot be empty.',
   'cp.rename-forbidden-character':
     'The name "{name}" has a character that is not allowed in a file name ({characters}), or ends in a dot or a space.',
