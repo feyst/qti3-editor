@@ -112,6 +112,8 @@ export {
   renameSection,
   SECTION_REFERENCE_ATTRIBUTES,
   renameItemVariable,
+  renameItemVariableInPackage,
+  type PackageRenameResult,
   renameTestOutcome,
   RESERVED_VARIABLES,
   variableReferences,

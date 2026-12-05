@@ -4,6 +4,7 @@ import {
   QTI_ASI_NAMESPACE,
   renameItemRef,
   renameItemVariable,
+  renameItemVariableInPackage,
   renameSection,
   renameTestOutcome,
   RESERVED_VARIABLES,
@@ -19,15 +20,15 @@ import { validateXsd } from './helpers/validate';
 
 const NS = QTI_ASI_NAMESPACE;
 
-async function expectValid(root: XmlElement): Promise<void> {
+async function expectValid(root: XmlElement, name = 'doc.xml'): Promise<void> {
   const xml = serializeXml({
     declaration: { version: '1.0', encoding: 'UTF-8' },
     prologue: [],
     root,
     epilogue: [],
   });
-  const r = await validateXsd({ 'doc.xml': xml });
-  expect(r['doc.xml']?.errors).toEqual([]);
+  const r = await validateXsd({ [name]: xml });
+  expect(r[name]?.errors).toEqual([]);
 }
 const text = (e: XmlElement): string =>
   serializeXml({ declaration: null, prologue: [], root: e, epilogue: [] });
@@ -384,5 +385,135 @@ describe('renameSection (parts, sections and section refs; TEST-04, ADR 0037 §2
     expect(renameSection(base, 'nope', 'x')).toMatchObject({ refused: 'unknown-name' });
     expect(renameSection(base, 'q1', 'x')).toMatchObject({ refused: 'unknown-name' });
     expect(renameSection(base, 'S_B', 'S_B').element).toBe(base);
+  });
+});
+
+describe('renameItemVariableInPackage (tests that use the item; variable-mapping, template-default)', () => {
+  const small = (id: string, extra = ''): string =>
+    `<qti-assessment-item xmlns="${NS}" identifier="${id}" title="${id}" adaptive="false" time-dependent="false">
+      <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"/>
+      <qti-outcome-declaration identifier="S" cardinality="single" base-type="float"/>
+      <qti-template-declaration identifier="T1" cardinality="single" base-type="integer"/>${extra}
+      <qti-item-body><p>x</p></qti-item-body>
+      <qti-response-processing><qti-set-outcome-value identifier="S"><qti-base-value base-type="float">1</qti-base-value></qti-set-outcome-value></qti-response-processing>
+    </qti-assessment-item>`;
+  const testXml = (
+    id: string,
+    refs: string,
+    op = '<qti-sum><qti-test-variables variable-identifier="S"/></qti-sum>',
+  ): string =>
+    `<qti-assessment-test xmlns="${NS}" identifier="${id}" title="${id}">
+      <qti-outcome-declaration identifier="TOTAL" cardinality="single" base-type="float"/>
+      <qti-test-part identifier="P" navigation-mode="linear" submission-mode="individual"><qti-assessment-section identifier="Sec" title="s" visible="true">${refs}</qti-assessment-section></qti-test-part>
+      <qti-outcome-processing><qti-set-outcome-value identifier="TOTAL">${op}</qti-set-outcome-value></qti-outcome-processing>
+    </qti-assessment-test>`;
+  const refA =
+    '<qti-assessment-item-ref identifier="a" href="../items/q1.xml"><qti-variable-mapping source-identifier="S" target-identifier="TOTAL"/><qti-template-default template-identifier="T1"><qti-base-value base-type="integer">3</qti-base-value></qti-template-default></qti-assessment-item-ref>';
+  const refB = '<qti-assessment-item-ref identifier="b" href="../items/q2.xml"/>';
+  const docs = (): Map<string, ReturnType<typeof parseXml>> =>
+    new Map([
+      ['items/q1.xml', parseXml(small('q1'))],
+      ['items/q2.xml', parseXml(small('q2'))],
+      [
+        'tests/t1.xml',
+        parseXml(
+          testXml(
+            't1',
+            refA + refB,
+            '<qti-sum><qti-variable identifier="a.S"/><qti-variable identifier="b.S"/><qti-test-variables variable-identifier="S"/></qti-sum>',
+          ),
+        ),
+      ],
+      [
+        'tests/t2.xml',
+        parseXml(testXml('t2', refA.replace('identifier="a"', 'identifier="solo"'))),
+      ],
+      ['tests/other.xml', parseXml(testXml('other', refB))],
+      [
+        'sections/s.xml',
+        parseXml(
+          `<qti-assessment-section xmlns="${NS}" identifier="shared" title="s" visible="true"><qti-assessment-item-ref identifier="sx" href="../items/q1.xml"/></qti-assessment-section>`,
+        ),
+      ],
+      [
+        'tests/t3.xml',
+        parseXml(
+          `<qti-assessment-test xmlns="${NS}" identifier="t3" title="t3">
+            <qti-outcome-declaration identifier="TOTAL" cardinality="single" base-type="float"/>
+            <qti-test-part identifier="P" navigation-mode="linear" submission-mode="individual"><qti-assessment-section-ref identifier="ref" href="../sections/s.xml"/></qti-test-part>
+            <qti-outcome-processing><qti-set-outcome-value identifier="TOTAL"><qti-variable identifier="sx.S"/></qti-set-outcome-value></qti-outcome-processing>
+          </qti-assessment-test>`,
+        ),
+      ],
+    ]);
+
+  it('renames in the item, in the mappings and expressions of the tests that use it, XSD-valid', async () => {
+    const all = docs();
+    const r = renameItemVariableInPackage(all, 'items/q1.xml', 'S', 'POINTS');
+    expect(r.changed).toBe(true);
+    expect([...r.documents.keys()].sort()).toEqual([
+      'items/q1.xml',
+      'tests/t1.xml',
+      'tests/t2.xml',
+      'tests/t3.xml',
+    ]);
+    expect(r.perDocument.get('tests/t1.xml')?.counts).toEqual({ expression: 1, mapping: 1 });
+    expect(r.perDocument.get('tests/t3.xml')?.counts).toEqual({ expression: 1 });
+    const t1 = text(r.documents.get('tests/t1.xml')?.root as XmlElement);
+    expect(t1).toContain('identifier="a.POINTS"');
+    expect(t1).toContain('identifier="b.S"'); // another item, same name: untouched
+    expect(t1).toContain('source-identifier="POINTS"');
+    expect(t1).toContain('target-identifier="TOTAL"');
+    expect(t1).toContain('template-identifier="T1"');
+    expect(text(r.documents.get('tests/t3.xml')?.root as XmlElement)).toContain(
+      'identifier="sx.POINTS"',
+    );
+    expect(r.total).toBe([...r.perDocument.values()].reduce((n, d) => n + d.total, 0));
+    for (const [path, doc] of r.documents) await expectValid(doc.root, path);
+    // pure: the input is untouched
+    expect(text(all.get('tests/t1.xml')?.root as XmlElement)).toContain('a.S');
+  });
+
+  it('test-variables names the variable for all items: renamed only when no other item of the test has it', () => {
+    const r = renameItemVariableInPackage(docs(), 'items/q1.xml', 'S', 'POINTS');
+    // t1 has q2 with S too: left alone and listed; t2 has only q1: renamed
+    expect(r.ambiguous).toEqual([
+      {
+        documentPath: 'tests/t1.xml',
+        path: '/qti-assessment-test[1]/qti-outcome-processing[1]/qti-set-outcome-value[1]/qti-sum[1]/qti-test-variables[1]',
+      },
+    ]);
+    expect(text(r.documents.get('tests/t1.xml')?.root as XmlElement)).toContain(
+      'variable-identifier="S"',
+    );
+    expect(text(r.documents.get('tests/t2.xml')?.root as XmlElement)).toContain(
+      'variable-identifier="POINTS"',
+    );
+  });
+
+  it('the template-default of the item ref follows the template variable', () => {
+    const r = renameItemVariableInPackage(docs(), 'items/q1.xml', 'T1', 'N');
+    expect(r.perDocument.get('tests/t1.xml')?.counts).toEqual({ mapping: 1 });
+    expect(text(r.documents.get('tests/t1.xml')?.root as XmlElement)).toContain(
+      'template-identifier="N"',
+    );
+    expect(r.documents.has('tests/other.xml')).toBe(false);
+  });
+
+  it('refuses like renameItemVariable, and for an item that is not there; nothing is returned', () => {
+    const all = docs();
+    for (const [from, to, why] of [
+      ['S', 'T1', 'name-taken'],
+      ['S', 'duration', 'reserved-name'],
+      ['S', '1x', 'invalid-name'],
+      ['NOPE', 'X', 'unknown-name'],
+    ] as const) {
+      const r = renameItemVariableInPackage(all, 'items/q1.xml', from, to);
+      expect(r).toMatchObject({ changed: false, refused: why, total: 0 });
+      expect(r.documents.size).toBe(0);
+    }
+    expect(renameItemVariableInPackage(all, 'items/none.xml', 'S', 'X')).toMatchObject({
+      refused: 'unknown-name',
+    });
   });
 });

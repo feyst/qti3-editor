@@ -2,8 +2,9 @@ import { attributesOf, checkAttributeValue } from './attributes';
 import { ELEMENTS } from './generated/schema';
 import { QTI_ASI_NAMESPACE } from './namespaces';
 import { standardTemplate } from './rp/templates';
+import { resolvePackagePath } from './validation/refs';
 import { typeChain } from './schema-info';
-import type { XmlElement } from './xml/nodes';
+import type { XmlDocument, XmlElement } from './xml/nodes';
 
 /**
  * Safe renaming of identifiers with every reference (ADR 0046, ADR 0050/0051). All functions are
@@ -35,7 +36,8 @@ export type RenameKind =
   | 'item-ref'
   | 'section'
   | 'part'
-  | 'section-score';
+  | 'section-score'
+  | 'mapping';
 
 export type RenameRefusal =
   | 'unknown-name'
@@ -420,4 +422,199 @@ export function renameSection(test: XmlElement, from: string, to: string): Renam
     renameOutcomeIn(next, `SCORE_${from}`, `SCORE_${to}`, counts);
   }
   return done(next, counts);
+}
+
+// ---- an item variable in a package ----------------------------------------------------------------
+
+export interface PackageRenameResult {
+  readonly changed: boolean;
+  readonly refused?: RenameRefusal;
+  /** The documents that changed (the item and the tests/sections that use it), as new objects. */
+  readonly documents: ReadonlyMap<string, XmlDocument>;
+  /** Per changed document, what changed. */
+  readonly perDocument: ReadonlyMap<string, Pick<RenameResult, 'counts' | 'total'>>;
+  readonly counts: Readonly<Partial<Record<RenameKind, number>>>;
+  readonly total: number;
+  /**
+   * `qti-test-variables`, `qti-outcome-maximum` and `qti-outcome-minimum` that name the variable but
+   * also match another item with a variable of that name (or an item that could not be read): left
+   * alone, for the author to look at. `path` is the element (validation path form).
+   */
+  readonly ambiguous: ReadonlyArray<{ documentPath: string; path: string }>;
+}
+
+/** Test-level attributes that name an item variable across the items of the test. */
+const ACROSS_ITEMS: ReadonlyArray<readonly [string, string]> = [
+  ['qti-test-variables', 'variable-identifier'],
+  ['qti-outcome-maximum', 'outcome-identifier'],
+  ['qti-outcome-minimum', 'outcome-identifier'],
+];
+
+const pathOfElement = (root: XmlElement, target: XmlElement): string => {
+  const walk = (e: XmlElement, prefix: string): string | undefined => {
+    if (e === target) return prefix;
+    const counts = new Map<string, number>();
+    for (const c of e.children) {
+      if (c.kind !== 'element') continue;
+      const n = counts.get(c.name) ?? 0;
+      counts.set(c.name, n + 1);
+      const hit = walk(c, `${prefix}/${c.name}[${String(n + 1)}]`);
+      if (hit !== undefined) return hit;
+    }
+    return undefined;
+  };
+  return walk(root, `/${root.name}[1]`) ?? '';
+};
+
+/**
+ * Renames an item variable (`renameItemVariable`) and keeps the tests that use the item right: in
+ * every test and section file of `documents`, for each item ref that points at the item
+ * (`href` resolved against the file, also through section refs):
+ * - `itemId.VARIABLE` in expressions (`qti-variable`, `qti-correct`, ...) of the test;
+ * - `source-identifier` of its `qti-variable-mapping` and `template-identifier` of its
+ *   `qti-template-default` (variables of the item, validatieregels "Verwijzingen in een toets");
+ * - `variable-identifier` of `qti-test-variables` and `outcome-identifier` of `qti-outcome-maximum`
+ *   and `-minimum`, which name the variable for all items of the test, only when no other item of
+ *   the test has a variable of that name; otherwise they are listed in `ambiguous` and left alone.
+ * `target-identifier` of a mapping names a test variable and stays. Pure: reads `documents`
+ * only; the caller writes the returned documents back. Refuses like `renameItemVariable`, with
+ * `unknown-name` also for an item that is not in `documents`.
+ */
+export function renameItemVariableInPackage(
+  documents: ReadonlyMap<string, XmlDocument>,
+  itemPath: string,
+  from: string,
+  to: string,
+): PackageRenameResult {
+  const none = (refused: RenameRefusal): PackageRenameResult => ({
+    changed: false,
+    refused,
+    documents: new Map(),
+    perDocument: new Map(),
+    counts: {},
+    total: 0,
+    ambiguous: [],
+  });
+  const itemDoc = documents.get(itemPath);
+  if (!itemDoc) return none('unknown-name');
+  const first = renameItemVariable(itemDoc.root, from, to);
+  if (!first.changed) return none(first.refused ?? 'unchanged');
+
+  const out = new Map<string, XmlDocument>([[itemPath, { ...itemDoc, root: first.element }]]);
+  const perDocument = new Map<string, Pick<RenameResult, 'counts' | 'total'>>([
+    [itemPath, { counts: first.counts, total: first.total }],
+  ]);
+  const ambiguous: Array<{ documentPath: string; path: string }> = [];
+
+  const pointsAtItem = (docPath: string, ref: XmlElement): boolean => {
+    const href = ref.attributes['href'];
+    return href !== undefined && resolvePackagePath(docPath, href) === itemPath;
+  };
+  const refsOf = (docPath: string, root: XmlElement, seen: Set<string>): XmlElement[] => {
+    if (seen.has(docPath)) return [];
+    seen.add(docPath);
+    const out2: XmlElement[] = [];
+    for (const e of descendants(root)) {
+      if (!isAsi(e)) continue;
+      if (e.name === 'qti-assessment-item-ref') out2.push(e);
+      if (e.name === 'qti-assessment-section-ref') {
+        const href = e.attributes['href'];
+        const target = href === undefined ? undefined : resolvePackagePath(docPath, href);
+        const doc = target === undefined ? undefined : documents.get(target);
+        if (target !== undefined && doc) out2.push(...refsOf(target, doc.root, seen));
+      }
+    }
+    return out2;
+  };
+  const declaresOf = (path: string | undefined): boolean => {
+    const doc = path === undefined ? undefined : documents.get(path);
+    if (!doc) return true; // not readable: assume it may declare it
+    return declarationsOf(doc.root, DECLARATIONS).some((d) => d.attributes['identifier'] === from);
+  };
+
+  for (const [docPath, doc] of documents) {
+    if (docPath === itemPath) continue;
+    if (doc.root.name !== 'qti-assessment-test' && doc.root.name !== 'qti-assessment-section')
+      continue;
+    const refs = refsOf(docPath, doc.root, new Set());
+    const here = new Set(descendants(doc.root));
+    const mine = refs.filter((r) => here.has(r) && pointsAtItem(docPath, r));
+    const allMine = refs.filter((r) => pointsAtItem(docPath, r));
+    if (allMine.length === 0) continue;
+    const next = structuredClone(doc);
+    const counts: Partial<Record<RenameKind, number>> = {};
+    const original = descendants(doc.root);
+    const nextAll = descendants(next.root);
+    const ids = new Set(
+      allMine.map((r) => r.attributes['identifier'] ?? '').filter((i) => i !== ''),
+    );
+
+    // itemId.VARIABLE in expressions
+    rewrite(
+      next.root,
+      variableReferences().filter((r) => r.attribute === 'identifier' && r.kind === 'expression'),
+      (v) => {
+        const dot = v.indexOf('.');
+        return dot > 0 && ids.has(v.slice(0, dot)) && v.slice(dot + 1) === from
+          ? `${v.slice(0, dot)}.${to}`
+          : undefined;
+      },
+      counts,
+    );
+    // mapping and template-default of the item refs of this file that point at the item
+    for (const [i, ref] of original.entries()) {
+      const nextRef = nextAll[i];
+      if (!nextRef || !mine.includes(ref)) continue;
+      for (const c of descendants(nextRef)) {
+        if (!isAsi(c)) continue;
+        const pair: readonly [string, string] | undefined =
+          c.name === 'qti-variable-mapping'
+            ? ['qti-variable-mapping', 'source-identifier']
+            : c.name === 'qti-template-default'
+              ? ['qti-template-default', 'template-identifier']
+              : undefined;
+        if (pair && c.attributes[pair[1]] === from) {
+          c.attributes[pair[1]] = to;
+          counts.mapping = (counts.mapping ?? 0) + 1;
+        }
+      }
+    }
+    // across the items of the test (only in a test file)
+    if (doc.root.name === 'qti-assessment-test') {
+      const others = refs.filter((r) => !pointsAtItem(docPath, r));
+      const clear = !others.some((r) => {
+        const href = r.attributes['href'];
+        return declaresOf(href === undefined ? undefined : resolvePackagePath(docPath, href));
+      });
+      for (const e of descendants(next.root)) {
+        if (!isAsi(e)) continue;
+        for (const [name, attribute] of ACROSS_ITEMS) {
+          if (e.name !== name || e.attributes[attribute] !== from) continue;
+          if (clear) {
+            e.attributes[attribute] = to;
+            counts.expression = (counts.expression ?? 0) + 1;
+          } else {
+            ambiguous.push({ documentPath: docPath, path: pathOfElement(next.root, e) });
+          }
+        }
+      }
+    }
+    if (total(counts) > 0) {
+      out.set(docPath, next);
+      perDocument.set(docPath, { counts, total: total(counts) });
+    }
+  }
+
+  const counts: Partial<Record<RenameKind, number>> = {};
+  for (const { counts: c } of perDocument.values())
+    for (const [k, n] of Object.entries(c))
+      counts[k as RenameKind] = (counts[k as RenameKind] ?? 0) + n;
+  return {
+    changed: true,
+    documents: out,
+    perDocument,
+    counts,
+    total: total(counts),
+    ambiguous,
+  };
 }
