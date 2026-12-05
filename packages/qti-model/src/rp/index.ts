@@ -26,12 +26,15 @@ export {
   type TracedEvaluation,
 } from './evaluate';
 export {
-  drawTemplate,
-  drawSet,
+  drawOnce,
+  firstDraws,
+  refreshDraws,
+  drawAgain,
+  drawnVariables,
+  setLocked,
+  drawKey,
+  FIRST_SEEDS,
   type Draw,
-  type DrawOptions,
-  type DrawSet,
-  type DrawSetOptions,
 } from './draws';
 export {
   findSectionScores,

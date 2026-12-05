@@ -23,39 +23,67 @@ const item = parseItem(
     </qti-response-processing></qti-assessment-item>`,
 ).root;
 
-describe('drawTemplate / drawSet (ADR 0045, ADR 0014)', () => {
+describe('draws (ADR 0045, ADR 0014)', () => {
   it('[info§2.7.3] the same seed gives the same draw; a right answer scores 2', () => {
-    const a = rp.drawTemplate(item, 7);
-    const b = rp.drawTemplate(item, 7);
-    expect(a).toEqual(b);
+    const a = rp.drawOnce(item, 7);
+    expect(a).toEqual(rp.drawOnce(item, 7));
     expect(a.rightScore).toEqual(rp.float(2));
-    expect(a.constraintsFailed).toBe(false);
-    expect(a.correctResponses['R']).toBeTruthy();
+    expect(a.typedScore).toEqual(rp.float(2));
+    expect(a.failed).toBe(false);
+    expect(a.locked).toBe(false);
+    expect(a.correct['R']).toBeTruthy();
   });
 
-  it('[ADR 0045 nr. 5] five draws that all differ; keep and startAt give "Draw again"', () => {
-    const s = rp.drawSet(item);
-    expect(s.draws).toHaveLength(5);
-    const sig = new Set(s.draws.map((d) => JSON.stringify(d.templateValues)));
-    expect(sig.size).toBe(5);
-    const first = s.draws[0]?.seed ?? -1;
-    const again = rp.drawSet(item, { keep: [first], startAt: s.next });
-    expect(again.draws[0]?.seed).toBe(first);
-    expect(again.draws).toHaveLength(5);
-    expect(
-      again.draws.slice(1).every((d) => !s.draws.slice(1).some((o) => o.seed === d.seed)),
-    ).toBe(true);
+  it('[info§7.10] rightScore equals what a session gives for the correct responses', () => {
+    const d = rp.drawOnce(item, 3);
+    const t = rp.runTemplateProcessing(item, { random: rp.seededRandom(3) });
+    const session = rp.createItemSession(item, {
+      templateValues: t.templateValues,
+      correctResponses: t.correctResponses,
+      defaults: t.defaults,
+    });
+    expect(session.submit({ ...d.correct }).outcomes['SCORE']).toEqual(d.rightScore);
   });
 
-  it('[ADR 0014] a locked template value stays fixed in every draw', () => {
-    const s = rp.drawSet(item, { count: 3, lockedTemplateValues: { A: rp.int(1) } });
-    for (const d of s.draws) expect(d.templateValues['A']).toEqual(rp.int(1));
+  it('[ADR 0045 nr. 5] five draws that all differ; Draw again gives new ones and keeps locked ones', () => {
+    const draws = rp.firstDraws(item);
+    expect(draws).toHaveLength(5);
+    expect(new Set(draws.map(rp.drawKey)).size).toBe(5);
+    expect(draws.map((d) => d.seed)).toEqual([...draws.map((d) => d.seed)].sort((a, b) => a - b));
+    const locked = rp.setLocked(draws, 1, true);
+    const again = rp.drawAgain(item, locked);
+    expect(again[1]?.seed).toBe(draws[1]?.seed);
+    expect(again[1]?.locked).toBe(true);
+    expect(again[0]?.seed).not.toBe(draws[0]?.seed);
+    expect(new Set(again.map(rp.drawKey)).size).toBe(5);
   });
 
-  it('an item without variation gives fewer draws instead of looping', () => {
-    const fixed = parseItem(
-      `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false"><qti-item-body><p>x</p></qti-item-body></qti-assessment-item>`,
+  it('[ADR 0014] drawn variables are held in a locked draw; refresh runs the rest around them', () => {
+    expect(rp.drawnVariables(item)).toEqual(['A', 'B']);
+    const locked = rp.setLocked(rp.firstDraws(item), 0, true);
+    const [first] = rp.refreshDraws(item, locked);
+    expect(first?.values).toEqual(locked[0]?.values);
+    const held = rp.drawOnce(item, 9, { A: rp.int(1) });
+    expect(held.values['A']).toEqual(rp.int(1));
+    expect(held.locked).toBe(true);
+  });
+
+  it('[ADR 0045] a float correct answer with a rounding tail is typed rounded; an item without variation gives equal draws', () => {
+    const tail = parseItem(
+      `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false">
+        <qti-template-declaration identifier="X" cardinality="single" base-type="float"/>
+        <qti-response-declaration identifier="R" cardinality="single" base-type="float"/>
+        <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+        <qti-template-processing><qti-set-correct-response identifier="R"><qti-product><qti-base-value base-type="float">1.1</qti-base-value><qti-base-value base-type="float">6.9</qti-base-value></qti-product></qti-set-correct-response></qti-template-processing>
+        <qti-item-body><p>x</p></qti-item-body>
+        <qti-response-processing><qti-response-condition><qti-response-if><qti-equal tolerance-mode="exact"><qti-variable identifier="R"/><qti-correct identifier="R"/></qti-equal>
+          <qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">1</qti-base-value></qti-set-outcome-value></qti-response-if>
+          <qti-response-else><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">0</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing></qti-assessment-item>`,
     ).root;
-    expect(rp.drawSet(fixed, { maxSeeds: 20 }).draws).toHaveLength(1);
+    const d = rp.drawOnce(tail, 1);
+    expect(d.roundingTails).toEqual(['R']);
+    expect(d.rightScore).toEqual(rp.float(1));
+    expect(d.typedScore).toEqual(rp.float(0));
+    expect(rp.firstDraws(tail)).toHaveLength(5);
   });
 });
