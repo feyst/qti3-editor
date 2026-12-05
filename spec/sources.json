@@ -40,6 +40,11 @@
       "id": "usagedata-3.0",
       "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_usagedatav3p0_v1p0.xsd",
       "role": "reference"
+    },
+    {
+      "id": "lom-strict-1.3.2",
+      "url": "https://purl.imsglobal.org/spec/md/v1p3/schema/xsd/imsmd_strict_v1p3p2.xsd",
+      "role": "reference"
     }
   ],
   "docs": [

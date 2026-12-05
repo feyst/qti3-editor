@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T09:48:44.939Z",
+  "generatedAt": "2026-12-05T13:14:04.631Z",
   "files": {
     "docs/bind-asi-3.0.1.html": {
       "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.html",
@@ -137,6 +137,12 @@
       "url": "https://purl.imsglobal.org/spec/md/v1p3/schema/xsd/imsmd_loose_v1p3p2.xsd",
       "size": 93244,
       "sha256": "1ae9e77aba63b6789574631213c97fd00a3d43aeffb58050ac7befb665fba9f6",
+      "lastModified": "Tue, 08 Jan 2019 17:31:56 GMT"
+    },
+    "xsd/purl.imsglobal.org/spec/md/v1p3/schema/xsd/imsmd_strict_v1p3p2.xsd": {
+      "url": "https://purl.imsglobal.org/spec/md/v1p3/schema/xsd/imsmd_strict_v1p3p2.xsd",
+      "size": 97417,
+      "sha256": "88dba36cf2ea014e981cf7eb3cfdc9d6006cb3d19e68115fb84793d63f02a75b",
       "lastModified": "Tue, 08 Jan 2019 17:31:56 GMT"
     },
     "xsd/purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd": {
