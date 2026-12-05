@@ -175,3 +175,16 @@ TestRubricBlockDType, info§5.160; `qti-stylesheet`, info§7.36).
   dezelfde lijst met "written by the editor".
 - In de Outline geen rijen. Properties van de toetsrij toont "Variables: n — Edit on Rules".
 - Afstemming ontwerper-b: akkoord.
+
+## Aanvulling 2026-12-05: tekst van instructies en test feedback bewerken
+
+Punt 3 en 4 hierboven noemen een "eigen documenttab". Besluit (lead): de tekst wordt bewerkt
+**binnen de testtab**, zoals een gedeelde tekst in ADR 0050 ook ter plekke bewerkt wordt.
+- Enter op de rij *Instructions* of *Feedback* vervangt het blad door het documentvlak van stap 2, met
+  een kop ("Text of Instructions — Section A") en *Back to the outline* (Esc).
+- Interacties staan in Insert uitgeschakeld en gemarkeerd, met de reden; plakken met een interactie
+  erin zegt hetzelfde (TestRubricBlock en TestFeedbackFlowContentBody kennen geen interacties).
+- Zolang het vlak open is, heeft het een eigen undo. Esc schrijft terug als één undo-stap van de toets
+  en zet de focus op de rij. Ctrl+W sluit de hele testtab met de gewone vraag om op te slaan.
+- Reden: een echte shelltab zou een nieuw soort document vragen in opslaan, sluiten, undo, recovery en
+  focus van de shell, terwijl de tekst altijd bij één toets hoort.
