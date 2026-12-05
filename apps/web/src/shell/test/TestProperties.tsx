@@ -16,6 +16,7 @@ import {
   sourceText,
   valueText,
 } from './format';
+import { FeedbackRowProperties, InstructionsProperties } from './InstructionsProperties';
 import { useSectionFiles } from './SectionFileDialog';
 import { TryPanel } from './TryPanel';
 import { tt, type TestTextKey } from './texts';
@@ -73,6 +74,8 @@ export function TestProperties({ doc }: { doc: Doc }) {
       {tabs}
       {state.side === 'try' ? (
         <TryPanel doc={doc} />
+      ) : state.selected.endsWith('#feedback') ? (
+        <FeedbackRowProperties doc={doc} rowKey={state.selected} />
       ) : state.selected.includes(':') ? (
         <InFileProperties doc={doc} rowKey={state.selected} />
       ) : (
@@ -94,6 +97,8 @@ function NodeProperties({ doc }: { doc: Doc }) {
   const el = testOutline.elementAt(state.doc, at);
   const rule = testOutline.ruleAt(state.doc, at);
   if (rule) return <RuleProperties doc={doc} rule={rule} />;
+  const instructions = testOutline.instructionsAt(state.doc, at);
+  if (instructions) return <InstructionsProperties doc={doc} info={instructions} />;
   const kind = el ? testOutline.kindOf(el) : null;
   if (!el || !kind) return null;
   const pathKey = state.selected;

@@ -23,7 +23,7 @@ import { SectionFileDialog } from './SectionFileDialog';
 import { StylesheetsDialog } from './StylesheetsDialog';
 import type { TestSheet } from './state';
 import { useTestStore } from './state';
-import { tt } from './texts';
+import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
 import './test.css';
 
@@ -127,17 +127,43 @@ export function TestView({ doc }: { doc: Doc }) {
     if (refuseInFile()) return;
     run(testOutline.addSection(state.doc, at));
   };
+  /** *Add instructions*: a rubric block on the selected level (ADR 0046 aanvulling §3). */
+  const addInstructions = () => {
+    if (refuseInFile()) return;
+    const owner = testOutline.instructionsOwner(state.doc, at);
+    const result = testOutline.addInstructions(state.doc, at);
+    const title = testOutline.titleOf(testOutline.elementAt(state.doc, owner) ?? state.doc.root);
+    if (!result.changed) return;
+    // Expanded, so the new row is shown.
+    patch({ collapsed: state.collapsed.filter((k) => k !== testOutline.pathKey(owner)) });
+    run({ ...result, params: { title } });
+  };
+  /** Enter on "Feedback (n)": the Test score sheet, at its feedback table. */
+  const toFeedback = () => {
+    patch({ sheet: 'score' });
+    focusSoon(() =>
+      document.querySelector<HTMLElement>('[data-score-feedback] input, [data-score-add-feedback]'),
+    );
+  };
   const addPart = () => {
     run(testOutline.addPart(state.doc));
   };
   const moveBy = (direction: testOutline.MoveDirection) => {
     if (refuseInFile()) return;
+    if (selected?.kind === 'instructions' || selected?.kind === 'feedback') {
+      controller.announce(
+        tt(selected.kind === 'feedback' ? 'edit.feedbackOnScore' : 'edit.instructionsStay'),
+      );
+      return;
+    }
     run(testOutline.move(state.doc, at, direction));
   };
   const removeSelected = () => {
     if (refuseInFile()) return;
     const rule = selected?.rule;
-    if (rule) run(testOutline.setRule(state.doc, rule.owner, rule.index, null));
+    if (selected?.kind === 'feedback') controller.announce(tt('edit.feedbackOnScore'));
+    else if (selected?.kind === 'instructions') run(testOutline.removeInstructions(state.doc, at));
+    else if (rule) run(testOutline.setRule(state.doc, rule.owner, rule.index, null));
     else run(testOutline.remove(state.doc, at));
   };
   /** The part, section or item ref a new rule belongs to: the selected one, or the owner of a rule. */
@@ -278,6 +304,7 @@ export function TestView({ doc }: { doc: Doc }) {
       case 'Insert':
         handled();
         if (row.kind === 'rule') run(testOutline.addSection(state.doc, row.rule?.owner ?? at));
+        else if (row.instructions) run(testOutline.addSection(state.doc, row.instructions.owner));
         else addSection();
         break;
       case 'Delete':
@@ -287,6 +314,7 @@ export function TestView({ doc }: { doc: Doc }) {
       case 'Enter':
         handled();
         if (row.kind === 'rule') editRule();
+        else if (row.kind === 'feedback') toFeedback();
         else goToProperties();
         break;
       case 'F5':
@@ -299,8 +327,11 @@ export function TestView({ doc }: { doc: Doc }) {
   };
 
   const sel = selected;
-  const canMove = sel !== undefined && sel.kind !== 'test' && sel.kind !== 'rule' && !inFile;
-  const canRule = sel !== undefined && sel.kind !== 'test' && sel.kind !== 'sectionRef' && !inFile;
+  const extra = sel?.kind === 'instructions' || sel?.kind === 'feedback';
+  const canMove =
+    sel !== undefined && sel.kind !== 'test' && sel.kind !== 'rule' && !inFile && !extra;
+  const canRule =
+    sel !== undefined && sel.kind !== 'test' && sel.kind !== 'sectionRef' && !inFile && !extra;
   const lastRun = state.tryRun && state.tryRun.doc === state.doc ? state.tryRun.run : null;
   const toolButton = (label: string, onPress: () => void, extra: { disabled?: boolean } = {}) => (
     <button
@@ -377,7 +408,7 @@ export function TestView({ doc }: { doc: Doc }) {
           { disabled: !canMove || sel.kind === 'part' },
         )}
         {toolButton(tt('delete'), removeSelected, {
-          disabled: !canMove && sel?.kind !== 'rule',
+          disabled: !canMove && sel?.kind !== 'rule' && sel?.kind !== 'instructions',
         })}
         <span className="qe-to-sep" aria-hidden="true" />
         {toolButton(
@@ -394,6 +425,7 @@ export function TestView({ doc }: { doc: Doc }) {
           },
           { disabled: !canRule },
         )}
+        {toolButton(tt('instructions.add'), addInstructions)}
         {toolButton(tt('css.open'), () => {
           patch({ stylesheetsOpen: true });
         })}
@@ -527,6 +559,65 @@ export function TestView({ doc }: { doc: Doc }) {
                             {[skips, tried].filter(Boolean).join(' · ')}
                           </p>
                         ) : null}
+                      </td>
+                      <td role="gridcell" />
+                      <td role="gridcell" />
+                      <td role="gridcell" />
+                    </tr>
+                  );
+                }
+                if (row.kind === 'instructions' || row.kind === 'feedback') {
+                  const info = row.instructions;
+                  const owner = testOutline.titleOf(
+                    testOutline.elementAt(state.doc, info?.owner ?? row.path) ?? state.doc.root,
+                  );
+                  const title = info
+                    ? info.firstLine || tt('instructions.empty')
+                    : tt('feedbackRow', { count: row.feedback ?? 0 });
+                  const sub = info
+                    ? tt('instructions.for', {
+                        views: info.views.map((v) => tt(`view.${v}` as TestTextKey)).join(', '),
+                      })
+                    : '';
+                  return (
+                    <tr
+                      key={row.key}
+                      role="row"
+                      aria-level={row.level}
+                      aria-selected={isSel}
+                      aria-label={
+                        info
+                          ? [tt('rowLabel', { kind: kindText(row.kind), title }), sub].join('. ')
+                          : tt('feedbackRowLabel', { count: row.feedback ?? 0, owner })
+                      }
+                      tabIndex={isSel ? 0 : -1}
+                      data-test-row={row.key}
+                      data-field-id={`test-row-${row.key}`}
+                      data-kind={row.kind}
+                      className="qe-to-row qe-to-extra"
+                      onClick={() => {
+                        select(row.key);
+                      }}
+                      onDoubleClick={() => {
+                        select(row.key);
+                        if (row.kind === 'feedback') toFeedback();
+                        else controller.openProperties('properties');
+                      }}
+                    >
+                      <td role="gridcell" colSpan={2}>
+                        <div
+                          className="qe-to-name"
+                          style={{ paddingInlineStart: `calc(${String(row.level - 1)} * 1.25rem)` }}
+                        >
+                          <span className="qe-to-twisty" aria-hidden="true" />
+                          {info ? <span className="qe-to-kind">{kindText(row.kind)}</span> : null}
+                          <span
+                            className={info?.firstLine ? 'qe-to-title' : 'qe-to-title qe-to-inh'}
+                          >
+                            {title}
+                          </span>
+                          {sub ? <span className="qe-to-src">{sub}</span> : null}
+                        </div>
                       </td>
                       <td role="gridcell" />
                       <td role="gridcell" />

@@ -4,7 +4,7 @@ import { tt, type TestTextKey } from './texts';
 
 type Row = testOutline.OutlineRow;
 
-export const kindText = (kind: testOutline.TestNodeKind | 'rule'): string =>
+export const kindText = (kind: testOutline.OutlineRowKind): string =>
   tt(`kind.${kind}` as TestTextKey);
 
 /** "from section Section A", or "default". */

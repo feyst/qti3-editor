@@ -386,3 +386,8 @@ h3.qe-to-h {
     border-color: Highlight;
   }
 }
+
+/* Instructions and "Feedback (n)" rows (ADR 0046 aanvulling 2026-12-05 §3, §4). */
+.qe-to-extra .qe-to-src {
+  margin-inline-start: 0.75rem;
+}

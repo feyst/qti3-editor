@@ -129,7 +129,10 @@ export function writeTestDocument(doc: TestDocument): string {
 export const pathKey = (path: NodePath): string => (path.length ? path.join('.') : 'root');
 
 export function pathFromKey(key: string): NodePath {
-  return key === 'root' || key === '' ? [] : key.split('.').map(Number);
+  // A row inside a section file (`<ref>:<sub>`) or "Feedback (n)" (`<owner>#feedback`): the path
+  // of the element the row belongs to.
+  const path = key.split(/[:#]/)[0] ?? '';
+  return path === 'root' || path === '' ? [] : path.split('.').map(Number);
 }
 
 /** The element at a path, or `undefined` when the path does not lead to an element. */

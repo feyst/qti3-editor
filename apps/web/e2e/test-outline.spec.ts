@@ -372,8 +372,8 @@ test.describe('Test outline', () => {
     await sheet.getByLabel('Weight of Question 1').fill('2');
     await expect(sheet.locator('[data-score-item="q1"] td').last()).toHaveText('2');
     await expect(sheet.locator('[data-score-max]')).toHaveText('7');
-    // Feedback at the end.
-    await sheet.getByRole('button', { name: 'Add feedback at the end' }).click();
+    // Feedback (at the end, on the test).
+    await sheet.getByRole('button', { name: 'Add feedback' }).click();
     const fb = sheet.locator('[data-feedback="FB_1"]');
     await expect(fb.getByLabel('Title of feedback FB_1')).toHaveValue('Well done');
     await fb.getByLabel(/^From how many percent/).fill('60');
@@ -594,6 +594,107 @@ test.describe('Test outline', () => {
     expectXsdValid(xml, 'section-copied-exam.xml', xsdDir());
   });
 
+  test('instructions on a section and test feedback after each answer or on a part (slice 3c)', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await openPackage(page);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    // Instructions at the top of Section A, for candidates.
+    await focusRowOf(page, 'section', 'Section A');
+    await toolbar(page).getByRole('button', { name: 'Add instructions' }).click();
+    const instructions = grid(page).locator('tr[data-kind="instructions"]');
+    await expect(instructions).toBeFocused();
+    await expect(instructions).toContainText('For: candidates');
+    await expect(page.getByRole('status').filter({ hasText: 'Instructions added' })).toBeAttached();
+    expect((await idsInOrder(page)).slice(2, 5)).toEqual([
+      '3:Section A',
+      '4:(no text yet)',
+      '4:q1',
+    ]);
+    // Properties: For needs at least one; Use may be empty.
+    await press(page, 'Enter');
+    const panel = page.locator('[data-instructions-props]');
+    await expect(panel).toBeVisible();
+    await panel.getByRole('checkbox', { name: 'Proctors' }).check();
+    await panel.getByRole('checkbox', { name: 'Candidates' }).uncheck();
+    // The last one stays checked, and the editor says why.
+    await panel.getByRole('checkbox', { name: 'Proctors' }).click();
+    await expect(panel.getByRole('checkbox', { name: 'Proctors' })).toBeChecked();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Instructions are for at least one group.' }),
+    ).toBeAttached();
+    await panel.getByRole('combobox', { name: /^Use/ }).selectOption('navigation');
+    await expect(instructions).toContainText('For: proctors');
+    await expectNoAxeViolations(page, 'instructions, light');
+    // Delete on the row removes them, Ctrl+Z brings them back.
+    await instructions.click();
+    await instructions.focus();
+    await press(page, 'Delete');
+    await expect(instructions).toHaveCount(0);
+    await expect(rowOf(page, 'section', 'Section A')).toBeFocused();
+    await press(page, 'Control+z');
+    await expect(instructions).toHaveCount(1);
+
+    // A second part, submitted all at once.
+    await toolbar(page).getByRole('button', { name: 'Add test part' }).click();
+    const part2 = grid(page).locator('tr[data-kind="part"]').nth(1);
+    await expect(part2).toBeFocused();
+    await press(page, 'Enter');
+    await props(page)
+      .getByRole('combobox', { name: /^Submitting/ })
+      .selectOption('simultaneous');
+
+    // Test score: feedback on the test after each answer, hidden when reached.
+    await page.getByRole('tab', { name: 'Test score' }).click();
+    const sheet = page.locator('[data-test-sheet="score"]');
+    await sheet.getByRole('radio', { name: 'Sum of the item scores' }).check();
+    await sheet.getByRole('button', { name: 'Add feedback' }).click();
+    const fb = sheet.locator('[data-feedback="FB_1"]');
+    const when = fb.locator('[data-feedback-field="when"]');
+    const forPart = fb.locator('[data-feedback-field="for"]');
+    // On the simultaneous part *After each answer* is not offered, with the reason.
+    await forPart.selectOption({ index: 2 });
+    await expect(when.locator('option')).toHaveText(['At the end']);
+    await expect(when).toHaveAccessibleDescription(/cannot be seen during the test/);
+    // On the first part and on the test it is.
+    await forPart.selectOption('p1');
+    await expect(when.locator('option')).toHaveText(['At the end', 'After each answer']);
+    await forPart.selectOption('');
+    await when.selectOption('during');
+    await fb.locator('[data-feedback-field="showHide"]').selectOption('hide');
+    await expectNoAxeViolations(page, 'test feedback, light');
+
+    // In the outline: "Feedback (1)" at the end of the test; Enter goes back to Test score.
+    await page.getByRole('tab', { name: 'Outline' }).click();
+    const fbRow = grid(page).locator('tr[data-kind="feedback"]');
+    await expect(fbRow).toHaveCount(1);
+    await expect(fbRow).toHaveAttribute('aria-level', '2');
+    await expect(fbRow).toContainText('Feedback (1)');
+    await fbRow.click();
+    await fbRow.focus();
+    await expect(page.locator('[data-feedback-props]')).toContainText('1 feedback texts');
+    await press(page, 'Delete');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'on the Test score sheet' }),
+    ).toBeAttached();
+    await press(page, 'Enter');
+    await expect(sheet.locator('[data-feedback="FB_1"] input').first()).toBeFocused();
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const xml = await savedFile(page, PKG, 'tests/exam.xml');
+    const rubric = /<qti-rubric-block [^>]*>/.exec(xml)?.[0] ?? '';
+    expect(rubric).toContain('view="proctor"');
+    expect(rubric).toContain('use="navigation"');
+    const feedback = /<qti-test-feedback [^>]*>/.exec(xml)?.[0] ?? '';
+    for (const attr of ['access="during"', 'show-hide="hide"', 'outcome-identifier="FEEDBACK"'])
+      expect(feedback).toContain(attr);
+    expectXsdValid(xml, 'rubric-exam.xml', xsdDir());
+  });
+
   test('a new test from Start: one part and a section, questions added, saved valid', async ({
     page,
   }) => {
@@ -732,7 +833,16 @@ test.describe('Test outline', () => {
         .getByRole('button', { name: 'Insert' })
         .click();
       await expect(grid(page).locator('tr[data-in-file]').first()).toBeVisible();
-      await expectNoAxeViolations(page, `section file ${scheme}`);
+      // Slice 3c: instructions and "Feedback (1)" rows.
+      await toolbar(page).getByRole('button', { name: 'Add instructions' }).click();
+      await expect(grid(page).locator('tr[data-kind="instructions"]')).toBeFocused();
+      await expect(grid(page).locator('tr[data-kind="feedback"]')).toBeVisible();
+      await expectNoAxeViolations(page, `section file and instructions ${scheme}`);
+      await press(page, 'Enter');
+      // Try the test was the last side tab: back to Properties.
+      await page.locator('[data-side-tab="properties"]').click();
+      await expect(page.locator('[data-instructions-props]')).toBeVisible();
+      await expectNoAxeViolations(page, `instructions properties ${scheme}`);
     });
   }
 });

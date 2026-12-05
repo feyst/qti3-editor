@@ -61,7 +61,11 @@ export type EditMessage =
   | 'sectionCopied'
   | 'sectionCopiedRenamed'
   | 'inSectionFile'
-  | 'notASectionFile';
+  | 'notASectionFile'
+  | 'instructionsAdded'
+  | 'instructionsNeedView'
+  | 'instructionsRemoved'
+  | 'feedbackRemoved';
 
 /**
  * Inserts `child` where the XSD wants it, after the last sibling of the same or an earlier kind

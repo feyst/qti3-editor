@@ -98,9 +98,12 @@ export function useTest(doc: Doc) {
   const apply = (result: testOutline.EditResult, key?: string) => {
     if (result.changed) {
       const changeKey = key ?? `test-${String(Date.now())}-${String(Math.random())}`;
-      useTestStore
-        .getState()
-        .commit(id, result.doc, testOutline.pathKey(result.selected), changeKey);
+      // An edit that keeps the selection on the same element keeps the row key too (a row in a
+      // section file, "Feedback (n)").
+      const now = useTestStore.getState().docs[id]?.selected ?? '';
+      const selectedKey = testOutline.pathKey(result.selected);
+      const keep = selectedKey === testOutline.pathKey(testOutline.pathFromKey(now));
+      useTestStore.getState().commit(id, result.doc, keep ? now : selectedKey, changeKey);
       const title = getAttribute(result.doc.root, 'title') ?? '';
       store.getState().update(
         id,

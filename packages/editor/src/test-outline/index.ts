@@ -21,6 +21,7 @@ export {
   SESSION_SETTINGS,
   TIME_ATTRS,
   effectiveSetting,
+  feedbackKey,
   inFileKey,
   outlineChildren,
   outlineRows,
@@ -32,6 +33,7 @@ export type {
   EffectiveSetting,
   OutlineOptions,
   OutlineRow,
+  OutlineRowKind,
   SectionSummary,
   SessionAttr,
   SettingSource,
@@ -125,3 +127,20 @@ export {
   setAdaptiveRef,
 } from './sections';
 export type { AdaptiveRefKey, SelectionMode } from './sections';
+export {
+  RUBRIC_USES,
+  RUBRIC_VIEWS,
+  addInstructions,
+  allFeedback,
+  duringAllowed,
+  feedbackOf,
+  instructionsAt,
+  instructionsOf,
+  instructionsOwner,
+  newTestFeedbackIdentifier,
+  removeFeedback,
+  removeInstructions,
+  setFeedback,
+  setInstructions,
+} from './rubric';
+export type { InstructionsInfo, TestFeedback } from './rubric';

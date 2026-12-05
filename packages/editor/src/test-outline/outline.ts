@@ -6,6 +6,7 @@ import {
   type XmlNode,
 } from '@qti3-editor/qti-model';
 import { rulesOf, type RuleInfo } from './rules';
+import { feedbackOf, instructionsOf, type InstructionsInfo } from './rubric';
 import {
   kindOf,
   pathKey,
@@ -125,8 +126,12 @@ export interface SectionSummary {
 export interface OutlineRow {
   readonly key: string;
   readonly path: NodePath;
-  /** `rule`: a jump or condition of the row's owner (ADR 0046 §5). */
-  readonly kind: TestNodeKind | 'rule';
+  /**
+   * `rule`: a jump or condition of the row's owner (ADR 0046 §5). `instructions`: a rubric block,
+   * at the top of its level; `feedback`: "Feedback (n)" under the test or a part (ADR 0046
+   * aanvulling 2026-12-05 §3, §4).
+   */
+  readonly kind: OutlineRowKind;
   /** 1 for the test, 2 for its parts, and so on (`aria-level`). */
   readonly level: number;
   readonly title: string;
@@ -150,7 +155,16 @@ export interface OutlineRow {
    * read-only; `path` is the path of the ref (info§7.5, "treat referred sections as leaf nodes").
    */
   readonly inFile: string | null;
+  /** For an instructions row: the rubric block (its `path` is the row's path). */
+  readonly instructions: InstructionsInfo | null;
+  /** For a feedback row: how many test feedbacks stand on the owner (the row's path). */
+  readonly feedback: number | null;
 }
+
+export type OutlineRowKind = TestNodeKind | 'rule' | 'instructions' | 'feedback';
+
+/** The key of the "Feedback (n)" row of the test or a part. */
+export const feedbackKey = (owner: NodePath): string => `${pathKey(owner)}#feedback`;
 
 export interface OutlineOptions {
   /** `headings`: the test, its parts and sections only (Alt+Shift+1). */
@@ -232,6 +246,33 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
     const ordering = kind === 'section' ? qtiChild(el, 'qti-ordering') : undefined;
     const select = selection ? Number(getAttribute(selection, 'select')) : NaN;
     const rules = kind === 'test' || kind === 'sectionRef' ? [] : rulesOf(doc, path);
+    // Instructions at the top of the level, "Feedback (n)" at its end (not with headings only).
+    const extras =
+      opts.show === 'all' && (kind === 'test' || kind === 'part' || kind === 'section');
+    const instructions = extras ? instructionsOf(doc, path) : [];
+    const feedback = extras && kind !== 'section' ? feedbackOf(doc, path).length : 0;
+    const extraRow = (
+      over: Pick<OutlineRow, 'key' | 'path' | 'kind' | 'title'> &
+        Partial<Pick<OutlineRow, 'instructions' | 'feedback'>>,
+    ): OutlineRow => ({
+      identifier: '',
+      href: null,
+      hasChildren: false,
+      expanded: false,
+      part: null,
+      section: null,
+      itemRef: null,
+      attempts: null,
+      time: {},
+      points: null,
+      settings: [],
+      rule: null,
+      inFile: null,
+      instructions: null,
+      feedback: null,
+      level: level + 1,
+      ...over,
+    });
     const ruleRow = (rule: RuleInfo): OutlineRow => ({
       key: pathKey(rule.path),
       path: rule.path,
@@ -251,6 +292,8 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       settings: [],
       rule,
       inFile: null,
+      instructions: null,
+      feedback: null,
     });
     // "Only if …" above the element, the jump below it (kaart.md §5): where they work.
     for (const r of rules) if (r.kind === 'pre-condition') rows.push(ruleRow(r));
@@ -262,7 +305,7 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       title: file ? titleOf(file) : titleOf(el, opts.itemTitle),
       identifier: getAttribute(el, 'identifier') ?? '',
       href: kind === 'itemRef' || kind === 'sectionRef' ? (getAttribute(el, 'href') ?? '') : null,
-      hasChildren: kids.length > 0,
+      hasChildren: kids.length + instructions.length + (feedback ? 1 : 0) > 0,
       expanded,
       part:
         kind === 'part'
@@ -299,11 +342,26 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       settings,
       rule: null,
       inFile: null,
+      instructions: null,
+      feedback: null,
     });
+    if (expanded)
+      for (const info of instructions)
+        rows.push(
+          extraRow({
+            key: pathKey(info.path),
+            path: info.path,
+            kind: 'instructions',
+            title: info.firstLine,
+            instructions: info,
+          }),
+        );
     if (expanded && file)
       for (const child of kids)
         visitFile(child.el, path, [child.index], level + 1, getAttribute(el, 'href') ?? '');
     else if (expanded) for (const child of kids) visit(child.el, [...path, child.index], level + 1);
+    if (expanded && feedback)
+      rows.push(extraRow({ key: feedbackKey(path), path, kind: 'feedback', title: '', feedback }));
     for (const r of rules) if (r.kind === 'branch-rule') rows.push(ruleRow(r));
   };
   /** A row inside a section file: read-only, settings from the file, else from above the ref. */
@@ -389,6 +447,8 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       settings: SESSION_SETTINGS.map((s) => setting(s.attr)).filter((s) => s.source !== null),
       rule: null,
       inFile: href,
+      instructions: null,
+      feedback: null,
     });
     if (expanded)
       for (const child of kids)
