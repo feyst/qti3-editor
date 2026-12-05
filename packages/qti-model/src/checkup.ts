@@ -380,3 +380,91 @@ export function groupPackageProblems(input: CheckupInput): Checkup {
     blocksSave: false,
   };
 }
+
+// ---- F8 order (ADR 0052, decision 3) ---------------------------------------------------------------
+
+/**
+ * Every problem of the Checkup in the order F8 walks them: all errors, then all warnings, then all
+ * notes (the severities of the rule catalogue; a note blocks nothing). Within a severity the order
+ * of the Checkup: the package, the tests (place by place), the questions, the files.
+ */
+export function orderCheckup(checkup: Checkup): CheckupProblem[] {
+  const flat: CheckupProblem[] = [
+    ...checkup.package,
+    ...checkup.tests.flatMap((t) => t.places.flatMap((p) => p.problems)),
+    ...checkup.questions.flatMap((q) => q.problems),
+    ...checkup.files.flatMap((f) => f.problems),
+  ];
+  return (['error', 'warning', 'note'] as const).flatMap((severity) =>
+    flat.filter((e) => e.problem.severity === severity),
+  );
+}
+
+/**
+ * A key that stays the same for the same problem after a fix elsewhere: file, rule, message, path
+ * and parameters. The same cause twice in one place (identical key) is told apart by `nextAfterFix`
+ * by its rank among the equals.
+ */
+export function problemKey(e: CheckupProblem): string {
+  const p = e.problem;
+  return [e.documentPath, p.ruleId, p.messageKey, p.path, JSON.stringify(p.params)].join('\u0000');
+}
+
+/**
+ * The next (`direction` 1) or previous (-1) problem after `current` in `list`, going round at the
+ * ends. `current` null gives the first (or, backwards, the last). Undefined for an empty list. A
+ * `current` that is no longer in the list is found by its key.
+ */
+export function nextProblem(
+  list: readonly CheckupProblem[],
+  current: CheckupProblem | null,
+  direction: 1 | -1 = 1,
+): CheckupProblem | undefined {
+  if (list.length === 0) return undefined;
+  if (current === null) return direction === 1 ? list[0] : list[list.length - 1];
+  let at = list.indexOf(current);
+  if (at < 0) {
+    const key = problemKey(current);
+    at = list.findIndex((e) => problemKey(e) === key);
+  }
+  if (at < 0) return direction === 1 ? list[0] : list[list.length - 1];
+  return list[(at + direction + list.length) % list.length];
+}
+
+/**
+ * Where F8 goes after a fix: the first problem of `after` that stood behind `fixed` in `before`
+ * (a new problem counts as behind it), else the first. The next F8 so starts at the next report,
+ * not at 1.
+ */
+export function nextAfterFix(
+  before: Checkup,
+  after: Checkup,
+  fixed: CheckupProblem,
+): CheckupProblem | undefined {
+  const old = orderCheckup(before);
+  const now = orderCheckup(after);
+  if (now.length === 0) return undefined;
+  const fixedKey = problemKey(fixed);
+  const fixedAt = Math.max(
+    old.indexOf(fixed),
+    old.findIndex((e) => problemKey(e) === fixedKey),
+  );
+  // rank of each key in the old list, per occurrence, so equal keys keep their places
+  const seen = new Map<string, number>();
+  const oldRank = new Map<string, number>();
+  old.forEach((e, i) => {
+    const key = problemKey(e);
+    const n = seen.get(key) ?? 0;
+    seen.set(key, n + 1);
+    oldRank.set(`${key}\u0001${String(n)}`, i);
+  });
+  const used = new Map<string, number>();
+  for (const e of now) {
+    const key = problemKey(e);
+    const n = used.get(key) ?? 0;
+    used.set(key, n + 1);
+    const rank = oldRank.get(`${key}\u0001${String(n)}`);
+    if (rank === undefined || rank > fixedAt) return e;
+  }
+  return now[0];
+}

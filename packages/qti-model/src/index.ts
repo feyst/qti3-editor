@@ -109,6 +109,8 @@ export {
 export { hasElementOnlyContent, typeChain } from './schema-info';
 export {
   renameItemRef,
+  renameSection,
+  SECTION_REFERENCE_ATTRIBUTES,
   renameItemVariable,
   renameTestOutcome,
   RESERVED_VARIABLES,
@@ -119,6 +121,10 @@ export {
 } from './rename';
 export {
   groupPackageProblems,
+  nextAfterFix,
+  nextProblem,
+  orderCheckup,
+  problemKey,
   type Checkup,
   type CheckupInput,
   type CheckupProblem,

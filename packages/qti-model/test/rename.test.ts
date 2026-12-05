@@ -4,6 +4,7 @@ import {
   QTI_ASI_NAMESPACE,
   renameItemRef,
   renameItemVariable,
+  renameSection,
   renameTestOutcome,
   RESERVED_VARIABLES,
   rp,
@@ -304,5 +305,84 @@ describe('renameItemRef (TEST-04, info§2.11)', () => {
     expect(renameItemRef(base, 'nope', 'x')).toMatchObject({ refused: 'unknown-name' });
     expect(renameItemRef(base, 'S1', 'x')).toMatchObject({ refused: 'unknown-name' });
     expect(renameItemRef(base, 'q1', 'q1').element).toBe(base);
+  });
+});
+
+const parts = (): XmlElement =>
+  parseXml(
+    `<qti-assessment-test xmlns="${NS}" identifier="t" title="t">
+      <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+      <qti-test-part identifier="P1" navigation-mode="linear" submission-mode="individual">
+        <qti-branch-rule target="P2"><qti-base-value base-type="boolean">true</qti-base-value></qti-branch-rule>
+        <qti-assessment-section identifier="S_A" title="a" visible="true">
+          <qti-branch-rule target="S_B"><qti-base-value base-type="boolean">true</qti-base-value></qti-branch-rule>
+          <qti-assessment-item-ref identifier="q1" href="q1.xml"/>
+        </qti-assessment-section>
+        <qti-assessment-section identifier="S_B" title="b" visible="true"><qti-assessment-item-ref identifier="q2" href="q2.xml"/></qti-assessment-section>
+        <qti-assessment-section-ref identifier="S_R" href="r.xml"/>
+      </qti-test-part>
+      <qti-test-part identifier="P2" navigation-mode="linear" submission-mode="individual">
+        <qti-assessment-section identifier="S_C" title="c" visible="true"><qti-assessment-item-ref identifier="q3" href="q3.xml"/></qti-assessment-section>
+      </qti-test-part>
+    </qti-assessment-test>`,
+  ).root;
+
+describe('renameSection (parts, sections and section refs; TEST-04, ADR 0037 §2)', () => {
+  it('[TEST-04] renames a section with branch targets and its section score; the score settings still read it', async () => {
+    const withScore = rp.ensureSectionScore(parts(), 'S_B').test;
+    expect(rp.findSectionScores(withScore)).toMatchObject([
+      { section: 'S_B', outcome: 'SCORE_S_B' },
+    ]);
+    const r = renameSection(withScore, 'S_B', 'second');
+    expect(r.counts).toEqual({
+      section: 1,
+      branch: 1,
+      'section-score': 2,
+      declaration: 1,
+      rule: 1,
+    });
+    expect(rp.findSectionScores(r.element)).toMatchObject([
+      { section: 'second', outcome: 'SCORE_second' },
+    ]);
+    expect(text(r.element)).not.toContain('S_B');
+    await expectValid(r.element);
+  });
+
+  it('[TEST-04] a part: its identifier and the branch rules that jump to it', async () => {
+    const r = renameSection(parts(), 'P2', 'second-part');
+    expect(r.counts).toEqual({ part: 1, branch: 1 });
+    expect(text(r.element)).toContain('target="second-part"');
+    await expectValid(r.element);
+  });
+
+  it('[info§7.5] a section ref is renamed like a section', async () => {
+    const r = renameSection(parts(), 'S_R', 'shared');
+    expect(r.counts).toEqual({ section: 1 });
+    await expectValid(r.element);
+  });
+
+  it('keeps the name of a section score when the new score name is taken', () => {
+    const base = rp.ensureSectionScore(parts(), 'S_B').test;
+    const taken = rp.setTestOutcome(base, {
+      identifier: 'SCORE_second',
+      cardinality: 'single',
+      baseType: 'float',
+    });
+    const r = renameSection(taken, 'S_B', 'second');
+    expect(r.changed).toBe(true);
+    expect(rp.findSectionScores(r.element)).toMatchObject([
+      { section: 'second', outcome: 'SCORE_S_B' },
+    ]);
+  });
+
+  it('refuses a name taken by any part, section, section ref or item ref, a dot, an invalid or unknown name, an item ref', () => {
+    const base = parts();
+    for (const to of ['P1', 'S_A', 'S_R', 'q1'])
+      expect(renameSection(base, 'S_B', to), to).toMatchObject({ refused: 'name-taken' });
+    expect(renameSection(base, 'S_B', 'a.b')).toMatchObject({ refused: 'invalid-name' });
+    expect(renameSection(base, 'S_B', '1')).toMatchObject({ refused: 'invalid-name' });
+    expect(renameSection(base, 'nope', 'x')).toMatchObject({ refused: 'unknown-name' });
+    expect(renameSection(base, 'q1', 'x')).toMatchObject({ refused: 'unknown-name' });
+    expect(renameSection(base, 'S_B', 'S_B').element).toBe(base);
   });
 });

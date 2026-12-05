@@ -32,7 +32,10 @@ export type RenameKind =
   | 'expression'
   | 'rule'
   | 'branch'
-  | 'item-ref';
+  | 'item-ref'
+  | 'section'
+  | 'part'
+  | 'section-score';
 
 export type RenameRefusal =
   | 'unknown-name'
@@ -269,6 +272,22 @@ const TEST_OUTCOME_REFERENCES = (): Reference[] =>
       (r.attribute === 'outcome-identifier' && r.element === 'qti-test-feedback'),
   );
 
+/** Renames a test outcome in place: declaration and every reference (see `renameTestOutcome`). */
+function renameOutcomeIn(
+  test: XmlElement,
+  from: string,
+  to: string,
+  counts: Partial<Record<RenameKind, number>>,
+): void {
+  for (const d of declarationsOf(test, ['qti-outcome-declaration'])) {
+    if (d.attributes['identifier'] === from) {
+      d.attributes['identifier'] = to;
+      counts.declaration = (counts.declaration ?? 0) + 1;
+    }
+  }
+  rewrite(test, TEST_OUTCOME_REFERENCES(), (v) => (v === from ? to : undefined), counts);
+}
+
 /**
  * Renames an outcome of the test and every reference to it: outcome processing (`qti-variable`,
  * `qti-set-outcome-value`, `qti-lookup-outcome-value`), printed variables in rubric blocks, test
@@ -289,13 +308,7 @@ export function renameTestOutcome(test: XmlElement, from: string, to: string): R
   if (declared.some((d) => d.attributes['identifier'] === to)) return refuse(test, 'name-taken');
   const next = structuredClone(test);
   const counts: Partial<Record<RenameKind, number>> = {};
-  for (const d of declarationsOf(next, ['qti-outcome-declaration'])) {
-    if (d.attributes['identifier'] === from) {
-      d.attributes['identifier'] = to;
-      counts.declaration = (counts.declaration ?? 0) + 1;
-    }
-  }
-  rewrite(next, TEST_OUTCOME_REFERENCES(), (v) => (v === from ? to : undefined), counts);
+  renameOutcomeIn(next, from, to, counts);
   return done(next, counts);
 }
 
@@ -349,3 +362,62 @@ export function renameItemRef(test: XmlElement, from: string, to: string): Renam
 }
 
 export type { Reference as VariableReference };
+
+// ---- parts and sections of a test ---------------------------------------------------------------
+
+/** Attributes that name a section of the test (`qti-test-variables` and the like). */
+export const SECTION_REFERENCE_ATTRIBUTES: readonly string[] = ['section-identifier'];
+
+/**
+ * Renames a part or a section (or a section ref) of a test: its `identifier`, the `target` of branch
+ * rules and `section-identifier` of `qti-test-variables`, `qti-outcome-maximum` and the other
+ * expressions that sum a section. When the section has a section score named `SCORE_<section>`
+ * (ADR 0037 §2), the outcome follows to `SCORE_<new>` with all its references, unless that name is
+ * taken (then it keeps its name: the section score is found by section, not by name).
+ *
+ * The new name must be unique among parts, sections, section refs and item refs of the whole test
+ * and contain no dot (TEST-04). Refuses with `unknown-name`, `invalid-name` or `name-taken`.
+ */
+export function renameSection(test: XmlElement, from: string, to: string): RenameResult {
+  if (from === to) return refuse(test, 'unchanged');
+  const all = descendants(test).filter((e) => isAsi(e) && STRUCTURE.includes(e.name));
+  const target = all.find(
+    (e) => e.name !== 'qti-assessment-item-ref' && e.attributes['identifier'] === from,
+  );
+  if (!target) return refuse(test, 'unknown-name');
+  if (!validName(to) || to.includes('.')) return refuse(test, 'invalid-name');
+  if (all.some((e) => e.attributes['identifier'] === to)) return refuse(test, 'name-taken');
+  const next = structuredClone(test);
+  const counts: Partial<Record<RenameKind, number>> = {};
+  for (const e of descendants(next)) {
+    if (!isAsi(e)) continue;
+    if (
+      e.name !== 'qti-assessment-item-ref' &&
+      STRUCTURE.includes(e.name) &&
+      e.attributes['identifier'] === from
+    ) {
+      e.attributes['identifier'] = to;
+      const kind = e.name === 'qti-test-part' ? 'part' : 'section';
+      counts[kind] = (counts[kind] ?? 0) + 1;
+    }
+    if (e.name === 'qti-branch-rule' && e.attributes['target'] === from) {
+      e.attributes['target'] = to;
+      counts.branch = (counts.branch ?? 0) + 1;
+    }
+    for (const a of SECTION_REFERENCE_ATTRIBUTES) {
+      if (e.attributes[a] === from) {
+        e.attributes[a] = to;
+        counts['section-score'] = (counts['section-score'] ?? 0) + 1;
+      }
+    }
+  }
+  const outcomes = new Set(
+    declarationsOf(next, ['qti-outcome-declaration', 'qti-context-declaration']).map(
+      (d) => d.attributes['identifier'] ?? '',
+    ),
+  );
+  if (outcomes.has(`SCORE_${from}`) && !outcomes.has(`SCORE_${to}`)) {
+    renameOutcomeIn(next, `SCORE_${from}`, `SCORE_${to}`, counts);
+  }
+  return done(next, counts);
+}

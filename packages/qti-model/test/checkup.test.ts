@@ -3,6 +3,10 @@ import {
   createPackageValidator,
   groupPackageProblems,
   mergeProblems,
+  nextAfterFix,
+  nextProblem,
+  orderCheckup,
+  problemKey,
   parseDocument,
   QTI_ASI_NAMESPACE,
   type Checkup,
@@ -208,5 +212,80 @@ describe('groupPackageProblems (ADR 0052, decision 6)', () => {
       (e) => e.problem.ruleId === 'PKG-06',
     );
     expect(all).toHaveLength(2);
+  });
+});
+
+describe('F8 order over the Checkup (ADR 0052, decision 3)', () => {
+  const list = orderCheckup(checkup);
+  it('lists every problem once: errors, then warnings, then notes', () => {
+    const total = checkup.totals.error + checkup.totals.warning + checkup.totals.note;
+    expect(list).toHaveLength(total);
+    const rank = { error: 0, warning: 1, note: 2 } as const;
+    const ranks = list.map((e) => rank[e.problem.severity]);
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    expect(list[0]?.problem.severity).toBe('error');
+    // within the errors: the package first, then the tests
+    expect(list[0]?.problem.ruleId).toBe('PKG-01');
+    expect(list.findIndex((e) => e.problem.ruleId === 'TEST-07')).toBeLessThan(
+      list.findIndex((e) => e.problem.ruleId === 'BIND-01'),
+    );
+  });
+
+  it('nextProblem walks on, goes round, and goes back', () => {
+    expect(nextProblem(list, null)).toBe(list[0]);
+    expect(nextProblem(list, null, -1)).toBe(list[list.length - 1]);
+    expect(nextProblem(list, list[0] as never)).toBe(list[1]);
+    expect(nextProblem(list, list[list.length - 1] as never)).toBe(list[0]);
+    expect(nextProblem(list, list[0] as never, -1)).toBe(list[list.length - 1]);
+    expect(nextProblem([], null)).toBeUndefined();
+    // a problem of an older run is found by its key
+    const again = orderCheckup(groupPackageProblems({ package: build() }));
+    expect(nextProblem(list, again[2] as never)).toBe(list[3]);
+  });
+
+  it('problemKey is the same for the same problem in a new run', () => {
+    const again = orderCheckup(groupPackageProblems({ package: build() }));
+    expect(again.map(problemKey)).toEqual(list.map(problemKey));
+  });
+
+  it('after a fix F8 goes to the next report, not to the first', () => {
+    const fixed = list[3];
+    const rest = {
+      ...checkup,
+      package: checkup.package.filter((e) => e !== fixed),
+      tests: checkup.tests.map((t) => ({
+        ...t,
+        places: t.places.map((p) => ({ ...p, problems: p.problems.filter((e) => e !== fixed) })),
+      })),
+      questions: checkup.questions.map((q) => ({
+        ...q,
+        problems: q.problems.filter((e) => e !== fixed),
+      })),
+      files: checkup.files.map((f) => ({ ...f, problems: f.problems.filter((e) => e !== fixed) })),
+    };
+    expect(orderCheckup(rest)).toHaveLength(list.length - 1);
+    expect(nextAfterFix(checkup, rest, fixed as never)).toBe(list[4]);
+  });
+
+  it('after a fix of the last report F8 goes to the first; a fix that leaves the problem goes on to the next', () => {
+    const last = list[list.length - 1] as never;
+    const without = { ...checkup, files: [], questions: [], tests: [], package: [] };
+    expect(nextAfterFix(checkup, without, last)).toBeUndefined();
+    const dropLast = {
+      ...checkup,
+      files: checkup.files.map((f) => ({ ...f, problems: f.problems.filter((e) => e !== last) })),
+      questions: checkup.questions.map((q) => ({
+        ...q,
+        problems: q.problems.filter((e) => e !== last),
+      })),
+      tests: checkup.tests.map((t) => ({
+        ...t,
+        places: t.places.map((p) => ({ ...p, problems: p.problems.filter((e) => e !== last) })),
+      })),
+      package: checkup.package.filter((e) => e !== last),
+    };
+    expect(nextAfterFix(checkup, dropLast, last)).toBe(orderCheckup(dropLast)[0]);
+    // the problem stays: next one, not itself
+    expect(nextAfterFix(checkup, checkup, list[1] as never)).toBe(list[2]);
   });
 });
