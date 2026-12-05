@@ -15,7 +15,8 @@
  *    Ordering shuffles the chosen children but leaves the `fixed` ones where they are. An invisible
  *    section with `keep-together="false"` is dissolved into its parent before the shuffle (its
  *    children are shuffled with the others) unless it has pre-conditions or branch rules.
- *    `qti-adaptive-selection` is not simulated (a message, no items); `xi:include` is not followed;
+ *    `qti-adaptive-selection` is not simulated (a message, no items); `xi:include` is followed
+ *    through `options.fragments` (xinclude.ts) and left as it is without them;
  *    `qti-assessment-section-ref` is inlined from `options.sections`.
  * 2. Pre-conditions and branch rules only work in linear parts (info§2.8.3); on a test part they
  *    always work. A false pre-condition skips the part, section or item. A branch rule is
@@ -38,7 +39,37 @@
  *    on an item that was not submitted, in an individual part. `show-feedback`, `allow-review`,
  *    `show-solution`, `allow-comment` and `validate-responses` are reported in the position for the
  *    player and not enforced here.
- * 6. Time limits are data (`position.timeLimits`), there is no clock.
+ * 6. Time limits (info§2.8.5, info§7.40, impl§4.3). They are always data (`position.timeLimits`).
+ *    With a clock (`options.now`, seconds) the session also keeps time and enforces them; without
+ *    one nothing changes. The model never reads a system clock itself (no `Date.now`,
+ *    no `performance.now`): whoever builds the session decides what time it is, so a preview can
+ *    set or jump the clock. The time of the test runs from the start of the session to its end;
+ *    of a part or section while the candidate is in it (also on a navigation screen, impl§4.3); of
+ *    an item while it is presented. Elapsed time is read per call, there are no timers; `time()`
+ *    reports it. `options.timeFactor` (default 1) scales every min-time and max-time for the
+ *    clock (PNP, info§2.8.5). Durations are readable in outcome processing: `duration` (test) and
+ *    `PART.duration` / `SECTION.duration` (impl§4.3). An item attempt without own `duration` gets
+ *    the time since it was presented or last submitted.
+ *    From the spec: the controlled time of an item is its duration (info§2.2.2.2); `max-time` is
+ *    the duration allocated (info§7.40.2); a response beyond it is accepted only with
+ *    `allow-late-submission` (info§7.40.3, default false); min-time applies to sections and items
+ *    only in linear navigation, and always to a test part and the test (info§7.40.1, §2.8.5).
+ *    Choices where the specification is silent (for the spec analyst):
+ *    a. Exceeded means `elapsed > max-time` (not `>=`): at exactly max-time nothing is lost yet.
+ *    b. Nested levels: a late response is accepted only when every expired level around the item
+ *       allows late submission; one level that does not is enough to refuse it.
+ *    c. After the time ran out the scope is locked (`position.locked`, outermost expired level) and
+ *       the model does not move the candidate. `next` leaves the expired scope: the rest of a part
+ *       or section is skipped (`timedOutBy`), also with `allow-skipping="false"` (that is about
+ *       handing in without an answer, impl§4.4.2.6, not about items that are no longer shown);
+ *       an expired test ends.
+ *    d. An expired max-time wins over a min-time that is still running: a locked scope can always
+ *       be left.
+ *    Leaving is checked against the real next step: `next` evaluates the branch rules and
+ *    pre-conditions ahead (a dry run, nothing changes) and refuses with `rp.min-time-not-reached`
+ *    when the item, a section, the part (also a jump into another part) or the test (its end,
+ *    also `finish`) that would be left has not been open for its min-time.
+ *
  * 7. A part that is nonlinear lets the candidate go to any item of the part (`goto`); `next` then
  *    follows the planned order and ignores the rules of items and sections.
  * 8. `qti-template-default` is evaluated in the test (with the outcomes so far) when the item
@@ -52,11 +83,13 @@ import { QTI_ASI_NAMESPACE } from '../namespaces';
 import type { XmlElement } from '../xml/nodes';
 import { evaluate } from './operators';
 import { createItemSession, type AttemptResult, type ItemAttemptSession } from './item-session';
+import { resolveIncludes } from '../xinclude';
+import { qtiContextValue } from './context-variables';
 import { createContext, evaluateRuleCondition, runOutcomeProcessing } from './processing';
 import { createTestEnvironment, type ItemSession as EnvironmentItem } from './test-environment';
 import type { TestEnvironment } from './context';
 import type { TraceEvent, TraceSink } from './trace';
-import type { Value } from './value';
+import { float, type Value } from './value';
 
 // ---- public types ---------------------------------------------------------------------------
 
@@ -73,6 +106,40 @@ export interface TestSessionOptions {
   trace?: TraceSink;
   /** `resolveTemplate` of the item sessions (response processing templates). */
   resolveTemplate?: (uri: string) => string;
+  /**
+   * A clock in seconds (monotonic, any origin). With it the session keeps time and enforces the
+   * time limits of the test (reading 6 above); without it time limits are data only.
+   */
+  now?: () => number;
+  /**
+   * Factor for every `min-time` and `max-time` of the test, default 1. For a candidate whose
+   * Personal Needs and Preferences extend the time (info§2.8.5: "the durations may be changed
+   * depending on the relevant accessibility values"), e.g. 1.25 for 25% extra time. Only the
+   * clock side is scaled; `position.timeLimits` keep the declared values, `time()` reports the
+   * effective ones. A value that is not a positive finite number counts as 1.
+   */
+  timeFactor?: number;
+  /**
+   * Fragments (by `href`) for the `xi:include` elements of the test, its sections and its items
+   * (info§6.4.23, xinclude.ts): whole sections, items and rules can be included. Followed before
+   * the test is planned; what could not be followed is reported in `plan.messages`. The `href` of
+   * an include is read as given, then relative to the document it stands in.
+   */
+  fragments?: Readonly<Record<string, XmlElement>>;
+  /** `href` of the test document, for relative `xi:include` hrefs in the test itself. */
+  base?: string;
+  /**
+   * What the delivery engine binds to the test (info§2.2.2.1): the `QTI_CONTEXT` fields
+   * `candidateIdentifier` and `environmentIdentifier` (the test identifier is the test's own),
+   * and values for the context variables the test and its items declare. Every item session and
+   * every run of rules and outcome processing sees them. Without it `QTI_CONTEXT` still resolves,
+   * with empty candidate and environment fields.
+   */
+  context?: {
+    candidateIdentifier?: string;
+    environmentIdentifier?: string;
+    variables?: Readonly<Record<string, Value>>;
+  };
 }
 
 export type NavigationMode = 'linear' | 'nonlinear';
@@ -129,7 +196,31 @@ export interface TestPosition {
   readonly submissionMode: SubmissionMode;
   readonly control: ItemControl;
   readonly timeLimits: readonly TimeLimit[];
+  /** With a clock: the outermost level whose `max-time` is exceeded; the candidate is locked. */
+  readonly locked?: { readonly level: TimeLimit['level']; readonly identifier: string };
   readonly session: ItemAttemptSession;
+}
+
+export interface TimeStatus {
+  readonly level: TimeLimit['level'];
+  readonly identifier: string;
+  /** Seconds spent in this scope so far. */
+  readonly elapsed: number;
+  readonly minTime?: number;
+  readonly maxTime?: number;
+  /** Seconds left of `maxTime` (0 once exceeded). */
+  readonly remaining?: number;
+  /** Seconds the candidate still has to stay (`min-time`, only sections and items, linear). */
+  readonly minRemaining?: number;
+  readonly allowLateSubmission: boolean;
+  /** `expired`: elapsed is beyond `maxTime`; `must-wait`: `min-time` not reached yet. */
+  readonly state: 'running' | 'must-wait' | 'expired';
+}
+
+export interface TimeReport {
+  /** Test, part, section(s) and item around the current position, outermost first. */
+  readonly levels: readonly TimeStatus[];
+  readonly locked?: { readonly level: TimeLimit['level']; readonly identifier: string };
 }
 
 export type ItemStatus = 'not-selected' | 'pending' | 'presented' | 'skipped';
@@ -140,6 +231,8 @@ export interface ItemRecord {
   readonly status: ItemStatus;
   /** At least one attempt was processed (ADR 0036: skipped is not attempted). */
   readonly attempted: boolean;
+  /** For an item that was skipped because the time of a scope ran out (`max-time`). */
+  readonly timedOutBy?: { readonly level: TimeLimit['level']; readonly identifier: string };
   /** For a skipped item: what skipped it. */
   readonly skippedBy?: {
     readonly rule: 'pre-condition' | 'branch-rule';
@@ -179,6 +272,8 @@ export interface SubmitResult {
   readonly messages: readonly ModelMessage[];
   /** The item can take another attempt. */
   readonly canRetry: boolean;
+  /** With a clock: the response arrived after `max-time` and was accepted (`allow-late-submission`). */
+  readonly late?: boolean;
 }
 
 export interface NavigationResult {
@@ -191,6 +286,13 @@ export interface NavigationResult {
     readonly rule: 'pre-condition' | 'branch-rule';
     readonly owner: string;
     readonly index: number;
+  }>;
+  /** Items skipped because a scope ran out of time, with the scope. */
+  readonly timedOut?: ReadonlyArray<{
+    readonly identifier: string;
+    readonly occurrence: number;
+    readonly level: TimeLimit['level'];
+    readonly owner: string;
   }>;
   readonly messages: readonly ModelMessage[];
 }
@@ -216,6 +318,8 @@ export interface TestSession {
   goto(item: string, occurrence?: number): NavigationResult;
   /** Ends the test: a simultaneous part is submitted, the rest is skipped. */
   finish(): NavigationResult;
+  /** The time spent and left per level (needs `options.now`; without it `levels` is empty). */
+  time(): TimeReport;
 }
 
 // ---- helpers --------------------------------------------------------------------------------
@@ -257,6 +361,8 @@ interface RawChild {
   readonly fixed: boolean;
 }
 
+type TimedOutEntry = NonNullable<NavigationResult['timedOut']>[number];
+
 interface Step {
   readonly t: 'enter' | 'leave' | 'item';
   readonly node: Node;
@@ -269,6 +375,9 @@ interface Jump {
 }
 
 interface ItemRun {
+  timedOutBy?: { level: TimeLimit['level']; identifier: string };
+  /** Elapsed item time at the last submit (the start of the current attempt). */
+  attemptMark?: number;
   status: 'pending' | 'presented' | 'skipped';
   session?: ItemAttemptSession;
   pending?: Readonly<Record<string, Value>>;
@@ -288,9 +397,26 @@ const ISC_BOOLEANS = {
 // ---- the session ----------------------------------------------------------------------------
 
 /** Starts a test session for `test` (the `qti-assessment-test` element). */
-export function createTestSession(test: XmlElement, options: TestSessionOptions): TestSession {
+export function createTestSession(
+  testDocument: XmlElement,
+  options: TestSessionOptions,
+): TestSession {
   const random = options.random ?? seeded(options.seed ?? 0);
   const planMessages: ModelMessage[] = [];
+  const fragments = options.fragments;
+  const followed = (el: XmlElement, base?: string): XmlElement => {
+    if (!fragments) return el;
+    const r = resolveIncludes(el, { fragments, ...(base === undefined ? {} : { base }) });
+    planMessages.push(...r.messages);
+    return r.element;
+  };
+  const test = followed(testDocument, options.base);
+  // Section documents are followed once, here, under their own href.
+  const sectionDocs: Record<string, XmlElement> | undefined = options.sections
+    ? Object.fromEntries(
+        Object.entries(options.sections).map(([href, doc]) => [href, followed(doc, href)]),
+      )
+    : undefined;
   const notSelected: Array<{
     identifier: string;
     kind: 'section' | 'item';
@@ -331,7 +457,7 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
         });
       } else if (c.name === 'qti-assessment-section-ref') {
         const href = c.attributes['href'] ?? '';
-        const doc = options.sections?.[href];
+        const doc = sectionDocs?.[href];
         if (!doc) {
           planMessages.push({ code: 'rp.section-ref-unresolved', params: { href } });
           notSelected.push({
@@ -531,6 +657,11 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
   let state: 'interacting' | 'closed' = 'interacting';
   const endedParts = new Set<Node>();
   const skipEval = new Set<Node>();
+  // Dry run (min-time look-ahead): `advance` finds where it would land and changes nothing.
+  let dryMode = false;
+  let dryLanding: number | undefined;
+  const drySkip = new Set<Node>();
+  const skipSet = (): Set<Node> => (dryMode ? drySkip : skipEval);
 
   const wrap = (context: string): TraceSink | undefined => {
     const sink = options.trace;
@@ -557,7 +688,15 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     };
   };
 
-  const envTest = options.sections ? inlineSectionRefs(test, options.sections) : test;
+  const scopeNodes: Node[] = [];
+  const collectScopes = (n: Node): void => {
+    if (n.kind === 'item') return;
+    scopeNodes.push(n);
+    n.children.forEach(collectScopes);
+  };
+  parts.forEach(collectScopes);
+
+  const envTest = sectionDocs ? inlineSectionRefs(test, sectionDocs) : test;
 
   const environment = (): TestEnvironment => {
     const sessions: Record<string, EnvironmentItem> = {};
@@ -578,6 +717,14 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     return {
       ...base,
       itemVariable(ref, variable) {
+        if (clock && variable === 'duration' && !byRef.has(ref)) {
+          // impl§4.3: the time spent in a part or section is its built-in `duration`.
+          const scopes = scopeNodes.filter((n) => n.id === ref);
+          if (scopes.length > 0) {
+            const at = clock();
+            return float(scopes.reduce((sum, n) => sum + elapsedOf(n, at), 0));
+          }
+        }
         const m = /^(\d+)\.(.+)$/.exec(variable);
         const list = byRef.get(ref);
         const occurrence = m ? list?.[Number(m[1]) - 1] : undefined;
@@ -597,11 +744,12 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     context: string,
     messages: ModelMessage[],
   ): { result: boolean; values: Record<string, Value> } => {
-    const trace = wrap(context);
+    const trace = dryMode ? undefined : wrap(context);
     const ctx = createContext(test, {
       environment: environment(),
       outcomes: testOutcomes,
       random,
+      ...timeVariables(),
       ...(trace ? { trace } : {}),
     });
     if (ctx.trace) ctx.trace.phase = 'outcome';
@@ -616,7 +764,12 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
         if (c.name === 'qti-variable' && id !== undefined && !(id in values)) {
           values[id] = evaluate(
             c,
-            createContext(test, { environment: environment(), outcomes: testOutcomes, random }),
+            createContext(test, {
+              environment: environment(),
+              outcomes: testOutcomes,
+              random,
+              ...timeVariables(),
+            }),
           );
         }
         walk(c);
@@ -631,6 +784,7 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     const r = runOutcomeProcessing(test, {
       environment: environment(),
       random,
+      ...timeVariables(),
       ...(trace ? { trace } : {}),
     });
     testOutcomes = r.outcomes;
@@ -666,27 +820,155 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     };
   };
 
-  const limitsOf = (n: Node): TimeLimit[] => {
-    const out: TimeLimit[] = [];
-    const add = (level: TimeLimit['level'], id: string, el: XmlElement): void => {
-      const t = first(el, 'qti-time-limits');
-      if (!t) return;
-      const num = (v: string | undefined): number | undefined =>
-        v !== undefined && v.trim() !== '' && !Number.isNaN(Number(v)) ? Number(v) : undefined;
-      const min = num(t.attributes['min-time']);
-      const max = num(t.attributes['max-time']);
-      out.push({
-        level,
-        identifier: id,
-        ...(min === undefined ? {} : { minTime: min }),
-        ...(max === undefined ? {} : { maxTime: max }),
-        allowLateSubmission: truthy(t.attributes['allow-late-submission']),
-      });
+  interface LevelRef {
+    readonly level: TimeLimit['level'];
+    readonly id: string;
+    /** `undefined` for the test itself. */
+    readonly node: Node | undefined;
+    readonly el: XmlElement;
+  }
+
+  /** The test and the nodes around `n` (the node itself included), outermost first. */
+  const levelsOf = (n: Node | undefined): LevelRef[] => [
+    { level: 'test', id: test.attributes['identifier'] ?? '', node: undefined, el: test },
+    ...(n ? chain(n).reverse() : []).map((c): LevelRef => ({
+      level: c.kind,
+      id: c.id,
+      node: c,
+      el: c.el,
+    })),
+  ];
+
+  const factor =
+    options.timeFactor !== undefined &&
+    Number.isFinite(options.timeFactor) &&
+    options.timeFactor > 0
+      ? options.timeFactor
+      : 1;
+
+  /** The limits of a level; `effective` scales them with `options.timeFactor` (the clock side). */
+  const limitOf = (lv: LevelRef, effective = false): TimeLimit | undefined => {
+    const t = first(lv.el, 'qti-time-limits');
+    if (!t) return undefined;
+    const num = (v: string | undefined): number | undefined =>
+      v !== undefined && v.trim() !== '' && !Number.isNaN(Number(v)) ? Number(v) : undefined;
+    const scale = (v: number | undefined): number | undefined =>
+      v === undefined || !effective ? v : v * factor;
+    const min = scale(num(t.attributes['min-time']));
+    const max = scale(num(t.attributes['max-time']));
+    return {
+      level: lv.level,
+      identifier: lv.id,
+      ...(min === undefined ? {} : { minTime: min }),
+      ...(max === undefined ? {} : { maxTime: max }),
+      allowLateSubmission: truthy(t.attributes['allow-late-submission']),
     };
-    add('test', test.attributes['identifier'] ?? '', test);
-    for (const c of chain(n).reverse()) add(c.kind, c.id, c.el);
-    return out;
   };
+
+  const limitsOf = (n: Node): TimeLimit[] => levelsOf(n).flatMap((lv) => limitOf(lv) ?? []);
+
+  // ---- the clock (reading 6) ----
+  const clock = options.now;
+  interface Timer {
+    acc: number;
+    since: number | undefined;
+  }
+  const timers = new Map<Node, Timer>();
+  const testTimer: Timer = { acc: 0, since: clock?.() };
+  const timerOf = (n: Node): Timer => {
+    let t = timers.get(n);
+    if (!t) timers.set(n, (t = { acc: 0, since: undefined }));
+    return t;
+  };
+  const spent = (t: Timer, at: number): number =>
+    t.acc + (t.since === undefined ? 0 : Math.max(0, at - t.since));
+  const elapsedOf = (n: Node | undefined, at: number): number =>
+    spent(n ? timerOf(n) : testTimer, at);
+
+  /** Starts the timers of the scopes the candidate is in and stops the others. */
+  const syncTimers = (): void => {
+    if (!clock) return;
+    const at = clock();
+    const active = state === 'closed' || idx < 0 ? [] : chain((seq[idx] as Step).node);
+    for (const [n, t] of timers) {
+      if (t.since !== undefined && !active.includes(n)) {
+        t.acc = spent(t, at);
+        t.since = undefined;
+      }
+    }
+    for (const n of active) {
+      const t = timerOf(n);
+      if (t.since === undefined) t.since = at;
+    }
+    if (state === 'closed' && testTimer.since !== undefined) {
+      testTimer.acc = spent(testTimer, at);
+      testTimer.since = undefined;
+    }
+  };
+
+  const statusOf = (lv: LevelRef, at: number): TimeStatus => {
+    const lim = limitOf(lv, true);
+    const elapsed = elapsedOf(lv.node, at);
+    const linear = lv.node ? isLinear(lv.node) : false;
+    // info§7.40.1: min-time is limited to linear navigation for sections and items only; a test
+    // part and the test itself always have it.
+    const applies = lv.level === 'test' || lv.level === 'part' || linear;
+    const max = lim?.maxTime;
+    const min = lim?.minTime;
+    const expired = max !== undefined && elapsed > max;
+    const minRemaining = applies && min !== undefined ? Math.max(0, min - elapsed) : undefined;
+    return {
+      level: lv.level,
+      identifier: lv.id,
+      elapsed,
+      ...(min === undefined ? {} : { minTime: min }),
+      ...(max === undefined ? {} : { maxTime: max, remaining: Math.max(0, max - elapsed) }),
+      ...(minRemaining === undefined ? {} : { minRemaining }),
+      allowLateSubmission: lim?.allowLateSubmission ?? false,
+      state: expired ? 'expired' : (minRemaining ?? 0) > 0 ? 'must-wait' : 'running',
+    };
+  };
+
+  /** The levels around `n` whose `max-time` is exceeded, outermost first. */
+  const expiredAround = (n: Node, at: number): Array<{ lv: LevelRef; status: TimeStatus }> =>
+    levelsOf(n)
+      .map((lv) => ({ lv, status: statusOf(lv, at) }))
+      .filter((x) => x.status.state === 'expired');
+
+  const timedOutList = (list: Node[], scope: LevelRef, out: TimedOutEntry[]): void => {
+    for (const n of list) {
+      const run = runOf(n);
+      if (run.status !== 'pending') continue;
+      run.status = 'skipped';
+      run.timedOutBy = { level: scope.level, identifier: scope.id };
+      out.push({ identifier: n.id, occurrence: n.occurrence, level: scope.level, owner: scope.id });
+    }
+  };
+
+  /** QTI_CONTEXT and the context variables of the engine (info§2.2.2.1); the item sessions get them too. */
+  const contextVariables: Record<string, Value> = {
+    ...options.context?.variables,
+    QTI_CONTEXT: qtiContextValue(
+      {
+        testIdentifier: test.attributes['identifier'] ?? '',
+        ...(options.context?.candidateIdentifier === undefined
+          ? {}
+          : { candidateIdentifier: options.context.candidateIdentifier }),
+        ...(options.context?.environmentIdentifier === undefined
+          ? {}
+          : { environmentIdentifier: options.context.environmentIdentifier }),
+      },
+      options.context?.variables?.['QTI_CONTEXT'] ?? null,
+    ),
+  };
+
+  /** The variables of a test-level run: the context and, with a clock, the test `duration`. */
+  const timeVariables = (): { variables: Record<string, Value> } => ({
+    variables: {
+      ...contextVariables,
+      ...(clock ? { duration: float(elapsedOf(undefined, clock())) } : {}),
+    },
+  });
 
   const ensureSession = (n: Node): ItemAttemptSession => {
     const run = runOf(n);
@@ -703,6 +985,7 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
         environment: environment(),
         outcomes: testOutcomes,
         random,
+        ...timeVariables(),
       });
       templateDefaults[id] = evaluate(expr, ctx);
     }
@@ -711,6 +994,10 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
       random: seeded(Math.floor(random() * 2 ** 31)),
       ...(control.maxAttempts === undefined ? {} : { maxAttempts: control.maxAttempts }),
       ...(options.resolveTemplate ? { resolveTemplate: options.resolveTemplate } : {}),
+      ...(fragments
+        ? { fragments, ...(n.href === undefined ? {} : { fragmentBase: n.href }) }
+        : {}),
+      variables: contextVariables,
       ...(Object.keys(templateDefaults).length > 0 ? { templateDefaults } : {}),
       ...(trace ? { trace } : {}),
     });
@@ -731,6 +1018,7 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     owner: string,
     skipped: Skipped[],
   ): void => {
+    if (dryMode) return;
     // The rule that skips is the one decided last (a failed pre-condition, a jump).
     const d = decisions[decisions.length - 1];
     const index = d && d.owner === owner && d.kind === rule ? d.index : 0;
@@ -788,15 +1076,26 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
   };
 
   const record = (d: Omit<Decision, 'effect'> & { effect?: string }): void => {
-    decisions.push(d);
+    if (!dryMode) decisions.push(d);
   };
 
   const lastDecision = (effect: string): void => {
+    if (dryMode) return;
     const d = decisions[decisions.length - 1];
     if (d) decisions[decisions.length - 1] = { ...d, effect };
   };
 
+  /** The `duration` option of an item submit: the time since the attempt began (clock only). */
+  const attemptDuration = (n: Node, run: ItemRun): { duration?: number } => {
+    if (!clock) return {};
+    const total = elapsedOf(n, clock());
+    const duration = Math.max(0, total - (run.attemptMark ?? 0));
+    run.attemptMark = total;
+    return { duration };
+  };
+
   const processPart = (part: Node, messages: ModelMessage[]): void => {
+    if (dryMode) return;
     if (endedParts.has(part)) return;
     endedParts.add(part);
     if (!isSimultaneous(part)) return;
@@ -804,7 +1103,7 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
       if (n.part !== part) continue;
       const run = runOf(n);
       if (run.status !== 'presented' || run.processed) continue;
-      const r = ensureSession(n).submit(run.pending ?? {});
+      const r = ensureSession(n).submit(run.pending ?? {}, attemptDuration(n, run));
       run.processed = true;
       messages.push(...r.messages);
     }
@@ -812,6 +1111,10 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
   };
 
   const endTest = (skipped: Skipped[], messages: ModelMessage[], by: string): void => {
+    if (dryMode) {
+      dryLanding = -1;
+      return;
+    }
     const cur = idx >= 0 ? seq[idx] : undefined;
     const part = cur?.node.part;
     if (part) processPart(part, messages);
@@ -871,12 +1174,17 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
   };
 
   /** Moves from the step `from` (the current item, or -1) to the next item to present. */
-  const advance = (from: number, skipped: Skipped[], messages: ModelMessage[]): void => {
+  const advance = (
+    from: number,
+    skipped: Skipped[],
+    messages: ModelMessage[],
+    quiet = false,
+  ): void => {
     let next = from + 1;
     let jump: Jump | undefined;
     let jumpAt = from;
     const cur = from >= 0 ? (seq[from] as Step) : undefined;
-    if (cur && cur.t === 'item' && isLinear(cur.node)) jump = decide(cur.node, messages);
+    if (!quiet && cur && cur.t === 'item' && isLinear(cur.node)) jump = decide(cur.node, messages);
     for (;;) {
       if (jump) {
         const landed = applyJump(jump, jumpAt, skipped, messages);
@@ -887,6 +1195,10 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
       if (next >= seq.length) {
         const lastPart = parts[parts.length - 1];
         if (lastPart) processPart(lastPart, messages);
+        if (dryMode) {
+          dryLanding = -1;
+          return;
+        }
         state = 'closed';
         idx = -1;
         return;
@@ -916,13 +1228,13 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
         if (failed) {
           const leave = leaveAt.get(n) as number;
           markSkipped(itemsBetween(next, leave), 'pre-condition', n.id, skipped);
-          skipEval.add(n);
+          skipSet().add(n);
           next = leave;
           continue;
         }
         if (n.kind === 'part' && !isLinear(n)) {
           // A nonlinear part creates its item sessions when it starts (info§5.152).
-          for (const i of itemNodes) if (i.part === n) ensureSession(i);
+          if (!dryMode) for (const i of itemNodes) if (i.part === n) ensureSession(i);
         }
         next++;
         continue;
@@ -950,6 +1262,10 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
           next++;
           continue;
         }
+        if (dryMode) {
+          dryLanding = next;
+          return;
+        }
         const run = runOf(n);
         run.status = 'presented';
         ensureSession(n);
@@ -958,7 +1274,7 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
       }
       // leave
       const n = s.node;
-      if (skipEval.has(n)) {
+      if (skipSet().has(n)) {
         next++;
         continue;
       }
@@ -979,6 +1295,13 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
   const startMessages: ModelMessage[] = [];
   const startSkipped: Skipped[] = [];
   advance(-1, startSkipped, startMessages);
+  syncTimers();
+
+  const lockOf = (n: Node): Pick<TestPosition, 'locked'> => {
+    if (!clock) return {};
+    const outer = expiredAround(n, clock())[0];
+    return outer ? { locked: { level: outer.lv.level, identifier: outer.lv.id } } : {};
+  };
 
   const positionOf = (): TestPosition | null => {
     if (idx < 0) return null;
@@ -997,15 +1320,24 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
       submissionMode: isSimultaneous(n) ? 'simultaneous' : 'individual',
       control: controlOf(n),
       timeLimits: limitsOf(n),
+      ...lockOf(n),
       session: ensureSession(n),
     };
   };
 
-  const result = (skipped: Skipped[], messages: ModelMessage[]): NavigationResult => ({
-    position: positionOf(),
-    skipped,
-    messages,
-  });
+  const result = (
+    skipped: Skipped[],
+    messages: ModelMessage[],
+    timedOut: TimedOutEntry[] = [],
+  ): NavigationResult => {
+    syncTimers();
+    return {
+      position: positionOf(),
+      skipped,
+      ...(timedOut.length > 0 ? { timedOut } : {}),
+      messages,
+    };
+  };
 
   const session: TestSession = {
     plan,
@@ -1031,6 +1363,7 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
           status: run.status,
           attempted,
           ...(run.skippedBy ? { skippedBy: run.skippedBy } : {}),
+          ...(run.timedOutBy ? { timedOutBy: run.timedOutBy } : {}),
         };
       });
       const dropped = notSelected
@@ -1055,12 +1388,46 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
         };
       }
       const run = runOf(cur);
+      let late = false;
+      if (clock) {
+        // info§7.40.3: beyond max-time a response is accepted only with allow-late-submission.
+        const expired = expiredAround(cur, clock());
+        const refused = expired.find((x) => !x.status.allowLateSubmission);
+        const shown = refused ?? expired[0];
+        if (shown) {
+          const params = {
+            level: shown.lv.level,
+            identifier: shown.lv.id,
+            maxTime: shown.status.maxTime ?? 0,
+            elapsed: shown.status.elapsed,
+          };
+          if (refused) {
+            return {
+              attempt: null,
+              outcomes: testOutcomes,
+              messages: [{ code: 'rp.time-limit-exceeded', params }],
+              canRetry: false,
+            };
+          }
+          late = true;
+          messages.push({ code: 'rp.late-submission-accepted', params });
+        }
+      }
       const itemSession = ensureSession(cur);
       if (isSimultaneous(cur)) {
         run.pending = responses;
-        return { attempt: null, outcomes: testOutcomes, messages, canRetry: true };
+        return {
+          attempt: null,
+          outcomes: testOutcomes,
+          messages,
+          canRetry: true,
+          ...(late ? { late } : {}),
+        };
       }
-      const attempt = itemSession.submit(responses, submitOptions);
+      const attempt = itemSession.submit(responses, {
+        ...attemptDuration(cur, run),
+        ...submitOptions,
+      });
       run.processed = run.processed || itemSession.attempts.length > 0;
       messages.push(...attempt.messages);
       if (!attempt.messages.some((m) => m.code === 'rp.session-closed'))
@@ -1070,6 +1437,7 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
         outcomes: testOutcomes,
         messages,
         canRetry: itemSession.state !== 'closed',
+        ...(late ? { late } : {}),
       };
     },
     next() {
@@ -1079,6 +1447,31 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
       const cur = (seq[idx] as Step).node;
       const run = runOf(cur);
       const control = controlOf(cur);
+      if (clock) {
+        const at = clock();
+        const lock = expiredAround(cur, at)[0];
+        if (lock) {
+          // Time ran out: leave the expired scope (reading 6); allow-skipping does not apply.
+          const timedOut: TimedOutEntry[] = [];
+          if (lock.lv.level === 'test') {
+            processPart(cur.part, messages);
+            timedOutList(itemNodes, lock.lv, timedOut);
+            state = 'closed';
+            idx = -1;
+          } else if (lock.lv.level === 'item') {
+            if (isLinear(cur)) advance(idx, skipped, messages);
+            else advanceSequential(skipped, messages);
+          } else {
+            const scope = lock.lv.node as Node;
+            const leave = leaveAt.get(scope) as number;
+            timedOutList(itemsBetween(idx, leave), lock.lv, timedOut);
+            advance(leave - 1, skipped, messages, true);
+          }
+          return result(skipped, messages, timedOut);
+        }
+        const wait = minTimeBlock(cur, at);
+        if (wait) return result(skipped, [wait]);
+      }
       if (
         !isSimultaneous(cur) &&
         !control.allowSkipping &&
@@ -1100,6 +1493,22 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
         (n) => n.part === cur.part && n.id === item && n.occurrence === occurrence,
       );
       if (!target) return result(skipped, [{ code: 'rp.goto-unknown', params: { item } }]);
+      if (clock) {
+        const out = expiredAround(target, clock())[0];
+        if (out) {
+          return result(skipped, [
+            {
+              code: 'rp.time-limit-exceeded',
+              params: {
+                level: out.lv.level,
+                identifier: out.lv.id,
+                maxTime: out.status.maxTime ?? 0,
+                elapsed: out.status.elapsed,
+              },
+            },
+          ]);
+        }
+      }
       idx = enterAt.get(target) as number;
       runOf(target).status = 'presented';
       return result(skipped, []);
@@ -1108,10 +1517,88 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
       const skipped: Skipped[] = [];
       const messages: ModelMessage[] = [];
       if (state === 'closed') return result(skipped, [{ code: 'rp.test-closed' }]);
+      if (clock && idx >= 0) {
+        const cur = (seq[idx] as Step).node;
+        const at = clock();
+        if (expiredAround(cur, at).length === 0) {
+          const wait = minTimeBlock(cur, at, true);
+          if (wait) return result(skipped, [wait]);
+        }
+      }
       endTest(skipped, messages, 'finish');
       return result(skipped, messages);
     },
+    time() {
+      if (!clock) return { levels: [] };
+      const at = clock();
+      const cur = idx >= 0 ? (seq[idx] as Step).node : undefined;
+      const levels = levelsOf(cur).map((lv) => statusOf(lv, at));
+      const outer = levels.find((l) => l.state === 'expired');
+      return {
+        levels,
+        ...(outer ? { locked: { level: outer.level, identifier: outer.identifier } } : {}),
+      };
+    },
   };
+
+  /**
+   * Where `next` would land: the step index of the item that follows, or -1 when the test ends.
+   * A dry run of `advance` (branch rules and pre-conditions included), nothing changes.
+   */
+  function landingOf(cur: Node): number {
+    dryMode = true;
+    drySkip.clear();
+    dryLanding = undefined;
+    try {
+      if (isLinear(cur)) advance(idx, [], [], false);
+      else {
+        for (let j = idx + 1; j < seq.length; j++) {
+          const s = seq[j] as Step;
+          if (s.t === 'item' && s.node.part === cur.part) {
+            dryLanding = j;
+            break;
+          }
+          if (s.t === 'leave' && s.node === cur.part) {
+            advance(j - 1, [], [], true);
+            break;
+          }
+        }
+      }
+    } finally {
+      dryMode = false;
+    }
+    return dryLanding ?? -1;
+  }
+
+  /**
+   * `min-time` (info§7.40.1): refuses to leave an item, a section, a test part or the test that
+   * was open for less than its `min-time`. What is left is decided by the real next step (branch
+   * rules and pre-conditions evaluated ahead), or by the end of the test when `ending`. Item and
+   * section only count in a linear part; part and test always.
+   */
+  function minTimeBlock(cur: Node, at: number, ending = false): ModelMessage | undefined {
+    const landing = ending ? -1 : landingOf(cur);
+    const keep = new Set<Node>(landing >= 0 ? chain((seq[landing] as Step).node) : []);
+    const left: LevelRef[] = chain(cur)
+      .filter((c) => !keep.has(c))
+      .map((c) => ({ level: c.kind, id: c.id, node: c, el: c.el }));
+    if (landing < 0) left.push(levelsOf(undefined)[0] as LevelRef);
+    for (const lv of left) {
+      const st = statusOf(lv, at);
+      if ((st.minRemaining ?? 0) > 0) {
+        return {
+          code: 'rp.min-time-not-reached',
+          params: {
+            level: st.level,
+            identifier: st.identifier,
+            minTime: st.minTime ?? 0,
+            elapsed: st.elapsed,
+          },
+        };
+      }
+    }
+    return undefined;
+  }
 
   /** Nonlinear: the next item of the planned order; past the last one the part ends. */
   function advanceSequential(skipped: Skipped[], messages: ModelMessage[]): void {
@@ -1119,6 +1606,15 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     for (let j = idx + 1; j < seq.length; j++) {
       const s = seq[j] as Step;
       if (s.t === 'item' && s.node.part === cur.part) {
+        if (clock) {
+          const out = expiredAround(s.node, clock())[0];
+          if (out) {
+            // A scope that ran out of time cannot be entered again (reading 6).
+            const dropped: TimedOutEntry[] = [];
+            timedOutList([s.node], out.lv, dropped);
+            continue;
+          }
+        }
         idx = j;
         runOf(s.node).status = 'presented';
         ensureSession(s.node);

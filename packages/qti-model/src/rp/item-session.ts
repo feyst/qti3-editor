@@ -49,6 +49,8 @@ export interface ItemSessionOptions extends Pick<
   | 'imageSizes'
   | 'variables'
   | 'lockedTemplateValues'
+  | 'fragments'
+  | 'fragmentBase'
 > {
   /**
    * Template-variable values, correct responses and defaults of an earlier template processing.

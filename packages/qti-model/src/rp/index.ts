@@ -228,6 +228,8 @@ export {
   type SubmitResult,
   type TestPlan,
   type TestPosition,
+  type TimeReport,
+  type TimeStatus,
   type TestSession,
   type TestSessionOptions,
   type TimeLimit,
@@ -238,6 +240,19 @@ export {
   type ResponseViolation,
   type ResponseViolationKind,
 } from './response-validity';
+export {
+  contextUsers,
+  pciContextVariables,
+  QTI_CONTEXT,
+  QTI_CONTEXT_FIELDS,
+  qtiContextValue,
+  readContextDeclarations,
+  removeContextDeclaration,
+  setContextDeclaration,
+  undeclaredContextVariables,
+  type ContextDeclarationEntry,
+  type QtiContextInfo,
+} from './context-variables';
 export {
   formatModelMessage,
   processingMessagesEn,

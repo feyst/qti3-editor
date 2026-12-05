@@ -16,6 +16,12 @@ export const testSessionMessagesEn: Readonly<Record<string, string>> = {
   'rp.goto-linear': 'Part "{part}" is linear: the candidate cannot go to another item.',
   'rp.goto-unknown': 'There is no item "{item}" in the test.',
   'rp.test-closed': 'The test has ended; there is nothing further to do.',
+  'rp.time-limit-exceeded':
+    'The time of the {level} "{identifier}" ran out ({elapsed} of {maxTime} seconds); the response was not accepted.',
+  'rp.late-submission-accepted':
+    'The time of the {level} "{identifier}" ran out ({elapsed} of {maxTime} seconds); the response is accepted because late submission is allowed.',
+  'rp.min-time-not-reached':
+    'The {level} "{identifier}" must stay open for at least {minTime} seconds ({elapsed} so far).',
 };
 
 /** English texts for the messages of the expression, rule, template and printed-variable engines. */

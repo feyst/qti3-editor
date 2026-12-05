@@ -117,6 +117,16 @@ export {
   type TestStructure,
 } from './test-document';
 
+export {
+  findIncludes,
+  isInclude,
+  MAX_INCLUDE_DEPTH,
+  resolveIncludes,
+  xincludeMessagesEn,
+  type ResolvedIncludes,
+  type ResolveIncludesOptions,
+} from './xinclude';
+
 // Generated schema (types and tables)
 export type {
   AttributeInfo,

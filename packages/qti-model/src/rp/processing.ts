@@ -20,6 +20,8 @@ import { readImageSizes } from './image-size';
 import { Tracer, type TraceSink } from './trace';
 import type { ImageSize } from './geometry';
 import { standardTemplate } from './templates';
+import { resolveIncludes } from '../xinclude';
+import { qtiContextValue } from './context-variables';
 import { int, float, isNumericType, single, type Value } from './value';
 
 export interface ProcessingOptions {
@@ -42,6 +44,13 @@ export interface ProcessingOptions {
   correctResponses?: Readonly<Record<string, Value>>;
   /** Default values set by template processing (`qti-set-default-value`). */
   defaults?: Readonly<Record<string, Value>>;
+  /**
+   * Fragments (by `href`) for the `xi:include` elements of the rules: followed before running
+   * (`resolveIncludes`, xinclude.ts); what could not be followed is reported in `messages`.
+   */
+  fragments?: Readonly<Record<string, XmlElement>>;
+  /** `href` of the document being run, for relative `xi:include` hrefs. */
+  fragmentBase?: string;
   /** Values for context variables and the built-ins `numAttempts`, `duration`, `QTI_CONTEXT`. */
   variables?: Readonly<Record<string, Value>>;
   /** Random numbers in [0, 1); default `Math.random`. Inject a seeded generator for tests. */
@@ -126,7 +135,7 @@ export function createContext(root: XmlElement, options: ProcessingOptions = {})
     if (declarations.get(name)?.kind === 'template') ctx.locked.set(name, v);
     else messages.push({ code: 'rp.locked-value-unknown', params: { identifier: name } });
   }
-  initialiseValues(ctx, options);
+  initialiseValues(ctx, options, root);
   return ctx;
 }
 
@@ -141,7 +150,7 @@ function normalise(v: Value): Value {
 const normaliseAll = (r: Readonly<Record<string, Value>> | undefined): Record<string, Value> =>
   Object.fromEntries(Object.entries(r ?? {}).map(([k, v]) => [k, normalise(v)]));
 
-function initialiseValues(ctx: RpContext, options: ProcessingOptions): void {
+function initialiseValues(ctx: RpContext, options: ProcessingOptions, root: XmlElement): void {
   const responses = normaliseAll(options.responses);
   const templateValues = normaliseAll(options.templateValues);
   const variables = normaliseAll(options.variables);
@@ -181,8 +190,29 @@ function initialiseValues(ctx: RpContext, options: ProcessingOptions): void {
     }
     ctx.values.set(d.identifier, v);
   }
+  // info§2.2.2.1: QTI_CONTEXT must always resolve, with its three fields.
   if (!ctx.values.has('QTI_CONTEXT'))
-    ctx.values.set('QTI_CONTEXT', variables['QTI_CONTEXT'] ?? null);
+    ctx.values.set(
+      'QTI_CONTEXT',
+      qtiContextValue(
+        root.name === 'qti-assessment-test'
+          ? { testIdentifier: root.attributes['identifier'] ?? '' }
+          : {},
+        variables['QTI_CONTEXT'] ?? null,
+      ),
+    );
+}
+
+function followIncludes(
+  root: XmlElement,
+  options: ProcessingOptions,
+): { element: XmlElement; messages: ModelMessage[] } {
+  if (!options.fragments) return { element: root, messages: [] };
+  const { element, messages } = resolveIncludes(root, {
+    fragments: options.fragments,
+    ...(options.fragmentBase === undefined ? {} : { base: options.fragmentBase }),
+  });
+  return { element, messages };
 }
 
 function resultOf(ctx: RpContext, exited: boolean): ProcessingResult {
@@ -239,7 +269,10 @@ export function runResponseProcessing(
   item: XmlElement,
   options: ProcessingOptions = {},
 ): ProcessingResult {
+  const included = followIncludes(item, options);
+  item = included.element;
   const ctx = createContext(item, options);
+  ctx.messages.push(...included.messages);
   const rp = child(item, 'qti-response-processing');
   if (ctx.trace) ctx.trace.phase = 'response';
   const rules = rp ? responseRules(rp, ctx, options) : undefined;
@@ -269,7 +302,10 @@ export function runTemplateProcessing(
   item: XmlElement,
   options: ProcessingOptions = {},
 ): TemplateProcessingResult {
+  const included = followIncludes(item, options);
+  item = included.element;
   const ctx = createContext(item, options);
+  ctx.messages.push(...included.messages);
   const tp = child(item, 'qti-template-processing');
   if (ctx.trace) ctx.trace.phase = 'template';
   if (tp) {
@@ -282,7 +318,7 @@ export function runTemplateProcessing(
         ctx.correctResponses.clear();
         ctx.defaults.clear();
         for (const [k, v] of Object.entries(options.defaults ?? {})) ctx.defaults.set(k, v);
-        initialiseValues(ctx, options);
+        initialiseValues(ctx, options, item);
       }
     }
   }
@@ -308,7 +344,10 @@ export function runOutcomeProcessing(
   test: XmlElement,
   options: ProcessingOptions = {},
 ): ProcessingResult {
+  const included = followIncludes(test, options);
+  test = included.element;
   const ctx = createContext(test, options);
+  ctx.messages.push(...included.messages);
   const op = child(test, 'qti-outcome-processing');
   if (ctx.trace) ctx.trace.phase = 'outcome';
   const signal = op ? executeRules(op, ctx) : 'continue';
