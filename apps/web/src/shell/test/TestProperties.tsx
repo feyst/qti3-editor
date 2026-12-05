@@ -4,7 +4,18 @@ import { PropertyRow, PropertySection, type FieldA11y } from '@qti3-editor/ui';
 import { useState, type ReactNode } from 'react';
 import { useShellState } from '../context';
 import type { Doc } from '../store';
-import { kindText, minutes, sourceText, valueText } from './format';
+import {
+  decisionOf,
+  decisionText,
+  kindText,
+  minutes,
+  ruleFormula,
+  ruleSentence,
+  skipsText,
+  sourceText,
+  valueText,
+} from './format';
+import { TryPanel } from './TryPanel';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
 
@@ -17,11 +28,55 @@ const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_-]*$/;
  */
 export function TestProperties({ doc }: { doc: Doc }) {
   const test = useTest(doc);
+  const state = test.state;
+  if (!state) return null;
+  const tabs = (
+    <div className="qe-to-side-tabs" role="tablist" aria-label={tt('side')}>
+      {(['properties', 'try'] as const).map((side) => (
+        <button
+          key={side}
+          type="button"
+          role="tab"
+          className="qe-to-sheet"
+          aria-selected={state.side === side}
+          tabIndex={state.side === side ? 0 : -1}
+          data-side-tab={side}
+          {...(side === 'try' ? { 'aria-keyshortcuts': 'F5' } : {})}
+          onClick={() => {
+            test.patch({ side });
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            e.preventDefault();
+            const next = side === 'properties' ? 'try' : 'properties';
+            test.patch({ side: next });
+            requestAnimationFrame(() => {
+              document.querySelector<HTMLElement>(`[data-side-tab="${next}"]`)?.focus();
+            });
+          }}
+        >
+          {tt(`side.${side}`)}
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <>
+      {tabs}
+      {state.side === 'try' ? <TryPanel doc={doc} /> : <NodeProperties doc={doc} />}
+    </>
+  );
+}
+
+function NodeProperties({ doc }: { doc: Doc }) {
+  const test = useTest(doc);
   const showQti = useShellState((s) => s.showQtiNames);
   const state = test.state;
   if (!state) return null;
   const at = testOutline.pathFromKey(state.selected);
   const el = testOutline.elementAt(state.doc, at);
+  const rule = testOutline.ruleAt(state.doc, at);
+  if (rule) return <RuleProperties doc={doc} rule={rule} />;
   const kind = el ? testOutline.kindOf(el) : null;
   if (!el || !kind) return null;
   const pathKey = state.selected;
@@ -179,7 +234,16 @@ export function TestProperties({ doc }: { doc: Doc }) {
   );
 
   // ---- selection and order ----
-  if (kind === 'section') {
+  if (kind === 'section' && testOutline.qtiChild(el, 'qti-adaptive-selection')) {
+    sections.push(
+      <PropertySection key="selection" title={tt('props.selection')}>
+        <p className="qe-to-note" data-adaptive>
+          {tt('props.adaptive')}
+        </p>
+        <p className="qe-prop-hint qe-to-hint">{tt('rule.adaptive')}</p>
+      </PropertySection>,
+    );
+  } else if (kind === 'section') {
     const selection = testOutline.qtiChild(el, 'qti-selection');
     const ordering = testOutline.qtiChild(el, 'qti-ordering');
     const count = testOutline.outlineChildren(el).length;
@@ -360,6 +424,63 @@ export function TestProperties({ doc }: { doc: Doc }) {
     );
   }
 
+  // ---- jumps and conditions ----
+  if (kind === 'part' || kind === 'section' || kind === 'itemRef') {
+    const rules = testOutline.rulesOf(state.doc, at);
+    const openRule = (k: testOutline.RuleKind, index = rules.length) => {
+      test.patch({ ruleDialog: { owner: pathKey, index, kind: k } });
+    };
+    sections.push(
+      <PropertySection key="rules" title={tt('props.rules')}>
+        <RuleWarnings doc={state.doc} at={at} />
+        {rules.length === 0 ? <p className="qe-to-note">{tt('props.rulesNone')}</p> : null}
+        <ul className="qe-to-list">
+          {rules.map((r) => (
+            <li key={r.index} data-props-rule={r.index}>
+              <span>{ruleSentence(state.doc, r, test.itemTitle)}</span>{' '}
+              <button
+                type="button"
+                className="qe-btn qe-to-linkbtn"
+                onClick={() => {
+                  openRule(r.kind, r.index);
+                }}
+              >
+                {tt('props.ruleEdit')}
+              </button>{' '}
+              <button
+                type="button"
+                className="qe-btn qe-to-linkbtn"
+                onClick={() => test.apply(testOutline.setRule(state.doc, at, r.index, null))}
+              >
+                {tt('props.ruleRemove')}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="qe-to-btnrow">
+          <button
+            type="button"
+            className="qe-btn"
+            onClick={() => {
+              openRule('branch-rule');
+            }}
+          >
+            {tt('addJump')}
+          </button>
+          <button
+            type="button"
+            className="qe-btn"
+            onClick={() => {
+              openRule('pre-condition');
+            }}
+          >
+            {tt('addCondition')}
+          </button>
+        </div>
+      </PropertySection>,
+    );
+  }
+
   return (
     <div className="qe-to-props" data-test-properties>
       <p className="qe-breadcrumb">
@@ -426,5 +547,84 @@ function TextField({
         />
       )}
     </PropertyRow>
+  );
+}
+
+/** TEST-01 and TEST-09 for rules in this part, as a sentence (kaart.md §5). */
+function RuleWarnings({ doc, at }: { doc: testOutline.TestDocument; at: testOutline.NodePath }) {
+  const lines = [
+    testOutline.inNonlinearPart(doc, at) ? tt('rule.nonlinear') : '',
+    testOutline.inSimultaneousPart(doc, at) ? tt('rule.simultaneous') : '',
+  ].filter(Boolean);
+  return lines.length ? (
+    <>
+      {lines.map((l) => (
+        <p key={l} className="qe-to-warn">
+          {l}
+        </p>
+      ))}
+    </>
+  ) : null;
+}
+
+/** Properties of a jump or condition row: the rule in words, its formula, what it skips. */
+function RuleProperties({ doc, rule }: { doc: Doc; rule: testOutline.RuleInfo }) {
+  const test = useTest(doc);
+  const state = test.state;
+  if (!state) return null;
+  const ownerEl = testOutline.elementAt(state.doc, rule.owner);
+  const ownerTitle = ownerEl ? testOutline.titleOf(ownerEl, test.itemTitle) : '';
+  const run = state.tryRun && state.tryRun.doc === state.doc ? state.tryRun.run : null;
+  const kindLabel = tt(rule.kind === 'branch-rule' ? 'rule.jump' : 'rule.condition');
+  return (
+    <div className="qe-to-props" data-test-properties>
+      <p className="qe-breadcrumb">
+        <span className="qe-sr">{tt('props.crumbs')}: </span>
+        {kindLabel} · {ownerTitle}
+      </p>
+      <PropertySection title={tt('props.rule')}>
+        <RuleWarnings doc={state.doc} at={rule.owner} />
+        <p data-rule-sentence>{ruleSentence(state.doc, rule, test.itemTitle)}</p>
+        {rule.kind === 'branch-rule' && rule.target ? (
+          <p>
+            {skipsText(testOutline.ruleSkips(state.doc, rule.owner, rule.target, test.itemTitle))}
+          </p>
+        ) : null}
+        <p>
+          {tt('rule.formula', { formula: '' })}
+          <code>{ruleFormula(rule)}</code>
+        </p>
+        <p className="qe-to-note">
+          {tt('props.ruleOwner')}: {kindText(rule.ownerKind)} {ownerTitle}
+        </p>
+        {run ? (
+          <p>{tt('rule.lastTry', { result: decisionText(rule.kind, decisionOf(run, rule)) })}</p>
+        ) : null}
+        <div className="qe-to-btnrow">
+          <button
+            type="button"
+            className="qe-btn"
+            onClick={() => {
+              test.patch({
+                ruleDialog: {
+                  owner: testOutline.pathKey(rule.owner),
+                  index: rule.index,
+                  kind: rule.kind,
+                },
+              });
+            }}
+          >
+            {tt('props.ruleEdit')}
+          </button>
+          <button
+            type="button"
+            className="qe-btn"
+            onClick={() => test.apply(testOutline.setRule(state.doc, rule.owner, rule.index, null))}
+          >
+            {tt('props.ruleRemove')}
+          </button>
+        </div>
+      </PropertySection>
+    </div>
   );
 }

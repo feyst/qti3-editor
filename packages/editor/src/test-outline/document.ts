@@ -213,3 +213,13 @@ export function resolveHref(fromFile: string, href: string): string {
   }
   return parts.join('/');
 }
+
+/** Title shown for a node; an item ref uses the item's own title when the caller knows it. */
+export function titleOf(el: XmlElement, itemTitle?: (href: string) => string | undefined): string {
+  const kind = kindOf(el);
+  if (kind === 'itemRef') {
+    const href = getAttribute(el, 'href') ?? '';
+    return itemTitle?.(href) ?? getAttribute(el, 'identifier') ?? href;
+  }
+  return getAttribute(el, 'title') ?? getAttribute(el, 'identifier') ?? '';
+}

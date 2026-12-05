@@ -1,9 +1,11 @@
 // Test outline (ADR 0046, design step 8 variant A, slice 1): open and make a test, the outline as a
 // treegrid with inherited values and their source, Properties with "Same as above", add, move and
 // remove with the keyboard, Alt+Shift+1, Ctrl+Shift+8, and saving as XSD-valid XML (info §4.2,
-// §5.157, §5.6, §5.4, §7.19, §7.40; both validators of spec/tools).
+// §5.157, §5.6, §5.4, §7.19, §7.40; both validators of spec/tools). Slice 2: jumps and conditions
+// (info§7.4, §7.31, ADR 0037 §2), Try the test on rp.runTest and the Rules sheet.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
@@ -72,6 +74,7 @@ const idsInOrder = (page: Page) =>
         return `${r.getAttribute('aria-level') ?? ''}:${id ?? r.querySelector('.qe-to-title')?.textContent ?? ''}`;
       }),
     );
+const toolbar = (page: Page) => page.getByRole('group', { name: 'Outline' });
 const props = (page: Page) => page.getByRole('complementary', { name: 'Properties' });
 
 /** Focus on a row: click it, which selects it, and keep the focus there. */
@@ -95,6 +98,9 @@ async function savedFile(page: Page, path: string, file: string): Promise<string
   return new TextDecoder().decode(found?.bytes);
 }
 
+/** Its own folder: test-results is shared with other agents' runs in the same working copy. */
+const xsdDir = (): string => mkdtempSync(join(tmpdir(), 'qe-test-outline-xsd-'));
+
 /** Both validators of spec/tools (libxml2 and Xerces) on the saved test. */
 function expectXsdValid(xml: string, name: string, outDir: string): void {
   mkdirSync(outDir, { recursive: true });
@@ -112,7 +118,7 @@ function expectXsdValid(xml: string, name: string, outDir: string): void {
 test.describe('Test outline', () => {
   test('an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save', async ({
     page,
-  }, info) => {
+  }) => {
     test.setTimeout(120_000);
     await openPackage(page);
     await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
@@ -143,7 +149,8 @@ test.describe('Test outline', () => {
     await press(page, 'Home', 'ArrowDown', 'ArrowDown');
     await expect(rowOf(page, 'section', 'Section A')).toHaveAttribute('aria-selected', 'true');
     await press(page, 'Enter');
-    await expect.poll(async () => (await active(page)).role).not.toBe('row');
+    // Properties renders after the Enter; under heavy load that can take longer than 5 s.
+    await expect.poll(async () => (await active(page)).role, { timeout: 15_000 }).not.toBe('row');
     const attempts = props(page).getByLabel('Attempts', { exact: true });
     await expect(attempts.locator('option').first()).toHaveText('Same as above: 2 (from part p1)');
     await attempts.selectOption('3');
@@ -225,12 +232,154 @@ test.describe('Test outline', () => {
       /<qti-assessment-section identifier="A"[^>]*>\s*<qti-item-session-control max-attempts="3"\/>/,
     );
     expect(xml).toContain('<qti-assessment-item-ref href="../items/q5.xml" identifier="q5"/>');
-    expectXsdValid(xml, 'opened-exam.xml', info.outputPath('xsd'));
+    expectXsdValid(xml, 'opened-exam.xml', xsdDir());
+  });
+
+  test('jumps and conditions, Try the test and the Rules sheet (slice 2)', async ({ page }) => {
+    test.setTimeout(150_000);
+    await openPackage(page);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+
+    // Jump after Section A: the sentence and what it skips are read before OK.
+    await focusRowOf(page, 'section', 'Section A');
+    await toolbar(page).getByRole('button', { name: 'Jump after this…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Jump after Section A' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel('If')).toHaveValue('SCORE_A');
+    await dialog.getByLabel('Value').fill('2');
+    await dialog.getByLabel('Then go to').selectOption({ label: 'the end of the test part' });
+    await expect(dialog.locator('[data-rule-preview]')).toHaveText(
+      'If the score of Section A is less than 2, go to the end of the test part',
+    );
+    await expect(dialog.locator('[data-rule-skips]')).toHaveText('Skips: Section B (2 items)');
+    await expectNoAxeViolations(page, 'jump dialog, light');
+    await press(page, 'Enter');
+    await expect(dialog).toHaveCount(0);
+    // The rule is a row below the section, at its level, and has the focus.
+    const jump = grid(page).locator('tr[data-rule-kind="branch-rule"]');
+    await expect(jump).toBeFocused();
+    await expect(jump).toHaveAttribute('aria-level', '3');
+    await expect(jump).toContainText('Skips: Section B (2 items)');
+    expect(await idsInOrder(page)).toEqual([
+      '1:Exam',
+      '2:p1',
+      '3:Section A',
+      '4:q1',
+      '4:q2',
+      '3:If the score of Section A is less than 2, go to the end of the test part',
+      '3:Section B',
+      '4:q3',
+      '4:q4',
+    ]);
+
+    // A condition on Section B with an own formula; test functions are refused (EXPR-02).
+    await focusRowOf(page, 'section', 'Section B');
+    await toolbar(page).getByRole('button', { name: 'Only show this if…' }).click();
+    const cond = page.getByRole('dialog', { name: 'Only show Section B if…' });
+    await cond.getByLabel('If').selectOption({ label: 'my own formula' });
+    await cond.getByLabel('Formula', { exact: true }).fill('NUMBERCORRECT() > 1');
+    await expect(cond.getByRole('status')).toContainText('EXPR-02');
+    await expect(cond.getByRole('button', { name: 'OK' })).toBeDisabled();
+    await cond.getByLabel('Formula', { exact: true }).fill('SCORE_A >= 1');
+    await expect(cond.locator('[data-rule-preview]')).toContainText('Only if');
+    await press(page, 'Enter');
+    const only = grid(page).locator('tr[data-rule-kind="pre-condition"]');
+    await expect(only).toBeFocused();
+    await expect(only).toContainText('Only if');
+
+    // Try the test (F5): all wrong, so Section A scores 0 and the jump skips Section B.
+    await focusRowOf(page, 'section', 'Section A');
+    await press(page, 'F5');
+    const tryTab = props(page).getByRole('tab', { name: 'Try the test' });
+    await expect(tryTab).toHaveAttribute('aria-selected', 'true');
+    await props(page).getByLabel('Answers').selectOption('wrong');
+    await props(page).getByRole('button', { name: 'Run' }).click();
+    const route = props(page).locator('[data-try-route]');
+    await expect(route).toContainText('If the score of Section A is less than 2');
+    await expect(route).toContainText('SCORE_A = 0');
+    await expect(route).toContainText('jumped');
+    // Section B chooses one of two; whichever was chosen, the jump skipped it.
+    await expect(props(page).locator('[data-try-items]')).toContainText(
+      'skipped (skipped by the rule of Section A)',
+    );
+    await expect(jump).toContainText('Last try: jumped');
+    await expectNoAxeViolations(page, 'try the test, light');
+
+    // The Rules sheet: the section score written by the editor, with the value of the run.
+    await focusRowOf(page, 'section', 'Section A');
+    await press(page, 'Control+PageDown');
+    await press(page, 'Control+PageDown');
+    const rules = page.locator('[data-test-sheet="rules"]');
+    await expect(rules).toBeVisible();
+    await expect(rules).toContainText('Set SCORE_A');
+    await expect(rules).toContainText('written by the editor');
+    await expect(
+      rules.locator('[data-rules-row]').filter({ hasText: 'Set SCORE_A' }),
+    ).toContainText('0');
+    await expectNoAxeViolations(page, 'rules sheet, light');
+    await page.getByRole('tab', { name: 'Outline' }).click();
+    await expect(grid(page)).toBeVisible();
+
+    // Delete removes the condition, Ctrl+Z brings it back.
+    await focusRowOf(page, 'rule', 'Only if');
+    await press(page, 'Delete');
+    await expect(only).toHaveCount(0);
+    await press(page, 'Control+z');
+    await expect(only).toHaveCount(1);
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const xml = await savedFile(page, PKG, 'tests/exam.xml');
+    expect(xml).toContain('<qti-branch-rule target="EXIT_TESTPART">');
+    expect(xml).toContain('<qti-pre-condition>');
+    expect(xml).toContain('identifier="SCORE_A"');
+    expectXsdValid(xml, 'rules-exam.xml', xsdDir());
+  });
+
+  test('the Test score sheet: percentage, a weight and feedback at the end, saved valid', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openPackage(page);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section A');
+    await press(page, 'Control+PageDown');
+    const sheet = page.locator('[data-test-sheet="score"]');
+    await expect(sheet).toContainText('The test has no score yet');
+    await expect(sheet.locator('[data-score-max]')).toHaveText('6');
+    await sheet.getByRole('radio', { name: 'Percentage of the maximum' }).check();
+    await expect(sheet).not.toContainText('The test has no score yet');
+    // A weight: the question counts twice and the maximum follows.
+    await sheet.getByLabel('Weight of Question 1').fill('2');
+    await expect(sheet.locator('[data-score-item="q1"] td').last()).toHaveText('2');
+    await expect(sheet.locator('[data-score-max]')).toHaveText('7');
+    // Feedback at the end.
+    await sheet.getByRole('button', { name: 'Add feedback at the end' }).click();
+    const fb = sheet.locator('[data-feedback="FB_1"]');
+    await expect(fb.getByLabel('Title of feedback FB_1')).toHaveValue('Well done');
+    await fb.getByLabel(/^From how many percent/).fill('60');
+    await expectNoAxeViolations(page, 'test score sheet, light');
+    // The Rules sheet shows what the editor wrote.
+    await page.getByRole('tab', { name: 'Rules' }).click();
+    await expect(page.locator('[data-test-sheet="rules"]')).toContainText('Set PERCENT');
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const xml = await savedFile(page, PKG, 'tests/exam.xml');
+    expect(xml).toContain('identifier="PERCENT"');
+    expect(xml).toContain('weight-identifier="WEIGHT"');
+    expect(xml).toContain('<qti-weight identifier="WEIGHT" value="2"/>');
+    expect(xml).toMatch(/<qti-test-feedback[^>]*identifier="FB_1"/);
+    expectXsdValid(xml, 'score-exam.xml', xsdDir());
   });
 
   test('a new test from Start: one part and a section, questions added, saved valid', async ({
     page,
-  }, info) => {
+  }) => {
     test.setTimeout(120_000);
     await openPackage(page);
     await page.getByRole('tab', { name: 'Start' }).click();
@@ -287,11 +436,13 @@ test.describe('Test outline', () => {
     const xml = await savedFile(page, '/Documents/mock exam.zip', 'qe-test.xml');
     expect(xml).toContain('title="Mock exam"');
     expect(xml).toContain('<qti-item-session-control show-feedback="true"/>');
-    expectXsdValid(xml, 'new-test.xml', info.outputPath('xsd'));
+    expectXsdValid(xml, 'new-test.xml', xsdDir());
   });
 
   for (const scheme of ['dark', 'forced'] as const) {
     test(`axe is clean in ${scheme === 'dark' ? 'dark' : 'forced colours'}`, async ({ page }) => {
+      // Five axe runs (outline, jump dialog, Try, Rules, Test score), each a few seconds in WebKit.
+      test.setTimeout(90_000);
       await page.emulateMedia(
         scheme === 'dark' ? { colorScheme: 'dark' } : { forcedColors: 'active' },
       );
@@ -317,6 +468,29 @@ test.describe('Test outline', () => {
         expect(look.color).not.toBe(look.background);
         expect(look.bar).toBe('4px');
       }
+      // Slice 2: a jump in the dialog and as a row, Try the test and the Rules sheet.
+      await focusRowOf(page, 'section', 'Section A');
+      await toolbar(page).getByRole('button', { name: 'Jump after this…' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Jump after Section A' });
+      await expect(dialog.locator('[data-rule-skips]')).toBeVisible();
+      await expectNoAxeViolations(page, `jump dialog ${scheme}`);
+      await press(page, 'Enter');
+      await expect(grid(page).locator('tr[data-rule-kind="branch-rule"]')).toBeFocused();
+      await press(page, 'F5');
+      await props(page).getByRole('button', { name: 'Run' }).click();
+      await expect(props(page).locator('[data-try-route]')).toBeVisible();
+      await expectNoAxeViolations(page, `try the test ${scheme}`);
+      await page.getByRole('tab', { name: 'Rules' }).click();
+      await expect(page.locator('[data-test-sheet="rules"]')).toContainText('Set SCORE_A');
+      await expectNoAxeViolations(page, `rules sheet ${scheme}`);
+      await page.getByRole('tab', { name: 'Test score' }).click();
+      await page
+        .locator('[data-test-sheet="score"]')
+        .getByRole('radio', { name: 'Sum of the item scores' })
+        .check();
+      await page.locator('[data-score-add-feedback]').click();
+      await expect(page.locator('[data-feedback="FB_1"]')).toBeVisible();
+      await expectNoAxeViolations(page, `test score sheet ${scheme}`);
     });
   }
 });

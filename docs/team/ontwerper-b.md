@@ -1,12 +1,10 @@
 # Overdracht ontwerper B
 
 ## Opdracht
-Nu: **bouwen**, toets-samensteller plak 1 volgens ADR 0046 (`docs/besluiten/0046-toets-samensteller.md`,
-ontwerp `docs/ontwerpen/08-toets-samensteller/variant-a/kaart.md`): toets openen/maken, Outline als
-treegrid (parts, secties, item-refs; kolommen selectie, pogingen, tijd, punten), geërfde waarden met
-bron, Properties met "Same as above", toevoegen/verplaatsen/verwijderen met toetsenbord, Alt+Shift+1,
-Ctrl+Shift+8 *Show settings*, opslaan als XSD-geldige XML. Niet: sprongen, Test score, Rules, Try the
-test (plak 2). Niet committen; gedeelde shell-bestanden klein houden en melden.
+Nu: **toets-samensteller plak 2** (ADR 0046 met aanvulling: sprongen en voorwaarden, Test score, Rules,
+Try the test; section-ref als één sprongdoel, "not simulated" bij een adaptieve sectie). Lever als
+patch met alleen eigen hunks: `<scratchpad>/patches/ontwerper-b-0046-2.patch`, getest op HEAD in een
+eigen worktree. Niet committen.
 
 ## Klaar
 - **Toets-samensteller plak 1 (ADR 0046)**: gebouwd en groen, gemeld aan de lead (2026-12-05); niet gecommit.
@@ -67,9 +65,18 @@ test (plak 2). Niet committen; gedeelde shell-bestanden klein houden en melden.
 - Eerdere stappen: 3b (ADR 0027), 3c (ADR 0032), 0b (ADR 0028/0031), 4 (ADR 0034) zijn besloten.
 
 ## Bezig
-- Niets; plak 1 wacht op de commit van de lead.
+- Plak 2 af en groen; geleverd als `<scratchpad>/patches/ontwerper-b-0046-2.patch` (2026-12-05), niet gecommit.
+  - model: `packages/editor/src/test-outline/rules.ts` (setRule op `rp.setPathRule`, eigen formule
+    apart), `processing.ts` (Rules-blad), `score.ts` (op `rp.readTestScore`/`writeTestScore`/
+    `setItemWeight`); tests `rules.test.ts`, `score.test.ts`.
+  - app `apps/web/src/shell/test/`: RuleDialog, RulesSheet, ScoreSheet, TryPanel (F5), tabs in
+    TestProperties, bladen in TestView (Ctrl+PageDown/Up), regelrijen.
+  - Open bij model-dev: item uit een section-ref telt niet mee in MAXSCORE.
 
 ## Volgende stap
+- Plak 3 (niet toegewezen): *Edit rules myself…* (outcome processing bewerken; scoring-regels
+  generaliseren), tekst van test feedback en rubric in een documenttab, section-ref invoegen/kopiëren,
+  adaptive selection instellen.
 - **Plak 2 toets-samensteller** (sprongen en voorwaarden, Test score, Rules, Try the test): bouw
   verder op `testOutline` en `useTest`; e2e draaien met `E2E_PORT=4391 E2E_OUT=dist-e2e-testoutline
   npx playwright test e2e/test-outline.spec.ts` vanuit `apps/web`.

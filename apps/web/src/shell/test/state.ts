@@ -1,4 +1,5 @@
 import { testOutline } from '@qti3-editor/editor';
+import type { rp } from '@qti3-editor/qti-model';
 import { create } from 'zustand';
 
 type TestDocument = testOutline.TestDocument;
@@ -20,6 +21,37 @@ export interface TestDocState {
   show: 'all' | 'headings';
   showSettings: boolean;
   collapsed: string[];
+  /** The sheet below the outline (kaart.md: Outline · Test score · Rules). */
+  sheet: TestSheet;
+  /** The tab of the side panel: Properties or Try the test. */
+  side: 'properties' | 'try';
+  /** The jump or condition dialog, when open. */
+  ruleDialog: RuleDialogState | null;
+  /** The last run of Try the test. */
+  tryRun: TryRunState | null;
+  trySeed: number;
+  tryAnswers: TryAnswers;
+}
+
+export type TestSheet = 'outline' | 'score' | 'rules';
+export type TryAnswers = 'right' | 'wrong' | 'firstWrong' | 'blank';
+
+export interface RuleDialogState {
+  /** Path key of the part, section or item ref the rule belongs to. */
+  owner: string;
+  /** Index among the owner's rules; past the end adds one. */
+  index: number;
+  kind: testOutline.RuleKind;
+}
+
+export interface TryRunState {
+  /** The test the run was made from: a later edit makes it stale. */
+  doc: TestDocument;
+  seed: number;
+  answers: TryAnswers;
+  run: rp.TestRun;
+  /** Item hrefs that could not be read. */
+  missing: string[];
 }
 
 interface Store {
@@ -48,6 +80,12 @@ export const useTestStore = create<Store>((set, get) => ({
           show: 'all',
           showSettings: false,
           collapsed: [],
+          sheet: 'outline',
+          side: 'properties',
+          ruleDialog: null,
+          tryRun: null,
+          trySeed: 1,
+          tryAnswers: 'right',
         },
       },
     }));

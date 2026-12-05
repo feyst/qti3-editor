@@ -154,13 +154,176 @@
   color: var(--qe-text-muted);
 }
 
+/* ---- plak 2: rules, sheets, Try the test ---- */
+.qe-to-rule .qe-to-kind {
+  font-style: italic;
+}
+.qe-to-rule-sub {
+  margin: 0;
+  font-size: var(--qe-fs-s);
+  color: var(--qe-text-muted);
+}
+.qe-to-sheets,
+.qe-to-side-tabs {
+  display: flex;
+  gap: var(--qe-space-1);
+  padding: 0 var(--qe-space-4);
+  background: var(--qe-panel);
+  border-top: 1px solid var(--qe-rule-strong);
+}
+.qe-to-side-tabs {
+  padding: var(--qe-space-1) 0 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--qe-rule-strong);
+  background: transparent;
+  margin-bottom: var(--qe-space-2);
+}
+.qe-to-sheet {
+  font: inherit;
+  font-size: var(--qe-fs-s);
+  min-height: var(--qe-h-ctrl);
+  padding: var(--qe-space-1) var(--qe-space-3);
+  color: var(--qe-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0 0 var(--qe-radius) var(--qe-radius);
+  cursor: pointer;
+}
+.qe-to-side-tabs .qe-to-sheet {
+  border-radius: var(--qe-radius) var(--qe-radius) 0 0;
+}
+.qe-to-sheet[aria-selected='true'] {
+  background: var(--qe-surface);
+  border-color: var(--qe-rule-strong);
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-to-sheet:focus-visible {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: calc(-1 * var(--qe-focus-width));
+}
+.qe-to-sheet-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: var(--qe-space-3) var(--qe-space-4);
+}
+.qe-to-h {
+  font-size: var(--qe-fs-l);
+  font-weight: var(--qe-weight-semibold);
+  margin: var(--qe-space-2) 0;
+}
+h3.qe-to-h {
+  font-size: var(--qe-fs-m);
+  margin-top: var(--qe-space-4);
+}
+.qe-to-note {
+  color: var(--qe-text-muted);
+  margin: var(--qe-space-1) 0 var(--qe-space-2);
+}
+.qe-to-warn {
+  margin: var(--qe-space-1) 0;
+  padding: var(--qe-space-1) var(--qe-space-2);
+  border-inline-start: 3px solid var(--qe-warn);
+}
+.qe-to-error {
+  color: var(--qe-error);
+  min-height: 1.2em;
+  margin: var(--qe-space-1) 0;
+}
+.qe-to-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.qe-to-table th,
+.qe-to-table td {
+  text-align: start;
+  vertical-align: top;
+  padding: var(--qe-space-1) var(--qe-space-2);
+  border-bottom: 1px solid var(--qe-rule);
+  overflow-wrap: anywhere;
+}
+.qe-to-table thead th {
+  font-size: var(--qe-fs-s);
+  font-weight: var(--qe-weight-semibold);
+  border-bottom-color: var(--qe-rule-strong);
+}
+.qe-to-table tbody th {
+  font-weight: var(--qe-weight-medium);
+}
+.qe-to-table code,
+.qe-to-formula {
+  font-family: var(--qe-font-mono);
+}
+.qe-to-list {
+  margin: 0;
+  padding-inline-start: var(--qe-space-4);
+}
+.qe-to-list li {
+  margin: var(--qe-space-1) 0;
+}
+.qe-to-btnrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+  margin-top: var(--qe-space-2);
+}
+.qe-to-rule-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qe-space-2);
+  min-width: min(32rem, 80vw);
+}
+.qe-to-rule-row {
+  display: flex;
+  gap: var(--qe-space-2);
+}
+.qe-to-value {
+  width: 7rem;
+}
+.qe-to-preview {
+  padding: var(--qe-space-2);
+  border: 1px solid var(--qe-rule);
+  border-radius: var(--qe-radius);
+}
+.qe-to-preview p {
+  margin: var(--qe-space-1) 0 0;
+}
+.qe-to-try-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--qe-space-2);
+}
+
+.qe-to-linkbtn {
+  min-height: auto;
+  padding: 0 var(--qe-space-1);
+}
+
+.qe-to-fieldset {
+  border: 1px solid var(--qe-rule);
+  border-radius: var(--qe-radius);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  margin: var(--qe-space-2) 0;
+}
+.qe-to-radio {
+  display: block;
+  margin: var(--qe-space-1) 0;
+}
+.qe-to-table .qe-to-num {
+  text-align: end;
+}
+
 @media (forced-colors: active) {
   /* A bar in Highlight marks the selected row; the text keeps the user's own Canvas colours, so
      the contrast never depends on the browser's Highlight pair. */
   .qe-to-row[aria-selected='true'] > td:first-child {
     border-inline-start: 4px solid Highlight;
   }
-  .qe-to-row:focus-visible {
+  .qe-to-row:focus-visible,
+  .qe-to-sheet:focus-visible {
     outline-color: CanvasText;
+  }
+  .qe-to-sheet[aria-selected='true'] {
+    border-color: Highlight;
   }
 }

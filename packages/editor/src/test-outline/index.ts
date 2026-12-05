@@ -50,3 +50,37 @@ export {
   targetSection,
 } from './edit';
 export type { EditMessage, EditResult, ItemToAdd, MoveDirection } from './edit';
+export {
+  RULE_OPS,
+  conditionSources,
+  inNonlinearPart,
+  inSimultaneousPart,
+  namedNode,
+  pathOfIdentifier,
+  ruleAt,
+  ruleSkips,
+  ruleTargets,
+  rulesOf,
+  setRule,
+} from './rules';
+export type {
+  ConditionSource,
+  NamedNode,
+  RuleCondition,
+  RuleInfo,
+  RuleKind,
+  RuleOp,
+  RuleSpec,
+  Skips,
+} from './rules';
+export { outcomeVariables, processingRows } from './processing';
+export type { OutcomeVariable, ProcessingRow, ProcessingRowKind } from './processing';
+export {
+  categoriesOf,
+  itemWeights,
+  newFeedbackIdentifier,
+  readScore,
+  setScore,
+  setWeight,
+} from './score';
+export type { ItemWeight, TestScore, TestScoreFeedback } from './score';

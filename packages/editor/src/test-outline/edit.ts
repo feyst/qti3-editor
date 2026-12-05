@@ -49,7 +49,9 @@ export type EditMessage =
   | 'lastPart'
   | 'lastSection'
   | 'cannotRemoveTest'
-  | 'noSection';
+  | 'noSection'
+  | 'ruleSaved'
+  | 'ruleRemoved';
 
 /**
  * XSD order of the children of each level (ASI 3.0.1: AssessmentTestDType, TestPartDType,
@@ -112,7 +114,7 @@ function rank(parent: XmlElement, child: XmlNode): number {
 }
 
 /** Inserts `child` where the XSD wants it (after the last sibling of the same or an earlier kind). */
-function insertOrdered(parent: XmlElement, child: XmlElement): number {
+export function insertOrdered(parent: XmlElement, child: XmlElement): number {
   const r = rank(parent, child);
   const at = parent.children.findIndex((c) => isElement(c) && rank(parent, c) > r);
   const index = at === -1 ? parent.children.length : at;

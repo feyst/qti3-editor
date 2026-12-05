@@ -3,20 +3,53 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { focusSoon } from '../focus';
 import type { Doc } from '../store';
 import { AddQuestionsDialog } from './AddQuestionsDialog';
-import { kindText, selectionText, settingLines, sourceText, timeText, valueText } from './format';
+import {
+  decisionOf,
+  decisionText,
+  kindText,
+  ruleSentence,
+  selectionText,
+  settingLines,
+  skipsText,
+  sourceText,
+  timeText,
+  valueText,
+} from './format';
+import { RuleDialog } from './RuleDialog';
+import { RulesSheet } from './RulesSheet';
+import { ScoreSheet } from './ScoreSheet';
+import type { TestSheet } from './state';
 import { useTestStore } from './state';
 import { tt } from './texts';
 import { useTest } from './useTest';
 import './test.css';
 
 const { pathFromKey } = testOutline;
+const SHEETS: readonly TestSheet[] = ['outline', 'score', 'rules'];
 
-/** Focuses the row with this key once it is rendered. */
-export function focusRow(key: string): void {
-  // After the next render: before it, the old row may still hold the selection.
+/**
+ * Focuses the row with this key once it is rendered. A closing dialog gives the focus back to
+ * its opener a few frames later (React Aria), so the row keeps it for a few frames more.
+ */
+export function focusRow(key: string, afterDialog = false): void {
+  const find = () =>
+    document.querySelector<HTMLElement>(`[data-test-row="${CSS.escape(key)}"]`) ?? null;
+  let hold = afterDialog ? 8 : 0;
+  const keep = () => {
+    const row = find();
+    // Only take the focus back from the dialog's opener (or nowhere), never from where the user went.
+    const active = document.activeElement;
+    const stolen = !active || active === document.body || active.closest('[data-test-action]');
+    if (row && active !== row && stolen) row.focus();
+    if (hold-- > 0) requestAnimationFrame(keep);
+  };
   requestAnimationFrame(() => {
     focusSoon(
-      () => document.querySelector<HTMLElement>(`[data-test-row="${CSS.escape(key)}"]`),
+      () => {
+        const row = find();
+        if (row && hold > 0) requestAnimationFrame(keep);
+        return row;
+      },
       () => {
         const row = document.querySelector<HTMLElement>('[data-test-row][tabindex="0"]');
         row?.focus();
@@ -88,7 +121,44 @@ export function TestView({ doc }: { doc: Doc }) {
     run(testOutline.move(state.doc, at, direction));
   };
   const removeSelected = () => {
-    run(testOutline.remove(state.doc, at));
+    const rule = selected?.rule;
+    if (rule) run(testOutline.setRule(state.doc, rule.owner, rule.index, null));
+    else run(testOutline.remove(state.doc, at));
+  };
+  /** The part, section or item ref a new rule belongs to: the selected one, or the owner of a rule. */
+  const ruleOwner = selected?.rule ? selected.rule.owner : at;
+  const openRule = (kind: testOutline.RuleKind, index?: number) => {
+    const count = testOutline.rulesOf(state.doc, ruleOwner).length;
+    patch({
+      ruleDialog: { owner: testOutline.pathKey(ruleOwner), index: index ?? count, kind },
+    });
+  };
+  const editRule = () => {
+    const rule = selected?.rule;
+    if (rule)
+      patch({
+        ruleDialog: { owner: testOutline.pathKey(rule.owner), index: rule.index, kind: rule.kind },
+      });
+  };
+  /**
+   * Enter: to Properties. The shell moves the focus into the panel; when the panel renders
+   * later than that (a busy machine), the side tab takes it, so it never stays on the row.
+   */
+  const goToProperties = () => {
+    controller.openProperties('properties');
+    focusSoon(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && !gridRef.current?.contains(active)) return active;
+      return document.querySelector<HTMLElement>('[data-side-tab][aria-selected="true"]');
+    });
+  };
+  const setSheet = (sheet: TestSheet) => {
+    patch({ sheet });
+    focusSoon(() => document.querySelector<HTMLElement>(`[data-test-sheet="${sheet}"]`));
+  };
+  const openTry = () => {
+    patch({ side: 'try' });
+    controller.openProperties('properties');
   };
   const setShow = (show: 'all' | 'headings') => {
     patch({ show });
@@ -124,6 +194,10 @@ export function TestView({ doc }: { doc: Doc }) {
       e.stopPropagation();
     };
     if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      if (row.kind === 'rule' && key.startsWith('Arrow')) {
+        handled();
+        return;
+      }
       const moves: Record<string, testOutline.MoveDirection> = {
         ArrowUp: 'up',
         ArrowDown: 'down',
@@ -187,7 +261,8 @@ export function TestView({ doc }: { doc: Doc }) {
       }
       case 'Insert':
         handled();
-        addSection();
+        if (row.kind === 'rule') run(testOutline.addSection(state.doc, row.rule?.owner ?? at));
+        else addSection();
         break;
       case 'Delete':
         handled();
@@ -195,7 +270,12 @@ export function TestView({ doc }: { doc: Doc }) {
         break;
       case 'Enter':
         handled();
-        controller.openProperties('properties');
+        if (row.kind === 'rule') editRule();
+        else goToProperties();
+        break;
+      case 'F5':
+        handled();
+        openTry();
         break;
       default:
         break;
@@ -203,7 +283,9 @@ export function TestView({ doc }: { doc: Doc }) {
   };
 
   const sel = selected;
-  const canMove = sel !== undefined && sel.kind !== 'test';
+  const canMove = sel !== undefined && sel.kind !== 'test' && sel.kind !== 'rule';
+  const canRule = sel !== undefined && sel.kind !== 'test' && sel.kind !== 'sectionRef';
+  const lastRun = state.tryRun && state.tryRun.doc === state.doc ? state.tryRun.run : null;
   const toolButton = (label: string, onPress: () => void, extra: { disabled?: boolean } = {}) => (
     <button
       type="button"
@@ -216,8 +298,30 @@ export function TestView({ doc }: { doc: Doc }) {
     </button>
   );
 
+  const sheetKeys = (e: KeyboardEvent) => {
+    const i = SHEETS.indexOf(state.sheet);
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = SHEETS[(i + step + SHEETS.length) % SHEETS.length] ?? 'outline';
+    patch({ sheet: next });
+    focusSoon(() => document.querySelector<HTMLElement>(`[data-sheet-tab="${next}"]`));
+  };
+  /** Ctrl+PageDown and Ctrl+PageUp switch sheets anywhere in the view (kaart.md, keyboard). */
+  const viewKeys = (e: KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    if (e.key !== 'PageDown' && e.key !== 'PageUp') return;
+    e.preventDefault();
+    e.stopPropagation();
+    const i = SHEETS.indexOf(state.sheet);
+    const next =
+      SHEETS[(i + (e.key === 'PageDown' ? 1 : -1) + SHEETS.length) % SHEETS.length] ?? 'outline';
+    setSheet(next);
+    if (next === 'outline') focusRow(selectedKey);
+  };
+
   return (
-    <div className="qe-to" data-test-view>
+    <div className="qe-to" data-test-view onKeyDown={viewKeys}>
       <div className="qe-to-bar" role="group" aria-label={tt('toolbar')}>
         {toolButton(tt('addPart'), addPart)}
         {toolButton(tt('addSection'), addSection)}
@@ -253,7 +357,24 @@ export function TestView({ doc }: { doc: Doc }) {
           },
           { disabled: !canMove || sel.kind === 'part' },
         )}
-        {toolButton(tt('delete'), removeSelected, { disabled: !canMove })}
+        {toolButton(tt('delete'), removeSelected, {
+          disabled: !canMove && sel?.kind !== 'rule',
+        })}
+        <span className="qe-to-sep" aria-hidden="true" />
+        {toolButton(
+          tt('addJump'),
+          () => {
+            openRule('branch-rule');
+          },
+          { disabled: !canRule },
+        )}
+        {toolButton(
+          tt('addCondition'),
+          () => {
+            openRule('pre-condition');
+          },
+          { disabled: !canRule },
+        )}
         <span className="qe-to-sep" aria-hidden="true" />
         <label className="qe-to-show">
           <span>{tt('show')}</span>
@@ -279,148 +400,251 @@ export function TestView({ doc }: { doc: Doc }) {
         </button>
       </div>
 
-      <div className="qe-to-scroll">
-        <table
-          ref={gridRef}
-          className="qe-to-grid"
-          role="treegrid"
-          aria-label={tt('outline')}
-          aria-describedby="qe-to-keys"
-          onKeyDown={onKeyDown}
-        >
-          <colgroup>
-            <col />
-            <col className="qe-to-c-sel" />
-            <col className="qe-to-c-att" />
-            <col className="qe-to-c-time" />
-            <col className="qe-to-c-pts" />
-          </colgroup>
-          <thead>
-            <tr role="row">
-              <th role="columnheader" scope="col">
-                {tt('col.node')}
-              </th>
-              <th role="columnheader" scope="col">
-                {tt('col.selection')}
-              </th>
-              <th role="columnheader" scope="col">
-                {tt('col.attempts')}
-              </th>
-              <th role="columnheader" scope="col">
-                {tt('col.time')}
-              </th>
-              <th role="columnheader" scope="col" className="qe-to-num">
-                {tt('col.points')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const isSel = row.key === selectedKey;
-              const selText = selectionText(row, itemsInTest);
-              const time = timeText(row.time);
-              const att = row.attempts;
-              const lines = state.showSettings ? settingLines(row) : [];
-              const label = [
-                tt('rowLabel', { kind: kindText(row.kind), title: row.title }),
-                row.kind === 'itemRef' ? row.identifier : '',
-                selText,
-                att
-                  ? tt('rowAttempts', {
-                      value: valueText('max-attempts', att.value),
-                      source: sourceText(att),
-                    })
-                  : '',
-                time ? tt('rowTime', { value: time }) : '',
-                row.points !== null ? tt('rowPoints', { points: row.points }) : '',
-                ...lines,
-              ]
-                .filter(Boolean)
-                .join('. ');
-              return (
-                <tr
-                  key={row.key}
-                  role="row"
-                  aria-level={row.level}
-                  aria-expanded={row.hasChildren ? row.expanded : undefined}
-                  aria-selected={isSel}
-                  aria-label={label}
-                  tabIndex={isSel ? 0 : -1}
-                  data-test-row={row.key}
-                  data-field-id={`test-row-${row.key}`}
-                  data-kind={row.kind}
-                  className="qe-to-row"
-                  onClick={() => {
-                    select(row.key);
-                  }}
-                  onDoubleClick={() => {
-                    controller.openProperties('properties');
-                  }}
-                >
-                  <td role="gridcell">
-                    <div
-                      className="qe-to-name"
-                      style={{ paddingInlineStart: `calc(${String(row.level - 1)} * 1.25rem)` }}
+      {state.sheet === 'outline' ? (
+        <div className="qe-to-scroll" data-test-sheet="outline" tabIndex={-1}>
+          <table
+            ref={gridRef}
+            className="qe-to-grid"
+            role="treegrid"
+            aria-label={tt('outline')}
+            aria-describedby="qe-to-keys"
+            onKeyDown={onKeyDown}
+          >
+            <colgroup>
+              <col />
+              <col className="qe-to-c-sel" />
+              <col className="qe-to-c-att" />
+              <col className="qe-to-c-time" />
+              <col className="qe-to-c-pts" />
+            </colgroup>
+            <thead>
+              <tr role="row">
+                <th role="columnheader" scope="col">
+                  {tt('col.node')}
+                </th>
+                <th role="columnheader" scope="col">
+                  {tt('col.selection')}
+                </th>
+                <th role="columnheader" scope="col">
+                  {tt('col.attempts')}
+                </th>
+                <th role="columnheader" scope="col">
+                  {tt('col.time')}
+                </th>
+                <th role="columnheader" scope="col" className="qe-to-num">
+                  {tt('col.points')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const isSel = row.key === selectedKey;
+                const selText = selectionText(row, itemsInTest);
+                const time = timeText(row.time);
+                const att = row.attempts;
+                if (row.rule) {
+                  const rule = row.rule;
+                  const sentence = ruleSentence(state.doc, rule, test.itemTitle);
+                  const skips =
+                    rule.kind === 'branch-rule' && rule.target
+                      ? skipsText(
+                          testOutline.ruleSkips(state.doc, rule.owner, rule.target, test.itemTitle),
+                        )
+                      : '';
+                  const tried = lastRun
+                    ? tt('rule.lastTry', {
+                        result: decisionText(rule.kind, decisionOf(lastRun, rule)),
+                      })
+                    : '';
+                  const ruleKind = tt(rule.kind === 'branch-rule' ? 'rule.jump' : 'rule.condition');
+                  return (
+                    <tr
+                      key={row.key}
+                      role="row"
+                      aria-level={row.level}
+                      aria-selected={isSel}
+                      aria-label={[ruleKind, sentence, skips, tried].filter(Boolean).join('. ')}
+                      tabIndex={isSel ? 0 : -1}
+                      data-test-row={row.key}
+                      data-field-id={`test-row-${row.key}`}
+                      data-kind="rule"
+                      data-rule-kind={rule.kind}
+                      className="qe-to-row qe-to-rule"
+                      onClick={() => {
+                        select(row.key);
+                      }}
+                      onDoubleClick={() => {
+                        select(row.key);
+                        patch({
+                          ruleDialog: {
+                            owner: testOutline.pathKey(rule.owner),
+                            index: rule.index,
+                            kind: rule.kind,
+                          },
+                        });
+                      }}
                     >
-                      <span
-                        className="qe-to-twisty"
-                        aria-hidden="true"
-                        onClick={(e) => {
-                          if (!row.hasChildren) return;
-                          e.stopPropagation();
-                          setExpanded(row.key, !row.expanded);
-                        }}
+                      <td role="gridcell" colSpan={2}>
+                        <div
+                          className="qe-to-name"
+                          style={{ paddingInlineStart: `calc(${String(row.level - 1)} * 1.25rem)` }}
+                        >
+                          <span className="qe-to-twisty" aria-hidden="true">
+                            {rule.kind === 'branch-rule' ? '↳' : '?'}
+                          </span>
+                          <span className="qe-to-kind">{ruleKind}</span>
+                          <span className="qe-to-title">{sentence}</span>
+                        </div>
+                        {skips || tried ? (
+                          <p
+                            className="qe-to-rule-sub"
+                            style={{
+                              paddingInlineStart: `calc(${String(row.level - 1)} * 1.25rem + 2.5rem)`,
+                            }}
+                          >
+                            {[skips, tried].filter(Boolean).join(' · ')}
+                          </p>
+                        ) : null}
+                      </td>
+                      <td role="gridcell" />
+                      <td role="gridcell" />
+                      <td role="gridcell" />
+                    </tr>
+                  );
+                }
+                const lines = state.showSettings ? settingLines(row) : [];
+                const label = [
+                  tt('rowLabel', { kind: kindText(row.kind), title: row.title }),
+                  row.kind === 'itemRef' ? row.identifier : '',
+                  selText,
+                  att
+                    ? tt('rowAttempts', {
+                        value: valueText('max-attempts', att.value),
+                        source: sourceText(att),
+                      })
+                    : '',
+                  time ? tt('rowTime', { value: time }) : '',
+                  row.points !== null ? tt('rowPoints', { points: row.points }) : '',
+                  ...lines,
+                ]
+                  .filter(Boolean)
+                  .join('. ');
+                return (
+                  <tr
+                    key={row.key}
+                    role="row"
+                    aria-level={row.level}
+                    aria-expanded={row.hasChildren ? row.expanded : undefined}
+                    aria-selected={isSel}
+                    aria-label={label}
+                    tabIndex={isSel ? 0 : -1}
+                    data-test-row={row.key}
+                    data-field-id={`test-row-${row.key}`}
+                    data-kind={row.kind}
+                    className="qe-to-row"
+                    onClick={() => {
+                      select(row.key);
+                    }}
+                    onDoubleClick={() => {
+                      controller.openProperties('properties');
+                    }}
+                  >
+                    <td role="gridcell">
+                      <div
+                        className="qe-to-name"
+                        style={{ paddingInlineStart: `calc(${String(row.level - 1)} * 1.25rem)` }}
                       >
-                        {row.hasChildren ? (row.expanded ? '▾' : '▸') : ''}
-                      </span>
-                      <span className="qe-to-kind">{kindText(row.kind)}</span>
-                      <span className="qe-to-title">{row.title}</span>
-                      {row.kind === 'itemRef' ? (
-                        <code className="qe-to-id">{row.identifier}</code>
+                        <span
+                          className="qe-to-twisty"
+                          aria-hidden="true"
+                          onClick={(e) => {
+                            if (!row.hasChildren) return;
+                            e.stopPropagation();
+                            setExpanded(row.key, !row.expanded);
+                          }}
+                        >
+                          {row.hasChildren ? (row.expanded ? '▾' : '▸') : ''}
+                        </span>
+                        <span className="qe-to-kind">{kindText(row.kind)}</span>
+                        <span className="qe-to-title">{row.title}</span>
+                        {row.kind === 'itemRef' ? (
+                          <code className="qe-to-id">{row.identifier}</code>
+                        ) : null}
+                      </div>
+                      {lines.length ? (
+                        <ul
+                          className="qe-to-settings"
+                          style={{
+                            paddingInlineStart: `calc(${String(row.level - 1)} * 1.25rem + 2.5rem)`,
+                          }}
+                        >
+                          {lines.map((line) => (
+                            <li key={line}>{line}</li>
+                          ))}
+                        </ul>
                       ) : null}
-                    </div>
-                    {lines.length ? (
-                      <ul
-                        className="qe-to-settings"
-                        style={{
-                          paddingInlineStart: `calc(${String(row.level - 1)} * 1.25rem + 2.5rem)`,
-                        }}
-                      >
-                        {lines.map((line) => (
-                          <li key={line}>{line}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </td>
-                  <td role="gridcell">{selText}</td>
-                  <td role="gridcell" className={att?.own ? 'qe-to-own' : 'qe-to-inh'}>
-                    {att ? (
-                      <>
-                        <span>{valueText('max-attempts', att.value)}</span>
-                        {att.own ? null : <span className="qe-to-src">{sourceText(att)}</span>}
-                      </>
-                    ) : null}
-                  </td>
-                  <td role="gridcell">{time}</td>
-                  <td role="gridcell" className="qe-to-num">
-                    {row.points ?? (row.kind === 'itemRef' ? tt('points.unknown') : '')}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <p className="qe-to-keys" id="qe-to-keys">
-          {tt('keys')}
-        </p>
+                    </td>
+                    <td role="gridcell">{selText}</td>
+                    <td role="gridcell" className={att?.own ? 'qe-to-own' : 'qe-to-inh'}>
+                      {att ? (
+                        <>
+                          <span>{valueText('max-attempts', att.value)}</span>
+                          {att.own ? null : <span className="qe-to-src">{sourceText(att)}</span>}
+                        </>
+                      ) : null}
+                    </td>
+                    <td role="gridcell">{time}</td>
+                    <td role="gridcell" className="qe-to-num">
+                      {row.points ?? (row.kind === 'itemRef' ? tt('points.unknown') : '')}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="qe-to-keys" id="qe-to-keys">
+            {tt('keys')}
+          </p>
+        </div>
+      ) : state.sheet === 'score' ? (
+        <ScoreSheet doc={doc} />
+      ) : (
+        <RulesSheet doc={doc} />
+      )}
+      <div className="qe-to-sheets" role="tablist" aria-label={tt('sheets')} onKeyDown={sheetKeys}>
+        {SHEETS.map((sheet) => (
+          <button
+            key={sheet}
+            type="button"
+            role="tab"
+            className="qe-to-sheet"
+            aria-selected={state.sheet === sheet}
+            tabIndex={state.sheet === sheet ? 0 : -1}
+            data-sheet-tab={sheet}
+            aria-keyshortcuts="Control+PageDown Control+PageUp"
+            onClick={() => {
+              setSheet(sheet);
+            }}
+          >
+            {tt(`sheet.${sheet}`)}
+          </button>
+        ))}
       </div>
+      {state.ruleDialog ? (
+        <RuleDialog
+          doc={doc}
+          onClose={(key) => {
+            focusRow(key ?? selectedKey, true);
+          }}
+        />
+      ) : null}
       {adding ? (
         <AddQuestionsDialog
           doc={doc}
           at={at}
           onClose={() => {
             setAdding(false);
-            focusRow(useTestStore.getState().docs[doc.id]?.selected ?? selectedKey);
+            focusRow(useTestStore.getState().docs[doc.id]?.selected ?? selectedKey, true);
           }}
         />
       ) : null}

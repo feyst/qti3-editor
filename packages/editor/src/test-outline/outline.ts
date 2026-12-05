@@ -4,7 +4,15 @@ import {
   isElement,
   type XmlElement,
 } from '@qti3-editor/qti-model';
-import { kindOf, pathKey, type NodePath, type TestDocument, type TestNodeKind } from './document';
+import { rulesOf, type RuleInfo } from './rules';
+import {
+  kindOf,
+  pathKey,
+  titleOf,
+  type NodePath,
+  type TestDocument,
+  type TestNodeKind,
+} from './document';
 
 /** The seven attributes of `qti-item-session-control` with their QTI defaults (info §7.19). */
 export const SESSION_SETTINGS = [
@@ -38,20 +46,12 @@ export interface EffectiveSetting {
   readonly own: boolean;
 }
 
+export { titleOf };
+
 export const qtiChild = (el: XmlElement, name: string): XmlElement | undefined =>
   el.children.find(
     (c): c is XmlElement => isElement(c) && c.ns === QTI_ASI_NAMESPACE && c.name === name,
   );
-
-/** Title shown for a node; an item ref uses the item's own title when the caller knows it. */
-export function titleOf(el: XmlElement, itemTitle?: (href: string) => string | undefined): string {
-  const kind = kindOf(el);
-  if (kind === 'itemRef') {
-    const href = getAttribute(el, 'href') ?? '';
-    return itemTitle?.(href) ?? getAttribute(el, 'identifier') ?? href;
-  }
-  return getAttribute(el, 'title') ?? getAttribute(el, 'identifier') ?? '';
-}
 
 /**
  * The value of a session setting on a node: the nearest `qti-item-session-control` on the node,
@@ -117,12 +117,15 @@ export interface SectionSummary {
   readonly withReplacement: boolean;
   readonly shuffle: boolean;
   readonly visible: boolean;
+  /** Items are chosen by an external adaptive engine (info§5.3): not simulated, no maximum. */
+  readonly adaptive: boolean;
 }
 
 export interface OutlineRow {
   readonly key: string;
   readonly path: NodePath;
-  readonly kind: TestNodeKind;
+  /** `rule`: a jump or condition of the row's owner (ADR 0046 §5). */
+  readonly kind: TestNodeKind | 'rule';
   /** 1 for the test, 2 for its parts, and so on (`aria-level`). */
   readonly level: number;
   readonly title: string;
@@ -139,6 +142,8 @@ export interface OutlineRow {
   readonly points: number | null;
   /** Every session setting that is not the QTI default, with its source (*Show settings*). */
   readonly settings: readonly EffectiveSetting[];
+  /** For a rule row: the rule. */
+  readonly rule: RuleInfo | null;
 }
 
 export interface OutlineOptions {
@@ -174,7 +179,11 @@ function pointsOf(el: XmlElement, opts: OutlineOptions): number | null {
     return Number.isFinite(w) ? max * w : max;
   }
   if (kind === 'sectionRef') return null;
-  if (kind === 'section' && qtiChild(el, 'qti-selection')) return null;
+  if (
+    kind === 'section' &&
+    (qtiChild(el, 'qti-selection') || qtiChild(el, 'qti-adaptive-selection'))
+  )
+    return null;
   let sum = 0;
   for (const child of outlineChildren(el)) {
     const p = pointsOf(child.el, opts);
@@ -205,6 +214,28 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
     const selection = kind === 'section' ? qtiChild(el, 'qti-selection') : undefined;
     const ordering = kind === 'section' ? qtiChild(el, 'qti-ordering') : undefined;
     const select = selection ? Number(getAttribute(selection, 'select')) : NaN;
+    const rules = kind === 'test' || kind === 'sectionRef' ? [] : rulesOf(doc, path);
+    const ruleRow = (rule: RuleInfo): OutlineRow => ({
+      key: pathKey(rule.path),
+      path: rule.path,
+      kind: 'rule',
+      level,
+      title: '',
+      identifier: '',
+      href: null,
+      hasChildren: false,
+      expanded: false,
+      part: null,
+      section: null,
+      itemRef: null,
+      attempts: null,
+      time: {},
+      points: null,
+      settings: [],
+      rule,
+    });
+    // "Only if …" above the element, the jump below it (kaart.md §5): where they work.
+    for (const r of rules) if (r.kind === 'pre-condition') rows.push(ruleRow(r));
     rows.push({
       key,
       path,
@@ -232,6 +263,7 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
                 : false,
               shuffle: ordering ? getAttribute(ordering, 'shuffle') === 'true' : false,
               visible: getAttribute(el, 'visible') !== 'false',
+              adaptive: qtiChild(el, 'qti-adaptive-selection') !== undefined,
             }
           : null,
       itemRef:
@@ -247,9 +279,10 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       time: ownTimeLimits(el),
       points: pointsOf(el, opts),
       settings,
+      rule: null,
     });
-    if (!expanded) return;
-    for (const child of kids) visit(child.el, [...path, child.index], level + 1);
+    if (expanded) for (const child of kids) visit(child.el, [...path, child.index], level + 1);
+    for (const r of rules) if (r.kind === 'branch-rule') rows.push(ruleRow(r));
   };
   visit(doc.root, [], 1);
   return rows;

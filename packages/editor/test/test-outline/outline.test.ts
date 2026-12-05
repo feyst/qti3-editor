@@ -123,6 +123,7 @@ describe('outline and inheritance (info §7.19)', () => {
       withReplacement: false,
       shuffle: true,
       visible: true,
+      adaptive: false,
     });
   });
 
