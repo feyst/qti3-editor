@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDocument } from '../../src';
 import type { XmlDocument } from '../../src/xml/nodes';
+import { loadFactor } from '../helpers/load-factor';
 import { createPackageValidator, validatePackage } from '../../src/validation';
 import type { PackageInfo } from '../../src/validation';
 import { body, choiceInt, correct, item, outc, resp, stimulus, test } from './builders';
@@ -192,7 +193,7 @@ describe('incremental package validation equals validatePackage', () => {
 });
 
 describe('incremental package validation speed', () => {
-  it('re-validates one item in a package of 200 in well under 100 ms', () => {
+  it('re-validates one item in a package of 200 in under 100 ms (scaled by machine load)', () => {
     const files = makePackage(200);
     const parsed: Parsed = new Map();
     const v = createPackageValidator();
@@ -212,8 +213,12 @@ describe('incremental package validation speed', () => {
     process.stdout.write(
       `\nincremental: cold ${cold.toFixed(0)} ms, one item of 200: median ${median.toFixed(1)} ms, max ${(times[8] ?? 0).toFixed(1)} ms\n`,
     );
-    // The fastest of nine runs: the median is reported above, but a loaded CI machine moves it.
-    expect(times[0] ?? Infinity).toBeLessThan(100);
+    // The target is 100 ms on an idle machine (the fastest of nine runs; the median is reported
+    // above). The budget grows with how loaded the machine is right now (`loadFactor`), measured
+    // with a fixed piece of work in the same run; a ratio against the whole validation does not
+    // hold, because under load the two do not slow down equally (GC, cache misses).
+    const load = loadFactor();
+    expect(times[0] ?? Infinity).toBeLessThan(100 * load);
     const pkg = toPackage(files, parsed);
     expect(v.update(pkg)).toEqual(validatePackage(pkg));
   });

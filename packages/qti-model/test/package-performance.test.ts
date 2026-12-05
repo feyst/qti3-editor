@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { loadFactor } from './helpers/load-factor';
 import {
   cp,
   parseDocument,
@@ -85,8 +86,9 @@ describe('a package of 200 items, 10 stimuli and 150 media (brief stap 10, eis 6
         `save pretty ${tSave2.toFixed(0)} ms, heap +${heapMb.toFixed(0)} MB`,
     );
     expect(problems.size).toBe(ITEMS + STIMULI + 1);
-    // Targets: open + validate < 2 s, save < 3 s. Asserted at 3x.
-    expect(tRead + tParse + tValidate + tSerializable).toBeLessThan(6000);
-    expect(Math.max(tSave, tSave2, tFinalize)).toBeLessThan(9000);
-  }, 60_000);
+    // Targets: open + validate < 2 s, save < 3 s. Asserted at 3x, scaled by how loaded the machine is.
+    const load = loadFactor();
+    expect(tRead + tParse + tValidate + tSerializable).toBeLessThan(6000 * load);
+    expect(Math.max(tSave, tSave2, tFinalize)).toBeLessThan(9000 * load);
+  }, 120_000);
 });
