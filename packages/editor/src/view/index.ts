@@ -25,3 +25,6 @@ export {
   type ScoringForm,
   type ScoringInfo,
 } from './scoring';
+export * from './flowItem';
+export { filterForFlow } from './pastePlugin';
+export { flowUseOf } from './flowPlugin';

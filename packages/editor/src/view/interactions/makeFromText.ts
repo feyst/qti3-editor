@@ -3,6 +3,7 @@ import { closeHistory } from '@tiptap/pm/history';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { canInsert } from '../../page/insertRules';
+import { flowUseOf } from '../flowPlugin';
 import { nodeType } from '../../page/schemaAccess';
 import type { CommandEnv } from '../commands';
 import { freeResponseIdentifier } from '../choice';
@@ -60,7 +61,7 @@ export function makeInline(
 ): CommandResult {
   const { state } = view;
   const sel = state.selection;
-  const check = canInsert('inlineInteraction', sel.$from);
+  const check = canInsert('inlineInteraction', sel.$from, { flow: flowUseOf(state) });
   if (!check.ok) return refuse(env, check.reasonKey);
 
   let from = sel.from;

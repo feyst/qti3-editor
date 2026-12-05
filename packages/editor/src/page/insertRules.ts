@@ -1,4 +1,5 @@
 import type { ResolvedPos } from '@tiptap/pm/model';
+import { FLOW_REASON, type FlowUse } from './flowUse';
 
 /**
  * What may be inserted where (vlak.md section 2). `canInsert` only looks at the context of the
@@ -27,6 +28,15 @@ export const INSERT_REASONS = {
   'editor.page.insert.reason.inCaption': 'A caption or summary can only hold text.',
   'editor.page.insert.reason.formulaNotHere':
     'A formula cannot go inside a summary or inside text with a direction.',
+  'editor.page.insert.reason.flowTestRubric':
+    'Instructions for a role hold only text, pictures, formulas and media, not questions, feedback or other instructions.',
+  'editor.page.insert.reason.flowTestFeedback':
+    'Test feedback holds only text, pictures, formulas and media, not questions, feedback or instructions.',
+  'editor.page.insert.reason.flowStimulus':
+    'A shared text holds only text, pictures, formulas, audio and video, not questions, feedback or instructions.',
+  'editor.page.insert.reason.printedNotHere':
+    'A printed variable shows an outcome of the test, so it goes in the text of instructions or test feedback, inside a paragraph.',
+  'editor.page.insert.reason.printedNoOutcome': 'This test has no outcome of that name.',
   'editor.page.insert.alternative.afterQuote': 'Insert after the quote',
   'editor.page.insert.alternative.afterFigure': 'Insert after the figure',
   'editor.page.insert.alternative.afterDetails': 'Insert after the details block',
@@ -61,6 +71,8 @@ export interface InsertContext {
   inPrompt?: boolean;
   /** The cursor is in a choice (`qti-simple-choice` and the like). */
   inChoice?: boolean;
+  /** The page edits flow content without questions (test rubric, test feedback, stimulus). */
+  flow?: FlowUse | null;
 }
 
 const FEEDBACK_LIKE = ['feedback_block', 'feedback_inline', 'template_block', 'template_inline'];
@@ -121,6 +133,13 @@ export function canInsert(
   };
 
   if (kind === 'image') return { ok: true };
+  // Flow content has no questions, feedback or instructions: one sentence per use.
+  if (context.flow && kind !== 'formula') {
+    return refuse(
+      kind === 'rubricBlock' ? 'RUBRIC-01' : kind === 'feedbackBlock' ? 'SHOW-02' : 'NEST-01',
+      FLOW_REASON[context.flow],
+    );
+  }
   if (kind === 'formula') {
     if (has('summary') || directionMark || $pos.parent.type.name === 'ruby') {
       return refuse('NEST-01', 'editor.page.insert.reason.formulaNotHere');

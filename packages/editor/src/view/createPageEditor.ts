@@ -4,10 +4,16 @@ import { history, redo, undo } from '@tiptap/pm/history';
 import { keymap } from '@tiptap/pm/keymap';
 import { EditorState, NodeSelection, type Plugin } from '@tiptap/pm/state';
 import { EditorView } from '@tiptap/pm/view';
+import { applyDocToItem } from '../page/mapping';
+import { pageProblems } from '../page/problems';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import { schema } from '../page/schema';
 import { AUTHOR, hiddenBlocks, situationLabelKey, type Situation } from '../page/show';
 import { createBlockKeymap } from './blockKeymap';
 import { createPageViewPlugin, pageViewKey } from './decorations';
+import { createFlowPlugin } from './flowPlugin';
+import { flowDoc } from './flowDoc';
+import { flowNodes } from './flowItem';
 import { createFocusGuard, focusSelection } from './focusGuard';
 import { canRunCommand, runCommand, type CommandEnv } from './commands';
 import { initialDoc, pageProblemsFor, writeItem } from './itemBridge';
@@ -34,15 +40,24 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
   const { t, callbacks } = options;
   // The item the body is written back into; the scoring view replaces it (`setBaseItem`).
   let item = options.item;
+  const use = options.use ?? null;
+  // Flow content has no declarations or scoring: only the body is written back.
+  const write = (doc: PMNode): ItemDocument =>
+    use
+      ? applyDocToItem(item, flowDoc(doc, use), {
+          explicitParagraphs: use === 'stimulus',
+          explicitWithPrinted: use !== 'stimulus',
+        })
+      : writeItem(item, doc);
   const env: CommandEnv = {
     t,
     callbacks,
-    item: (): ItemDocument => writeItem(item, view.state.doc),
+    item: (): ItemDocument => write(view.state.doc),
   };
   const extra = callbacks;
   let editor: PageEditor | null = null;
 
-  const paste = createPastePlugin({ t, callbacks, itemLanguage: options.itemLanguage });
+  const paste = createPastePlugin({ t, callbacks, itemLanguage: options.itemLanguage, flow: use });
   const plugins: Plugin[] = [
     createBlockKeymap(env),
     ...kindPlugins(env),
@@ -60,7 +75,8 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
         },
       },
     ),
-    createSpeechMarginPlugin({ t, itemFor: (doc) => writeItem(item, doc) }), // ---- a11y speech ----
+    createSpeechMarginPlugin({ t, itemFor: (doc) => write(doc) }), // ---- a11y speech ----
+    createFlowPlugin(use ? { use, outcomes: options.outcomes ?? [] } : null), // flow content
     createFocusGuard(),
   ];
 
@@ -75,7 +91,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     state: base,
     nodeViews: createNodeViews({
       t,
-      item: (): ItemDocument => writeItem(item, view.state.doc),
+      item: (): ItemDocument => write(view.state.doc),
       announce: (text) => {
         callbacks.announce(text);
       },
@@ -124,11 +140,17 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
 
   editor = {
     view,
-    currentItem: () => writeItem(item, view.state.doc),
+    currentItem: () => write(view.state.doc),
+    use,
+    outcomes: options.outcomes ?? [],
+    currentFlow: () => flowNodes(write(view.state.doc)),
     setBaseItem(next) {
       item = next;
     },
-    problems: () => pageProblemsFor(item, view.state.doc),
+    problems: () =>
+      use
+        ? pageProblems(write(view.state.doc), view.state.doc)
+        : pageProblemsFor(item, view.state.doc),
     run(id: PageCommandId, args?: Record<string, unknown>) {
       const result = runCommand(view, id, env, args);
       if (id.startsWith('block.') && result.ok) focusSelection(view);

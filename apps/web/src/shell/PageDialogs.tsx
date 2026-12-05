@@ -34,6 +34,8 @@ export function PageDialogs({ doc }: { doc: Doc }) {
   if (request.kind === 'longDescription')
     return <LongDescriptionDialog doc={doc} request={request} />;
   if (request.kind === 'templateValue') return <ValueDialog doc={doc} request={request} />; // ---- 6 template ----
+  // A flow plane (text of a test) shows its own printed-variable dialog.
+  if (request.kind === 'flowPrinted') return null;
   // ---- 3c pci ----
   if (request.kind === 'pciInsert') return <PciInsertDialog doc={doc} />;
   // ---- 3c media ----

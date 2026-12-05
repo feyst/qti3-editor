@@ -29,6 +29,7 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.choiceInserted':
     'Multiple choice inserted. Type the question, Enter goes to the first answer.',
   'editor.page.cmd.formulaInserted': 'Formula inserted.',
+  'editor.page.cmd.printedInserted': 'Printed variable inserted.',
   'editor.page.cmd.formulaChanged': 'Formula changed.',
   'editor.page.cmd.imageInserted': 'Picture inserted.',
   'editor.page.cmd.imageChanged': 'Picture changed.',

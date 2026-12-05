@@ -1,6 +1,7 @@
 import type { CommandResult, PageCommandId } from '@qti3-editor/editor';
 import { editorT } from './editorTexts';
 import type { ShellController } from './controller';
+import { flowPlane } from './flowPlane';
 import type { Doc } from './store';
 
 /**
@@ -47,12 +48,26 @@ export const GALLERY: Readonly<Record<string, GalleryEntry>> = {
   'format.makeSelectable': { command: 'make.hottext' },
 };
 
-/** The page's answer for a gallery command at the cursor; `null` when the page is not shown. */
+/** Commands outside the gallery that a flow plane has to answer too (questions, feedback, instructions). */
+const FLOW_EXTRA: Readonly<Record<string, GalleryEntry>> = {
+  'insert.multipleChoice': { command: 'insert.choice' },
+  'insert.feedback.block': { command: 'insert.feedbackBlock' },
+  'insert.rubric': { command: 'insert.rubricBlock' },
+  'insert.template.printed': { command: 'insert.printedVariable' },
+};
+
+/**
+ * The page's answer for a gallery command at the cursor; `null` when the page is not shown. While
+ * a flow plane is open the answer is the plane's (no questions, feedback or instructions in it).
+ */
 export function galleryCheck(
   controller: ShellController,
   doc: Doc | null,
   id: string,
 ): CommandResult | null {
+  const plane = flowPlane.current();
+  const flowEntry = GALLERY[id] ?? FLOW_EXTRA[id];
+  if (plane && flowEntry) return plane.editor.can(flowEntry.command, flowEntry.args);
   const entry = GALLERY[id];
   if (!entry || !doc || doc.view !== 'page') return null;
   const editor = controller.page.editor(doc.id);

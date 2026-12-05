@@ -3,6 +3,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, TextSelection, type Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { canInsert } from '../../page/insertRules';
+import { flowUseOf } from '../flowPlugin';
 import { nodeType } from '../../page/schemaAccess';
 import type { CommandEnv } from '../commands';
 import type { CommandResult, Translate } from '../types';
@@ -264,7 +265,7 @@ const refuse = (env: CommandEnv, reasonKey: string): CommandResult => {
 export function insertHintButton(view: EditorView, env: CommandEnv): CommandResult {
   const { state } = view;
   const sel = state.selection;
-  const check = canInsert('inlineInteraction', sel.$from);
+  const check = canInsert('inlineInteraction', sel.$from, { flow: flowUseOf(state) });
   if (!check.ok) return refuse(env, check.reasonKey);
   if (!(sel instanceof TextSelection) || !sel.$from.parent.isTextblock)
     return refuse(env, 'editor.ix.endAttempt.notHere');

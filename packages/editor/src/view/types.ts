@@ -1,4 +1,5 @@
-import type { ItemDocument } from '@qti3-editor/qti-model';
+import type { ItemDocument, XmlNode } from '@qti3-editor/qti-model';
+import type { FlowUse } from '../page/flowUse';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
@@ -66,6 +67,8 @@ export type DialogRequest =
   /** Ctrl+F9: a `qti-printed-variable` at `from`; with `text`, the selected words become the variable. */
   | { kind: 'templateValue'; from: number; to: number; text: string }
   // ---- 3c pci ----
+  /** Flow content of a test: choose the outcome a printed variable shows, then run `insert.printedVariable`. */
+  | { kind: 'flowPrinted'; outcomes: readonly string[] }
   | { kind: 'pciInsert' }
   // ---- 3c media ----
   | { kind: 'interactionFile'; which: 'media' | 'drawing' }
@@ -119,6 +122,18 @@ export interface PageEditorOptions {
   /** Id of the element that holds the keyboard help (`aria-describedby`). */
   describedBy: string;
   margin?: boolean;
+  /**
+   * Flow content without questions: `item` is a pseudo item whose body holds the flow nodes (see
+   * `flowItem`). Insert and paste refuse questions, feedback and instructions with one sentence,
+   * and `currentFlow()` returns the nodes. Without it the page edits an item.
+   */
+  use?: FlowUse;
+  /**
+   * Flow content of a test (rubric, test feedback): the identifiers of the test's outcomes, the
+   * choices of *Insert › Printed variable* (`insert.printedVariable`, impl§4.8.4). A stimulus has no
+   * variables and never offers it.
+   */
+  outcomes?: readonly string[];
   situation?: Situation;
   /** Restore an earlier state, e.g. after switching tabs; defaults to a state made from `item`. */
   state?: EditorState;
@@ -136,6 +151,7 @@ export type PageCommandId =
   | 'insert.image'
   | 'insert.feedbackBlock'
   | 'insert.rubricBlock'
+  | 'insert.printedVariable'
   | 'insert.afterBlock'
   | 'heading.1'
   | 'heading.2'
@@ -169,6 +185,12 @@ export interface PageEditor {
   readonly view: EditorView;
   /** The item with its body written back from the current document (the Save path). */
   currentItem(): ItemDocument;
+  /** The use this page was made for (flow content), or `null` for an item page. */
+  readonly use: FlowUse | null;
+  /** The choices of the printed-variable list (see `PageEditorOptions.outcomes`). */
+  readonly outcomes: readonly string[];
+  /** Flow content: the nodes written back from the current document (explicit `<p>` for a stimulus). */
+  currentFlow(): XmlNode[];
   /** Replaces the item the body is written into (the scoring view edits what is outside the body). */
   setBaseItem(item: ItemDocument): void;
   /** The same, with the problems of the validation layer mapped to places in the page. */

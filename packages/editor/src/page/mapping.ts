@@ -642,6 +642,16 @@ function spanMark(el: XmlElement): string {
 export interface WriteOptions {
   /** Called for every XML element written for a node (and for stored atoms), with the document position. */
   onElement?: (el: XmlElement, pos: number, node: PMNode) => void;
+  /**
+   * Write every paragraph as `<p>`, also the implicit ones read from loose text. For a body that
+   * is not mixed content (`StimulusBodyDType`), where text may not stand between the blocks.
+   */
+  explicitParagraphs?: boolean;
+  /**
+   * Write a paragraph that holds a `qti-printed-variable` as `<p>`: directly in a rubric or test
+   * feedback body the element is not allowed (TestRubricBlockContentBodyDType, info§5.161).
+   */
+  explicitWithPrinted?: boolean;
 }
 
 function element(
@@ -651,6 +661,15 @@ function element(
 ): XmlElement {
   return qti(name, attributes, children);
 }
+
+const hasPrinted = (node: PMNode): boolean => {
+  let found = false;
+  node.descendants((n) => {
+    if (n.type.name === 'printed_variable') found = true;
+    return !found;
+  });
+  return found;
+};
 
 /** The `qti-item-body` element for a document. */
 export function docToItemBody(doc: PMNode, options: WriteOptions = {}): XmlElement {
@@ -679,6 +698,8 @@ function blocksToXml(parent: PMNode, parentPos: number, options: WriteOptions): 
     const isImplicit =
       child.type.name === 'paragraph' &&
       child.attrs['implicit'] === true &&
+      options.explicitParagraphs !== true &&
+      !(options.explicitWithPrinted === true && hasPrinted(child)) &&
       !lastUnwrapped &&
       attributeCountOf(child) === 0;
     if (isImplicit) {

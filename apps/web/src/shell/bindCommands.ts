@@ -1,5 +1,6 @@
 import type { PageCommandId } from '@qti3-editor/editor';
 import { GALLERY, galleryCheck } from './gallery';
+import { flowPlane } from './flowPlane';
 import type { ShellController } from './controller';
 import type { ControllerDeps } from './controller';
 import { activeDoc, START_ID } from './store';
@@ -130,7 +131,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
       },
       () => {
         const d = doc();
-        if (!d) return false;
+        if (!d && !flowPlane.current()) return false;
         const check = galleryCheck(c, d, id);
         // A make command needs a page with a selection; the insert ones also work from another view.
         if (!check) return !make;
@@ -138,9 +139,16 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
       },
     );
   }
-  bind('insert.multipleChoice', () => {
-    c.insertChoice();
-  });
+  bind(
+    'insert.multipleChoice',
+    () => {
+      c.insertChoice();
+    },
+    () => {
+      const check = galleryCheck(c, doc(), 'insert.multipleChoice');
+      return check ? check.ok : true;
+    },
+  );
   bind(
     'item.scoring',
     () => {
@@ -170,13 +178,23 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     () => (doc() ? c.problemsOf(doc()).length > 0 : false),
   );
 
-  const onPage = () => doc() !== null;
+  const onPage = () => doc() !== null || flowPlane.current() !== null;
+  // Questions, feedback and instructions are not for a flow plane: the plane says why.
+  const onPageUnless = (id: string) => () => {
+    const check = galleryCheck(c, doc(), id);
+    return check ? check.ok : onPage();
+  };
   const page = (id: PageCommandId, args?: Record<string, unknown>) => () => {
     c.runPage(id, args);
   };
   bind(
     'insert.equation',
     () => {
+      const plane = flowPlane.current();
+      if (plane) {
+        plane.openDialog({ kind: 'formula', mode: 'insert', pos: null, mathml: '', spoken: '' });
+        return;
+      }
       const current = doc();
       if (!current) return;
       state().update(current.id, (d) => {
@@ -189,6 +207,18 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind(
     'insert.picture',
     () => {
+      const plane = flowPlane.current();
+      if (plane) {
+        plane.openDialog({
+          kind: 'image',
+          mode: 'insert',
+          pos: null,
+          src: '',
+          alt: '',
+          decorative: false,
+        });
+        return;
+      }
       const current = doc();
       if (!current) return;
       state().update(current.id, (d) => {
@@ -209,6 +239,12 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind(
     'insert.template.printed',
     () => {
+      // In a flow plane of a test (rubric, test feedback): choose one of the test's outcomes.
+      const plane = flowPlane.current();
+      if (plane) {
+        plane.openDialog({ kind: 'flowPrinted', outcomes: plane.editor.outcomes });
+        return;
+      }
       const current = doc();
       if (!current) return;
       if (current.view !== 'page') c.setView('page');
@@ -225,7 +261,10 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
         };
       });
     },
-    hasItem,
+    () => {
+      const plane = flowPlane.current();
+      return plane ? plane.editor.can('insert.printedVariable').ok : hasItem();
+    },
   );
   const withDraws = () => {
     const current = doc();
@@ -249,8 +288,12 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   );
   bind('interaction.tryIt', page('interaction.tryIt'), onPage);
   bind('item.changeType', page('interaction.changeType'), onPage);
-  bind('insert.feedback.block', page('insert.feedbackBlock'), onPage);
-  bind('insert.rubric', page('insert.rubricBlock'), onPage);
+  bind(
+    'insert.feedback.block',
+    page('insert.feedbackBlock'),
+    onPageUnless('insert.feedback.block'),
+  );
+  bind('insert.rubric', page('insert.rubricBlock'), onPageUnless('insert.rubric'));
   bind('format.bold', page('mark.strong'), onPage);
   bind('format.italic', page('mark.em'), onPage);
   bind('format.underline', page('mark.underline'), onPage);

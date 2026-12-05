@@ -22,6 +22,7 @@ import {
   type PageCommandId,
 } from '@qti3-editor/editor';
 import { redo, undo } from '@tiptap/pm/history';
+import { flowPlane } from './flowPlane';
 import { useScoringStore } from './scoring/state';
 import { useRevision } from './scoring/useScoring';
 // ---- 8 test ----
@@ -258,6 +259,13 @@ export function createController(deps: ControllerDeps) {
 
   /** Runs a page command on the active document, showing the page first. */
   function runPage(id: PageCommandId, args?: Record<string, unknown>) {
+    // An open flow plane (text of instructions, test feedback, shared text) takes the command.
+    const plane = flowPlane.current();
+    if (plane) {
+      const result = plane.editor.run(id, args);
+      plane.editor.focus();
+      return result;
+    }
     const current = doc();
     if (!current || current.view === 'test') return null; // ---- 8 test ---- no page
     if (current.view !== 'page') {
@@ -274,7 +282,7 @@ export function createController(deps: ControllerDeps) {
   }
 
   function insertChoice(): void {
-    if (!doc()) {
+    if (!doc() && !flowPlane.current()) {
       newItem({ withChoice: true });
       return;
     }

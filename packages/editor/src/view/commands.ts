@@ -14,6 +14,8 @@ import {
 } from '../page/blockModel';
 import { parseMathML } from '../page/formula';
 import { type InsertCheck, type InsertKind, canInsert } from '../page/insertRules';
+import { flowOutcomesOf, flowUseOf } from './flowPlugin';
+import { printedVariable } from '../template/variables';
 import { createMathNode } from '../page/formula';
 import { headingShift } from '../page/schema';
 import { markType, nodeType } from '../page/schemaAccess';
@@ -77,18 +79,38 @@ export function canRunCommand(
     const check = canInsert(
       INLINE_KINDS.has(which) ? 'inlineInteraction' : 'blockInteraction',
       sel.$from,
+      { flow: flowUseOf(state) },
     );
     if (!check.ok) return check;
     if (FROM_TEXT_KINDS.has(which)) return textKindCheck(state);
     return OK;
   }
-  if (id === 'make.gap' || id === 'make.hottext') return textKindCheck(state);
+  if (id === 'insert.printedVariable') return printedCheck(state, str(args['identifier']));
+  if (id === 'make.gap' || id === 'make.hottext') {
+    const check = canInsert('inlineInteraction', sel.$from, { flow: flowUseOf(state) });
+    return check.ok ? textKindCheck(state) : check;
+  }
   if (id === 'make.dropdown' || id === 'make.answerBox') {
-    const check = canInsert('inlineInteraction', sel.$from);
+    const check = canInsert('inlineInteraction', sel.$from, { flow: flowUseOf(state) });
     if (!check.ok) return check;
     return selectedWord(state) === 'empty' ? refused('editor.interaction.insert.notFromText') : OK;
   }
-  if (kind) return canInsert(kind, sel.$from);
+  if (kind) return canInsert(kind, sel.$from, { flow: flowUseOf(state) });
+  return OK;
+}
+
+/**
+ * A printed variable shows an outcome of the test in the text of instructions or test feedback
+ * (impl§4.8.4), always inside a paragraph (never directly in the content body, info§5.161). The
+ * choices are the outcomes the page was given; a shared text has no variables.
+ */
+function printedCheck(state: EditorState, identifier: string): CommandResult {
+  const use = flowUseOf(state);
+  if (use === null || use === 'stimulus' || !state.selection.$from.parent.inlineContent)
+    return refused('editor.page.insert.reason.printedNotHere');
+  const outcomes = flowOutcomesOf(state);
+  if (outcomes.length === 0 || (identifier !== '' && !outcomes.includes(identifier)))
+    return refused('editor.page.insert.reason.printedNoOutcome');
   return OK;
 }
 
@@ -193,7 +215,7 @@ function insertCommand(
   const { state } = view;
   const kind = INSERT_KIND[id];
   if (kind && after === undefined) {
-    const check = canInsert(kind, state.selection.$from);
+    const check = canInsert(kind, state.selection.$from, { flow: flowUseOf(state) });
     if (!check.ok) return refusal(check, env);
   }
   const tr = state.tr;
@@ -266,6 +288,24 @@ function insertCommand(
       said('editor.page.cmd.rubricInserted');
       break;
     }
+    case 'insert.printedVariable': {
+      const identifier = str(args['identifier']);
+      const check =
+        identifier === ''
+          ? refused('editor.page.insert.reason.printedNoOutcome')
+          : printedCheck(state, identifier);
+      if (!check.ok) {
+        const text = env.t(check.reasonKey);
+        env.callbacks.status(text);
+        env.callbacks.announce(text);
+        return check;
+      }
+      const node = nodeType('printed_variable').create({ xml: printedVariable(identifier) });
+      const at = placeInline(tr, node, after);
+      tr.setSelection(NodeSelection.create(tr.doc, at));
+      said('editor.page.cmd.printedInserted');
+      break;
+    }
     case 'insert.formula': {
       const parsed = parseMathML(str(args['mathml']));
       if (!parsed.ok) {
@@ -329,7 +369,7 @@ function insertAfterBlock(
   const target = args['kind'] as PageCommandId | undefined;
   const kind = target ? INSERT_KIND[target] : undefined;
   if (!target || !kind) return OK;
-  const check = canInsert(kind, view.state.selection.$from);
+  const check = canInsert(kind, view.state.selection.$from, { flow: flowUseOf(view.state) });
   if (check.ok) return insertCommand(view, target, env, args);
   const alt = check.alternative;
   if (!alt) return refusal(check, env);
@@ -498,7 +538,8 @@ function blockCommand(view: EditorView, id: PageCommandId, env: CommandEnv): voi
  *
  * Arguments (`args`): `insert.formula`: `mathml` (source), `spoken`, `pos` (edit that formula);
  * `insert.image`: `src`, `alt`, `decorative`, `pos`; `insert.feedbackBlock`: `outcomeIdentifier`,
- * `identifier`, `showHide`; `insert.rubricBlock`: `view`; `insert.afterBlock`: `kind` (the
+ * `identifier`, `showHide`; `insert.rubricBlock`: `view`; `insert.printedVariable`: `identifier` (an
+ * outcome of the page's `outcomes`); `insert.afterBlock`: `kind` (the
  * insert command that was refused) plus that command's arguments; `mark.link`: `href`.
  */
 export function runCommand(
