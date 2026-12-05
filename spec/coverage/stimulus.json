@@ -24,7 +24,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus/@identifier",
@@ -45,7 +53,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus/@title",
@@ -65,7 +81,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus/@label",
@@ -85,7 +109,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus/@xml:lang",
@@ -116,7 +148,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus/@tool-name",
@@ -136,7 +176,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus/@tool-version",
@@ -156,7 +204,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus/@data-*",
@@ -179,7 +235,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus-ref",
@@ -200,7 +264,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus-ref/@identifier",
@@ -221,7 +293,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus-ref/@href",
@@ -241,7 +321,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus-ref/@title",
@@ -261,7 +349,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-stimulus-ref/@data-*",
@@ -284,7 +380,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body",
@@ -333,7 +437,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@role",
@@ -429,7 +541,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-controls",
@@ -449,7 +569,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-describedby",
@@ -469,7 +597,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-flowto",
@@ -489,7 +625,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-label",
@@ -509,7 +653,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-labelledby",
@@ -529,7 +681,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-level",
@@ -553,7 +713,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-live",
@@ -578,7 +746,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-orientation",
@@ -602,7 +778,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-owns",
@@ -622,7 +806,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-hidden",
@@ -642,7 +834,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-activedescendant",
@@ -662,7 +862,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-atomic",
@@ -682,7 +890,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-autocomplete",
@@ -708,7 +924,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-busy",
@@ -728,7 +952,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-checked",
@@ -754,7 +986,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-disabled",
@@ -774,7 +1014,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-expanded",
@@ -799,7 +1047,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-haspopup",
@@ -819,7 +1075,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-invalid",
@@ -845,7 +1109,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-multiline",
@@ -865,7 +1137,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-multiselectable",
@@ -885,7 +1165,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-posinset",
@@ -909,7 +1197,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-pressed",
@@ -935,7 +1231,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-readonly",
@@ -955,7 +1259,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-relevant",
@@ -986,7 +1298,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-required",
@@ -1006,7 +1326,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-selected",
@@ -1031,7 +1359,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-setsize",
@@ -1051,7 +1387,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-sort",
@@ -1077,7 +1421,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-valuemax",
@@ -1097,7 +1449,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-valuemin",
@@ -1117,7 +1477,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-valuenow",
@@ -1137,7 +1505,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-valuetext",
@@ -1157,7 +1533,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-modal",
@@ -1177,7 +1561,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-current",
@@ -1207,7 +1599,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-placeholder",
@@ -1227,7 +1627,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-colcount",
@@ -1247,7 +1655,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-rowcount",
@@ -1267,7 +1683,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-colindex",
@@ -1287,7 +1711,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-rowindex",
@@ -1307,7 +1739,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-colspan",
@@ -1327,7 +1767,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-rowspan",
@@ -1347,7 +1795,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-keyshortcuts",
@@ -1367,7 +1823,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-roledescription",
@@ -1387,7 +1851,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-errormessage",
@@ -1407,7 +1879,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@aria-details",
@@ -1427,7 +1907,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@id",
@@ -1448,7 +1936,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@class",
@@ -1472,7 +1968,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@lang",
@@ -1492,7 +1996,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@xml:lang",
@@ -1523,7 +2035,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@label",
@@ -1543,7 +2063,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@dir",
@@ -1568,7 +2096,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@data-catalog-idref",
@@ -1588,7 +2124,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@data-qti-suppress-tts",
@@ -1613,7 +2157,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stimulus-body/@data-*",
@@ -1636,7 +2188,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "impl:data-stimulus-idref",
@@ -1649,7 +2209,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     },
     {
       "id": "impl:qti-shared-stimulus",
@@ -1662,7 +2230,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0050",
+          "0040",
+          "0038"
+        ],
+        "stap": "9"
+      }
     }
   ]
 }

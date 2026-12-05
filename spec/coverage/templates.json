@@ -91,7 +91,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-content-body[TemplateBlockContentBodyDType]",
@@ -187,7 +194,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-exit-template",
@@ -211,7 +225,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-set-correct-response",
@@ -300,7 +321,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-set-correct-response/@identifier",
@@ -321,7 +349,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-set-default-value",
@@ -410,7 +445,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-set-default-value/@identifier",
@@ -431,7 +473,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-set-template-value",
@@ -520,7 +569,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-set-template-value/@identifier",
@@ -541,7 +597,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]",
@@ -566,7 +629,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@role",
@@ -662,7 +732,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-controls",
@@ -682,7 +759,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-describedby",
@@ -702,7 +786,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-flowto",
@@ -722,7 +813,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-label",
@@ -742,7 +840,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-labelledby",
@@ -762,7 +867,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-level",
@@ -786,7 +898,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-live",
@@ -811,7 +930,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-orientation",
@@ -835,7 +961,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-owns",
@@ -855,7 +988,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-hidden",
@@ -875,7 +1015,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-activedescendant",
@@ -895,7 +1042,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-atomic",
@@ -915,7 +1069,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-autocomplete",
@@ -941,7 +1102,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-busy",
@@ -961,7 +1129,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-checked",
@@ -987,7 +1162,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-disabled",
@@ -1007,7 +1189,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-expanded",
@@ -1032,7 +1221,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-haspopup",
@@ -1052,7 +1248,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-invalid",
@@ -1078,7 +1281,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-multiline",
@@ -1098,7 +1308,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-multiselectable",
@@ -1118,7 +1335,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-posinset",
@@ -1142,7 +1366,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-pressed",
@@ -1168,7 +1399,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-readonly",
@@ -1188,7 +1426,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-relevant",
@@ -1219,7 +1464,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-required",
@@ -1239,7 +1491,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-selected",
@@ -1264,7 +1523,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-setsize",
@@ -1284,7 +1550,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-sort",
@@ -1310,7 +1583,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-valuemax",
@@ -1330,7 +1610,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-valuemin",
@@ -1350,7 +1637,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-valuenow",
@@ -1370,7 +1664,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-valuetext",
@@ -1390,7 +1691,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-modal",
@@ -1410,7 +1718,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-current",
@@ -1440,7 +1755,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-placeholder",
@@ -1460,7 +1782,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-colcount",
@@ -1480,7 +1809,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-rowcount",
@@ -1500,7 +1836,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-colindex",
@@ -1520,7 +1863,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-rowindex",
@@ -1540,7 +1890,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-colspan",
@@ -1560,7 +1917,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-rowspan",
@@ -1580,7 +1944,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-keyshortcuts",
@@ -1600,7 +1971,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-roledescription",
@@ -1620,7 +1998,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-errormessage",
@@ -1640,7 +2025,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@aria-details",
@@ -1660,7 +2052,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@id",
@@ -1681,7 +2080,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@class",
@@ -1705,7 +2111,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@lang",
@@ -1725,7 +2138,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@xml:lang",
@@ -1756,7 +2176,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@label",
@@ -1776,7 +2203,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@xml:base",
@@ -1796,7 +2230,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@dir",
@@ -1821,7 +2262,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@data-catalog-idref",
@@ -1841,7 +2289,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@data-qti-suppress-tts",
@@ -1866,7 +2321,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@data-ssml",
@@ -1886,7 +2348,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@template-identifier",
@@ -1907,7 +2376,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@show-hide",
@@ -1931,7 +2407,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@identifier",
@@ -1952,7 +2435,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@data-*",
@@ -1975,7 +2465,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]",
@@ -2022,7 +2519,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@role",
@@ -2118,7 +2622,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-controls",
@@ -2138,7 +2649,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-describedby",
@@ -2158,7 +2676,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-flowto",
@@ -2178,7 +2703,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-label",
@@ -2198,7 +2730,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-labelledby",
@@ -2218,7 +2757,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-level",
@@ -2242,7 +2788,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-live",
@@ -2267,7 +2820,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-orientation",
@@ -2291,7 +2851,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-owns",
@@ -2311,7 +2878,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-hidden",
@@ -2331,7 +2905,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-activedescendant",
@@ -2351,7 +2932,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-atomic",
@@ -2371,7 +2959,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-autocomplete",
@@ -2397,7 +2992,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-busy",
@@ -2417,7 +3019,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-checked",
@@ -2443,7 +3052,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-disabled",
@@ -2463,7 +3079,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-expanded",
@@ -2488,7 +3111,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-haspopup",
@@ -2508,7 +3138,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-invalid",
@@ -2534,7 +3171,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-multiline",
@@ -2554,7 +3198,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-multiselectable",
@@ -2574,7 +3225,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-posinset",
@@ -2598,7 +3256,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-pressed",
@@ -2624,7 +3289,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-readonly",
@@ -2644,7 +3316,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-relevant",
@@ -2675,7 +3354,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-required",
@@ -2695,7 +3381,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-selected",
@@ -2720,7 +3413,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-setsize",
@@ -2740,7 +3440,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-sort",
@@ -2766,7 +3473,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-valuemax",
@@ -2786,7 +3500,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-valuemin",
@@ -2806,7 +3527,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-valuenow",
@@ -2826,7 +3554,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-valuetext",
@@ -2846,7 +3581,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-modal",
@@ -2866,7 +3608,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-current",
@@ -2896,7 +3645,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-placeholder",
@@ -2916,7 +3672,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-colcount",
@@ -2936,7 +3699,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-rowcount",
@@ -2956,7 +3726,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-colindex",
@@ -2976,7 +3753,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-rowindex",
@@ -2996,7 +3780,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-colspan",
@@ -3016,7 +3807,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-rowspan",
@@ -3036,7 +3834,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-keyshortcuts",
@@ -3056,7 +3861,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-roledescription",
@@ -3076,7 +3888,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-errormessage",
@@ -3096,7 +3915,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@aria-details",
@@ -3116,7 +3942,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@id",
@@ -3137,7 +3970,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@class",
@@ -3161,7 +4001,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@lang",
@@ -3181,7 +4028,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@xml:lang",
@@ -3212,7 +4066,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@label",
@@ -3232,7 +4093,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@xml:base",
@@ -3252,7 +4120,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@dir",
@@ -3277,7 +4152,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@data-catalog-idref",
@@ -3297,7 +4179,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@data-qti-suppress-tts",
@@ -3322,7 +4211,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@data-ssml",
@@ -3342,7 +4238,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@template-identifier",
@@ -3363,7 +4266,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@show-hide",
@@ -3387,7 +4297,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@identifier",
@@ -3408,7 +4325,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-block[TemplateBlockDType]/@data-*",
@@ -3431,7 +4355,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-condition",
@@ -3459,7 +4390,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-constraint",
@@ -3548,7 +4486,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-declaration",
@@ -3571,7 +4516,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-declaration/@identifier",
@@ -3589,10 +4541,17 @@
       "default": null,
       "declaredIn": "TemplateDeclarationDType",
       "specRef": "info§5.151.1#DataCharacteristic_TemplateDeclaration.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › Name (rename; existing/imported declarations only)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-declaration/@cardinality",
@@ -3618,7 +4577,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-declaration/@base-type",
@@ -3651,7 +4617,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-declaration/@param-variable",
@@ -3671,7 +4644,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-declaration/@math-variable",
@@ -3691,7 +4671,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-default",
@@ -3777,7 +4764,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0045"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-default/@template-identifier",
@@ -3798,7 +4792,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0045"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-else",
@@ -3826,7 +4827,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-else-if",
@@ -3918,7 +4926,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-if",
@@ -4010,7 +5025,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]",
@@ -4075,7 +5097,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@role",
@@ -4171,7 +5200,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-controls",
@@ -4191,7 +5227,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-describedby",
@@ -4211,7 +5254,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-flowto",
@@ -4231,7 +5281,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-label",
@@ -4251,7 +5308,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-labelledby",
@@ -4271,7 +5335,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-level",
@@ -4295,7 +5366,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-live",
@@ -4320,7 +5398,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-orientation",
@@ -4344,7 +5429,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-owns",
@@ -4364,7 +5456,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-hidden",
@@ -4384,7 +5483,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-activedescendant",
@@ -4404,7 +5510,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-atomic",
@@ -4424,7 +5537,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-autocomplete",
@@ -4450,7 +5570,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-busy",
@@ -4470,7 +5597,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-checked",
@@ -4496,7 +5630,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-disabled",
@@ -4516,7 +5657,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-expanded",
@@ -4541,7 +5689,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-haspopup",
@@ -4561,7 +5716,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-invalid",
@@ -4587,7 +5749,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-multiline",
@@ -4607,7 +5776,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-multiselectable",
@@ -4627,7 +5803,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-posinset",
@@ -4651,7 +5834,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-pressed",
@@ -4677,7 +5867,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-readonly",
@@ -4697,7 +5894,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-relevant",
@@ -4728,7 +5932,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-required",
@@ -4748,7 +5959,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-selected",
@@ -4773,7 +5991,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-setsize",
@@ -4793,7 +6018,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-sort",
@@ -4819,7 +6051,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-valuemax",
@@ -4839,7 +6078,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-valuemin",
@@ -4859,7 +6105,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-valuenow",
@@ -4879,7 +6132,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-valuetext",
@@ -4899,7 +6159,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-modal",
@@ -4919,7 +6186,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-current",
@@ -4949,7 +6223,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-placeholder",
@@ -4969,7 +6250,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-colcount",
@@ -4989,7 +6277,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-rowcount",
@@ -5009,7 +6304,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-colindex",
@@ -5029,7 +6331,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-rowindex",
@@ -5049,7 +6358,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-colspan",
@@ -5069,7 +6385,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-rowspan",
@@ -5089,7 +6412,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-keyshortcuts",
@@ -5109,7 +6439,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-roledescription",
@@ -5129,7 +6466,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-errormessage",
@@ -5149,7 +6493,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@aria-details",
@@ -5169,7 +6520,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@id",
@@ -5190,7 +6548,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@class",
@@ -5214,7 +6579,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@lang",
@@ -5234,7 +6606,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@xml:lang",
@@ -5265,7 +6644,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@label",
@@ -5285,7 +6671,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@xml:base",
@@ -5305,7 +6698,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@dir",
@@ -5330,7 +6730,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@data-catalog-idref",
@@ -5350,7 +6757,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@data-qti-suppress-tts",
@@ -5375,7 +6789,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@data-ssml",
@@ -5395,7 +6816,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@template-identifier",
@@ -5416,7 +6844,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@show-hide",
@@ -5440,7 +6875,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@identifier",
@@ -5461,7 +6903,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@data-*",
@@ -5484,7 +6933,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]",
@@ -5608,7 +7064,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@role",
@@ -5704,7 +7167,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-controls",
@@ -5724,7 +7194,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-describedby",
@@ -5744,7 +7221,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-flowto",
@@ -5764,7 +7248,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-label",
@@ -5784,7 +7275,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-labelledby",
@@ -5804,7 +7302,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-level",
@@ -5828,7 +7333,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-live",
@@ -5853,7 +7365,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-orientation",
@@ -5877,7 +7396,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-owns",
@@ -5897,7 +7423,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-hidden",
@@ -5917,7 +7450,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-activedescendant",
@@ -5937,7 +7477,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-atomic",
@@ -5957,7 +7504,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-autocomplete",
@@ -5983,7 +7537,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-busy",
@@ -6003,7 +7564,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-checked",
@@ -6029,7 +7597,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-disabled",
@@ -6049,7 +7624,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-expanded",
@@ -6074,7 +7656,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-haspopup",
@@ -6094,7 +7683,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-invalid",
@@ -6120,7 +7716,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-multiline",
@@ -6140,7 +7743,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-multiselectable",
@@ -6160,7 +7770,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-posinset",
@@ -6184,7 +7801,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-pressed",
@@ -6210,7 +7834,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-readonly",
@@ -6230,7 +7861,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-relevant",
@@ -6261,7 +7899,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-required",
@@ -6281,7 +7926,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-selected",
@@ -6306,7 +7958,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-setsize",
@@ -6326,7 +7985,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-sort",
@@ -6352,7 +8018,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-valuemax",
@@ -6372,7 +8045,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-valuemin",
@@ -6392,7 +8072,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-valuenow",
@@ -6412,7 +8099,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-valuetext",
@@ -6432,7 +8126,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-modal",
@@ -6452,7 +8153,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-current",
@@ -6482,7 +8190,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-placeholder",
@@ -6502,7 +8217,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-colcount",
@@ -6522,7 +8244,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-rowcount",
@@ -6542,7 +8271,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-colindex",
@@ -6562,7 +8298,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-rowindex",
@@ -6582,7 +8325,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-colspan",
@@ -6602,7 +8352,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-rowspan",
@@ -6622,7 +8379,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-keyshortcuts",
@@ -6642,7 +8406,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-roledescription",
@@ -6662,7 +8433,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-errormessage",
@@ -6682,7 +8460,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@aria-details",
@@ -6702,7 +8487,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@id",
@@ -6723,7 +8515,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@class",
@@ -6747,7 +8546,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@lang",
@@ -6767,7 +8573,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@xml:lang",
@@ -6798,7 +8611,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@label",
@@ -6818,7 +8638,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@xml:base",
@@ -6838,7 +8665,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@dir",
@@ -6863,7 +8697,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@data-catalog-idref",
@@ -6883,7 +8724,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@data-qti-suppress-tts",
@@ -6908,7 +8756,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@data-ssml",
@@ -6928,7 +8783,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@template-identifier",
@@ -6949,7 +8811,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@show-hide",
@@ -6973,7 +8842,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@identifier",
@@ -6994,7 +8870,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-inline[TemplateInlineDType]/@data-*",
@@ -7017,7 +8900,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     },
     {
       "id": "asi-3.0.1:qti-template-processing",
@@ -7045,7 +8935,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0045",
+          "0044"
+        ],
+        "stap": "6"
+      }
     }
   ]
 }

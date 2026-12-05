@@ -21,7 +21,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-adaptive-engine-ref/@identifier",
@@ -42,7 +50,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-adaptive-engine-ref/@href",
@@ -62,7 +78,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-adaptive-selection",
@@ -88,7 +112,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-adaptive-settings-ref",
@@ -109,7 +141,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-adaptive-settings-ref/@identifier",
@@ -130,7 +170,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-adaptive-settings-ref/@href",
@@ -150,7 +198,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item-ref",
@@ -176,10 +232,21 @@
       ],
       "attributeCount": 6,
       "specRef": "info§5.6#Data_AssessmentItemRef",
-      "uiLocation": null,
+      "uiLocation": "Test › Add questions dialog",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
+        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item-ref/@identifier",
@@ -197,10 +264,20 @@
       "default": null,
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.1#DataCharacteristic_AssessmentItemRef.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Test › Add questions (automatic); Properties › General › Identifier",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item-ref/@required",
@@ -217,10 +294,18 @@
       "default": "false",
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.2#DataCharacteristic_AssessmentItemRef.Attr_required",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › In section above › Required",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item-ref/@fixed",
@@ -237,10 +322,18 @@
       "default": "false",
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.3#DataCharacteristic_AssessmentItemRef.Attr_fixed",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › In section above › Fixed",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item-ref/@class",
@@ -264,7 +357,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item-ref/@href",
@@ -281,10 +382,20 @@
       "default": null,
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.5#DataCharacteristic_AssessmentItemRef.Attr_href",
-      "uiLocation": null,
+      "uiLocation": "Test › Add questions dialog (automatic relative href)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item-ref/@category",
@@ -305,10 +416,18 @@
       "default": null,
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › General › Category",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item-ref/@data-*",
@@ -331,7 +450,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section",
@@ -364,10 +491,21 @@
       ],
       "attributeCount": 7,
       "specRef": "info§4.2#Root_AssessmentSection",
-      "uiLocation": null,
+      "uiLocation": "Test › toolbar › Add section",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
+        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section/@identifier",
@@ -385,10 +523,18 @@
       "default": null,
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.1#RootCharacteristic_AssessmentSection.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › General › Identifier",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section/@required",
@@ -405,10 +551,18 @@
       "default": "false",
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.2#RootCharacteristic_AssessmentSection.Attr_required",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › In section above › Required",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section/@fixed",
@@ -425,10 +579,18 @@
       "default": "false",
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.3#RootCharacteristic_AssessmentSection.Attr_fixed",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › In section above › Fixed",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section/@title",
@@ -445,10 +607,18 @@
       "default": null,
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.4#RootCharacteristic_AssessmentSection.Attr_title",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › General › Title",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section/@class",
@@ -472,7 +642,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section/@visible",
@@ -489,10 +667,18 @@
       "default": null,
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.6#RootCharacteristic_AssessmentSection.Attr_visible",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Selection › Visible",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section/@keep-together",
@@ -509,10 +695,18 @@
       "default": "true",
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.7#RootCharacteristic_AssessmentSection.Attr_keep-together",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Selection › Keep together (when not visible)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section/@data-*",
@@ -535,7 +729,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section-ref",
@@ -557,7 +759,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section-ref/@identifier",
@@ -578,7 +788,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section-ref/@class",
@@ -602,7 +820,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section-ref/@href",
@@ -622,7 +848,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-section-ref/@data-*",
@@ -645,7 +879,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-test",
@@ -671,10 +913,20 @@
       "parents": [],
       "attributeCount": 5,
       "specRef": "info§4.4#Root_AssessmentTest",
-      "uiLocation": null,
+      "uiLocation": "File › New test / Start › Test (automatic)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-test/@identifier",
@@ -692,10 +944,18 @@
       "default": null,
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.1#RootCharacteristic_AssessmentTest.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › General › Identifier (test level)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-test/@title",
@@ -712,10 +972,20 @@
       "default": null,
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.2#RootCharacteristic_AssessmentTest.Attr_title",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › General › Title",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-test/@class",
@@ -739,7 +1009,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-test/@tool-name",
@@ -756,10 +1034,18 @@
       "default": null,
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.4#RootCharacteristic_AssessmentTest.Attr_tool-name",
-      "uiLocation": null,
+      "uiLocation": "File › New test (automatic)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-test/@tool-version",
@@ -776,10 +1062,18 @@
       "default": null,
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.5#RootCharacteristic_AssessmentTest.Attr_tool-version",
-      "uiLocation": null,
+      "uiLocation": "File › New test (automatic)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-test/@data-*",
@@ -802,7 +1096,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-branch-rule",
@@ -890,7 +1192,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-branch-rule/@target",
@@ -911,7 +1221,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-content-body[TestRubricBlockContentBodyDType]",
@@ -1001,7 +1319,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-exit-test",
@@ -1026,7 +1352,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-session-control",
@@ -1046,10 +1380,21 @@
       ],
       "attributeCount": 7,
       "specRef": "info§7.19#Derived_ItemSessionControl",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Per item (created when a setting is chosen)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
+        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-session-control/@max-attempts",
@@ -1066,10 +1411,20 @@
       "default": null,
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Per item › max-attempts",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-session-control/@show-feedback",
@@ -1086,10 +1441,20 @@
       "default": "false",
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.2#DerivedCharacteristic_ItemSessionControl.Attr_show-feedback",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Per item › show-feedback",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-session-control/@allow-review",
@@ -1106,10 +1471,18 @@
       "default": "true",
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.3#DerivedCharacteristic_ItemSessionControl.Attr_allow-review",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Per item › allow-review",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-session-control/@show-solution",
@@ -1126,10 +1499,18 @@
       "default": "false",
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.4#DerivedCharacteristic_ItemSessionControl.Attr_show-solution",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Per item › show-solution",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-session-control/@allow-comment",
@@ -1146,10 +1527,18 @@
       "default": "false",
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.5#DerivedCharacteristic_ItemSessionControl.Attr_allow-comment",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Per item › allow-comment",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-session-control/@allow-skipping",
@@ -1166,10 +1555,18 @@
       "default": "true",
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.6#DerivedCharacteristic_ItemSessionControl.Attr_allow-skipping",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Per item › allow-skipping",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-session-control/@validate-responses",
@@ -1186,10 +1583,18 @@
       "default": "false",
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.7#DerivedCharacteristic_ItemSessionControl.Attr_validate-responses",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Per item › validate-responses",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-metadata-ref",
@@ -1210,7 +1615,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-metadata-ref/@identifier",
@@ -1231,7 +1644,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-metadata-ref/@href",
@@ -1251,7 +1672,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-ordering",
@@ -1269,10 +1698,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.98#Data_Ordering",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Selection › Shuffle",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-ordering/@shuffle",
@@ -1289,10 +1726,18 @@
       "default": "false",
       "declaredIn": "OrderingDType",
       "specRef": "info§5.98.1#DataCharacteristic_Ordering.Attr_shuffle",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Selection › Shuffle",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-ordering/@{##other}*",
@@ -1349,7 +1794,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-else",
@@ -1377,7 +1830,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-else-if",
@@ -1469,7 +1930,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-if",
@@ -1561,7 +2030,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-processing",
@@ -1589,7 +2066,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-processing-fragment",
@@ -1621,7 +2106,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-pre-condition",
@@ -1709,7 +2202,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]",
@@ -1737,7 +2238,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@role",
@@ -1833,7 +2342,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-controls",
@@ -1853,7 +2370,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-describedby",
@@ -1873,7 +2398,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-flowto",
@@ -1893,7 +2426,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-label",
@@ -1913,7 +2454,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-labelledby",
@@ -1933,7 +2482,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-level",
@@ -1957,7 +2514,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-live",
@@ -1982,7 +2547,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-orientation",
@@ -2006,7 +2579,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-owns",
@@ -2026,7 +2607,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-hidden",
@@ -2046,7 +2635,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-activedescendant",
@@ -2066,7 +2663,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-atomic",
@@ -2086,7 +2691,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-autocomplete",
@@ -2112,7 +2725,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-busy",
@@ -2132,7 +2753,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-checked",
@@ -2158,7 +2787,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-disabled",
@@ -2178,7 +2815,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-expanded",
@@ -2203,7 +2848,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-haspopup",
@@ -2223,7 +2876,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-invalid",
@@ -2249,7 +2910,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-multiline",
@@ -2269,7 +2938,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-multiselectable",
@@ -2289,7 +2966,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-posinset",
@@ -2313,7 +2998,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-pressed",
@@ -2339,7 +3032,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-readonly",
@@ -2359,7 +3060,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-relevant",
@@ -2390,7 +3099,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-required",
@@ -2410,7 +3127,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-selected",
@@ -2435,7 +3160,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-setsize",
@@ -2455,7 +3188,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-sort",
@@ -2481,7 +3222,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-valuemax",
@@ -2501,7 +3250,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-valuemin",
@@ -2521,7 +3278,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-valuenow",
@@ -2541,7 +3306,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-valuetext",
@@ -2561,7 +3334,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-modal",
@@ -2581,7 +3362,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-current",
@@ -2611,7 +3400,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-placeholder",
@@ -2631,7 +3428,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-colcount",
@@ -2651,7 +3456,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-rowcount",
@@ -2671,7 +3484,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-colindex",
@@ -2691,7 +3512,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-rowindex",
@@ -2711,7 +3540,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-colspan",
@@ -2731,7 +3568,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-rowspan",
@@ -2751,7 +3596,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-keyshortcuts",
@@ -2771,7 +3624,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-roledescription",
@@ -2791,7 +3652,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-errormessage",
@@ -2811,7 +3680,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@aria-details",
@@ -2831,7 +3708,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@id",
@@ -2852,7 +3737,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@class",
@@ -2876,7 +3769,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@lang",
@@ -2896,7 +3797,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@xml:lang",
@@ -2927,7 +3836,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@label",
@@ -2947,7 +3864,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@xml:base",
@@ -2967,7 +3892,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@dir",
@@ -2992,7 +3925,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@data-catalog-idref",
@@ -3012,7 +3953,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@data-qti-suppress-tts",
@@ -3037,7 +3986,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@data-ssml",
@@ -3057,7 +4014,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@view",
@@ -3089,7 +4054,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@use",
@@ -3126,7 +4099,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]/@data-*",
@@ -3149,7 +4130,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-selection",
@@ -3167,10 +4156,18 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.129#Data_Selection",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Selection › Choose n",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-selection/@select",
@@ -3187,10 +4184,18 @@
       "default": null,
       "declaredIn": "SelectionDType",
       "specRef": "info§5.129.1#DataCharacteristic_Selection.Attr_select",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Selection › Choose n",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-selection/@with-replacement",
@@ -3207,10 +4212,18 @@
       "default": "false",
       "declaredIn": "SelectionDType",
       "specRef": "info§5.129.2#DataCharacteristic_Selection.Attr_with-replacement",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Selection › With replacement",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-selection/@{##other}*",
@@ -3265,10 +4278,20 @@
       ],
       "attributeCount": 5,
       "specRef": "info§5.159#Data_TestPart",
-      "uiLocation": null,
+      "uiLocation": "Test › toolbar › Add part (new test has one)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-part/@identifier",
@@ -3286,10 +4309,18 @@
       "default": null,
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.1#DataCharacteristic_TestPart.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › General › Identifier",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-part/@title",
@@ -3306,10 +4337,18 @@
       "default": null,
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.2#DataCharacteristic_TestPart.Attr_title",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › General › Title",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-part/@class",
@@ -3333,7 +4372,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-part/@navigation-mode",
@@ -3354,10 +4401,18 @@
       "default": null,
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.4#DataCharacteristic_TestPart.Attr_navigation-mode",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › General › Navigation",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-part/@submission-mode",
@@ -3378,10 +4433,18 @@
       "default": null,
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › General › Submission",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-part/@data-*",
@@ -3404,7 +4467,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-time-limits",
@@ -3425,10 +4496,18 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.40#Derived_TimeLimits",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Time (created when a limit is set)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-time-limits/@min-time",
@@ -3449,10 +4528,18 @@
       "default": null,
       "declaredIn": "TimeLimitsDType",
       "specRef": "info§7.40.1#DerivedCharacteristic_TimeLimits.Attr_min-time",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Time › Minimum time (minutes)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-time-limits/@max-time",
@@ -3473,10 +4560,18 @@
       "default": null,
       "declaredIn": "TimeLimitsDType",
       "specRef": "info§7.40.2#DerivedCharacteristic_TimeLimits.Attr_max-time",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Time › Maximum time (minutes)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-time-limits/@allow-late-submission",
@@ -3493,10 +4588,18 @@
       "default": "false",
       "declaredIn": "TimeLimitsDType",
       "specRef": "info§7.40.3#DerivedCharacteristic_TimeLimits.Attr_allow-late-submission",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Time › Allow late submission",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-usagedata-ref",
@@ -3517,7 +4620,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-usagedata-ref/@identifier",
@@ -3538,7 +4649,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-usagedata-ref/@href",
@@ -3558,7 +4677,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0015"
+        ],
+        "stap": "8",
+        "note": "ADR 0046 bp 5: plek uit kaart.md, nog uit te werken bij de bouw"
+      }
     },
     {
       "id": "asi-3.0.1:qti-variable-mapping",
@@ -3579,7 +4706,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-variable-mapping/@source-identifier",
@@ -3600,7 +4735,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-variable-mapping/@target-identifier",
@@ -3621,7 +4764,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-weight",
@@ -3642,7 +4793,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-weight/@identifier",
@@ -3663,7 +4822,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     },
     {
       "id": "asi-3.0.1:qti-weight/@value",
@@ -3683,7 +4850,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0046",
+          "0036",
+          "0037"
+        ],
+        "stap": "8"
+      }
     }
   ]
 }

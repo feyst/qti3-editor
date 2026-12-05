@@ -22,10 +22,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.24#Data_Calculator",
-      "uiLocation": null,
+      "uiLocation": "Page › Tools line › Materials dialog › Calculator",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-calculator-info",
@@ -46,10 +57,19 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.80#Data_ItemFileInfo",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Calculator › File",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-calculator-info/@mime-type",
@@ -70,10 +90,19 @@
       "default": null,
       "declaredIn": "ItemFileInfoDType",
       "specRef": "info§5.80.1#DataCharacteristic_ItemFileInfo.Attr_mime-type",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Calculator › File type",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-calculator-info/@label",
@@ -90,10 +119,19 @@
       "default": null,
       "declaredIn": "ItemFileInfoDType",
       "specRef": "info§5.80.2#DataCharacteristic_ItemFileInfo.Attr_label",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Calculator › Label",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-calculator-type",
@@ -120,10 +158,21 @@
       },
       "attributeCount": 0,
       "specRef": "info§5.24.1#DataAttribute_Calculator_qti-calculator-type",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Calculator › Kind",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-card",
@@ -145,10 +194,20 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.26#Data_Card",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 › Alternatives / Add to glossary / Translate; Properties › Accessibility › Alternatives; picture › Long description",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::alternatives for a paragraph and the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > text alternatives, the language of the card, and an own support ext:name"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-card/@support",
@@ -194,10 +253,19 @@
       "default": null,
       "declaredIn": "CardDType",
       "specRef": "info§5.26.1#DataCharacteristic_Card.Attr_support",
-      "uiLocation": null,
+      "uiLocation": "Catalog dialog › Kind of alternative (incl. own ext:name)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > text alternatives, the language of the card, and an own support ext:name"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-card/@xml:lang",
@@ -225,10 +293,19 @@
       "default": null,
       "declaredIn": "CardDType",
       "specRef": "info§5.26.2#DataCharacteristic_Card.Attr_language",
-      "uiLocation": null,
+      "uiLocation": "Catalog dialog › Language of the alternative",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > text alternatives, the language of the card, and an own support ext:name"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-card-entry",
@@ -249,10 +326,20 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.27#Data_CardEntry",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 on words › Translate › one row per language",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::translate a word: one entry per language with xml:lang and one default",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › translate (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > writes one entry per language with xml:lang and one default, in the same catalog as the glossary"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-card-entry/@xml:lang",
@@ -280,10 +367,19 @@
       "default": null,
       "declaredIn": "CardEntryDType",
       "specRef": "info§5.27.1#DataCharacteristic_CardEntry.Attr_language",
-      "uiLocation": null,
+      "uiLocation": "Translate dialog › Language",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › translate (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > writes one entry per language with xml:lang and one default, in the same catalog as the glossary"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-card-entry/@default",
@@ -300,10 +396,19 @@
       "default": "false",
       "declaredIn": "CardEntryDType",
       "specRef": "info§5.27.2#DataCharacteristic_CardEntry.Attr_default",
-      "uiLocation": null,
+      "uiLocation": "Translate dialog › Default",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › translate (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > the default is one of the languages: choosing another moves it (CAT-02)"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-card-entry/@data-*",
@@ -326,7 +431,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-catalog",
@@ -346,10 +458,19 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.28#Data_Catalog",
-      "uiLocation": null,
+      "uiLocation": "Automatic on the first card of a block/word/picture (catalog dialogs)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > a sign language video is a card with qti-file-href, the type taken from the file; catalog is alt-p1"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-catalog/@id",
@@ -367,10 +488,19 @@
       "default": null,
       "declaredIn": "CatalogDType",
       "specRef": "info§5.28.1#DataCharacteristic_Catalog.Attr_id",
-      "uiLocation": null,
+      "uiLocation": "Automatic (proposed unique id, e.g. alt-p1)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > a sign language video is a card with qti-file-href, the type taken from the file; catalog is alt-p1"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-catalog-info",
@@ -400,10 +530,20 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.29#Data_CatalogInfo",
-      "uiLocation": null,
+      "uiLocation": "Automatic on the first card (Shift+F10 › glossary/translate/alternatives; Properties › Accessibility › Alternatives)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::Shift+F10 on words: glossary, then focus is back in the page and the XML has one catalog",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › glossary (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > Add to the glossary writes one catalog and links every place of the word"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-companion-materials-info",
@@ -427,10 +567,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.33#Data_CompanionMaterialsInfo",
-      "uiLocation": null,
+      "uiLocation": "Page › Tools line › Materials dialog (automatic container)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-description",
@@ -453,10 +604,21 @@
       },
       "attributeCount": 0,
       "specRef": "info§5.24.2#DataAttribute_Calculator_qti-description",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Calculator/Rule/Protractor › Description",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-digital-material",
@@ -477,10 +639,21 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.80#Data_ItemFileInfo",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Digital material",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-digital-material/@mime-type",
@@ -501,10 +674,21 @@
       "default": null,
       "declaredIn": "ItemFileInfoDType",
       "specRef": "info§5.80.1#DataCharacteristic_ItemFileInfo.Attr_mime-type",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Digital material › File type",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-digital-material/@label",
@@ -521,10 +705,21 @@
       "default": null,
       "declaredIn": "ItemFileInfoDType",
       "specRef": "info§5.80.2#DataCharacteristic_ItemFileInfo.Attr_label",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Digital material › Label",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-file-href[FileHrefCardDType]",
@@ -546,10 +741,19 @@
       },
       "attributeCount": 1,
       "specRef": "info§7.15#Derived_FileHrefCard",
-      "uiLocation": null,
+      "uiLocation": "Catalog dialog › File (alternative as a file, e.g. sign language video)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > a sign language video is a card with qti-file-href, the type taken from the file; catalog is alt-p1"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-file-href[FileHrefCardDType]/@mime-type",
@@ -570,10 +774,19 @@
       "default": null,
       "declaredIn": "FileHrefCardDType",
       "specRef": "info§7.15.1#DerivedCharacteristic_FileHrefCard.Attr_mime-type",
-      "uiLocation": null,
+      "uiLocation": "Catalog dialog › File type (proposed from the file)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > a sign language video is a card with qti-file-href, the type taken from the file; catalog is alt-p1"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-file-href[FileHrefDType]",
@@ -596,10 +809,21 @@
       },
       "attributeCount": 0,
       "specRef": "info§7.14#Derived_FileHref",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Calculator/Digital material › File",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-html-content",
@@ -686,10 +910,19 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.63#Data_HTMLContent",
-      "uiLocation": null,
+      "uiLocation": "Catalog dialogs › Text / Definition / Translation (automatic wrapper)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › glossary (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > Add to the glossary writes one catalog and links every place of the word"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-html-content/@xml:lang",
@@ -720,7 +953,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-html-content/@data-*",
@@ -743,7 +983,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-increment-si",
@@ -764,10 +1011,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.70#Data_IncrementSI",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor › System SI",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-increment-us",
@@ -788,10 +1046,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.71#Data_IncrementUS",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor › System US",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-major-increment[RadialSIValueDType]",
@@ -812,10 +1081,21 @@
       },
       "attributeCount": 1,
       "specRef": "info§7.31#Derived_RadialSIValue",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor › Major increment (protractor SI)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-major-increment[RadialSIValueDType]/@unit",
@@ -835,10 +1115,21 @@
       "default": null,
       "declaredIn": "RadialSIValueDType",
       "specRef": "info§7.31.1#DerivedCharacteristic_RadialSIValue.Attr_unit",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor › Major increment unit (protractor SI)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-major-increment[RadialUSValueDType]",
@@ -859,10 +1150,21 @@
       },
       "attributeCount": 1,
       "specRef": "info§7.32#Derived_RadialUSValue",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor › Major increment (protractor US)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-major-increment[RadialUSValueDType]/@unit",
@@ -884,10 +1186,21 @@
       "default": null,
       "declaredIn": "RadialUSValueDType",
       "specRef": "info§7.32.1#DerivedCharacteristic_RadialUSValue.Attr_unit",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor › Major increment unit (protractor US)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-major-increment[SILinearValueDType]",
@@ -908,10 +1221,21 @@
       },
       "attributeCount": 1,
       "specRef": "info§7.35#Derived_SILinearValue",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › Major increment (ruler SI)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-major-increment[SILinearValueDType]/@unit",
@@ -934,10 +1258,21 @@
       "default": null,
       "declaredIn": "SILinearValueDType",
       "specRef": "info§7.35.1#DerivedCharacteristic_SILinearValue.Attr_unit",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › Major increment unit (ruler SI)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-major-increment[USLinearValueDType]",
@@ -958,10 +1293,21 @@
       },
       "attributeCount": 1,
       "specRef": "info§7.42#Derived_USLinearValue",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › Major increment (ruler US)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-major-increment[USLinearValueDType]/@unit",
@@ -984,10 +1330,21 @@
       "default": null,
       "declaredIn": "USLinearValueDType",
       "specRef": "info§7.42.1#DerivedCharacteristic_USLinearValue.Attr_unit",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › Major increment unit (ruler US)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-minimum-length",
@@ -1009,10 +1366,22 @@
       },
       "attributeCount": 0,
       "specRef": "info§5.127.1#DataAttribute_SIRuleSystem_qti-minimum-length",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › Length",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > a ruler with a length that is not a whole number is refused",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-minor-increment[RadialSIValueDType]",
@@ -1033,10 +1402,21 @@
       },
       "attributeCount": 1,
       "specRef": "info§7.31#Derived_RadialSIValue",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor › Minor increment, optional (protractor SI)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-minor-increment[RadialSIValueDType]/@unit",
@@ -1056,10 +1436,21 @@
       "default": null,
       "declaredIn": "RadialSIValueDType",
       "specRef": "info§7.31.1#DerivedCharacteristic_RadialSIValue.Attr_unit",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor › Minor increment unit (protractor SI)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-minor-increment[RadialUSValueDType]",
@@ -1080,10 +1471,21 @@
       },
       "attributeCount": 1,
       "specRef": "info§7.32#Derived_RadialUSValue",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor › Minor increment, optional (protractor US)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-minor-increment[RadialUSValueDType]/@unit",
@@ -1105,10 +1507,21 @@
       "default": null,
       "declaredIn": "RadialUSValueDType",
       "specRef": "info§7.32.1#DerivedCharacteristic_RadialUSValue.Attr_unit",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor › Minor increment unit (protractor US)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-minor-increment[SILinearValueDType]",
@@ -1129,10 +1542,21 @@
       },
       "attributeCount": 1,
       "specRef": "info§7.35#Derived_SILinearValue",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › Minor increment, optional (ruler SI)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-minor-increment[SILinearValueDType]/@unit",
@@ -1155,10 +1579,21 @@
       "default": null,
       "declaredIn": "SILinearValueDType",
       "specRef": "info§7.35.1#DerivedCharacteristic_SILinearValue.Attr_unit",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › Minor increment unit (ruler SI)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-minor-increment[USLinearValueDType]",
@@ -1179,10 +1614,21 @@
       },
       "attributeCount": 1,
       "specRef": "info§7.42#Derived_USLinearValue",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › Minor increment, optional (ruler US)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-minor-increment[USLinearValueDType]/@unit",
@@ -1205,10 +1651,21 @@
       "default": null,
       "declaredIn": "USLinearValueDType",
       "specRef": "info§7.42.1#DerivedCharacteristic_USLinearValue.Attr_unit",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › Minor increment unit (ruler US)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-physical-material",
@@ -1229,10 +1686,21 @@
       },
       "attributeCount": 0,
       "specRef": "info§5.33.5#DataAttribute_CompanionMaterialsInfo_qti-physical-material",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Physical material",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-protractor",
@@ -1254,10 +1722,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.110#Data_Protractor",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Protractor",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-resource-icon",
@@ -1280,10 +1759,21 @@
       },
       "attributeCount": 0,
       "specRef": "info§7.41#Derived_URL",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Calculator/Digital › Icon",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rule",
@@ -1305,10 +1795,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.126#Data_Rule",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rule-system-si",
@@ -1330,10 +1831,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.127#Data_SIRuleSystem",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › System SI",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "asi-3.0.1:qti-rule-system-us",
@@ -1355,10 +1867,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.164#Data_USRuleSystem",
-      "uiLocation": null,
+      "uiLocation": "Materials dialog › Ruler › System US",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0043",
+          "0050"
+        ],
+        "stap": "7/9"
+      }
     },
     {
       "id": "external:ssml:audio",
@@ -1449,7 +1972,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:break",
@@ -1540,7 +2070,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:emphasis",
@@ -1631,7 +2168,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:mark",
@@ -1722,7 +2266,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:p",
@@ -1813,7 +2364,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:phoneme",
@@ -1904,7 +2462,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:prosody",
@@ -1995,7 +2560,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:s",
@@ -2086,7 +2658,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:say-as",
@@ -2177,7 +2756,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:speak",
@@ -2268,7 +2854,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:sub",
@@ -2359,7 +2952,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "external:ssml:voice",
@@ -2450,7 +3050,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043"
+        ],
+        "stap": "7",
+        "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      }
     },
     {
       "id": "asi-3.0.1:schematron/RULE_SET_ARIA_ROLES_1",
@@ -2468,10 +3075,21 @@
         "[RULE ARIA ROLE 1b: Assertion 1] The 'h1' tag may have an ARIA role value of 'heading' or 'tab' or 'presentation' only."
       ],
       "specRef": "bind-3.0.1#SchematronRules",
-      "uiLocation": null,
+      "uiLocation": "Problems panel (F8 / status bar) › ARIA-01, ARIA-02",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "packages/qti-model/test/validation/rules.generated.test.ts::ARIA-01",
+        "packages/qti-model/test/validation/rules.generated.test.ts::ARIA-02"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0005",
+          "0007"
+        ],
+        "stap": "11",
+        "note": "problemenlijst"
+      }
     },
     {
       "id": "vocab:data-qti-a11y-content-role",
@@ -2481,10 +3099,17 @@
       "token": "data-qti-a11y-content-role",
       "section": "1.1.1.5 Data-attribute = data-qti-a11y-content-role",
       "specRef": "vocab§1.1.1.5#data-attribute-data-qti-a11y-content-role",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › This text is",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0043",
+          "0047"
+        ],
+        "stap": "7"
+      }
     },
     {
       "id": "vocab:data-qti-aria-*",
@@ -2495,10 +3120,17 @@
       "section": "1.1.1.4 Data-attribute = data-qti-aria-*",
       "pattern": true,
       "specRef": "vocab§1.1.1.4#data-attribute-data-qti-aria",
-      "uiLocation": null,
+      "uiLocation": "Properties › Accessibility › All ARIA attributes",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0043",
+          "0047"
+        ],
+        "stap": "7"
+      }
     },
     {
       "id": "vocab:qti-keyword-emphasis",
@@ -2511,7 +3143,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043",
+          "0047"
+        ],
+        "stap": "7"
+      }
     },
     {
       "id": "vocab:qti-visually-hidden",
@@ -2521,10 +3160,17 @@
       "token": "qti-visually-hidden",
       "section": "1.1.1.2 Class = qti-visually-hidden",
       "specRef": "vocab§1.1.1.2#class-qti-visually-hidden",
-      "uiLocation": null,
+      "uiLocation": "Properties › Look (curated class)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0043",
+          "0047"
+        ],
+        "stap": "7"
+      }
     },
     {
       "id": "impl:data-reading-type",
@@ -2537,7 +3183,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0043",
+          "0047"
+        ],
+        "stap": "7"
+      }
     }
   ]
 }

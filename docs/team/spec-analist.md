@@ -139,7 +139,19 @@
 - ADR 0013 aanvulling (2026-12-05, besluit lead optie a): ongeldig binnengekomen inhoud verliesvrij
   bewaren en terugschrijven, XSD-fout met Remove, export geblokkeerd; nooit voor eigen output.
 
+- Dekkingsmatrix bijgewerkt (2026-12-05, opdracht lead): `spec/coverage/*.json` en `report.md`.
+  - generate-inventory.mjs bewaart nu ook `design` en `note` per rij en `shared` in index.json.
+  - Gebouwde UI per rij (uiLocation, tests, status gebouwd/getest) uit drie survey-agents (scratchpad
+    matrix/built-{A,B,C,shared}.json, merge.py); vocabulaire en constraints zelf (klassenkiezer
+    PageProperties, problemenpaneel via de schematron-bron van de catalogusregels).
+  - `design` {adr, stap} op elke rij uit de besloten ADR's (0012–0051); niet-gebouwd = status ontwerp.
+  - `shared` (118 generieke controls, ADR 0008) met `scope`: bereik is vaak deels (geen ARIA/id op
+    interacties, marks, li/td).
+  - Nieuwe uitzondering ADR 0051 (scope ui) op 11 afgeleide qtim-rijen (toolVendor/scoringMode niet).
+  - Stand: getest 724, gebouwd 194, ontwerp 7200, uitzondering 48. Coverage-test groen.
+
 **Bezig**: niets.
 
-**Volgende stap**: wachten op model-validatie (DECL-03); wachten op de lead (jury stap 10) en model-validatie (AUTH-19, CAT-04 bouwen;
-catalog.test rood tot dan). Nummering: ADR 0049 noemt de dekkingsaudit-rijen 8/9 "7 en 8".
+**Volgende stap**: wachten op model-validatie (DECL-03, AUTH-19, CAT-04; catalog.test rood tot dan) en de
+jury van stap 11. Bij de bouw van stap 8–10 de matrix opnieuw laten surveyen (zelfde brief, scratchpad
+matrix/merge.py als voorbeeld). Nummering: ADR 0049 noemt de dekkingsaudit-rijen 8/9 "7 en 8".

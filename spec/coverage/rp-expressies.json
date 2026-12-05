@@ -142,10 +142,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › AND()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-any-n",
@@ -287,10 +295,18 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.4#Data_AnyN",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ANYN()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-any-n/@min",
@@ -319,10 +335,18 @@
       "default": null,
       "declaredIn": "AnyNDType",
       "specRef": "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › ANYN() min:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-any-n/@max",
@@ -351,10 +375,18 @@
       "default": null,
       "declaredIn": "AnyNDType",
       "specRef": "info§5.4.2#DataCharacteristic_AnyN.Attr_max",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › ANYN() max:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-base-value",
@@ -435,10 +467,20 @@
       },
       "attributeCount": 1,
       "specRef": "info§7.7#Derived_BaseValue",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › literal or VALUE()",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::a formula typed in the bar ends up in the XML as a float; Ctrl+Z takes it back"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-base-value/@base-type",
@@ -468,10 +510,20 @@
       "default": null,
       "declaredIn": "BaseValueDType",
       "specRef": "info§7.7.1#DerivedCharacteristic_BaseValue.Attr_base-type",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › literal or VALUE() literal type or VALUE(\"..\", type)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::a formula typed in the bar ends up in the XML as a float; Ctrl+Z takes it back"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-container-size",
@@ -614,10 +666,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › COUNT()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-contains",
@@ -759,10 +819,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › CONTAINS()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-correct",
@@ -840,10 +908,20 @@
       ],
       "attributeCount": 1,
       "specRef": "info§7.10#Derived_Correct",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › CORRECT()",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-correct/@identifier",
@@ -861,10 +939,18 @@
       "default": null,
       "declaredIn": "CorrectDType",
       "specRef": "info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › CORRECT() CORRECT(X)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-custom-operator",
@@ -1007,10 +1093,17 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.37#Data_CustomOperator",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › CUSTOM()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0049",
+          "0034"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-custom-operator/@class",
@@ -1028,10 +1121,17 @@
       "default": null,
       "declaredIn": "CustomOperatorDType",
       "specRef": "info§5.37.1#DataCharacteristic_CustomOperator.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › CUSTOM() class:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0049",
+          "0034"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-custom-operator/@definition",
@@ -1048,10 +1148,17 @@
       "default": null,
       "declaredIn": "CustomOperatorDType",
       "specRef": "info§5.37.2#DataCharacteristic_CustomOperator.Attr_definition",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › CUSTOM() definition:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0049",
+          "0034"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-custom-operator/@{##other}*",
@@ -1074,7 +1181,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0049",
+          "0034"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-default",
@@ -1152,10 +1266,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§7.12#Derived_Default",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › DEFAULT()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-default/@identifier",
@@ -1173,10 +1295,18 @@
       "default": null,
       "declaredIn": "DefaultDType",
       "specRef": "info§7.12.1#DerivedCharacteristic_Default.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › DEFAULT() DEFAULT(X)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-delete",
@@ -1319,10 +1449,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › REMOVE()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-divide",
@@ -1465,10 +1603,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › / / DIVIDE()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-duration-gte",
@@ -1610,10 +1756,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › DURATIONGTE()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-duration-lt",
@@ -1755,10 +1909,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › DURATIONLT()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-equal",
@@ -1900,10 +2062,18 @@
       ],
       "attributeCount": 4,
       "specRef": "info§5.46#Data_Equal",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › EQUAL()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-equal/@tolerance-mode",
@@ -1925,10 +2095,18 @@
       "default": "exact",
       "declaredIn": "EqualDType",
       "specRef": "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › EQUAL() tolerance-mode:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-equal/@tolerance",
@@ -1957,10 +2135,18 @@
       "default": null,
       "declaredIn": "EqualDType",
       "specRef": "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › EQUAL() tolerance:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-equal/@include-lower-bound",
@@ -1977,10 +2163,18 @@
       "default": "true",
       "declaredIn": "EqualDType",
       "specRef": "info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › EQUAL() include-lower-bound:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-equal/@include-upper-bound",
@@ -1997,10 +2191,18 @@
       "default": "true",
       "declaredIn": "EqualDType",
       "specRef": "info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › EQUAL() include-upper-bound:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-equal-rounded",
@@ -2142,10 +2344,18 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.47#Data_EqualRounded",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › EQUALROUNDED()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-equal-rounded/@rounding-mode",
@@ -2166,10 +2376,18 @@
       "default": "significantFigures",
       "declaredIn": "EqualRoundedDType",
       "specRef": "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › EQUALROUNDED() rounding-mode:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-equal-rounded/@figures",
@@ -2198,10 +2416,18 @@
       "default": null,
       "declaredIn": "EqualRoundedDType",
       "specRef": "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › EQUALROUNDED() figures:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-exit-response",
@@ -2223,10 +2449,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › Insert Exit",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-field-value",
@@ -2369,10 +2603,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.53#Data_FieldValue",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › FIELD()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-field-value/@field-identifier",
@@ -2390,10 +2632,18 @@
       "default": null,
       "declaredIn": "FieldValueDType",
       "specRef": "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › FIELD() field-identifier:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-gcd",
@@ -2536,10 +2786,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › GCD()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-gt",
@@ -2681,10 +2939,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › >",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-gte",
@@ -2826,10 +3092,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › >=",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-index",
@@ -2972,10 +3246,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.72#Data_Index",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › INDEX()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-index/@n",
@@ -3000,10 +3282,18 @@
       "default": null,
       "declaredIn": "IndexDType",
       "specRef": "info§5.72.1#DataCharacteristic_Index.Attr_n",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › INDEX() n:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-inside",
@@ -3145,10 +3435,18 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.75#Data_Inside",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › INSIDE()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-inside/@shape",
@@ -3172,10 +3470,18 @@
       "default": null,
       "declaredIn": "InsideDType",
       "specRef": "info§5.75.1#DataCharacteristic_Inside.Attr_shape",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › INSIDE() shape:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-inside/@coords",
@@ -3196,10 +3502,18 @@
       "default": null,
       "declaredIn": "InsideDType",
       "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › INSIDE() coords:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-integer-divide",
@@ -3342,10 +3656,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › QUOTIENT()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-integer-modulus",
@@ -3488,10 +3810,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › MOD()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-integer-to-float",
@@ -3634,10 +3964,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › TOFLOAT()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-is-null",
@@ -3779,10 +4117,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ISNULL()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-lcm",
@@ -3925,10 +4271,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › LCM()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-lookup-outcome-value",
@@ -4023,7 +4377,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-lookup-outcome-value/@identifier",
@@ -4044,7 +4406,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-lt",
@@ -4186,10 +4556,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › <",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-lte",
@@ -4331,10 +4709,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › <=",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-map-response",
@@ -4412,10 +4798,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§7.22#Derived_MapResponse",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › POINTS()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-map-response/@identifier",
@@ -4433,10 +4827,18 @@
       "default": null,
       "declaredIn": "MapResponseDType",
       "specRef": "info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › POINTS() POINTS(X)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-map-response-point",
@@ -4514,10 +4916,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§7.22#Derived_MapResponse",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › AREAPOINTS()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-map-response-point/@identifier",
@@ -4535,10 +4945,18 @@
       "default": null,
       "declaredIn": "MapResponseDType",
       "specRef": "info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › AREAPOINTS() AREAPOINTS(X)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-match",
@@ -4680,10 +5098,20 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › = / MATCH()",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-math-constant",
@@ -4761,10 +5189,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§7.24#Derived_MathConstant",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PI()/E()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-math-constant/@name",
@@ -4785,10 +5221,18 @@
       "default": null,
       "declaredIn": "MathConstantDType",
       "specRef": "info§7.24.1#DerivedCharacteristic_MathConstant.Attr_name",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › PI()/E() PI()/E()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-math-operator",
@@ -4931,10 +5375,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.91#Data_MathOperator",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › SIN()/LOG()/ABS()… (name fixed by function)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-math-operator/@name",
@@ -4981,10 +5433,18 @@
       "default": null,
       "declaredIn": "MathOperatorDType",
       "specRef": "info§5.91.1#DataCharacteristic_MathOperator.Attr_name",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › SIN()/LOG()/ABS()… function name",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-max",
@@ -5127,10 +5587,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › MAX()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-member",
@@ -5272,10 +5740,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ISIN()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-min",
@@ -5418,10 +5894,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › MIN()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-multiple",
@@ -5564,10 +6048,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.83#Data_Logic0toMany",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › LIST()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-not",
@@ -5709,10 +6201,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › NOT()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-null",
@@ -5790,10 +6290,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§6.9.19#AbstractAttribute_ExpressionGroup_qti-null",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › NULL()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-correct",
@@ -5874,7 +6382,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-correct/@section-identifier",
@@ -5895,7 +6411,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-correct/@include-category",
@@ -5919,7 +6443,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-correct/@exclude-category",
@@ -5943,7 +6475,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-incorrect",
@@ -6024,7 +6564,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-incorrect/@section-identifier",
@@ -6045,7 +6593,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-incorrect/@include-category",
@@ -6069,7 +6625,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-incorrect/@exclude-category",
@@ -6093,7 +6657,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-presented",
@@ -6174,7 +6746,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-presented/@section-identifier",
@@ -6195,7 +6775,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-presented/@include-category",
@@ -6219,7 +6807,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-presented/@exclude-category",
@@ -6243,7 +6839,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-responded",
@@ -6324,7 +6928,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-responded/@section-identifier",
@@ -6345,7 +6957,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-responded/@include-category",
@@ -6369,7 +6989,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-responded/@exclude-category",
@@ -6393,7 +7021,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-selected",
@@ -6474,7 +7110,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-selected/@section-identifier",
@@ -6495,7 +7139,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-selected/@include-category",
@@ -6519,7 +7171,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-number-selected/@exclude-category",
@@ -6543,7 +7203,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-or",
@@ -6685,10 +7353,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › OR()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-ordered",
@@ -6831,10 +7507,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.83#Data_Logic0toMany",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ORDEREDLIST()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-maximum",
@@ -6915,7 +7599,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-maximum/@section-identifier",
@@ -6936,7 +7628,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-maximum/@include-category",
@@ -6960,7 +7660,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-maximum/@exclude-category",
@@ -6984,7 +7692,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-maximum/@outcome-identifier",
@@ -7005,7 +7721,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-maximum/@weight-identifier",
@@ -7026,7 +7750,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-minimum",
@@ -7107,7 +7839,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-minimum/@section-identifier",
@@ -7128,7 +7868,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-minimum/@include-category",
@@ -7152,7 +7900,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-minimum/@exclude-category",
@@ -7176,7 +7932,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-minimum/@outcome-identifier",
@@ -7197,7 +7961,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-minimum/@weight-identifier",
@@ -7218,7 +7990,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-pattern-match",
@@ -7360,10 +8140,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.104#Data_PatternMatch",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PATTERNMATCH()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-pattern-match/@pattern",
@@ -7392,10 +8180,18 @@
       "default": null,
       "declaredIn": "PatternMatchDType",
       "specRef": "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › PATTERNMATCH() pattern:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-power",
@@ -7538,10 +8334,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ^ / POWER()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-product",
@@ -7684,10 +8488,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › * / PRODUCT()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-random",
@@ -7830,10 +8642,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PICK()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-random-float",
@@ -7911,10 +8731,18 @@
       ],
       "attributeCount": 2,
       "specRef": "info§7.33#Derived_RandomFloat",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › RAND()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-random-float/@min",
@@ -7943,10 +8771,18 @@
       "default": "0",
       "declaredIn": "RandomFloatDType",
       "specRef": "info§7.33.1#DerivedCharacteristic_RandomFloat.Attr_min",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › RAND() min:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-random-float/@max",
@@ -7975,10 +8811,18 @@
       "default": null,
       "declaredIn": "RandomFloatDType",
       "specRef": "info§7.33.2#DerivedCharacteristic_RandomFloat.Attr_max",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › RAND() max:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-random-integer",
@@ -8056,10 +8900,18 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.34#Derived_RandomInteger",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › RANDBETWEEN()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-random-integer/@min",
@@ -8088,10 +8940,18 @@
       "default": "0",
       "declaredIn": "RandomIntegerDType",
       "specRef": "info§7.34.1#DerivedCharacteristic_RandomInteger.Attr_min",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › RANDBETWEEN() min:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-random-integer/@max",
@@ -8120,10 +8980,18 @@
       "default": null,
       "declaredIn": "RandomIntegerDType",
       "specRef": "info§7.34.2#DerivedCharacteristic_RandomInteger.Attr_max",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › RANDBETWEEN() max:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-random-integer/@step",
@@ -8152,10 +9020,18 @@
       "default": "1",
       "declaredIn": "RandomIntegerDType",
       "specRef": "info§7.34.3#DerivedCharacteristic_RandomInteger.Attr_step",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › RANDBETWEEN() step:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-repeat",
@@ -8298,10 +9174,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.113#Data_Repeat",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › REPEAT()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-repeat/@number-repeats",
@@ -8326,10 +9210,18 @@
       "default": null,
       "declaredIn": "RepeatDType",
       "specRef": "info§5.113.1#DataCharacteristic_Repeat.Attr_number-repeats",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › REPEAT() number-repeats:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-condition",
@@ -8355,10 +9247,22 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.114#Data_ResponseCondition",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › Insert If (Ctrl+Shift+I wraps)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
+        "apps/web/e2e/scoring-view.spec.ts::keys: arrows move the selection, Alt+Shift+Down moves a rule, Delete removes it, Ctrl+Shift+I wraps",
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::Edit rules myself writes the template out: no template attribute, a response condition"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-else",
@@ -8383,10 +9287,20 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.116#Data_ResponseElse",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › Insert Otherwise",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-else-if",
@@ -8475,10 +9389,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.117#Data_ResponseIf",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › Insert Else if",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-if",
@@ -8567,10 +9489,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.117#Data_ResponseIf",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › Insert If + formula bar condition",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
+        "apps/web/e2e/scoring-view.spec.ts::keys: arrows move the selection, Alt+Shift+Down moves a rule, Delete removes it, Ctrl+Shift+I wraps"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-processing",
@@ -8596,10 +9529,21 @@
       ],
       "attributeCount": 2,
       "specRef": "info§4.6#Root_ResponseProcessing",
-      "uiLocation": null,
+      "uiLocation": "Automatic on insert (template or standard form); Scoring › Rules",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
+        "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-processing/@template",
@@ -8616,10 +9560,21 @@
       "default": null,
       "declaredIn": "ResponseProcessingDType",
       "specRef": "info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template",
-      "uiLocation": null,
+      "uiLocation": "Automatic (one question → match_correct/map_response/map_response_point); removed by Scoring › Edit rules myself",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Ctrl+Shift+4 opens it; the layer bar names the template; Points says how the question is scored",
+        "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-processing/@template-location",
@@ -8639,7 +9594,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-processing-fragment",
@@ -8668,10 +9631,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.118#Data_ResponseProcessingFragment",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › Insert Group (fragment)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-round",
@@ -8814,10 +9785,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ROUND()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-round-to",
@@ -8960,10 +9939,18 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.119#Data_RoundTo",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ROUNDTO()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-round-to/@rounding-mode",
@@ -8984,10 +9971,18 @@
       "default": null,
       "declaredIn": "RoundToDType",
       "specRef": "info§5.119.1#DataCharacteristic_RoundTo.Attr_rounding-mode",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › ROUNDTO() rounding-mode:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-round-to/@figures",
@@ -9016,10 +10011,18 @@
       "default": null,
       "declaredIn": "RoundToDType",
       "specRef": "info§5.119.2#DataCharacteristic_RoundTo.Attr_figures",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › ROUNDTO() figures:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-set-outcome-value",
@@ -9111,10 +10114,20 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.130#Data_SetValue",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › Insert Set",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-set-outcome-value/@identifier",
@@ -9132,10 +10145,20 @@
       "default": null,
       "declaredIn": "SetValueDType",
       "specRef": "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar target select",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stats-operator",
@@ -9278,10 +10301,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.136#Data_StatsOperator",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › AVERAGE()/VAR.S()… (name fixed by function)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stats-operator/@name",
@@ -9305,10 +10336,18 @@
       "default": null,
       "declaredIn": "StatsOperatorDType",
       "specRef": "info§5.136.1#DataCharacteristic_StatsOperator.Attr_name",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › AVERAGE()/VAR.S()… function name",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-string-match",
@@ -9450,10 +10489,18 @@
       ],
       "attributeCount": 2,
       "specRef": "info§5.138#Data_StringMatch",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › STRINGMATCH()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-string-match/@case-sensitive",
@@ -9470,10 +10517,18 @@
       "default": null,
       "declaredIn": "StringMatchDType",
       "specRef": "info§5.138.1#DataCharacteristic_StringMatch.Attr_case-sensitive",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › STRINGMATCH() case-sensitive:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-string-match/@substring",
@@ -9490,10 +10545,18 @@
       "default": "false",
       "declaredIn": "StringMatchDType",
       "specRef": "info§5.138.2#DataCharacteristic_StringMatch.Attr_substring",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › STRINGMATCH() substring: (deprecated, warning)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-substring",
@@ -9635,10 +10698,18 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.139#Data_Substring",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PARTOF()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-substring/@case-sensitive",
@@ -9655,10 +10726,18 @@
       "default": null,
       "declaredIn": "SubstringDType",
       "specRef": "info§5.139.1#DataCharacteristic_Substring.Attr_case-sensitive",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › PARTOF() case-sensitive:",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-subtract",
@@ -9801,10 +10880,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › - / SUBTRACT()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-sum",
@@ -9927,10 +11014,20 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.94#Data_NumericLogic1toMany",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › + / SUM()",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-variables",
@@ -10011,7 +11108,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-variables/@section-identifier",
@@ -10032,7 +11137,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-variables/@include-category",
@@ -10056,7 +11169,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-variables/@exclude-category",
@@ -10080,7 +11201,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-variables/@variable-identifier",
@@ -10101,7 +11230,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-variables/@weight-identifier",
@@ -10122,7 +11259,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-test-variables/@base-type",
@@ -10155,7 +11300,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-truncate",
@@ -10298,10 +11451,18 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › TRUNC()",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-variable",
@@ -10379,10 +11540,20 @@
       ],
       "attributeCount": 2,
       "specRef": "info§7.47#Derived_Variable",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › name or VARIABLE()",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-variable/@identifier",
@@ -10400,10 +11571,20 @@
       "default": null,
       "declaredIn": "VariableDType",
       "specRef": "info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › formula bar › name or VARIABLE() variable name",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-variable/@weight-identifier",
@@ -10424,7 +11605,15 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0018",
+          "0029"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:schematron/RULE_SET_GENERAL_1",
@@ -10442,10 +11631,21 @@
         "[RULE GENERAL 1a: Assertion 3] The expression qti-test-variables must NOT be used in ResponseProcessing."
       ],
       "specRef": "bind-3.0.1#SchematronRules",
-      "uiLocation": null,
+      "uiLocation": "Problems panel (F8 / status bar) › EXPR-02, RP-01",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "packages/qti-model/test/validation/rules.generated.test.ts::EXPR-02",
+        "packages/qti-model/test/validation/rules.generated.test.ts::RP-01"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0005",
+          "0007"
+        ],
+        "stap": "11",
+        "note": "problemenlijst"
+      }
     }
   ]
 }

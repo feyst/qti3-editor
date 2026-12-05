@@ -9,65 +9,66 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 0.0% (0/7668)**, **tests 9.6% (743/7705)**.
+Elements and attributes together: **UI 87.7% (6717/7657)**, **tests 33.3% (2565/7705)**.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
 |---|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 0.0% (0/15) | 76.5% (13/17) | 0.0% (0/56) | 47.5% (28/59) |
-| Interacties en hun kind-elementen | 0.0% (0/41) | 51.2% (21/41) | 0.0% (0/2045) | 2.7% (56/2050) |
-| Response processing en expressietaal | 0.0% (0/73) | 100.0% (73/73) | 0.0% (0/72) | 54.2% (39/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/80) | 2.5% (2/80) | 0.0% (0/4357) | 5.5% (239/4363) |
-| Feedback (modal, block, inline, test) | 0.0% (0/8) | 50.0% (4/8) | 0.0% (0/194) | 9.8% (19/194) |
-| Templates (declaraties, processing, template-content) | 0.0% (0/18) | 72.2% (13/18) | 0.0% (0/253) | 13.0% (33/253) |
-| Toets (test, test part, sections, outcome processing) | 0.0% (0/27) | 66.7% (18/27) | 0.0% (0/117) | 10.9% (13/119) |
-| Stimulus | 0.0% (0/3) | 33.3% (1/3) | 0.0% (0/67) | 1.5% (1/67) |
-| Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/42) | 9.5% (4/42) | 0.0% (0/21) | 14.3% (3/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/98) | 74.4% (87/117) | 0.0% (0/81) | 93.8% (76/81) |
+| Item (declaraties, item body, stylesheets) | 73.3% (11/15) | 82.4% (14/17) | 51.8% (29/56) | 59.3% (35/59) |
+| Interacties en hun kind-elementen | 92.7% (38/41) | 92.7% (38/41) | 88.2% (1804/2045) | 29.1% (596/2050) |
+| Response processing en expressietaal | 87.7% (64/73) | 100.0% (73/73) | 51.4% (37/72) | 62.5% (45/72) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 63.8% (51/80) | 35.0% (28/80) | 93.9% (4092/4357) | 29.7% (1296/4363) |
+| Feedback (modal, block, inline, test) | 25.0% (2/8) | 62.5% (5/8) | 88.1% (171/194) | 30.9% (60/194) |
+| Templates (declaraties, processing, template-content) | 0.0% (0/18) | 72.2% (13/18) | 87.4% (221/253) | 33.6% (85/253) |
+| Toets (test, test part, sections, outcome processing) | 29.6% (8/27) | 74.1% (20/27) | 74.4% (87/117) | 24.4% (29/119) |
+| Stimulus | 0.0% (0/3) | 33.3% (1/3) | 80.6% (54/67) | 23.9% (16/67) |
+| Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 71.4% (30/42) | 85.7% (18/21) | 85.7% (18/21) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/87) | 74.4% (87/117) | 0.0% (0/81) | 93.8% (76/81) |
 
 ## Attributes without shared coverage (own coverage only)
 
 | Category | UI | Tests |
 |---|---:|---:|
-| Item (declaraties, item body, stylesheets) | 0.0% (0/56) | 47.5% (28/59) |
-| Interacties en hun kind-elementen | 0.0% (0/2045) | 2.7% (56/2050) |
-| Response processing en expressietaal | 0.0% (0/72) | 54.2% (39/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4357) | 5.5% (239/4363) |
-| Feedback (modal, block, inline, test) | 0.0% (0/194) | 9.8% (19/194) |
-| Templates (declaraties, processing, template-content) | 0.0% (0/253) | 13.0% (33/253) |
-| Toets (test, test part, sections, outcome processing) | 0.0% (0/117) | 10.9% (13/119) |
+| Item (declaraties, item body, stylesheets) | 51.8% (29/56) | 59.3% (35/59) |
+| Interacties en hun kind-elementen | 6.5% (132/2045) | 6.6% (136/2050) |
+| Response processing en expressietaal | 51.4% (37/72) | 62.5% (45/72) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.6% (27/4357) | 6.0% (261/4363) |
+| Feedback (modal, block, inline, test) | 3.1% (6/194) | 10.8% (21/194) |
+| Templates (declaraties, processing, template-content) | 0.4% (1/253) | 13.0% (33/253) |
+| Toets (test, test part, sections, outcome processing) | 27.4% (32/117) | 13.4% (16/119) |
 | Stimulus | 0.0% (0/67) | 1.5% (1/67) |
-| Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/21) | 14.3% (3/21) |
+| Catalog, companion materials, SSML, toegankelijkheid | 85.7% (18/21) | 85.7% (18/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 0.0% (0/81) | 93.8% (76/81) |
 
 ## Constraints (Schematron) and vocabulary
 
 | Category | Constraints UI | Constraints tests | Vocabulary UI | Vocabulary tests |
 |---|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 0.0% (0/2) | 100.0% (2/2) | - (0/0) | - (0/0) |
-| Interacties en hun kind-elementen | 0.0% (0/44) | 100.0% (44/44) | 0.0% (0/51) | 7.8% (4/51) |
-| Response processing en expressietaal | 0.0% (0/1) | 100.0% (1/1) | - (0/0) | - (0/0) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.0% (0/4) | 100.0% (4/4) | 0.0% (0/351) | 0.0% (0/351) |
+| Item (declaraties, item body, stylesheets) | 100.0% (2/2) | 100.0% (2/2) | - (0/0) | - (0/0) |
+| Interacties en hun kind-elementen | 100.0% (44/44) | 100.0% (44/44) | 54.9% (28/51) | 39.2% (20/51) |
+| Response processing en expressietaal | 100.0% (1/1) | 100.0% (1/1) | - (0/0) | - (0/0) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (4/4) | 100.0% (4/4) | 99.4% (349/351) | 99.4% (349/351) |
 | Feedback (modal, block, inline, test) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Templates (declaraties, processing, template-content) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Toets (test, test part, sections, outcome processing) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Stimulus | - (0/0) | - (0/0) | 0.0% (0/2) | 0.0% (0/2) |
-| Catalog, companion materials, SSML, toegankelijkheid | 0.0% (0/1) | 100.0% (1/1) | 0.0% (0/5) | 0.0% (0/5) |
+| Catalog, companion materials, SSML, toegankelijkheid | 100.0% (1/1) | 100.0% (1/1) | 60.0% (3/5) | 0.0% (0/5) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 1896; linked to at least one matrix row: 1756.
-- References to a section without a matrix row, in tests that link to no row at all: 50.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 27.
+- Tests that name a spec reference: 1962; linked to at least one matrix row: 1769.
+- References to a section without a matrix row, in tests that link to no row at all: 70.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 30.
 - References that match no matrix row (typo or stale anchor): 3.
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 negative: manifest LOM covers the union of the languages of all documents; empty xml:lang does not count)`
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 negative: resource LOM without language, and with only one of two languages used)`
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 positive: LOM lists every language the item uses (case-insensitive); no LOM record: no report)`
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 5 test refs, 3 distinct anchors.
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 6 test refs, 4 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (3 tests)
   - `info§2.11.1.2#Derived_Variable` (1 tests)
+  - `info§5.88#Data_Img` (1 tests)
   - `info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response` (1 tests)
 
 ## Exceptions
@@ -78,7 +79,8 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 - ADR 0011, scope ui: 11 row(s). aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3.
 - ADR 0014, scope ui: 5 row(s). target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI.
 - ADR 0015, scope ui: 21 row(s). AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI.
+- ADR 0051, scope ui: 11 row(s). QTI-metadata (qtim:*) wordt bij export uit het item afgeleid en alleen-lezen getoond; alleen toolVendor en scoringMode zijn met de hand in te stellen (ADR 0051 rij 8, ADR 0015 punt 10). Lezen en bewaren blijft verplicht.
 
 ## Status (all rows)
 
-todo: 8166
+getest: 724, ontwerp: 7200, gebouwd: 194, todo: 48

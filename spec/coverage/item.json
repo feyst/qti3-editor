@@ -18,10 +18,20 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.4#Derived_AreaMapEntry",
-      "uiLocation": null,
+      "uiLocation": "Select point / Position object › scoring area per correct point (T or double click)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
+        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-area-map-entry/@shape",
@@ -45,10 +55,19 @@
       "default": null,
       "declaredIn": "AreaMapEntryDType",
       "specRef": "info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape",
-      "uiLocation": null,
+      "uiLocation": "Select point / Position object › scoring area (circle drawn around the point)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-area-map-entry/@coords",
@@ -69,10 +88,20 @@
       "default": null,
       "declaredIn": "AreaMapEntryDType",
       "specRef": "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
-      "uiLocation": null,
+      "uiLocation": "Properties › Select point › Move inside; Position object › Close enough",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Close enough: the tolerance is the radius of the one circle entry"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-area-map-entry/@mapped-value",
@@ -89,10 +118,19 @@
       "default": null,
       "declaredIn": "AreaMapEntryDType",
       "specRef": "info§7.4.3#DerivedCharacteristic_AreaMapEntry.Attr_mapped-value",
-      "uiLocation": null,
+      "uiLocation": "Select point / Position object › scoring area (automatic, ADR 0030)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-area-mapping",
@@ -112,10 +150,20 @@
       ],
       "attributeCount": 3,
       "specRef": "info§5.5#Data_AreaMapping",
-      "uiLocation": null,
+      "uiLocation": "Properties/Page › Select point, Position object › correct point (automatic)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
+        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-area-mapping/@lower-bound",
@@ -135,7 +183,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-area-mapping/@upper-bound",
@@ -152,10 +207,19 @@
       "default": null,
       "declaredIn": "AreaMappingDType",
       "specRef": "info§5.5.2#DataCharacteristic_AreaMapping.Attr_upper-bound",
-      "uiLocation": null,
+      "uiLocation": "Select point / Position object › correct point (automatic 1)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-area-mapping/@default-value",
@@ -172,10 +236,19 @@
       "default": "0",
       "declaredIn": "AreaMappingDType",
       "specRef": "info§5.5.3#DataCharacteristic_AreaMapping.Attr_default-value",
-      "uiLocation": null,
+      "uiLocation": "Select point / Position object › correct point (automatic 0)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item",
@@ -205,10 +278,19 @@
       "parents": [],
       "attributeCount": 8,
       "specRef": "info§4.1#Root_AssessmentItem",
-      "uiLocation": null,
+      "uiLocation": "File › New item (automatic)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/shell.test.tsx::the Item tab attributes end up on qti-assessment-item"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0012",
+          "0038"
+        ],
+        "stap": "1"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item/@identifier",
@@ -226,10 +308,17 @@
       "default": null,
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "File › New item (automatic, item-<n>)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0012",
+          "0038"
+        ],
+        "stap": "1"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item/@title",
@@ -246,10 +335,20 @@
       "default": null,
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.2#RootCharacteristic_AssessmentItem.Attr_title",
-      "uiLocation": null,
+      "uiLocation": "Properties › Item › Title",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/shell.test.tsx::the Item tab attributes end up on qti-assessment-item",
+        "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0012",
+          "0038"
+        ],
+        "stap": "1"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item/@label",
@@ -266,10 +365,19 @@
       "default": null,
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.3#RootCharacteristic_AssessmentItem.Attr_label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Item › Label",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0012",
+          "0038"
+        ],
+        "stap": "1"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item/@xml:lang",
@@ -297,10 +405,20 @@
       "default": null,
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language",
-      "uiLocation": null,
+      "uiLocation": "Properties › Item › Language (also Accessibility check › Set language)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/a11y/check.test.tsx::Set language needs a choice, never guesses, and writes the item language (AUTH-16)",
+        "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0012",
+          "0038"
+        ],
+        "stap": "1"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item/@tool-name",
@@ -317,10 +435,19 @@
       "default": null,
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.5#RootCharacteristic_AssessmentItem.Attr_tool-name",
-      "uiLocation": null,
+      "uiLocation": "Properties › Item › More options › Tool name",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0012",
+          "0038"
+        ],
+        "stap": "1"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item/@tool-version",
@@ -337,10 +464,19 @@
       "default": null,
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.6#RootCharacteristic_AssessmentItem.Attr_tool-version",
-      "uiLocation": null,
+      "uiLocation": "Properties › Item › More options › Tool version",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0012",
+          "0038"
+        ],
+        "stap": "1"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item/@adaptive",
@@ -357,10 +493,20 @@
       "default": "false",
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive",
-      "uiLocation": null,
+      "uiLocation": "Properties › Item › Adaptive (also End attempt › answer again)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/interactionProps/endAttempt.test.tsx::the adaptive mirror writes adaptive on the item and the scoring follows",
+        "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0012",
+          "0038"
+        ],
+        "stap": "1"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item/@time-dependent",
@@ -377,10 +523,19 @@
       "default": null,
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.8#RootCharacteristic_AssessmentItem.Attr_time-dependent",
-      "uiLocation": null,
+      "uiLocation": "Properties › Item › More options › Time dependent",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0012",
+          "0038"
+        ],
+        "stap": "1"
+      }
     },
     {
       "id": "asi-3.0.1:qti-assessment-item/@data-*",
@@ -403,7 +558,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0012",
+          "0038"
+        ],
+        "stap": "1"
+      }
     },
     {
       "id": "asi-3.0.1:qti-context-declaration",
@@ -427,7 +589,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-context-declaration/@identifier",
@@ -445,10 +614,17 @@
       "default": null,
       "declaredIn": "ContextDeclarationDType",
       "specRef": "info§5.34.1#DataCharacteristic_ContextDeclaration.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › Name (rename; existing/imported declarations only)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-context-declaration/@cardinality",
@@ -474,7 +650,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-context-declaration/@base-type",
@@ -507,7 +690,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-correct-response",
@@ -527,10 +717,20 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.35#Data_CorrectResponse",
-      "uiLocation": null,
+      "uiLocation": "Properties › question › Correct answer / Mark correct",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/interactionProps/choice.test.tsx::Correct answer is the same key as Mark correct",
+        "apps/web/src/shell/interactionProps/slider.test.tsx::correct value and a range write the key and keep the middle for the response"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-correct-response/@interpretation",
@@ -550,7 +750,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-default-value",
@@ -573,10 +780,20 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.41#Data_DefaultValue",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › Start value; Properties › Slider › Start; Variables › MAXSCORE",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
+        "apps/web/src/shell/interactionProps/slider.test.tsx::bounds, step, answer type, start, look: each control writes its attribute"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-default-value/@interpretation",
@@ -596,7 +813,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-interpolation-table",
@@ -619,7 +843,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-interpolation-table/@default-value",
@@ -639,7 +870,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-interpolation-table-entry",
@@ -660,7 +898,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-interpolation-table-entry/@source-value",
@@ -680,7 +925,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-interpolation-table-entry/@include-boundary",
@@ -700,7 +952,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-interpolation-table-entry/@target-value",
@@ -720,7 +979,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-body",
@@ -788,10 +1054,16 @@
       ],
       "attributeCount": 6,
       "specRef": "info§5.79#Data_ItemBody",
-      "uiLocation": null,
+      "uiLocation": "Page (automatic, item body of every item)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-body/@id",
@@ -812,7 +1084,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-body/@class",
@@ -836,7 +1114,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-body/@xml:lang",
@@ -867,7 +1151,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-body/@label",
@@ -887,7 +1177,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-body/@dir",
@@ -912,7 +1208,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-item-body/@data-catalog-idref",
@@ -932,7 +1234,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-map-entry",
@@ -950,10 +1258,20 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.21#Derived_MapEntry",
-      "uiLocation": null,
+      "uiLocation": "Properties › Text entry › accepted answers (one entry per answer)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
+        "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-map-entry/@map-key",
@@ -970,10 +1288,19 @@
       "default": null,
       "declaredIn": "MapEntryDType",
       "specRef": "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key",
-      "uiLocation": null,
+      "uiLocation": "Properties › Text entry › accepted answers",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-map-entry/@mapped-value",
@@ -990,10 +1317,19 @@
       "default": null,
       "declaredIn": "MapEntryDType",
       "specRef": "info§7.21.2#DerivedCharacteristic_MapEntry.Attr_mapped-value",
-      "uiLocation": null,
+      "uiLocation": "Properties › Text entry › accepted answers (automatic 1)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-map-entry/@case-sensitive",
@@ -1010,10 +1346,20 @@
       "default": "false",
       "declaredIn": "MapEntryDType",
       "specRef": "info§7.21.3#DerivedCharacteristic_MapEntry.Attr_case-sensitive",
-      "uiLocation": null,
+      "uiLocation": "Properties › Text entry › Ignore capitals",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
+        "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-mapping",
@@ -1033,10 +1379,20 @@
       ],
       "attributeCount": 3,
       "specRef": "info§5.88#Data_Mapping",
-      "uiLocation": null,
+      "uiLocation": "Properties › Text entry › several answers or Ignore capitals (automatic)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
+        "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-mapping/@lower-bound",
@@ -1056,7 +1412,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-mapping/@upper-bound",
@@ -1076,7 +1439,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-mapping/@default-value",
@@ -1093,10 +1463,19 @@
       "default": "0",
       "declaredIn": "MappingDType",
       "specRef": "info§5.88.3#DataCharacteristic_Mapping.Attr_default-value",
-      "uiLocation": null,
+      "uiLocation": "Properties › Text entry › accepted answers (automatic 0)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-match-table",
@@ -1262,10 +1641,20 @@
       ],
       "attributeCount": 11,
       "specRef": "info§4.5#Root_OutcomeDeclaration",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › New result (also SCORE/MAXSCORE automatic)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@identifier",
@@ -1283,10 +1672,20 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.1#RootCharacteristic_OutcomeDeclaration.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › New result name / Name",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@cardinality",
@@ -1309,10 +1708,17 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › New result › Cardinality",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@base-type",
@@ -1342,10 +1748,19 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › New result › Type",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@view",
@@ -1374,10 +1789,19 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.4#RootCharacteristic_OutcomeDeclaration.Attr_view",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › Shown to",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@interpretation",
@@ -1397,7 +1821,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@long-interpretation",
@@ -1417,7 +1848,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@normal-maximum",
@@ -1438,10 +1876,20 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › Normal maximum; Properties › question › Points",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)",
+        "apps/web/src/shell/interactionProps/ScoringChoice.test.tsx::who scores, the highest score and the instructions for the scorer"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@normal-minimum",
@@ -1458,10 +1906,17 @@
       "default": "0.0",
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › Normal minimum",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@mastery-value",
@@ -1478,10 +1933,17 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › Mastery value",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@external-scored",
@@ -1502,10 +1964,19 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored",
-      "uiLocation": null,
+      "uiLocation": "Properties › question › Scoring › Who scores",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/interactionProps/ScoringChoice.test.tsx::who scores, the highest score and the instructions for the scorer"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@variable-identifier-ref",
@@ -1526,7 +1997,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-declaration",
@@ -1549,10 +2027,19 @@
       ],
       "attributeCount": 3,
       "specRef": "info§5.115#Data_ResponseDeclaration",
-      "uiLocation": null,
+      "uiLocation": "Insert › question (automatic)",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/interaction-inline.spec.ts::Enter opens the popover, Delete removes the object and its declaration"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-declaration/@identifier",
@@ -1570,10 +2057,17 @@
       "default": null,
       "declaredIn": "ResponseDeclarationDType",
       "specRef": "info§5.115.1#DataCharacteristic_ResponseDeclaration.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › question (automatic)",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-declaration/@cardinality",
@@ -1596,10 +2090,17 @@
       "default": null,
       "declaredIn": "ResponseDeclarationDType",
       "specRef": "info§5.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality",
-      "uiLocation": null,
+      "uiLocation": "Insert › question (automatic); Properties › PCI › How many",
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "gebouwd",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-response-declaration/@base-type",
@@ -1629,10 +2130,19 @@
       "default": null,
       "declaredIn": "ResponseDeclarationDType",
       "specRef": "info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type",
-      "uiLocation": null,
+      "uiLocation": "Properties › Text entry/Slider › Answer is; Properties › PCI › Hands back",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/src/shell/interactionProps/slider.test.tsx::bounds, step, answer type, start, look: each control writes its attribute"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stylesheet",
@@ -1664,7 +2174,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stylesheet/@href",
@@ -1684,7 +2200,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stylesheet/@type",
@@ -1708,7 +2230,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stylesheet/@media",
@@ -1728,7 +2256,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-stylesheet/@title",
@@ -1748,7 +2282,13 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0019"
+        ],
+        "stap": "2"
+      }
     },
     {
       "id": "asi-3.0.1:qti-value",
@@ -1770,10 +2310,20 @@
       },
       "attributeCount": 2,
       "specRef": "info§7.46#Derived_Value",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › Start value; Properties › question › Correct answer",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
+        "apps/web/src/shell/interactionProps/choice.test.tsx::Correct answer is the same key as Mark correct"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-value/@field-identifier",
@@ -1794,7 +2344,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:qti-value/@base-type",
@@ -1827,7 +2384,14 @@
       "uiLocation": null,
       "modelPath": null,
       "tests": [],
-      "status": "todo"
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0034",
+          "0023"
+        ],
+        "stap": "4"
+      }
     },
     {
       "id": "asi-3.0.1:schematron/RULE_SET_SPECIFIC_CLASS_OUTCOMEDEC",
@@ -1844,10 +2408,20 @@
         "[RULE SPECIFIC CLASS OUTCOMEDEC 1: Assertion 2] The mastery-value attribute value must not be greater than the normal-maximum value."
       ],
       "specRef": "bind-3.0.1#SchematronRules",
-      "uiLocation": null,
+      "uiLocation": "Problems panel (F8 / status bar) › OUTCOME-01",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "packages/qti-model/test/validation/rules.generated.test.ts::OUTCOME-01"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0005",
+          "0007"
+        ],
+        "stap": "11",
+        "note": "problemenlijst"
+      }
     },
     {
       "id": "asi-3.0.1:schematron/RULE_SET_SPECIFIC_CLASS_RESPONSEDEC",
@@ -1865,10 +2439,20 @@
         "[RULE 2 SPECIFIC CLASS RESPONSEDEC: Assertion 1] The value of the cardinality attribute for the response variable is inconsistent with the value of the max-choices attribute for the associated ChoiceInteraction."
       ],
       "specRef": "bind-3.0.1#SchematronRules",
-      "uiLocation": null,
+      "uiLocation": "Problems panel (F8 / status bar) › BIND-03",
       "modelPath": null,
-      "tests": [],
-      "status": "todo"
+      "tests": [
+        "packages/qti-model/test/validation/rules.generated.test.ts::BIND-03"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0005",
+          "0007"
+        ],
+        "stap": "11",
+        "note": "problemenlijst"
+      }
     }
   ]
 }
