@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
+import { GlossaryText, glossaryOf } from './GlossaryText';
 import {
   OTHER_NEEDS,
   PRESETS,
@@ -221,17 +222,19 @@ export function SimulateDialog({ doc, onClose }: { doc: Doc; onClose: () => void
           <ol className="qe-a11y-blocks" data-simulate-blocks>
             {result.blocks.map((b) => (
               <li key={b.index} data-simulate-block={b.index}>
-                <p>{blockText(b.element)}</p>
-                {b.cards.map((c, i) => (
-                  <p key={i} className="qe-a11y-hint" data-simulate-card={c.support}>
-                    <strong>{kindName(c.support)}</strong>
-                    {c.word !== ''
-                      ? ` (${editorT('a11y.simulate.forWord', { word: c.word })})`
-                      : ''}
-                    {': '}
-                    {c.text !== '' ? c.text : editorT('a11y.simulate.file', { file: c.file })}
-                  </p>
-                ))}
+                <GlossaryText text={blockText(b.element)} entries={glossaryOf(b.cards)} />
+                {b.cards
+                  .filter((c) => !(c.support === 'glossary-on-screen' && c.word !== ''))
+                  .map((c, i) => (
+                    <p key={i} className="qe-a11y-hint" data-simulate-card={c.support}>
+                      <strong>{kindName(c.support)}</strong>
+                      {c.word !== ''
+                        ? ` (${editorT('a11y.simulate.forWord', { word: c.word })})`
+                        : ''}
+                      {': '}
+                      {c.text !== '' ? c.text : editorT('a11y.simulate.file', { file: c.file })}
+                    </p>
+                  ))}
                 {p.reader !== '' ? (
                   <p className="qe-a11y-hint" data-simulate-spoken>
                     <strong>{editorT('a11y.simulate.spoken')}</strong>

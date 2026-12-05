@@ -153,6 +153,35 @@ test('alternatives table: filter and simulate PNP', async ({ page }) => {
 });
 
 for (const mode of MODES) {
+  test(`glossary word is a button that opens its definition in Simulate PNP, axe (${mode.name})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia(mode.media);
+    await itemWithWords(page);
+    await selectText(page, 'average speed');
+    await press(page, 'Shift+F10');
+    await page.locator('[data-object-menu] [data-item-id="a11y.glossary"]').click();
+    const dialog = page.locator('[data-dialog-id="catalog-glossary"]');
+    await dialog
+      .locator('[data-control-id="catalog.glossary.definition"]')
+      .fill('How far you go in one hour.');
+    await dialog.locator('[data-button-id="ok"]').click();
+    await expect(dialog).toBeHidden();
+    await page.locator('[data-simulate-open]').click();
+    const sim = page.locator('[data-dialog-id="simulate-pnp"]');
+    await sim.locator('[data-simulate-support="glossary-on-screen"]').check();
+    const word = sim.locator('[data-glossary-word]').first();
+    await expect(word).toHaveAttribute('aria-expanded', 'false');
+    await word.click();
+    await expect(word).toHaveAttribute('aria-expanded', 'true');
+    await expect(sim.locator('[data-glossary-definition]').first()).toContainText(
+      'How far you go in one hour.',
+    );
+    await expectNoAxeViolations(page, `${mode.name}: glossary word in simulate`);
+  });
+}
+
+for (const mode of MODES) {
   test(`axe, ${mode.name}: the catalog dialogs and the tools dialog`, async ({ page }) => {
     test.slow(); // five dialogs and an axe run each; WebKit under load needs more than 30 s
     await page.emulateMedia(mode.media);

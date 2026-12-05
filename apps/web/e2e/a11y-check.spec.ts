@@ -1,9 +1,11 @@
 import { expect, test, type Page } from './fixtures';
 import {
+  expectFocusNotBody,
   expectNoAxeViolations,
   insertPicture,
   newItem,
   openApp,
+  openItemXml,
   pasteInto,
   press,
 } from './helpers';
@@ -83,5 +85,26 @@ test.describe('Accessibility check', () => {
     await press(page, 'F7');
     await expect(page.locator('[data-finding="CAT-04"]')).toHaveCount(0);
     await expectNoAxeViolations(page, 'check with an alternative');
+  });
+
+  test('CAT-04: a card without content is a warning with "Edit the alternative", which opens the dialog (info§5.26)', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await openItemXml(
+      page,
+      `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i1" title="T" time-dependent="false" xml:lang="en">
+  <qti-item-body><p>One</p><p data-catalog-idref="cat1">Two</p></qti-item-body>
+  <qti-catalog-info><qti-catalog id="cat1"><qti-card support="transcript"/></qti-catalog></qti-catalog-info>
+</qti-assessment-item>`,
+    );
+    await press(page, 'F7');
+    const finding = page.locator('[data-finding="CAT-04"]');
+    await expect(finding).toBeVisible();
+    await expectNoAxeViolations(page, 'check with an empty card');
+    await finding.getByRole('button', { name: /Edit the alternative/ }).click();
+    await expect(page.locator('[data-dialog-id="catalog-alternative"]')).toBeVisible();
+    await expectFocusNotBody(page, 'edit the alternative');
   });
 });

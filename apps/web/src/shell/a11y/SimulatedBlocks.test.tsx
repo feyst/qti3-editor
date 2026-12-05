@@ -65,9 +65,17 @@ describe('Simulate PNP as components (ADR 0043, Simulate PNP, info§5.26 to §5.
 
     expect(supportsInItem(t.item()).map((s) => s.support)).toEqual(['glossary-on-screen']);
     const shown = t.view(<SimulatedBlocks doc={t.doc()} supports={['glossary-on-screen']} />);
-    expect(
-      shown.container.querySelector('[data-simulated-card="glossary-on-screen"]')?.textContent,
-    ).toContain('How fast on average');
+    // The word is a button that opens its definition (ADR 0052, from design A).
+    const word = must(shown.container.querySelector<HTMLButtonElement>('[data-glossary-word]'));
+    expect(word.getAttribute('aria-expanded')).toBe('false');
+    expect(shown.container.querySelector('[data-glossary-definition]')).toBeNull();
+    fireEvent.click(word);
+    expect(word.getAttribute('aria-expanded')).toBe('true');
+    expect(shown.container.querySelector('[data-glossary-definition]')?.textContent).toContain(
+      'How fast on average',
+    );
+    fireEvent.click(word);
+    expect(shown.container.querySelector('[data-glossary-definition]')).toBeNull();
     cleanup();
     const none = t.view(<SimulatedBlocks doc={t.doc()} supports={['sign-language']} />);
     expect(none.container.querySelector('[data-simulated-card]')).toBeNull();

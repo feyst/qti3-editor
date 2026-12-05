@@ -149,3 +149,30 @@ export async function pasteInto(page: Page, html: string, text = ''): Promise<vo
     { html, text },
   );
 }
+
+/**
+ * Opens an item file that the test writes first, through the same Open command the author uses
+ * (the in-memory disk of the e2e platform): for items the UI cannot make, such as a card without
+ * content (CAT-04), or an item that arrives invalid.
+ */
+export async function openItemXml(
+  page: Page,
+  xml: string,
+  path = '/Documents/opened.xml',
+): Promise<void> {
+  await page.evaluate(
+    ({ xml: text, path: where }) => {
+      const hooks = window.__qti3;
+      if (!hooks) throw new Error('not the e2e build');
+      hooks.controller.disk.set(where, new TextEncoder().encode(text));
+      hooks.controller.nextPick(where);
+    },
+    { xml, path },
+  );
+  await page.getByRole('button', { name: 'Open a file or package…' }).click();
+  // A loose file opens as a package of one item: open that item.
+  const item = page.getByRole('tree', { name: 'Package' }).getByRole('treeitem', { level: 2 });
+  await expect(item).toBeVisible();
+  await item.dblclick();
+  await expect(page.locator('.qe-sheet')).toBeVisible();
+}

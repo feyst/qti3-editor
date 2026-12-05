@@ -589,9 +589,10 @@ describe('Simulate PNP', () => {
         must(document.querySelector<HTMLElement>('[data-simulate-support="glossary-on-screen"]')),
       );
     });
-    expect(
-      document.querySelector('[data-simulate-card="glossary-on-screen"]')?.textContent,
-    ).toContain('Def');
+    act(() => {
+      fireEvent.click(must(document.querySelector<HTMLElement>('[data-glossary-word]')));
+    });
+    expect(document.querySelector('[data-glossary-definition]')?.textContent).toContain('Def');
     expect(document.querySelector('[data-simulate-change="glossary-on-screen"]')).not.toBeNull();
     act(() => {
       fireEvent.click(
