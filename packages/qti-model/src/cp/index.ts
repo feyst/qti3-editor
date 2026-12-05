@@ -109,7 +109,14 @@ export {
   type BulkResult,
   type RowValueGroup,
 } from './bulk';
-export { checkFileName, renameFileChecked, type FileNameCheck } from './filenames';
+export { checkFileName, checkNewFile, renameFileChecked, type FileNameCheck } from './filenames';
+export {
+  addTypedResource,
+  TYPED_RESOURCE_TYPES,
+  type TypedResource,
+  type TypedResourceResult,
+  type TypedResourceType,
+} from './typed';
 export {
   copyStimulusForItem,
   makeSharedText,
@@ -120,3 +127,10 @@ export {
   type ReplacementSuggestion,
   type SharedTextResult,
 } from './package-edit';
+export {
+  linkSharedText,
+  unlinkSharedText,
+  type LinkSharedTextOptions,
+  type LinkSharedTextResult,
+  type UnlinkSharedTextResult,
+} from './stimulus-link';

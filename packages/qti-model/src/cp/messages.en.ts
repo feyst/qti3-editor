@@ -61,6 +61,12 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
     'The name "{path}" differs from "{other}" only in upper and lower case.',
   'cp.rename-space':
     'The name "{path}" has a space. A hyphen is safer: "{suggestion}". Every reference is written with %20 if you keep the space.',
+  'cp.typed-resource-type':
+    'The type "{type}" is not one a file can be added with here (section or usage data).',
+  'cp.typed-resource-not-test':
+    'The resource "{resource}" is not a test (it is "{type}"), so a file cannot depend on it here.',
+  'cp.stimulus-unreadable': 'The shared text "{path}" cannot be read.',
+  'cp.stimulus-not-a-resource': 'The shared text "{path}" is not a resource of the package.',
   'cp.file-exists': 'The file "{path}" already exists.',
   'cp.lom-external':
     'The metadata of "{resource}" is in the file "{path}"; edit it there instead of in the manifest.',

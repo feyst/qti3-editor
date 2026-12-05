@@ -1,7 +1,7 @@
 import { QtiParseError } from '../errors';
 import type { PackageMessage } from './manifest';
 import { MANIFEST_PATH } from './namespaces';
-import { renameFile, type QtiPackage } from './package';
+import { normalisePackagePath, renameFile, type QtiPackage } from './package';
 
 /**
  * Renaming a file in the package (ADR 0051 §4; impl§6, CP 3.0.1: `file/@href` and the references in
@@ -123,4 +123,41 @@ export function renameFileChecked(
       messages: [...checked.messages, message(e.code, 'error', { path: checked.to })],
     };
   }
+}
+
+/**
+ * Checks the path of a file that is about to be added (ADR 0051 §4, the same rules as a rename):
+ * a safe path, no forbidden character, no reserved name, not a file that is there already, not a
+ * name that differs from another file only in capitals; a space is a warning with a proposal.
+ */
+export function checkNewFile(pkg: QtiPackage, path: string): FileNameCheck {
+  const normal = normalisePackagePath(path);
+  const failWith = (code: string, extra: Record<string, string> = {}): FileNameCheck => ({
+    ok: false,
+    to: path,
+    messages: [message(code, 'error', { path, name: path, ...extra })],
+  });
+  if (normal === undefined || normal === '' || normal === MANIFEST_PATH)
+    return failWith('cp.unsafe-path');
+  const folder = normal.includes('/') ? normal.slice(0, normal.lastIndexOf('/') + 1) : '';
+  const name = normal.slice(folder.length);
+  if (FORBIDDEN.test(name) || name === '.' || name === '..' || /[. ]$/.test(name))
+    return failWith('cp.rename-forbidden-character', {
+      characters: [...new Set(name.match(new RegExp(FORBIDDEN.source, 'g')) ?? [])].join(' '),
+    });
+  if (RESERVED.test(splitName(name).stem)) return failWith('cp.rename-reserved-name');
+  if (pkg.files.has(normal)) return failWith('cp.file-exists', { path: normal });
+  const clash = [...pkg.files.keys()].find((p) => p.toLowerCase() === normal.toLowerCase());
+  if (clash !== undefined)
+    return failWith('cp.rename-case-conflict', { path: normal, other: clash });
+  if (/\s/.test(name)) {
+    const suggestion = `${folder}${name.replace(/\s+/g, '-')}`;
+    return {
+      ok: true,
+      to: normal,
+      messages: [message('cp.rename-space', 'warning', { path: normal, suggestion })],
+      suggestion: name.replace(/\s+/g, '-'),
+    };
+  }
+  return { ok: true, to: normal, messages: [] };
 }

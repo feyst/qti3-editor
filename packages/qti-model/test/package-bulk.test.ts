@@ -234,3 +234,104 @@ describe('Set for 200 rows (ADR 0051; md§2.7, md§2.3)', () => {
     expect(performance.now() - t0).toBeLessThan(3000);
   });
 });
+
+describe('addTypedResource (impl§6; CP 3.0.1 XSD resource/@type lists both types)', () => {
+  const withTest = (): { pkg: QtiPackage; testId: string } => {
+    const pkg = build(2);
+    // the test refers to its section (the dependency on a section is kept only while it does)
+    const test = cp.addTest(
+      pkg,
+      '<qti-assessment-test><qti-test-part><qti-assessment-section-ref identifier="s1" href="../sections/part-1.xml"/></qti-test-part></qti-assessment-test>',
+      { path: 'tests/t1.xml' },
+    );
+    return { pkg, testId: test.identifier };
+  };
+
+  it.each([
+    ['imsqti_section_xmlv3p0', 'sections/part-1.xml'],
+    ['qtiusagedata/xml', 'usage/usage.xml'],
+  ] as const)(
+    'adds a %s file as a resource of its own type and a dependency of the test',
+    async (type, href) => {
+      const { pkg, testId } = withTest();
+      const r = cp.addTypedResource(pkg, { href, type, data: '<x/>', dependencyOf: testId });
+      expect(r.messages).toEqual([]);
+      const added = cp.getResources(pkg.manifest.root).find((x) => x.identifier === r.identifier);
+      expect(added).toMatchObject({ type, href, files: [href] });
+      const test = cp.getResources(pkg.manifest.root).find((x) => x.identifier === testId);
+      expect(test?.dependencies).toContain(r.identifier);
+      expect(dec(pkg.files.get(href))).toBe('<x/>');
+      // the manifest is valid against the CP XSD, and the file travels with the package
+      const xml = dec(writePackage(pkg).files.get('imsmanifest.xml'));
+      expect((await validateXsd({ manifest: xml }))['manifest']).toMatchObject({ valid: true });
+      expect(cp.checkPackage(pkg).filter((m) => m.severity === 'error')).toEqual([]);
+      const { data } = cp.toPackageData(pkg);
+      expect(data.files.map((f) => f.path)).toContain(href);
+      // finalising keeps the resource and the dependency
+      const kept = cp.getResources(pkg.manifest.root);
+      expect(kept.find((x) => x.identifier === r.identifier)?.type).toBe(type);
+      expect(kept.find((x) => x.identifier === testId)?.dependencies).toContain(r.identifier);
+    },
+  );
+
+  it('makes the identifier unique and works without a test', () => {
+    const { pkg } = withTest();
+    const a = cp.addTypedResource(pkg, {
+      href: 'sections/a.xml',
+      type: 'imsqti_section_xmlv3p0',
+      data: '<a/>',
+      identifier: 'S',
+    });
+    const b = cp.addTypedResource(pkg, {
+      href: 'sections/b.xml',
+      type: 'imsqti_section_xmlv3p0',
+      data: '<b/>',
+      identifier: 'S',
+    });
+    expect([a.identifier, b.identifier]).toEqual(['S', 'S-2']);
+  });
+
+  it('refuses, and changes nothing, for a bad name, a taken name, a test that is not one, or another type', () => {
+    const { pkg } = withTest();
+    const before = [...pkg.files.keys()];
+    const base = { type: 'qtiusagedata/xml', data: '<x/>' } as const;
+    expect(cp.addTypedResource(pkg, { ...base, href: 'usage/a:b.xml' }).messages[0]?.code).toBe(
+      'cp.rename-forbidden-character',
+    );
+    expect(cp.addTypedResource(pkg, { ...base, href: '../x.xml' }).messages[0]?.code).toBe(
+      'cp.unsafe-path',
+    );
+    expect(cp.addTypedResource(pkg, { ...base, href: 'items/q1.xml' }).messages[0]?.code).toBe(
+      'cp.file-exists',
+    );
+    expect(cp.addTypedResource(pkg, { ...base, href: 'items/Q1.XML' }).messages[0]?.code).toBe(
+      'cp.rename-case-conflict',
+    );
+    expect(
+      cp.addTypedResource(pkg, { ...base, href: 'u/x.xml', dependencyOf: 'nope' }).messages[0]
+        ?.code,
+    ).toBe('cp.resource-unknown');
+    const item = cp.getResources(pkg.manifest.root)[0]?.identifier ?? '';
+    expect(
+      cp.addTypedResource(pkg, { ...base, href: 'u/x.xml', dependencyOf: item }).messages[0]?.code,
+    ).toBe('cp.typed-resource-not-test');
+    expect(
+      cp.addTypedResource(pkg, { ...base, type: 'imsqti_item_xmlv3p0' as never, href: 'u/x.xml' })
+        .messages[0]?.code,
+    ).toBe('cp.typed-resource-type');
+    expect([...pkg.files.keys()]).toEqual(before);
+  });
+
+  it('warns about a space in the name but adds the file', () => {
+    const { pkg } = withTest();
+    const r = cp.addTypedResource(pkg, {
+      href: 'usage/my usage.xml',
+      type: 'qtiusagedata/xml',
+      data: '<x/>',
+    });
+    expect(r.identifier).toBeDefined();
+    expect(r.messages).toEqual([
+      expect.objectContaining({ code: 'cp.rename-space', severity: 'warning' }),
+    ]);
+  });
+});

@@ -294,7 +294,7 @@ function ncName(s: string): string {
   return /^[A-Za-z_]/.test(t) ? t : `_${t}`;
 }
 
-function uniqueId(pkg: QtiPackage, base: string): string {
+export function uniqueId(pkg: QtiPackage, base: string): string {
   const used = new Set(getResources(pkg.manifest.root).map((r) => r.identifier));
   used.add(pkg.manifest.root.attributes['identifier'] ?? '');
   const b = ncName(base);
