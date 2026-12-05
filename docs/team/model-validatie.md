@@ -51,6 +51,8 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - Volgorde van fixes (ADR 0052 herstel 3): `fixesFor` probeert elke fix op een kopie en valideert opnieuw; een fix die een nieuwe error maakt komt laatst, een fix die het probleem laat staan na de oplossende; verder blijft de tabelvolgorde. Test in fixes.test.ts. Volgende: TEST-09-variant (access="during" in simultaneous part) bouwen zodra spec-analist hem in de catalogus zet.
 - TEST-09 variant `during-feedback` (warning): `qti-test-feedback access="during"` direct in een simultaneous test part; cases + generated tests.
 - `mergeProblems(rules, xsd)` (batch.ts): één lijst voor de kantlijn; XSD `dangling-idref`/`duplicate-id` vervalt als IDREF-01 of CAT-01 dezelfde oorzaak al meldt. De XSD-problemen blijven de exportbewaking. Frontend (check.ts, problemenlijst) moet deze functie gebruiken.
+- Snelheidstests load-bestendig: `incremental.test.ts` meet één item tegenover de hele validatie in dezelfde run (< 1/10, plafond 1000 ms); `package-performance.test.ts` schaalt zijn budgetten met `test/helpers/load-factor.ts`.
+- Baseline geërfde ongeldige inhoud (ADR 0013-aanvulling): `invalidQti`, `invalidQtiBaseline`, `newInvalidQti(before|baseline, after)` in `src/validation/baseline.ts`. Telt XSD- en regel-errors via mergeProblems; herkent een fout op regel+variant+attribuut+ketting van namen/identifiers vanaf de root (niet op positie), met telling voor gelijke fouten. De baseline is platte data (JSON-vast). Test `test/validation/baseline.test.ts`. UI: baseline bij openen, `newInvalidQti` na elke wijziging.
 - Stand: tsc, eslint en `test/validation` groen.
 
 ## Werkwijze

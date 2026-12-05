@@ -36,3 +36,4 @@ export {
   type FixResult,
 } from './fixes';
 export { createPackageValidator, type PackageValidator } from './incremental';
+export { invalidQti, invalidQtiBaseline, newInvalidQti, type InvalidQtiBaseline } from './baseline';
