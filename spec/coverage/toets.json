@@ -18,10 +18,13 @@
       ],
       "attributeCount": 2,
       "specRef": "info§7.3#Derived_AdaptiveHref",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Properties › Selection › Adaptive › Engine › File",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -47,10 +50,13 @@
       "default": null,
       "declaredIn": "AdaptiveHrefDType",
       "specRef": "info§7.3.1#DerivedCharacteristic_AdaptiveHref.Attr_identifier",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Adaptive › Engine › Identifier (proposed from file name)",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -75,10 +81,13 @@
       "default": null,
       "declaredIn": "AdaptiveHrefDType",
       "specRef": "info§7.3.2#DerivedCharacteristic_AdaptiveHref.Attr_href",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Adaptive › Engine › File / Pick from package",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -109,10 +118,13 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.3#Data_AdaptiveSelection",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Properties › Selection › Questions: adaptive + engine file",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection; packages/qti-model/src/rp/test-session.ts#createTestSession",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -138,10 +150,12 @@
       ],
       "attributeCount": 2,
       "specRef": "info§7.3#Derived_AdaptiveHref",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Adaptive › Settings › File",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
+      "tests": [
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -167,10 +181,12 @@
       "default": null,
       "declaredIn": "AdaptiveHrefDType",
       "specRef": "info§7.3.1#DerivedCharacteristic_AdaptiveHref.Attr_identifier",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Adaptive › Settings › Identifier",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
+      "tests": [
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -195,10 +211,12 @@
       "default": null,
       "declaredIn": "AdaptiveHrefDType",
       "specRef": "info§7.3.2#DerivedCharacteristic_AdaptiveHref.Attr_href",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Adaptive › Settings › File",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
+      "tests": [
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -233,7 +251,7 @@
       "attributeCount": 6,
       "specRef": "info§5.6#Data_AssessmentItemRef",
       "uiLocation": "Test › Add questions dialog",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
@@ -265,7 +283,7 @@
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.1#DataCharacteristic_AssessmentItemRef.Attr_identifier",
       "uiLocation": "Test › Add questions (automatic); Properties › General › Identifier",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
       ],
@@ -295,7 +313,7 @@
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.2#DataCharacteristic_AssessmentItemRef.Attr_required",
       "uiLocation": "Test › Properties › In section above › Required",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -323,7 +341,7 @@
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.3#DataCharacteristic_AssessmentItemRef.Attr_fixed",
       "uiLocation": "Test › Properties › In section above › Fixed",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -355,7 +373,7 @@
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.4#DataCharacteristic_AssessmentItemRef.Attr_class",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -383,7 +401,7 @@
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.5#DataCharacteristic_AssessmentItemRef.Attr_href",
       "uiLocation": "Test › Add questions dialog (automatic relative href)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
       ],
@@ -417,7 +435,7 @@
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category",
       "uiLocation": "Test › Properties › General › Category",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -448,7 +466,7 @@
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.7#DataCharacteristic_AssessmentItemRef.Attr_dataExtension",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -492,7 +510,7 @@
       "attributeCount": 7,
       "specRef": "info§4.2#Root_AssessmentSection",
       "uiLocation": "Test › toolbar › Add section",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
@@ -524,7 +542,7 @@
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.1#RootCharacteristic_AssessmentSection.Attr_identifier",
       "uiLocation": "Test › Properties › General › Identifier",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -552,7 +570,7 @@
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.2#RootCharacteristic_AssessmentSection.Attr_required",
       "uiLocation": "Test › Properties › In section above › Required",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -580,7 +598,7 @@
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.3#RootCharacteristic_AssessmentSection.Attr_fixed",
       "uiLocation": "Test › Properties › In section above › Fixed",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -608,7 +626,7 @@
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.4#RootCharacteristic_AssessmentSection.Attr_title",
       "uiLocation": "Test › Properties › General › Title",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -640,7 +658,7 @@
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.5#RootCharacteristic_AssessmentSection.Attr_class",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -668,7 +686,7 @@
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.6#RootCharacteristic_AssessmentSection.Attr_visible",
       "uiLocation": "Test › Properties › Selection › Visible",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -696,7 +714,7 @@
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.7#RootCharacteristic_AssessmentSection.Attr_keep-together",
       "uiLocation": "Test › Properties › Selection › Keep together (when not visible)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -727,7 +745,7 @@
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.8#RootCharacteristic_AssessmentSection.Attr_dataExtension",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -756,10 +774,13 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.5#Derived_AssessmentSectionRef",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › toolbar › Insert section from file…",
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
+        "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -785,10 +806,13 @@
       "default": null,
       "declaredIn": "AssessmentSectionRefDType",
       "specRef": "info§7.5.1#DerivedCharacteristic_AssessmentSectionRef.Attr_identifier",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Insert section from file… (automatic from file name); Properties › Identifier",
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
+        "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -818,7 +842,7 @@
       "declaredIn": "AssessmentSectionRefDType",
       "specRef": "info§7.5.2#DerivedCharacteristic_AssessmentSectionRef.Attr_class",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -845,10 +869,13 @@
       "default": null,
       "declaredIn": "AssessmentSectionRefDType",
       "specRef": "info§7.5.3#DerivedCharacteristic_AssessmentSectionRef.Attr_href",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Insert section from file… ; Properties › File",
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
+        "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -877,7 +904,7 @@
       "declaredIn": "AssessmentSectionRefDType",
       "specRef": "info§7.5.4#DerivedCharacteristic_AssessmentSectionRef.Attr_dataExtension",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -914,7 +941,7 @@
       "attributeCount": 5,
       "specRef": "info§4.4#Root_AssessmentTest",
       "uiLocation": "File › New test / Start › Test (automatic)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
       ],
@@ -945,7 +972,7 @@
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.1#RootCharacteristic_AssessmentTest.Attr_identifier",
       "uiLocation": "Test › Properties › General › Identifier (test level)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -973,7 +1000,7 @@
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.2#RootCharacteristic_AssessmentTest.Attr_title",
       "uiLocation": "Test › Properties › General › Title",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
       ],
@@ -1007,7 +1034,7 @@
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.3#RootCharacteristic_AssessmentTest.Attr_class",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1035,7 +1062,7 @@
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.4#RootCharacteristic_AssessmentTest.Attr_tool-name",
       "uiLocation": "File › New test (automatic)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1063,7 +1090,7 @@
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.5#RootCharacteristic_AssessmentTest.Attr_tool-version",
       "uiLocation": "File › New test (automatic)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1094,7 +1121,7 @@
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.6#RootCharacteristic_AssessmentTest.Attr_dataExtension",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1189,10 +1216,13 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.23#Data_BranchRule",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › toolbar or Properties › Add jump…",
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/section-score.ts#readPathRule",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::jumps and conditions, Try the test and the Rules sheet (slice 2)",
+        "packages/editor/test/test-outline/rules.test.ts::a jump on the score of a section makes the section score in the standard form"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1218,10 +1248,13 @@
       "default": null,
       "declaredIn": "BranchRuleDType",
       "specRef": "info§5.23.1#DataCharacteristic_BranchRule.Attr_target",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Add jump… › Go to",
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/section-score.ts#readPathRule",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::jumps and conditions, Try the test and the Rules sheet (slice 2)",
+        "packages/editor/test/test-outline/rules.test.ts::a jump on the score of a section makes the section score in the standard form"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1316,10 +1349,12 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.161#Data_TestRubricBlockContentBody",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Add instructions (automatic, one empty paragraph; text not editable yet)",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#rubricBlockContent",
+      "tests": [
+        "packages/editor/test/test-outline/rubric.test.ts::go on the selected level, for the candidate, before the children"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1349,10 +1384,10 @@
       ],
       "attributeCount": 0,
       "specRef": "info§6.32.5#AbstractAttribute_OutcomeRule_qti-exit-test",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Test › Rules › Edit rules myself… › Add rule › Stop the test",
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules; packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0046",
@@ -1381,7 +1416,7 @@
       "attributeCount": 7,
       "specRef": "info§7.19#Derived_ItemSessionControl",
       "uiLocation": "Test › Properties › Per item (created when a setting is chosen)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
@@ -1412,7 +1447,7 @@
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.1#DerivedCharacteristic_ItemSessionControl.Attr_max-attempts",
       "uiLocation": "Test › Properties › Per item › max-attempts",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
       ],
@@ -1442,7 +1477,7 @@
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.2#DerivedCharacteristic_ItemSessionControl.Attr_show-feedback",
       "uiLocation": "Test › Properties › Per item › show-feedback",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
       ],
@@ -1472,7 +1507,7 @@
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.3#DerivedCharacteristic_ItemSessionControl.Attr_allow-review",
       "uiLocation": "Test › Properties › Per item › allow-review",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1500,7 +1535,7 @@
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.4#DerivedCharacteristic_ItemSessionControl.Attr_show-solution",
       "uiLocation": "Test › Properties › Per item › show-solution",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1528,7 +1563,7 @@
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.5#DerivedCharacteristic_ItemSessionControl.Attr_allow-comment",
       "uiLocation": "Test › Properties › Per item › allow-comment",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1556,7 +1591,7 @@
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.6#DerivedCharacteristic_ItemSessionControl.Attr_allow-skipping",
       "uiLocation": "Test › Properties › Per item › allow-skipping",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1584,7 +1619,7 @@
       "declaredIn": "ItemSessionControlDType",
       "specRef": "info§7.19.7#DerivedCharacteristic_ItemSessionControl.Attr_validate-responses",
       "uiLocation": "Test › Properties › Per item › validate-responses",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1612,10 +1647,10 @@
       ],
       "attributeCount": 2,
       "specRef": "info§7.3#Derived_AdaptiveHref",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Adaptive › Metadata › File",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0046",
@@ -1641,10 +1676,10 @@
       "default": null,
       "declaredIn": "AdaptiveHrefDType",
       "specRef": "info§7.3.1#DerivedCharacteristic_AdaptiveHref.Attr_identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Adaptive › Metadata › Identifier",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0046",
@@ -1669,10 +1704,10 @@
       "default": null,
       "declaredIn": "AdaptiveHrefDType",
       "specRef": "info§7.3.2#DerivedCharacteristic_AdaptiveHref.Attr_href",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Adaptive › Metadata › File",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0046",
@@ -1699,7 +1734,7 @@
       "attributeCount": 1,
       "specRef": "info§5.98#Data_Ordering",
       "uiLocation": "Test › Properties › Selection › Shuffle",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1727,7 +1762,7 @@
       "declaredIn": "OrderingDType",
       "specRef": "info§5.98.1#DataCharacteristic_Ordering.Attr_shuffle",
       "uiLocation": "Test › Properties › Selection › Shuffle",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1758,7 +1793,7 @@
       "declaredIn": "OrderingDType",
       "specRef": "info§10.1#Extensions",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -1791,10 +1826,13 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.99#Data_OutcomeCondition",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Edit rules myself… › Add rule › If; Test score › feedback (automatic)",
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1827,10 +1865,13 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.100#Data_OutcomeElse",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Add “Otherwise”",
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1927,10 +1968,10 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.101#Data_OutcomeIf",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Test › Rules › Add “Otherwise if”; Test score › second feedback (automatic)",
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0046",
@@ -2027,10 +2068,13 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.101#Data_OutcomeIf",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Edit rules myself… › Add rule › If … condition",
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -2063,10 +2107,16 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.102#Data_OutcomeProcessing",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Test score sheet (automatic standard score); Rules › Edit rules myself…; jumps on a section score (automatic)",
+      "modelPath": "packages/qti-model/src/rp/processing.ts#runOutcomeProcessing",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
+        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
+        "packages/editor/test/test-outline/ownRules.test.ts::removes the outcome processing when the last rule goes",
+        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -2104,7 +2154,7 @@
       "attributeCount": 0,
       "specRef": "info§5.103#Data_OutcomeProcessingFragment",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2199,10 +2249,14 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › toolbar or Properties › Only show this if…",
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/section-score.ts#readPathRule",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::jumps and conditions, Try the test and the Rules sheet (slice 2)",
+        "packages/editor/test/test-outline/rules.test.ts::a condition stands above its element; removing the last rule cleans up the section score",
+        "packages/editor/test/test-outline/rules.test.ts::an own formula is kept as written"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -2235,10 +2289,13 @@
       ],
       "attributeCount": 59,
       "specRef": "info§5.160#Data_TestRubricBlock",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › toolbar › Add instructions",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readRubricBlocks",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
+        "packages/editor/test/test-outline/rubric.test.ts::go on the selected level, for the candidate, before the children"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -2340,7 +2397,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.1#DataCharacteristic_ARIABase.Attr_role",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2368,7 +2425,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.2#DataCharacteristic_ARIABase.Attr_aria-controls",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2396,7 +2453,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2424,7 +2481,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.4#DataCharacteristic_ARIABase.Attr_aria-flowto",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2452,7 +2509,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2480,7 +2537,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2512,7 +2569,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.7#DataCharacteristic_ARIABase.Attr_aria-level",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2545,7 +2602,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.8#DataCharacteristic_ARIABase.Attr_aria-live",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2577,7 +2634,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.9#DataCharacteristic_ARIABase.Attr_aria-orientation",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2605,7 +2662,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.10#DataCharacteristic_ARIABase.Attr_aria-owns",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2633,7 +2690,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2661,7 +2718,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.12#DataCharacteristic_ARIABase.Attr_aria-activedescendant",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2689,7 +2746,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.13#DataCharacteristic_ARIABase.Attr_aria-atomic",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2723,7 +2780,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.14#DataCharacteristic_ARIABase.Attr_aria-autocomplete",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2751,7 +2808,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.15#DataCharacteristic_ARIABase.Attr_aria-busy",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2785,7 +2842,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.16#DataCharacteristic_ARIABase.Attr_aria-checked",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2813,7 +2870,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.17#DataCharacteristic_ARIABase.Attr_aria-disabled",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2846,7 +2903,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.18#DataCharacteristic_ARIABase.Attr_aria-expanded",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2874,7 +2931,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.19#DataCharacteristic_ARIABase.Attr_aria-haspopup",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2908,7 +2965,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.20#DataCharacteristic_ARIABase.Attr_aria-invalid",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2936,7 +2993,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.21#DataCharacteristic_ARIABase.Attr_aria-multiline",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2964,7 +3021,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.22#DataCharacteristic_ARIABase.Attr_aria-multiselectable",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2996,7 +3053,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.23#DataCharacteristic_ARIABase.Attr_aria-posinset",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3030,7 +3087,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.24#DataCharacteristic_ARIABase.Attr_aria-pressed",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3058,7 +3115,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.25#DataCharacteristic_ARIABase.Attr_aria-readonly",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3097,7 +3154,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.26#DataCharacteristic_ARIABase.Attr_aria-relevant",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3125,7 +3182,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.27#DataCharacteristic_ARIABase.Attr_aria-required",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3158,7 +3215,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.28#DataCharacteristic_ARIABase.Attr_aria-selected",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3186,7 +3243,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.29#DataCharacteristic_ARIABase.Attr_aria-setsize",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3220,7 +3277,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.30#DataCharacteristic_ARIABase.Attr_aria-sort",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3248,7 +3305,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.31#DataCharacteristic_ARIABase.Attr_aria-valuemax",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3276,7 +3333,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.32#DataCharacteristic_ARIABase.Attr_aria-valuemin",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3304,7 +3361,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.33#DataCharacteristic_ARIABase.Attr_aria-valuenow",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3332,7 +3389,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.34#DataCharacteristic_ARIABase.Attr_aria-valuetext",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3360,7 +3417,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.35#DataCharacteristic_ARIABase.Attr_aria-modal",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3398,7 +3455,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.36#DataCharacteristic_ARIABase.Attr_aria-current",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3426,7 +3483,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.37#DataCharacteristic_ARIABase.Attr_aria-placeholder",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3454,7 +3511,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.38#DataCharacteristic_ARIABase.Attr_aria-colcount",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3482,7 +3539,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.39#DataCharacteristic_ARIABase.Attr_aria-rowcount",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3510,7 +3567,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.40#DataCharacteristic_ARIABase.Attr_aria-colindex",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3538,7 +3595,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.41#DataCharacteristic_ARIABase.Attr_aria-rowindex",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3566,7 +3623,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.42#DataCharacteristic_ARIABase.Attr_aria-colspan",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3594,7 +3651,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.43#DataCharacteristic_ARIABase.Attr_aria-rowspan",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3622,7 +3679,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.44#DataCharacteristic_ARIABase.Attr_aria-keyshortcuts",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3650,7 +3707,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.45#DataCharacteristic_ARIABase.Attr_aria-roledescription",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3678,7 +3735,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.46#DataCharacteristic_ARIABase.Attr_aria-errormessage",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3706,7 +3763,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.47#DataCharacteristic_ARIABase.Attr_aria-details",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3735,7 +3792,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.1#DataCharacteristic_BaseSequenceXBase.Attr_id",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3767,7 +3824,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3795,7 +3852,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3834,7 +3891,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.4#DataCharacteristic_BaseSequenceXBase.Attr_language",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3862,7 +3919,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.5#DataCharacteristic_BaseSequenceXBase.Attr_label",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3890,7 +3947,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.6#DataCharacteristic_BaseSequenceXBase.Attr_base",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3923,7 +3980,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.7#DataCharacteristic_BaseSequenceXBase.Attr_dir",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3951,7 +4008,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.8#DataCharacteristic_BaseSequenceXBase.Attr_data-catalog-idref",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3984,7 +4041,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.9#DataCharacteristic_BaseSequenceXBase.Attr_data-qti-suppress-tts",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4012,7 +4069,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.10#DataCharacteristic_BaseSequenceXBase.Attr_data-ssml",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4051,10 +4108,13 @@
       "default": null,
       "declaredIn": "TestRubricBlockDType",
       "specRef": "info§5.160.1#DataCharacteristic_TestRubricBlock.Attr_view",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Properties › Instructions › For",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readRubricBlocks",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
+        "packages/editor/test/test-outline/rubric.test.ts::change For and Use; For keeps at least one; Delete removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4096,10 +4156,13 @@
       "default": null,
       "declaredIn": "TestRubricBlockDType",
       "specRef": "info§5.160.2#DataCharacteristic_TestRubricBlock.Attr_use",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Properties › Instructions › Use",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readRubricBlocks",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
+        "packages/editor/test/test-outline/rubric.test.ts::change For and Use; For keeps at least one; Delete removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4128,7 +4191,7 @@
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§10.1#Extensions",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4157,7 +4220,7 @@
       "attributeCount": 2,
       "specRef": "info§5.129#Data_Selection",
       "uiLocation": "Test › Properties › Selection › Choose n",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4185,7 +4248,7 @@
       "declaredIn": "SelectionDType",
       "specRef": "info§5.129.1#DataCharacteristic_Selection.Attr_select",
       "uiLocation": "Test › Properties › Selection › Choose n",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4213,7 +4276,7 @@
       "declaredIn": "SelectionDType",
       "specRef": "info§5.129.2#DataCharacteristic_Selection.Attr_with-replacement",
       "uiLocation": "Test › Properties › Selection › With replacement",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4244,7 +4307,7 @@
       "declaredIn": "SelectionDType",
       "specRef": "info§10.1#Extensions",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -4279,9 +4342,10 @@
       "attributeCount": 5,
       "specRef": "info§5.159#Data_TestPart",
       "uiLocation": "Test › toolbar › Add part (new test has one)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
+        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
+        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)"
       ],
       "status": "getest",
       "design": {
@@ -4310,7 +4374,7 @@
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.1#DataCharacteristic_TestPart.Attr_identifier",
       "uiLocation": "Test › Properties › General › Identifier",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4338,7 +4402,7 @@
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.2#DataCharacteristic_TestPart.Attr_title",
       "uiLocation": "Test › Properties › General › Title",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4370,7 +4434,7 @@
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.3#DataCharacteristic_TestPart.Attr_class",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4402,7 +4466,7 @@
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.4#DataCharacteristic_TestPart.Attr_navigation-mode",
       "uiLocation": "Test › Properties › General › Navigation",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4434,9 +4498,11 @@
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode",
       "uiLocation": "Test › Properties › General › Submission",
-      "modelPath": null,
-      "tests": [],
-      "status": "gebouwd",
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4465,7 +4531,7 @@
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.6#DataCharacteristic_TestPart.Attr_dataExtension",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4497,7 +4563,7 @@
       "attributeCount": 3,
       "specRef": "info§7.40#Derived_TimeLimits",
       "uiLocation": "Test › Properties › Time (created when a limit is set)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4529,7 +4595,7 @@
       "declaredIn": "TimeLimitsDType",
       "specRef": "info§7.40.1#DerivedCharacteristic_TimeLimits.Attr_min-time",
       "uiLocation": "Test › Properties › Time › Minimum time (minutes)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4561,7 +4627,7 @@
       "declaredIn": "TimeLimitsDType",
       "specRef": "info§7.40.2#DerivedCharacteristic_TimeLimits.Attr_max-time",
       "uiLocation": "Test › Properties › Time › Maximum time (minutes)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4589,7 +4655,7 @@
       "declaredIn": "TimeLimitsDType",
       "specRef": "info§7.40.3#DerivedCharacteristic_TimeLimits.Attr_allow-late-submission",
       "uiLocation": "Test › Properties › Time › Allow late submission",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4617,10 +4683,12 @@
       ],
       "attributeCount": 2,
       "specRef": "info§7.3#Derived_AdaptiveHref",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Adaptive › Usage data › File",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
+      "tests": [
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4646,10 +4714,12 @@
       "default": null,
       "declaredIn": "AdaptiveHrefDType",
       "specRef": "info§7.3.1#DerivedCharacteristic_AdaptiveHref.Attr_identifier",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Adaptive › Usage data › Identifier",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
+      "tests": [
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4674,10 +4744,12 @@
       "default": null,
       "declaredIn": "AdaptiveHrefDType",
       "specRef": "info§7.3.2#DerivedCharacteristic_AdaptiveHref.Attr_href",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Adaptive › Usage data › File",
+      "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
+      "tests": [
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4704,7 +4776,7 @@
       "attributeCount": 2,
       "specRef": "info§7.48#Derived_VariableMapping",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4733,7 +4805,7 @@
       "declaredIn": "VariableMappingDType",
       "specRef": "info§7.48.1#DerivedCharacteristic_VariableMapping.Attr_source-identifier",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4762,7 +4834,7 @@
       "declaredIn": "VariableMappingDType",
       "specRef": "info§7.48.2#DerivedCharacteristic_VariableMapping.Attr_target-identifier",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4790,10 +4862,13 @@
       ],
       "attributeCount": 2,
       "specRef": "info§7.50#Derived_Weight",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Test score › Weight of <question>",
+      "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment; packages/qti-model/src/rp/test-score.ts#setItemWeight",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
+        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4819,10 +4894,13 @@
       "default": null,
       "declaredIn": "WeightDType",
       "specRef": "info§7.50.1#DerivedCharacteristic_Weight.Attr_identifier",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test score › Weight (automatic WEIGHT)",
+      "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment; packages/qti-model/src/rp/test-score.ts#setItemWeight",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
+        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4847,10 +4925,13 @@
       "default": null,
       "declaredIn": "WeightDType",
       "specRef": "info§7.50.2#DerivedCharacteristic_Weight.Attr_value",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test score › Weight of <question>",
+      "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment; packages/qti-model/src/rp/test-score.ts#setItemWeight",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
+        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",

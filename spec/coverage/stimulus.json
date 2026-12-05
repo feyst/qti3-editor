@@ -22,7 +22,7 @@
       "attributeCount": 6,
       "specRef": "info§4.3#Root_AssessmentStimulus",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -51,7 +51,7 @@
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.1#RootCharacteristic_AssessmentStimulus.Attr_identifier",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -79,7 +79,7 @@
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.2#RootCharacteristic_AssessmentStimulus.Attr_title",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -107,7 +107,7 @@
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.3#RootCharacteristic_AssessmentStimulus.Attr_label",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -146,7 +146,7 @@
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -174,7 +174,7 @@
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.5#RootCharacteristic_AssessmentStimulus.Attr_tool-name",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -202,7 +202,7 @@
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.6#RootCharacteristic_AssessmentStimulus.Attr_tool-version",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -233,7 +233,7 @@
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.7#RootCharacteristic_AssessmentStimulus.Attr_dataExtension",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -262,7 +262,7 @@
       "attributeCount": 3,
       "specRef": "info§7.6#Derived_AssessmentStimulusRef",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -291,7 +291,7 @@
       "declaredIn": "AssessmentStimulusRefDType",
       "specRef": "info§7.6.1#DerivedCharacteristic_AssessmentStimulusRef.Attr_identifier",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -319,7 +319,7 @@
       "declaredIn": "AssessmentStimulusRefDType",
       "specRef": "info§7.6.2#DerivedCharacteristic_AssessmentStimulusRef.Attr_href",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -347,7 +347,7 @@
       "declaredIn": "AssessmentStimulusRefDType",
       "specRef": "info§7.6.3#DerivedCharacteristic_AssessmentStimulusRef.Attr_title",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -378,7 +378,7 @@
       "declaredIn": "AssessmentStimulusRefDType",
       "specRef": "info§7.6.4#DerivedCharacteristic_AssessmentStimulusRef.Attr_dataExtension",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -435,7 +435,7 @@
       "attributeCount": 55,
       "specRef": "info§5.137#Data_StimulusBody",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/package-edit.ts#makeSharedText",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -539,7 +539,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.1#DataCharacteristic_ARIABase.Attr_role",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -567,7 +567,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.2#DataCharacteristic_ARIABase.Attr_aria-controls",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -595,7 +595,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.3#DataCharacteristic_ARIABase.Attr_aria-describedby",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -623,7 +623,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.4#DataCharacteristic_ARIABase.Attr_aria-flowto",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -651,7 +651,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.5#DataCharacteristic_ARIABase.Attr_aria-label",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -679,7 +679,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.6#DataCharacteristic_ARIABase.Attr_aria-labelledby",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -711,7 +711,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.7#DataCharacteristic_ARIABase.Attr_aria-level",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -744,7 +744,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.8#DataCharacteristic_ARIABase.Attr_aria-live",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -776,7 +776,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.9#DataCharacteristic_ARIABase.Attr_aria-orientation",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -804,7 +804,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.10#DataCharacteristic_ARIABase.Attr_aria-owns",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -832,7 +832,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.11#DataCharacteristic_ARIABase.Attr_aria-hidden",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -860,7 +860,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.12#DataCharacteristic_ARIABase.Attr_aria-activedescendant",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -888,7 +888,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.13#DataCharacteristic_ARIABase.Attr_aria-atomic",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -922,7 +922,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.14#DataCharacteristic_ARIABase.Attr_aria-autocomplete",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -950,7 +950,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.15#DataCharacteristic_ARIABase.Attr_aria-busy",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -984,7 +984,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.16#DataCharacteristic_ARIABase.Attr_aria-checked",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1012,7 +1012,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.17#DataCharacteristic_ARIABase.Attr_aria-disabled",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1045,7 +1045,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.18#DataCharacteristic_ARIABase.Attr_aria-expanded",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1073,7 +1073,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.19#DataCharacteristic_ARIABase.Attr_aria-haspopup",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1107,7 +1107,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.20#DataCharacteristic_ARIABase.Attr_aria-invalid",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1135,7 +1135,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.21#DataCharacteristic_ARIABase.Attr_aria-multiline",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1163,7 +1163,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.22#DataCharacteristic_ARIABase.Attr_aria-multiselectable",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1195,7 +1195,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.23#DataCharacteristic_ARIABase.Attr_aria-posinset",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1229,7 +1229,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.24#DataCharacteristic_ARIABase.Attr_aria-pressed",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1257,7 +1257,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.25#DataCharacteristic_ARIABase.Attr_aria-readonly",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1296,7 +1296,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.26#DataCharacteristic_ARIABase.Attr_aria-relevant",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1324,7 +1324,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.27#DataCharacteristic_ARIABase.Attr_aria-required",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1357,7 +1357,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.28#DataCharacteristic_ARIABase.Attr_aria-selected",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1385,7 +1385,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.29#DataCharacteristic_ARIABase.Attr_aria-setsize",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1419,7 +1419,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.30#DataCharacteristic_ARIABase.Attr_aria-sort",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1447,7 +1447,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.31#DataCharacteristic_ARIABase.Attr_aria-valuemax",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1475,7 +1475,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.32#DataCharacteristic_ARIABase.Attr_aria-valuemin",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1503,7 +1503,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.33#DataCharacteristic_ARIABase.Attr_aria-valuenow",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1531,7 +1531,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.34#DataCharacteristic_ARIABase.Attr_aria-valuetext",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1559,7 +1559,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.35#DataCharacteristic_ARIABase.Attr_aria-modal",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1597,7 +1597,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.36#DataCharacteristic_ARIABase.Attr_aria-current",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1625,7 +1625,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.37#DataCharacteristic_ARIABase.Attr_aria-placeholder",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1653,7 +1653,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.38#DataCharacteristic_ARIABase.Attr_aria-colcount",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1681,7 +1681,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.39#DataCharacteristic_ARIABase.Attr_aria-rowcount",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1709,7 +1709,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.40#DataCharacteristic_ARIABase.Attr_aria-colindex",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1737,7 +1737,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.41#DataCharacteristic_ARIABase.Attr_aria-rowindex",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1765,7 +1765,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.42#DataCharacteristic_ARIABase.Attr_aria-colspan",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1793,7 +1793,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.43#DataCharacteristic_ARIABase.Attr_aria-rowspan",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1821,7 +1821,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.44#DataCharacteristic_ARIABase.Attr_aria-keyshortcuts",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1849,7 +1849,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.45#DataCharacteristic_ARIABase.Attr_aria-roledescription",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1877,7 +1877,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.46#DataCharacteristic_ARIABase.Attr_aria-errormessage",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1905,7 +1905,7 @@
       "declaredIn": "ARIABaseDType",
       "specRef": "info§5.2.47#DataCharacteristic_ARIABase.Attr_aria-details",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1934,7 +1934,7 @@
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.1#DataCharacteristic_BaseSequence.Attr_id",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1966,7 +1966,7 @@
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1994,7 +1994,7 @@
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.3#DataCharacteristic_BaseSequence.Attr_lang",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2033,7 +2033,7 @@
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.4#DataCharacteristic_BaseSequence.Attr_language",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2061,7 +2061,7 @@
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.5#DataCharacteristic_BaseSequence.Attr_label",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2094,7 +2094,7 @@
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.6#DataCharacteristic_BaseSequence.Attr_dir",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2122,7 +2122,7 @@
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.7#DataCharacteristic_BaseSequence.Attr_data-catalog-idref",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2155,7 +2155,7 @@
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.8#DataCharacteristic_BaseSequence.Attr_data-qti-suppress-tts",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2186,7 +2186,7 @@
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§10.1#Extensions",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2228,7 +2228,7 @@
       "section": "3.7.7 Shared Stimulus (best practice class on the docking element; ADR 0015, 0040)",
       "specRef": "impl§3.7.7#shared-stimulus",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
       "status": "ontwerp",
       "design": {

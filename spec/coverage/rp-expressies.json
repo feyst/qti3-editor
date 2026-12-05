@@ -143,7 +143,7 @@
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › AND()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -296,7 +296,7 @@
       "attributeCount": 2,
       "specRef": "info§5.4#Data_AnyN",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ANYN()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -336,7 +336,7 @@
       "declaredIn": "AnyNDType",
       "specRef": "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
       "uiLocation": "Scoring › Rules › formula bar › ANYN() min:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -376,7 +376,7 @@
       "declaredIn": "AnyNDType",
       "specRef": "info§5.4.2#DataCharacteristic_AnyN.Attr_max",
       "uiLocation": "Scoring › Rules › formula bar › ANYN() max:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -468,7 +468,7 @@
       "attributeCount": 1,
       "specRef": "info§7.7#Derived_BaseValue",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › literal or VALUE()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::a formula typed in the bar ends up in the XML as a float; Ctrl+Z takes it back"
       ],
@@ -511,7 +511,7 @@
       "declaredIn": "BaseValueDType",
       "specRef": "info§7.7.1#DerivedCharacteristic_BaseValue.Attr_base-type",
       "uiLocation": "Scoring › Rules › formula bar › literal or VALUE() literal type or VALUE(\"..\", type)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::a formula typed in the bar ends up in the XML as a float; Ctrl+Z takes it back"
       ],
@@ -667,7 +667,7 @@
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › COUNT()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -820,7 +820,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › CONTAINS()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -909,7 +909,7 @@
       "attributeCount": 1,
       "specRef": "info§7.10#Derived_Correct",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › CORRECT()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML"
       ],
@@ -940,7 +940,7 @@
       "declaredIn": "CorrectDType",
       "specRef": "info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier",
       "uiLocation": "Scoring › Rules › formula bar › CORRECT() CORRECT(X)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1094,7 +1094,7 @@
       "attributeCount": 2,
       "specRef": "info§5.37#Data_CustomOperator",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › CUSTOM()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1122,7 +1122,7 @@
       "declaredIn": "CustomOperatorDType",
       "specRef": "info§5.37.1#DataCharacteristic_CustomOperator.Attr_class",
       "uiLocation": "Scoring › Rules › formula bar › CUSTOM() class:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1149,7 +1149,7 @@
       "declaredIn": "CustomOperatorDType",
       "specRef": "info§5.37.2#DataCharacteristic_CustomOperator.Attr_definition",
       "uiLocation": "Scoring › Rules › formula bar › CUSTOM() definition:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1179,7 +1179,7 @@
       "declaredIn": "CustomOperatorDType",
       "specRef": "info§10.1#Extensions",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1267,7 +1267,7 @@
       "attributeCount": 1,
       "specRef": "info§7.12#Derived_Default",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › DEFAULT()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1296,7 +1296,7 @@
       "declaredIn": "DefaultDType",
       "specRef": "info§7.12.1#DerivedCharacteristic_Default.Attr_identifier",
       "uiLocation": "Scoring › Rules › formula bar › DEFAULT() DEFAULT(X)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1450,7 +1450,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › REMOVE()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1604,7 +1604,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › / / DIVIDE()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1757,7 +1757,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › DURATIONGTE()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1910,7 +1910,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › DURATIONLT()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2063,7 +2063,7 @@
       "attributeCount": 4,
       "specRef": "info§5.46#Data_Equal",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › EQUAL()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2096,7 +2096,7 @@
       "declaredIn": "EqualDType",
       "specRef": "info§5.46.1#DataCharacteristic_Equal.Attr_tolerance-mode",
       "uiLocation": "Scoring › Rules › formula bar › EQUAL() tolerance-mode:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2136,7 +2136,7 @@
       "declaredIn": "EqualDType",
       "specRef": "info§5.46.2#DataCharacteristic_Equal.Attr_tolerance",
       "uiLocation": "Scoring › Rules › formula bar › EQUAL() tolerance:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2164,7 +2164,7 @@
       "declaredIn": "EqualDType",
       "specRef": "info§5.46.3#DataCharacteristic_Equal.Attr_include-lower-bound",
       "uiLocation": "Scoring › Rules › formula bar › EQUAL() include-lower-bound:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2192,7 +2192,7 @@
       "declaredIn": "EqualDType",
       "specRef": "info§5.46.4#DataCharacteristic_Equal.Attr_include-upper-bound",
       "uiLocation": "Scoring › Rules › formula bar › EQUAL() include-upper-bound:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2345,7 +2345,7 @@
       "attributeCount": 2,
       "specRef": "info§5.47#Data_EqualRounded",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › EQUALROUNDED()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2377,7 +2377,7 @@
       "declaredIn": "EqualRoundedDType",
       "specRef": "info§5.47.1#DataCharacteristic_EqualRounded.Attr_rounding-mode",
       "uiLocation": "Scoring › Rules › formula bar › EQUALROUNDED() rounding-mode:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2417,7 +2417,7 @@
       "declaredIn": "EqualRoundedDType",
       "specRef": "info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures",
       "uiLocation": "Scoring › Rules › formula bar › EQUALROUNDED() figures:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2450,7 +2450,7 @@
       "attributeCount": 0,
       "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
       "uiLocation": "Scoring › Rules › Insert Exit",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2604,7 +2604,7 @@
       "attributeCount": 1,
       "specRef": "info§5.53#Data_FieldValue",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › FIELD()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2633,7 +2633,7 @@
       "declaredIn": "FieldValueDType",
       "specRef": "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
       "uiLocation": "Scoring › Rules › formula bar › FIELD() field-identifier:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2787,7 +2787,7 @@
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › GCD()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2940,7 +2940,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › >",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -3093,7 +3093,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › >=",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -3247,7 +3247,7 @@
       "attributeCount": 1,
       "specRef": "info§5.72#Data_Index",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › INDEX()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -3283,7 +3283,7 @@
       "declaredIn": "IndexDType",
       "specRef": "info§5.72.1#DataCharacteristic_Index.Attr_n",
       "uiLocation": "Scoring › Rules › formula bar › INDEX() n:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -3436,7 +3436,7 @@
       "attributeCount": 2,
       "specRef": "info§5.75#Data_Inside",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › INSIDE()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -3471,7 +3471,7 @@
       "declaredIn": "InsideDType",
       "specRef": "info§5.75.1#DataCharacteristic_Inside.Attr_shape",
       "uiLocation": "Scoring › Rules › formula bar › INSIDE() shape:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -3503,7 +3503,7 @@
       "declaredIn": "InsideDType",
       "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
       "uiLocation": "Scoring › Rules › formula bar › INSIDE() coords:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -3657,7 +3657,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › QUOTIENT()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -3811,7 +3811,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › MOD()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -3965,7 +3965,7 @@
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › TOFLOAT()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4118,7 +4118,7 @@
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ISNULL()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4272,7 +4272,7 @@
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › LCM()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4374,10 +4374,10 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.87#Data_LookupOutcomeValue",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Scoring › Rules › Insert Look up; Test › Edit rules myself… › Add rule › Look up",
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -4403,10 +4403,10 @@
       "default": null,
       "declaredIn": "LookupOutcomeValueDType",
       "specRef": "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Scoring › Rules › formula bar target select; Test › Add rule › Variable",
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -4557,7 +4557,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › <",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4710,7 +4710,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › <=",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4799,7 +4799,7 @@
       "attributeCount": 1,
       "specRef": "info§7.22#Derived_MapResponse",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › POINTS()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4828,7 +4828,7 @@
       "declaredIn": "MapResponseDType",
       "specRef": "info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier",
       "uiLocation": "Scoring › Rules › formula bar › POINTS() POINTS(X)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4917,7 +4917,7 @@
       "attributeCount": 1,
       "specRef": "info§7.22#Derived_MapResponse",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › AREAPOINTS()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -4946,7 +4946,7 @@
       "declaredIn": "MapResponseDType",
       "specRef": "info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier",
       "uiLocation": "Scoring › Rules › formula bar › AREAPOINTS() AREAPOINTS(X)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -5099,7 +5099,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › = / MATCH()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML"
       ],
@@ -5190,7 +5190,7 @@
       "attributeCount": 1,
       "specRef": "info§7.24#Derived_MathConstant",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PI()/E()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -5222,7 +5222,7 @@
       "declaredIn": "MathConstantDType",
       "specRef": "info§7.24.1#DerivedCharacteristic_MathConstant.Attr_name",
       "uiLocation": "Scoring › Rules › formula bar › PI()/E() PI()/E()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -5376,7 +5376,7 @@
       "attributeCount": 1,
       "specRef": "info§5.91#Data_MathOperator",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › SIN()/LOG()/ABS()… (name fixed by function)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -5434,7 +5434,7 @@
       "declaredIn": "MathOperatorDType",
       "specRef": "info§5.91.1#DataCharacteristic_MathOperator.Attr_name",
       "uiLocation": "Scoring › Rules › formula bar › SIN()/LOG()/ABS()… function name",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -5588,7 +5588,7 @@
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › MAX()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -5741,7 +5741,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ISIN()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -5895,7 +5895,7 @@
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › MIN()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -6049,7 +6049,7 @@
       "attributeCount": 0,
       "specRef": "info§5.83#Data_Logic0toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › LIST()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -6202,7 +6202,7 @@
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › NOT()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -6291,7 +6291,7 @@
       "attributeCount": 0,
       "specRef": "info§6.9.19#AbstractAttribute_ExpressionGroup_qti-null",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › NULL()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -6379,10 +6379,10 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.27#Derived_Number",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › NUMBERCORRECT()",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6408,10 +6408,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.1#DerivedCharacteristic_Number.Attr_section-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERCORRECT() section-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6440,10 +6440,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERCORRECT() include-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6472,10 +6472,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERCORRECT() exclude-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6561,10 +6561,10 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.27#Derived_Number",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › NUMBERINCORRECT()",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6590,10 +6590,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.1#DerivedCharacteristic_Number.Attr_section-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERINCORRECT() section-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6622,10 +6622,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERINCORRECT() include-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6654,10 +6654,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERINCORRECT() exclude-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6743,10 +6743,10 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.27#Derived_Number",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › NUMBERPRESENTED()",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6772,10 +6772,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.1#DerivedCharacteristic_Number.Attr_section-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERPRESENTED() section-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6804,10 +6804,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERPRESENTED() include-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6836,10 +6836,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERPRESENTED() exclude-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6925,10 +6925,10 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.27#Derived_Number",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › NUMBERRESPONDED()",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6954,10 +6954,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.1#DerivedCharacteristic_Number.Attr_section-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERRESPONDED() section-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -6986,10 +6986,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERRESPONDED() include-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7018,10 +7018,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERRESPONDED() exclude-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7107,10 +7107,10 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.27#Derived_Number",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › NUMBERSELECTED()",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7136,10 +7136,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.1#DerivedCharacteristic_Number.Attr_section-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERSELECTED() section-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7168,10 +7168,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERSELECTED() include-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7200,10 +7200,10 @@
       "default": null,
       "declaredIn": "NumberDType",
       "specRef": "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › NUMBERSELECTED() exclude-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7354,7 +7354,7 @@
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › OR()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -7508,7 +7508,7 @@
       "attributeCount": 0,
       "specRef": "info§5.83#Data_Logic0toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ORDEREDLIST()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -7596,10 +7596,13 @@
       ],
       "attributeCount": 5,
       "specRef": "info§7.28#Derived_OutcomeMinMax",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test score sheet (automatic MAXSCORE); Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › OUTCOMEMAX()",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
+        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7625,10 +7628,10 @@
       "default": null,
       "declaredIn": "OutcomeMinMaxDType",
       "specRef": "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › OUTCOMEMAX() section-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7657,10 +7660,10 @@
       "default": null,
       "declaredIn": "OutcomeMinMaxDType",
       "specRef": "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › OUTCOMEMAX() include-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7689,10 +7692,10 @@
       "default": null,
       "declaredIn": "OutcomeMinMaxDType",
       "specRef": "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › OUTCOMEMAX() exclude-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7718,10 +7721,13 @@
       "default": null,
       "declaredIn": "OutcomeMinMaxDType",
       "specRef": "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test score (automatic SCORE); formula › OUTCOMEMAX(X)",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
+        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7747,10 +7753,13 @@
       "default": null,
       "declaredIn": "OutcomeMinMaxDType",
       "specRef": "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test score › Weight (automatic WEIGHT); formula › weight-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
+        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7836,10 +7845,10 @@
       ],
       "attributeCount": 5,
       "specRef": "info§7.28#Derived_OutcomeMinMax",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › OUTCOMEMIN()",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7865,10 +7874,10 @@
       "default": null,
       "declaredIn": "OutcomeMinMaxDType",
       "specRef": "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › OUTCOMEMIN() section-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7897,10 +7906,10 @@
       "default": null,
       "declaredIn": "OutcomeMinMaxDType",
       "specRef": "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › OUTCOMEMIN() include-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7929,10 +7938,10 @@
       "default": null,
       "declaredIn": "OutcomeMinMaxDType",
       "specRef": "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › OUTCOMEMIN() exclude-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7958,10 +7967,10 @@
       "default": null,
       "declaredIn": "OutcomeMinMaxDType",
       "specRef": "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › OUTCOMEMIN(X)",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -7987,10 +7996,10 @@
       "default": null,
       "declaredIn": "OutcomeMinMaxDType",
       "specRef": "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › OUTCOMEMIN() weight-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -8141,7 +8150,7 @@
       "attributeCount": 1,
       "specRef": "info§5.104#Data_PatternMatch",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PATTERNMATCH()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -8181,7 +8190,7 @@
       "declaredIn": "PatternMatchDType",
       "specRef": "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern",
       "uiLocation": "Scoring › Rules › formula bar › PATTERNMATCH() pattern:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -8335,7 +8344,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ^ / POWER()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -8489,7 +8498,7 @@
       "attributeCount": 0,
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › * / PRODUCT()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -8643,7 +8652,7 @@
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PICK()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -8732,7 +8741,7 @@
       "attributeCount": 2,
       "specRef": "info§7.33#Derived_RandomFloat",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › RAND()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -8772,7 +8781,7 @@
       "declaredIn": "RandomFloatDType",
       "specRef": "info§7.33.1#DerivedCharacteristic_RandomFloat.Attr_min",
       "uiLocation": "Scoring › Rules › formula bar › RAND() min:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -8812,7 +8821,7 @@
       "declaredIn": "RandomFloatDType",
       "specRef": "info§7.33.2#DerivedCharacteristic_RandomFloat.Attr_max",
       "uiLocation": "Scoring › Rules › formula bar › RAND() max:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -8901,7 +8910,7 @@
       "attributeCount": 3,
       "specRef": "info§7.34#Derived_RandomInteger",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › RANDBETWEEN()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -8941,7 +8950,7 @@
       "declaredIn": "RandomIntegerDType",
       "specRef": "info§7.34.1#DerivedCharacteristic_RandomInteger.Attr_min",
       "uiLocation": "Scoring › Rules › formula bar › RANDBETWEEN() min:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -8981,7 +8990,7 @@
       "declaredIn": "RandomIntegerDType",
       "specRef": "info§7.34.2#DerivedCharacteristic_RandomInteger.Attr_max",
       "uiLocation": "Scoring › Rules › formula bar › RANDBETWEEN() max:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -9021,7 +9030,7 @@
       "declaredIn": "RandomIntegerDType",
       "specRef": "info§7.34.3#DerivedCharacteristic_RandomInteger.Attr_step",
       "uiLocation": "Scoring › Rules › formula bar › RANDBETWEEN() step:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -9175,7 +9184,7 @@
       "attributeCount": 1,
       "specRef": "info§5.113#Data_Repeat",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › REPEAT()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -9211,7 +9220,7 @@
       "declaredIn": "RepeatDType",
       "specRef": "info§5.113.1#DataCharacteristic_Repeat.Attr_number-repeats",
       "uiLocation": "Scoring › Rules › formula bar › REPEAT() number-repeats:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -9248,7 +9257,7 @@
       "attributeCount": 0,
       "specRef": "info§5.114#Data_ResponseCondition",
       "uiLocation": "Scoring › Rules › Insert If (Ctrl+Shift+I wraps)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
         "apps/web/e2e/scoring-view.spec.ts::keys: arrows move the selection, Alt+Shift+Down moves a rule, Delete removes it, Ctrl+Shift+I wraps",
@@ -9288,7 +9297,7 @@
       "attributeCount": 0,
       "specRef": "info§5.116#Data_ResponseElse",
       "uiLocation": "Scoring › Rules › Insert Otherwise",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML"
       ],
@@ -9390,7 +9399,7 @@
       "attributeCount": 0,
       "specRef": "info§5.117#Data_ResponseIf",
       "uiLocation": "Scoring › Rules › Insert Else if",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -9490,7 +9499,7 @@
       "attributeCount": 0,
       "specRef": "info§5.117#Data_ResponseIf",
       "uiLocation": "Scoring › Rules › Insert If + formula bar condition",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
         "apps/web/e2e/scoring-view.spec.ts::keys: arrows move the selection, Alt+Shift+Down moves a rule, Delete removes it, Ctrl+Shift+I wraps"
@@ -9530,7 +9539,7 @@
       "attributeCount": 2,
       "specRef": "info§4.6#Root_ResponseProcessing",
       "uiLocation": "Automatic on insert (template or standard form); Scoring › Rules",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/processing.ts#runResponseProcessing; packages/qti-model/src/rp/templates.ts#standardTemplate",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
         "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)"
@@ -9561,7 +9570,7 @@
       "declaredIn": "ResponseProcessingDType",
       "specRef": "info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template",
       "uiLocation": "Automatic (one question → match_correct/map_response/map_response_point); removed by Scoring › Edit rules myself",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/processing.ts#runResponseProcessing; packages/qti-model/src/rp/templates.ts#standardTemplate",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Ctrl+Shift+4 opens it; the layer bar names the template; Points says how the question is scored",
         "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)"
@@ -9592,7 +9601,7 @@
       "declaredIn": "ResponseProcessingDType",
       "specRef": "info§4.6.2#RootCharacteristic_ResponseProcessing.Attr_template-location",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/processing.ts#runResponseProcessing; packages/qti-model/src/rp/templates.ts#standardTemplate",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -9632,7 +9641,7 @@
       "attributeCount": 0,
       "specRef": "info§5.118#Data_ResponseProcessingFragment",
       "uiLocation": "Scoring › Rules › Insert Group (fragment)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -9786,7 +9795,7 @@
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ROUND()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -9940,7 +9949,7 @@
       "attributeCount": 2,
       "specRef": "info§5.119#Data_RoundTo",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ROUNDTO()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -9972,7 +9981,7 @@
       "declaredIn": "RoundToDType",
       "specRef": "info§5.119.1#DataCharacteristic_RoundTo.Attr_rounding-mode",
       "uiLocation": "Scoring › Rules › formula bar › ROUNDTO() rounding-mode:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -10012,7 +10021,7 @@
       "declaredIn": "RoundToDType",
       "specRef": "info§5.119.2#DataCharacteristic_RoundTo.Attr_figures",
       "uiLocation": "Scoring › Rules › formula bar › ROUNDTO() figures:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -10115,9 +10124,11 @@
       "attributeCount": 1,
       "specRef": "info§5.130#Data_SetValue",
       "uiLocation": "Scoring › Rules › Insert Set",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
+        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML",
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules"
       ],
       "status": "getest",
       "design": {
@@ -10146,9 +10157,10 @@
       "declaredIn": "SetValueDType",
       "specRef": "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier",
       "uiLocation": "Scoring › Rules › formula bar target select",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
+        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML",
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)"
       ],
       "status": "getest",
       "design": {
@@ -10302,7 +10314,7 @@
       "attributeCount": 1,
       "specRef": "info§5.136#Data_StatsOperator",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › AVERAGE()/VAR.S()… (name fixed by function)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -10337,7 +10349,7 @@
       "declaredIn": "StatsOperatorDType",
       "specRef": "info§5.136.1#DataCharacteristic_StatsOperator.Attr_name",
       "uiLocation": "Scoring › Rules › formula bar › AVERAGE()/VAR.S()… function name",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -10490,7 +10502,7 @@
       "attributeCount": 2,
       "specRef": "info§5.138#Data_StringMatch",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › STRINGMATCH()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -10518,7 +10530,7 @@
       "declaredIn": "StringMatchDType",
       "specRef": "info§5.138.1#DataCharacteristic_StringMatch.Attr_case-sensitive",
       "uiLocation": "Scoring › Rules › formula bar › STRINGMATCH() case-sensitive:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -10546,7 +10558,7 @@
       "declaredIn": "StringMatchDType",
       "specRef": "info§5.138.2#DataCharacteristic_StringMatch.Attr_substring",
       "uiLocation": "Scoring › Rules › formula bar › STRINGMATCH() substring: (deprecated, warning)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -10699,7 +10711,7 @@
       "attributeCount": 1,
       "specRef": "info§5.139#Data_Substring",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PARTOF()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -10727,7 +10739,7 @@
       "declaredIn": "SubstringDType",
       "specRef": "info§5.139.1#DataCharacteristic_Substring.Attr_case-sensitive",
       "uiLocation": "Scoring › Rules › formula bar › PARTOF() case-sensitive:",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -10881,7 +10893,7 @@
       "attributeCount": 0,
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › - / SUBTRACT()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -11015,7 +11027,7 @@
       "attributeCount": 0,
       "specRef": "info§5.94#Data_NumericLogic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › + / SUM()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
       ],
@@ -11105,10 +11117,14 @@
       ],
       "attributeCount": 6,
       "specRef": "info§7.39#Derived_TestVariables",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Test score sheet (automatic SUM of SCORE, per category); Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › TESTVARIABLES()",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
+        "packages/editor/test/test-outline/score.test.ts::a score per category, and own rules are recognised",
+        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -11134,10 +11150,10 @@
       "default": null,
       "declaredIn": "TestVariablesDType",
       "specRef": "info§7.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › TESTVARIABLES() section-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -11166,10 +11182,12 @@
       "default": null,
       "declaredIn": "TestVariablesDType",
       "specRef": "info§7.39.2#DerivedCharacteristic_TestVariables.Attr_include-category",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test score › score per category (automatic); formula › include-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
+      "tests": [
+        "packages/editor/test/test-outline/score.test.ts::a score per category, and own rules are recognised"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -11198,10 +11216,10 @@
       "default": null,
       "declaredIn": "TestVariablesDType",
       "specRef": "info§7.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › TESTVARIABLES() exclude-category:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -11227,10 +11245,13 @@
       "default": null,
       "declaredIn": "TestVariablesDType",
       "specRef": "info§7.39.4#DerivedCharacteristic_TestVariables.Attr_variable-identifier",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test score (automatic SCORE); formula › TESTVARIABLES(X)",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
+        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -11256,10 +11277,13 @@
       "default": null,
       "declaredIn": "TestVariablesDType",
       "specRef": "info§7.39.5#DerivedCharacteristic_TestVariables.Attr_weight-identifier",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test score › Weight (automatic WEIGHT); formula › weight-identifier:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
+        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -11297,10 +11321,10 @@
       "default": null,
       "declaredIn": "TestVariablesDType",
       "specRef": "info§7.39.6#DerivedCharacteristic_TestVariables.Attr_base-type",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "formula › TESTVARIABLES() base-type:",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -11452,7 +11476,7 @@
       "attributeCount": 0,
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › TRUNC()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -11541,7 +11565,7 @@
       "attributeCount": 2,
       "specRef": "info§7.47#Derived_Variable",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › name or VARIABLE()",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
       ],
@@ -11572,7 +11596,7 @@
       "declaredIn": "VariableDType",
       "specRef": "info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier",
       "uiLocation": "Scoring › Rules › formula bar › name or VARIABLE() variable name",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
       ],
@@ -11602,10 +11626,10 @@
       "default": null,
       "declaredIn": "VariableDType",
       "specRef": "info§7.47.2#DerivedCharacteristic_Variable.Attr_weight-identifier",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › VARIABLE(x, weight-identifier: W)",
+      "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -11632,7 +11656,7 @@
       ],
       "specRef": "bind-3.0.1#SchematronRules",
       "uiLocation": "Problems panel (F8 / status bar) › EXPR-02, RP-01",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/engine.ts#validate",
       "tests": [
         "packages/qti-model/test/validation/rules.generated.test.ts::EXPR-02",
         "packages/qti-model/test/validation/rules.generated.test.ts::RP-01"

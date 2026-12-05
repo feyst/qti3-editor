@@ -19,7 +19,7 @@
       "attributeCount": 3,
       "specRef": "info§7.4#Derived_AreaMapEntry",
       "uiLocation": "Select point / Position object › scoring area per correct point (T or double click)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
         "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
@@ -56,7 +56,7 @@
       "declaredIn": "AreaMapEntryDType",
       "specRef": "info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape",
       "uiLocation": "Select point / Position object › scoring area (circle drawn around the point)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
       ],
@@ -89,7 +89,7 @@
       "declaredIn": "AreaMapEntryDType",
       "specRef": "info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords",
       "uiLocation": "Properties › Select point › Move inside; Position object › Close enough",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
         "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Close enough: the tolerance is the radius of the one circle entry"
@@ -119,7 +119,7 @@
       "declaredIn": "AreaMapEntryDType",
       "specRef": "info§7.4.3#DerivedCharacteristic_AreaMapEntry.Attr_mapped-value",
       "uiLocation": "Select point / Position object › scoring area (automatic, ADR 0030)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
       ],
@@ -151,7 +151,7 @@
       "attributeCount": 3,
       "specRef": "info§5.5#Data_AreaMapping",
       "uiLocation": "Properties/Page › Select point, Position object › correct point (automatic)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
         "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
@@ -181,7 +181,7 @@
       "declaredIn": "AreaMappingDType",
       "specRef": "info§5.5.1#DataCharacteristic_AreaMapping.Attr_lower-bound",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -208,7 +208,7 @@
       "declaredIn": "AreaMappingDType",
       "specRef": "info§5.5.2#DataCharacteristic_AreaMapping.Attr_upper-bound",
       "uiLocation": "Select point / Position object › correct point (automatic 1)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
       ],
@@ -237,7 +237,7 @@
       "declaredIn": "AreaMappingDType",
       "specRef": "info§5.5.3#DataCharacteristic_AreaMapping.Attr_default-value",
       "uiLocation": "Select point / Position object › correct point (automatic 0)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
       ],
@@ -279,7 +279,7 @@
       "attributeCount": 8,
       "specRef": "info§4.1#Root_AssessmentItem",
       "uiLocation": "File › New item (automatic)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
         "apps/web/src/shell/shell.test.tsx::the Item tab attributes end up on qti-assessment-item"
       ],
@@ -309,7 +309,7 @@
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier",
       "uiLocation": "File › New item (automatic, item-<n>)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -336,7 +336,7 @@
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.2#RootCharacteristic_AssessmentItem.Attr_title",
       "uiLocation": "Properties › Item › Title",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
         "apps/web/src/shell/shell.test.tsx::the Item tab attributes end up on qti-assessment-item",
         "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
@@ -366,7 +366,7 @@
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.3#RootCharacteristic_AssessmentItem.Attr_label",
       "uiLocation": "Properties › Item › Label",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
         "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
       ],
@@ -406,7 +406,7 @@
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language",
       "uiLocation": "Properties › Item › Language (also Accessibility check › Set language)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
         "apps/web/src/shell/a11y/check.test.tsx::Set language needs a choice, never guesses, and writes the item language (AUTH-16)",
         "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
@@ -436,7 +436,7 @@
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.5#RootCharacteristic_AssessmentItem.Attr_tool-name",
       "uiLocation": "Properties › Item › More options › Tool name",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
         "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
       ],
@@ -465,7 +465,7 @@
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.6#RootCharacteristic_AssessmentItem.Attr_tool-version",
       "uiLocation": "Properties › Item › More options › Tool version",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
         "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
       ],
@@ -494,7 +494,7 @@
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive",
       "uiLocation": "Properties › Item › Adaptive (also End attempt › answer again)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
         "apps/web/src/shell/interactionProps/endAttempt.test.tsx::the adaptive mirror writes adaptive on the item and the scoring follows",
         "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
@@ -524,7 +524,7 @@
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.8#RootCharacteristic_AssessmentItem.Attr_time-dependent",
       "uiLocation": "Properties › Item › More options › Time dependent",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
         "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
       ],
@@ -556,7 +556,7 @@
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -586,10 +586,13 @@
       ],
       "attributeCount": 3,
       "specRef": "info§5.34#Data_ContextDeclaration",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › New variable, kind Context › Add variable",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -614,10 +617,13 @@
       "default": null,
       "declaredIn": "ContextDeclarationDType",
       "specRef": "info§5.34.1#DataCharacteristic_ContextDeclaration.Attr_identifier",
-      "uiLocation": "Scoring › Variables › Name (rename; existing/imported declarations only)",
-      "modelPath": null,
-      "tests": [],
-      "status": "gebouwd",
+      "uiLocation": "Test › Rules › Variables › New variable (kind Context) / Name; Scoring › Variables › Name (rename existing item declarations)",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -647,10 +653,12 @@
       "default": null,
       "declaredIn": "ContextDeclarationDType",
       "specRef": "info§5.34.2#DataCharacteristic_ContextDeclaration.Attr_cardinality",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › New variable › Cardinality; detail › Cardinality",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
+      "tests": [
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -687,10 +695,12 @@
       "default": null,
       "declaredIn": "ContextDeclarationDType",
       "specRef": "info§5.34.3#DataCharacteristic_ContextDeclaration.Attr_base-type",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › New variable › Type; detail › Type",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
+      "tests": [
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -718,7 +728,7 @@
       "attributeCount": 1,
       "specRef": "info§5.35#Data_CorrectResponse",
       "uiLocation": "Properties › question › Correct answer / Mark correct",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [
         "apps/web/src/shell/interactionProps/choice.test.tsx::Correct answer is the same key as Mark correct",
         "apps/web/src/shell/interactionProps/slider.test.tsx::correct value and a range write the key and keep the middle for the response"
@@ -748,7 +758,7 @@
       "declaredIn": "CorrectResponseDType",
       "specRef": "info§5.35.1#DataCharacteristic_CorrectResponse.Attr_interpretation",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -781,10 +791,11 @@
       "attributeCount": 1,
       "specRef": "info§5.41#Data_DefaultValue",
       "uiLocation": "Scoring › Variables › Start value; Properties › Slider › Start; Variables › MAXSCORE",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
-        "apps/web/src/shell/interactionProps/slider.test.tsx::bounds, step, answer type, start, look: each control writes its attribute"
+        "apps/web/src/shell/interactionProps/slider.test.tsx::bounds, step, answer type, start, look: each control writes its attribute",
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
       ],
       "status": "getest",
       "design": {
@@ -811,7 +822,7 @@
       "declaredIn": "DefaultValueDType",
       "specRef": "info§5.41.1#DataCharacteristic_DefaultValue.Attr_interpretation",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -840,10 +851,12 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.78#Data_InterpolationTable",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › Lookup table › Add table",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/rules.ts#executeRules",
+      "tests": [
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -867,10 +880,12 @@
       "default": null,
       "declaredIn": "InterpolationTableDType",
       "specRef": "info§5.78.1#DataCharacteristic_InterpolationTable.Attr_default-value",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › Lookup table › Default (automatic 0 on Add table)",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/rules.ts#executeRules",
+      "tests": [
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -895,10 +910,12 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.18#Derived_InterpolationTableEntry",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › Lookup table › Add row",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
+      "tests": [
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -922,10 +939,12 @@
       "default": null,
       "declaredIn": "InterpolationTableEntryDType",
       "specRef": "info§7.18.1#DerivedCharacteristic_InterpolationTableEntry.Attr_source-value",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › Lookup table › From",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
+      "tests": [
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -949,10 +968,12 @@
       "default": "true",
       "declaredIn": "InterpolationTableEntryDType",
       "specRef": "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › Lookup table › Including",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
+      "tests": [
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -976,10 +997,12 @@
       "default": null,
       "declaredIn": "InterpolationTableEntryDType",
       "specRef": "info§7.18.3#DerivedCharacteristic_InterpolationTableEntry.Attr_target-value",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › Lookup table › To",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
+      "tests": [
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1055,7 +1078,7 @@
       "attributeCount": 6,
       "specRef": "info§5.79#Data_ItemBody",
       "uiLocation": "Page (automatic, item body of every item)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1082,7 +1105,7 @@
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.1#DataCharacteristic_ItemBody.Attr_id",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1112,7 +1135,7 @@
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.2#DataCharacteristic_ItemBody.Attr_class",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1149,7 +1172,7 @@
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.3#DataCharacteristic_ItemBody.Attr_language",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1175,7 +1198,7 @@
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.4#DataCharacteristic_ItemBody.Attr_label",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1206,7 +1229,7 @@
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.5#DataCharacteristic_ItemBody.Attr_dir",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1232,7 +1255,7 @@
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.6#DataCharacteristic_ItemBody.Attr_data-catalog-idref",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1259,7 +1282,7 @@
       "attributeCount": 3,
       "specRef": "info§7.21#Derived_MapEntry",
       "uiLocation": "Properties › Text entry › accepted answers (one entry per answer)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
         "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it"
@@ -1289,7 +1312,7 @@
       "declaredIn": "MapEntryDType",
       "specRef": "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key",
       "uiLocation": "Properties › Text entry › accepted answers",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
       ],
@@ -1318,7 +1341,7 @@
       "declaredIn": "MapEntryDType",
       "specRef": "info§7.21.2#DerivedCharacteristic_MapEntry.Attr_mapped-value",
       "uiLocation": "Properties › Text entry › accepted answers (automatic 1)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
       ],
@@ -1347,7 +1370,7 @@
       "declaredIn": "MapEntryDType",
       "specRef": "info§7.21.3#DerivedCharacteristic_MapEntry.Attr_case-sensitive",
       "uiLocation": "Properties › Text entry › Ignore capitals",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
         "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it"
@@ -1380,7 +1403,7 @@
       "attributeCount": 3,
       "specRef": "info§5.88#Data_Mapping",
       "uiLocation": "Properties › Text entry › several answers or Ignore capitals (automatic)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
         "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it"
@@ -1410,7 +1433,7 @@
       "declaredIn": "MappingDType",
       "specRef": "info§5.88.1#DataCharacteristic_Mapping.Attr_lower-bound",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1437,7 +1460,7 @@
       "declaredIn": "MappingDType",
       "specRef": "info§5.88.2#DataCharacteristic_Mapping.Attr_upper-bound",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1464,7 +1487,7 @@
       "declaredIn": "MappingDType",
       "specRef": "info§5.88.3#DataCharacteristic_Mapping.Attr_default-value",
       "uiLocation": "Properties › Text entry › accepted answers (automatic 0)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
       ],
@@ -1496,7 +1519,7 @@
       "attributeCount": 1,
       "specRef": "info§5.90#Data_MatchTable",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -1521,7 +1544,7 @@
       "declaredIn": "MatchTableDType",
       "specRef": "info§5.90.1#DataCharacteristic_MatchTable.Attr_default-value",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -1547,7 +1570,7 @@
       "attributeCount": 2,
       "specRef": "info§7.23#Derived_MatchTableEntry",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -1572,7 +1595,7 @@
       "declaredIn": "MatchTableEntryDType",
       "specRef": "info§7.23.1#DerivedCharacteristic_MatchTableEntry.Attr_source-value",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -1610,7 +1633,7 @@
       "declaredIn": "MatchTableEntryDType",
       "specRef": "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -1642,10 +1665,12 @@
       "attributeCount": 11,
       "specRef": "info§4.5#Root_OutcomeDeclaration",
       "uiLocation": "Scoring › Variables › New result (also SCORE/MAXSCORE automatic)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
-        "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view"
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view",
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
       ],
       "status": "getest",
       "design": {
@@ -1673,10 +1698,11 @@
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.1#RootCharacteristic_OutcomeDeclaration.Attr_identifier",
       "uiLocation": "Scoring › Variables › New result name / Name",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
-        "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view"
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view",
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
       ],
       "status": "getest",
       "design": {
@@ -1709,7 +1735,7 @@
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
       "uiLocation": "Scoring › Variables › New result › Cardinality",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1749,7 +1775,7 @@
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type",
       "uiLocation": "Scoring › Variables › New result › Type",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you"
       ],
@@ -1790,7 +1816,7 @@
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.4#RootCharacteristic_OutcomeDeclaration.Attr_view",
       "uiLocation": "Scoring › Variables › Shown to",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
         "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view"
       ],
@@ -1818,10 +1844,13 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.5#RootCharacteristic_OutcomeDeclaration.Attr_interpretation",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › Meaning (test outcomes)",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1845,10 +1874,12 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.6#RootCharacteristic_OutcomeDeclaration.Attr_long-interpretation",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Rules › Variables › Long interpretation (test outcomes)",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
+      "tests": [
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1877,7 +1908,7 @@
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum",
       "uiLocation": "Scoring › Variables › Normal maximum; Properties › question › Points",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
         "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)",
         "apps/web/src/shell/interactionProps/ScoringChoice.test.tsx::who scores, the highest score and the instructions for the scorer"
@@ -1907,7 +1938,7 @@
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum",
       "uiLocation": "Scoring › Variables › Normal minimum",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1934,7 +1965,7 @@
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value",
       "uiLocation": "Scoring › Variables › Mastery value",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -1965,7 +1996,7 @@
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored",
       "uiLocation": "Properties › question › Scoring › Who scores",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
         "apps/web/src/shell/interactionProps/ScoringChoice.test.tsx::who scores, the highest score and the instructions for the scorer"
       ],
@@ -1994,10 +2025,10 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.11#RootCharacteristic_OutcomeDeclaration.Attr_variable-identifier-ref",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Test › Rules › Variables › Refers to (test outcomes)",
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0034",
@@ -2028,7 +2059,7 @@
       "attributeCount": 3,
       "specRef": "info§5.115#Data_ResponseDeclaration",
       "uiLocation": "Insert › question (automatic)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::Enter opens the popover, Delete removes the object and its declaration"
       ],
@@ -2058,7 +2089,7 @@
       "declaredIn": "ResponseDeclarationDType",
       "specRef": "info§5.115.1#DataCharacteristic_ResponseDeclaration.Attr_identifier",
       "uiLocation": "Insert › question (automatic)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2091,7 +2122,7 @@
       "declaredIn": "ResponseDeclarationDType",
       "specRef": "info§5.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality",
       "uiLocation": "Insert › question (automatic); Properties › PCI › How many",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [],
       "status": "gebouwd",
       "design": {
@@ -2131,7 +2162,7 @@
       "declaredIn": "ResponseDeclarationDType",
       "specRef": "info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type",
       "uiLocation": "Properties › Text entry/Slider › Answer is; Properties › PCI › Hands back",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
         "apps/web/src/shell/interactionProps/slider.test.tsx::bounds, step, answer type, start, look: each control writes its attribute"
       ],
@@ -2171,10 +2202,13 @@
       ],
       "attributeCount": 4,
       "specRef": "info§7.36#Derived_StyleSheet",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › toolbar › Style sheets… › Add a style sheet (test level only)",
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -2197,10 +2231,13 @@
       "default": null,
       "declaredIn": "StyleSheetDType",
       "specRef": "info§7.36.1#DerivedCharacteristic_StyleSheet.Attr_href",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Style sheets… › File",
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -2227,10 +2264,13 @@
       "default": null,
       "declaredIn": "StyleSheetDType",
       "specRef": "info§7.36.2#DerivedCharacteristic_StyleSheet.Attr_type",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Style sheets… › Type (automatic text/css)",
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -2253,10 +2293,13 @@
       "default": null,
       "declaredIn": "StyleSheetDType",
       "specRef": "info§7.36.3#DerivedCharacteristic_StyleSheet.Attr_media",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Style sheets… › Media",
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
+      "tests": [
+        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
+        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -2279,10 +2322,12 @@
       "default": null,
       "declaredIn": "StyleSheetDType",
       "specRef": "info§7.36.4#DerivedCharacteristic_StyleSheet.Attr_title",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Test › Style sheets… › Title",
+      "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
+      "tests": [
+        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -2311,7 +2356,7 @@
       "attributeCount": 2,
       "specRef": "info§7.46#Derived_Value",
       "uiLocation": "Scoring › Variables › Start value; Properties › question › Correct answer",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readValueList",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
         "apps/web/src/shell/interactionProps/choice.test.tsx::Correct answer is the same key as Mark correct"
@@ -2342,7 +2387,7 @@
       "declaredIn": "ValueDType",
       "specRef": "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readValueList",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2382,7 +2427,7 @@
       "declaredIn": "ValueDType",
       "specRef": "info§7.46.2#DerivedCharacteristic_Value.Attr_base-type",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/rp/declarations.ts#readValueList",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2409,7 +2454,7 @@
       ],
       "specRef": "bind-3.0.1#SchematronRules",
       "uiLocation": "Problems panel (F8 / status bar) › OUTCOME-01",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/engine.ts#validate",
       "tests": [
         "packages/qti-model/test/validation/rules.generated.test.ts::OUTCOME-01"
       ],
@@ -2441,7 +2486,7 @@
       ],
       "specRef": "bind-3.0.1#SchematronRules",
       "uiLocation": "Problems panel (F8 / status bar) › BIND-03",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/engine.ts#validate",
       "tests": [
         "packages/qti-model/test/validation/rules.generated.test.ts::BIND-03"
       ],

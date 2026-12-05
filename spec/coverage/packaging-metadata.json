@@ -37,7 +37,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -90,7 +90,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -143,7 +143,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -192,7 +192,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -246,7 +246,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -298,7 +298,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -351,7 +351,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -380,7 +380,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -425,7 +425,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -480,7 +480,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -525,7 +525,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -554,7 +554,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -583,7 +583,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -630,7 +630,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -659,7 +659,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -688,7 +688,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -717,7 +717,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -746,7 +746,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -774,7 +774,7 @@
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -802,7 +802,7 @@
       "attributeCount": 2,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#upgradeManifest",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -830,7 +830,7 @@
       "declaredIn": "Variant.Type",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#upgradeManifest",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -858,7 +858,7 @@
       "declaredIn": "Variant.Type",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#upgradeManifest",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -890,7 +890,7 @@
       "attributeCount": 0,
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -920,7 +920,7 @@
       "attributeCount": 1,
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -947,7 +947,7 @@
       "declaredIn": "CurriculumStandardsMetadata.Type",
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -978,7 +978,7 @@
       "attributeCount": 2,
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1005,7 +1005,7 @@
       "declaredIn": "CurriculumStandardsMetadataSet.Type",
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1032,7 +1032,7 @@
       "declaredIn": "CurriculumStandardsMetadataSet.Type",
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1063,7 +1063,7 @@
       "attributeCount": 0,
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1094,7 +1094,7 @@
       "attributeCount": 0,
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1126,7 +1126,7 @@
       "attributeCount": 0,
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1156,7 +1156,7 @@
       "attributeCount": 2,
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1183,7 +1183,7 @@
       "declaredIn": "SetOfGUIDs.Type",
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1210,7 +1210,7 @@
       "declaredIn": "SetOfGUIDs.Type",
       "specRef": "impl§6.4#h.efymfq62blg8",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1238,7 +1238,7 @@
       "attributeCount": 1,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1266,7 +1266,7 @@
       "declaredIn": "DependencyDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1296,10 +1296,14 @@
       ],
       "attributeCount": 1,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "tests": [
+        "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
+        "apps/web/e2e/picture-file.spec.ts::in an opened package: Media counts its files, a chosen picture never takes a name in use",
+        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1324,10 +1328,14 @@
       "default": null,
       "declaredIn": "FileDType",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "tests": [
+        "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
+        "apps/web/e2e/picture-file.spec.ts::in an opened package: Media counts its files, a chosen picture never takes a name in use",
+        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1356,10 +1364,13 @@
       "parents": [],
       "attributeCount": 2,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#parseManifest; packages/qti-model/src/cp/manifest.ts#createManifest",
+      "tests": [
+        "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
+        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1384,10 +1395,10 @@
       "default": null,
       "declaredIn": "ManifestDType",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (PKG-<file name>)",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#parseManifest; packages/qti-model/src/cp/manifest.ts#createManifest",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -1413,7 +1424,7 @@
       "declaredIn": "ManifestDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#parseManifest; packages/qti-model/src/cp/manifest.ts#createManifest",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1442,7 +1453,7 @@
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#findForeignFileMetadata",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1475,10 +1486,10 @@
       ],
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#cpVersionOf; packages/qti-model/src/cp/metadata.ts#readLomRecords",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -1508,10 +1519,10 @@
       ],
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (qtim and LOM of the item)",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -1537,10 +1548,10 @@
       ],
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (empty)",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#createManifest",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -1571,10 +1582,13 @@
       ],
       "attributeCount": 4,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (one resource for the item)",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "tests": [
+        "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
+        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1599,10 +1613,10 @@
       "default": null,
       "declaredIn": "ResourceDType",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (RES-<item identifier>)",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -1649,10 +1663,10 @@
       "default": null,
       "declaredIn": "ResourceDType",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (imsqti_item_xmlv3p0)",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -1678,7 +1692,7 @@
       "declaredIn": "ResourceDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1705,10 +1719,12 @@
       "default": null,
       "declaredIn": "ResourceDType",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (the item file)",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "tests": [
+        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1736,10 +1752,10 @@
       ],
       "attributeCount": 1,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -1765,7 +1781,7 @@
       "declaredIn": "ResourcesDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1805,10 +1821,10 @@
       },
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (QTI Item)",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#createManifest",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -1840,10 +1856,10 @@
       },
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (3.0.1)",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#cpVersionOf; packages/qti-model/src/cp/manifest.ts#upgradeManifest",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -1873,7 +1889,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1905,7 +1921,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1934,7 +1950,7 @@
       "declaredIn": "Annotation.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1965,7 +1981,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1994,7 +2010,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2027,7 +2043,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2056,7 +2072,7 @@
       "declaredIn": "Classification.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2087,7 +2103,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2116,7 +2132,7 @@
       "declaredIn": "Context.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2148,7 +2164,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2177,7 +2193,7 @@
       "declaredIn": "ContributeLifeCycle.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2209,7 +2225,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2238,7 +2254,7 @@
       "declaredIn": "ContributeMetaMetadata.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2269,7 +2285,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2298,7 +2314,7 @@
       "declaredIn": "CopyrightAndOtherRestrictions.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2329,7 +2345,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2358,7 +2374,7 @@
       "declaredIn": "Cost.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2388,7 +2404,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2417,7 +2433,7 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2450,7 +2466,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2479,7 +2495,7 @@
       "declaredIn": "DateTime.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2510,7 +2526,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2539,7 +2555,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2577,7 +2593,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2606,7 +2622,7 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2637,7 +2653,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2666,7 +2682,7 @@
       "declaredIn": "Difficulty.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2698,7 +2714,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2727,7 +2743,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2758,7 +2774,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2787,7 +2803,7 @@
       "declaredIn": "Duration.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2827,7 +2843,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2856,7 +2872,7 @@
       "declaredIn": "Educational.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2889,7 +2905,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2918,7 +2934,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2948,10 +2964,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (identifier entry)",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -2978,7 +2994,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3008,7 +3024,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3037,7 +3053,7 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3067,10 +3083,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (text/x-imsqti-item-xml)",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -3097,7 +3113,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3133,10 +3149,10 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -3163,7 +3179,7 @@
       "declaredIn": "General.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3194,7 +3210,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3223,7 +3239,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3255,10 +3271,10 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item identifier)",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -3285,7 +3301,7 @@
       "declaredIn": "Identifier.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3315,7 +3331,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3344,7 +3360,7 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3375,7 +3391,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3404,7 +3420,7 @@
       "declaredIn": "IntendedEndUserRole.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3435,7 +3451,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3464,7 +3480,7 @@
       "declaredIn": "InteractivityLevel.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3495,7 +3511,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3524,7 +3540,7 @@
       "declaredIn": "InteractivityType.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3555,7 +3571,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3584,7 +3600,7 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3615,7 +3631,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3644,7 +3660,7 @@
       "declaredIn": "Kind.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3676,10 +3692,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item language, Item tab)",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -3706,7 +3722,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3737,7 +3753,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3766,7 +3782,7 @@
       "declaredIn": "LearningResourceType.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3798,7 +3814,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3827,7 +3843,7 @@
       "declaredIn": "LifeCycle.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3858,7 +3874,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3887,7 +3903,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3925,10 +3941,10 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords; packages/qti-model/src/cp/metadata.ts#newLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -3955,7 +3971,7 @@
       "declaredIn": "LOM.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords; packages/qti-model/src/cp/metadata.ts#newLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3986,7 +4002,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4015,7 +4031,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4046,7 +4062,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4075,7 +4091,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4108,7 +4124,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4137,7 +4153,7 @@
       "declaredIn": "MetaMetadata.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4168,7 +4184,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4197,7 +4213,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4228,7 +4244,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4257,7 +4273,7 @@
       "declaredIn": "Name.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4290,7 +4306,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4319,7 +4335,7 @@
       "declaredIn": "OrComposite.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4349,7 +4365,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4378,7 +4394,7 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4409,7 +4425,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4438,7 +4454,7 @@
       "declaredIn": "Purpose.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4469,7 +4485,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4498,7 +4514,7 @@
       "declaredIn": "Relation.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4528,7 +4544,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4557,7 +4573,7 @@
       "declaredIn": "Requirement.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4588,7 +4604,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4617,7 +4633,7 @@
       "declaredIn": "Resource.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4649,7 +4665,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4678,7 +4694,7 @@
       "declaredIn": "Rights.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4709,7 +4725,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4738,7 +4754,7 @@
       "declaredIn": "RoleLifeCycle.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4769,7 +4785,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4798,7 +4814,7 @@
       "declaredIn": "RoleMetaMetadata.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4829,7 +4845,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4858,7 +4874,7 @@
       "declaredIn": "SemanticDensity.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4889,7 +4905,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4918,7 +4934,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4966,7 +4982,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -4995,7 +5011,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5025,7 +5041,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5054,7 +5070,7 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5085,7 +5101,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5114,7 +5130,7 @@
       "declaredIn": "Status.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5153,10 +5169,10 @@
       },
       "attributeCount": 1,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (title string)",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -5180,10 +5196,10 @@
       "default": null,
       "declaredIn": "LanguageString.Type",
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item language, Item tab)",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -5210,7 +5226,7 @@
       "declaredIn": "LanguageString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5241,7 +5257,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5270,7 +5286,7 @@
       "declaredIn": "Structure.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5301,7 +5317,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5330,7 +5346,7 @@
       "declaredIn": "Taxon.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5361,7 +5377,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5390,7 +5406,7 @@
       "declaredIn": "TaxonPath.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5425,10 +5441,10 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -5455,7 +5471,7 @@
       "declaredIn": "Technical.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5484,10 +5500,10 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item title)",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -5514,7 +5530,7 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5545,7 +5561,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5574,7 +5590,7 @@
       "declaredIn": "Type.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5604,7 +5620,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5633,7 +5649,7 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5664,7 +5680,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5693,7 +5709,7 @@
       "declaredIn": "Duration.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5741,7 +5757,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5770,7 +5786,7 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5800,7 +5816,7 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5829,7 +5845,7 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -5859,10 +5875,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0051",
         "scope": "ui",
@@ -5889,7 +5905,7 @@
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -5922,10 +5938,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0051",
         "scope": "ui",
@@ -5952,7 +5968,7 @@
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -6004,10 +6020,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (one per kind of question in the item)",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0051",
         "scope": "ui",
@@ -6033,10 +6049,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0051",
         "scope": "ui",
@@ -6063,7 +6079,7 @@
       "attributeCount": 0,
       "specRef": "md§2.4.1#Data_PCIContext",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
       "status": "todo",
       "exception": {
@@ -6101,10 +6117,10 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.3.1#Root_QTIMetadata",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -6137,10 +6153,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (responseprocessing / human / externalmachine from the item)",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0051",
@@ -6168,10 +6184,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0051",
         "scope": "ui",
@@ -6197,10 +6213,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (Item tab › time dependent)",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0051",
         "scope": "ui",
@@ -6230,10 +6246,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.5.1#Derived_String256",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (Item tab › tool name, default QTI 3 Editor)",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0051",
         "scope": "ui",
@@ -6264,7 +6280,7 @@
       "attributeCount": 0,
       "specRef": "md§2.5.1#Derived_String256",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -6298,10 +6314,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.5.1#Derived_String256",
-      "uiLocation": null,
-      "modelPath": null,
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (Item tab › tool version)",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0051",
         "scope": "ui",

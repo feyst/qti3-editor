@@ -23,7 +23,7 @@
       "attributeCount": 0,
       "specRef": "info§5.24#Data_Calculator",
       "uiLocation": "Page › Tools line › Materials dialog › Calculator",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -58,7 +58,7 @@
       "attributeCount": 2,
       "specRef": "info§5.80#Data_ItemFileInfo",
       "uiLocation": "Materials dialog › Calculator › File",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -91,7 +91,7 @@
       "declaredIn": "ItemFileInfoDType",
       "specRef": "info§5.80.1#DataCharacteristic_ItemFileInfo.Attr_mime-type",
       "uiLocation": "Materials dialog › Calculator › File type",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -120,7 +120,7 @@
       "declaredIn": "ItemFileInfoDType",
       "specRef": "info§5.80.2#DataCharacteristic_ItemFileInfo.Attr_label",
       "uiLocation": "Materials dialog › Calculator › Label",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -159,7 +159,7 @@
       "attributeCount": 0,
       "specRef": "info§5.24.1#DataAttribute_Calculator_qti-calculator-type",
       "uiLocation": "Materials dialog › Calculator › Kind",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -195,7 +195,7 @@
       "attributeCount": 2,
       "specRef": "info§5.26#Data_Card",
       "uiLocation": "Shift+F10 › Alternatives / Add to glossary / Translate; Properties › Accessibility › Alternatives; picture › Long description",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::alternatives for a paragraph and the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > text alternatives, the language of the card, and an own support ext:name"
@@ -254,7 +254,7 @@
       "declaredIn": "CardDType",
       "specRef": "info§5.26.1#DataCharacteristic_Card.Attr_support",
       "uiLocation": "Catalog dialog › Kind of alternative (incl. own ext:name)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > text alternatives, the language of the card, and an own support ext:name"
       ],
@@ -294,7 +294,7 @@
       "declaredIn": "CardDType",
       "specRef": "info§5.26.2#DataCharacteristic_Card.Attr_language",
       "uiLocation": "Catalog dialog › Language of the alternative",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > text alternatives, the language of the card, and an own support ext:name"
       ],
@@ -327,7 +327,7 @@
       "attributeCount": 2,
       "specRef": "info§5.27#Data_CardEntry",
       "uiLocation": "Shift+F10 on words › Translate › one row per language",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::translate a word: one entry per language with xml:lang and one default",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › translate (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > writes one entry per language with xml:lang and one default, in the same catalog as the glossary"
@@ -368,7 +368,7 @@
       "declaredIn": "CardEntryDType",
       "specRef": "info§5.27.1#DataCharacteristic_CardEntry.Attr_language",
       "uiLocation": "Translate dialog › Language",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › translate (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > writes one entry per language with xml:lang and one default, in the same catalog as the glossary"
       ],
@@ -397,7 +397,7 @@
       "declaredIn": "CardEntryDType",
       "specRef": "info§5.27.2#DataCharacteristic_CardEntry.Attr_default",
       "uiLocation": "Translate dialog › Default",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › translate (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > the default is one of the languages: choosing another moves it (CAT-02)"
       ],
@@ -429,7 +429,7 @@
       "declaredIn": "CardEntryDType",
       "specRef": "info§5.27.3#DataCharacteristic_CardEntry.Attr_dataExtension",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -459,7 +459,7 @@
       "attributeCount": 1,
       "specRef": "info§5.28#Data_Catalog",
       "uiLocation": "Automatic on the first card of a block/word/picture (catalog dialogs)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > a sign language video is a card with qti-file-href, the type taken from the file; catalog is alt-p1"
       ],
@@ -489,7 +489,7 @@
       "declaredIn": "CatalogDType",
       "specRef": "info§5.28.1#DataCharacteristic_Catalog.Attr_id",
       "uiLocation": "Automatic (proposed unique id, e.g. alt-p1)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > a sign language video is a card with qti-file-href, the type taken from the file; catalog is alt-p1"
       ],
@@ -531,7 +531,7 @@
       "attributeCount": 0,
       "specRef": "info§5.29#Data_CatalogInfo",
       "uiLocation": "Automatic on the first card (Shift+F10 › glossary/translate/alternatives; Properties › Accessibility › Alternatives)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::Shift+F10 on words: glossary, then focus is back in the page and the XML has one catalog",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › glossary (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > Add to the glossary writes one catalog and links every place of the word"
@@ -568,7 +568,7 @@
       "attributeCount": 0,
       "specRef": "info§5.33#Data_CompanionMaterialsInfo",
       "uiLocation": "Page › Tools line › Materials dialog (automatic container)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/qti-model/src/cp/used-by.ts#materialsOf",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -605,7 +605,7 @@
       "attributeCount": 0,
       "specRef": "info§5.24.2#DataAttribute_Calculator_qti-description",
       "uiLocation": "Materials dialog › Calculator/Rule/Protractor › Description",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -640,7 +640,7 @@
       "attributeCount": 2,
       "specRef": "info§5.80#Data_ItemFileInfo",
       "uiLocation": "Materials dialog › Digital material",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -675,7 +675,7 @@
       "declaredIn": "ItemFileInfoDType",
       "specRef": "info§5.80.1#DataCharacteristic_ItemFileInfo.Attr_mime-type",
       "uiLocation": "Materials dialog › Digital material › File type",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -706,7 +706,7 @@
       "declaredIn": "ItemFileInfoDType",
       "specRef": "info§5.80.2#DataCharacteristic_ItemFileInfo.Attr_label",
       "uiLocation": "Materials dialog › Digital material › Label",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -742,7 +742,7 @@
       "attributeCount": 1,
       "specRef": "info§7.15#Derived_FileHrefCard",
       "uiLocation": "Catalog dialog › File (alternative as a file, e.g. sign language video)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > a sign language video is a card with qti-file-href, the type taken from the file; catalog is alt-p1"
       ],
@@ -775,7 +775,7 @@
       "declaredIn": "FileHrefCardDType",
       "specRef": "info§7.15.1#DerivedCharacteristic_FileHrefCard.Attr_mime-type",
       "uiLocation": "Catalog dialog › File type (proposed from the file)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > a sign language video is a card with qti-file-href, the type taken from the file; catalog is alt-p1"
       ],
@@ -810,7 +810,7 @@
       "attributeCount": 0,
       "specRef": "info§7.14#Derived_FileHref",
       "uiLocation": "Materials dialog › Calculator/Digital material › File",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -911,7 +911,7 @@
       "attributeCount": 1,
       "specRef": "info§5.63#Data_HTMLContent",
       "uiLocation": "Catalog dialogs › Text / Definition / Translation (automatic wrapper)",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › glossary (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > Add to the glossary writes one catalog and links every place of the word"
       ],
@@ -951,7 +951,7 @@
       "declaredIn": "HTMLContentDType",
       "specRef": "info§5.63.1#DataCharacteristic_HTMLContent.Attr_language",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -981,7 +981,7 @@
       "declaredIn": "HTMLContentDType",
       "specRef": "info§5.63.2#DataCharacteristic_HTMLContent.Attr_dataExtension",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -1012,7 +1012,7 @@
       "attributeCount": 0,
       "specRef": "info§5.70#Data_IncrementSI",
       "uiLocation": "Materials dialog › Protractor › System SI",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1047,7 +1047,7 @@
       "attributeCount": 0,
       "specRef": "info§5.71#Data_IncrementUS",
       "uiLocation": "Materials dialog › Protractor › System US",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1082,7 +1082,7 @@
       "attributeCount": 1,
       "specRef": "info§7.31#Derived_RadialSIValue",
       "uiLocation": "Materials dialog › Protractor › Major increment (protractor SI)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1116,7 +1116,7 @@
       "declaredIn": "RadialSIValueDType",
       "specRef": "info§7.31.1#DerivedCharacteristic_RadialSIValue.Attr_unit",
       "uiLocation": "Materials dialog › Protractor › Major increment unit (protractor SI)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1151,7 +1151,7 @@
       "attributeCount": 1,
       "specRef": "info§7.32#Derived_RadialUSValue",
       "uiLocation": "Materials dialog › Protractor › Major increment (protractor US)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1187,7 +1187,7 @@
       "declaredIn": "RadialUSValueDType",
       "specRef": "info§7.32.1#DerivedCharacteristic_RadialUSValue.Attr_unit",
       "uiLocation": "Materials dialog › Protractor › Major increment unit (protractor US)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1222,7 +1222,7 @@
       "attributeCount": 1,
       "specRef": "info§7.35#Derived_SILinearValue",
       "uiLocation": "Materials dialog › Ruler › Major increment (ruler SI)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1259,7 +1259,7 @@
       "declaredIn": "SILinearValueDType",
       "specRef": "info§7.35.1#DerivedCharacteristic_SILinearValue.Attr_unit",
       "uiLocation": "Materials dialog › Ruler › Major increment unit (ruler SI)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1294,7 +1294,7 @@
       "attributeCount": 1,
       "specRef": "info§7.42#Derived_USLinearValue",
       "uiLocation": "Materials dialog › Ruler › Major increment (ruler US)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1331,7 +1331,7 @@
       "declaredIn": "USLinearValueDType",
       "specRef": "info§7.42.1#DerivedCharacteristic_USLinearValue.Attr_unit",
       "uiLocation": "Materials dialog › Ruler › Major increment unit (ruler US)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1367,7 +1367,7 @@
       "attributeCount": 0,
       "specRef": "info§5.127.1#DataAttribute_SIRuleSystem_qti-minimum-length",
       "uiLocation": "Materials dialog › Ruler › Length",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > a ruler with a length that is not a whole number is refused",
@@ -1403,7 +1403,7 @@
       "attributeCount": 1,
       "specRef": "info§7.31#Derived_RadialSIValue",
       "uiLocation": "Materials dialog › Protractor › Minor increment, optional (protractor SI)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1437,7 +1437,7 @@
       "declaredIn": "RadialSIValueDType",
       "specRef": "info§7.31.1#DerivedCharacteristic_RadialSIValue.Attr_unit",
       "uiLocation": "Materials dialog › Protractor › Minor increment unit (protractor SI)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1472,7 +1472,7 @@
       "attributeCount": 1,
       "specRef": "info§7.32#Derived_RadialUSValue",
       "uiLocation": "Materials dialog › Protractor › Minor increment, optional (protractor US)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1508,7 +1508,7 @@
       "declaredIn": "RadialUSValueDType",
       "specRef": "info§7.32.1#DerivedCharacteristic_RadialUSValue.Attr_unit",
       "uiLocation": "Materials dialog › Protractor › Minor increment unit (protractor US)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1543,7 +1543,7 @@
       "attributeCount": 1,
       "specRef": "info§7.35#Derived_SILinearValue",
       "uiLocation": "Materials dialog › Ruler › Minor increment, optional (ruler SI)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1580,7 +1580,7 @@
       "declaredIn": "SILinearValueDType",
       "specRef": "info§7.35.1#DerivedCharacteristic_SILinearValue.Attr_unit",
       "uiLocation": "Materials dialog › Ruler › Minor increment unit (ruler SI)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1615,7 +1615,7 @@
       "attributeCount": 1,
       "specRef": "info§7.42#Derived_USLinearValue",
       "uiLocation": "Materials dialog › Ruler › Minor increment, optional (ruler US)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1652,7 +1652,7 @@
       "declaredIn": "USLinearValueDType",
       "specRef": "info§7.42.1#DerivedCharacteristic_USLinearValue.Attr_unit",
       "uiLocation": "Materials dialog › Ruler › Minor increment unit (ruler US)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1687,7 +1687,7 @@
       "attributeCount": 0,
       "specRef": "info§5.33.5#DataAttribute_CompanionMaterialsInfo_qti-physical-material",
       "uiLocation": "Materials dialog › Physical material",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1723,7 +1723,7 @@
       "attributeCount": 0,
       "specRef": "info§5.110#Data_Protractor",
       "uiLocation": "Materials dialog › Protractor",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1760,7 +1760,7 @@
       "attributeCount": 0,
       "specRef": "info§7.41#Derived_URL",
       "uiLocation": "Materials dialog › Calculator/Digital › Icon",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials; packages/qti-model/src/validation/rules/package.ts#fileReferences",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1796,7 +1796,7 @@
       "attributeCount": 0,
       "specRef": "info§5.126#Data_Rule",
       "uiLocation": "Materials dialog › Ruler",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1832,7 +1832,7 @@
       "attributeCount": 0,
       "specRef": "info§5.127#Data_SIRuleSystem",
       "uiLocation": "Materials dialog › Ruler › System SI",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1868,7 +1868,7 @@
       "attributeCount": 0,
       "specRef": "info§5.164#Data_USRuleSystem",
       "uiLocation": "Materials dialog › Ruler › System US",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
@@ -1970,7 +1970,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2068,7 +2068,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2166,7 +2166,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2264,7 +2264,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2362,7 +2362,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2460,7 +2460,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2558,7 +2558,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2656,7 +2656,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2754,7 +2754,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2852,7 +2852,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -2950,7 +2950,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3048,7 +3048,7 @@
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3076,7 +3076,7 @@
       ],
       "specRef": "bind-3.0.1#SchematronRules",
       "uiLocation": "Problems panel (F8 / status bar) › ARIA-01, ARIA-02",
-      "modelPath": null,
+      "modelPath": "packages/qti-model/src/validation/engine.ts#validate",
       "tests": [
         "packages/qti-model/test/validation/rules.generated.test.ts::ARIA-01",
         "packages/qti-model/test/validation/rules.generated.test.ts::ARIA-02"
@@ -3142,7 +3142,7 @@
       "section": "1.1.1.1 Class = qti-keyword-emphasis",
       "specRef": "vocab§1.1.1.1#class-qti-keyword-emphasis",
       "uiLocation": null,
-      "modelPath": null,
+      "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
       "status": "ontwerp",
       "design": {
@@ -3162,7 +3162,7 @@
       "section": "1.1.1.2 Class = qti-visually-hidden",
       "specRef": "vocab§1.1.1.2#class-qti-visually-hidden",
       "uiLocation": "Properties › Look (curated class)",
-      "modelPath": null,
+      "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
       "status": "gebouwd",
       "design": {
