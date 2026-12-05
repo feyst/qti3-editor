@@ -39,7 +39,10 @@ Overnemen uit C:
 4. Enter drukt op de hoofdknop in elke dialoog.
 5. *Use in other questions…* ook vanuit Properties van de gedeelde tekst in de vraag.
 6. XML lezen en de gelezen vorm bewaren tot de plaatsing wijzigt (ADR 0040 §4 met aanvulling).
-7. Het Insert-menu in een stimulus gelijk aan dat in een item (MathML, audio, video; stap 2).
+7. Het Insert-menu in een stimulus gelijk aan dat in een item (MathML, audio, video; stap 2), maar
+   alleen met wat `qti-stimulus-body` toelaat: HTML-blokken, MathML, `audio`, `video` en
+   `xi:include` (ASI 3.0.1-XSD, `StimulusBodyDType`). Interacties (ADR 0015), feedback-, template- en
+   rubric-blokken horen er niet in.
 
 ## Beslispunten
 1. **Waarschuwen vóór een wijziging in alle items:** een dialoog bij de eerste toets, per tekst per

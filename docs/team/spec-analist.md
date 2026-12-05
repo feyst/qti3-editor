@@ -132,6 +132,11 @@
   scratchpad spike11/cs.mjs: completed na elke poging, incomplete bij ongeldig); spec-toets bij
   issue 5 (catalog "dormant", impl§3.7.10).
 
+- Review ADR 0050/0051 (2026-12-05): 0050 herstel 7 (stimulus-body: alleen HTML-blokken, MathML,
+  audio, video, xi:include); 0051 herstel 4 (file/metadata strict ##other: bewaren + XSD-fout met
+  Remove, export geblokkeerd) en beslispunt 4 (spatie in naam → %20 in xs:anyURI). Open bij lead:
+  verhouding tot ADR 0013 "Save schrijft altijd XSD-geldig" bij ongeldige invoer.
+
 **Bezig**: niets.
 
 **Volgende stap**: wachten op model-validatie (DECL-03); wachten op de lead (jury stap 10) en model-validatie (AUTH-19, CAT-04 bouwen;

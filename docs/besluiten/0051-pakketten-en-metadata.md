@@ -31,8 +31,15 @@ Overnemen uit B:
 1. De fix-keuzelijst voert pas uit na Enter, niet bij een pijltoets (WCAG 3.2.2).
 2. Contrast van keuzelijst en toetsaanduiding in donker (nu 1,12:1).
 3. De statusregel bij F8 leest één melding voor, niet 150 bestandsnamen.
-4. Bij openen geen stille manifest-LOM en geen geraden taal (spec-oordeel A1, ADR 0038); een vreemd
-   element in de bestandsmetadata blijft bewaard zonder de export ongeldig te maken (A2).
+4. Bij openen geen stille manifest-LOM en geen geraden taal (spec-oordeel A1, ADR 0038).
+   Een vreemd element in `imscp:file/imscp:metadata` (A2):
+   - het blijft bewaard en staat in het aankomstverslag;
+   - bewaren en geldig blijven gaan niet altijd samen. De CP-XSD heeft daar `##other` met
+     `processContents="strict"`, dus de output is alleen geldig als het schema van dat element
+     beschikbaar is;
+   - is het schema niet beschikbaar, dan meldt de editor een XSD-fout met *Remove*, en is de export
+     geblokkeerd tot het weg is (ADR 0013);
+   - de editor gooit het element nooit stil weg.
 5. Een bereik van vragen in één keer selecteren (Shift+pijl, Ctrl+A in de lijst).
 
 ## Beslispunten
@@ -43,9 +50,13 @@ Overnemen uit B:
 3. **Taal van het pakket:** volgens de aanvulling op ADR 0038 — nooit stil wijzigen bij openen of
    opslaan; instellen zet de inhoudstaal voorop en daarna de gebruikte talen, zonder iets weg te laten.
    Eén functie in `packages/qti-model` voor de talenlijst, gedeeld door etiket, PKG-06 en de fix.
-4. **Bestandsnamen:** de extensie staat vast bij hernoemen; verboden tekens en een naam die alleen in
-   hoofdletters verschilt worden geweigerd; een spatie geeft een waarschuwing met een voorstel
-   (koppelteken).
+4. **Bestandsnamen:**
+   - de extensie staat vast bij hernoemen;
+   - verboden tekens worden geweigerd, net als een naam die alleen in hoofdletters verschilt;
+   - een spatie geeft een waarschuwing met een voorstel (koppelteken);
+   - houdt de auteur de spatie, dan schrijft de editor elke verwijzing als URI-referentie met `%20`
+     (`file/@href` en de verwijzingen in de documenten zijn `xs:anyURI`). In de zip blijft de naam
+     met een spatie.
 5. **Opslaan met fouten:** *Solve it first* is de standaard; *Save anyway* biedt "Mark … as a draft"
    (standaard aan, schrijft `lifeCycle/status = draft`). De controle noemt ook wat in de zip verloren
    gaat (AfA DRD, ADR 0015).
