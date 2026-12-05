@@ -160,6 +160,28 @@ export function resolveIncludes(
   return { element, messages, followed };
 }
 
+export interface IncludeOptions {
+  /** The fragments by `href`; without them the item is used as it is. */
+  fragments?: Readonly<Record<string, XmlElement>>;
+  /** `href` of the item document, for relative include hrefs. */
+  fragmentBase?: string;
+}
+
+/**
+ * The item with its includes followed, for the engines that look at the item body (preview
+ * signals, readAs, response validity, feedback visibility). The item itself when there are no
+ * fragments. Paths these engines report (`/qti-item-body[1]/...`) are paths in the resolved
+ * item; an included fragment is part of the body there. Use {@link resolveIncludes} directly to
+ * also get the messages about includes that could not be followed.
+ */
+export function resolveItemIncludes(item: XmlElement, options: IncludeOptions = {}): XmlElement {
+  if (!options.fragments) return item;
+  return resolveIncludes(item, {
+    fragments: options.fragments,
+    ...(options.fragmentBase === undefined ? {} : { base: options.fragmentBase }),
+  }).element;
+}
+
 /** English texts of the messages of {@link resolveIncludes}. */
 export const xincludeMessagesEn: Readonly<Record<string, string>> = {
   'xinclude.unresolved':

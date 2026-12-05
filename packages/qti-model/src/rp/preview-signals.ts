@@ -31,6 +31,7 @@ import { attr, qDescendants } from '../validation/context';
 import { RULE_META } from '../validation/generated/rules';
 import { buildPaths, pathToString } from '../validation/path';
 import { createItemSession, type ItemSessionOptions } from './item-session';
+import { resolveItemIncludes } from '../xinclude';
 import { DEFAULT_POLICY } from './context';
 import { runTemplateProcessing } from './processing';
 import type { TraceEvent } from './trace';
@@ -211,9 +212,11 @@ export function previewScenarios(
 
 /** Runs the item and reports what the author cannot see in the XML. Never throws on author errors. */
 export function previewSignals(
-  item: XmlElement,
+  itemDocument: XmlElement,
   options: PreviewSignalOptions = {},
 ): PreviewSignal[] {
+  // Includes are followed first: interactions and rules of a fragment belong to the item.
+  const item = resolveItemIncludes(itemDocument, options);
   const { attempts = [{}], canLoadModule = () => false, ...sessionOptions } = options;
   const signals: PreviewSignal[] = [];
   const paths = new Map(

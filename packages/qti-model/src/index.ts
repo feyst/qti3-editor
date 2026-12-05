@@ -122,7 +122,9 @@ export {
   isInclude,
   MAX_INCLUDE_DEPTH,
   resolveIncludes,
+  resolveItemIncludes,
   xincludeMessagesEn,
+  type IncludeOptions,
   type ResolvedIncludes,
   type ResolveIncludesOptions,
 } from './xinclude';

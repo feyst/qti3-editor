@@ -241,6 +241,13 @@ export {
   type ResponseViolationKind,
 } from './response-validity';
 export {
+  createManualClock,
+  createScaledClock,
+  type ManualClock,
+  type ScaledClock,
+  type TestClock,
+} from './test-clock';
+export {
   checkTemplateTarget,
   constraintVariablesWithoutDefault,
   insertTemplateRule,

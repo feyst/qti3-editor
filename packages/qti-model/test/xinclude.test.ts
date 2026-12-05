@@ -7,7 +7,9 @@ import {
   parseDocument,
   parseItem,
   QTI_ASI_NAMESPACE,
+  readAs,
   resolveIncludes,
+  resolveItemIncludes,
   rp,
   xincludeMessagesEn,
   type XmlElement,
@@ -247,5 +249,73 @@ describe('schema validity of an include in a section (SectionPart)', () => {
   </qti-test-part>
 </qti-assessment-test>`;
     expect((await validateXsd({ 'xi.xml': xml }, 'asi-3.0.1'))['xi.xml']?.errors).toEqual([]);
+  });
+});
+
+describe('the engines that read the item body follow includes too (resolveItemIncludes)', () => {
+  const XIN = `xmlns:xi="http://www.w3.org/2001/XInclude"`;
+  const item = (body: string, extra = ''): XmlElement =>
+    parseItem(`<qti-assessment-item xmlns="${NS}" ${XIN} identifier="i" title="i" adaptive="false" time-dependent="false">
+      <qti-response-declaration identifier="R" cardinality="multiple" base-type="identifier"/>
+      <qti-outcome-declaration identifier="FB" cardinality="single" base-type="identifier"/>
+      ${extra}<qti-item-body>${body}</qti-item-body></qti-assessment-item>`).root;
+  const inc = '<xi:include href="frag.xml"/>';
+  const fragments = (xml: string): Record<string, XmlElement> => ({
+    'frag.xml': el(xml),
+  });
+
+  it('resolveItemIncludes gives the item itself without fragments', () => {
+    const it = item(inc);
+    expect(resolveItemIncludes(it)).toBe(it);
+    expect(
+      findIncludes(resolveItemIncludes(it, { fragments: fragments(`<p xmlns="${NS}"/>`) })),
+    ).toEqual([]);
+  });
+  it('checkResponses sees the interaction of a fragment (min-choices)', () => {
+    const it = item(inc);
+    const frag = fragments(
+      `<div xmlns="${NS}"><qti-choice-interaction response-identifier="R" max-choices="2" min-choices="2"><qti-simple-choice identifier="A">a</qti-simple-choice><qti-simple-choice identifier="B">b</qti-simple-choice></qti-choice-interaction></div>`,
+    );
+    const none = rp.checkResponses(it, {});
+    const withFrag = rp.checkResponses(it, {}, { fragments: frag });
+    expect(none).toEqual([]);
+    expect(withFrag.length).toBeGreaterThan(0);
+  });
+  it('itemFeedbackVisibility lists a feedback block of a fragment', () => {
+    const it = item(inc);
+    const frag = fragments(
+      `<qti-feedback-block xmlns="${NS}" outcome-identifier="FB" identifier="good" show-hide="show"><qti-content-body><p>a</p></qti-content-body></qti-feedback-block>`,
+    );
+    const state = {
+      outcomes: { FB: rp.single('identifier', 'good') },
+      startOutcomes: { FB: null },
+      attempts: 1,
+      maxAttempts: 2,
+    };
+    expect(rp.itemFeedbackVisibility(it, state)).toEqual([]);
+    const r = rp.itemFeedbackVisibility(it, state, { fragments: frag });
+    expect(r.map((x) => [x.identifier, x.visible])).toEqual([['good', true]]);
+  });
+  it('readAs reads the text of a fragment', () => {
+    const it = item(inc);
+    const frag = fragments(`<p xmlns="${NS}">Hello from the fragment</p>`);
+    const spoken = (o = {}): string =>
+      readAs(it, { reader: 'computer-read-aloud', ...o })
+        .blocks.map((b) => b.spoken)
+        .join('|');
+    expect(spoken()).not.toContain('Hello');
+    expect(spoken({ fragments: frag })).toContain('Hello from the fragment');
+  });
+  it('previewSignals sees a feedback block of a fragment that nothing can show', () => {
+    const frag = fragments(
+      `<qti-feedback-block xmlns="${NS}" outcome-identifier="FB" identifier="never" show-hide="show"><qti-content-body><p>a</p></qti-content-body></qti-feedback-block>`,
+    );
+    const it = item(
+      inc,
+      '<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>',
+    );
+    const kinds = (o = {}): string[] => rp.previewSignals(it, o).map((s) => s.kind);
+    expect(kinds()).not.toContain('feedback-not-shown');
+    expect(kinds({ fragments: frag })).toContain('feedback-not-shown');
   });
 });

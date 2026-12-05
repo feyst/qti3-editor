@@ -1,6 +1,7 @@
 import type { ModelMessage } from '../messages';
 import { QTI_ASI_NAMESPACE } from '../namespaces';
 import type { XmlElement } from '../xml/nodes';
+import { resolveItemIncludes, type IncludeOptions } from '../xinclude';
 import type { Value } from './value';
 
 /**
@@ -233,9 +234,11 @@ function xsdMatcher(pattern: string): ((s: string) => boolean) | undefined {
  * the values by response identifier. Returns the violations (empty: all valid), in document order.
  */
 export function checkResponses(
-  item: XmlElement,
+  itemDocument: XmlElement,
   responses: Readonly<Record<string, Value>>,
+  includes: IncludeOptions = {},
 ): ResponseViolation[] {
+  const item = resolveItemIncludes(itemDocument, includes);
   const out: ResponseViolation[] = [];
   const add = (
     interaction: XmlElement,

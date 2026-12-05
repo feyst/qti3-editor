@@ -1,6 +1,7 @@
 import { QTI_ASI_NAMESPACE } from '../namespaces';
 import { buildPaths, pathToString } from '../validation/path';
 import type { XmlElement } from '../xml/nodes';
+import { resolveItemIncludes, type IncludeOptions } from '../xinclude';
 import type { Value } from './value';
 
 /**
@@ -194,9 +195,11 @@ const FEEDBACK_KIND = {
 
 /** `feedbackVisibility` for every feedback element of an item, in document order. */
 export function itemFeedbackVisibility(
-  item: XmlElement,
+  itemDocument: XmlElement,
   state: ItemFeedbackState,
+  includes: IncludeOptions = {},
 ): ItemFeedbackEntry[] {
+  const item = resolveItemIncludes(itemDocument, includes);
   const paths = buildPaths(item);
   const out: ItemFeedbackEntry[] = [];
   const visit = (e: XmlElement): void => {

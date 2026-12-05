@@ -2,6 +2,7 @@ import type { ModelMessage } from './messages';
 import { MATHML_NAMESPACE, QTI_ASI_NAMESPACE } from './namespaces';
 import { buildPaths, pathToString } from './validation/path';
 import type { XmlElement, XmlNode } from './xml/nodes';
+import { resolveItemIncludes, type IncludeOptions } from './xinclude';
 
 /**
  * `readAs`: what one student gets from an item, given the supports that student uses, and what
@@ -30,7 +31,7 @@ import type { XmlElement, XmlNode } from './xml/nodes';
 
 export type ReadAsReader = 'computer-read-aloud' | 'screen-reader';
 
-export interface ReadAsOptions {
+export interface ReadAsOptions extends IncludeOptions {
   /** Which kind of reader the student uses; none means "reads the page", no voice. */
   readonly reader?: ReadAsReader;
   /** Card `support` names the student uses (`glossary-on-screen`, `sign-language`, `ext:…`). */
@@ -237,7 +238,8 @@ function tidy(segs: readonly ReadAsSegment[]): ReadAsSegment[] {
   return out.filter((g) => g.kind === 'pause' || g.text !== '');
 }
 
-export function readAs(root: XmlElement, options: ReadAsOptions = {}): ReadAsResult {
+export function readAs(document: XmlElement, options: ReadAsOptions = {}): ReadAsResult {
+  const root = resolveItemIncludes(document, options);
   const reader = options.reader;
   const supports = new Set(options.supports ?? []);
   const catalogs = readCatalogs(root, options.lang ?? '', reader);
