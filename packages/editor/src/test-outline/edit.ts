@@ -1,11 +1,10 @@
 import {
-  QTI_ASI_NAMESPACE,
   createElement,
+  insertInOrder,
   getAttribute,
   isElement,
   setAttribute,
   type XmlElement,
-  type XmlNode,
 } from '@qti3-editor/qti-model';
 import {
   elementAt,
@@ -51,76 +50,20 @@ export type EditMessage =
   | 'cannotRemoveTest'
   | 'noSection'
   | 'ruleSaved'
-  | 'ruleRemoved';
+  | 'ruleRemoved'
+  | 'variableAdded'
+  | 'variableRemoved'
+  | 'variableExists'
+  | 'variableInUse'
+  | 'variableByEditor'
+  | 'stylesheetsChanged';
 
 /**
- * XSD order of the children of each level (ASI 3.0.1: AssessmentTestDType, TestPartDType,
- * AssessmentSectionDType, AssessmentItemRefDType). `*` stands for the outline children
- * (sections, item refs, section refs, `xi:include`), which keep their own order.
+ * Inserts `child` where the XSD wants it, after the last sibling of the same or an earlier kind
+ * (`insertInOrder` of the model, which reads the order from the XSD: one source for every level).
  */
-const ORDER: Readonly<Record<string, readonly string[]>> = {
-  'qti-assessment-test': [
-    'qti-context-declaration',
-    'qti-outcome-declaration',
-    'qti-time-limits',
-    'qti-stylesheet',
-    'qti-rubric-block',
-    'qti-test-part',
-    'qti-outcome-processing',
-    'qti-test-feedback',
-  ],
-  'qti-test-part': [
-    'qti-pre-condition',
-    'qti-branch-rule',
-    'qti-item-session-control',
-    'qti-time-limits',
-    'qti-rubric-block',
-    '*',
-    'qti-test-feedback',
-  ],
-  'qti-assessment-section': [
-    'qti-pre-condition',
-    'qti-branch-rule',
-    'qti-item-session-control',
-    'qti-time-limits',
-    'qti-adaptive-selection',
-    'qti-selection',
-    'qti-ordering',
-    'qti-rubric-block',
-    '*',
-  ],
-  'qti-assessment-item-ref': [
-    'qti-pre-condition',
-    'qti-branch-rule',
-    'qti-item-session-control',
-    'qti-time-limits',
-    'qti-variable-mapping',
-    'qti-weight',
-    'qti-template-default',
-  ],
-};
-
-function rank(parent: XmlElement, child: XmlNode): number {
-  const order = ORDER[parent.name] ?? [];
-  if (!isElement(child)) return -1;
-  const name =
-    kindOf(child) === 'section' || kindOf(child) === 'itemRef' || kindOf(child) === 'sectionRef'
-      ? '*'
-      : child.ns === QTI_ASI_NAMESPACE
-        ? child.name
-        : '*';
-  const i = order.indexOf(name);
-  return i >= 0 ? i : order.indexOf('*');
-}
-
-/** Inserts `child` where the XSD wants it (after the last sibling of the same or an earlier kind). */
-export function insertOrdered(parent: XmlElement, child: XmlElement): number {
-  const r = rank(parent, child);
-  const at = parent.children.findIndex((c) => isElement(c) && rank(parent, c) > r);
-  const index = at === -1 ? parent.children.length : at;
-  parent.children.splice(index, 0, child);
-  return index;
-}
+export const insertOrdered = (parent: XmlElement, child: XmlElement): number =>
+  insertInOrder(parent, child);
 
 const clone = (doc: TestDocument): TestDocument => structuredClone(doc);
 

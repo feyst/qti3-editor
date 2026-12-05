@@ -313,10 +313,53 @@ h3.qe-to-h {
   text-align: end;
 }
 
+/* Rules sheet: own rules, variables (ADR 0046 §6, aanvulling 2026-12-05 §5) */
+.qe-to-own tbody th {
+  white-space: nowrap;
+}
+.qe-to-own .qe-to-row[data-locked] th {
+  color: var(--qe-text-muted);
+}
+.qe-to-vars {
+  margin-top: var(--qe-space-4);
+}
+.qe-to-var-add {
+  align-items: flex-end;
+}
+.qe-to-var-add .qe-field {
+  display: flex;
+  flex-direction: column;
+}
+.qe-to-var-detail {
+  margin-top: var(--qe-space-3);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border: 1px solid var(--qe-rule);
+  border-radius: var(--qe-radius);
+}
+.qe-to-var-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--qe-space-2) var(--qe-space-3);
+}
+.qe-to-var-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qe-space-1);
+}
+.qe-to-warnings {
+  margin: var(--qe-space-2) 0 0;
+  padding-inline-start: var(--qe-space-4);
+  color: var(--qe-error);
+}
+.qe-to-line {
+  margin: var(--qe-space-1) 0;
+}
+
 @media (forced-colors: active) {
   /* A bar in Highlight marks the selected row; the text keeps the user's own Canvas colours, so
      the contrast never depends on the browser's Highlight pair. */
-  .qe-to-row[aria-selected='true'] > td:first-child {
+  .qe-to-row[aria-selected='true'] > td:first-child,
+  .qe-to-own .qe-to-row[aria-selected='true'] > th:first-child {
     border-inline-start: 4px solid Highlight;
   }
   .qe-to-row:focus-visible,

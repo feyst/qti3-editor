@@ -1,7 +1,7 @@
 import { testOutline } from '@qti3-editor/editor';
 import { useId, useState } from 'react';
 import type { Doc } from '../store';
-import { valueOf } from './RulesSheet';
+import { valueOf } from './format';
 import { tt } from './texts';
 import { useTest } from './useTest';
 
@@ -70,7 +70,8 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
   const state = test.state;
   if (!state) return null;
   const at = testOutline.pathFromKey(state.selected);
-  const score = testOutline.readScore(state.doc);
+  // After *Edit rules myself…* the Rules sheet decides; here only the weights (kaart.md §6).
+  const score = state.ownRules ? null : testOutline.readScore(state.doc);
   const weights = testOutline.itemWeights(state.doc);
   const categories = testOutline.categoriesOf(state.doc);
   const run = state.tryRun && state.tryRun.doc === state.doc ? state.tryRun : null;

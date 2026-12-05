@@ -163,3 +163,23 @@ export const decisionOf = (
   rule: testOutline.RuleInfo,
 ): rp.Decision | undefined =>
   run?.decisions.findLast((d) => d.owner === rule.ownerId && d.index === rule.index);
+
+/** The head of a row on the Rules sheet: "If", "Set SCORE", "Stop the test", … */
+export function ruleHead(kind: testOutline.ProcessingRowKind, identifier: string | null): string {
+  if (kind === 'include') return tt('rules.kind.include', { href: identifier ?? '' });
+  return tt(`rules.kind.${kind}` as TestTextKey, { name: identifier ?? '' });
+}
+
+/** A `RulePos` as a key, and back. */
+export const posKey = (pos: readonly number[]): string => pos.join('.');
+export const posFromKey = (key: string): number[] =>
+  key === '' ? [] : key.split('.').map((n) => Number(n));
+
+/** A value of a run as text. */
+export function valueOf(v: rp.Value | undefined): string {
+  if (v === undefined || v === null) return tt('try.empty');
+  const scalar = (x: unknown): string => (Array.isArray(x) ? x.join(' ') : String(x));
+  if (v.cardinality === 'single') return scalar(v.value);
+  if (v.cardinality === 'record') return Object.keys(v.value).join(', ') || tt('try.empty');
+  return v.value.map(scalar).join(', ') || tt('try.empty');
+}

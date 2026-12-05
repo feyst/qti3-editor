@@ -2,7 +2,9 @@
 // treegrid with inherited values and their source, Properties with "Same as above", add, move and
 // remove with the keyboard, Alt+Shift+1, Ctrl+Shift+8, and saving as XSD-valid XML (info §4.2,
 // §5.157, §5.6, §5.4, §7.19, §7.40; both validators of spec/tools). Slice 2: jumps and conditions
-// (info§7.4, §7.31, ADR 0037 §2), Try the test on rp.runTest and the Rules sheet.
+// (info§7.4, §7.31, ADR 0037 §2), Try the test on rp.runTest and the Rules sheet. Slice 3: Edit
+// rules myself (info§5.152, outcome processing), Rules › Variables (info§5.34) and the style sheets
+// of the test (info§7.36).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -377,6 +379,124 @@ test.describe('Test outline', () => {
     expectXsdValid(xml, 'score-exam.xml', xsdDir());
   });
 
+  test('Edit rules myself, Variables and style sheets (slice 3)', async ({ page }) => {
+    test.setTimeout(150_000);
+    await openPackage(page);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section A');
+    // The standard score first, then the rules are read-only until Edit rules myself.
+    await press(page, 'Control+PageDown');
+    await page
+      .locator('[data-test-sheet="score"]')
+      .getByRole('radio', { name: 'Sum of the item scores' })
+      .check();
+    await page.getByRole('tab', { name: 'Rules' }).click();
+    const sheet = page.locator('[data-test-sheet="rules"]');
+    await expect(sheet.locator('[data-rules-row]')).toHaveCount(2);
+    await sheet.getByRole('button', { name: 'Edit rules myself…' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Edit the test score rules yourself?' });
+    await expect(confirm).toContainText('sets only the weights');
+    await expectNoAxeViolations(page, 'edit rules myself, confirm');
+    await press(page, 'Enter');
+    await expect(confirm).toBeHidden();
+    const rules = page.getByRole('grid', { name: 'Test score rules' });
+    await expect(rules.locator('[data-own-row="0"]')).toBeFocused();
+    await expect(sheet.locator('[data-own-on]')).toBeVisible();
+
+    // Variables: a new outcome with a meaning.
+    const vars = sheet.locator('[data-test-variables]');
+    await vars.getByLabel('New variable').fill('PASSED');
+    await vars.getByRole('combobox', { name: /^Type/ }).first().selectOption('boolean');
+    await vars.getByRole('button', { name: 'Add variable' }).click();
+    await expect(vars.locator('[data-var-row="PASSED"]')).toBeVisible();
+    const detail = vars.locator('[data-var-detail="PASSED"]');
+    await detail.getByLabel('Meaning', { exact: true }).fill('Passed the exam');
+    await press(page, 'Tab');
+    await expect(vars.locator('[data-var-row="SCORE"]')).toContainText('written by the editor');
+
+    // A rule: If SCORE >= 3, Set PASSED to TRUE, Otherwise FALSE — all with the keyboard.
+    await rules.locator('[data-own-row="1"]').click();
+    await rules.locator('[data-own-row="1"]').focus();
+    await press(page, 'Insert');
+    let dialog = page.getByRole('dialog', { name: 'Add a rule' });
+    await expect(dialog).toContainText('It goes after “Set MAXSCORE”.');
+    await dialog.getByRole('radio', { name: 'If … (a condition)' }).check();
+    await dialog.getByLabel('Condition (formula)').fill('SCORE >=');
+    await expect(dialog.getByRole('button', { name: 'OK' })).toBeDisabled();
+    await dialog.getByLabel('Condition (formula)').fill('SCORE >= 3');
+    await expect(dialog.locator('[data-own-words]')).not.toBeEmpty();
+    await expectNoAxeViolations(page, 'own rule dialog, light');
+    await press(page, 'Enter');
+    await expect(dialog).toBeHidden();
+    await expect(rules.locator('[data-own-row="2.0"]')).toBeFocused();
+    await press(page, 'Insert');
+    dialog = page.getByRole('dialog', { name: 'Add a rule' });
+    await expect(dialog).toContainText('inside “If”');
+    await dialog.getByRole('combobox', { name: /^Variable/ }).selectOption('PASSED');
+    await dialog.getByLabel('Value (formula)').fill('3');
+    await expect(dialog.locator('[role="status"]')).not.toBeEmpty();
+    await dialog.getByLabel('Value (formula)').fill('TRUE');
+    await press(page, 'Enter');
+    await expect(rules.locator('[data-own-row="2.0.0"]')).toBeFocused();
+    await rules.locator('[data-own-row="2.0"]').click();
+    await sheet.getByRole('button', { name: 'Add “Otherwise”' }).click();
+    await expect(rules.locator('[data-own-row="2.1"]')).toBeFocused();
+    await press(page, 'Insert');
+    dialog = page.getByRole('dialog', { name: 'Add a rule' });
+    await dialog.getByRole('combobox', { name: /^Variable/ }).selectOption('PASSED');
+    await dialog.getByLabel('Value (formula)').fill('FALSE');
+    await press(page, 'Enter');
+    await expect(rules.locator('[data-own-row]')).toHaveCount(6);
+    await expectNoAxeViolations(page, 'own rules sheet, light');
+
+    // Test score now sets only the weights.
+    await page.getByRole('tab', { name: 'Test score' }).click();
+    await expect(page.locator('[data-score-own]')).toBeVisible();
+
+    // Try the test fills the Try column: every answer right gives 6 points, so PASSED is true.
+    await props(page).getByRole('tab', { name: 'Try the test' }).click();
+    await props(page).getByRole('button', { name: 'Run' }).click();
+    await page.getByRole('tab', { name: 'Rules' }).click();
+    await expect(rules.locator('[data-own-row="2.0.0"]')).toContainText('true');
+
+    // Undo takes the last rule back.
+    await rules.locator('[data-own-row="2.1.0"]').click();
+    await press(page, 'Delete');
+    await expect(rules.locator('[data-own-row]')).toHaveCount(5);
+    await press(page, 'Control+z');
+    await expect(rules.locator('[data-own-row]')).toHaveCount(6);
+
+    // Style sheets of the test, and what Properties of the test says.
+    await toolbar(page).getByRole('button', { name: 'Style sheets…' }).click();
+    const css = page.getByRole('dialog', { name: 'Style sheets of the test' });
+    await css.getByRole('button', { name: 'Add a style sheet' }).click();
+    await expect(css.getByLabel('File of style sheet 1')).toBeFocused();
+    await css.getByLabel('File of style sheet 1').fill('../styles/exam.css');
+    await css.getByLabel('Media of style sheet 1').fill('screen');
+    await expectNoAxeViolations(page, 'style sheets dialog, light');
+    await css.getByRole('button', { name: 'OK' }).click();
+    await expect(css).toBeHidden();
+    await page.getByRole('tab', { name: 'Outline' }).click();
+    await focusRowOf(page, 'test', 'Exam');
+    await props(page).getByRole('tab', { name: 'Properties' }).click();
+    await expect(props(page).locator('[data-props-stylesheets]')).toContainText('Style sheets: 1');
+    await expect(props(page).locator('[data-props-variables]')).toContainText('Variables: 3');
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const xml = await savedFile(page, PKG, 'tests/exam.xml');
+    expect(xml).toContain('<qti-outcome-else>');
+    expect(xml).toMatch(
+      /<qti-outcome-declaration[^>]*identifier="PASSED"[^>]*interpretation="Passed the exam"|<qti-outcome-declaration[^>]*interpretation="Passed the exam"[^>]*identifier="PASSED"/,
+    );
+    expect(xml).toContain(
+      '<qti-stylesheet href="../styles/exam.css" media="screen" type="text/css"/>',
+    );
+    expectXsdValid(xml, 'own-rules-exam.xml', xsdDir());
+  });
+
   test('a new test from Start: one part and a section, questions added, saved valid', async ({
     page,
   }) => {
@@ -441,8 +561,9 @@ test.describe('Test outline', () => {
 
   for (const scheme of ['dark', 'forced'] as const) {
     test(`axe is clean in ${scheme === 'dark' ? 'dark' : 'forced colours'}`, async ({ page }) => {
-      // Five axe runs (outline, jump dialog, Try, Rules, Test score), each a few seconds in WebKit.
-      test.setTimeout(90_000);
+      // Seven axe runs (outline, jump dialog, Try, Rules, Test score, own rules, style sheets), each
+      // a few seconds in WebKit.
+      test.setTimeout(120_000);
       await page.emulateMedia(
         scheme === 'dark' ? { colorScheme: 'dark' } : { forcedColors: 'active' },
       );
@@ -491,6 +612,19 @@ test.describe('Test outline', () => {
       await page.locator('[data-score-add-feedback]').click();
       await expect(page.locator('[data-feedback="FB_1"]')).toBeVisible();
       await expectNoAxeViolations(page, `test score sheet ${scheme}`);
+      // Slice 3: the rules edited by hand, with Variables.
+      await page.getByRole('tab', { name: 'Rules' }).click();
+      await page.getByRole('button', { name: 'Edit rules myself…' }).click();
+      await press(page, 'Enter');
+      // The section score of the jump comes first: its If row is the first row.
+      await expect(page.locator('[data-own-row="0.0"]')).toBeFocused();
+      await expect(page.locator('[data-own-row="0.0"]')).toContainText('kept up to date');
+      await page.getByRole('button', { name: 'Select SCORE', exact: true }).click();
+      await expect(page.locator('[data-var-detail="SCORE"]')).toBeVisible();
+      await expectNoAxeViolations(page, `own rules and variables ${scheme}`);
+      await toolbar(page).getByRole('button', { name: 'Style sheets…' }).click();
+      await page.getByRole('button', { name: 'Add a style sheet' }).click();
+      await expectNoAxeViolations(page, `style sheets dialog ${scheme}`);
     });
   }
 });

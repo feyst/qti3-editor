@@ -15,9 +15,11 @@ import {
   timeText,
   valueText,
 } from './format';
+import { OwnRuleDialog } from './OwnRuleDialog';
 import { RuleDialog } from './RuleDialog';
-import { RulesSheet } from './RulesSheet';
+import { focusOwnRow, RulesSheet } from './RulesSheet';
 import { ScoreSheet } from './ScoreSheet';
+import { StylesheetsDialog } from './StylesheetsDialog';
 import type { TestSheet } from './state';
 import { useTestStore } from './state';
 import { tt } from './texts';
@@ -375,6 +377,9 @@ export function TestView({ doc }: { doc: Doc }) {
           },
           { disabled: !canRule },
         )}
+        {toolButton(tt('css.open'), () => {
+          patch({ stylesheetsOpen: true });
+        })}
         <span className="qe-to-sep" aria-hidden="true" />
         <label className="qe-to-show">
           <span>{tt('show')}</span>
@@ -638,6 +643,15 @@ export function TestView({ doc }: { doc: Doc }) {
           }}
         />
       ) : null}
+      {state.ownRuleDialog ? (
+        <OwnRuleDialog
+          doc={doc}
+          onClose={(pos) => {
+            focusOwnRow(pos ?? useTestStore.getState().docs[doc.id]?.ruleSelected ?? '');
+          }}
+        />
+      ) : null}
+      {state.stylesheetsOpen ? <StylesheetsDialog doc={doc} onClose={() => undefined} /> : null}
       {adding ? (
         <AddQuestionsDialog
           doc={doc}

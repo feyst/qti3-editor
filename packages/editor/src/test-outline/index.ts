@@ -84,3 +84,29 @@ export {
   setWeight,
 } from './score';
 export type { ItemWeight, TestScore, TestScoreFeedback } from './score';
+export {
+  addOwnBranch,
+  changeOwnRule,
+  deleteOwnRule,
+  hasOwnRules,
+  insertOwnRule,
+  lockedRules,
+  moveOwnRule,
+  newRule,
+  ownRows,
+  ownRuleAt,
+  readOwnRules,
+  writeOwnRules,
+} from './ownRules';
+export type { OwnRow, OwnRuleMessage, OwnRulesEdit, RulePos } from './ownRules';
+export {
+  addVariable,
+  deleteVariable,
+  editorVariables,
+  saveVariable,
+  setStylesheets,
+  testStylesheets,
+  testVariables,
+  variableInUse,
+} from './variables';
+export type { TestStylesheet, TestVariable } from './variables';

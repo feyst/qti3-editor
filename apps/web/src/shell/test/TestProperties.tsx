@@ -3,6 +3,7 @@ import { getAttribute } from '@qti3-editor/qti-model';
 import { PropertyRow, PropertySection, type FieldA11y } from '@qti3-editor/ui';
 import { useState, type ReactNode } from 'react';
 import { useShellState } from '../context';
+import { focusSoon } from '../focus';
 import type { Doc } from '../store';
 import {
   decisionOf,
@@ -477,6 +478,41 @@ function NodeProperties({ doc }: { doc: Doc }) {
             {tt('addCondition')}
           </button>
         </div>
+      </PropertySection>,
+    );
+  }
+
+  // ---- more at this level: style sheets and variables of the test (aanvulling 2026-12-05 §3, §5) ----
+  if (kind === 'test') {
+    const sheets = testOutline.testStylesheets(state.doc).length;
+    const variables = testOutline.testVariables(state.doc).length;
+    sections.push(
+      <PropertySection key="more" title={tt('props.testMore')}>
+        <p className="qe-to-line" data-props-stylesheets>
+          <span>{tt('props.stylesheets', { count: sheets })}</span>{' '}
+          <button
+            type="button"
+            className="qe-btn qe-to-linkbtn"
+            onClick={() => {
+              test.patch({ stylesheetsOpen: true });
+            }}
+          >
+            {tt('css.open')}
+          </button>
+        </p>
+        <p className="qe-to-line" data-props-variables>
+          <span>{tt('props.variables', { count: variables })}</span>{' '}
+          <button
+            type="button"
+            className="qe-btn qe-to-linkbtn"
+            onClick={() => {
+              test.patch({ sheet: 'rules' });
+              focusSoon(() => document.querySelector<HTMLElement>('[data-test-variables] input'));
+            }}
+          >
+            {tt('props.toRules')}
+          </button>
+        </p>
       </PropertySection>,
     );
   }

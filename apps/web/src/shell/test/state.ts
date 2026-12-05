@@ -31,6 +31,23 @@ export interface TestDocState {
   tryRun: TryRunState | null;
   trySeed: number;
   tryAnswers: TryAnswers;
+  /** *Edit rules myself…* was chosen: the Rules sheet decides, Test score sets only weights. */
+  ownRules: boolean;
+  /** The selected rule on the Rules sheet (`RulePos` joined with dots), or ''. */
+  ruleSelected: string;
+  /** The dialog of the Rules sheet, when open. */
+  ownRuleDialog: OwnRuleDialogState | null;
+  /** The selected variable on Rules › Variables (`kind:identifier`), or ''. */
+  variableSelected: string;
+  /** Test › *Style sheets…* is open. */
+  stylesheetsOpen: boolean;
+}
+
+export interface OwnRuleDialogState {
+  /** add: a new rule after the selection; edit: the selected rule or branch; else-if: a branch. */
+  mode: 'add' | 'edit' | 'else-if';
+  /** The selected rule or branch (`RulePos` joined with dots), or '' for the end. */
+  at: string;
 }
 
 export type TestSheet = 'outline' | 'score' | 'rules';
@@ -86,6 +103,11 @@ export const useTestStore = create<Store>((set, get) => ({
           tryRun: null,
           trySeed: 1,
           tryAnswers: 'right',
+          ownRules: false,
+          ruleSelected: '',
+          ownRuleDialog: null,
+          variableSelected: '',
+          stylesheetsOpen: false,
         },
       },
     }));
