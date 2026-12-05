@@ -107,6 +107,20 @@ export {
   SCHEMA_SOURCE,
 } from './generated/schema';
 export { hasElementOnlyContent, typeChain } from './schema-info';
+export {
+  groupPackageProblems,
+  type Checkup,
+  type CheckupInput,
+  type CheckupProblem,
+  type FileGroup,
+  type FileKind,
+  type KindCount,
+  type OutlinePlace,
+  type OutlinePlaceKind,
+  type QuestionGroup,
+  type SeverityCounts,
+  type TestGroup,
+} from './checkup';
 export { childRanks, childOrder, insertInOrder, isInOrder, type ChildRanks } from './child-order';
 export {
   attributesOf,
