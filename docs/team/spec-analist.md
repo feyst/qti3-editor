@@ -150,8 +150,22 @@
   - Nieuwe uitzondering ADR 0051 (scope ui) op 11 afgeleide qtim-rijen (toolVendor/scoringMode niet).
   - Stand: getest 724, gebouwd 194, ontwerp 7200, uitzondering 48. Coverage-test groen.
 
+- PKG-07 (2026-12-05, verzoek model-validatie): vreemd element in imscp:file/metadata (CP-XSD
+  grpStrict.any ##other strict; ADR 0051 herstel 4, 0013). Beide validators geven een fout (nagerekend). Gegenereerd (97
+  regels); catalog.test rood (2) tot model-validatie bouwt. DECL-03 is inmiddels gebouwd.
+
+- ADR 0046 (toetsniveau, 5 punten, afgestemd met ontwerper-b) en 0051 (CSM): besloten door de lead
+  2026-12-05; kopjes en status gezet, matrix-`design` bijgewerkt. TEST-09 kreeg variant
+  `during-feedback` (alleen part-niveau; ADR 0046 punt 4 daarop gecorrigeerd); bouw bij model-validatie.
+- Review ADR 0052 (spec-punten) aan de lead gestuurd: beslispunt 6 te smal (toets/part/item-ref,
+  manifestgroep, CAT per vraag, fixes 0025/0013/0050, exportblokkade), beslispunt 7 via i18n-sleutels,
+  completionStatus bij adaptief telt wel (0033 p4), dubbele IDREF-melding (gevraagd aan model-validatie).
+  Constraints in de matrix wijzen naar ADR 0052.
+- ADR 0052 (2026-12-05, akkoord lead): review verwerkt in herstel 1 en 4 en in beslispunten 3, 6 en 7. ADR 0005 zegt
+  alleen "F8 = volgende probleem"; de volgorde errors-warnings-notes komt uit de ernsten van de catalogus.
+
 **Bezig**: niets.
 
-**Volgende stap**: wachten op model-validatie (DECL-03, AUTH-19, CAT-04; catalog.test rood tot dan) en de
+**Volgende stap**: wachten op model-validatie (TEST-09 during-feedback, dubbele IDREF-melding, AUTH-19, CAT-04) en de
 jury van stap 11. Bij de bouw van stap 8–10 de matrix opnieuw laten surveyen (zelfde brief, scratchpad
 matrix/merge.py als voorbeeld). Nummering: ADR 0049 noemt de dekkingsaudit-rijen 8/9 "7 en 8".
