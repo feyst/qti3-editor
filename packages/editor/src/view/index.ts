@@ -18,6 +18,7 @@ export * from './mediaSrc';
 // ---- 3c pci ----
 export * from './pciCheck';
 export {
+  computedMaxScore,
   formOf,
   validTolerance,
   type MarginChoice,

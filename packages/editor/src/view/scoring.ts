@@ -1354,3 +1354,36 @@ export function syncFeedbackRules(children: XmlNode[], ids: readonly string[]): 
   const at = children.indexOf(rpEl);
   children[at] = { ...rpEl, children: [...rpEl.children, ...added] };
 }
+
+// ---- the highest score as the editor computes it ----------------------------------------------
+
+/**
+ * The highest score of an item that is scored automatically (ADR 0029 section 3), computed from
+ * its questions: for the response processing templates, which have no MAXSCORE declaration, and
+ * for an item whose MAXSCORE is missing. `null` when it cannot be computed (unbounded, a key from
+ * template processing, own rules, a person scoring).
+ */
+export function computedMaxScore(root: XmlElement): number | null {
+  const interactions = new Map<string, XmlElement>();
+  const walk = (el: XmlElement) => {
+    const id = el.attributes['response-identifier'];
+    if (el.name.endsWith('-interaction') && id !== undefined && !interactions.has(id))
+      interactions.set(id, el);
+    for (const c of el.children) if (isEl(c)) walk(c);
+  };
+  for (const c of root.children) if (isEl(c, 'qti-item-body')) walk(c);
+  if (interactions.size === 0) return null;
+  const known = recognise(root.children, [...interactions.keys()]);
+  if (known.form === 'standard') {
+    const rules = known.rules;
+    return rules.length === 0 ? null : ruleTotal(root.children, rules, scoredOf(interactions));
+  }
+  if (known.form !== 'template' || interactions.size !== 1) return null;
+  const [id, xml] = [...interactions][0] as [string, XmlElement];
+  const decl = responseDecl(root.children, id);
+  const kind = ruleKindOf(decl);
+  return kind ? maxOf(kind, decl, xml, 1) : null;
+}
+
+const scoredOf = (interactions: ReadonlyMap<string, XmlElement>): ScoredInteraction[] =>
+  [...interactions].map(([id, xml]) => ({ id, xml }));

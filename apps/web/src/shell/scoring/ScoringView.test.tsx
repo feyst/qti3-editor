@@ -96,6 +96,40 @@ describe('UI to XML: what the controls write (QTI 3.0 ASI response processing an
     expect(xml()).toContain('qti-response-condition');
   });
 
+  it('the highest score is computed for a template item and after Edit rules myself (finding 8)', () => {
+    const { id } = setup();
+    const highest = () => document.querySelector('[data-scoring-highest]')?.textContent;
+    act(() => {
+      useScoringStore.getState().patch(id, { tab: 'points' });
+    });
+    expect(highest()).toBe('1');
+    act(() => {
+      useScoringStore.getState().patch(id, { tab: 'rules' });
+    });
+    fireEvent.click(
+      document.querySelector('[data-control-id="scoringview.rules.edit"]') as Element,
+    );
+    act(() => {
+      useScoringStore.getState().patch(id, { tab: 'points' });
+    });
+    expect(highest()).toBe('1');
+  });
+
+  it('an If row does not say If twice (finding 12)', () => {
+    const { id } = setup();
+    act(() => {
+      useScoringStore.getState().patch(id, { tab: 'rules' });
+    });
+    fireEvent.click(
+      document.querySelector('[data-control-id="scoringview.rules.edit"]') as Element,
+    );
+    const rows = [...document.querySelectorAll('[data-row-id] .qe-sc-rulecell')].map(
+      (e) => e.textContent,
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) expect(r).not.toMatch(/If\s*If/i);
+  });
+
   it('a new variable is an outcome declaration; Shown to sets @view', () => {
     const { id, xml } = setup();
     act(() => {

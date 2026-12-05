@@ -1,6 +1,8 @@
 import {
   cloneRules,
+  computedMaxScore,
   findByUid,
+  maxScoreOf,
   isOpError,
   keepLexical,
   parseFormula,
@@ -9,6 +11,7 @@ import {
   ruleProblems,
   runScoring,
   sayExpr,
+  setMaxScore,
   templateRules,
   type Answers,
   type Expr,
@@ -25,7 +28,14 @@ import { create } from 'zustand';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from './../store';
-import { buildModel, rpSignature, scoringTr, withRules, type ScoringModel } from './model';
+import {
+  buildModel,
+  rpSignature,
+  scoringTr,
+  withRoot,
+  withRules,
+  type ScoringModel,
+} from './model';
 import { useScoringStore, useScoringUi, type ScoringDocUi } from './state';
 
 /** Bumped when the item changes behind the view's back (undo, redo). */
@@ -149,6 +159,17 @@ export function useScoring(doc: Doc): Scoring {
 
   const startEditing = () => {
     const base = showsTemplate ? cloneRules(templateRules(model.template as string)) : own;
+    // The highest score stays as it was, now as a MAXSCORE of the author (ADR 0034 decision 4).
+    const total =
+      showsTemplate && maxScoreOf(model.root) === undefined ? computedMaxScore(model.root) : null;
+    if (total !== null)
+      edit(
+        (item) =>
+          withRoot(item, (root) => {
+            setMaxScore(root, total);
+          }),
+        'scoring-edit',
+      );
     commit(base, 'scoring-edit', { editing: true });
     announce(s('nowCustom'));
   };

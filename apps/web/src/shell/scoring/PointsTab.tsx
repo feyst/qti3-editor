@@ -1,4 +1,4 @@
-import { maxScoreOf } from '@qti3-editor/editor';
+import { computedMaxScore, maxScoreOf } from '@qti3-editor/editor';
 import { useShell, useShellState } from '../context';
 import { kindName } from '../plainNames';
 import { correctOf } from './TryPanel';
@@ -29,7 +29,9 @@ export function PointsTab({ sc }: { sc: Scoring }) {
   const { controller } = useShell();
   const showQtiNames = useShellState((st) => st.showQtiNames);
   const { model } = sc;
-  const max = maxScoreOf(model.root);
+  // A response processing template declares no MAXSCORE: the editor computes it (ADR 0029 section 3).
+  const computed = computedMaxScore(model.root);
+  const max = maxScoreOf(model.root) ?? (computed === null ? undefined : String(computed));
   return (
     <div className="qe-sc-points">
       {model.questions.length === 0 ? (

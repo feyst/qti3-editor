@@ -390,7 +390,12 @@ export function RulesTab({
                     className="qe-sc-rulecell"
                     style={{ paddingInlineStart: `${String(0.5 + (row.level - 1) * 1.25)}rem` }}
                   >
-                    <span className="qe-sc-kind">{tr(rowKindKey(row))}</span>{' '}
+                    {/* The sentence of an If or Otherwise-if already starts with its keyword. */}
+                    {row.branch?.t === 'if' || row.branch?.t === 'else-if' ? null : (
+                      <>
+                        <span className="qe-sc-kind">{tr(rowKindKey(row))}</span>{' '}
+                      </>
+                    )}
                     <span>{rowSentence(row, say, tr)}</span>
                     {isDraft ? <span className="qe-sc-badge">{s('rules.draft')}</span> : null}
                     {row.hasChildren && !row.expanded ? (
