@@ -1,5 +1,6 @@
 import type { XmlElement } from '../xml/nodes';
 import { canonicalResourceType, getResources, type PackageMessage } from './manifest';
+import { checkPackageNames } from './filenames';
 import { writePackage, type QtiPackage } from './package';
 import type { ForeignFileMetadataPolicy } from './manifest';
 
@@ -51,6 +52,8 @@ export interface SaveReport {
   };
   readonly catalogCards: readonly CatalogCardOffer[];
   readonly upgrades: readonly PackageMessage[];
+  /** Names that a file system may not take ({@link checkPackageNames}); they do not block a save. */
+  readonly names: readonly PackageMessage[];
   /** Problems that block a valid manifest (foreign file metadata with policy `report`, unsafe paths). */
   readonly blocking: readonly PackageMessage[];
   readonly messages: readonly PackageMessage[];
@@ -142,6 +145,8 @@ export function saveReport(
     }));
   for (const f of fileMetadata)
     messages.push(msg('cp.report.file-metadata-lost', 'warning', { ...f }));
+  const names = checkPackageNames(pkg);
+  messages.push(...names);
   const upgrades = written.messages.filter((m) => /^cp\.upgraded\./.test(m.code));
   const blocking = written.messages.filter(
     (m) => m.code === 'cp.file-metadata-foreign' || m.code === 'cp.unsafe-path',
@@ -150,12 +155,14 @@ export function saveReport(
     lost: { variants, fileMetadata },
     catalogCards,
     upgrades,
+    names,
     blocking,
     messages,
     empty:
       variants.length === 0 &&
       fileMetadata.length === 0 &&
       upgrades.length === 0 &&
+      names.length === 0 &&
       blocking.length === 0,
   };
 }

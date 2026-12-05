@@ -9,6 +9,7 @@
     "core:window:allow-destroy",
     "core:webview:allow-create-webview-window",
     "allow-release-granted-path",
+    "allow-write-file-atomic",
     "dialog:allow-open",
     "dialog:allow-save",
     "dialog:allow-message",

@@ -17,6 +17,7 @@ import {
   addResource,
   canonicalResourceType,
   createManifest,
+  encodeHref,
   getResources,
   parseManifest,
   writeManifest,
@@ -42,6 +43,8 @@ import {
 } from './qti-metadata';
 
 export type PackageFiles = ReadonlyMap<string, Uint8Array>;
+/** What `readPackage` takes: a map, or a list of entries (a list can hold the same path twice). */
+export type PackageEntries = Iterable<readonly [string, Uint8Array]>;
 
 /** An opened package: the manifest and every other file. */
 export interface QtiPackage {
@@ -135,7 +138,18 @@ export function resourceFilePaths(manifest: XmlElement, r: ResourceInfo): string
  * (spec brief §7): a missing file, an unreferenced file, a dependency that names no resource, nested
  * manifests, a non-empty `organizations` (PKG-01, PKG-03, PKG-05). Unsafe paths are skipped.
  */
-export function readPackage(input: PackageFiles): {
+/**
+ * The folder (with a trailing slash) that holds the only manifest when the root has none, else
+ * `undefined`: a package that was zipped together with its folder.
+ */
+export function wrapperFolder(paths: readonly string[]): string | undefined {
+  if (paths.includes(MANIFEST_PATH)) return undefined;
+  const manifests = paths.filter((p) => p.endsWith(`/${MANIFEST_PATH}`));
+  const only = manifests.length === 1 ? manifests[0] : undefined;
+  return only === undefined ? undefined : only.slice(0, only.length - MANIFEST_PATH.length);
+}
+
+export function readPackage(input: PackageEntries): {
   package: QtiPackage | undefined;
   messages: PackageMessage[];
 } {
@@ -143,17 +157,30 @@ export function readPackage(input: PackageFiles): {
   const files = new Map<string, Uint8Array>();
   let manifestBytes: Uint8Array | undefined;
   const seenLower = new Map<string, string>();
+  const entries: Array<[string, Uint8Array]> = [];
   for (const [raw, bytes] of input) {
     const path = normalisePackagePath(raw);
     if (path === undefined) {
       messages.push(error('cp.unsafe-path', { path: raw }));
       continue;
     }
+    entries.push([path, bytes]);
+  }
+  // A zip made with "compress folder" has everything in one folder: that folder is not part of the
+  // package (impl§6: `imsmanifest.xml` is at the root).
+  const prefix = wrapperFolder(entries.map(([p]) => p));
+  if (prefix !== undefined)
+    messages.push(info('cp.wrapper-folder', { folder: prefix.slice(0, -1) }));
+  for (const [whole, bytes] of entries) {
+    const path =
+      prefix !== undefined && whole.startsWith(prefix) ? whole.slice(prefix.length) : whole;
     if (path === MANIFEST_PATH) {
+      if (manifestBytes) messages.push(warn('cp.duplicate-path', { path }));
       manifestBytes = bytes;
       continue;
     }
     if (path.endsWith(`/${MANIFEST_PATH}`)) messages.push(warn('cp.nested-manifest', { path }));
+    if (files.has(path)) messages.push(warn('cp.duplicate-path', { path }));
     const lower = path.toLowerCase();
     const clash = seenLower.get(lower);
     if (clash !== undefined && clash !== path)
@@ -608,10 +635,10 @@ export function finalizePackage(
           prefix: only.element.prefix,
           ns: only.element.ns,
           namespaces: {},
-          attributes: { href: path },
+          attributes: { href: encodeHref(path) },
           children: [],
         });
-        only.files.push(path);
+        only.files.push(encodeHref(path));
         messages.push({
           code: 'cp.file-added',
           params: { resource: only.identifier, path },

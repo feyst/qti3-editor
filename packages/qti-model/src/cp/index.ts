@@ -10,6 +10,7 @@ export {
   cpVersionOf,
   createManifest,
   findForeignFileMetadata,
+  encodeHref,
   getResources,
   isManifestElementOnly,
   parseManifest,
@@ -53,6 +54,8 @@ export {
   finalizePackage,
   normalisePackagePath,
   readPackage,
+  wrapperFolder,
+  type PackageEntries,
   refreshItemMetadata,
   removeFile,
   removeReferences,
@@ -136,7 +139,13 @@ export {
   type ImportFileResult,
   type ImportKind,
 } from './import-file';
-export { checkFileName, checkNewFile, renameFileChecked, type FileNameCheck } from './filenames';
+export {
+  checkFileName,
+  checkNewFile,
+  checkPackageNames,
+  renameFileChecked,
+  type FileNameCheck,
+} from './filenames';
 export {
   addTypedResource,
   TYPED_RESOURCE_TYPES,

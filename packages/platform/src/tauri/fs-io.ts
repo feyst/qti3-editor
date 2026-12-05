@@ -5,9 +5,9 @@ import type { TauriDeps } from './deps';
 export function tauriFileIO(deps: TauriDeps, path: string): FileIO {
   return {
     read: () => deps.fs.readFile(path),
-    // One call with fully encoded bytes. The OS-level write is not atomic (no scope for a
-    // temp sibling next to a file the user picked); see the ADR notes in the delivery report.
-    write: (bytes) => deps.fs.writeFile(path, bytes),
+    // One call with fully encoded bytes; the Rust side writes a temporary file next to the target
+    // and renames it over the target, so a crash or a full disk leaves the old file whole.
+    write: (bytes) => deps.fs.writeFileAtomic(path, bytes),
   };
 }
 
@@ -36,7 +36,7 @@ export function tauriDirIO(deps: TauriDeps, root: string): DirIO {
       const file = await abs(path);
       const parents = normalizePackagePath(path).split('/').slice(0, -1);
       if (parents.length > 0) await deps.fs.mkdir(await deps.join(root, ...parents));
-      await deps.fs.writeFile(file, bytes);
+      await deps.fs.writeFileAtomic(file, bytes);
     },
     async remove(path) {
       const file = await abs(path);

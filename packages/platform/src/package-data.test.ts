@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { zipSync } from 'fflate';
+import { Zip, ZipPassThrough, zipSync } from 'fflate';
 import {
   createPackageData,
   downloadFileName,
@@ -50,6 +50,49 @@ describe('zip round trip', () => {
   it('rejects zip-slip paths from a hostile archive', () => {
     const bytes = zipSync({ '../evil.xml': new Uint8Array([1]) });
     expect(() => unzipPackage(bytes)).toThrow(/Unsafe path/);
+  });
+});
+
+describe('what a package may not be', () => {
+  it('refuses two files with one path instead of dropping one', () => {
+    expect(() => createPackageData([textFile('a\\x.xml', '1'), textFile('a/x.xml', '2')])).toThrow(
+      /twice/,
+    );
+    expect(() =>
+      zipPackage({ files: [textFile('a\\x.xml', '1'), textFile('a/x.xml', '2')] }),
+    ).toThrow(/twice/);
+  });
+
+  it('refuses a zip that names an entry twice', () => {
+    const chunks: Uint8Array[] = [];
+    const zip = new Zip((err, chunk) => {
+      if (err) throw err;
+      chunks.push(chunk);
+    });
+    for (const byte of [1, 2]) {
+      const entry = new ZipPassThrough('a.xml');
+      zip.add(entry);
+      entry.push(new Uint8Array([byte]), true);
+    }
+    zip.end();
+    const total = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+    let at = 0;
+    for (const c of chunks) {
+      total.set(c, at);
+      at += c.length;
+    }
+    expect(() => unzipPackage(total)).toThrow(/twice/);
+  });
+
+  it('refuses a zip over the limits before it inflates anything', () => {
+    const bytes = zipSync({ 'a.xml': new Uint8Array(1000), 'b.xml': new Uint8Array(1000) });
+    expect(() => unzipPackage(bytes, { entries: 1 })).toThrow(/too many entries/);
+    expect(() => unzipPackage(bytes, { fileBytes: 999 })).toThrow(/too big/);
+    expect(() => unzipPackage(bytes, { totalBytes: 1500 })).toThrow(/too much data/);
+    expect(() => unzipPackage(bytes, { ratio: 2, ratioFloorBytes: 100 })).toThrow(
+      /packed suspiciously/,
+    );
+    expect(unzipPackage(bytes).files).toHaveLength(2);
   });
 });
 

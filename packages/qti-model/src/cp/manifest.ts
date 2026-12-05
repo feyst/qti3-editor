@@ -399,6 +399,19 @@ export function createManifest(init: NewManifest): ManifestDocument {
   return { declaration: { version: '1.0', encoding: 'UTF-8' }, prologue: [], root, epilogue: [] };
 }
 
+/**
+ * A package path as a URI reference for `resource/@href` and `file/@href` (`xs:anyURI`, ADR 0051 §4):
+ * a space, `%` and the other characters a URI reference cannot hold are written as `%XX`; the name in
+ * the zip does not change. {@link resolvePackagePath} reads it back.
+ */
+export function encodeHref(path: string): string {
+  return path.replace(
+    // eslint-disable-next-line no-control-regex -- control characters must be escaped too
+    /[\u0000-\u0020"%<>\\^`{|}\u007f]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`,
+  );
+}
+
 export interface NewResource {
   identifier: string;
   type: string;
@@ -414,11 +427,11 @@ export interface NewResource {
 /** Appends a resource to the manifest and declares the namespaces its metadata needs on the root. */
 export function addResource(manifest: ManifestElement, init: NewResource): CpElement<'resource'> {
   const attrs: Record<string, string> = { identifier: init.identifier, type: init.type };
-  if (init.href !== undefined) attrs['href'] = init.href;
+  if (init.href !== undefined) attrs['href'] = encodeHref(init.href);
   const children: XmlNode[] = [];
   if (init.metadata && init.metadata.length > 0)
     children.push(cp('metadata', {}, [...init.metadata]));
-  for (const f of init.files) children.push(cp('file', { href: f }));
+  for (const f of init.files) children.push(cp('file', { href: encodeHref(f) }));
   for (const d of init.dependencies ?? []) children.push(cp('dependency', { identifierref: d }));
   const resource = cp('resource', attrs, children);
   let resources = cpChildren(manifest, 'resources')[0];

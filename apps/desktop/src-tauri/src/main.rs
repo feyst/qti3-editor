@@ -1,6 +1,7 @@
 // Prevents an extra console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod atomic_write;
 mod granted_paths;
 
 fn main() {
@@ -10,7 +11,10 @@ fn main() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| granted_paths::init(app.handle()))
-        .invoke_handler(tauri::generate_handler![granted_paths::release_granted_path])
+        .invoke_handler(tauri::generate_handler![
+            granted_paths::release_granted_path,
+            atomic_write::write_file_atomic
+        ])
         .run(tauri::generate_context!())
         .expect("error while running QTI 3 Editor");
 }

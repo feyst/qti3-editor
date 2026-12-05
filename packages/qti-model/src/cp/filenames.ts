@@ -161,3 +161,67 @@ export function checkNewFile(pkg: QtiPackage, path: string): FileNameCheck {
   }
   return { ok: true, to: normal, messages: [] };
 }
+
+const MAX_NAME_BYTES = 255;
+const MAX_PATH_CHARS = 240;
+
+/**
+ * Checks every name in the package before it is written to a disk (ADR 0051 §4, PKG-02). The
+ * rules of {@link checkFileName} apply to every folder and file name of a package that was opened,
+ * not only to a name the author typed:
+ * - `cp.rename-forbidden-character` (error): a character no file system takes, or a name ending in a dot or space;
+ * - `cp.rename-reserved-name` (error): `con`, `nul`, `com1`... (Windows);
+ * - `cp.case-conflict` (error): two paths that differ only in capitals (also in a folder name): on
+ *   Windows and macOS they are one file;
+ * - `cp.name-too-long` (warning): a name over 255 bytes or a path over 240 characters (Windows limit 260);
+ * - `cp.rename-space` (warning): a space, with the hyphen as a proposal (references are written with `%20`).
+ * Each message names the path. Nothing is changed. A path is reported once per code.
+ */
+export function checkPackageNames(pkg: QtiPackage): PackageMessage[] {
+  const out: PackageMessage[] = [];
+  const seen = new Set<string>();
+  const add = (m: PackageMessage): void => {
+    const key = [m.code, String(m.params?.['path'] ?? ''), String(m.params?.['name'] ?? '')].join(
+      '|',
+    );
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(m);
+  };
+  const lower = new Map<string, string>();
+  const encoder = new TextEncoder();
+  for (const path of pkg.files.keys()) {
+    const segments = path.split('/');
+    segments.forEach((name, i) => {
+      const shown = segments.slice(0, i + 1).join('/');
+      if (FORBIDDEN.test(name) || name === '.' || name === '..' || /[. ]$/.test(name))
+        add(
+          message('cp.rename-forbidden-character', 'error', {
+            path: shown,
+            name,
+            characters: [...new Set(name.match(new RegExp(FORBIDDEN.source, 'g')) ?? [])].join(' '),
+          }),
+        );
+      else if (RESERVED.test(splitName(name).stem))
+        add(message('cp.rename-reserved-name', 'error', { path: shown, name }));
+      if (encoder.encode(name).length > MAX_NAME_BYTES)
+        add(message('cp.name-too-long', 'warning', { path: shown, name }));
+      if (/\s/.test(name) && !/[. ]$/.test(name))
+        add(
+          message('cp.rename-space', 'warning', {
+            path: shown,
+            suggestion: `${segments.slice(0, i).join('/')}${i > 0 ? '/' : ''}${name.replace(/\s+/g, '-')}`,
+          }),
+        );
+      // folders too: `Img/a.png` and `img/b.png` share a folder on Windows and macOS
+      const key = shown.toLowerCase();
+      const first = lower.get(key);
+      if (first === undefined) lower.set(key, shown);
+      else if (first !== shown)
+        add(message('cp.case-conflict', 'error', { path: shown, other: first }));
+    });
+    if (path.length > MAX_PATH_CHARS)
+      add(message('cp.name-too-long', 'warning', { path, name: path }));
+  }
+  return out;
+}

@@ -59,6 +59,11 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.report.file-metadata-lost':
     'The element {element} in the metadata of "{path}" (resource "{resource}") is not written.',
   'cp.import-extension': 'The file "{path}" is a QTI {kind}; its name must end in .xml.',
+  'cp.wrapper-folder':
+    'The package was zipped together with its folder "{folder}". The folder is left out: the manifest is now at the root.',
+  'cp.duplicate-path': 'The package has the path "{path}" more than once; the last one is used.',
+  'cp.name-too-long':
+    'The name "{name}" is too long for some file systems (more than 255 bytes, or a path of more than 240 characters).',
   'cp.rename-empty': 'The name cannot be empty.',
   'cp.rename-forbidden-character':
     'The name "{name}" has a character that is not allowed in a file name ({characters}), or ends in a dot or a space.',

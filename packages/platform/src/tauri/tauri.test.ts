@@ -14,6 +14,9 @@ const pkg = (item = '<a/>') =>
 class Disk {
   readonly files = new Map<string, Uint8Array>();
   readonly dirs = new Set<string>(['/appdata']);
+  readonly atomicWrites: string[] = [];
+  /** The n-th atomic write fails. */
+  failAtomic = 0;
   readonly dialogCalls: { kind: string; options: Record<string, unknown> }[] = [];
   readonly picks: (string | null)[] = [];
   closeHandlers: ((event: { preventDefault(): void }) => void | Promise<void>)[] = [];
@@ -54,6 +57,16 @@ class Disk {
           const p = this.abs(path, base);
           this.check(p);
           this.files.set(p, data);
+          return Promise.resolve();
+        },
+        writeFileAtomic: (path, data) => {
+          this.check(path);
+          if (this.failAtomic > 0 && --this.failAtomic === 0) {
+            // a failing write must not touch the target
+            return Promise.reject(new Error('disk full'));
+          }
+          this.atomicWrites.push(path);
+          this.files.set(path, data);
           return Promise.resolve();
         },
         readDir: (path, base) => {
@@ -214,6 +227,41 @@ describe('Tauri storage (plugin-dialog + plugin-fs)', () => {
     ]);
     // mine.txt was read, so it is part of the package we knew: it is gone too. Files that were
     // never read stay (see the contract test "never deletes a file it did not read or write").
+  });
+
+  it('writes through the atomic command: a failed save leaves the old zip whole', async () => {
+    const disk = new Disk();
+    disk.files.set('/home/me/Exam.zip', zipPackage(pkg('<v1/>')));
+    disk.picks.push('/home/me/Exam.zip');
+    const platform = launch(disk);
+    const opened = (await platform.storage.openPackage())!;
+    const before = disk.files.get('/home/me/Exam.zip')!;
+    disk.failAtomic = 1;
+    await expect(opened.document.save(pkg('<v2/>'))).rejects.toThrow();
+    expect(disk.files.get('/home/me/Exam.zip')).toBe(before);
+    expect(disk.atomicWrites).toEqual([]);
+    await opened.document.save(pkg('<v3/>'));
+    expect(disk.atomicWrites).toEqual(['/home/me/Exam.zip']);
+  });
+
+  it('writes the files of a folder through the atomic command, the manifest last', async () => {
+    const disk = new Disk();
+    disk.files.set('/pkgs/p/imsmanifest.xml', enc('<m/>'));
+    disk.files.set('/pkgs/p/items/a.xml', enc('<a/>'));
+    disk.picks.push('/pkgs/p');
+    const opened = (await launch(disk).storage.openFolder())!;
+    await opened.document.save(
+      createPackageData([
+        textFile('imsmanifest.xml', '<m2/>'),
+        textFile('items/a.xml', '<a2/>'),
+        textFile('items/b.xml', '<b/>'),
+      ]),
+    );
+    expect(disk.atomicWrites).toEqual([
+      '/pkgs/p/items/a.xml',
+      '/pkgs/p/items/b.xml',
+      '/pkgs/p/imsmanifest.xml',
+    ]);
   });
 
   it('reads zip and xml; a cancelled dialog gives null', async () => {

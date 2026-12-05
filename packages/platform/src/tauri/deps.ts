@@ -13,6 +13,13 @@ export interface TauriFs {
   /** `base` set: path is relative to the app-data folder; otherwise absolute. */
   readFile(path: string, base?: 'appData'): Promise<Uint8Array>;
   writeFile(path: string, data: Uint8Array, base?: 'appData'): Promise<void>;
+  /**
+   * Writes an absolute path in one step that cannot leave half a file: the bytes go to a temporary
+   * file next to the target, are flushed, and replace the target by a rename (Rust command
+   * `write_file_atomic`, which checks the fs scope itself). Either the old file or the whole new one
+   * is there afterwards, also after a crash or a full disk.
+   */
+  writeFileAtomic(path: string, data: Uint8Array): Promise<void>;
   readDir(path: string, base?: 'appData'): Promise<readonly TauriFsEntry[]>;
   mkdir(path: string, base?: 'appData'): Promise<void>;
   remove(path: string, base?: 'appData'): Promise<void>;

@@ -15,6 +15,10 @@ export function realDeps(): TauriDeps {
     fs: {
       readFile: (path, b) => fs.readFile(path, base(b)),
       writeFile: (path, data, b) => fs.writeFile(path, data, base(b)),
+      writeFileAtomic: async (path, data) => {
+        // Raw bytes in the body, the path in a header: no JSON array of a whole zip.
+        await invoke('write_file_atomic', data, { headers: { path: encodeURIComponent(path) } });
+      },
       readDir: (path, b) => fs.readDir(path, base(b)),
       mkdir: (path, b) => fs.mkdir(path, { recursive: true, ...base(b) }),
       remove: (path, b) => fs.remove(path, { recursive: true, ...base(b) }),

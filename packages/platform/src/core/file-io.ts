@@ -82,6 +82,8 @@ export async function readFromDir(name: string, io: DirIO): Promise<LoadedPackag
   return { name, format: 'folder', data: createPackageData(files), knownPaths: known };
 }
 
+const isManifest = (path: string): boolean => normalizePackagePath(path) === 'imsmanifest.xml';
+
 /** Writes `data` to the target and returns the paths that were written (folder) or `[]`. */
 export async function writeToTarget(
   target: SaveTarget,
@@ -95,7 +97,12 @@ export async function writeToTarget(
     return new Set();
   }
   const written = new Set<string>();
-  for (const file of data.files) {
+  // The manifest goes last: until it is written the old one still describes the old files, and a
+  // crash in between does not leave a manifest that lists files that are not there yet.
+  const ordered = [...data.files].sort(
+    (a, b) => Number(isManifest(a.path)) - Number(isManifest(b.path)),
+  );
+  for (const file of ordered) {
     const path = normalizePackagePath(file.path);
     await io.io.write(path, file.bytes);
     written.add(path);

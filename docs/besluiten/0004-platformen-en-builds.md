@@ -240,6 +240,23 @@ niet uitbreiden. Het kost ongeveer honderd regels Rust en vervangt een afhankeli
 - Er wordt nooit "alles wat ooit gekozen is" teruggezet. Een pad dat uit de lijst valt, moet
   de gebruiker opnieuw kiezen in de open-dialoog. Die terugval bestaat al in `openRecent`.
 
+## Aanvulling 2026-12-05: atomisch opslaan
+
+Opslaan schreef met `plugin-fs` in één aanroep over het doelbestand. Een crash of een volle schijf
+liet een halve zip achter. Nu schrijft de Rust-opdracht `write_file_atomic` (`apps/desktop/src-tauri/src/atomic_write.rs`):
+- de bytes gaan als ruwe body (geen JSON-array van een hele zip), het pad in de header `path`;
+- de opdracht schrijft alleen paden die in de fs-scope vallen (het bestand uit het opslaan-dialoog,
+  of een bestand in een gekozen map) en verbreedt de scope niet; verboden paden (de lijst met
+  toegestane paden) blijven verboden;
+- tijdelijk bestand in dezelfde map, `sync_all`, dan hernoemen over het doel; bij een fout wordt het
+  tijdelijke bestand weggehaald en blijft het oude bestand heel;
+- capability: alleen `allow-write-file-atomic` erbij.
+
+Een map als doel schrijft elk bestand zo, `imsmanifest.xml` als laatste, en verwijdert daarna wat
+niet meer bestaat. Een crash tussendoor kan nog een mengsel van oude en nieuwe bestanden geven, maar
+nooit een half bestand. De recent-lijst en de herstelkopieën in app-data schrijven nog met `plugin-fs`
+(een kapotte lijst wordt genegeerd; een herstelkopie zonder `meta.json` wordt niet aangeboden).
+
 ## Bronnen
 
 - Tauri 2-prerequisites (Linux, rustup):

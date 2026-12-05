@@ -26,7 +26,9 @@ import {
   bytesToText,
   createPackage,
   finalizePackage,
+  normalisePackagePath,
   readPackage,
+  wrapperFolder,
   writePackage,
   type QtiPackage,
 } from './package';
@@ -65,8 +67,9 @@ export function openPackageData(data: PackageDataLike): {
   opened: OpenedQtiPackage | undefined;
   messages: PackageMessage[];
 } {
-  const input = new Map(data.files.map((f) => [f.path, f.bytes]));
-  if (input.has(MANIFEST_PATH)) {
+  const input = data.files.map((f) => [f.path, f.bytes] as const);
+  const normal = input.map(([p]) => normalisePackagePath(p) ?? p);
+  if (normal.includes(MANIFEST_PATH) || wrapperFolder(normal) !== undefined) {
     const r = readPackage(input);
     return {
       opened: r.package ? { package: r.package, kind: 'package' } : undefined,
