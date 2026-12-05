@@ -6,6 +6,7 @@ import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
 import { GlossaryText, glossaryOf } from './GlossaryText';
+import { PRESET_KEY, READER_KEY, SIM_LANGS } from './simulateLabels';
 import {
   OTHER_NEEDS,
   PRESETS,
@@ -16,31 +17,14 @@ import {
   hasCardOf,
   presetOf,
   simulate,
-  type PresetId,
   type SimProfile,
 } from './simulate';
 import './a11y.css';
-
-const LANGS = ['en-GB', 'es', 'nl', 'de', 'fr', 'ar', 'tr'] as const;
 
 const kindName = (support: string): string => {
   const { key, params } = supportLabelKey(support);
   return editorT(key, params);
 };
-
-const PRESET_KEY = {
-  nothing: 'a11y.simulate.preset.nothing',
-  signTts: 'a11y.simulate.preset.signTts',
-  screenReader: 'a11y.simulate.preset.screenReader',
-  secondLanguage: 'a11y.simulate.preset.secondLanguage',
-  dyslexia: 'a11y.simulate.preset.dyslexia',
-} as const satisfies Record<PresetId, string>;
-
-const READER_KEY = {
-  '': 'a11y.simulate.reader.none',
-  'computer-read-aloud': 'a11y.simulate.reader.tts',
-  'screen-reader': 'a11y.simulate.reader.screenReader',
-} as const;
 
 /** Own supports of the item (`ext:`) are offered next to the 15 fixed ones. */
 const ownSupportsOf = (item: ItemDocument): string[] => [
@@ -130,7 +114,7 @@ export function SimulateDialog({ doc, onClose }: { doc: Doc; onClose: () => void
             }}
           >
             <option value="">{editorT('a11y.simulate.language.none')}</option>
-            {LANGS.map((l) => (
+            {SIM_LANGS.map((l) => (
               <option key={l} value={l}>
                 {l}
               </option>

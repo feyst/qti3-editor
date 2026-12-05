@@ -42,6 +42,8 @@ export const SIMULATE_TEXTS = {
   'a11y.simulate.file': 'File {{file}}',
   'a11y.simulate.forWord': 'For “{{word}}”',
   'a11y.simulate.toolsHeading': 'Tools',
+  'a11y.sitting.none': 'This item has no alternatives for a student to ask for.',
+  'a11y.sitting.fromItem': 'Alternatives in this item',
   'a11y.voice.title': 'The voice reads',
   'a11y.voice.block': 'Block {{n}}',
   'a11y.voice.isReadAs': 'is read as',
