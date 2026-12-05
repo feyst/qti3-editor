@@ -6,7 +6,6 @@ import {
   newItem,
   openApp,
   press,
-  runCommand,
 } from './helpers';
 
 const frame = (page: Page) => page.locator('#qe-doc-panel [data-qe-object="interaction"]');
@@ -82,7 +81,7 @@ test.describe('hotspot on the page', () => {
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page).first()).toContainText('not drawn yet');
     await expect(page.locator('.qe-gx-prompt')).toBeFocused();
-    await runCommand(page, 'Check');
+    await press(page, 'F7');
     await expect(page.locator('.qe-problems')).toContainText('not drawn yet');
     const xml = await xmlView(page);
     expect(xml).toContain('<qti-hotspot-interaction');
@@ -112,7 +111,7 @@ test.describe('hotspot on the page', () => {
     expect(xml).toContain('<qti-value>A1</qti-value>');
     expect(xml).not.toContain('data-qte-not-drawn');
     // The problem of the undrawn area is gone.
-    await runCommand(page, 'Check');
+    await press(page, 'F7');
     await expect(page.locator('.qe-problems')).not.toContainText('not drawn yet');
   });
 
@@ -192,7 +191,9 @@ test.describe('hotspot on the page', () => {
     await expectFocusNotBody(page, 'menu closed');
   });
 
-  test("Try it: areas are buttons, the score is the engine's", async ({ page }) => {
+  test("Try it: the picture with its areas, names never shown; the score is the engine's", async ({
+    page,
+  }) => {
     await openApp(page);
     await newItem(page);
     await insertHotspot(page);
@@ -200,9 +201,16 @@ test.describe('hotspot on the page', () => {
     await page.keyboard.type('Roots');
     await press(page, 'Control+Enter');
     await press(page, 'Control+Shift+F2');
-    const area = frame(page).getByRole('button', { name: 'Roots', pressed: false });
-    await expect(area).toBeVisible();
-    await area.click();
+    // The student sees the picture with the outline of the area (user test #4), not its name.
+    const picture = frame(page).locator('.qe-try-areas');
+    await expect(picture.locator('img')).toHaveAttribute('src', 'images/plant.png');
+    await expect(picture).not.toContainText('Roots');
+    const area = frame(page).getByRole('button', { name: 'Roots' });
+    await expect(area).toHaveAttribute('aria-pressed', 'false');
+    await expectNoAxeViolations(page, 'hotspot Try it');
+    await area.focus();
+    await press(page, 'Space');
+    await expect(area).toHaveAttribute('aria-pressed', 'true');
     await frame(page).getByRole('button', { name: 'Check answer' }).click();
     await expect(frame(page).getByRole('status')).toContainText(/1 of 1|correct/i);
     await press(page, 'Escape');

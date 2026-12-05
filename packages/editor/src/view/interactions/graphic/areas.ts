@@ -34,6 +34,12 @@ const OWNED = new Set(['shape', 'coords', 'hotspot-label', 'data-qte-not-drawn',
 
 export const NOT_DRAWN = 'data-qte-not-drawn';
 
+/**
+ * The description of a picture inside a sentence that puts its own full stop after it: a
+ * description that ends with one already does not get a second ("…and Utrecht..", user test #15).
+ */
+export const altInSentence = (alt: string): string => alt.trim().replace(/[.!?…]+$/u, '');
+
 /** The area element of each graphic interaction that has areas. */
 export const CHOICE_OF: Readonly<Record<string, ChoiceName>> = {
   'qti-hotspot-interaction': 'qti-hotspot-choice',

@@ -11,7 +11,7 @@ const TILES = [
   'stimulus',
   'emptyPackage',
 ] as const;
-const BUILT = new Set(['item', 'multipleChoice', 'test']); // ---- 8 test: 'test' ----
+const BUILT = new Set(['item', 'multipleChoice', 'shortAnswer', 'test']); // ---- 8 test: 'test' ----
 
 /** Start tab: New tiles and Open on the left; recovery, kept work, recent on the right. */
 export function StartView() {
@@ -42,6 +42,8 @@ export function StartView() {
                       onClick={() => {
                         // ---- 8 test ----
                         if (tile === 'test') controller.newTest();
+                        else if (tile === 'shortAnswer')
+                          controller.newItem({ insert: 'insert.shortAnswer' }); // user test #19
                         else controller.newItem({ withChoice: tile === 'multipleChoice' });
                       }}
                     >

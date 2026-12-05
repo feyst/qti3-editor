@@ -1617,6 +1617,16 @@ span.qe-flagged.qe-flag-error {
   color: var(--qe-page-muted);
   font: var(--qe-fs-m) var(--qe-font-ui);
 }
+.qe-graphic-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-2);
+  margin-block: var(--qe-space-1) var(--qe-space-2);
+}
+.qe-graphic-file [role='status'] {
+  color: var(--qe-text-muted);
+}
 .qe-graphic-size {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1713,6 +1723,61 @@ span.qe-flagged.qe-flag-error {
   fill: var(--qe-page-ok-weak);
   stroke: var(--qe-page-accent);
   stroke-width: 2;
+}
+/* Try it on a picture with areas: the outlines a player shows, never the names of the areas. */
+.qe-try-areas {
+  cursor: default;
+}
+.qe-try-areas .qe-try-img {
+  width: 100%;
+  height: 100%;
+}
+.qe-try-hits .qe-try-hit {
+  pointer-events: all;
+  cursor: pointer;
+  fill: transparent;
+  stroke: var(--qe-page-accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.qe-try-hits .qe-try-hit:hover {
+  stroke-dasharray: none;
+}
+.qe-try-hits .qe-try-hit:focus-visible {
+  outline: none;
+  stroke: var(--qe-page-focus);
+  stroke-width: 4;
+  stroke-dasharray: none;
+}
+.qe-try-hits .qe-try-hit[aria-pressed='true'] {
+  fill: var(--qe-page-accent);
+  fill-opacity: 0.25;
+  stroke-dasharray: none;
+  stroke-width: 3;
+}
+.qe-try-badge {
+  fill: var(--qe-page-accent);
+}
+.qe-try-badge-text {
+  fill: var(--qe-page-on-accent);
+  font: var(--qe-weight-semibold) 13px var(--qe-font-ui);
+}
+.qe-try-line-pair {
+  stroke: var(--qe-page-accent);
+  stroke-width: 3;
+}
+@media (forced-colors: active) {
+  .qe-try-hits .qe-try-hit,
+  .qe-try-line-pair {
+    stroke: CanvasText;
+  }
+  .qe-try-hits .qe-try-hit[aria-pressed='true'],
+  .qe-try-badge {
+    fill: Highlight;
+  }
+  .qe-try-badge-text {
+    fill: HighlightText;
+  }
 }
 .qe-try-info {
   margin: 0;

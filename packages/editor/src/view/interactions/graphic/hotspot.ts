@@ -1,20 +1,21 @@
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { DialogRequest, Translate } from '../../types';
 import { letPickUpTo, maxChoices, replaceCorrect, toggleCorrect } from '../choice';
-import { h } from '../dom';
 import type { Binding, InteractionKind, MenuEntry, RenderContext, TryItSpec } from '../kind';
 import { attachMenu, registerKind } from '../registry';
 import {
   addRow,
-  duplicateRow,
-  moveRow,
+  altInSentence,
   type AreaRow,
+  duplicateRow,
   type GraphicModel,
+  moveRow,
   pictureElement,
   readModel,
   removeRow,
 } from './areas';
 import { orderOf, type GraphicSpec, renderGraphic } from './panel';
+import { tryPicture } from './tryPicture';
 
 /**
  * Hotspot, "Click areas on a picture" (grafisch.md 4.1, 4.2, 7.2): the rows are the areas
@@ -134,7 +135,7 @@ const spec: GraphicSpec = {
   keyAfter: (after, key) => key.filter((k) => after.rows.some((r) => r.id === k)),
   summary(t, model, key) {
     const picture = model.image.alt.trim()
-      ? t('editor.graphic.pictureOf', { alt: model.image.alt.trim() })
+      ? t('editor.graphic.pictureOf', { alt: altInSentence(model.image.alt) })
       : t('editor.graphic.pictureNoAlt');
     return t('editor.graphic.hotspot.summary', {
       picture,
@@ -145,44 +146,39 @@ const spec: GraphicSpec = {
   },
 };
 
-// ---- Try it: areas are buttons ----------------------------------------------------------------------
+// ---- Try it: the picture with its areas, as a player shows it --------------------------------------
 
 const tryIt: TryItSpec = {
   build(host, ctx) {
     const { t, xml } = ctx;
     const model = readModel(xml, 'qti-hotspot-choice');
     const single = maxChoices(xml) === 1;
-    const group = h('div', 'qe-try-set', {
-      role: 'group',
-      'aria-label': t('editor.graphic.try.label'),
-    });
-    const buttons = model.rows.map((row, i) => {
-      const b = h('button', 'qe-try-area', {
-        type: 'button',
-        'data-id': row.id,
-        'aria-pressed': 'false',
-      });
-      b.textContent = row.name.trim() || t('editor.graphic.row.placeholderName', { n: i + 1 });
-      b.addEventListener('click', () => {
-        const on = b.getAttribute('aria-pressed') !== 'true';
-        if (single && on) for (const o of buttons) o.setAttribute('aria-pressed', 'false');
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      group.append(b);
-      return b;
-    });
-    host.append(group);
+    const picked = new Set<string>();
+    const paint = () => {
+      for (const a of picture.areas)
+        a.el.setAttribute('aria-pressed', picked.has(a.id) ? 'true' : 'false');
+    };
+    const picture = tryPicture(
+      t,
+      model.image,
+      model.rows,
+      t('editor.graphic.try.label', { alt: altInSentence(model.image.alt) }),
+      (id) => {
+        if (picked.has(id)) picked.delete(id);
+        else {
+          if (single) picked.clear();
+          picked.add(id);
+        }
+        paint();
+      },
+    );
+    host.append(picture.root);
     return {
-      given: () =>
-        buttons
-          .filter((b) => b.getAttribute('aria-pressed') === 'true')
-          .map((b) => b.dataset['id'] ?? ''),
+      given: () => picture.areas.filter((a) => picked.has(a.id)).map((a) => a.id),
       fill: () => {
-        for (const b of buttons)
-          b.setAttribute(
-            'aria-pressed',
-            ctx.key.includes(b.dataset['id'] ?? '') ? 'true' : 'false',
-          );
+        picked.clear();
+        for (const k of ctx.key) picked.add(k);
+        paint();
       },
     };
   },

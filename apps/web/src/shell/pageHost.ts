@@ -128,19 +128,22 @@ export function createPageHost(deps: PageHostDeps) {
     if (!session) return;
     const attrs = attrsOf(docId);
     if (!attrs) return;
-    if (editor) {
+    // While another view is shown the page keeps its state: a change there (scoring rules) is
+    // checked on that state, so the status bar never shows the count of before (user test #9).
+    const pmDoc = editor?.view.state.doc ?? session.state?.doc;
+    if (pmDoc) {
       // Validation runs on the item as it would be saved: current body, current Item tab attributes.
       let problems: PageProblem[] = [];
       let checkFailed = false;
       try {
-        problems = pageProblemsFor(applyAttrs(session.item, attrs), editor.view.state.doc);
+        problems = pageProblemsFor(applyAttrs(session.item, attrs), pmDoc);
       } catch (error) {
         // Validation must never take editing down with it. The list shows that the check failed
         // (an empty list would say "no problems"); the cause is logged.
         checkFailed = true;
         console.error('Validation failed', error);
       }
-      const situations = deriveSituations(editor.view.state.doc);
+      const situations = deriveSituations(pmDoc);
       store.getState().update(docId, (d) => {
         d.page.problems = problems;
         d.page.checkFailed = checkFailed;
@@ -152,7 +155,7 @@ export function createPageHost(deps: PageHostDeps) {
       // Each object shows a flag for its first problem, errors before warnings.
       const fresh = store.getState().docs.find((d) => d.id === docId);
       const rank = { error: 0, warning: 1, note: 2 } as const;
-      editor.setProblems(
+      editor?.setProblems(
         fresh
           ? computeProblems(fresh)
               .filter((p) => p.pos !== null)
@@ -288,8 +291,13 @@ export function createPageHost(deps: PageHostDeps) {
 
   function unmount(docId: string): void {
     const session = sessions.get(docId);
+    // A check that was still waiting runs now, not never: otherwise the counts of before the
+    // last edit stay in the status bar while another view is shown (user test #9).
+    const pending = timers.has(docId);
     window.clearTimeout(timers.get(docId));
+    timers.delete(docId);
     if (!session?.editor) return;
+    if (pending) refresh(docId);
     session.state = session.editor.view.state;
     session.editor.destroy();
     session.editor = null;

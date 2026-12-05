@@ -55,7 +55,7 @@ export const GRAPHIC_TEXTS = {
     'Students can click only one area now. Let them click up to {{count}}?',
   'editor.graphic.offer.yes': 'Let students click up to {{count}}',
   'editor.graphic.offer.no': 'No, replace the correct area',
-  'editor.graphic.try.label': 'Areas of the picture',
+  'editor.graphic.try.label': 'Picture: {{alt}}. Click an area; Tab goes to the next area.',
   'editor.graphic.menu.shapeOnPicture': 'Shape it on the picture',
   'editor.graphic.menu.exactCoordinates': 'Exact coordinates…',
   'editor.graphic.menu.duplicate': 'Duplicate',
@@ -70,6 +70,8 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.dialog.needs':
     'Describe the picture. Students answer on it, so it is never only decoration.',
   'editor.graphic.dialog.needsSource': 'Give the picture a file or an address.',
+  'editor.graphic.dialog.chooseFile': 'Choose file…',
+  'editor.graphic.dialog.chosen': '{{name}} goes into the package as {{path}}.',
   'editor.graphic.dialog.insert': 'Insert',
   'editor.graphic.dialog.change': 'Change picture',
   'editor.graphic.dialog.cancel': 'Cancel',

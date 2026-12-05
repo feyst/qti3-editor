@@ -9,6 +9,7 @@ import {
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
+import { useMediaStore } from './media';
 import type { PackageItemSummary } from './store';
 
 function highlight(text: string, filter: string): ReactNode {
@@ -49,6 +50,16 @@ export function PackagePanel() {
           }
         : null),
     [opened, docs, t],
+  );
+  // Media counts the files of the package and the pictures chosen since (user test #6, step 3).
+  const chosen = useMediaStore((s) => s.chosen);
+  const mediaCount = useMemo(
+    () =>
+      new Set([
+        ...(opened ? controller.packageMedia() : []),
+        ...docs.flatMap((d) => chosen[d.id] ?? []),
+      ]).size,
+    [opened, docs, chosen, controller],
   );
   const treeRef = useRef<TreeViewHandle>(null);
   const filterRef = useRef<HTMLInputElement>(null);
@@ -151,7 +162,7 @@ export function PackagePanel() {
         content: (
           <>
             <span>{t(`package.${g}`)}</span>
-            <span className="qe-treeitem-count">0</span>
+            <span className="qe-treeitem-count">{g === 'media' ? mediaCount : 0}</span>
           </>
         ),
       });
@@ -164,7 +175,7 @@ export function PackagePanel() {
       content: <span>{t('package.properties')}</span>,
     });
     return { rows: out, matches: shown, total: all.length };
-  }, [pkg, filter, collapsed, t]);
+  }, [pkg, filter, collapsed, t, mediaCount]);
 
   const byId = useMemo(
     () => new Map<string, PackageItemSummary>((pkg?.items ?? []).map((i) => [`item:${i.id}`, i])),

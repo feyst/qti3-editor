@@ -18,9 +18,17 @@ import type {
 } from '../kind';
 import { elementsOf, isPlainText, mapChildren, textOf, withAttr, withChildren } from '../model';
 import { attachMenu, registerKind } from '../registry';
-import { type GraphicModel, newPlaceholder, pictureElement, readModel, writeModel } from './areas';
+import {
+  altInSentence,
+  type GraphicModel,
+  newPlaceholder,
+  pictureElement,
+  readModel,
+  writeModel,
+} from './areas';
 import { areaMenu, pictureArgs, pictureDialog } from './hotspot';
 import { type GraphicSpec, type PanelApi, renderGraphic } from './panel';
+import { tryPicture } from './tryPicture';
 
 /**
  * Graphic gap match, "Drag pictures onto a picture" (grafisch.md 3, 4.2, 4.4 and 7.6). Two lists:
@@ -506,7 +514,7 @@ const spec: GraphicSpec = {
   },
   summary(t, model, key) {
     const picture = model.image.alt.trim()
-      ? t('editor.graphic.pictureOf', { alt: model.image.alt.trim() })
+      ? t('editor.graphic.pictureOf', { alt: altInSentence(model.image.alt) })
       : t('editor.graphic.pictureNoAlt');
     return t('editor.graphic.graphic-gap-match.summary', {
       picture,
@@ -944,11 +952,8 @@ const tryIt: TryItSpec = {
       role: 'group',
       'aria-label': t('editor.graphic.gap.try.pieces'),
     });
-    const areaGroup = h('div', 'qe-try-set', {
-      role: 'group',
-      'aria-label': t('editor.graphic.gap.try.areas'),
-    });
-    const status = h('p', 'qe-try-gg-pairs');
+    // What went where is on the picture; the line says it to a screen reader only.
+    const status = h('p', 'qe-try-gg-pairs qe-sr');
     const nameOfPiece = (p: Piece) =>
       p.text.trim() || t('editor.graphic.gap.placeholderPicture', { n: pieces.indexOf(p) + 1 });
     const nameOfArea = (id: string) => areaName(t, model, id).replace(/[“”]/g, '');
@@ -963,6 +968,14 @@ const tryIt: TryItSpec = {
         })
         .filter(Boolean)
         .join('; ');
+      for (const a of picture.areas) {
+        const here = given
+          .map((v) => splitPair(v))
+          .filter((pair) => pair?.[1] === a.id)
+          .map((pair) => pieces.find((p) => p.id === pair?.[0]))
+          .filter((p): p is Piece => p !== undefined);
+        picture.mark(a.id, here.length ? here.map(nameOfPiece).join(', ') : null);
+      }
     };
     for (const piece of pieces) {
       const b = h('button', 'qe-try-area', {
@@ -977,21 +990,22 @@ const tryIt: TryItSpec = {
       });
       pieceGroup.append(b);
     }
-    for (const row of model.rows) {
-      const b = h('button', 'qe-try-area', { type: 'button', 'data-id': row.id });
-      b.textContent = nameOfArea(row.id);
-      b.addEventListener('click', () => {
+    const picture = tryPicture(
+      t,
+      model.image,
+      model.rows,
+      `${t('editor.graphic.try.label', { alt: altInSentence(model.image.alt) })} ${t('editor.graphic.gap.try.areas')}`,
+      (id) => {
         if (!chosen) return;
-        const v = `${chosen} ${row.id}`;
+        const v = `${chosen} ${id}`;
         const at = given.indexOf(v);
         if (at >= 0) given.splice(at, 1);
         else given.push(v);
         chosen = null;
         redraw();
-      });
-      areaGroup.append(b);
-    }
-    root.append(pieceGroup, areaGroup, status);
+      },
+    );
+    root.append(pieceGroup, picture.root, status);
     host.append(root);
     return {
       given: () => [...given],

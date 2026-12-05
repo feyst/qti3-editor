@@ -8,6 +8,7 @@ import { attachMenu, registerKind } from '../registry';
 import { pointMenu } from './pointMenu';
 import {
   addRow,
+  altInSentence,
   blankChoice,
   freeAreaId,
   type GraphicModel,
@@ -21,6 +22,7 @@ import {
 import { registerPictureScaler } from './commands';
 import { type Area, circleArea, describeShape, hit, parseCoords, type Pt } from './geometry';
 import { pictureArgs, pictureDialog } from './hotspot';
+import { areaSvg } from './tryPicture';
 import { type GraphicSpec, type GraphicStore, orderOf, renderGraphic } from './panel';
 import {
   areaMapElement,
@@ -39,6 +41,7 @@ import {
   withAreaMap,
   withPoint,
 } from './points';
+import { resolveMediaSrc } from '../../mediaSrc';
 
 /**
  * Select point, "Click a point on a picture" (grafisch.md 4.1, 4.2, 7.3, ADR 0030). The rows are the
@@ -342,7 +345,7 @@ export const selectPointSpec: GraphicSpec = {
   },
   summary(t, model, key) {
     const picture = model.image.alt.trim()
-      ? t('editor.graphic.pictureOf', { alt: model.image.alt.trim() })
+      ? t('editor.graphic.pictureOf', { alt: altInSentence(model.image.alt) })
       : t('editor.graphic.pictureNoAlt');
     return t('editor.graphic.selectPoint.summary', {
       picture,
@@ -368,11 +371,15 @@ const tryIt: TryItSpec = {
       tabindex: '0',
       role: 'application',
       'aria-roledescription': t('editor.graphic.try.pictureRole'),
-      'aria-label': t('editor.graphic.try.pictureLabel', { alt: image.alt }),
+      'aria-label': t('editor.graphic.try.pictureLabel', { alt: altInSentence(image.alt) }),
     });
     stage.style.width = `${String(image.width)}px`;
     stage.style.height = `${String(image.height)}px`;
-    const img = h('img', 'qe-try-img', { src: image.src, alt: '', 'aria-hidden': 'true' });
+    const img = h('img', 'qe-try-img', {
+      src: resolveMediaSrc(image.src),
+      alt: '',
+      'aria-hidden': 'true',
+    });
     img.style.width = '100%';
     img.style.height = '100%';
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -390,7 +397,7 @@ const tryIt: TryItSpec = {
       const ns = 'http://www.w3.org/2000/svg';
       if (show.checked) {
         for (const area of areas) {
-          const a = areaShape(area, ns);
+          const a = areaSvg(area, 'qe-try-area-shape');
           if (a) svg.append(a);
         }
       }
@@ -458,41 +465,6 @@ const tryIt: TryItSpec = {
     };
   },
 };
-
-function areaShape(area: Area, ns: string): Element | null {
-  const make = (tag: string, attrs: Record<string, string>) => {
-    const el = document.createElementNS(ns, tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    el.setAttribute('class', 'qe-try-area-shape');
-    return el;
-  };
-  const p0 = area.points[0] ?? { x: 0, y: 0 };
-  const p1 = area.points[1] ?? p0;
-  switch (area.shape) {
-    case 'rect':
-      return make('rect', {
-        x: String(Math.min(p0.x, p1.x)),
-        y: String(Math.min(p0.y, p1.y)),
-        width: String(Math.abs(p1.x - p0.x)),
-        height: String(Math.abs(p1.y - p0.y)),
-      });
-    case 'circle':
-      return make('circle', { cx: String(p0.x), cy: String(p0.y), r: String(area.r ?? 0) });
-    case 'ellipse':
-      return make('ellipse', {
-        cx: String(p0.x),
-        cy: String(p0.y),
-        rx: String(area.rx ?? 0),
-        ry: String(area.ry ?? 0),
-      });
-    case 'poly':
-      return make('polygon', {
-        points: area.points.map((q) => `${String(q.x)},${String(q.y)}`).join(' '),
-      });
-    default:
-      return null;
-  }
-}
 
 // ---- the kind ---------------------------------------------------------------------------------------
 

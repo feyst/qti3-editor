@@ -214,7 +214,10 @@ describe('Hotspot Properties set the XML', () => {
     t.change('graphic.picture.width', '600');
     expect(t.xml()).toContain('width="600"');
     expect(t.xml()).toContain('coords="380,280,824,432"');
+    // The address is taken when the field is left, not on every key (user test #6).
     t.change('graphic.picture.src', 'images/other.png');
+    expect(t.xml()).not.toContain('src="images/other.png"');
+    fireEvent.blur(t.control('graphic.picture.src'));
     expect(t.xml()).toContain('src="images/other.png"');
   });
 

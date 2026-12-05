@@ -15,6 +15,7 @@ import { inlineKindView } from './interactions/inlineView';
 import { kindNodeViews, kindOf } from './interactions/registry';
 import type { EditChange, RenderContext } from './interactions/kind';
 import type { Translate } from './types';
+import { resolveMediaSrc } from './mediaSrc';
 
 /**
  * Node views of the page (vlak.md sections 3 and 5). Every object has `role=group` (blocks) or
@@ -514,7 +515,7 @@ export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstr
       const img = document.createElement('img');
       img.setAttribute('alt', '');
       img.setAttribute('aria-hidden', 'true');
-      img.src = (node.attrs['src'] as string | null) ?? '';
+      img.src = resolveMediaSrc((node.attrs['src'] as string | null) ?? '');
       const width = node.attrs['width'] as string | null;
       if (width) img.setAttribute('width', width);
       if (node.attrs['needsDescription'] === true) dom.dataset['needsDescription'] = 'true';

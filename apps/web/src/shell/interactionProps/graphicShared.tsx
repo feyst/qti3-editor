@@ -4,7 +4,7 @@ import { PropertySection } from '@qti3-editor/ui';
 import { useState, useSyncExternalStore } from 'react';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
-import { Row, TextRow } from '../propsParts';
+import { CommitTextRow, Row, TextRow } from '../propsParts';
 import type { InteractionPropsContext } from '.';
 
 type Area = graphic.Area;
@@ -496,7 +496,7 @@ export function PictureSection({ g }: { g: GraphicProps }) {
           });
         }}
       />
-      <TextRow
+      <CommitTextRow
         id="graphic.picture.src"
         label={editorT('editor.graphic.props.source')}
         value={image.src}
@@ -553,31 +553,28 @@ export function PictureSection({ g }: { g: GraphicProps }) {
           />
         )}
       </Row>
-      <Row id="graphic.picture.change" label={editorT('editor.graphic.props.changePicture')}>
-        {(f) => (
-          <button
-            {...f}
-            type="button"
-            className="qe-btn"
-            onClick={() => {
-              store.getState().update(docId, (d) => {
-                d.page.dialog = {
-                  kind: 'graphicImage',
-                  interaction: interactionXml.name,
-                  mode: 'change',
-                  pos,
-                  src: image.src,
-                  alt: image.alt,
-                  width: image.width,
-                  height: image.height,
-                };
-              });
-            }}
-          >
-            {editorT('editor.graphic.props.changePicture')}
-          </button>
-        )}
-      </Row>
+      {/* A button names itself: no row label above it as well (user test #15). */}
+      <button
+        type="button"
+        className="qe-btn"
+        data-control-id="graphic.picture.change"
+        onClick={() => {
+          store.getState().update(docId, (d) => {
+            d.page.dialog = {
+              kind: 'graphicImage',
+              interaction: interactionXml.name,
+              mode: 'change',
+              pos,
+              src: image.src,
+              alt: image.alt,
+              width: image.width,
+              height: image.height,
+            };
+          });
+        }}
+      >
+        {editorT('editor.graphic.props.changePicture')}
+      </button>
     </PropertySection>
   );
 }

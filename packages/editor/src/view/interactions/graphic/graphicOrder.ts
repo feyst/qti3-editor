@@ -1,21 +1,22 @@
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../../types';
-import { h } from '../dom';
 import type { Binding, InteractionKind, MenuEntry, RenderContext, TryItSpec } from '../kind';
 import { elementsOf, textOf, withAttr } from '../model';
 import { attachMenu, registerKind } from '../registry';
 import {
   addRow,
+  altInSentence,
   duplicateRow,
   type GraphicModel,
   moveRow,
-  removeRow,
   pictureElement,
   readModel,
+  removeRow,
   writeModel,
   writeOrder,
 } from './areas';
 import { sortByPosition } from './geometry';
+import { tryPicture } from './tryPicture';
 import { pictureArgs, pictureDialog } from './hotspot';
 import { type GraphicSpec, orderOf, renderGraphic } from './panel';
 
@@ -153,7 +154,7 @@ const spec: GraphicSpec = {
   },
   summary(t, model, key) {
     const picture = model.image.alt.trim()
-      ? t('editor.graphic.pictureOf', { alt: model.image.alt.trim() })
+      ? t('editor.graphic.pictureOf', { alt: altInSentence(model.image.alt) })
       : t('editor.graphic.pictureNoAlt');
     return t('editor.graphic.order.summary', {
       picture,
@@ -164,45 +165,41 @@ const spec: GraphicSpec = {
   },
 };
 
-// ---- Try it: click the areas in order ---------------------------------------------------------------
+// ---- Try it: click the areas in order on the picture --------------------------------------------------
 
 const tryIt: TryItSpec = {
   build(host, ctx) {
     const { t, xml } = ctx;
     const model = readModel(xml, CHOICE);
     const picked: string[] = [];
-    const group = h('div', 'qe-try-set', {
-      role: 'group',
-      'aria-label': t('editor.graphic.try.orderLabel'),
-    });
-    const buttons = model.rows.map((row, i) => {
-      const b = h('button', 'qe-try-area', {
-        type: 'button',
-        'data-id': row.id,
-        'aria-pressed': 'false',
-      });
-      const label = row.name.trim() || t('editor.graphic.row.placeholderName', { n: i + 1 });
-      const paint = () => {
-        const at = picked.indexOf(row.id);
-        b.setAttribute('aria-pressed', at >= 0 ? 'true' : 'false');
-        b.textContent = at >= 0 ? `${String(at + 1)}. ${label}` : label;
-      };
-      paint();
-      b.addEventListener('click', () => {
-        const at = picked.indexOf(row.id);
+    const paint = () => {
+      for (const a of picture.areas) {
+        const at = picked.indexOf(a.id);
+        a.el.setAttribute('aria-pressed', at >= 0 ? 'true' : 'false');
+        if (at >= 0)
+          a.el.setAttribute('aria-description', t('editor.graphic.try.orderNumber', { n: at + 1 }));
+        else a.el.removeAttribute('aria-description');
+        picture.mark(a.id, at >= 0 ? String(at + 1) : null);
+      }
+    };
+    const picture = tryPicture(
+      t,
+      model.image,
+      model.rows,
+      `${t('editor.graphic.try.label', { alt: altInSentence(model.image.alt) })} ${t('editor.graphic.try.orderLabel')}`,
+      (id) => {
+        const at = picked.indexOf(id);
         if (at >= 0) picked.splice(at, 1);
-        else picked.push(row.id);
-        for (const other of buttons) other.paint();
-      });
-      group.append(b);
-      return Object.assign(b, { paint });
-    });
-    host.append(group);
+        else picked.push(id);
+        paint();
+      },
+    );
+    host.append(picture.root);
     return {
       given: () => [...picked],
       fill: () => {
         picked.splice(0, picked.length, ...ctx.key);
-        for (const b of buttons) b.paint();
+        paint();
       },
     };
   },

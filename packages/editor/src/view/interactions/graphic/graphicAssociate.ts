@@ -4,9 +4,17 @@ import { h } from '../dom';
 import type { Binding, EditChange, InteractionKind, RenderContext, TryItSpec } from '../kind';
 import { withAttr } from '../model';
 import { attachMenu, registerKind } from '../registry';
-import { addRow, type GraphicModel, pictureElement, readModel, setRowAttr } from './areas';
+import {
+  addRow,
+  altInSentence,
+  type GraphicModel,
+  pictureElement,
+  readModel,
+  setRowAttr,
+} from './areas';
 import { areaMenu, pictureArgs, pictureDialog } from './hotspot';
 import { type GraphicSpec, type PanelApi, orderOf, renderGraphic } from './panel';
+import { tryPicture } from './tryPicture';
 
 /**
  * Graphic associate, "Connect areas of a picture" (grafisch.md 4.1, 4.2, 7.5): the rows are the
@@ -381,7 +389,7 @@ const spec: GraphicSpec = {
   section: pairsGrid,
   summary(t: Translate, model, key, state) {
     const picture = model.image.alt.trim()
-      ? t('editor.graphic.pictureOf', { alt: model.image.alt.trim() })
+      ? t('editor.graphic.pictureOf', { alt: altInSentence(model.image.alt) })
       : t('editor.graphic.pictureNoAlt');
     const max = maxAssociations(model.xml);
     return t('editor.graphic.associate.summary', {
@@ -397,7 +405,7 @@ const spec: GraphicSpec = {
   },
 };
 
-// ---- Try it: two areas after each other --------------------------------------------------------------------
+// ---- Try it: two areas after each other, on the picture -------------------------------------------------
 
 const tryIt: TryItSpec = {
   build(host, ctx) {
@@ -406,21 +414,40 @@ const tryIt: TryItSpec = {
     const ids = model.rows.map((r) => r.id);
     const pairs: string[] = [];
     let first: string | null = null;
-    const group = h('div', 'qe-try-set', {
-      role: 'group',
-      'aria-label': t('editor.graphic.try.associateLabel'),
-    });
-    const list = h('ul', 'qe-try-pairs', { 'aria-label': t('editor.graphic.try.pairs') });
+    // The pairs are lines on the picture; the list says them to a screen reader only, as a player does.
+    const list = h('ul', 'qe-try-pairs qe-sr', { 'aria-label': t('editor.graphic.try.pairs') });
+    const lines = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    lines.setAttribute('aria-hidden', 'true');
     const label = (id: string) => {
       const i = ids.indexOf(id);
       const row = model.rows[i];
       return row?.name.trim() || t('editor.graphic.row.placeholderName', { n: i + 1 });
     };
+    const centre = (id: string) => {
+      const pts = model.rows.find((r) => r.id === id)?.area.points ?? [];
+      const n = Math.max(pts.length, 1);
+      return {
+        x: pts.reduce((s, p) => s + p.x, 0) / n,
+        y: pts.reduce((s, p) => s + p.y, 0) / n,
+      };
+    };
     const paint = () => {
-      for (const b of buttons) {
-        const id = b.dataset['id'] ?? '';
-        b.setAttribute('aria-pressed', first === id ? 'true' : 'false');
-      }
+      for (const a of picture.areas)
+        a.el.setAttribute('aria-pressed', first === a.id ? 'true' : 'false');
+      lines.replaceChildren(
+        ...pairs.map((p) => {
+          const [a, b] = splitPair(p) ?? ['', ''];
+          const from = centre(a);
+          const to = centre(b);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', String(from.x));
+          line.setAttribute('y1', String(from.y));
+          line.setAttribute('x2', String(to.x));
+          line.setAttribute('y2', String(to.y));
+          line.setAttribute('class', 'qe-try-line-pair');
+          return line;
+        }),
+      );
       list.replaceChildren(
         ...pairs.map((p) => {
           const [a, b] = splitPair(p) ?? ['', ''];
@@ -430,18 +457,16 @@ const tryIt: TryItSpec = {
         }),
       );
     };
-    const buttons = model.rows.map((row) => {
-      const b = h('button', 'qe-try-area', {
-        type: 'button',
-        'data-id': row.id,
-        'aria-pressed': 'false',
-      });
-      b.textContent = label(row.id);
-      b.addEventListener('click', () => {
-        if (first === null) first = row.id;
-        else if (first === row.id) first = null;
+    const picture = tryPicture(
+      t,
+      model.image,
+      model.rows,
+      `${t('editor.graphic.try.label', { alt: altInSentence(model.image.alt) })} ${t('editor.graphic.try.associateLabel')}`,
+      (id) => {
+        if (first === null) first = id;
+        else if (first === id) first = null;
         else {
-          const pair = normalizePairs(ids, [`${first} ${row.id}`])[0];
+          const pair = normalizePairs(ids, [`${first} ${id}`])[0];
           if (pair) {
             const at = pairs.indexOf(pair);
             if (at >= 0) pairs.splice(at, 1);
@@ -450,11 +475,10 @@ const tryIt: TryItSpec = {
           first = null;
         }
         paint();
-      });
-      group.append(b);
-      return b;
-    });
-    host.append(group, list);
+      },
+    );
+    picture.root.querySelector('svg')?.prepend(lines);
+    host.append(picture.root, list);
     return {
       given: () => [...pairs],
       fill: () => {

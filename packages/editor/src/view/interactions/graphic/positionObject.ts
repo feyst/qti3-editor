@@ -12,6 +12,7 @@ import type { Binding, InteractionKind, RenderContext, TryItSpec } from '../kind
 import { elementsOf, withAttr, withChildren } from '../model';
 import { attachMenu, registerKind, registerPlugin } from '../registry';
 import {
+  altInSentence,
   blankChoice,
   type GraphicModel,
   NOT_DRAWN,
@@ -39,6 +40,7 @@ import {
   standardMappedValue,
   withAreaMap,
 } from './points';
+import { resolveMediaSrc } from '../../mediaSrc';
 
 /**
  * Position object, "Place an object on a picture" (grafisch.md 4.1, 4.2, 7.7). The stage is the
@@ -350,7 +352,7 @@ export const positionSpec: GraphicSpec = {
   },
   summary(t, model) {
     const picture = model.image.alt.trim()
-      ? t('editor.graphic.pictureOf', { alt: model.image.alt.trim() })
+      ? t('editor.graphic.pictureOf', { alt: altInSentence(model.image.alt) })
       : t('editor.graphic.pictureNoAlt');
     const max = Number.parseInt(objectsOf(model.xml)[0]?.attributes['max-choices'] ?? '1', 10);
     return t('editor.graphic.position.summary', {
@@ -409,7 +411,11 @@ const tryIt: TryItSpec = {
     });
     stage.style.width = `${String(image.width)}px`;
     stage.style.height = `${String(image.height)}px`;
-    const img = h('img', 'qe-try-img', { src: image.src, alt: '', 'aria-hidden': 'true' });
+    const img = h('img', 'qe-try-img', {
+      src: resolveMediaSrc(image.src),
+      alt: '',
+      'aria-hidden': 'true',
+    });
     img.style.width = '100%';
     img.style.height = '100%';
     const layer = h('div', 'qe-try-dots', { 'aria-hidden': 'true' });

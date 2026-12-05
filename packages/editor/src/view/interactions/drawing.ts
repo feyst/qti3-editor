@@ -13,6 +13,7 @@ import type { Binding, InteractionKind, RenderContext, TryItSpec } from './kind'
 import { elementsOf, textOf, withChildren, withText } from './model';
 import { scoringOf } from './scoringModel';
 import { defineSentence, renderSentence } from './sentence';
+import { resolveMediaSrc } from '../mediaSrc';
 
 /**
  * Drawing, "Drawing on a picture" (`qti-drawing-interaction`, overige.md 2.3, 7.3). The student
@@ -178,7 +179,8 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   parts.set(frame.root, p);
   paintFrame(frame, ctx, facts(t, xml, state));
   const pic = pictureOf(xml);
-  if (pic.src !== '' && p.img.getAttribute('src') !== pic.src) p.img.setAttribute('src', pic.src);
+  const src = resolveMediaSrc(pic.src);
+  if (src !== '' && p.img.getAttribute('src') !== src) p.img.setAttribute('src', src);
   if (pic.src === '') p.img.removeAttribute('src');
   setText(p.alt, pic.description || t('editor.ix.drawing.undescribed'));
   setText(p.note, t('editor.ix.drawing.noNonVisual'));

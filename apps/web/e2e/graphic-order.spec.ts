@@ -146,7 +146,10 @@ test.describe('graphic order on the page', () => {
     await drag(page, 200, 60, 280, 140);
     await page.keyboard.type('Seedling');
     await press(page, 'Control+Shift+F2');
+    // The areas are outlines on the picture (user test #4): no names, a number once clicked.
+    await expect(frame(page).locator('.qe-try-areas')).not.toContainText('Seed');
     await frame(page).getByRole('button', { name: 'Seed', exact: true }).click();
+    await expect(frame(page).locator('.qe-try-areas')).toContainText('1');
     await frame(page)
       .getByRole('button', { name: /Seedling/ })
       .click();
@@ -241,6 +244,7 @@ test.describe('graphic associate on the page', () => {
     expect(snapshot).toContain('table "Correct pairs"');
     expect(snapshot).toContain('checkbox "Sun connects with Leaf"');
     await press(page, 'Control+Shift+F2');
+    await expect(frame(page).locator('.qe-try-areas')).not.toContainText('Sun');
     await frame(page).getByRole('button', { name: 'Sun' }).click();
     await frame(page).getByRole('button', { name: 'Leaf' }).click();
     await frame(page).getByRole('button', { name: 'Check answer' }).click();

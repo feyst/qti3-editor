@@ -14,6 +14,8 @@ import {
   resize,
   translate,
 } from './geometry';
+import { resolveMediaSrc } from '../../mediaSrc';
+import { altInSentence } from './areas';
 
 /**
  * The drawing component of the graphic interactions (grafisch.md section 2): a picture with a pen.
@@ -395,17 +397,22 @@ export function createAreaCanvas(host: HTMLElement, options: CanvasOptions): Are
     svg.setAttribute('viewBox', `0 0 ${String(image.width)} ${String(image.height)}`);
     svg.setAttribute('width', String(image.width * k));
     svg.setAttribute('height', String(image.height * k));
-    setAttr(stage, 'aria-label', t('editor.graphic.canvas.label', { alt: image.alt }));
+    setAttr(
+      stage,
+      'aria-label',
+      t('editor.graphic.canvas.label', { alt: altInSentence(image.alt) }),
+    );
     stage.dataset['mode'] = mode;
 
     // image
+    const href = resolveMediaSrc(image.src);
     const img = layers.image.firstElementChild;
-    if (img && img.getAttribute('href') === image.src) {
+    if (img && img.getAttribute('href') === href) {
       img.setAttribute('width', String(image.width));
       img.setAttribute('height', String(image.height));
     } else {
       layers.image.replaceChildren(
-        s('image', { href: image.src, x: 0, y: 0, width: image.width, height: image.height }),
+        s('image', { href, x: 0, y: 0, width: image.width, height: image.height }),
       );
     }
 

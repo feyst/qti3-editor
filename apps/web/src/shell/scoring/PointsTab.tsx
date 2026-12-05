@@ -1,5 +1,6 @@
 import { maxScoreOf } from '@qti3-editor/editor';
-import { useShell } from '../context';
+import { useShell, useShellState } from '../context';
+import { kindName } from '../plainNames';
 import { correctOf } from './TryPanel';
 import { s, type Scoring } from './useScoring';
 import type { Question } from './model';
@@ -26,6 +27,7 @@ function howOf(sc: Scoring, q: Question): string {
  */
 export function PointsTab({ sc }: { sc: Scoring }) {
   const { controller } = useShell();
+  const showQtiNames = useShellState((st) => st.showQtiNames);
   const { model } = sc;
   const max = maxScoreOf(model.root);
   return (
@@ -48,7 +50,7 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                   {s('try.question', { n: q.n })}
                   {q.prompt ? <span className="qe-sc-prompt"> {q.prompt}</span> : null}
                 </th>
-                <td>{q.kind}</td>
+                <td data-scoring-kind={q.kind}>{kindName(q.kind, showQtiNames)}</td>
                 <td data-scoring-how={q.id}>{howOf(sc, q)}</td>
               </tr>
             ))}

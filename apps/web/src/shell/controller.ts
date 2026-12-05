@@ -16,6 +16,7 @@ import type { ShellEnvironment } from './env';
 import { controlEl, docPanel, focusSoon } from './focus';
 import {
   exportBlockers,
+  setMediaResolver,
   setPackageContext,
   type KnownModule,
   type PageCommandId,
@@ -34,6 +35,8 @@ import {
   TEST_FILE,
 } from './test/testDocs';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
+import { GALLERY } from './gallery';
+import { createMediaResolver, createMediaShelf, isMediaPath, packageDataWithMedia } from './media';
 import { ITEM_FILE, attrsFromItem, itemToXml, newItemDocument, tryParseItem } from './itemModel';
 import { createPageHost } from './pageHost';
 import { i18n } from '../i18n';
@@ -159,8 +162,19 @@ export function createController(deps: ControllerDeps) {
     if (view === 'page') {
       focusSoon(() => {
         const editor = page.editor(docId);
-        editor?.focus();
-        return editor?.view.dom ?? null;
+        if (!editor) return null;
+        // A new object put the focus on its first control (the prompt of Start › Multiple
+        // choice): keep it there, or the next key replaces the selected object (user test #2).
+        const active = document.activeElement;
+        if (
+          active instanceof HTMLElement &&
+          active !== editor.view.dom &&
+          editor.view.dom.contains(active) &&
+          active.closest('[data-qe-object]')
+        )
+          return active;
+        editor.focus();
+        return editor.view.dom;
       }, fallback);
     } else if (view === 'structure') {
       focusSoon(
@@ -200,14 +214,20 @@ export function createController(deps: ControllerDeps) {
       ?.attrs.title.trim() || 'Untitled item';
 
   /** Puts a new, empty item in a new tab; it can start with a question. */
-  function newItem(opts: { withChoice?: boolean } = {}): string {
+  function newItem(opts: { withChoice?: boolean; insert?: string } = {}): string {
     const id = state().newItem();
     itemCounter += 1;
     const attrs = state().docs.find((d) => d.id === id)?.attrs ?? emptyAttrs();
+    // Start › Short answer (user test #19): the question of a gallery command, put in at once.
+    const gallery = opts.insert === undefined ? undefined : GALLERY[opts.insert];
     page.register(
       id,
       newItemDocument(`item-${String(itemCounter)}`, attrs),
-      opts.withChoice ? { id: 'insert.choice' } : null,
+      opts.withChoice
+        ? { id: 'insert.choice' }
+        : gallery
+          ? { id: gallery.command, ...(gallery.args ? { args: gallery.args } : {}) }
+          : null,
     );
     attach(id, platform.storage.create(suggestedNameFor(id)));
     focusView('page', id);
@@ -334,8 +354,34 @@ export function createController(deps: ControllerDeps) {
   const unsubscribers = new Map<string, () => void>();
   let pkgData: PackageData | null = null;
 
+  // ---- media ---- pictures chosen as files (user test #6): kept per document until it is closed.
+  const media = createMediaShelf();
+  /** The package path of the item of a document: its path in the package, or the loose item file. */
+  const itemPathOf = (docId: string): string =>
+    pkgData?.files.some((f) => f.path === docId) ? docId : ITEM_FILE;
+  /** "Choose file…": the picture becomes `images/<name>` next to the item; returns the `src`. */
+  async function addMedia(docId: string, file: File): Promise<string> {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const taken = (pkgData?.files ?? []).map((f) => f.path);
+    return media.add(docId, itemPathOf(docId), file.name, bytes, taken);
+  }
+  /** What the page, Try it and the preview load for an address in the item (one resolver). */
+  const resolveMedia = createMediaResolver(() => {
+    const id = state().activeId;
+    if (!id) return null;
+    const chosen = media.files(id);
+    return {
+      itemPath: itemPathOf(id),
+      file: (path) => chosen.get(path) ?? pkgData?.files.find((f) => f.path === path)?.bytes,
+    };
+  });
+  setMediaResolver(resolveMedia);
+  /** The files to save for a document, with the pictures that were chosen (manifest by qti-model). */
+  const dataOf = (docId: string): PackageData =>
+    packageDataWithMedia(itemDataOf(docId), itemPathOf(docId), media.files(docId)).data;
+
   /** The files to save for a document: the package's files with this item written into them. */
-  const dataOf = (docId: string): PackageData => {
+  const itemDataOf = (docId: string): PackageData => {
     const inPackage = pkgData?.files.some((f) => f.path === docId) ?? false;
     // ---- 8 test ----
     const testFile = testFileOf(docId, inPackage);
@@ -659,6 +705,7 @@ export function createController(deps: ControllerDeps) {
     seenEdits.delete(docId);
     services.cursor.forget(docId);
     page.forget(docId);
+    media.forget(docId); // ---- media ----
     useScoringStore.getState().forget(docId); // ---- 4 scoring ----
     useTestStore.getState().forget(docId); // ---- 8 test ----
     state().closeDoc(docId);
@@ -837,6 +884,11 @@ export function createController(deps: ControllerDeps) {
     confirmPciSave,
     pciDiff: (docId: string) => page.pciDiff(docId),
     performSaveAs,
+    addMedia, // ---- media ----
+    mediaFiles: (docId: string) => media.files(docId), // ---- media ----
+    resolveMedia, // ---- media ----
+    /** The media files of the opened package (the Media group counts these and the chosen ones). */
+    packageMedia: (): string[] => (pkgData?.files ?? []).map((f) => f.path).filter(isMediaPath),
     attach,
     showPackage,
     storages,

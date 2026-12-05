@@ -47,6 +47,7 @@ export const GRAPHIC_ORDER_TEXTS = {
   'editor.graphic.try.associateLabel':
     'Click two areas to connect them. Click a pair again to take it out.',
   'editor.graphic.try.pairs': 'Pairs made',
+  'editor.graphic.try.orderNumber': 'number {{n}}',
   'editor.graphic.try.pair': '{{a}} and {{b}}',
   // ---- Properties of graphic associate
   'editor.graphic.associate.props.howPair': 'How students connect',

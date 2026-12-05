@@ -2,7 +2,7 @@ import type { PageEditor } from '@qti3-editor/editor';
 import { PropertyRow, type FieldA11y } from '@qti3-editor/ui';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection } from '@tiptap/pm/state';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { qtiName, type ControlId } from './controls';
 import { useShellState } from './context';
 
@@ -53,6 +53,54 @@ export function Row({
     >
       {children}
     </PropertyRow>
+  );
+}
+
+/**
+ * A text field that changes the item only when it is left or Enter is pressed, for values that
+ * load something (a picture address): no request for every half-typed value (user test #6).
+ */
+export function CommitTextRow({
+  id,
+  label,
+  value,
+  onChange,
+  hint,
+}: {
+  id: ControlId;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  hint?: string;
+}) {
+  const [draft, setDraft] = useState(value);
+  // A new value from outside (undo, another view) replaces the draft.
+  const [shown, setShown] = useState(value);
+  if (shown !== value) {
+    setShown(value);
+    setDraft(value);
+  }
+  const commit = () => {
+    if (draft !== value) onChange(draft);
+  };
+  return (
+    <Row id={id} label={label} {...(hint ? { extra: { hint } } : {})}>
+      {(f) => (
+        <input
+          {...f}
+          type="text"
+          className="qe-input"
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+          }}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commit();
+          }}
+        />
+      )}
+    </Row>
   );
 }
 

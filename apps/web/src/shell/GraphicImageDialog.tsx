@@ -1,6 +1,6 @@
 import type { DialogRequest } from '@qti3-editor/editor';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
 import type { Doc } from './store';
@@ -22,6 +22,9 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
   const { env, controller } = useShell();
   const change = request.mode === 'change';
   const [src, setSrc] = useState(request.src);
+  // The address the size is read from: set when the field is left or Enter is pressed, never on
+  // every key, so typing an address does not ask a server for each half-typed one (user test #6).
+  const [probe, setProbe] = useState(request.src);
   const [alt, setAlt] = useState(request.alt);
   const [width, setWidth] = useState(String(request.width));
   const [height, setHeight] = useState(String(request.height));
@@ -29,13 +32,24 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
   // ---- 3b graphic-gap ---- the pictures students drag, one address per line
   const [pieces, setPieces] = useState('');
   const [sized, setSized] = useState(false);
+  // "Choose file…" (user test #6): the file goes into the package, its name is said.
+  const filePicker = useRef<HTMLInputElement>(null);
+  const [chosen, setChosen] = useState<{ name: string; path: string } | null>(null);
+  const choose = async (file: File | undefined) => {
+    if (!file) return;
+    const href = await controller.addMedia(doc.id, file);
+    setSrc(href);
+    setSized(false);
+    setProbe(URL.createObjectURL(file));
+    setChosen({ name: file.name, path: href });
+  };
   const [attempted, setAttempted] = useState(false);
   const missingAlt = attempted && alt.trim() === '';
   const missingSrc = attempted && src.trim() === '';
 
   // The size follows the picture when it can be loaded and the author has not typed one.
   useEffect(() => {
-    if (sized || src.trim() === '') return undefined;
+    if (sized || probe.trim() === '') return undefined;
     const image = new Image();
     image.onload = () => {
       if (image.naturalWidth > 0 && image.naturalHeight > 0) {
@@ -43,11 +57,11 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
         setHeight(String(image.naturalHeight));
       }
     };
-    image.src = src;
+    image.src = probe.trim();
     return () => {
       image.onload = null;
     };
-  }, [src, sized]);
+  }, [probe, sized]);
 
   const close = (done: boolean) => {
     controller.page.closeDialog(doc.id);
@@ -119,8 +133,38 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
           onChange={(e) => {
             setSrc(e.target.value);
           }}
+          onBlur={() => {
+            setProbe(src);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') setProbe(src);
+          }}
         />
       </label>
+      <div className="qe-graphic-file">
+        <button
+          type="button"
+          className="qe-btn"
+          data-control-id="graphic.dialog.chooseFile"
+          onClick={() => filePicker.current?.click()}
+        >
+          {editorT('editor.graphic.dialog.chooseFile')}
+        </button>
+        <input
+          ref={filePicker}
+          type="file"
+          accept="image/*"
+          hidden
+          tabIndex={-1}
+          aria-hidden="true"
+          data-control-id="graphic.dialog.file"
+          onChange={(e) => {
+            void choose(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+        <span role="status">{chosen ? editorT('editor.graphic.dialog.chosen', chosen) : ''}</span>
+      </div>
       {missingSrc ? (
         <p id="qe-graphic-needs-src" role="alert" className="qe-error">
           {editorT('editor.graphic.dialog.needsSource')}

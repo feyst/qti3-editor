@@ -1,0 +1,205 @@
+/**
+ * Pictures as files of the package (user test #6, lead decision option b): "Choose file…" puts the
+ * bytes next to the item as `images/<name>` and the item points at them with a relative `src`. The
+ * manifest is never written here: on save {@link packageDataWithMedia} hands the files to the cp
+ * functions of `@qti3-editor/qti-model`, which list each picture as a `file` of the item resource,
+ * or as a `webcontent` resource with dependencies when more items use it (ADR 0015).
+ */
+import { cp, parseXml, type PackageMessage } from '@qti3-editor/qti-model';
+import { createPackageData, type PackageData } from '@qti3-editor/platform';
+import { create } from 'zustand';
+
+/** The folder of a package path, with its trailing slash; `''` at the root. */
+const folderOf = (path: string): string =>
+  path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
+
+/**
+ * A file name that is safe as one segment of a package path: no folder part, no control
+ * characters, no characters a zip or a file system refuses. Spaces stay (ADR 0051 point 4: the
+ * reference is written with `%20`).
+ */
+export function safeFileName(name: string): string {
+  const base = name.replace(/^.*[\\/]/, '');
+  // eslint-disable-next-line no-control-regex -- control characters are exactly what goes
+  const clean = base.replace(/[\u0000-\u001f<>:"|?*]/g, '-').replace(/^\.+/, '');
+  return clean === '' ? 'picture' : clean;
+}
+
+/**
+ * Where a chosen picture goes: `images/<name>` next to the item. A name that is taken gets `-2`,
+ * `-3`, ... before its extension; an existing file is never overwritten (lead decision step 4).
+ * Names that differ only in capitals count as taken (ADR 0051 point 4). `href` is the `src` to
+ * write into the item, relative to it and percent-encoded.
+ */
+export function mediaPathFor(
+  taken: Iterable<string>,
+  itemPath: string,
+  fileName: string,
+): { path: string; href: string } {
+  const used = new Set([...taken].map((p) => p.toLowerCase()));
+  const name = safeFileName(fileName);
+  const dot = name.lastIndexOf('.');
+  const stem = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot) : '';
+  const folder = folderOf(itemPath);
+  for (let n = 1; ; n += 1) {
+    const candidate = n === 1 ? name : `${stem}-${String(n)}${ext}`;
+    const path = cp.normalisePackagePath(`${folder}images/${candidate}`) ?? `images/${candidate}`;
+    if (!used.has(path.toLowerCase()))
+      return { path, href: `images/${encodeURIComponent(candidate)}` };
+  }
+}
+
+/** The paths of the files chosen per document, for what the screen shows (the Media count). */
+export const useMediaStore = create<{
+  chosen: Readonly<Record<string, readonly string[]>>;
+  publish: (docId: string, paths: readonly string[]) => void;
+}>((set) => ({
+  chosen: {},
+  publish: (docId, paths) => {
+    set((s) => ({ chosen: { ...s.chosen, [docId]: paths } }));
+  },
+}));
+
+/** The pictures chosen per document, kept until the document is saved and closed. */
+export interface MediaShelf {
+  /** Puts the bytes in as a new file; returns the `src` for the item. */
+  add(
+    docId: string,
+    itemPath: string,
+    fileName: string,
+    bytes: Uint8Array,
+    taken: Iterable<string>,
+  ): string;
+  /** The chosen files of a document: package path to bytes. */
+  files(docId: string): ReadonlyMap<string, Uint8Array>;
+  forget(docId: string): void;
+}
+
+export function createMediaShelf(): MediaShelf {
+  const shelves = new Map<string, Map<string, Uint8Array>>();
+  return {
+    add(docId, itemPath, fileName, bytes, taken) {
+      const shelf = shelves.get(docId) ?? new Map<string, Uint8Array>();
+      shelves.set(docId, shelf);
+      const { path, href } = mediaPathFor([...taken, ...shelf.keys()], itemPath, fileName);
+      shelf.set(path, bytes);
+      useMediaStore.getState().publish(docId, [...shelf.keys()]);
+      return href;
+    },
+    files: (docId) => shelves.get(docId) ?? new Map(),
+    forget(docId) {
+      shelves.delete(docId);
+      useMediaStore.getState().publish(docId, []);
+    },
+  };
+}
+
+/**
+ * The files to save when pictures were chosen: the package of `data` (or the one loose item in it)
+ * with the pictures added and the manifest completed by `finalizePackage`. Only pictures the item at
+ * `itemPath` still points at go in (one chosen and then replaced is left out, so no file is left
+ * over: PKG-01). A picture never replaces a file that is there already. Without pictures `data` is
+ * returned as it is.
+ */
+export function packageDataWithMedia(
+  data: PackageData,
+  itemPath: string,
+  media: ReadonlyMap<string, Uint8Array>,
+): { data: PackageData; messages: PackageMessage[] } {
+  const item = data.files.find((f) => f.path === itemPath);
+  if (media.size === 0 || !item) return { data, messages: [] };
+  let used: string[];
+  try {
+    used = cp.documentReferences(parseXml(new TextDecoder().decode(item.bytes)), itemPath).media;
+  } catch {
+    return { data, messages: [] };
+  }
+  const wanted = [...media].filter(([path]) => used.includes(path));
+  if (wanted.length === 0) return { data, messages: [] };
+  const { opened, messages } = cp.openPackageData(data);
+  if (!opened) return { data, messages };
+  for (const [path, bytes] of wanted)
+    if (!opened.package.files.has(path)) cp.addFile(opened.package, path, bytes);
+  const written = cp.toPackageData(opened.package);
+  return {
+    data: createPackageData(written.data.files),
+    messages: [...messages, ...written.messages],
+  };
+}
+
+const MIME: Readonly<Record<string, string>> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  svg: 'image/svg+xml',
+  webp: 'image/webp',
+  mp3: 'audio/mpeg',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  ogg: 'audio/ogg',
+  vtt: 'text/vtt',
+};
+/** Whether a package path is a media file (picture, sound, film, subtitles): what Media counts. */
+export const isMediaPath = (path: string): boolean =>
+  path.slice(path.lastIndexOf('.') + 1).toLowerCase() in MIME;
+const mimeOf = (path: string): string =>
+  MIME[path.slice(path.lastIndexOf('.') + 1).toLowerCase()] ?? 'application/octet-stream';
+
+/**
+ * Turns an address in an item into one the screen can load (step 2 of the lead decision): a path
+ * to a file of the package becomes a blob URL of its bytes; a URL, or a path to a file that is not
+ * there, stays as it is. One blob URL per file and bytes; it is revoked when the bytes change.
+ */
+export function createMediaResolver(
+  /** The item path of the shown document and the bytes of a package path, or nothing. */
+  context: () => { itemPath: string; file: (path: string) => Uint8Array | undefined } | null,
+): (src: string) => string {
+  const urls = new Map<string, { bytes: Uint8Array; url: string }>();
+  return (src) => {
+    const at = context();
+    if (!at) return src;
+    const path = cp.resolvePackagePath(at.itemPath, src);
+    const bytes = path === undefined ? undefined : at.file(path);
+    if (path === undefined || !bytes) return src;
+    const known = urls.get(path);
+    if (known?.bytes === bytes) return known.url;
+    if (known) URL.revokeObjectURL(known.url);
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: mimeOf(path) }));
+    urls.set(path, { bytes, url });
+    return url;
+  };
+}
+
+/** The attributes that load a file, per element (HTML in the item body). */
+const LOADS: ReadonlyArray<readonly [string, string]> = [
+  ['img', 'src'],
+  ['object', 'data'],
+  ['source', 'src'],
+  ['track', 'src'],
+  ['audio', 'src'],
+  ['video', 'src'],
+];
+
+/**
+ * The item XML for a player that loads files itself (the Citolab preview): every address of a
+ * package file replaced by what {@link createMediaResolver} makes of it. The item that is saved is
+ * never changed by this.
+ */
+export function withResolvedMedia(xml: string, resolve: (src: string) => string): string {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length > 0) return xml;
+  let changed = false;
+  for (const [name, attr] of LOADS)
+    for (const el of Array.from(doc.getElementsByTagNameNS('*', name))) {
+      const value = el.getAttribute(attr);
+      if (value === null || value === '') continue;
+      const next = resolve(value);
+      if (next !== value) {
+        el.setAttribute(attr, next);
+        changed = true;
+      }
+    }
+  return changed ? new XMLSerializer().serializeToString(doc) : xml;
+}
