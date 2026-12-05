@@ -26,6 +26,7 @@ import {
 import { validationMessagesEn } from '@qti3-editor/qti-model';
 import { i18n } from '../i18n';
 import { SCORING_VIEW_TEXTS } from './scoring/texts';
+import { TEST_VIEW_TEXTS } from './test/texts'; // ---- 8 test ----
 import { CATALOG_VIEW_TEXTS } from './a11y/catalogTexts';
 import { CHECK_APP_TEXTS } from './a11y/texts';
 import { SPEECH_APP_TEXTS } from './a11y/speechTexts'; // ---- a11y speech ----
@@ -44,6 +45,7 @@ export const APP_TEXTS = {
   ...SPEECH_APP_TEXTS,
   ...CHECK_APP_TEXTS,
   ...SCORING_VIEW_TEXTS,
+  ...TEST_VIEW_TEXTS, // ---- 8 test ----
   ...CATALOG_VIEW_TEXTS,
   // ---- 3c pci ----
   ...PCI_PROPS_TEXTS,

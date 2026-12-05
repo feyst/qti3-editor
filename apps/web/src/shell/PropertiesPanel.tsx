@@ -14,6 +14,7 @@ import { accessibilityCount, PageAccessibility, PageProperties } from './PagePro
 import { ResultPanel } from './PreviewView';
 import { STRUCTURE_NODES } from './structure';
 import { activeDoc, type Doc, type ItemAttributes, type PropsTab } from './store';
+import { TestProperties } from './test/TestProperties'; // ---- 8 test ----
 
 export const LANGUAGES = ['en-GB', 'en-US', 'nl', 'de', 'fr'] as const;
 const LANGUAGE_KEY = {
@@ -44,6 +45,10 @@ export function PropertiesPanel() {
       <PanelHeader title={title} />
       {doc === null ? (
         <p className="qe-empty">{t('package.empty')}</p>
+      ) : doc.view === 'test' ? ( // ---- 8 test ----
+        <div className="qe-side-body">
+          <TestProperties doc={doc} />
+        </div>
       ) : preview ? (
         <div className="qe-side-body">
           <ResultPanel doc={doc} />

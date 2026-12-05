@@ -11,7 +11,7 @@ const TILES = [
   'stimulus',
   'emptyPackage',
 ] as const;
-const BUILT = new Set(['item', 'multipleChoice']);
+const BUILT = new Set(['item', 'multipleChoice', 'test']); // ---- 8 test: 'test' ----
 
 /** Start tab: New tiles and Open on the left; recovery, kept work, recent on the right. */
 export function StartView() {
@@ -40,7 +40,9 @@ export function StartView() {
                       data-start-tile={tile}
                       disabled={!built}
                       onClick={() => {
-                        controller.newItem({ withChoice: tile === 'multipleChoice' });
+                        // ---- 8 test ----
+                        if (tile === 'test') controller.newTest();
+                        else controller.newItem({ withChoice: tile === 'multipleChoice' });
                       }}
                     >
                       <IconDocument className="qe-icon qe-tile-icon" />

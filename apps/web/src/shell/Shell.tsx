@@ -45,6 +45,7 @@ import { buildMenus } from './menuModel';
 import { menuSpecs } from './menus';
 import { OtherViews } from './OtherViews';
 import { ScoringView } from './scoring/ScoringView';
+import { TestView } from './test/TestView'; // ---- 8 test ----
 import { PackagePanel } from './PackagePanel';
 import { PageView } from './PageView';
 import { CITOLAB_PREVIEW_FLAG, CitolabPreview } from './CitolabPreview';
@@ -821,6 +822,8 @@ function DocumentBody({ doc }: { doc: Doc }) {
       );
     case 'scoring':
       return <ScoringView doc={doc} />;
+    case 'test': // ---- 8 test ----
+      return <TestView doc={doc} />;
     default:
       return <OtherViews doc={doc} />;
   }

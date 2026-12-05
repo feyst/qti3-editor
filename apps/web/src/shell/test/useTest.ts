@@ -1,0 +1,110 @@
+import { testOutline } from '@qti3-editor/editor';
+import { getAttribute, isElement, parseItem, type XmlElement } from '@qti3-editor/qti-model';
+import { useCallback } from 'react';
+import { useShell } from '../context';
+import type { Doc } from '../store';
+import { tt, type TestTextKey } from './texts';
+import { useTestStore, type TestDocState } from './state';
+
+export interface ItemInfo {
+  readonly identifier: string;
+  readonly title: string;
+  /** Highest score: SCORE's `normal-maximum`, else MAXSCORE's default; `undefined` when unknown. */
+  readonly points: number | undefined;
+}
+
+const outcome = (root: XmlElement, id: string) =>
+  root.children.find(
+    (c): c is XmlElement =>
+      isElement(c) && c.name === 'qti-outcome-declaration' && getAttribute(c, 'identifier') === id,
+  );
+
+function defaultNumber(decl: XmlElement | undefined): number | undefined {
+  const dv = decl?.children.find(
+    (c): c is XmlElement => isElement(c) && c.name === 'qti-default-value',
+  );
+  const v = dv?.children.find((c): c is XmlElement => isElement(c) && c.name === 'qti-value');
+  const text = v?.children.map((c) => (c.kind === 'text' ? c.value : '')).join('') ?? '';
+  const n = Number(text.trim());
+  return text.trim() && Number.isFinite(n) ? n : undefined;
+}
+
+/** Title, identifier and highest score of an item file (`null` when it is not an item). */
+export function itemInfoOf(xml: string): ItemInfo | null {
+  try {
+    const { root } = parseItem(xml);
+    const max = getAttribute(outcome(root, 'SCORE') ?? root, 'normal-maximum');
+    const points =
+      max !== undefined && Number.isFinite(Number(max))
+        ? Number(max)
+        : defaultNumber(outcome(root, 'MAXSCORE'));
+    return {
+      identifier: getAttribute(root, 'identifier') ?? '',
+      title: getAttribute(root, 'title') ?? '',
+      points,
+    };
+  } catch {
+    return null;
+  }
+}
+
+const infoCache = new Map<string, ItemInfo | null>();
+/** {@link itemInfoOf}, remembered per file text. */
+function cachedItemInfo(xml: string): ItemInfo | null {
+  if (!infoCache.has(xml)) infoCache.set(xml, itemInfoOf(xml));
+  return infoCache.get(xml) ?? null;
+}
+
+/** The editing actions of one test tab, with the history, the tab title and the announcements. */
+export function useTest(doc: Doc) {
+  const { store, controller } = useShell();
+  const state = useTestStore((s) => s.docs[doc.id]);
+  const id = doc.id;
+
+  const items = useCallback(
+    (packagePath: string): ItemInfo | null => {
+      const text = controller.packageText(packagePath);
+      return text === null ? null : cachedItemInfo(text);
+    },
+    [controller],
+  );
+
+  const filePath = state?.filePath ?? '';
+  const itemTitle = (href: string) =>
+    items(testOutline.resolveHref(filePath, href))?.title || undefined;
+  const itemPoints = (href: string) => items(testOutline.resolveHref(filePath, href))?.points;
+
+  /** Applies an edit: history, tab title, change count and what to say. */
+  const apply = (result: testOutline.EditResult, key?: string) => {
+    if (result.changed) {
+      const changeKey = key ?? `test-${String(Date.now())}-${String(Math.random())}`;
+      useTestStore
+        .getState()
+        .commit(id, result.doc, testOutline.pathKey(result.selected), changeKey);
+      const title = getAttribute(result.doc.root, 'title') ?? '';
+      store.getState().update(
+        id,
+        (d) => {
+          d.attrs.title = title;
+        },
+        changeKey,
+      );
+    }
+    if (result.message !== 'changed') {
+      const params: Record<string, string | number> = { ...result.params };
+      if (result.params?.['count']) params['count'] = Number(result.params['count']);
+      controller.announce(tt(`edit.${result.message}` as TestTextKey, params));
+    }
+    return result.changed;
+  };
+
+  const select = (key: string) => {
+    useTestStore.getState().patch(id, { selected: key });
+  };
+
+  const patch = (change: Partial<TestDocState>) => {
+    useTestStore.getState().patch(id, change);
+  };
+
+  return { state, apply, select, patch, items, itemTitle, itemPoints, controller, store };
+}

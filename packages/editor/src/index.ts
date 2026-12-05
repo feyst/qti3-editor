@@ -27,3 +27,4 @@ export * from './scoring';
 export * from './a11y/speech';
 export * from './a11y/catalogApi';
 export * from './a11y/checkApi';
+export * as testOutline from './test-outline'; // ---- 8 test outline (ADR 0046) ----

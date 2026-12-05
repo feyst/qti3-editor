@@ -27,6 +27,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   };
 
   bind('file.new', () => c.newItem());
+  bind('file.new.test', () => c.newTest()); // ---- 8 test ----
   bind('file.new.multipleChoice', () => c.newItem({ withChoice: true }));
   bind('file.open', () => void c.openPackage('file'));
   if (env.canSaveInPlace) bind('file.openFolder', () => void c.openPackage('folder'));
@@ -52,13 +53,15 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     () => false,
   );
 
+  // ---- 8 test ---- a test has only its outline (no page, item views or preview yet)
+  const hasItem = () => hasDoc() && doc()?.view !== 'test';
   for (const view of ['page', 'structure', 'xml', 'scoring', 'preview'] as const) {
     bind(
       `view.${view}`,
       () => {
         c.setView(view);
       },
-      hasDoc,
+      hasItem,
     );
   }
   bind(
@@ -110,7 +113,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     () => {
       c.setView('scoring');
     },
-    hasDoc,
+    hasItem,
   );
   bind(
     'item.check',

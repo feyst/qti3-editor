@@ -23,6 +23,16 @@ import {
 import { redo, undo } from '@tiptap/pm/history';
 import { useScoringStore } from './scoring/state';
 import { useRevision } from './scoring/useScoring';
+// ---- 8 test ----
+import { useTestStore } from './test/state';
+import {
+  createNewTest,
+  isTestTab,
+  registerTest,
+  testFileOf,
+  tryReadTest,
+  TEST_FILE,
+} from './test/testDocs';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { ITEM_FILE, attrsFromItem, itemToXml, newItemDocument, tryParseItem } from './itemModel';
 import { createPageHost } from './pageHost';
@@ -124,6 +134,12 @@ export function createController(deps: ControllerDeps) {
         }
       }
       if (current && current.view !== 'page' && services.cursor.restore(current.id)) return true;
+      // ---- 8 test ---- the selected row of the outline
+      if (current?.view === 'test') {
+        const row = docPanel()?.querySelector<HTMLElement>('[data-test-row][tabindex="0"]');
+        row?.focus();
+        if (row && document.activeElement === row) return true;
+      }
       return services.regions.enter('document');
     } finally {
       focusingDocument = false;
@@ -156,6 +172,12 @@ export function createController(deps: ControllerDeps) {
       );
     } else if (view === 'xml') {
       focusSoon(() => docPanel()?.querySelector<HTMLElement>('[data-xml-view]') ?? null, fallback);
+    } else if (view === 'test') {
+      // ---- 8 test ----
+      focusSoon(
+        () => docPanel()?.querySelector<HTMLElement>('[data-test-row][tabindex="0"]') ?? null,
+        fallback,
+      );
     } else if (view === 'scoring') {
       focusSoon(
         () =>
@@ -195,10 +217,32 @@ export function createController(deps: ControllerDeps) {
     return id;
   }
 
+  // ---- 8 test ----
+  let testCounter = 0;
+  /** Puts a new test (one part, one empty section) in a new tab, in the outline (ADR 0046). */
+  function newTest(): string {
+    testCounter += 1;
+    const id = state().newItem();
+    const title = registerTest(id, createNewTest(testCounter), TEST_FILE);
+    state().update(id, (d) => {
+      d.attrs.title = title;
+      d.view = 'test';
+    });
+    attach(id, platform.storage.create(suggestedNameFor(id)));
+    focusView('test', id);
+    return id;
+  }
+
+  /** The text of a file of the open package (`null` when there is no such file). */
+  const packageText = (path: string): string | null => {
+    const file = pkgData?.files.find((f) => f.path === path);
+    return file ? new TextDecoder().decode(file.bytes) : null;
+  };
+
   /** Runs a page command on the active document, showing the page first. */
   function runPage(id: PageCommandId, args?: Record<string, unknown>) {
     const current = doc();
-    if (!current) return null;
+    if (!current || current.view === 'test') return null; // ---- 8 test ---- no page
     if (current.view !== 'page') {
       state().update(current.id, (d) => {
         d.view = 'page';
@@ -222,6 +266,19 @@ export function createController(deps: ControllerDeps) {
 
   function undoRedo(direction: 'undo' | 'redo'): void {
     const current = doc();
+    // ---- 8 test ---- the outline has its own history
+    if (current?.view === 'test') {
+      const done = useTestStore.getState().step(current.id, direction);
+      announce(
+        editorT(
+          done
+            ? `testView.${direction === 'undo' ? 'undone' : 'redone'}`
+            : 'testView.nothingToUndo',
+        ),
+      );
+      if (done) focusView('test', current.id);
+      return;
+    }
     // ---- 4 scoring ---- the scoring view has its own history (rules and declarations)
     if (current?.view === 'scoring') {
       page.stepItem(current.id, direction);
@@ -282,8 +339,14 @@ export function createController(deps: ControllerDeps) {
 
   /** The files to save for a document: the package's files with this item written into them. */
   const dataOf = (docId: string): PackageData => {
-    const item = page.currentItem(docId);
     const inPackage = pkgData?.files.some((f) => f.path === docId) ?? false;
+    // ---- 8 test ----
+    const testFile = testFileOf(docId, inPackage);
+    if (testFile) {
+      const rest = (pkgData?.files ?? []).filter((f) => f.path !== testFile.path);
+      return createPackageData([...rest, textFile(testFile.path, testFile.xml)]);
+    }
+    const item = page.currentItem(docId);
     const path = inPackage ? docId : ITEM_FILE;
     const others = (pkgData?.files ?? []).filter((f) => f.path !== path);
     return createPackageData(item ? [...others, textFile(path, itemToXml(item))] : others);
@@ -400,6 +463,17 @@ export function createController(deps: ControllerDeps) {
     if (!existed) {
       const file = pkgData?.files.find((f) => f.path === item.id);
       const source = file ? new TextDecoder().decode(file.bytes) : null;
+      // ---- 8 test ---- a test opens in the outline
+      const test = source ? tryReadTest(source) : null;
+      if (test) {
+        state().openSummary(item, { title: registerTest(item.id, test, item.id) });
+        state().update(item.id, (d) => {
+          d.view = 'test';
+        });
+        if (pkgStorage) attach(item.id, pkgStorage);
+        focusView('test', item.id);
+        return;
+      }
       const parsed = source ? tryParseItem(source) : null;
       const base = emptyAttrs();
       const attrs = { ...base, ...(parsed ? attrsFromItem(parsed) : { title: item.title }) };
@@ -421,6 +495,19 @@ export function createController(deps: ControllerDeps) {
       const restored = await platform.storage.restore(entry.id);
       state().setRecovered(state().recovered.filter((e) => e.id !== entry.id));
       if (!restored) return;
+      // ---- 8 test ----
+      const testFile = restored.data.files.find((f) => f.path === TEST_FILE);
+      const test = testFile ? tryReadTest(new TextDecoder().decode(testFile.bytes)) : null;
+      if (test) {
+        const id = state().openFromAttrs({});
+        state().update(id, (d) => {
+          d.attrs.title = registerTest(id, test, TEST_FILE);
+          d.view = 'test';
+        });
+        attach(id, restored.document);
+        focusView('test', id);
+        return;
+      }
       const file = restored.data.files.find((f) => f.path === ITEM_FILE);
       if (!file) {
         showPackage(restored);
@@ -576,6 +663,7 @@ export function createController(deps: ControllerDeps) {
     services.cursor.forget(docId);
     page.forget(docId);
     useScoringStore.getState().forget(docId); // ---- 4 scoring ----
+    useTestStore.getState().forget(docId); // ---- 8 test ----
     state().closeDoc(docId);
     // Items of a package share its storage document, which stays open with the package.
     if (storage && storage !== pkgStorage)
@@ -731,6 +819,9 @@ export function createController(deps: ControllerDeps) {
     focusStartTile,
     focusView,
     newItem,
+    newTest, // ---- 8 test ----
+    packageText, // ---- 8 test ----
+    isTestTab, // ---- 8 test ----
     insertChoice,
     page,
     runPage,

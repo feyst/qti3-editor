@@ -1,12 +1,23 @@
 # Overdracht ontwerper B
 
 ## Opdracht
-Ontwerpstappen als ontwerper B (lead wijst toe). Laatste: stap 11 variant B, brief
-`docs/ontwerpen/11-preview-validatie/brief.md`, leidend `spec-brief.md`; engine uit qti-model
-(`createItemSession`, `previewSignals/previewScenarios`, `checkResponses`, `readAs`). Niet in andere varianten kijken;
-niet committen, melden aan de lead.
+Nu: **bouwen**, toets-samensteller plak 1 volgens ADR 0046 (`docs/besluiten/0046-toets-samensteller.md`,
+ontwerp `docs/ontwerpen/08-toets-samensteller/variant-a/kaart.md`): toets openen/maken, Outline als
+treegrid (parts, secties, item-refs; kolommen selectie, pogingen, tijd, punten), geërfde waarden met
+bron, Properties met "Same as above", toevoegen/verplaatsen/verwijderen met toetsenbord, Alt+Shift+1,
+Ctrl+Shift+8 *Show settings*, opslaan als XSD-geldige XML. Niet: sprongen, Test score, Rules, Try the
+test (plak 2). Niet committen; gedeelde shell-bestanden klein houden en melden.
 
 ## Klaar
+- **Toets-samensteller plak 1 (ADR 0046)**: gebouwd en groen, gemeld aan de lead (2026-12-05); niet gecommit.
+  - Model: `packages/editor/src/test-outline/` (document, outline, edit), export `testOutline`;
+    `packages/editor/test/test-outline/outline.test.ts` (15 tests, XSD libxml2).
+  - App: `apps/web/src/shell/test/` (state, useTest, TestView, TestProperties, AddQuestionsDialog,
+    testDocs, format, texts, test.css); haken in store.ts, Shell.tsx, PropertiesPanel.tsx,
+    controller.ts, bindCommands.ts, StartView.tsx, StatusBarView.tsx, editorTexts.ts, editor index.ts
+    (gemarkeerd `---- 8 test ----`).
+  - E2e `apps/web/e2e/test-outline.spec.ts`: 8/8 in Chromium en WebKit (axe licht, donker, forced;
+    opgeslagen toets XSD-geldig in libxml2 en Xerces).
 - **Stap 11 variant B "Print Preview en de spellingcontrole, zoals in Word"**: gecommit (afbef97). Daarna: issue 5 (catalog-info) en "Adapter notes" toegevoegd aan `docs/ontwerpen/11-preview-validatie/citolab-issues.md`; bevindingen 3, 6 en 8 in de rationale bijgesteld (2026-12-04).
   - `index.html`, `kaart.md`, `rationale.md`; `bron/` met `README.md`, `build-engine.mjs` (engine.js
     plus player.js = qti-components 9.6.2 CDN, ingepakt), `paths.mjs`, `axe.mjs`.
@@ -56,9 +67,12 @@ niet committen, melden aan de lead.
 - Eerdere stappen: 3b (ADR 0027), 3c (ADR 0032), 0b (ADR 0028/0031), 4 (ADR 0034) zijn besloten.
 
 ## Bezig
-- Niets.
+- Niets; plak 1 wacht op de commit van de lead.
 
 ## Volgende stap
+- **Plak 2 toets-samensteller** (sprongen en voorwaarden, Test score, Rules, Try the test): bouw
+  verder op `testOutline` en `useTest`; e2e draaien met `E2E_PORT=4391 E2E_OUT=dist-e2e-testoutline
+  npx playwright test e2e/test-outline.spec.ts` vanuit `apps/web`.
 - Wachten op de lead of de jury (stap 5 t/m 11).
 - **Na een wijziging in stap 11**: als bij stap 10, met `<B>` = `docs/ontwerpen/11-preview-validatie/variant-b/bron`; `build-engine.mjs` schrijft ook `player.js`.
 - **Na een wijziging in stap 10**: als bij stap 6, met `<B>` = `docs/ontwerpen/10-pakketten-metadata/variant-b/bron`; eerst `node <B>/build-engine.mjs` als het model veranderde.

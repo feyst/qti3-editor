@@ -7,7 +7,7 @@ import { formatTime } from './controller';
 import { computeProblems, countBySeverity } from './problems';
 import { activeDoc, type View } from './store';
 
-const VIEWS: readonly View[] = ['page', 'structure', 'xml', 'scoring', 'preview'];
+const VIEWS = ['page', 'structure', 'xml', 'scoring', 'preview'] as const satisfies readonly View[];
 const LANG_KEY = {
   'en-GB': 'props.languageOption.enGB',
   'en-US': 'props.languageOption.enUS',
@@ -148,7 +148,7 @@ export function StatusBarView() {
             <button
               key={view}
               type="button"
-              disabled={!doc}
+              disabled={!doc || doc.view === 'test'} // ---- 8 test: an outline only ----
               aria-pressed={doc?.view === view}
               onClick={() => {
                 controller.setView(view);

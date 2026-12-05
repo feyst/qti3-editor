@@ -23,7 +23,7 @@ export interface PackageSummary {
   readonly items: readonly PackageItemSummary[];
 }
 
-export type View = 'page' | 'structure' | 'xml' | 'scoring' | 'preview';
+export type View = 'page' | 'structure' | 'xml' | 'scoring' | 'preview' | 'test'; // ---- 8 test: 'test' ----
 export type PropsTab = 'properties' | 'item' | 'accessibility';
 export const START_ID = 'start';
 

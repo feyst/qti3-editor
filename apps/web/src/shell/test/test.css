@@ -1,0 +1,166 @@
+/* Test outline (ADR 0046). Colours and sizes from tokens only (ADR 0031). */
+.qe-to {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--qe-text);
+  background: var(--qe-surface);
+  font-size: var(--qe-fs-m);
+}
+.qe-to-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-2);
+  padding: var(--qe-space-2) var(--qe-space-4);
+  background: var(--qe-panel);
+  border-bottom: 1px solid var(--qe-rule-strong);
+}
+.qe-to-sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--qe-rule);
+}
+.qe-to-show {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+}
+.qe-to-btn[aria-pressed='true'] {
+  background: var(--qe-pressed);
+  border-color: var(--qe-rule-strong);
+}
+.qe-to-scroll {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: var(--qe-space-3) var(--qe-space-4);
+}
+.qe-to-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.qe-to-c-sel {
+  width: 30%;
+}
+.qe-to-c-att {
+  width: 16%;
+}
+.qe-to-c-time {
+  width: 14%;
+}
+.qe-to-c-pts {
+  width: 7%;
+}
+.qe-to-grid th {
+  text-align: start;
+  font-weight: var(--qe-weight-semibold);
+  font-size: var(--qe-fs-s);
+  padding: var(--qe-space-1) var(--qe-space-2);
+  border-bottom: 1px solid var(--qe-rule-strong);
+}
+.qe-to-grid td {
+  padding: var(--qe-space-1) var(--qe-space-2);
+  border-bottom: 1px solid var(--qe-rule);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.qe-to-row {
+  cursor: default;
+}
+.qe-to-row:hover {
+  background: var(--qe-hover);
+}
+.qe-to-row[aria-selected='true'] {
+  background: var(--qe-accent-weak);
+}
+.qe-to-row:focus-visible {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: calc(-1 * var(--qe-focus-width));
+}
+.qe-to-row[data-kind='test'] .qe-to-title,
+.qe-to-row[data-kind='part'] .qe-to-title,
+.qe-to-row[data-kind='section'] .qe-to-title {
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-to-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--qe-space-2);
+}
+.qe-to-twisty {
+  flex: 0 0 1rem;
+  text-align: center;
+}
+.qe-to-kind {
+  flex: 0 0 auto;
+  font-size: var(--qe-fs-s);
+  color: var(--qe-text-muted);
+}
+.qe-to-id {
+  font-family: var(--qe-font-mono);
+  font-size: var(--qe-fs-s);
+  color: var(--qe-text-muted);
+}
+.qe-to-num {
+  text-align: end;
+}
+.qe-to-inh {
+  color: var(--qe-text-muted);
+}
+.qe-to-src {
+  display: block;
+  font-size: var(--qe-fs-xs);
+}
+.qe-to-own {
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-to-settings {
+  margin: var(--qe-space-1) 0 0;
+  list-style: none;
+  font-size: var(--qe-fs-s);
+  color: var(--qe-text-muted);
+}
+.qe-to-keys {
+  margin: var(--qe-space-3) 0 0;
+  font-size: var(--qe-fs-s);
+  color: var(--qe-text-muted);
+  max-width: 60rem;
+}
+.qe-to-props .qe-to-check {
+  display: block;
+  padding: var(--qe-space-1) 0;
+}
+.qe-to-hint {
+  margin: 0 0 var(--qe-space-2);
+}
+.qe-to-add-list {
+  border: 1px solid var(--qe-rule);
+  margin: var(--qe-space-3) 0 0;
+  padding: var(--qe-space-2);
+  max-height: 18rem;
+  overflow: auto;
+}
+.qe-to-add-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.qe-to-add-list li {
+  padding: var(--qe-space-1) 0;
+}
+.qe-to-intest {
+  color: var(--qe-text-muted);
+}
+
+@media (forced-colors: active) {
+  /* A bar in Highlight marks the selected row; the text keeps the user's own Canvas colours, so
+     the contrast never depends on the browser's Highlight pair. */
+  .qe-to-row[aria-selected='true'] > td:first-child {
+    border-inline-start: 4px solid Highlight;
+  }
+  .qe-to-row:focus-visible {
+    outline-color: CanvasText;
+  }
+}

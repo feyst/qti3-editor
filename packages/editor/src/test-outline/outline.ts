@@ -1,0 +1,256 @@
+import {
+  QTI_ASI_NAMESPACE,
+  getAttribute,
+  isElement,
+  type XmlElement,
+} from '@qti3-editor/qti-model';
+import { kindOf, pathKey, type NodePath, type TestDocument, type TestNodeKind } from './document';
+
+/** The seven attributes of `qti-item-session-control` with their QTI defaults (info §7.19). */
+export const SESSION_SETTINGS = [
+  { attr: 'max-attempts', default: '1' },
+  { attr: 'show-feedback', default: 'false' },
+  { attr: 'allow-review', default: 'true' },
+  { attr: 'show-solution', default: 'false' },
+  { attr: 'allow-comment', default: 'false' },
+  { attr: 'allow-skipping', default: 'true' },
+  { attr: 'validate-responses', default: 'false' },
+] as const;
+
+export type SessionAttr = (typeof SESSION_SETTINGS)[number]['attr'];
+
+export const TIME_ATTRS = ['max-time', 'min-time', 'allow-late-submission'] as const;
+export type TimeAttr = (typeof TIME_ATTRS)[number];
+
+/** Where an effective value comes from: a level above (or this one), or the QTI default. */
+export interface SettingSource {
+  readonly path: NodePath;
+  readonly kind: TestNodeKind;
+  readonly title: string;
+}
+
+export interface EffectiveSetting {
+  readonly attr: SessionAttr;
+  readonly value: string;
+  /** `null`: nobody sets it; the QTI default applies. */
+  readonly source: SettingSource | null;
+  /** Set on this level itself. */
+  readonly own: boolean;
+}
+
+export const qtiChild = (el: XmlElement, name: string): XmlElement | undefined =>
+  el.children.find(
+    (c): c is XmlElement => isElement(c) && c.ns === QTI_ASI_NAMESPACE && c.name === name,
+  );
+
+/** Title shown for a node; an item ref uses the item's own title when the caller knows it. */
+export function titleOf(el: XmlElement, itemTitle?: (href: string) => string | undefined): string {
+  const kind = kindOf(el);
+  if (kind === 'itemRef') {
+    const href = getAttribute(el, 'href') ?? '';
+    return itemTitle?.(href) ?? getAttribute(el, 'identifier') ?? href;
+  }
+  return getAttribute(el, 'title') ?? getAttribute(el, 'identifier') ?? '';
+}
+
+/**
+ * The value of a session setting on a node: the nearest `qti-item-session-control` on the node,
+ * its sections and its test part that sets the attribute (info §7.19: "applies to all items in
+ * the part/section unless overridden"). The test itself has no session control.
+ */
+export function effectiveSetting(
+  doc: TestDocument,
+  path: NodePath,
+  attr: SessionAttr,
+  itemTitle?: (href: string) => string | undefined,
+): EffectiveSetting {
+  const def = SESSION_SETTINGS.find((s) => s.attr === attr)?.default ?? '';
+  const chain: { el: XmlElement; path: NodePath }[] = [];
+  let el: XmlElement = doc.root;
+  const walked: number[] = [];
+  chain.push({ el, path: [] });
+  for (const i of path) {
+    const next = el.children[i];
+    if (!next || !isElement(next)) break;
+    walked.push(i);
+    el = next;
+    chain.push({ el, path: [...walked] });
+  }
+  for (let n = chain.length - 1; n >= 1; n -= 1) {
+    const step = chain[n];
+    if (!step) continue;
+    const control = qtiChild(step.el, 'qti-item-session-control');
+    const value = control ? getAttribute(control, attr) : undefined;
+    if (value !== undefined) {
+      return {
+        attr,
+        value,
+        own: n === chain.length - 1,
+        source: {
+          path: step.path,
+          kind: kindOf(step.el) ?? 'section',
+          title: titleOf(step.el, itemTitle),
+        },
+      };
+    }
+  }
+  return { attr, value: def, own: false, source: null };
+}
+
+/** The attributes of `qti-time-limits` set on this level (they do not inherit). */
+export function ownTimeLimits(el: XmlElement): Partial<Record<TimeAttr, string>> {
+  const limits = qtiChild(el, 'qti-time-limits');
+  const out: Partial<Record<TimeAttr, string>> = {};
+  if (!limits) return out;
+  for (const attr of TIME_ATTRS) {
+    const value = getAttribute(limits, attr);
+    if (value !== undefined) out[attr] = value;
+  }
+  return out;
+}
+
+export interface SectionSummary {
+  /** Number of children (sections and items) to choose from. */
+  readonly children: number;
+  /** `qti-selection/@select`, when set. */
+  readonly select: number | null;
+  readonly withReplacement: boolean;
+  readonly shuffle: boolean;
+  readonly visible: boolean;
+}
+
+export interface OutlineRow {
+  readonly key: string;
+  readonly path: NodePath;
+  readonly kind: TestNodeKind;
+  /** 1 for the test, 2 for its parts, and so on (`aria-level`). */
+  readonly level: number;
+  readonly title: string;
+  readonly identifier: string;
+  readonly href: string | null;
+  readonly hasChildren: boolean;
+  readonly expanded: boolean;
+  readonly part: { navigation: string; submission: string } | null;
+  readonly section: SectionSummary | null;
+  readonly itemRef: { required: boolean; fixed: boolean; category: string } | null;
+  readonly attempts: EffectiveSetting | null;
+  readonly time: Partial<Record<TimeAttr, string>>;
+  /** Highest score: for an item its maximum, for a level the sum when nothing is chosen from it. */
+  readonly points: number | null;
+  /** Every session setting that is not the QTI default, with its source (*Show settings*). */
+  readonly settings: readonly EffectiveSetting[];
+}
+
+export interface OutlineOptions {
+  /** `headings`: the test, its parts and sections only (Alt+Shift+1). */
+  readonly show: 'all' | 'headings';
+  /** Keys of collapsed rows. */
+  readonly collapsed: ReadonlySet<string>;
+  /** Title of the item a ref points to (from the package), when known. */
+  readonly itemTitle?: (href: string) => string | undefined;
+  /** Highest score of the item a ref points to, when known. */
+  readonly itemPoints?: (href: string) => number | undefined;
+}
+
+/** Outline children of an element with their index in `children`. */
+export function outlineChildren(el: XmlElement): { el: XmlElement; index: number }[] {
+  const out: { el: XmlElement; index: number }[] = [];
+  el.children.forEach((c, index) => {
+    if (isElement(c) && kindOf(c) !== null) out.push({ el: c, index });
+  });
+  return out;
+}
+
+function pointsOf(el: XmlElement, opts: OutlineOptions): number | null {
+  const kind = kindOf(el);
+  if (kind === 'itemRef') {
+    const max = opts.itemPoints?.(getAttribute(el, 'href') ?? '');
+    if (max === undefined) return null;
+    const weight = el.children.find(
+      (c): c is XmlElement =>
+        isElement(c) && c.name === 'qti-weight' && getAttribute(c, 'identifier') === 'WEIGHT',
+    );
+    const w = weight ? Number(getAttribute(weight, 'value')) : 1;
+    return Number.isFinite(w) ? max * w : max;
+  }
+  if (kind === 'sectionRef') return null;
+  if (kind === 'section' && qtiChild(el, 'qti-selection')) return null;
+  let sum = 0;
+  for (const child of outlineChildren(el)) {
+    const p = pointsOf(child.el, opts);
+    if (p === null) return null;
+    sum += p;
+  }
+  return sum;
+}
+
+/** The rows of the outline, in document order (WAI-ARIA treegrid, ADR 0046). */
+export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow[] {
+  const rows: OutlineRow[] = [];
+  const visit = (el: XmlElement, path: NodePath, level: number) => {
+    const kind = kindOf(el);
+    if (!kind) return;
+    if (opts.show === 'headings' && (kind === 'itemRef' || kind === 'sectionRef')) return;
+    const key = pathKey(path);
+    const kids = outlineChildren(el).filter(
+      (c) => opts.show === 'all' || (kindOf(c.el) !== 'itemRef' && kindOf(c.el) !== 'sectionRef'),
+    );
+    const expanded = !opts.collapsed.has(key);
+    const settings =
+      kind === 'test'
+        ? []
+        : SESSION_SETTINGS.map((s) => effectiveSetting(doc, path, s.attr, opts.itemTitle)).filter(
+            (s) => s.source !== null,
+          );
+    const selection = kind === 'section' ? qtiChild(el, 'qti-selection') : undefined;
+    const ordering = kind === 'section' ? qtiChild(el, 'qti-ordering') : undefined;
+    const select = selection ? Number(getAttribute(selection, 'select')) : NaN;
+    rows.push({
+      key,
+      path,
+      kind,
+      level,
+      title: titleOf(el, opts.itemTitle),
+      identifier: getAttribute(el, 'identifier') ?? '',
+      href: kind === 'itemRef' || kind === 'sectionRef' ? (getAttribute(el, 'href') ?? '') : null,
+      hasChildren: kids.length > 0,
+      expanded,
+      part:
+        kind === 'part'
+          ? {
+              navigation: getAttribute(el, 'navigation-mode') ?? 'linear',
+              submission: getAttribute(el, 'submission-mode') ?? 'individual',
+            }
+          : null,
+      section:
+        kind === 'section'
+          ? {
+              children: outlineChildren(el).length,
+              select: Number.isFinite(select) ? select : null,
+              withReplacement: selection
+                ? getAttribute(selection, 'with-replacement') === 'true'
+                : false,
+              shuffle: ordering ? getAttribute(ordering, 'shuffle') === 'true' : false,
+              visible: getAttribute(el, 'visible') !== 'false',
+            }
+          : null,
+      itemRef:
+        kind === 'itemRef'
+          ? {
+              required: getAttribute(el, 'required') === 'true',
+              fixed: getAttribute(el, 'fixed') === 'true',
+              category: getAttribute(el, 'category') ?? '',
+            }
+          : null,
+      attempts:
+        kind === 'test' ? null : effectiveSetting(doc, path, 'max-attempts', opts.itemTitle),
+      time: ownTimeLimits(el),
+      points: pointsOf(el, opts),
+      settings,
+    });
+    if (!expanded) return;
+    for (const child of kids) visit(child.el, [...path, child.index], level + 1);
+  };
+  visit(doc.root, [], 1);
+  return rows;
+}
