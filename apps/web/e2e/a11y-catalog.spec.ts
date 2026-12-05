@@ -130,8 +130,31 @@ test('alternatives for a paragraph and the tools line', async ({ page }) => {
   expect(xml).toContain('<qti-rule-system-si>');
 });
 
+test('alternatives table: filter and simulate PNP', async ({ page }) => {
+  await itemWithWords(page);
+  await press(page, 'Shift+F10');
+  await page.locator('[data-object-menu] [data-item-id="a11y.alternatives"]').click();
+  const dialog = page.locator('[data-dialog-id="catalog-alternative"]');
+  await dialog.locator('[data-control-id="catalog.alt.support"]').selectOption('transcript');
+  await dialog.locator('[data-control-id="catalog.alt.text"]').fill('Anna cycles.');
+  await dialog.locator('[data-button-id="ok"]').click();
+  await page.locator('[data-alternatives-open]').click();
+  const table = page.locator('[data-alternatives-table]');
+  await expect(table.locator('tbody tr')).toHaveCount(1);
+  await expectNoAxeViolations(page, 'alternatives table');
+  await press(page, 'Escape');
+  await page.locator('[data-simulate-open]').click();
+  const sim = page.locator('[data-dialog-id="simulate-pnp"]');
+  await sim.locator('[data-simulate-support="transcript"]').check();
+  await expect(sim.locator('[data-simulate-card="transcript"]')).toContainText('Anna cycles.');
+  await sim.locator('[data-simulate-preset="screenReader"]').check();
+  await expect(sim.locator('[data-simulate-spoken]').first()).toBeVisible();
+  await expectNoAxeViolations(page, 'simulate pnp');
+});
+
 for (const mode of MODES) {
   test(`axe, ${mode.name}: the catalog dialogs and the tools dialog`, async ({ page }) => {
+    test.slow(); // five dialogs and an axe run each; WebKit under load needs more than 30 s
     await page.emulateMedia(mode.media);
     await itemWithWords(page);
     await selectText(page, 'average speed');

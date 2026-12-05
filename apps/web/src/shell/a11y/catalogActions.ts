@@ -4,6 +4,7 @@ import {
   catalogRefCount,
   glossaryIdBase,
   linkCatalogBlock,
+  linkCatalogRow,
   linkCatalogWords,
   otherWordPlaces,
   removeCard,
@@ -74,6 +75,8 @@ export function commitCard(
   let linked = 0;
   if (target.kind === 'block') {
     if (target.idref !== id && linkCatalogBlock(view, target.pos, id)) linked = 1;
+  } else if (target.kind === 'row') {
+    if (target.idref !== id && linkCatalogRow(view, target.pos, target.rowId, id)) linked = 1;
   } else {
     const ranges = [target, ...(opts.alsoLink ? otherWordPlaces(view.state.doc, target) : [])];
     linked = linkCatalogWords(view, ranges, id);

@@ -5,6 +5,8 @@ import type { MenuEntry } from '../view/interactions/kind';
 import { cardOf, catalogOf } from './catalog';
 import {
   catalogBlockAt,
+  catalogRowAt,
+  type RowTarget,
   canLinkCatalogWord,
   catalogIdrefOf,
   catalogWordTarget,
@@ -87,4 +89,39 @@ export function catalogEntries(view: EditorView, env: CommandEnv, pos: number): 
     ),
   );
   return out;
+}
+
+/** The name of a row in texts: `the question` or `answer 2`. */
+export function catalogRowName(t: CommandEnv['t'], row: RowTarget): string {
+  return row.rowId === 'prompt'
+    ? t('editor.catalog.row.prompt')
+    : t('editor.catalog.row.answer', { n: row.n });
+}
+
+/**
+ * Shift+F10 on the prompt or an answer of a question: *Alternatives for answer n…*. The anchor is
+ * the row's input; the object menu of the kind calls this for its rows (ADR 0043).
+ */
+export function catalogRowEntries(
+  view: EditorView,
+  env: CommandEnv,
+  pos: number,
+  anchor: Element | null,
+): MenuEntry[] {
+  const rowId =
+    anchor?.closest<HTMLElement>('.qe-ix-row')?.dataset['id'] ??
+    (anchor?.matches('[data-ix="prompt"]') ? 'prompt' : undefined);
+  if (!rowId) return [];
+  const row = catalogRowAt(view.state.doc, pos, rowId);
+  if (!row) return [];
+  return [
+    entry(
+      'a11y.alternatives',
+      'editor.catalog.menu.alternatives',
+      () => {
+        env.callbacks.requestDialog({ kind: 'catalog', mode: 'alternative', target: row });
+      },
+      { params: { name: catalogRowName(env.t, row) } },
+    ),
+  ];
 }

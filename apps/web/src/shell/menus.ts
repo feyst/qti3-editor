@@ -88,6 +88,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('view.xml', 'menu.view.xml'),
     item('view.scoring', 'menu.view.scoring'),
     item('view.preview', 'menu.view.preview'),
+    item('view.readAloud', 'menu.view.readAloud'), // ---- a11y speech ----
     sep(),
     sub('view.panelsMenu', 'menu.view.panelsMenu.title', [
       item('view.panels.package', 'menu.view.panelsMenu.package', 'checkbox'),

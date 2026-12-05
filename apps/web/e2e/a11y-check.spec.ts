@@ -62,4 +62,26 @@ test.describe('Accessibility check', () => {
     await expect(item('a11y.image.decorative')).toBeVisible();
     await expect(item('a11y.image.longDescription')).toBeVisible();
   });
+
+  test('an alternative with text raises no CAT-04 (the dialog does not accept an empty card; CAT-04 itself is covered by the unit tests)', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await pasteInto(page, '<p>Anna cycles to school.</p>', 'Anna cycles');
+    await page
+      .getByRole('region', { name: 'Paste report' })
+      .getByRole('button', { name: 'OK' })
+      .click();
+    await press(page, 'Shift+F10');
+    await page.locator('[data-object-menu] [data-item-id="a11y.alternatives"]').click();
+    const dialog = page.locator('[data-dialog-id="catalog-alternative"]');
+    await dialog.locator('[data-control-id="catalog.alt.support"]').selectOption('transcript');
+    await dialog.locator('[data-control-id="catalog.alt.text"]').fill('Anna cycles.');
+    await dialog.locator('[data-button-id="ok"]').click();
+    await expect(dialog).toBeHidden();
+    await press(page, 'F7');
+    await expect(page.locator('[data-finding="CAT-04"]')).toHaveCount(0);
+    await expectNoAxeViolations(page, 'check with an alternative');
+  });
 });

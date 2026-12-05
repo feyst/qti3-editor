@@ -22,6 +22,7 @@ export const CHECK_APP_TEXTS = {
   'page.a11y.object.pictureUnnamed': 'picture',
   'page.a11y.object.formula': 'formula',
   'page.a11y.object.item': 'the question',
+  'page.a11y.object.alternative': 'alternative {{support}}',
   // fixes: the visible label, then the accessible name with the object in it
   'page.a11y.fix.describe': 'Add a description',
   'page.a11y.fix.describe.name': 'Add a description: {{object}}',
@@ -33,6 +34,8 @@ export const CHECK_APP_TEXTS = {
   'page.a11y.fix.sayHowItSounds.name': 'Say how it sounds: {{object}}',
   'page.a11y.fix.dontRead': 'Don’t read it aloud',
   'page.a11y.fix.dontRead.name': 'Don’t read it aloud: {{object}}',
+  'page.a11y.fix.editAlternative': 'Edit the alternative',
+  'page.a11y.fix.editAlternative.name': 'Edit the alternative: {{object}}',
   'page.a11y.fix.setLanguage': 'Set language',
   'page.a11y.fix.setLanguage.name': 'Set language: {{object}}',
   'page.a11y.fix.languageLabel': 'Language of the question',

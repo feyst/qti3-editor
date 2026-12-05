@@ -4,3 +4,5 @@ export * from './speechSuppress';
 export * from './speechEdit';
 export * from './speechRead';
 export { SPEECH_TEXTS } from './speechTexts';
+export * from './speechVoice';
+export * from './speechMargin';

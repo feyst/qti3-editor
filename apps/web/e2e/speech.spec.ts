@@ -106,6 +106,20 @@ test.describe('speech on words', () => {
   });
 });
 
+test('Ctrl+Shift+9 opens and closes the Read aloud bar; the margin says what the voice reads', async ({
+  page,
+}) => {
+  await itemWithWords(page);
+  await press(page, 'Control+Shift+9');
+  await expect(page.getByRole('region', { name: 'Read aloud' })).toBeVisible();
+  await expect(page.locator('.qe-voice').first()).toContainText(
+    'The voice reads: “The km/h sign and km/h again”',
+  );
+  await press(page, 'Control+Shift+9');
+  await expect(page.getByRole('region', { name: 'Read aloud' })).toBeHidden();
+  await expect(page.locator('.qe-voice')).toHaveCount(0);
+});
+
 for (const mode of [
   { name: 'light', media: { colorScheme: 'light', forcedColors: 'none' } },
   { name: 'dark', media: { colorScheme: 'dark', forcedColors: 'none' } },
@@ -121,6 +135,7 @@ for (const mode of [
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
     await page.locator('[data-read-aloud-toggle]').click();
     await expect(page.getByRole('region', { name: 'Read aloud' })).toBeVisible();
-    await expectNoAxeViolations(page, `${mode.name}: read aloud bar`);
+    await expect(page.locator('.qe-voice').first()).toContainText('The voice reads');
+    await expectNoAxeViolations(page, `${mode.name}: read aloud bar and margin`);
   });
 }

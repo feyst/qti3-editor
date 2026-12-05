@@ -4,6 +4,7 @@ import type { ShellController } from './controller';
 import type { ControllerDeps } from './controller';
 import { activeDoc, START_ID } from './store';
 import { drawAgainCommand, focusDraws, hasDraws } from './template/drawsStore';
+import { toggleReadAloud } from './a11y/readAloudStore'; // ---- a11y speech ----
 
 /**
  * Connects command ids to the controller. A command that is not bound here is "planned":
@@ -33,6 +34,13 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('file.open', () => void c.openPackage('file'));
   if (env.canSaveInPlace) bind('file.openFolder', () => void c.openPackage('folder'));
   bind('file.save', () => void c.save(), hasDoc);
+  bind(
+    'view.readAloud',
+    () => {
+      toggleReadAloud();
+    },
+    hasDoc,
+  ); // ---- a11y speech ----
   if (env.canSaveInPlace)
     bind(
       'file.saveAs',

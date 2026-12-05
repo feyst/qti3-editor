@@ -8,6 +8,7 @@ import { useRef, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
+import { AlternativesDialog } from './AlternativesDialog';
 import { MaterialsDialog } from './MaterialsDialog';
 import './a11y.css';
 
@@ -30,6 +31,8 @@ export function MaterialsLine({ doc }: { doc: Doc }) {
   const { controller } = useShell();
   useShellState((s) => s.docs);
   const [open, setOpen] = useState(false);
+  const [table, setTable] = useState(false);
+  const tableButton = useRef<HTMLButtonElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const item = controller.page.currentItem(doc.id);
   if (!item) return null;
@@ -53,7 +56,29 @@ export function MaterialsLine({ doc }: { doc: Doc }) {
         >
           {editorT(materialCount(materials) > 0 ? 'a11y.materials.change' : 'a11y.materials.add')}
         </button>
+        <button
+          ref={tableButton}
+          type="button"
+          className="qe-btn"
+          data-alternatives-open
+          onClick={() => {
+            setTable(true);
+          }}
+        >
+          {editorT('a11y.catalog.table.open')}
+        </button>
       </p>
+      {table ? (
+        <AlternativesDialog
+          doc={doc}
+          onClose={() => {
+            setTable(false);
+            window.requestAnimationFrame(() => {
+              if (document.activeElement === document.body) tableButton.current?.focus();
+            });
+          }}
+        />
+      ) : null}
       {open ? (
         <MaterialsDialog
           doc={doc}

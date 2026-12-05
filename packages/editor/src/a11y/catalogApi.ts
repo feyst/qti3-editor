@@ -3,4 +3,5 @@ export * from './catalog';
 export * from './catalogBody';
 export * from './companion';
 export { CATALOG_TEXTS, supportLabelKey } from './catalogTexts';
-export { catalogBlockName } from './catalogMenu';
+
+export { catalogBlockName, catalogRowName } from './catalogMenu';

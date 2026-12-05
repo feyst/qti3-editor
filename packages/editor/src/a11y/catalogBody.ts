@@ -2,6 +2,7 @@ import { closeHistory } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
+import type { XmlElement } from '@qti3-editor/qti-model';
 import { markType } from '../page/schemaAccess';
 
 /**
@@ -22,7 +23,27 @@ export type CatalogTarget =
       /** The block around the word, for the "Alternatives for ..." entry. */
       block: BlockTarget;
     }
-  | ({ kind: 'block' } & BlockTarget);
+  | ({ kind: 'block' } & BlockTarget)
+  | RowTarget;
+
+/**
+ * The prompt or one answer of an interaction. Its text is a plain input in the node view, so the
+ * reference sits on the element itself (`qti-prompt`, `qti-simple-choice`): alternatives, glossary
+ * and translations are for the whole prompt or answer, not for a word inside it.
+ */
+export interface RowTarget {
+  kind: 'row';
+  /** Position of the interaction node. */
+  pos: number;
+  /** `prompt`, or the `identifier` of the answer. */
+  rowId: string;
+  /** The text of the row. */
+  text: string;
+  /** Number in the interaction (prompt 0, answers 1...), for names and ids. */
+  n: number;
+  idBase: string;
+  idref: string | null;
+}
 
 export type WordTarget = Extract<CatalogTarget, { kind: 'word' }>;
 
@@ -170,7 +191,7 @@ export function catalogWordIdref(doc: PMNode, from: number, to: number): string 
  * another place of the same word (all places of a word share one catalog), else `null`.
  */
 export function catalogIdrefOf(state: EditorState, target: CatalogTarget): string | null {
-  if (target.kind === 'block') return target.idref;
+  if (target.kind !== 'word') return target.idref;
   const own = catalogWordIdref(state.doc, target.from, target.to);
   if (own !== null) return own;
   return wordOccurrences(state.doc, target.text).find((o) => o.idref !== null)?.idref ?? null;
@@ -304,6 +325,16 @@ export function unlinkCatalog(view: EditorView, idref: string): number {
     }
     return true;
   });
+  view.state.doc.descendants((node, pos) => {
+    const xml = node.attrs['xml'] as XmlElement | undefined;
+    if (!xml) return true;
+    const r = withoutRowRefs(xml, idref);
+    if (r.count > 0) {
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, xml: r.xml });
+      n += r.count;
+    }
+    return false;
+  });
   if (n > 0) view.dispatch(closeHistory(tr));
   return n;
 }
@@ -312,6 +343,11 @@ export function unlinkCatalog(view: EditorView, idref: string): number {
 export function catalogRefCount(doc: PMNode, idref: string): number {
   let n = 0;
   doc.descendants((node) => {
+    const xml = node.attrs['xml'] as XmlElement | undefined;
+    if (xml) {
+      n += withoutRowRefs(xml, idref).count;
+      return false;
+    }
     if (node.isTextblock) {
       if (dataOf(node)[CATALOG_IDREF] === idref) n += 1;
       node.forEach((child) => {
@@ -322,4 +358,138 @@ export function catalogRefCount(doc: PMNode, idref: string): number {
     return true;
   });
   return n;
+}
+
+// ---- rows of an interaction ----------------------------------------------------------------
+
+const elementsIn = (el: XmlElement): XmlElement[] =>
+  el.children.filter((c): c is XmlElement => c.kind === 'element');
+
+const textIn = (el: XmlElement): string =>
+  el.children
+    .map((c) => (c.kind === 'text' ? c.value : c.kind === 'element' ? textIn(c) : ''))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** The prompt (`prompt`) or the answer with this identifier, as an element of the interaction xml. */
+export function rowElement(xml: XmlElement, rowId: string): XmlElement | undefined {
+  if (rowId === 'prompt') return elementsIn(xml).find((c) => c.name === 'qti-prompt');
+  return elementsIn(xml).find(
+    (c) => c.name.endsWith('choice') && c.attributes['identifier'] === rowId,
+  );
+}
+
+/** The target for a row of the interaction at `pos`, or `null` when the row is not there. */
+export function catalogRowAt(doc: PMNode, pos: number, rowId: string): RowTarget | null {
+  const node = doc.nodeAt(pos);
+  const xml = node?.attrs['xml'] as XmlElement | undefined;
+  if (!xml) return null;
+  const row = rowElement(xml, rowId);
+  if (!row) return null;
+  const index =
+    rowId === 'prompt'
+      ? 0
+      : elementsIn(xml)
+          .filter((c) => c.name.endsWith('choice'))
+          .indexOf(row) + 1;
+  return {
+    kind: 'row',
+    pos,
+    rowId,
+    text: textIn(row),
+    n: index,
+    idBase: `alt-q${String(doc.childCount > 0 ? blockIndexOf(doc, pos) + 1 : 1)}-${rowId === 'prompt' ? 'prompt' : `a${String(index)}`}`,
+    idref: row.attributes[CATALOG_IDREF] ?? null,
+  };
+}
+
+function blockIndexOf(doc: PMNode, pos: number): number {
+  let n = 0;
+  doc.forEach((_child, offset, index) => {
+    if (offset <= pos) n = index;
+  });
+  return n;
+}
+
+const mapRows = (xml: XmlElement, change: (row: XmlElement) => XmlElement): XmlElement => ({
+  ...xml,
+  children: xml.children.map((c) =>
+    c.kind === 'element' && (c.name === 'qti-prompt' || c.name.endsWith('choice')) ? change(c) : c,
+  ),
+});
+
+const setAttrRef = (el: XmlElement, idref: string | null): XmlElement => {
+  const attributes = { ...el.attributes };
+  if (idref === null) attributes[CATALOG_IDREF] = undefined;
+  else attributes[CATALOG_IDREF] = idref;
+  return { ...el, attributes };
+};
+
+/** The xml with the row pointing at the catalog (`null` removes the reference). */
+export function withRowRef(xml: XmlElement, rowId: string, idref: string | null): XmlElement {
+  const row = rowElement(xml, rowId);
+  return mapRows(xml, (c) => (c === row ? setAttrRef(c, idref) : c));
+}
+
+/** The xml without any reference to the catalog; `count` says how many were removed. */
+export function withoutRowRefs(xml: XmlElement, idref: string): { xml: XmlElement; count: number } {
+  let count = 0;
+  const next = mapRows(xml, (c) => {
+    if (c.attributes[CATALOG_IDREF] !== idref) return c;
+    count += 1;
+    return setAttrRef(c, null);
+  });
+  return { xml: count > 0 ? next : xml, count };
+}
+
+/** Points the row at the catalog. One undo step. */
+export function linkCatalogRow(
+  view: EditorView,
+  pos: number,
+  rowId: string,
+  idref: string | null,
+): boolean {
+  const node = view.state.doc.nodeAt(pos);
+  const xml = node?.attrs['xml'] as XmlElement | undefined;
+  if (!node || !xml || !rowElement(xml, rowId)) return false;
+  const tr = view.state.tr.setNodeMarkup(pos, undefined, {
+    ...node.attrs,
+    xml: withRowRef(xml, rowId, idref),
+  });
+  view.dispatch(closeHistory(tr));
+  return true;
+}
+
+// ---- where a catalog is used ----------------------------------------------------------------
+
+/**
+ * Every place that points at the catalog, as a target (a word, a block, or the prompt or an
+ * answer), in document order. A word split by other marks gives one target per piece.
+ */
+export function catalogUses(doc: PMNode, idref: string): CatalogTarget[] {
+  const out: CatalogTarget[] = [];
+  doc.descendants((node, pos) => {
+    const xml = node.attrs['xml'] as XmlElement | undefined;
+    if (xml) {
+      for (const el of elementsIn(xml)) {
+        if (el.attributes[CATALOG_IDREF] !== idref) continue;
+        const rowId = el.name === 'qti-prompt' ? 'prompt' : (el.attributes['identifier'] ?? '');
+        const row = catalogRowAt(doc, pos, rowId);
+        if (row) out.push(row);
+      }
+      return false;
+    }
+    if (!node.isTextblock) return true;
+    const block = catalogBlockAt(doc, pos);
+    if (block?.idref === idref) out.push({ kind: 'block', ...block });
+    node.forEach((child, offset) => {
+      if (!child.isText || !block) return;
+      if (!child.marks.some((m) => dataOf(m)[CATALOG_IDREF] === idref)) return;
+      const from = pos + 1 + offset;
+      out.push({ kind: 'word', from, to: from + child.nodeSize, text: child.text ?? '', block });
+    });
+    return false;
+  });
+  return out;
 }

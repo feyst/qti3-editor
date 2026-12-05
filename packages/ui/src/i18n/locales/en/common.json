@@ -102,6 +102,7 @@
         "light": "Light",
         "dark": "Dark"
       },
+      "readAloud": "Read aloud",
       "interfaceLarger": "Interface size: larger",
       "interfaceSmaller": "Interface size: smaller",
       "interfaceReset": "Interface size: reset"

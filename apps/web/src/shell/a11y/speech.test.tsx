@@ -17,6 +17,7 @@ import { PageAccessibility } from '../PageProperties';
 import { activeDoc } from '../store';
 import { createTestRuntime } from '../testing';
 import { ReadAloudBar } from './ReadAloud';
+import { setReadAloudOpen, toggleReadAloud } from './readAloudStore';
 import { SpeechDialog } from './SpeechDialog';
 import { SpeechSection } from './SpeechSection';
 
@@ -35,6 +36,7 @@ beforeAll(() => {
 const cleanups: (() => void)[] = [];
 afterEach(() => {
   cleanup();
+  setReadAloudOpen(false);
   vi.unstubAllGlobals();
   for (const c of cleanups.splice(0)) c();
 });
@@ -385,6 +387,8 @@ describe('Read aloud bar', () => {
     );
     render(<ReadAloudBar doc={s.doc()} />, { wrapper: s.Wrapper });
     fireEvent.click(document.querySelector('[data-read-aloud-toggle]') as HTMLElement);
+    // The margin "The voice reads …" is on while the bar is open, and off again when it closes.
+    expect(document.querySelectorAll('.qe-voice')).toHaveLength(2);
     const say = () => [...document.querySelectorAll('.qe-saylist li')].map((li) => li.textContent);
     expect(say()[0]).toContain('Drive kilometres per hour');
     expect(say()[1]).toContain('Not read');
@@ -392,5 +396,21 @@ describe('Read aloud bar', () => {
     // readAs (qti-model) is the one truth: it says the alias for both kinds of reader.
     expect(say()[0]).toContain('Drive kilometres per hour');
     expect(say()[1]).toContain('Not read');
+  });
+});
+
+describe('Read aloud command', () => {
+  it('the store opens and closes the bar (Ctrl+Shift+9 and the View menu use it)', () => {
+    const s = setup('<p>Drive</p>', 2);
+    render(<ReadAloudBar doc={s.doc()} />, { wrapper: s.Wrapper });
+    expect(document.querySelector('.qe-readbar')).toBeNull();
+    act(() => {
+      toggleReadAloud();
+    });
+    expect(document.querySelector('.qe-readbar')).not.toBeNull();
+    act(() => {
+      toggleReadAloud();
+    });
+    expect(document.querySelector('.qe-readbar')).toBeNull();
   });
 });

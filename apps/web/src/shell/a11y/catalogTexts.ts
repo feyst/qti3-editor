@@ -80,6 +80,11 @@ export const CATALOG_VIEW_TEXTS = {
   'a11y.catalog.section.languages': '{{languages}}',
   // ---- table: all alternatives of the item ----
   'a11y.catalog.table.title': 'Alternatives in this item',
+  'a11y.catalog.table.open': 'Alternatives…',
+  'a11y.catalog.table.close': 'Close',
+  'a11y.catalog.table.count': '{{count}} alternatives',
+  'a11y.catalog.table.countOne': '1 alternative',
+  'a11y.catalog.table.editNamed': 'Edit {{kind}} for {{name}}',
   'a11y.catalog.table.showOnly': 'Show only',
   'a11y.catalog.table.all': 'All kinds',
   'a11y.catalog.table.colFor': 'For',

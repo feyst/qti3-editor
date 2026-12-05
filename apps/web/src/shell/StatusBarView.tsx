@@ -1,5 +1,6 @@
 import { ProblemCounter, StatusBar, StatusSegment, ToolMenuButton } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
+import { SimulateButton } from './a11y/SimulateButton';
 import { LANGUAGES } from './PropertiesPanel';
 import { useShell, useShellState } from './context';
 import { editorT } from './editorTexts';
@@ -141,6 +142,11 @@ export function StatusBarView() {
           </button>
         ) : null}
       </StatusSegment>
+      {doc ? (
+        <StatusSegment>
+          <SimulateButton doc={doc} />
+        </StatusSegment>
+      ) : null}
       {doc && lang ? <StatusSegment>{langKey ? t(langKey) : lang}</StatusSegment> : null}
       <StatusSegment>
         <div role="group" aria-label={t('status.views')} className="qe-segment">

@@ -475,6 +475,17 @@ input[data-invalid='true'] {
   background: var(--qe-chrome);
 }
 
+/* Every line above the sheet starts where Show as starts (user test #14). */
+.qe-pagebars > .qe-readaloud,
+.qe-pageview > .qe-a11y-line {
+  padding: var(--qe-space-2) var(--qe-space-4);
+  margin: 0;
+}
+
+.qe-pagebars > .qe-readaloud {
+  border-bottom: 1px solid var(--qe-rule-strong);
+}
+
 .qe-showbar {
   background: var(--qe-chrome);
   border-bottom: 1px solid var(--qe-rule-strong);

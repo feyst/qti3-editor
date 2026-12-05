@@ -421,6 +421,26 @@ describe('Accessibility check dock', () => {
     expect(s.goneTo[0]).toMatchObject({ ruleId: 'ALT-01', controlId: 'page.image.description' });
   });
 
+  it('Edit the alternative opens the catalog dialog for a card without content (CAT-04)', () => {
+    const s = setup('<p data-catalog-idref="cat1">Linked</p>');
+    const item = parseItem(
+      xml('<p data-catalog-idref="cat1">Linked</p>').replace(
+        '</qti-item-body>',
+        '</qti-item-body><qti-catalog-info><qti-catalog id="cat1"><qti-card support="transcript"/></qti-catalog></qti-catalog-info>',
+      ),
+    );
+    s.editor.setBaseItem(item);
+    const doc = s.sync();
+    render(<AccessibilityCheck doc={doc} problems={computeProblems(doc)} emptyText="none" />, {
+      wrapper: s.Wrapper,
+    });
+    const row = document.querySelector('[data-finding="CAT-04"]') as HTMLElement;
+    expect(row).toBeTruthy();
+    fireEvent.click(within(row).getByRole('button', { name: /^Edit the alternative/ }));
+    const dialog = activeDoc(s.runtime.store.getState())?.page.dialog;
+    expect(dialog).toMatchObject({ kind: 'catalog', mode: 'alternative' });
+  });
+
   it('Remove the link takes data-catalog-idref off (CAT-01)', async () => {
     const s = setup(body);
     const doc = s.sync();

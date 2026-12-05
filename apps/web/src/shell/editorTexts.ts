@@ -30,6 +30,7 @@ import { TEST_VIEW_TEXTS } from './test/texts'; // ---- 8 test ----
 import { CATALOG_VIEW_TEXTS } from './a11y/catalogTexts';
 import { CHECK_APP_TEXTS } from './a11y/texts';
 import { SPEECH_APP_TEXTS } from './a11y/speechTexts'; // ---- a11y speech ----
+import { SIMULATE_TEXTS } from './a11y/simulateTexts'; // ---- a11y simulate ----
 import { PCI_PROPS_TEXTS } from './interactionProps/pciTexts';
 import { ENDATTEMPT_PROPS_TEXTS } from './interactionProps/endAttemptTexts';
 import { TEMPLATE_VIEW_TEXTS } from './template/texts';
@@ -45,6 +46,7 @@ export const APP_TEXTS = {
   // ---- a11y speech (ADR 0043) ----
   ...SPEECH_TEXTS,
   ...SPEECH_APP_TEXTS,
+  ...SIMULATE_TEXTS, // ---- a11y simulate ----
   ...CHECK_APP_TEXTS,
   ...SCORING_VIEW_TEXTS,
   ...TEST_VIEW_TEXTS, // ---- 8 test ----

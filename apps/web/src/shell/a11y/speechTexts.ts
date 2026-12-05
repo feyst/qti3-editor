@@ -44,7 +44,7 @@ export const SPEECH_APP_TEXTS = {
   'a11y.speech.dialog.alphabet.x-sampa': 'X-SAMPA',
   'a11y.speech.dialog.phonemeNote':
     'Browser voices ignore this. Players with SSML voices use it. Listen plays the text as written.',
-  'a11y.speech.dialog.pause': 'Pause before it',
+  'a11y.speech.dialog.pause': 'Pause after it',
   'a11y.speech.dialog.pause.unset': 'No pause set',
   'a11y.speech.dialog.pause.none': 'No pause (keep together)',
   'a11y.speech.dialog.pause.x-weak': 'Very short',

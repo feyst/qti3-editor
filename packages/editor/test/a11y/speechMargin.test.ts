@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+import { parseItem } from '@qti3-editor/qti-model';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { setSpeechMargin, utterancesOfSegments, voiceBlocks } from '../../src/a11y/speech';
+import type { Situation } from '../../src/page/show';
+import { createPageEditor } from '../../src/view/createPageEditor';
+
+const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+const ssml =
+  '{&quot;sub&quot;:{&quot;alias&quot;:&quot;kilometres per hour&quot;},&quot;prosody&quot;:{&quot;rate&quot;:&quot;slow&quot;}}';
+const src = `<?xml version="1.0" encoding="UTF-8"?><qti-assessment-item xmlns="${NS}" identifier="i" title="t" time-dependent="false" xml:lang="en"><qti-item-body><p>Drive <span data-ssml="${ssml}">km/h</span><span data-ssml="{&quot;break&quot;:{&quot;time&quot;:&quot;500ms&quot;}}"> now</span> end</p><p data-qti-suppress-tts="all">Quiet</p></qti-item-body></qti-assessment-item>`;
+
+beforeAll(() => {
+  const rect = { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 } as DOMRect;
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () => rect;
+  Element.prototype.scrollIntoView = () => undefined;
+});
+
+const mounts: HTMLElement[] = [];
+afterEach(() => {
+  for (const m of mounts.splice(0)) m.remove();
+});
+
+function editor(situation?: Situation) {
+  const mount = document.createElement('div');
+  document.body.append(mount);
+  mounts.push(mount);
+  return createPageEditor(mount, {
+    item: parseItem(src),
+    t: (k, p) => (p ? `${k} ${JSON.stringify(p)}` : k),
+    itemLanguage: 'en',
+    label: 'x',
+    describedBy: 'h',
+    ...(situation ? { situation } : {}),
+    callbacks: {
+      announce: () => undefined,
+      status: () => undefined,
+      onChange: () => undefined,
+      onSelection: () => undefined,
+      onPasteReport: () => undefined,
+      requestDialog: () => undefined,
+      requestBlockMenu: () => undefined,
+      requestLeave: () => undefined,
+    },
+  });
+}
+
+describe('voice per block (readAs, ADR 0043)', () => {
+  it('gives rate and pauses to the browser voice from the segments', () => {
+    const item = editor().currentItem();
+    const [first] = voiceBlocks(item, 'tool');
+    expect(first?.spoken).toContain('kilometres per hour');
+    const u = utterancesOfSegments(first?.segments ?? []);
+    expect(u.find((x) => x.text === 'kilometres per hour')?.rate).toBe(0.75);
+    // readAs puts the pause after the text it belongs to.
+    expect(u.find((x) => x.text === 'end')?.pauseBefore).toBe(500);
+  });
+});
+
+describe('The voice reads … in the margin', () => {
+  it('is off until switched on, then one note per block, quiet blocks say so', () => {
+    const e = editor();
+    expect(e.view.dom.querySelectorAll('.qe-voice')).toHaveLength(0);
+    setSpeechMargin(e.view, 'tool');
+    const notes = [...e.view.dom.querySelectorAll('.qe-voice')];
+    expect(notes).toHaveLength(2);
+    expect(notes[0]?.textContent).toContain('editor.speech.voice.reads');
+    expect(notes[0]?.textContent).toContain('kilometres per hour');
+    expect(notes[1]?.textContent).toContain('editor.speech.voice.quiet');
+    expect(notes[0]?.getAttribute('aria-hidden')).toBe('true');
+    setSpeechMargin(e.view, null);
+    expect(e.view.dom.querySelectorAll('.qe-voice')).toHaveLength(0);
+  });
+
+  it('does not change the document', () => {
+    const e = editor();
+    const before = e.view.state.doc;
+    setSpeechMargin(e.view, 'reader');
+    expect(e.view.state.doc.eq(before)).toBe(true);
+  });
+});
+
+describe('Read aloud per block in the student view of the page', () => {
+  it('is a button per readable block when the browser has a voice, and none for quiet blocks', () => {
+    const spoken: string[] = [];
+    class Utter {
+      text: string;
+      rate = 1;
+      lang = '';
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(t: string) {
+        this.text = t;
+      }
+    }
+    Object.assign(window, {
+      SpeechSynthesisUtterance: Utter,
+      speechSynthesis: { speak: (u: Utter) => spoken.push(u.text), cancel: () => undefined },
+    });
+    try {
+      const e = editor({
+        kind: 'student',
+        key: 'student',
+        state: 'unanswered' as never,
+        question: null,
+      });
+      const buttons = [...e.view.dom.querySelectorAll<HTMLButtonElement>('.qe-readblock')];
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0]?.getAttribute('aria-label')).toContain('kilometres per hour');
+      buttons[0]?.click();
+      expect(spoken[0]).toBe('Drive');
+    } finally {
+      Reflect.deleteProperty(window, 'speechSynthesis');
+      Reflect.deleteProperty(window, 'SpeechSynthesisUtterance');
+    }
+  });
+});

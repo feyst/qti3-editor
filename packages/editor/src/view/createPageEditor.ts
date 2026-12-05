@@ -12,6 +12,7 @@ import { createFocusGuard, focusSelection } from './focusGuard';
 import { canRunCommand, runCommand, type CommandEnv } from './commands';
 import { initialDoc, pageProblemsFor, writeItem } from './itemBridge';
 import { menuEntries } from './interactions/menus';
+import { createSpeechMarginPlugin } from '../a11y/speechMargin'; // ---- a11y speech ----
 import { kindPlugins } from './interactions/registry';
 import { createNodeViews, nodeLabel } from './nodeViews';
 import { createPastePlugin } from './pastePlugin';
@@ -59,6 +60,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
         },
       },
     ),
+    createSpeechMarginPlugin({ t, itemFor: (doc) => writeItem(item, doc) }), // ---- a11y speech ----
     createFocusGuard(),
   ];
 

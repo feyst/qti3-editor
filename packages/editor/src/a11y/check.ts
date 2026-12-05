@@ -1,5 +1,5 @@
-import type { Problem } from '@qti3-editor/qti-model';
-import { validation } from '@qti3-editor/qti-model';
+import type { ItemDocument, Problem } from '@qti3-editor/qti-model';
+import { resolvePath, validation } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { PageProblem } from '../page/problems';
 import { SUPPRESS_ATTR } from './speechSuppress';
@@ -20,6 +20,7 @@ export const A11Y_RULES: ReadonlySet<string> = new Set([
   'CAT-01',
   'CAT-02',
   'CAT-03',
+  'CAT-04',
   'IDREF-01',
   'AUTH-09',
   'SSML-01',
@@ -37,12 +38,20 @@ export type FindingSeverity = 'error' | 'warning' | 'tip';
  * - `setLanguage`: a choice of languages for the item (AUTH-16, ADR 0038; never filled in silently);
  * - `removeLink`: take `data-catalog-idref` off (CAT-01);
  * - `sayHowItSounds`: go to the voice text of the formula;
- * - `dontRead`: `data-qti-suppress-tts="computer-read-aloud"` on the formula.
+ * - `dontRead`: `data-qti-suppress-tts="computer-read-aloud"` on the formula;
+ * - `editAlternative`: open the card of the alternative (CAT-03, CAT-04) in the catalog dialog. The
+ *   validation layer has no fix for these rules (`fixesFor`), so the author supplies the file or text.
  */
 export type FixId =
-  'describe' | 'decorative' | 'setLanguage' | 'removeLink' | 'sayHowItSounds' | 'dontRead';
+  | 'describe'
+  | 'decorative'
+  | 'setLanguage'
+  | 'removeLink'
+  | 'sayHowItSounds'
+  | 'dontRead'
+  | 'editAlternative';
 
-export type FindingObject = 'picture' | 'formula' | 'block' | 'item';
+export type FindingObject = 'picture' | 'formula' | 'block' | 'item' | 'alternative';
 
 export interface Finding {
   /** Stable for the same problem in the same place; used as the React key and to find the next one after a fix. */
@@ -58,8 +67,12 @@ export interface Finding {
   readonly fixes: readonly FixId[];
   /** The layer marks it as blocking "Export for delivery" (an error). */
   readonly blocksExport: boolean;
-  /** CAT-01: the catalog id that is not there. */
+  /** CAT-01: the catalog id that is not there. CAT-03, CAT-04: the catalog the card is in. */
   readonly catalogId?: string;
+  /** CAT-03, CAT-04: the `support` of the card. */
+  readonly support?: string;
+  /** CAT-03, CAT-04: position of the text block that points at the catalog (where the dialog opens). */
+  readonly hostPos?: number;
 }
 
 function objectAt(doc: PMNode | null, pos: number | null): FindingObject {
@@ -109,6 +122,50 @@ export function formulasWithoutVoice(doc: PMNode): number[] {
   return found;
 }
 
+const CATALOG_REF = 'data-catalog-idref';
+
+const dataRef = (attrs: Readonly<Record<string, unknown>>): string | undefined =>
+  ((attrs['data'] as Record<string, string> | undefined) ?? {})[CATALOG_REF];
+
+/** Position of the first text block of the page that points at catalog `id` (the block or a span in it). */
+export function catalogHostPos(doc: PMNode, id: string): number | null {
+  let found: number | null = null;
+  doc.descendants((node, pos) => {
+    if (found !== null) return false;
+    if (!node.isTextblock) return true;
+    let hit = dataRef(node.attrs) === id;
+    node.descendants((child) => {
+      if (child.marks.some((m) => dataRef(m.attrs) === id)) hit = true;
+      return !hit;
+    });
+    if (hit) found = pos;
+    return false;
+  });
+  return found;
+}
+
+/** The catalog and card a problem on a card, an entry or a file reference is in. */
+function cardOf(
+  problem: Problem,
+  item: ItemDocument | null,
+): { catalogId?: string; support?: string } {
+  const catalogParam = problem.params['catalog-id'];
+  const supportParam = problem.params['support'];
+  const steps = problem.location.steps;
+  const at = (name: string) => {
+    const i = steps.map((s) => s.name).lastIndexOf(name);
+    return item && i >= 0 ? resolvePath(item, { steps: steps.slice(0, i + 1) }) : undefined;
+  };
+  const catalogId =
+    typeof catalogParam === 'string' ? catalogParam : at('qti-catalog')?.attributes['id'];
+  const support =
+    typeof supportParam === 'string' ? supportParam : at('qti-card')?.attributes['support'];
+  return {
+    ...(catalogId !== undefined ? { catalogId } : {}),
+    ...(support !== undefined ? { support } : {}),
+  };
+}
+
 /**
  * The findings of the check, errors first, then warnings, then tips, each group in the order of the
  * layer. `doc` is the page; without it (the page is not mounted) there are no tips. `problems` are the page problems of `pageProblemsFor` (that is `validate` on the written item).
@@ -116,6 +173,7 @@ export function formulasWithoutVoice(doc: PMNode): number[] {
 export function accessibilityFindings(
   problems: readonly PageProblem[],
   doc: PMNode | null,
+  item: ItemDocument | null = null,
 ): Finding[] {
   const fromLayer: Finding[] = problems
     // The id uses the index in the whole list, the same as the shell's problem list (`computeProblems`).
@@ -126,6 +184,10 @@ export function accessibilityFindings(
         problem.ruleId === 'CAT-01' && typeof problem.params['id'] === 'string'
           ? problem.params['id']
           : undefined;
+      const card =
+        problem.ruleId === 'CAT-03' || problem.ruleId === 'CAT-04' ? cardOf(problem, item) : null;
+      const host =
+        card?.catalogId !== undefined && doc ? catalogHostPos(doc, card.catalogId) : null;
       return {
         id: `${problem.ruleId}-${problem.path}-${String(n)}`,
         ruleId: problem.ruleId,
@@ -133,9 +195,16 @@ export function accessibilityFindings(
         messageKey: problem.messageKey,
         params: problem.params,
         pos,
-        object: objectAt(doc, pos),
-        fixes: fixesFor(problem),
+        object: card ? 'alternative' : objectAt(doc, pos),
+        fixes: card
+          ? host !== null && card.support !== undefined
+            ? ['editAlternative']
+            : []
+          : fixesFor(problem),
         blocksExport: problem.severity === 'error',
+        ...(card?.catalogId !== undefined ? { catalogId: card.catalogId } : {}),
+        ...(card?.support !== undefined ? { support: card.support } : {}),
+        ...(host !== null ? { hostPos: host } : {}),
         ...(catalogId !== undefined ? { catalogId } : {}),
       };
     });

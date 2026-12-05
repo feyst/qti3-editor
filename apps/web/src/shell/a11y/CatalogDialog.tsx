@@ -2,6 +2,7 @@ import {
   cardProblem,
   cardOf,
   catalogBlockName,
+  catalogRowName,
   extSupportName,
   isExtSupport,
   mimeTypeOfPath,
@@ -41,6 +42,7 @@ const kindName = (support: string): string => {
 /** Name of what the target is: `paragraph 2`, or the quoted word. */
 export function targetName(target: CatalogTarget): string {
   if (target.kind === 'word') return `“${target.text}”`;
+  if (target.kind === 'row') return catalogRowName(editorT, target);
   return catalogBlockName(editorT, target);
 }
 
@@ -108,7 +110,8 @@ function AlternativeDialog({
   const resolved = own ? extSupportName(ownName) : support;
   const kind: FieldKind = supportInfo(own ? 'ext:x' : support).kind;
   const name = targetName(target);
-  const quoted = target.kind === 'word' ? target.text : target.excerpt;
+  const quoted =
+    target.kind === 'word' ? target.text : target.kind === 'row' ? target.text : target.excerpt;
 
   const buildInput = (): CardInput | null => {
     if (resolved === '') {

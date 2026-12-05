@@ -15,6 +15,7 @@ import { removeGap } from './gapMatch';
 import { makePlain } from './hottext';
 import { applyOp } from './textShared';
 import { a11yMenuEntries } from '../../a11y';
+import { catalogRowEntries } from '../../a11y/catalogMenu'; // ---- a11y catalog ----
 
 /**
  * The object menu (Shift+F10 / Menu key; vlak.md section 3, interacties.md 1.1, 2.x, 4.1). The
@@ -226,7 +227,8 @@ export function menuEntries(
   if (node && kind?.menu && type === 'interaction') {
     const own = kind.menu(contextFor(view, env, pos, node), anchor);
     // A row has its own menu; the object itself (and any other control) gets the block items too.
-    if (own.length > 0 && anchor && !anchor.matches('[data-qe-object]')) return own;
+    if (own.length > 0 && anchor && !anchor.matches('[data-qe-object]'))
+      return [...own, ...catalogRowEntries(view, env, pos, anchor)]; // ---- a11y catalog ----
     return [
       ...blockEntries(view, env, pos, node, kind.firstControl),
       ...objectEntries(view, env, pos),
@@ -236,11 +238,16 @@ export function menuEntries(
   }
   const firstControl = kind?.firstControl ?? null;
   const isObject = type === 'interaction' || type.endsWith('_interaction');
+  // Words selected: the entries for the words come first (Word's review menu). Otherwise the menu
+  // is about the block and the accessibility entries follow Properties (ADR 0043).
+  const a11y = a11yMenuEntries(view, env, pos);
+  const onWords = !view.state.selection.empty && type !== 'interaction';
   return [
-    ...a11yMenuEntries(view, env, pos),
+    ...(onWords ? a11y : []),
     ...blockEntries(view, env, pos, node, firstControl),
     ...(isObject ? objectEntries(view, env, pos) : []),
     ...reserved('editor.menu.properties'),
+    ...(onWords ? [] : a11y),
   ];
 }
 

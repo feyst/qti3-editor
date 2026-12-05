@@ -2,6 +2,7 @@ import {
   A11Y_RULES,
   accessibilityFindings,
   blockLabel,
+  catalogBlockAt,
   imageName,
   markPictureDecorative,
   removeCatalogReference,
@@ -44,6 +45,7 @@ const FIX_KEY: Record<FixId, AppTextKey> = {
   removeLink: 'page.a11y.fix.removeLink',
   sayHowItSounds: 'page.a11y.fix.sayHowItSounds',
   dontRead: 'page.a11y.fix.dontRead',
+  editAlternative: 'page.a11y.fix.editAlternative',
 };
 
 /** The name of what a finding is about, to put in the accessible name of its buttons. */
@@ -63,6 +65,8 @@ function objectName(
     }
     case 'formula':
       return editorT('page.a11y.object.formula');
+    case 'alternative':
+      return editorT('page.a11y.object.alternative', { support: finding.support ?? '' });
     default: {
       if (!node) return doc.attrs.title || editorT('page.a11y.object.item');
       const { key, params } = blockLabel(node);
@@ -100,7 +104,11 @@ export function AccessibilityCheck({
   const { controller, store } = useShell();
   const editor = controller.page.editor(doc.id);
   const pmDoc = editor?.view.state.doc ?? null;
-  const findings = accessibilityFindings(doc.page.problems, pmDoc);
+  const findings = accessibilityFindings(
+    doc.page.problems,
+    pmDoc,
+    editor ? controller.page.currentItem(doc.id) : null,
+  );
   const root = useRef<HTMLElement>(null);
   const [language, setLanguage] = useState('');
   // Index of the finding that was fixed: after the list has changed, the focus goes to the one now at that place.
@@ -153,6 +161,21 @@ export function AccessibilityCheck({
       case 'sayHowItSounds':
         controller.goToProblem({ ...shellProblem(finding), controlId: FORMULA_VOICE_CONTROL });
         return;
+      case 'editAlternative': {
+        const block =
+          pmDoc && finding.hostPos !== undefined ? catalogBlockAt(pmDoc, finding.hostPos) : null;
+        if (!block || finding.support === undefined) return;
+        const support = finding.support;
+        store.getState().update(doc.id, (d) => {
+          d.page.dialog = {
+            kind: 'catalog',
+            mode: 'alternative',
+            target: { kind: 'block', ...block },
+            support,
+          };
+        });
+        return;
+      }
       case 'decorative':
         if (view && pos !== null && markPictureDecorative(view, pos))
           afterFix(index, editorT('editor.a11y.announce.decorative'));

@@ -1,6 +1,14 @@
-import type { ReadMode, Utterance } from '@qti3-editor/editor';
-import { readAs, type ReadAsBlock } from '@qti3-editor/qti-model';
-import { useState } from 'react';
+import {
+  setSpeechMargin,
+  utterancesOfSegments,
+  voiceBlocks,
+  type ReadMode,
+  type Utterance,
+} from '@qti3-editor/editor';
+import type { ReadAsBlock } from '@qti3-editor/qti-model';
+import { useEffect, useState } from 'react';
+import { setReadAloudOpen, useReadAloudOpen } from './readAloudStore';
+import './speech.css';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
@@ -15,6 +23,7 @@ interface ReadPart {
   skipped: boolean;
   quiet: readonly string[];
   fromCard: boolean;
+  segments: ReadAsBlock['segments'];
 }
 
 /** The blocks a voice reads, from the item as it would be saved now, through the shared `readAs`. */
@@ -23,9 +32,8 @@ function usePartsOf(doc: Doc, mode: ReadMode): ReadPart[] {
   useShellState((s) => s.docs);
   const item = controller.page.currentItem(doc.id);
   if (!item) return [];
-  const reader = mode === 'tool' ? 'computer-read-aloud' : 'screen-reader';
-  const result = readAs(item.root, { reader, supports: mode === 'tool' ? ['spoken'] : [] });
-  return result.blocks.map((b: ReadAsBlock) => ({
+  return voiceBlocks(item, mode).map((b: ReadAsBlock) => ({
+    segments: b.segments,
     key: b.index,
     say: b.spoken,
     skipped: b.quietBlock,
@@ -34,10 +42,14 @@ function usePartsOf(doc: Doc, mode: ReadMode): ReadPart[] {
   }));
 }
 
+/** Rate and pause come with the segments of `readAs`; without segments the plain text is said. */
 const utterancesOfParts = (parts: readonly ReadPart[]): Utterance[] =>
   parts
     .filter((p) => !p.skipped && p.say !== '')
-    .map((p) => ({ text: p.say, rate: 1, pauseBefore: 0 }));
+    .flatMap((p) => {
+      const u = utterancesOfSegments(p.segments);
+      return u.length > 0 ? u : [{ text: p.say, rate: 1, pauseBefore: 0 }];
+    });
 
 /** Read aloud in the student view: one button that plays what a read-aloud tool says (Web Speech). */
 export function ReadAloudButton({ doc }: { doc: Doc }) {
@@ -77,11 +89,21 @@ export function ReadAloudButton({ doc }: { doc: Doc }) {
  */
 export function ReadAloudBar({ doc }: { doc: Doc }) {
   const { controller } = useShell();
-  const [open, setOpen] = useState(false);
+  const open = useReadAloudOpen();
+  const setOpen = setReadAloudOpen;
   const [mode, setMode] = useState<ReadMode>('tool');
   const [playing, setPlaying] = useState(false);
   const parts = usePartsOf(doc, mode);
   const voice = speechAvailable();
+  const editor = controller.page.editor(doc.id);
+  // The margin "The voice reads …" is on while the bar is open, for the chosen kind of reader.
+  useEffect(() => {
+    if (!editor) return undefined;
+    setSpeechMargin(editor.view, open ? mode : null);
+    return () => {
+      if (!editor.view.isDestroyed) setSpeechMargin(editor.view, null);
+    };
+  }, [editor, open, mode]);
   const lang = doc.attrs['xml:lang'] || null;
   const announce = (text: string) => controller.page.editor(doc.id)?.announce(text);
 

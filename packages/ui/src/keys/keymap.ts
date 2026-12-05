@@ -52,9 +52,18 @@ export const KEYMAP: readonly KeymapEntry[] = [
   e('view.page', 'menu.view.page', 'Ctrl+Shift+1', 'Ctrl+Shift+1', '⌥⌘1'),
   e('view.structure', 'menu.view.structure', 'Ctrl+Shift+2', 'Ctrl+Shift+2', '⌥⌘2'),
   e('view.xml', 'menu.view.xml', 'Ctrl+Shift+3', 'Ctrl+Shift+3', '⌥⌘3'),
-  e('view.scoring', 'menu.view.scoring', 'Ctrl+Shift+4', 'Ctrl+Shift+4', '⌥⌘5'),
-  e('view.preview', 'menu.view.preview', 'Ctrl+F2', 'Ctrl+F2', '⌥⌘4'),
+  e('view.scoring', 'menu.view.scoring', 'Ctrl+Shift+4', 'Ctrl+Shift+4', '⌥⌘4'),
+  // Try it (ADR 0052): F5 there and back; a browser keeps F5 for reload, so the web has Ctrl+F2.
+  // macOS: the views run 1-2-3-4 as on Windows, so Try it is the fifth (user test #20).
+  e('view.preview', 'menu.view.preview', 'F5', 'F5', 'F5', {
+    webWin: 'Ctrl+F2',
+    webMac: '⌥⌘5',
+    alsoMac: '⌥⌘5',
+  }),
+  e('view.previewSecond', 'menu.view.preview', 'Ctrl+F2', 'Ctrl+F2', '', NONE),
+  e('view.startAgain', 'preview.startAgain', 'Shift+F5', 'Shift+F5', '⇧F5', NONE),
   e('view.backToEditing', 'preview.backToEditing', 'Esc', 'Esc', 'Esc'),
+  e('view.readAloud', 'menu.view.readAloud', 'Ctrl+Shift+9', 'Ctrl+Shift+9', '⌥⌘9'),
   e('view.nextRegion', 'menu.view.nextRegion', 'F6', 'F6', 'F6', { alsoMac: '⌥⌘6' }),
   e('view.previousRegion', 'menu.view.previousRegion', 'Shift+F6', 'Shift+F6', '⇧F6', {
     alsoMac: '⇧⌥⌘6',

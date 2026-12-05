@@ -250,6 +250,55 @@ describe('the check shows what the validation layer finds (kaart.md "Accessibili
   });
 });
 
+describe('cards without content or without their file (CAT-03, CAT-04; info§5.26)', () => {
+  const source = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="i1" title="T" time-dependent="false" xml:lang="en">
+  <qti-item-body><p>One</p><p data-catalog-idref="cat1">Two</p></qti-item-body>
+  <qti-catalog-info>
+    <qti-catalog id="cat1">
+      <qti-card support="transcript"/>
+      <qti-card support="sign-language"><qti-html-content><qti-file-href mime-type="video/mp4">media/sign.mp4</qti-file-href></qti-html-content></qti-card>
+    </qti-catalog>
+  </qti-catalog-info>
+</qti-assessment-item>`;
+
+  it('lists them as alternatives with the action "edit the alternative" at the block that points at the catalog', () => {
+    const { editor } = rig(source);
+    const findings = accessibilityFindings(
+      editor.problems(),
+      editor.view.state.doc,
+      editor.currentItem(),
+    );
+    const empty = findings.find((f) => f.ruleId === 'CAT-04');
+    expect(empty).toMatchObject({
+      object: 'alternative',
+      severity: 'warning',
+      catalogId: 'cat1',
+      support: 'transcript',
+      fixes: ['editAlternative'],
+      blocksExport: false,
+    });
+    expect(editor.view.state.doc.nodeAt(empty?.hostPos as number)?.textContent).toBe('Two');
+    const file = findings.find((f) => f.ruleId === 'CAT-03');
+    expect(file).toMatchObject({
+      object: 'alternative',
+      catalogId: 'cat1',
+      support: 'sign-language',
+      fixes: ['editAlternative'],
+    });
+  });
+
+  it('offers no action when no block points at the catalog (nowhere to open the dialog)', () => {
+    const { editor } = rig(source.replace(' data-catalog-idref="cat1"', ''));
+    const empty = accessibilityFindings(
+      editor.problems(),
+      editor.view.state.doc,
+      editor.currentItem(),
+    ).find((f) => f.ruleId === 'CAT-04');
+    expect(empty?.fixes).toEqual([]);
+  });
+});
+
 describe('Shift+F10 on a picture (kaart.md "Overige haken")', () => {
   const select = (editor: PageEditor) => {
     const pos = posOf(editor, 'image');

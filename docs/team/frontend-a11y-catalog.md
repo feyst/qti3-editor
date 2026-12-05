@@ -33,3 +33,18 @@ catalog buiten het item (stimulus, feedback, PCI); vrije `data-*` bewerken op en
 e2e: `apps/web/e2e/catalog.spec.ts` (Chromium + WebKit groen, axe licht/donker/forced colors).
 Bekende beperkingen: antwoorden en prompt van een interactie staan in de `xml`-attr van een atoom, niet in de PM-tekst, dus glossary
 werkt daar niet; geen pakketbestandenlijst in de shell (bestand = pad + type uit extensie); undo van item (catalog) en body (verwijzing) zijn twee stappen.
+
+## Ontwerpbesluit: alternatieven in prompt en antwoorden (volgende opdracht, punt 1)
+De tekst van een prompt of antwoord is een gewone `<input>` (platte tekst); een `span` erin maakt de rij alleen-lezen (`isPlainText`).
+Daarom staat `data-catalog-idref` op het element zelf (`qti-prompt`, `qti-simple-choice`, ...): alternatieven voor de hele prompt of het hele antwoord,
+niet voor een woord erin. Glossary en vertalen (woordgebonden) zijn daar niet; de alternatief-dialoog kan wel de kaarten glossary-on-screen en keyword-translation
+als platte tekst toevoegen. Code: `RowTarget`, `catalogRowAt`, `linkCatalogRow`, `withRowRef` in `catalogBody.ts`; `catalogRowEntries` in `catalogMenu.ts`,
+aangeroepen vanuit `view/interactions/menus.ts` (één regel, rij-menu van een kind). `unlinkCatalog` en `catalogRefCount` kijken ook in de xml van interacties.
+Test: `Catalog.test.tsx` (choice-antwoord, UI-naar-XML + XSD, verwijderen).
+
+## Tabel "Alternatives in this item" en Simulate PNP (opdracht frontend-overig, punt 2 en 3)
+
+- **Tabel**: `AlternativesDialog.tsx`, geopend via `[data-alternatives-open]` in de materialenregel; alle kaarten met waar ze gebruikt worden (`catalogUses`), filter "Show only" (stelt geen QTI in, dus geen control-id), Edit opent dezelfde dialoog als Shift+F10. Getest in `Catalog.test.tsx` en e2e.
+- **Simulate PNP**: `SimulateButton.tsx` (statusbalk) opent `SimulateDialog.tsx`; pure logica in `simulate.ts` (presets Nothing / Sign language + text-to-speech / Screen reader / Second language / Dyslexia, losse supports, "needs nothing from the author", wat verandert via `readAs` + `rp.formatModelMessage(change, readAsMessagesEn)`); teksten `simulateTexts.ts`. Schrijft niets naar het item, dus geen control-ids. Niet in preview/Citolab.
+- **Niet gedaan**: studentweergave is een lijst per blok (tekst, kaarten, voorleestekst, tools), geen inline weergave in de pagina; hoog-contrastplaatje en videoblok worden als kaartregel getoond.
+- **Volgende stap**: eventueel inline weergave; volledige e2e staat in de scratchpad `e2e-full.txt` (poort 4393).

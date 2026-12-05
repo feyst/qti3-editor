@@ -12,6 +12,7 @@ import { activeDoc } from '../store';
 import { createTestRuntime } from '../testing';
 import { CATALOG_VIEW_TEXTS } from './catalogTexts';
 import { CatalogSection } from './CatalogSection';
+import { SimulateButton } from './SimulateButton';
 import { MaterialsLine } from './MaterialsLine';
 
 // Validating against the ASI schema compiles it in WebAssembly the first time.
@@ -36,7 +37,13 @@ type XsdHelpers = {
 const helpers = import.meta.glob<XsdHelpers>('../../../../../packages/editor/test/helpers.ts');
 /** The sources of the catalog UI, to check that every text key they use exists. */
 const sources = import.meta.glob<string>(
-  ['./CatalogDialog.tsx', './CatalogSection.tsx', './Materials*.tsx', './LangPicker.tsx'],
+  [
+    './CatalogDialog.tsx',
+    './CatalogSection.tsx',
+    './Materials*.tsx',
+    './LangPicker.tsx',
+    './AlternativesDialog.tsx',
+  ],
   { query: '?raw', import: 'default', eager: true },
 );
 
@@ -72,8 +79,8 @@ function setup(text = 'The average speed is not the speed. Average speed again.'
   const xml = () => serializeItem(runtime.controller.page.currentItem(id) as ItemDocument);
   const view = (ui: ReactNode) => render(ui, { wrapper: ({ children }) => wrapper({ children }) });
   /** Runs the Shift+F10 entry with this id at the selection. */
-  const menu = (entryId: string) => {
-    const entry = editor.menuFor(0, null).find((e) => e.id === entryId);
+  const menu = (entryId: string, pos = 0, anchor: Element | null = null) => {
+    const entry = editor.menuFor(pos, anchor).find((e) => e.id === entryId);
     if (!entry) throw new Error(`no menu entry ${entryId}`);
     act(() => {
       entry.run();
@@ -339,6 +346,44 @@ describe(`Shift+F10 › alternatives for a paragraph (${CAT})`, () => {
   });
 });
 
+describe(`Shift+F10 on the prompt and the answers of a question (${CAT})`, () => {
+  it('an answer gets data-catalog-idref on its qti-simple-choice; the row stays editable; XSD-valid', async () => {
+    const t = setup('Which is fast?');
+    t.view(<Dialogs />);
+    expect(t.editor.run('insert.choice').ok).toBe(true);
+    let pos = -1;
+    t.editor.view.state.doc.forEach((n, offset) => {
+      if (n.type.name === 'interaction') pos = offset;
+    });
+    const dom = t.editor.view.nodeDOM(pos) as HTMLElement;
+    const rows = dom.querySelectorAll('.qe-ix-row');
+    expect(rows.length).toBeGreaterThan(1);
+    const input = rows[1]?.querySelector('input') as HTMLInputElement;
+    fireEvent.input(input, { target: { value: 'A cheetah' } });
+    t.menu('a11y.alternatives', pos, input);
+    t.change('catalog.alt.support', 'simplified-language-portions');
+    t.change('catalog.alt.text', 'A fast cat');
+    t.press('ok');
+    const xml = t.xml();
+    expect(xml).toMatch(/<qti-simple-choice [^>]*data-catalog-idref="alt-q\d+-a2"/);
+    expect(xml).toContain('A cheetah');
+    expect(xml.match(/<qti-catalog /g)).toHaveLength(1);
+    expect(await xsdErrors(xml)).toEqual([]);
+    // Removing the alternative takes the reference out of the question again.
+    t.menu('a11y.alternatives', pos, input);
+    fireEvent.click(
+      must(
+        [...document.querySelectorAll('button')].find((b) =>
+          b.textContent.startsWith('Edit Simpler'),
+        ),
+      ),
+    );
+    t.press('remove');
+    expect(t.xml()).not.toContain('data-catalog-idref');
+    expect(t.xml()).not.toContain('qti-catalog');
+  });
+});
+
 describe('Properties › Accessibility › Alternatives', () => {
   it('lists what the block and the word have and opens the dialogs', () => {
     const t = setup();
@@ -485,6 +530,81 @@ describe(`Materials (${MAT})`, () => {
       'Give the ruler a whole length.',
     );
     expect(t.xml()).not.toContain('qti-companion-materials-info');
+  });
+});
+
+describe('Alternatives in this item', () => {
+  it('lists every card with where it is used, filters on the kind and edits through the dialog', () => {
+    const t = setup();
+    t.view(
+      <>
+        <Dialogs />
+        <MaterialsLine doc={activeDoc(t.runtime.store.getState()) as never} />
+      </>,
+    );
+    t.select(5, 18);
+    t.menu('a11y.glossary');
+    change(t, 'catalog.glossary.definition', 'Def');
+    t.press('ok');
+    t.select(3);
+    t.menu('a11y.alternatives');
+    change(t, 'catalog.alt.support', 'transcript');
+    change(t, 'catalog.alt.text', 'Anna cycles.');
+    t.press('ok');
+    act(() => {
+      fireEvent.click(must(document.querySelector<HTMLElement>('[data-alternatives-open]')));
+    });
+    const rows = () => document.querySelectorAll('[data-alternatives-table] tbody tr');
+    expect(rows()).toHaveLength(2);
+    expect(document.querySelector('[data-alternatives-table]')?.textContent).toContain(
+      '“average speed” +1',
+    );
+    const filter = must(
+      document.querySelector<HTMLSelectElement>('[data-dialog-id="catalog-table"] select'),
+    );
+    fireEvent.change(filter, { target: { value: 'transcript' } });
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]?.textContent).toContain('Anna cycles.');
+    fireEvent.click(must(document.querySelector<HTMLElement>('[data-alternatives-table] button')));
+    expect(document.querySelector('[data-dialog-id="catalog-alternative"]')).not.toBeNull();
+    expect(t.control('catalog.alt.text').value).toBe('Anna cycles.');
+  });
+});
+
+describe('Simulate PNP', () => {
+  it('shows the cards of the chosen supports and the sentences of readAs', () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(5, 18);
+    t.menu('a11y.glossary');
+    change(t, 'catalog.glossary.definition', 'Def');
+    t.press('ok');
+    t.view(<SimulateButton doc={activeDoc(t.runtime.store.getState()) as never} />);
+    act(() => {
+      fireEvent.click(must(document.querySelector<HTMLElement>('[data-simulate-open]')));
+    });
+    expect(document.querySelector('[data-simulate-none]')).not.toBeNull();
+    act(() => {
+      fireEvent.click(
+        must(document.querySelector<HTMLElement>('[data-simulate-support="glossary-on-screen"]')),
+      );
+    });
+    expect(
+      document.querySelector('[data-simulate-card="glossary-on-screen"]')?.textContent,
+    ).toContain('Def');
+    expect(document.querySelector('[data-simulate-change="glossary-on-screen"]')).not.toBeNull();
+    act(() => {
+      fireEvent.click(
+        must(document.querySelector<HTMLElement>('[data-simulate-preset="screenReader"]')),
+      );
+    });
+    expect(document.querySelector('[data-simulate-spoken]')).not.toBeNull();
+    act(() => {
+      fireEvent.click(
+        must(document.querySelector<HTMLElement>('[data-simulate-preset="nothing"]')),
+      );
+    });
+    expect(document.querySelector('[data-simulate-card]')).toBeNull();
   });
 });
 

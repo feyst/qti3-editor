@@ -56,7 +56,8 @@ describe('the object menu of a block', () => {
   it('has move, edit, delete, Properties and Accessibility; Move up is off at the top', () => {
     const { page } = editor();
     const entries = page.menuFor(0, null);
-    expect(ids(entries)).toEqual([
+    // The accessibility entries of the block (ADR 0043) follow Properties.
+    expect(ids(entries).filter((id) => !id.startsWith('a11y.'))).toEqual([
       'moveUp',
       'moveDown',
       'editText',
@@ -64,6 +65,7 @@ describe('the object menu of a block', () => {
       'properties',
       'accessibility',
     ]);
+    expect(ids(entries).slice(-1)[0]).toMatch(/^a11y\./);
     expect(byId(entries, 'moveUp')).toMatchObject({
       disabled: true,
       reasonKey: 'editor.menu.reason.top',
@@ -83,7 +85,8 @@ describe('the answer menu of multiple choice', () => {
   it('lists the answer items, Mark correct sets the key', () => {
     const { page, pos, row } = setup();
     const entries = page.menuFor(pos, row);
-    expect(ids(entries)).toEqual([
+    // The row's accessibility entries (glossary in an answer, ADR 0043) come after the others.
+    expect(ids(entries).filter((id) => !id.startsWith('a11y.'))).toEqual([
       'markCorrect',
       'moveUp',
       'moveDown',

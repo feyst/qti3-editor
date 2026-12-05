@@ -24,4 +24,9 @@ export const SPEECH_TEXTS = {
   'editor.speech.done.soundsOff': 'Pronunciation removed.',
   'editor.speech.done.language': 'Language of “{{text}}” set to {{language}}.',
   'editor.speech.done.languageOff': 'Language of “{{text}}” removed.',
+  'editor.speech.voice.reads': 'The voice reads: “{{text}}”',
+  'editor.speech.voice.quiet': 'The voice does not read this.',
+  'editor.speech.voice.listen': 'Listen as written',
+  'editor.speech.voice.readBlock': 'Read aloud',
+  'editor.speech.voice.readBlockOf': 'Read aloud: {{text}}',
 } as const;
