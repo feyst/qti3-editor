@@ -241,6 +241,26 @@ export {
   type ResponseViolationKind,
 } from './response-validity';
 export {
+  checkTemplateTarget,
+  constraintVariablesWithoutDefault,
+  insertTemplateRule,
+  nestedTemplateConstraints,
+  TEMPLATE_TARGET_KINDS,
+  templateFormulaViolations,
+  templateReadableVariables,
+  templateRuleAllowedIn,
+  templateTargets,
+  type FormulaViolation,
+  type InsertResult,
+  type MissingDefault,
+  type RulePath,
+  type TargetCheck,
+  type TargetProblem,
+  type TemplateAssignmentRule,
+  type TemplateTarget,
+  type ValueType,
+} from './template-rules';
+export {
   contextUsers,
   pciContextVariables,
   QTI_CONTEXT,

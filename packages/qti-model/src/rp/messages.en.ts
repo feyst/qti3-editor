@@ -56,7 +56,7 @@ export const processingMessagesEn: Readonly<Record<string, string>> = {
   'rp.locked-value-unknown': '"{identifier}" is not a template variable; it cannot be locked.',
   'rp.session-closed': 'The item session has ended.',
   'rp.template-constraint-exhausted':
-    'The template constraint was not met after {attempts} attempts.',
+    'The template constraint was not met after {attempts} attempts. The declared defaults are used and the rules after the constraint still run.',
   'rp.template-unavailable': 'The template "{template}" is not available.',
   'rp.type-mismatch': '{element} needs {expected}.',
   'rp.undeclared-variable': 'The variable "{identifier}" is not declared.',

@@ -291,6 +291,12 @@ export interface TemplateProcessingResult {
   attempts: number;
   /** All attempts failed the constraints; the values are those of the last attempt. */
   constraintsFailed: boolean;
+  /**
+   * The maximum of passes (`policy.maxTemplateAttempts`, 100, ADR 0014). When `constraintsFailed`,
+   * the template variables hold their declared defaults and the rules after the constraint have
+   * still run with those (info§5.150).
+   */
+  maxAttempts: number;
   messages: ModelMessage[];
 }
 
@@ -331,6 +337,7 @@ export function runTemplateProcessing(
     defaults: Object.fromEntries(ctx.defaults),
     attempts: ctx.state.restarts + 1,
     constraintsFailed: ctx.state.exhausted,
+    maxAttempts: ctx.policy.maxTemplateAttempts,
     messages: ctx.messages,
   };
 }
