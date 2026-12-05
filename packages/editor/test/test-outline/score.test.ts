@@ -1,7 +1,7 @@
 // The Test score sheet on the standard test score (ADR 0046 §6, kaart.md §6). Spec: info§2.9
 // (outcome processing), info§7.39 (test variables, weight), info§5.157 (test feedback);
 // skipped items count in the maximum (ADR 0036). Every written test is checked against the XSD.
-import { parseItem, rp, validate, type XmlElement } from '@qti3-editor/qti-model';
+import { parseDocument, parseItem, rp, validate, type XmlElement } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { testOutline as T } from '../../src';
 import { validateXsd } from '../helpers';
@@ -53,6 +53,11 @@ const item = (id: string): XmlElement =>
 const ITEMS = Object.fromEntries(
   ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'].map((q) => [`${q}.xml`, item(q)]),
 );
+const SECTION_R = parseDocument(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-section xmlns="${NS}" identifier="R" title="Extra" visible="true">
+  <qti-assessment-item-ref identifier="q6" href="q6.xml"/>
+</qti-assessment-section>`).root;
+
 const written: Record<string, string> = {};
 function expectValid(doc: T.TestDocument): string {
   const xml = T.writeTestDocument(doc);
@@ -143,6 +148,27 @@ describe('test score', () => {
     ]);
     expect(run.outcomes['SCORE']).toMatchObject({ value: 1 });
     expect(run.outcomes['MAXSCORE']).toMatchObject({ value: 5 });
+  });
+
+  it('questions in a section file count in the maximum too (info§7.5)', () => {
+    let doc = T.setScore(open(), {
+      kind: 'sum',
+      weighted: false,
+      categories: [],
+      feedback: [],
+    }).doc;
+    doc = T.setRule(doc, at(doc, 'A'), 0, {
+      kind: 'branch-rule',
+      condition: { outcome: 'SCORE_A', op: 'lt', value: 2 },
+      target: 'C',
+    }).doc;
+    const run = rp.runTest(doc.root, {
+      items: ITEMS,
+      sections: { 'extra.xml': SECTION_R },
+      answer: (id) => (id === 'q1' ? 'right' : 'wrong'),
+    });
+    expect(run.items.find((i) => i.identifier === 'q6')?.status).toBe('skipped');
+    expect(run.outcomes['MAXSCORE']).toMatchObject({ value: 6 });
   });
 });
 
