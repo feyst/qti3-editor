@@ -324,6 +324,12 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'spec',
     specRef: ['info§2.7#Main2p7', 'info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures'],
   },
+  'TPL-03': {
+    severity: 'error',
+    category: 'spec',
+    specRef: ['info§5.150#Data_TemplateConstraint'],
+    correction: 'opmerking',
+  },
   'FB-01': {
     severity: 'warning',
     category: 'spec',

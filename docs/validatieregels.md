@@ -63,6 +63,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [RPT-02](#rpt-02) | Template én eigen regels | qti-response-processing | spec | warning | – |
 | [TPL-01](#tpl-01) | Templateregels schrijven naar de juiste soort variabele | qti-set-template-value, qti-set-correct-response, qti-set-default-value, qti-… | spec | error | – |
 | [TPL-02](#tpl-02) | Variabelereferentie in operatorattributen | operatorattributen van type IntegerOrVariableRef, FloatOrVariableRef, StringO… | spec | error | – |
+| [TPL-03](#tpl-03) | Template-constraint alleen direct in template processing | qti-template-constraint in qti-template-processing van een item | spec | error | opmerking |
 | [FB-01](#fb-01) | Feedback is te zien | qti-modal-feedback, qti-feedback-block, qti-feedback-inline, qti-test-feedback | spec | warning | – |
 | [ADAPT-01](#adapt-01) | Adaptief item zet completionStatus | qti-assessment-item[@adaptive='true'] | spec | warning | – |
 | [CAT-01](#cat-01) | data-catalog-idref wijst naar een catalog | elk element met @data-catalog-idref | spec | error | – |
@@ -654,6 +655,18 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: error
 - specRef: `info§2.7#Main2p7`, `info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures`
 - Bron: info-model
+
+## TPL-03
+
+**Template-constraint alleen direct in template processing.** qti-template-constraint staat alleen als direct kind van qti-template-processing: 'A qti-template-constraint may occur anywhere as a child of qti-template-processing. It may not be used as a child of any other element' (info §5.150). De XSD staat hem ook toe in qti-template-if, qti-template-else-if en qti-template-else (TemplateIfDType, TemplateElseDType); de spec is hier strenger. Een ingelezen geneste constraint blijft verliesvrij staan (ADR 0013) en krijgt deze melding; de editor zet zelf nooit een constraint in een tak (spec-brief stap 6 §4).
+
+- Context: qti-template-constraint in qti-template-processing van een item
+- Controle: `voor elke qti-template-constraint c: parent(c) ≠ qti-template-processing ⇒ error 'nested' op c (parameter: parent = lokale naam van de ouder).`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.150#Data_TemplateConstraint`
+- Bron: info-model
+- **Correctie (opmerking):** XSD-geldig (nagerekend met libxml2: constraint in qti-template-if is geldig); alleen de spec verbiedt het. Herstel door de auteur: de constraint naar het topniveau verplaatsen, direct na de buitenste qti-template-condition.
 
 ## FB-01
 

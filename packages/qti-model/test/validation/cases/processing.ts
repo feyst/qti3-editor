@@ -580,6 +580,34 @@ export const processingCases: RuleCase[] = [
     expect: ['undeclared', 'wrong-base-type', 'not-single'],
   },
   {
+    rule: 'TPL-03',
+    polarity: 'positive',
+    name: 'a constraint directly in the template processing',
+    xml: item(
+      tmpl('N') +
+        '<qti-template-processing><qti-set-template-value identifier="N"><qti-random-integer min="1" max="9"/></qti-set-template-value><qti-template-constraint><qti-gt><qti-variable identifier="N"/><qti-base-value base-type="integer">3</qti-base-value></qti-gt></qti-template-constraint></qti-template-processing>',
+    ),
+  },
+  {
+    rule: 'TPL-03',
+    polarity: 'negative',
+    name: 'a constraint inside a template-if and inside a template-else',
+    xml: item(
+      tmpl('N') +
+        '<qti-template-processing><qti-template-condition><qti-template-if><qti-is-null><qti-variable identifier="N"/></qti-is-null><qti-template-constraint><qti-gt><qti-variable identifier="N"/><qti-base-value base-type="integer">3</qti-base-value></qti-gt></qti-template-constraint></qti-template-if><qti-template-else><qti-template-constraint><qti-gt><qti-variable identifier="N"/><qti-base-value base-type="integer">3</qti-base-value></qti-gt></qti-template-constraint></qti-template-else></qti-template-condition></qti-template-processing>',
+    ),
+    expect: ['nested', 'nested'],
+  },
+  {
+    rule: 'TPL-03',
+    polarity: 'deviation',
+    name: 'a constraint may occur anywhere directly in the template processing, also after a condition (info§5.150)',
+    xml: item(
+      tmpl('N') +
+        '<qti-template-processing><qti-template-condition><qti-template-if><qti-is-null><qti-variable identifier="N"/></qti-is-null><qti-set-template-value identifier="N"><qti-random-integer min="1" max="9"/></qti-set-template-value></qti-template-if></qti-template-condition><qti-template-constraint><qti-gt><qti-variable identifier="N"/><qti-base-value base-type="integer">3</qti-base-value></qti-gt></qti-template-constraint></qti-template-processing>',
+    ),
+  },
+  {
     rule: 'FB-01',
     polarity: 'positive',
     name: 'feedback outcome that is set',

@@ -1062,6 +1062,25 @@
       "category": "spec"
     },
     {
+      "id": "TPL-03",
+      "title": "Template-constraint alleen direct in template processing",
+      "requirement": "qti-template-constraint staat alleen als direct kind van qti-template-processing: 'A qti-template-constraint may occur anywhere as a child of qti-template-processing. It may not be used as a child of any other element' (info §5.150). De XSD staat hem ook toe in qti-template-if, qti-template-else-if en qti-template-else (TemplateIfDType, TemplateElseDType); de spec is hier strenger. Een ingelezen geneste constraint blijft verliesvrij staan (ADR 0013) en krijgt deze melding; de editor zet zelf nooit een constraint in een tak (spec-brief stap 6 §4).",
+      "context": "qti-template-constraint in qti-template-processing van een item",
+      "check": "voor elke qti-template-constraint c: parent(c) ≠ qti-template-processing ⇒ error 'nested' op c (parameter: parent = lokale naam van de ouder).",
+      "severity": "error",
+      "specRef": [
+        "info§5.150#Data_TemplateConstraint"
+      ],
+      "source": [
+        "info-model"
+      ],
+      "correction": {
+        "kind": "opmerking",
+        "note": "XSD-geldig (nagerekend met libxml2: constraint in qti-template-if is geldig); alleen de spec verbiedt het. Herstel door de auteur: de constraint naar het topniveau verplaatsen, direct na de buitenste qti-template-condition."
+      },
+      "category": "spec"
+    },
+    {
       "id": "FB-01",
       "title": "Feedback is te zien",
       "requirement": "Feedback die aan een outcome hangt waaraan in de response processing nooit een waarde wordt toegekend, of aan een identifier die nooit wordt gezet, verschijnt nooit (show) of altijd (hide). De editor waarschuwt.",

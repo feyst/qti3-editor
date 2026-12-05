@@ -538,6 +538,17 @@ describe('validation rules (catalog cases)', () => {
       'TPL-02 negative: undeclared variable, float variable for an integer attribute, container variable',
     );
   });
+  it('[info§5.150#Data_TemplateConstraint] TPL-03 positive: a constraint directly in the template processing', () => {
+    runCase('TPL-03 positive: a constraint directly in the template processing');
+  });
+  it('[info§5.150#Data_TemplateConstraint] TPL-03 negative: a constraint inside a template-if and inside a template-else', () => {
+    runCase('TPL-03 negative: a constraint inside a template-if and inside a template-else');
+  });
+  it('[info§5.150#Data_TemplateConstraint] TPL-03 deviation: a constraint may occur anywhere directly in the template processing, also after a condition (info§5.150)', () => {
+    runCase(
+      'TPL-03 deviation: a constraint may occur anywhere directly in the template processing, also after a condition (info§5.150)',
+    );
+  });
   it('[info§5.93#Data_ModalFeedback | info§5.49#Data_FeedbackBlock | info§5.52#Data_FeedbackInline | info§5.157#Data_TestFeedback] FB-01 positive: feedback outcome that is set', () => {
     runCase('FB-01 positive: feedback outcome that is set');
   });

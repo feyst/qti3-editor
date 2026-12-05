@@ -402,6 +402,26 @@ function checkReference(
   }
 }
 
+/**
+ * TPL-03 (info§5.150#Data_TemplateConstraint): "It may not be used as a child of any other element"
+ * than `qti-template-processing`. The XSD allows a constraint inside `qti-template-if`,
+ * `qti-template-else-if` and `qti-template-else`; the spec does not. The element is kept as read
+ * (ADR 0013); the rule blocks export, never Save.
+ */
+export const TPL_03 = defineRule({
+  id: 'TPL-03',
+  scopes: ['item'],
+  messages: ['nested'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el, 'qti-template-constraint')) continue;
+      const parent = ctx.parent(el);
+      if (parent && !isQ(parent, 'qti-template-processing'))
+        report(el, 'nested', { parent: parent.name });
+    }
+  },
+});
+
 export const TPL_02 = defineRule({
   id: 'TPL-02',
   scopes: ['item', 'test'],

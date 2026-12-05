@@ -177,6 +177,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TPL-01.type-mismatch':
     'The variable "{identifier}" has type {expected}, but the expression gives {found}.',
   'validation.TPL-01.template-default-unknown': 'The item has no template variable "{identifier}".',
+  'validation.TPL-03.nested':
+    'A template constraint belongs directly in the template processing, not inside {parent}.',
   'validation.TPL-02.undeclared': 'The variable "{name}" used in {attribute} is not declared.',
   'validation.TPL-02.not-single':
     'The variable "{name}" used in {attribute} has cardinality {found}; it must be single.',
