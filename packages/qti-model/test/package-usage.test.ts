@@ -62,3 +62,35 @@ describe('itemsUsing and usageViews (ADR 0050, ADR 0051)', () => {
     ]);
   });
 });
+
+describe('parsedDocuments (a file is parsed once while its bytes stay the same)', () => {
+  it('returns the same document for the same bytes, and a new one for new bytes', () => {
+    const pkg = make();
+    const a = cp.parsedDocuments(pkg).get('a.xml');
+    expect(a).toBeDefined();
+    expect(cp.parsedDocuments(pkg).get('a.xml')).toBe(a);
+    cp.usageViews(pkg);
+    expect(cp.parsedDocuments(pkg).get('a.xml')).toBe(a);
+    pkg.files.set('a.xml', item('a2'));
+    const b = cp.parsedDocuments(pkg).get('a.xml');
+    expect(b).not.toBe(a);
+    expect(b?.root.attributes['identifier']).toBe('a2');
+    // the counts follow the edit
+    expect(cp.itemsUsing(pkg, 'stim.xml').count).toBe(0);
+  });
+
+  it('a package of 1500 files answers the views from one parse', () => {
+    const pkg = cp.createPackage({ identifier: 'P' });
+    for (let i = 0; i < 1500; i++)
+      cp.addFile(pkg, `i${String(i)}.xml`, item(`q${String(i)}`, '', '<p>x</p>'));
+    const t0 = performance.now();
+    cp.usageViews(pkg);
+    const first = performance.now() - t0;
+    const t1 = performance.now();
+    for (let i = 0; i < 10; i++) cp.usageViews(pkg);
+    const again = (performance.now() - t1) / 10;
+    expect(cp.usageViews(pkg)[0]?.count).toBe(1500);
+    // generous: a repeat is far cheaper than the first call
+    expect(again).toBeLessThan(first);
+  });
+});

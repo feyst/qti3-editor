@@ -1,7 +1,12 @@
 import type { XmlDocument } from '../xml/nodes';
-import { parseXml } from '../xml/parse';
-import { materialsOf, usedBy, type UsedByPackage, type UsedByTarget } from './used-by';
-import { bytesToText, documentReferences } from './package';
+import {
+  materialsOf,
+  parsedDocuments,
+  usedBy,
+  type UsedByPackage,
+  type UsedByTarget,
+} from './used-by';
+import { documentReferences } from './package';
 
 /**
  * Filtering the register by use and the counts next to each view (ADR 0050 package sheet, ADR 0051
@@ -21,7 +26,7 @@ export interface ItemsUsing {
 }
 
 export function itemsUsing(pkg: UsedByPackage, target: UsedByTarget): ItemsUsing {
-  const docs = parsed(pkg);
+  const docs = parsedDocuments(pkg);
   const all = [...docs].filter(([, d]) => d.root.name === ITEM_ROOT).map(([p]) => p);
   const using = usedBy({ documents: docs }, target).items;
   const set = new Set(using);
@@ -48,7 +53,7 @@ export interface UsageView {
  * points at (images, stylesheets...). A view with no items is left out, except `all`.
  */
 export function usageViews(pkg: UsedByPackage): UsageView[] {
-  const docs = parsed(pkg);
+  const docs = parsedDocuments(pkg);
   const source = { documents: docs };
   const items = [...docs].filter(([, d]) => d.root.name === ITEM_ROOT);
   const views: UsageView[] = [];
@@ -99,18 +104,4 @@ export function usageViews(pkg: UsedByPackage): UsageView[] {
     for (const m of documentReferences(d, p).media) if (!media.includes(m)) media.push(m);
   for (const m of media) add(`media:${m}`, 'media', usedBy(source, m).items, m);
   return views;
-}
-
-function parsed(pkg: UsedByPackage): ReadonlyMap<string, XmlDocument> {
-  if ('documents' in pkg) return pkg.documents;
-  const out = new Map<string, XmlDocument>();
-  for (const [path, bytes] of pkg.files) {
-    if (!path.endsWith('.xml')) continue;
-    try {
-      out.set(path, parseXml(bytesToText(bytes)));
-    } catch {
-      // unreadable XML is the validator's concern
-    }
-  }
-  return out;
 }

@@ -55,7 +55,12 @@ const isEmpty = (v: unknown): boolean =>
 
 const equal = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
-const rowName = (owner: MetadataOwner): string => (owner === 'manifest' ? '' : owner.resource);
+const rowName = (owner: MetadataOwner): string =>
+  owner === 'manifest'
+    ? ''
+    : owner.file === undefined
+      ? owner.resource
+      : `${owner.resource}:${owner.file}`;
 
 /** Sets the same {@link LomPatch} on every owner (md§2.7; impl§6.4). */
 export function setLomForRows(

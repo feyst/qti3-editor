@@ -23,19 +23,45 @@ export interface UsedBy {
 const ITEM_ROOT = 'qti-assessment-item';
 const STIMULUS_ROOT = 'qti-assessment-stimulus';
 
-/** The parsed QTI documents of a package by path; files that are not well-formed XML are skipped. */
-function documentsOf(pkg: UsedByPackage): ReadonlyMap<string, XmlDocument> {
+/**
+ * The parsed documents of a package by path; files that are not well-formed XML are skipped. A
+ * file is parsed once for as long as its bytes object is the same one: every edit of the package
+ * puts new bytes in `pkg.files` (the model never changes the bytes of a file in place), so a stale
+ * parse is not possible, and the sharing sheet, the register and the counts do not parse the
+ * package again for every view. The returned documents must not be changed.
+ */
+const parsedBytes = new WeakMap<Uint8Array, XmlDocument | null>();
+
+export function parsedDocuments(pkg: UsedByPackage): ReadonlyMap<string, XmlDocument> {
   if ('documents' in pkg) return pkg.documents;
   const out = new Map<string, XmlDocument>();
   for (const [path, bytes] of pkg.files) {
     if (!path.endsWith('.xml')) continue;
-    try {
-      out.set(path, parseXml(bytesToText(bytes)));
-    } catch {
-      // not our concern here: the validator reports unreadable XML
+    let doc = parsedBytes.get(bytes);
+    if (doc === undefined) {
+      try {
+        doc = parseXml(bytesToText(bytes));
+      } catch {
+        // not our concern here: the validator reports unreadable XML
+        doc = null;
+      }
+      parsedBytes.set(bytes, doc);
     }
+    if (doc) out.set(path, doc);
   }
   return out;
+}
+
+const referencesOf = new WeakMap<XmlDocument, Map<string, ReturnType<typeof documentReferences>>>();
+/** `documentReferences` of a document at a path, computed once per document and path. */
+function cachedReferences(doc: XmlDocument, path: string): ReturnType<typeof documentReferences> {
+  const byPath = referencesOf.get(doc) ?? new Map<string, ReturnType<typeof documentReferences>>();
+  referencesOf.set(doc, byPath);
+  const found = byPath.get(path);
+  if (found) return found;
+  const made = documentReferences(doc, path);
+  byPath.set(path, made);
+  return made;
 }
 
 /** The companion material elements of an item (`qti-companion-materials-info` children), by name. */
@@ -57,12 +83,12 @@ export function materialsOf(doc: XmlDocument): string[] {
  *   `qti-companion-materials-info`.
  */
 export function usedBy(pkg: UsedByPackage, target: UsedByTarget): UsedBy {
-  const docs = documentsOf(pkg);
+  const docs = parsedDocuments(pkg);
   const wanted = typeof target === 'string' ? normalisePackagePath(target) : undefined;
   const items: string[] = [];
   if (typeof target === 'string' && wanted === undefined) return { items, count: 0 };
   const refsOf = (path: string, doc: XmlDocument): Set<string> => {
-    const r = documentReferences(doc, path);
+    const r = cachedReferences(doc, path);
     return new Set([...r.documents, ...r.media]);
   };
   for (const [path, doc] of docs) {

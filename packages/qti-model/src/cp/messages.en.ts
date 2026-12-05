@@ -64,6 +64,10 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.duplicate-path': 'The package has the path "{path}" more than once; the last one is used.',
   'cp.name-too-long':
     'The name "{name}" is too long for some file systems (more than 255 bytes, or a path of more than 240 characters).',
+  'cp.lom-not-external':
+    'The resource "{resource}" keeps its metadata in the manifest or has no metadata file yet; a record in a file of its own is not added next to it.',
+  'cp.lom-language-exists':
+    'The resource "{resource}" has a metadata record in "{language}" already.',
   'cp.rename-empty': 'The name cannot be empty.',
   'cp.rename-forbidden-character':
     'The name "{name}" has a character that is not allowed in a file name ({characters}), or ends in a dot or a space.',

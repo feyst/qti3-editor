@@ -75,6 +75,7 @@ export {
   newLom,
   readCurriculumStandards,
   readLom,
+  addExternalLom,
   readLomRecords,
   setCurriculumStandards,
   setExternalLom,
@@ -82,12 +83,23 @@ export {
   type CurriculumGoal,
   type CurriculumStandards,
   type Localised,
+  type LomAnnotation,
+  type LomClassification,
+  type LomContributor,
   type LomFields,
+  type LomRelation,
   type LomPatch,
   type LomRecord,
   type MetadataOwner,
 } from './metadata';
-export { materialsOf, usedBy, type UsedBy, type UsedByPackage, type UsedByTarget } from './used-by';
+export {
+  materialsOf,
+  parsedDocuments,
+  usedBy,
+  type UsedBy,
+  type UsedByPackage,
+  type UsedByTarget,
+} from './used-by';
 export {
   itemsUsing,
   usageViews,
