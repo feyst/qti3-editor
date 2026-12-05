@@ -107,6 +107,7 @@ export {
   SCHEMA_SOURCE,
 } from './generated/schema';
 export { hasElementOnlyContent, typeChain } from './schema-info';
+export { childRanks, childOrder, insertInOrder, isInOrder, type ChildRanks } from './child-order';
 export {
   attributesOf,
   checkAttributeValue,
