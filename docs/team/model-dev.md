@@ -97,10 +97,11 @@ importeert nooit `@qti3-editor/conformance` (ADR 0017). `src` draait in browser 
 
 - `rp.evaluateTraced` (ADR 0034, "Evaluate formula"): waarde plus stap per (sub)expressie, operanden eerst; test/evaluate.test.ts.
 - `rp.drawTemplate(item, seed, opts)` en `rp.drawSet(item, {count, keep, startAt, lockedTemplateValues})` (ADR 0045 nr. 5, ADR 0014): trekkingen met templatewaarden, correcte antwoorden, attempts, constraintsFailed, `rightScore` ("A right answer scores"), `roundingTails`; dubbele trekking schuift naar de volgende seed; `next` voor "Draw again". Test: test/draws.test.ts. Nog geen antwoord van ontwerper-d of er velden ontbreken.
+- ADR 0046 slice 2 (ontwerper-b): `rp/section-score.ts` (findSectionScores, sectionScoreOutcome, sectionOfScoreOutcome, ensureSectionScore, pruneSectionScores, syncSectionScoreWeights, buildPathRule, readPathRule, setPathRule, jumpTargets, jumpSkips; puur, geven nieuwe boom; index telt pre-conditions en branch rules samen); `Decision` heeft nu index, occurrence, values, skipped, en `skippedBy`/`skipped` hebben index; `rp/test-run.ts` (runTest, outcomeRuleSets, wrongResponses). Tests: test/section-score.test.ts, test/test-run.test.ts. jumpSkips: EXIT_TEST noemt latere parts niet.
 - readAs: `aria-label` op spans (screen-reader vervangt inhoud).
 
 ## Volgende stap
-- Deel 3 (ADR 0046 slice 2, voor ontwerper-b): sectiescore-helpers (SCORE_<S> per ADR 0037 §2) en uitkomst per regel uit `createTestSession`; wacht op antwoord van ontwerper-b, bouw anders zelf op ADR 0037. Deel 2: velden uitbreiden op verzoek van ontwerper-d.
+- Deel 2: velden van `drawTemplate` uitbreiden op verzoek van ontwerper-d. Deel 3: reageren op feedback van ontwerper-b.
 - Af: `readAs`-conformancetests (`packages/conformance/src/read-as.test.ts`) op de BPIG-catalogusvoorbeelden
   en de data-ssml-voorbeelden uit de spec (voorbeeld 4 daar heeft een typefout, `&#x34;`; vastgelegd in de
   test). `readAs` leest `data-reading-type` op card-entries (impl§5.1.1), zoekt catalogs ook in

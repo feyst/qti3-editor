@@ -141,7 +141,12 @@ export interface ItemRecord {
   /** At least one attempt was processed (ADR 0036: skipped is not attempted). */
   readonly attempted: boolean;
   /** For a skipped item: what skipped it. */
-  readonly skippedBy?: { readonly rule: 'pre-condition' | 'branch-rule'; readonly owner: string };
+  readonly skippedBy?: {
+    readonly rule: 'pre-condition' | 'branch-rule';
+    readonly owner: string;
+    /** Position of the rule among the owner's pre-conditions and branch rules (document order). */
+    readonly index: number;
+  };
 }
 
 /** One evaluation of a pre-condition or branch rule. */
@@ -149,7 +154,18 @@ export interface Decision {
   readonly kind: 'pre-condition' | 'branch-rule';
   readonly owner: string;
   readonly ownerKind: 'part' | 'section' | 'item';
+  /** Occurrence of the owner (above 1 only for an item with `with-replacement`). */
+  readonly occurrence: number;
+  /**
+   * Position of the rule among the owner's `qti-pre-condition` and `qti-branch-rule` elements
+   * together, in document order (the same counting as `rp.setPathRule`).
+   */
+  readonly index: number;
   readonly result: boolean;
+  /** Values of the variables the condition read, at the moment it was evaluated. */
+  readonly values: Readonly<Record<string, Value>>;
+  /** Items this rule skipped (a jump, or a failed pre-condition). */
+  readonly skipped: ReadonlyArray<{ readonly identifier: string; readonly occurrence: number }>;
   readonly target?: string;
   /** What followed: `skip`, `jump`, `exit-section`, `exit-testpart`, `exit-test`, `ignored`. */
   readonly effect?: string;
@@ -174,6 +190,7 @@ export interface NavigationResult {
     readonly occurrence: number;
     readonly rule: 'pre-condition' | 'branch-rule';
     readonly owner: string;
+    readonly index: number;
   }>;
   readonly messages: readonly ModelMessage[];
 }
@@ -256,7 +273,7 @@ interface ItemRun {
   session?: ItemAttemptSession;
   pending?: Readonly<Record<string, Value>>;
   processed: boolean;
-  skippedBy?: { rule: 'pre-condition' | 'branch-rule'; owner: string };
+  skippedBy?: { rule: 'pre-condition' | 'branch-rule'; owner: string; index: number };
 }
 
 const ISC_BOOLEANS = {
@@ -573,7 +590,11 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     };
   };
 
-  const holds = (rule: XmlElement, context: string, messages: ModelMessage[]): boolean => {
+  const holds = (
+    rule: XmlElement,
+    context: string,
+    messages: ModelMessage[],
+  ): { result: boolean; values: Record<string, Value> } => {
     const trace = wrap(context);
     const ctx = createContext(test, {
       environment: environment(),
@@ -584,7 +605,23 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     if (ctx.trace) ctx.trace.phase = 'outcome';
     const result = evaluateRuleCondition(rule, ctx);
     messages.push(...ctx.messages);
-    return result;
+    // The variables the condition read, evaluated once more for the record (no side effects).
+    const values: Record<string, Value> = {};
+    const walk = (e: XmlElement): void => {
+      for (const c of e.children) {
+        if (c.kind !== 'element') continue;
+        const id = c.attributes['identifier'];
+        if (c.name === 'qti-variable' && id !== undefined && !(id in values)) {
+          values[id] = evaluate(
+            c,
+            createContext(test, { environment: environment(), outcomes: testOutcomes, random }),
+          );
+        }
+        walk(c);
+      }
+    };
+    walk(rule);
+    return { result, values };
   };
 
   const runOutcomeProcessingNow = (messages: ModelMessage[]): void => {
@@ -692,20 +729,48 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
     owner: string,
     skipped: Skipped[],
   ): void => {
+    // The rule that skips is the one decided last (a failed pre-condition, a jump).
+    const d = decisions[decisions.length - 1];
+    const index = d && d.owner === owner && d.kind === rule ? d.index : 0;
+    const done: Array<{ identifier: string; occurrence: number }> = [];
     for (const n of list) {
       const run = runOf(n);
       if (run.status !== 'pending') continue;
       run.status = 'skipped';
-      run.skippedBy = { rule, owner };
-      skipped.push({ identifier: n.id, occurrence: n.occurrence, rule, owner });
+      run.skippedBy = { rule, owner, index };
+      skipped.push({ identifier: n.id, occurrence: n.occurrence, rule, owner, index });
+      done.push({ identifier: n.id, occurrence: n.occurrence });
+    }
+    if (d && d.owner === owner && d.kind === rule && done.length > 0) {
+      decisions[decisions.length - 1] = { ...d, skipped: [...d.skipped, ...done] };
     }
   };
 
+  const ruleIndex = (owner: XmlElement, rule: XmlElement): number =>
+    owner.children
+      .filter(
+        (c): c is XmlElement =>
+          c.kind === 'element' &&
+          c.ns === QTI_ASI_NAMESPACE &&
+          (c.name === 'qti-pre-condition' || c.name === 'qti-branch-rule'),
+      )
+      .indexOf(rule);
+
   const decide = (owner: Node, messages: ModelMessage[]): Jump | undefined => {
     for (const rule of kids(owner.el, 'qti-branch-rule')) {
-      const result = holds(rule, `branch-rule:${owner.id}`, messages);
+      const { result, values } = holds(rule, `branch-rule:${owner.id}`, messages);
       const target = rule.attributes['target'] ?? '';
-      record({ kind: 'branch-rule', owner: owner.id, ownerKind: owner.kind, result, target });
+      record({
+        kind: 'branch-rule',
+        owner: owner.id,
+        ownerKind: owner.kind,
+        occurrence: owner.occurrence,
+        index: ruleIndex(owner.el, rule),
+        result,
+        values,
+        skipped: [],
+        target,
+      });
       if (!result) continue;
       const kind =
         target === 'EXIT_SECTION'
@@ -832,12 +897,16 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
         const failed =
           active &&
           rules.some((r) => {
-            const result = holds(r, `pre-condition:${n.id}`, messages);
+            const { result, values } = holds(r, `pre-condition:${n.id}`, messages);
             record({
               kind: 'pre-condition',
               owner: n.id,
               ownerKind: n.kind,
+              occurrence: n.occurrence,
+              index: ruleIndex(n.el, r),
               result,
+              values,
+              skipped: [],
               ...(result ? {} : { effect: 'skip' }),
             });
             return !result;
@@ -860,12 +929,16 @@ export function createTestSession(test: XmlElement, options: TestSessionOptions)
         const n = s.node;
         const rules = isLinear(n) ? kids(n.el, 'qti-pre-condition') : [];
         const failed = rules.some((r) => {
-          const result = holds(r, `pre-condition:${n.id}`, messages);
+          const { result, values } = holds(r, `pre-condition:${n.id}`, messages);
           record({
             kind: 'pre-condition',
             owner: n.id,
             ownerKind: 'item',
+            occurrence: n.occurrence,
+            index: ruleIndex(n.el, r),
             result,
+            values,
+            skipped: [],
             ...(result ? {} : { effect: 'skip' }),
           });
           return !result;

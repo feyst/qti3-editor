@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parseItem, parseXml, QTI_ASI_NAMESPACE, rp, type XmlElement } from '../src';
+
+const NS = QTI_ASI_NAMESPACE;
+const test = parseXml(
+  readFileSync(
+    join(__dirname, '../../../docs/besluiten/voorbeelden/0037-sectiescore-sprong.xml'),
+    'utf8',
+  ),
+).root;
+const itemXml = (id: string): XmlElement =>
+  parseItem(
+    `<qti-assessment-item xmlns="${NS}" identifier="${id}" title="t" time-dependent="false">
+    <qti-response-declaration identifier="R" cardinality="single" base-type="integer"><qti-correct-response><qti-value>4</qti-value></qti-correct-response></qti-response-declaration>
+    <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+    <qti-item-body><p>x</p></qti-item-body>
+    <qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier="R"/><qti-correct identifier="R"/></qti-match>
+      <qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">1</qti-base-value></qti-set-outcome-value></qti-response-if>
+      <qti-response-else><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">0</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing></qti-assessment-item>`,
+  ).root;
+const items = Object.fromEntries(
+  ['q01', 'q02', 'q03', 'q04', 'q05'].map((q) => [`items/${q}.xml`, itemXml(q)]),
+);
+const score = (o: Readonly<Record<string, rp.Value>>, id: string): unknown =>
+  (o[id] as rp.SingleValue | null)?.value;
+
+describe('runTest and the per-rule record of a session (ADR 0046 slice 2, ADR 0037 §2)', () => {
+  it('[ADR 0037 §2] a low section score jumps over B: decision with index, occurrence, values and skipped', () => {
+    const run = rp.runTest(test, {
+      items,
+      answer: (item) => (item === 'q01' ? 'right' : 'wrong'),
+    });
+    const d = run.decisions.find((x) => x.kind === 'branch-rule' && x.owner === 'S_A');
+    expect(d).toMatchObject({
+      index: 0,
+      occurrence: 1,
+      result: true,
+      effect: 'jump',
+      target: 'S_C',
+      skipped: [{ identifier: 'q04', occurrence: 1 }],
+    });
+    expect(score(d?.values ?? {}, 'SCORE_S_A')).toBe(1);
+    const q4 = run.items.find((i) => i.identifier === 'q04');
+    expect(q4).toMatchObject({
+      status: 'skipped',
+      skippedBy: { rule: 'branch-rule', owner: 'S_A', index: 0 },
+    });
+    expect(score(run.outcomes, 'SCORE')).toBe(1);
+  });
+
+  it('[ADR 0037 §2] enough points: no jump, B is presented', () => {
+    const run = rp.runTest(test, { items });
+    const d = run.decisions.find((x) => x.owner === 'S_A');
+    expect(d).toMatchObject({ result: false, skipped: [] });
+    expect(score(d?.values ?? {}, 'SCORE_S_A')).toBe(3);
+    expect(run.items.every((i) => i.status === 'presented')).toBe(true);
+  });
+
+  it('[info§2.9] the outcome trace gives, per top-level rule, what it set in the last run', () => {
+    const run = rp.runTest(test, { items, answer: () => 'right' });
+    expect(run.outcomeTrace.map((r) => r.ruleIndex)).toEqual([0, 1]);
+    expect(score(run.outcomeTrace[0]?.set ?? {}, 'SCORE_S_A')).toBe(3);
+    expect(score(run.outcomeTrace[1]?.set ?? {}, 'SCORE')).toBe(5);
+  });
+
+  it('skip moves on without a submission', () => {
+    const run = rp.runTest(test, { items, answer: () => 'skip' });
+    expect(run.items.every((i) => !i.attempted)).toBe(true);
+    expect(score(run.outcomes, 'SCORE')).toBe(0);
+  });
+});

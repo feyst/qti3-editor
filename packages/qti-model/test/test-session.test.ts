@@ -330,7 +330,7 @@ describe('test session: pre-conditions and branch rules (info§2.8.3, info§5.23
       ['b', 'skipped', false],
       ['c', 'presented', true],
     ]);
-    expect(s.items()[1]?.skippedBy).toEqual({ rule: 'pre-condition', owner: 'b' });
+    expect(s.items()[1]?.skippedBy).toEqual({ rule: 'pre-condition', owner: 'b', index: 0 });
     // 3 selected and a maximum of 3, but only 2 presented.
     expect(s.outcomes['SEL']).toEqual(flt(3));
     expect(s.outcomes['MAX']).toEqual(flt(3));
@@ -382,7 +382,7 @@ describe('test session: pre-conditions and branch rules (info§2.8.3, info§5.23
         .filter((i) => i.status === 'skipped')
         .map((i) => i.identifier),
     ).toEqual(['b', 'c']);
-    expect(s.items()[1]?.skippedBy).toEqual({ rule: 'branch-rule', owner: 'a' });
+    expect(s.items()[1]?.skippedBy).toEqual({ rule: 'branch-rule', owner: 'a', index: 0 });
     const toSection = testOf(
       part(
         'P',
@@ -539,7 +539,7 @@ describe('test session: pre-conditions and branch rules (info§2.8.3, info§5.23
     expect(jump.s.items().find((i) => i.identifier === 'q04')).toMatchObject({
       status: 'skipped',
       attempted: false,
-      skippedBy: { rule: 'branch-rule', owner: 'S_A' },
+      skippedBy: { rule: 'branch-rule', owner: 'S_A', index: 0 },
     });
     const stay = run({ q01: 'A', q02: 'A', q03: 'B' });
     expect(stay.order).toEqual(['q01', 'q02', 'q03', 'q04', 'q05']);
