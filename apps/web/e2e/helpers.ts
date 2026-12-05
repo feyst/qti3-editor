@@ -79,7 +79,7 @@ export async function runCommand(
   const options = page.getByRole('option');
   await expect(options.first()).toBeVisible();
   const at = await options.evaluateAll((els) =>
-    els.findIndex((el) => (el.textContent ?? '').includes('Command ·')),
+    els.findIndex((el) => el.textContent.includes('Command ·')),
   );
   for (let i = 0; i < Math.max(at, 0); i += 1) await press(page, 'ArrowDown');
   await press(page, 'Enter');
