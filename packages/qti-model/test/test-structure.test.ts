@@ -219,6 +219,114 @@ describe('printed variable of a rubric block (info§5.130, info§5.160)', () => 
   });
 });
 
+describe('content of rubric blocks and test feedback (info§5.130, info§5.157)', () => {
+  const para = (t: string): XmlElement => ({
+    kind: 'element',
+    name: 'p',
+    prefix: null,
+    ns: NS,
+    namespaces: {},
+    attributes: {},
+    children: [{ kind: 'text', value: t }],
+  });
+  const textOf = (nodes: readonly unknown[]): string =>
+    JSON.stringify(nodes)
+      .match(/"value":"([^"]*)"/g)
+      ?.join('|') ?? '';
+
+  it('[info§5.130] reads and replaces the children of the content body of a rubric block; XSD-valid', async () => {
+    const t0 = rp.addRubricBlock(test, 'S_A', ['candidate']);
+    expect(rp.rubricBlockContent(t0, 'S_A', 0)).toHaveLength(1);
+    const t = rp.setRubricBlockContent(t0, 'S_A', 0, [para('Read the text'), para('Then answer')]);
+    expect(textOf(rp.rubricBlockContent(t, 'S_A', 0))).toBe(
+      '"value":"Read the text"|"value":"Then answer"',
+    );
+    expect(rp.readRubricBlocks(t)[0]?.views).toEqual(['candidate']);
+    expect(rp.rubricBlockContent(t0, 'S_A', 0)).toHaveLength(1); // pure
+    await expectValid(t);
+    expect(rp.rubricBlockContent(t, 'S_A', 5)).toEqual([]);
+    expect(rp.setRubricBlockContent(t, 'S_A', 5, [])).toBe(t);
+  });
+
+  it('[info§5.157] reads and replaces the content of a test feedback; the body is made when missing; XSD-valid', async () => {
+    const entry = {
+      identifier: 'F1',
+      outcomeIdentifier: 'FB',
+      access: 'atEnd',
+      showHide: 'show',
+      partId: null,
+    } as const;
+    const t0 = rp.setTestFeedback(test, entry);
+    const t = rp.setTestFeedbackContent(t0, 'F1', [para('Well done')]);
+    expect(textOf(rp.testFeedbackContent(t, 'F1'))).toBe('"value":"Well done"');
+    await expectValid(t);
+    const bare = structuredClone(t0);
+    const fb = bare.children.find(
+      (c) => c.kind === 'element' && c.name === 'qti-test-feedback',
+    ) as XmlElement;
+    fb.children = [];
+    expect(rp.testFeedbackContent(bare, 'F1')).toEqual([]);
+    const made = rp.setTestFeedbackContent(bare, 'F1', [para('New')]);
+    expect(textOf(rp.testFeedbackContent(made, 'F1'))).toBe('"value":"New"');
+    await expectValid(made);
+    expect(rp.setTestFeedbackContent(t, 'nope', [])).toBe(t);
+  });
+
+  it('[info§5.157] renameTestFeedback keeps content and part, follows the rule that sets the outcome', async () => {
+    const withScore = rp.writeTestScore(test, {
+      kind: 'sum',
+      weighted: false,
+      categories: [],
+      feedback: [
+        {
+          threshold: 5,
+          identifier: 'FB_5',
+          title: 'Good',
+          access: 'atEnd',
+          partId: 'P1',
+          showHide: 'show',
+        },
+        {
+          threshold: 0,
+          identifier: 'FB_0',
+          title: '',
+          access: 'atEnd',
+          partId: null,
+          showHide: 'show',
+        },
+      ],
+    });
+    const filled = rp.setTestFeedbackContent(withScore, 'FB_5', [para('Great')]);
+    const renamed = rp.renameTestFeedback(filled, 'FB_5', 'GOOD');
+    expect(
+      rp.readTestFeedback(renamed).map((f) => [f.identifier, f.partId, f.title ?? '']),
+    ).toEqual([
+      ['GOOD', 'P1', 'Good'],
+      ['FB_0', null, ''],
+    ]);
+    expect(textOf(rp.testFeedbackContent(renamed, 'GOOD'))).toBe('"value":"Great"');
+    expect(rp.readTestScore(renamed)?.feedback.map((f) => f.identifier)).toEqual(['GOOD', 'FB_0']);
+    await expectValid(renamed);
+  });
+
+  it('[info§5.157] renameTestFeedback refuses a taken, unknown or invalid identifier', () => {
+    const entry = {
+      outcomeIdentifier: 'FB',
+      access: 'atEnd',
+      showHide: 'show',
+      partId: null,
+    } as const;
+    const t = rp.setTestFeedback(rp.setTestFeedback(test, { ...entry, identifier: 'A' }), {
+      ...entry,
+      identifier: 'B',
+    });
+    expect(rp.renameTestFeedback(t, 'A', 'B')).toBe(t);
+    expect(rp.renameTestFeedback(t, 'X', 'Y')).toBe(t);
+    expect(rp.renameTestFeedback(t, 'A', '1 bad')).toBe(t);
+    expect(rp.renameTestFeedback(t, 'A', 'A')).toBe(t);
+  });
+});
+
 describe('copyIntoTest (ADR 0046; TEST-04, TEST-07)', () => {
   const section = parseXml(
     `<qti-assessment-section xmlns="${NS}" identifier="Sec" title="Shared" visible="true">

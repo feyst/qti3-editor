@@ -112,6 +112,85 @@ export function removeTestFeedback(test: XmlElement, identifier: string): XmlEle
   return next;
 }
 
+/** The `qti-content-body` of an element, if it has one. */
+const bodyOf = (el: XmlElement | undefined): XmlElement | undefined =>
+  el ? kids(el, 'content-body')[0] : undefined;
+
+/** Puts `nodes` into the `qti-content-body` of `el`, making it when it is missing. */
+function setBody(el: XmlElement, nodes: readonly XmlNode[]): void {
+  const copy = clone([...nodes]);
+  const body = bodyOf(el);
+  if (body) body.children = copy;
+  else insertInOrder(el, mk('content-body', {}, copy));
+}
+
+const findFeedback = (test: XmlElement, identifier: string): XmlElement | undefined =>
+  feedbackEls(test).find((f) => attr(f.el, 'identifier') === identifier)?.el;
+
+/**
+ * The content of a test feedback: the children of its `qti-content-body` (info§5.157; the body is
+ * optional, so a feedback without one has no content). Empty for an unknown identifier.
+ */
+export function testFeedbackContent(test: XmlElement, identifier: string): readonly XmlNode[] {
+  return bodyOf(findFeedback(test, identifier))?.children ?? [];
+}
+
+/** Replaces the content of a test feedback; the body is made when it is missing. */
+export function setTestFeedbackContent(
+  test: XmlElement,
+  identifier: string,
+  nodes: readonly XmlNode[],
+): XmlElement {
+  const next = clone(test);
+  const el = findFeedback(next, identifier);
+  if (!el) return test;
+  setBody(el, nodes);
+  return next;
+}
+
+const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
+
+/**
+ * Renames a test feedback and keeps its content. The outcome rules that name the feedback by its
+ * identifier follow: an identifier `base-value` in a `qti-set-outcome-value` of the feedback's
+ * outcome, and in a rule condition that reads that outcome, so the feedback still shows. Returns
+ * the test unchanged when `from` is unknown, `to` is not an identifier or another test feedback
+ * already has it.
+ */
+export function renameTestFeedback(test: XmlElement, from: string, to: string): XmlElement {
+  if (from === to || !IDENTIFIER.test(to)) return test;
+  const next = clone(test);
+  const el = findFeedback(next, from);
+  if (!el || findFeedback(next, to)) return test;
+  el.attributes['identifier'] = to;
+  const outcome = attr(el, 'outcome-identifier');
+  const follow = (root: XmlElement): void => {
+    for (const e of [root, ...allElements(root)]) {
+      if (
+        isQ(e, 'base-value') &&
+        attr(e, 'base-type') === 'identifier' &&
+        e.children.length === 1 &&
+        e.children[0]?.kind === 'text' &&
+        e.children[0].value.trim() === from
+      ) {
+        e.children = [text(to)];
+      }
+    }
+  };
+  const reads = (e: XmlElement): boolean =>
+    allElements(e).some((x) => isQ(x, 'variable') && attr(x, 'identifier') === outcome);
+  for (const op of kids(next, 'outcome-processing')) {
+    for (const e of allElements(op)) {
+      if (isQ(e, 'set-outcome-value') && attr(e, 'identifier') === outcome) follow(e);
+      if ((isQ(e, 'outcome-if') || isQ(e, 'outcome-else-if')) && reads(kids(e)[0] ?? e)) {
+        const cond = kids(e)[0];
+        if (cond) follow(cond);
+      }
+    }
+  }
+  return next;
+}
+
 export interface TestFeedbackState {
   /** Outcome values now (test outcomes). */
   readonly outcomes: Readonly<Record<string, Value>>;
@@ -265,6 +344,36 @@ export function addRubricBlock(
   ]);
   setAttr(el, 'use', use);
   insertInOrder(owner, el);
+  return next;
+}
+
+/**
+ * The content of a rubric block: the children of its `qti-content-body` (info§5.130). Empty for an
+ * unknown block.
+ */
+export function rubricBlockContent(
+  test: XmlElement,
+  ownerId: string | null,
+  index: number,
+): readonly XmlNode[] {
+  const owner = ownerOf(test, ownerId);
+  return bodyOf(owner ? kids(owner, 'rubric-block')[index] : undefined)?.children ?? [];
+}
+
+/** Replaces the content of rubric block number `index` of the owner. */
+export function setRubricBlockContent(
+  test: XmlElement,
+  ownerId: string | null,
+  index: number,
+  nodes: readonly XmlNode[],
+): XmlElement {
+  const next = clone(test);
+  const owner = ownerOf(next, ownerId);
+  const el = owner ? kids(owner, 'rubric-block')[index] : undefined;
+  if (!el) return test;
+  const body = bodyOf(el);
+  if (body) body.children = clone([...nodes]);
+  else el.children.unshift(mk('content-body', {}, clone([...nodes])));
   return next;
 }
 
