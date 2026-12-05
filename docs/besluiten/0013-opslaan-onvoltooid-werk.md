@@ -14,3 +14,38 @@ Datum: 2026-11-26 · Status: besloten (team, op advies van de jury)
 
 **Test:** conformiteitstest "opslaan met open problemen geeft XSD-geldige output"
 (eigenaar: conformance-tester).
+
+## Aanvulling 2026-12-05: inhoud die al ongeldig binnenkwam
+
+Besluit van de lead, op voorstel van de spec-analist (review van ADR 0051, herstelpunt 4).
+
+**Aanleiding.** Een pakket of item van elders kan bij binnenkomst al XSD-ongeldig zijn, terwijl de
+editor de inhoud wel kan lezen. Een voorbeeld is een element uit een andere namespace in
+`imscp:file/imscp:metadata`. De CP 3.0.1-XSD heeft daar `##other` met `processContents="strict"`
+("the schema must be imported"). Zonder het schema van dat element is het bestand ongeldig.
+Verliesvrij bewaren en "Save schrijft altijd XSD-geldige QTI" gaan dan niet samen.
+
+**Besluit (optie a).**
+1. **Verliesvrij.** Inhoud die al ongeldig binnenkwam, blijft bewaard en Save schrijft haar terug
+   zoals ze was. De editor gooit niets stil weg.
+2. **Duidelijk gemeld.**
+   - Het aankomstverslag noemt het bij openen.
+   - De problemenlijst toont het als **XSD-fout**, op het element, met de oplossing *Remove*.
+   - Na een Save met zo'n fout zegt de statusbalk dat het bestand ongeldige inhoud van elders
+     bevat.
+3. **Export geblokkeerd.** "Export for delivery" en "Check package" blijven geblokkeerd tot het is
+   opgelost, zoals bij elke fout.
+4. **Alleen voor inhoud van elders.**
+   - Wat de editor zelf maakt of wijzigt, moet altijd XSD-geldig zijn. Daar geldt deze uitzondering
+     nooit voor.
+   - Ook als de auteur een element bewerkt dat ongeldige inhoud van elders bevat: de editor schrijft
+     de bewerking zelf geldig. Alleen het ongewijzigde, ongeldige deel blijft zoals het was.
+5. **De regel hierboven blijft staan voor alles wat de editor zelf maakt:** "Save wordt nooit
+   geblokkeerd en schrijft altijd XSD-geldige QTI".
+
+**Gevolgen.**
+- model-dev: het model moet ongeldige inhoud van elders kunnen dragen en terugschrijven, met een
+  markering "van elders, ongeldig", zodat de validatie het als XSD-fout met *Remove* meldt.
+- conformance-tester: de test "opslaan met open problemen geeft XSD-geldige output" geldt voor
+  inhoud die de editor maakt. Een tweede test: een ongeldig binnengekomen bestand komt na openen en
+  Save inhoudelijk gelijk terug (gelijk na c14n), en het ongeldige deel staat als XSD-fout in de lijst.

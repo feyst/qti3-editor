@@ -134,8 +134,10 @@
 
 - Review ADR 0050/0051 (2026-12-05): 0050 herstel 7 (stimulus-body: alleen HTML-blokken, MathML,
   audio, video, xi:include); 0051 herstel 4 (file/metadata strict ##other: bewaren + XSD-fout met
-  Remove, export geblokkeerd) en beslispunt 4 (spatie in naam → %20 in xs:anyURI). Open bij lead:
-  verhouding tot ADR 0013 "Save schrijft altijd XSD-geldig" bij ongeldige invoer.
+  Remove, export geblokkeerd) en beslispunt 4 (spatie in naam → %20 in xs:anyURI).
+
+- ADR 0013 aanvulling (2026-12-05, besluit lead optie a): ongeldig binnengekomen inhoud verliesvrij
+  bewaren en terugschrijven, XSD-fout met Remove, export geblokkeerd; nooit voor eigen output.
 
 **Bezig**: niets.
 
