@@ -35,8 +35,12 @@
  *    Outcome processing starts from the declared defaults every time (info§2.9).
  * 5. Item session control (info§7.19): the nearest level that specifies an attribute decides, per
  *    attribute (item, then its sections, then the part). `max-attempts` goes to the item session
- *    (absent: 1; 0: unlimited; ignored for an adaptive item). `allow-skipping="false"` stops `next`
- *    on an item that was not submitted, in an individual part. `show-feedback`, `allow-review`,
+ *    (absent: 1; 0: unlimited; ignored for an adaptive item). `allow-skipping="false"` (info§7.19.6,
+ *    individual parts only) refuses a `submit` in which every response variable is NULL or at its
+ *    default (`rp.skipping-not-allowed`, no attempt is made, the item can still be answered) and
+ *    stops `next` on an item that was not submitted. An item without response variables cannot be
+ *    skipped, so nothing blocks it (the spec says "by definition ... cannot be skipped"; read as:
+ *    the rule does not apply). `show-feedback`, `allow-review`,
  *    `show-solution`, `allow-comment` and `validate-responses` are reported in the position for the
  *    player and not enforced here.
  * 6. Time limits (info§2.8.5, info§7.40, impl§4.3). They are always data (`position.timeLimits`).
@@ -46,8 +50,11 @@
  *    set or jump the clock. The time of the test runs from the start of the session to its end;
  *    of a part or section while the candidate is in it (also on a navigation screen, impl§4.3); of
  *    an item while it is presented. Elapsed time is read per call, there are no timers; `time()`
- *    reports it. `options.timeFactor` (default 1) scales every min-time and max-time for the
- *    clock (PNP, info§2.8.5). Durations are readable in outcome processing: `duration` (test) and
+ *    reports it. `options.extraTime` (PNP additional testing time, impl§5.2.4, info§2.8.5)
+ *    changes the max-time on the clock side: `multiplier` scales every max-time (impl§5.2.4: the
+ *    number multiplies the original time), `fixedMinutes` is added to the max-time of the test
+ *    (only the test has the "total testing time"), `unlimited` stops max-time from being enforced
+ *    at any level. min-time is never changed. Durations are readable in outcome processing: `duration` (test) and
  *    `PART.duration` / `SECTION.duration` (impl§4.3). An item attempt without own `duration` gets
  *    the time since it was presented or last submitted.
  *    From the spec: the controlled time of an item is its duration (info§2.2.2.2); `max-time` is
@@ -89,9 +96,16 @@ import { createContext, evaluateRuleCondition, runOutcomeProcessing } from './pr
 import { createTestEnvironment, type ItemSession as EnvironmentItem } from './test-environment';
 import type { TestEnvironment } from './context';
 import type { TraceEvent, TraceSink } from './trace';
-import { float, type Value } from './value';
+import { readDeclarations, type Declaration } from './declarations';
+import { float, valueEquals, type Value } from './value';
 
 // ---- public types ---------------------------------------------------------------------------
+
+/** PNP additional testing time (impl§5.2.4: `time-multiplier`, `fixed-minutes`, `unlimited`). */
+export type ExtraTime =
+  | { readonly multiplier: number }
+  | { readonly fixedMinutes: number }
+  | { readonly unlimited: true };
 
 export interface TestSessionOptions {
   /** The item documents (`qti-assessment-item` elements) by the `href` of the item reference. */
@@ -112,13 +126,15 @@ export interface TestSessionOptions {
    */
   now?: () => number;
   /**
-   * Factor for every `min-time` and `max-time` of the test, default 1. For a candidate whose
-   * Personal Needs and Preferences extend the time (info§2.8.5: "the durations may be changed
-   * depending on the relevant accessibility values"), e.g. 1.25 for 25% extra time. Only the
-   * clock side is scaled; `position.timeLimits` keep the declared values, `time()` reports the
-   * effective ones. A value that is not a positive finite number counts as 1.
+   * Additional testing time of the candidate (PNP `additional-testing-time`, impl§5.2.4;
+   * info§2.8.5: "the durations may be changed depending on the relevant accessibility values").
+   * Only `max-time` changes, on the clock side: `multiplier` multiplies every max-time (1.5 turns
+   * 60 minutes into 90), `fixedMinutes` is added to the max-time of the test, `unlimited` means no
+   * max-time is enforced. `min-time` stays as declared. `position.timeLimits` keep the declared
+   * values, `time()` reports the effective ones. A `multiplier` or `fixedMinutes` that is not a
+   * positive finite number is ignored.
    */
-  timeFactor?: number;
+  extraTime?: ExtraTime;
   /**
    * Fragments (by `href`) for the `xi:include` elements of the test, its sections and its items
    * (info§6.4.23, xinclude.ts): whole sections, items and rules can be included. Followed before
@@ -839,23 +855,23 @@ export function createTestSession(
     })),
   ];
 
-  const factor =
-    options.timeFactor !== undefined &&
-    Number.isFinite(options.timeFactor) &&
-    options.timeFactor > 0
-      ? options.timeFactor
-      : 1;
+  const extra = options.extraTime;
+  const positive = (n: number): boolean => Number.isFinite(n) && n > 0;
 
-  /** The limits of a level; `effective` scales them with `options.timeFactor` (the clock side). */
+  /** The limits of a level; `effective` applies `options.extraTime` to max-time (the clock side). */
   const limitOf = (lv: LevelRef, effective = false): TimeLimit | undefined => {
     const t = first(lv.el, 'qti-time-limits');
     if (!t) return undefined;
     const num = (v: string | undefined): number | undefined =>
       v !== undefined && v.trim() !== '' && !Number.isNaN(Number(v)) ? Number(v) : undefined;
-    const scale = (v: number | undefined): number | undefined =>
-      v === undefined || !effective ? v : v * factor;
-    const min = scale(num(t.attributes['min-time']));
-    const max = scale(num(t.attributes['max-time']));
+    const extend = (v: number | undefined): number | undefined => {
+      if (v === undefined || !effective || !extra) return v;
+      if ('unlimited' in extra) return undefined;
+      if ('multiplier' in extra) return positive(extra.multiplier) ? v * extra.multiplier : v;
+      return lv.level === 'test' && positive(extra.fixedMinutes) ? v + extra.fixedMinutes * 60 : v;
+    };
+    const min = num(t.attributes['min-time']);
+    const max = extend(num(t.attributes['max-time']));
     return {
       level: lv.level,
       identifier: lv.id,
@@ -1414,6 +1430,15 @@ export function createTestSession(
         }
       }
       const itemSession = ensureSession(cur);
+      if (!isSimultaneous(cur) && !controlOf(cur).allowSkipping && skips(cur, responses)) {
+        // info§7.19.6: with allow-skipping false the item cannot be submitted without a response.
+        return {
+          attempt: null,
+          outcomes: testOutcomes,
+          messages: [{ code: 'rp.skipping-not-allowed', params: { item: cur.id } }],
+          canRetry: true,
+        };
+      }
       if (isSimultaneous(cur)) {
         run.pending = responses;
         return {
@@ -1475,6 +1500,7 @@ export function createTestSession(
       if (
         !isSimultaneous(cur) &&
         !control.allowSkipping &&
+        responseIds(cur).length > 0 &&
         !(run.session && run.session.attempts.length > 0)
       ) {
         return result(skipped, [{ code: 'rp.skipping-not-allowed', params: { item: cur.id } }]);
@@ -1568,6 +1594,28 @@ export function createTestSession(
       dryMode = false;
     }
     return dryLanding ?? -1;
+  }
+
+  /** The response variables of the item behind `n`. */
+  function responseDeclarations(n: Node): Declaration[] {
+    const item = options.items[n.href ?? ''];
+    return item
+      ? [...readDeclarations(item, []).values()].filter((d) => d.kind === 'response')
+      : [];
+  }
+  const responseIds = (n: Node): string[] => responseDeclarations(n).map((d) => d.identifier);
+
+  /**
+   * Skipped (info§7.19.6): every response variable is submitted with its default value or NULL.
+   * An item without response variables is never skipped: there is nothing to answer.
+   */
+  function skips(n: Node, responses: Readonly<Record<string, Value>>): boolean {
+    const decls = responseDeclarations(n);
+    if (decls.length === 0) return false;
+    return decls.every((d) => {
+      const v = responses[d.identifier] ?? null;
+      return v === null || valueEquals(v, d.defaultValue);
+    });
   }
 
   /**

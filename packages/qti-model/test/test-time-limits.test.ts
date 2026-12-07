@@ -447,16 +447,22 @@ describe('min-time is checked against the real next step, branch rules included 
   });
 });
 
-describe('PNP time factor (info§2.8.5)', () => {
-  const build = (factor?: number): ReturnType<typeof timed> => {
+describe('PNP additional testing time (impl§5.2.4, info§2.8.5)', () => {
+  const build = (extraTime?: rp.ExtraTime): ReturnType<typeof timed> => {
     let t = 0;
     const s = rp.createTestSession(
-      testOf(part('P', section('A', ref('q1', '', limits('min-time="10" max-time="20"'))))),
-      {
-        items: itemsFor(['q1']),
-        now: () => t,
-        ...(factor === undefined ? {} : { timeFactor: factor }),
-      },
+      testOf(
+        limits('max-time="100"') +
+          part(
+            'P',
+            section(
+              'A',
+              ref('q1', '', limits('min-time="10" max-time="20"')),
+              limits('max-time="40"'),
+            ),
+          ),
+      ),
+      { items: itemsFor(['q1']), now: () => t, ...(extraTime ? { extraTime } : {}) },
     );
     return {
       s,
@@ -465,21 +471,111 @@ describe('PNP time factor (info§2.8.5)', () => {
       },
     };
   };
-  it('scales min-time and max-time for the clock and reports the effective values', () => {
-    const { s, at } = build(1.5);
-    expect(level(s, 'item')).toMatchObject({ minTime: 15, maxTime: 30 });
+  const max = (s: rp.TestSession, l: string): number | undefined =>
+    s.time().levels.find((x) => x.level === l)?.maxTime;
+  it('a multiplier scales max-time on every level and leaves min-time alone (impl§5.2.4)', () => {
+    const { s, at } = build({ multiplier: 1.5 });
+    expect([max(s, 'test'), max(s, 'section'), max(s, 'item')]).toEqual([150, 60, 30]);
+    expect(level(s, 'item')?.minTime).toBe(10);
     at(29);
     expect(level(s, 'item')?.state).toBe('running');
     at(31);
     expect(level(s, 'item')?.state).toBe('expired');
   });
-  it('keeps the declared values in position.timeLimits', () => {
-    expect(build(2).s.position?.timeLimits[0]).toMatchObject({ minTime: 10, maxTime: 20 });
+  it('fixed minutes are added to the max-time of the test only', () => {
+    const { s } = build({ fixedMinutes: 15 });
+    expect([max(s, 'test'), max(s, 'section'), max(s, 'item')]).toEqual([1000, 40, 20]);
   });
-  it('is 1 by default and for a value that is not a positive number', () => {
-    for (const f of [undefined, 0, -2, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(level(build(f).s, 'item'), String(f)).toMatchObject({ minTime: 10, maxTime: 20 });
+  it('unlimited: no max-time is enforced at any level, however late', () => {
+    const { s, at } = build({ unlimited: true });
+    expect([max(s, 'test'), max(s, 'section'), max(s, 'item')]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    at(100000);
+    expect(s.position?.locked).toBeUndefined();
+    expect(s.submit(RIGHT).attempt).not.toBeNull();
+    expect(level(s, 'item')?.minTime).toBe(10);
+  });
+  it('keeps the declared values in position.timeLimits', () => {
+    expect(build({ multiplier: 2 }).s.position?.timeLimits.map((l) => l.maxTime)).toEqual([
+      100, 40, 20,
+    ]);
+  });
+  it('is off by default and ignores a multiplier or fixed minutes that is not a positive number', () => {
+    const none = build();
+    expect([max(none.s, 'test'), max(none.s, 'item')]).toEqual([100, 20]);
+    for (const e of [
+      { multiplier: 0 },
+      { multiplier: -1 },
+      { multiplier: Number.NaN },
+      { fixedMinutes: -5 },
+      { fixedMinutes: Number.POSITIVE_INFINITY },
+    ] as const) {
+      expect([max(build(e).s, 'test'), max(build(e).s, 'item')], JSON.stringify(e)).toEqual([
+        100, 20,
+      ]);
     }
+  });
+});
+
+describe('allow-skipping (info§7.19.6)', () => {
+  const noSkip = '<qti-item-session-control allow-skipping="false"/>';
+  const build = (items = ['q1', 'q2']): rp.TestSession =>
+    rp.createTestSession(testOf(part('P', ref('q1', '', noSkip) + ref('q2', '', noSkip))), {
+      items: itemsFor(items),
+    });
+  it('refuses a submission with NULL or the default, without an attempt, and lets the candidate answer', () => {
+    const s = build();
+    for (const empty of [{}, { RESPONSE: null }]) {
+      const r = s.submit(empty);
+      expect(r.attempt).toBeNull();
+      expect(r.canRetry).toBe(true);
+      expect(r.messages[0]).toMatchObject({
+        code: 'rp.skipping-not-allowed',
+        params: { item: 'q1' },
+      });
+    }
+    expect(s.position?.session.attempts).toHaveLength(0);
+    expect(s.next().messages[0]?.code).toBe('rp.skipping-not-allowed');
+    const ok = s.submit(RIGHT);
+    expect(ok.attempt).not.toBeNull();
+    expect(s.next().position?.item).toBe('q2');
+  });
+  it('a response equal to the declared default counts as skipped', () => {
+    const q = parseItem(
+      itemXml('q1').replace(
+        '<qti-correct-response>',
+        '<qti-default-value><qti-value>B</qti-value></qti-default-value><qti-correct-response>',
+      ),
+    ).root;
+    const s = rp.createTestSession(testOf(part('P', ref('q1', '', noSkip))), {
+      items: { 'items/q1.xml': q },
+    });
+    expect(s.submit({ RESPONSE: id('B') }).attempt).toBeNull();
+    expect(s.submit({ RESPONSE: id('A') }).attempt).not.toBeNull();
+  });
+  it('is the default (true): an empty submission is accepted', () => {
+    const s = rp.createTestSession(testOf(part('P', ref('q1'))), { items: itemsFor(['q1']) });
+    expect(s.submit({}).attempt).not.toBeNull();
+  });
+  it('an item without response variables cannot be skipped, so it can always go on', () => {
+    const bare = parseItem(
+      `<qti-assessment-item xmlns="${NS}" identifier="q1" title="q1" adaptive="false" time-dependent="false"><qti-item-body><p>read this</p></qti-item-body></qti-assessment-item>`,
+    ).root;
+    const s = rp.createTestSession(testOf(part('P', ref('q1', '', noSkip) + ref('q2'))), {
+      items: { 'items/q1.xml': bare, 'items/q2.xml': parseItem(itemXml('q2')).root },
+    });
+    expect(s.next().position?.item).toBe('q2');
+  });
+  it('does not apply in a simultaneous part (individual submission only)', () => {
+    const s = rp.createTestSession(
+      testOf(part('P', ref('q1', '', noSkip), '', 'submission-mode="simultaneous"')),
+      { items: itemsFor(['q1']) },
+    );
+    expect(s.submit({}).canRetry).toBe(true);
+    expect(s.submit({}).messages.map((m) => m.code)).not.toContain('rp.skipping-not-allowed');
   });
 });
 

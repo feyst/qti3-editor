@@ -218,6 +218,7 @@ export {
 export {
   createTestSession,
   type Decision,
+  type ExtraTime,
   type ItemControl,
   type ItemRecord,
   type ItemStatus,
