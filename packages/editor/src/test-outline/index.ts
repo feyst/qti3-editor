@@ -140,6 +140,7 @@ export {
   newTestFeedbackIdentifier,
   removeFeedback,
   removeInstructions,
+  renameFeedback,
   setFeedback,
   setInstructions,
 } from './rubric';

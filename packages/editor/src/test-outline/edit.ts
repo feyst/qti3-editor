@@ -65,7 +65,8 @@ export type EditMessage =
   | 'instructionsAdded'
   | 'instructionsNeedView'
   | 'instructionsRemoved'
-  | 'feedbackRemoved';
+  | 'feedbackRemoved'
+  | 'feedbackRenameBad';
 
 /**
  * Inserts `child` where the XSD wants it, after the last sibling of the same or an earlier kind

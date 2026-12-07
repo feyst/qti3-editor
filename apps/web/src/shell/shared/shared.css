@@ -1,0 +1,103 @@
+/* Package sheet (ADR 0050). Colours and sizes from tokens only (ADR 0031). */
+.qe-pkgsheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qe-space-2);
+  height: 100%;
+  min-height: 0;
+  padding: var(--qe-space-3) var(--qe-space-4);
+  color: var(--qe-text);
+  background: var(--qe-surface);
+  font-size: var(--qe-fs-m);
+}
+.qe-sheet-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.qe-sheet-grid {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.qe-sheet-grid th,
+.qe-sheet-grid td {
+  padding: var(--qe-space-1) var(--qe-space-3);
+  border-bottom: 1px solid var(--qe-rule);
+  border-inline-end: 1px solid var(--qe-rule);
+  text-align: start;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.qe-sheet-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--qe-panel);
+  font-size: var(--qe-fs-s);
+  font-weight: var(--qe-weight-semibold);
+  border-bottom: 1px solid var(--qe-rule-strong);
+}
+.qe-sheet-rowhead {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--qe-panel);
+  font-weight: normal;
+}
+.qe-sheet-grid thead .qe-sheet-rowhead {
+  z-index: 2;
+}
+.qe-sheet-colname {
+  display: block;
+}
+.qe-sheet-colkind {
+  display: block;
+  font-size: var(--qe-fs-xs);
+  font-weight: normal;
+  color: var(--qe-text-muted);
+}
+.qe-sheet-missing {
+  color: var(--qe-error);
+}
+.qe-sheet-grid tr[aria-selected='true'] > td {
+  background: var(--qe-accent-weak);
+}
+.qe-sheet-grid td[role='gridcell'] {
+  cursor: default;
+}
+.qe-sheet-active:focus-visible {
+  outline: var(--qe-focus-width) solid var(--qe-focus);
+  outline-offset: calc(-1 * var(--qe-focus-width));
+}
+.qe-sheet-empty {
+  color: var(--qe-text-muted);
+}
+.qe-sheet-differs {
+  margin-inline-start: var(--qe-space-2);
+  padding: 0 var(--qe-space-1);
+  font-size: var(--qe-fs-xs);
+  border: 1px solid var(--qe-warn);
+  border-radius: var(--qe-radius);
+}
+.qe-sheet-foot {
+  font-size: var(--qe-fs-s);
+  color: var(--qe-text-muted);
+  border-top: 1px solid var(--qe-rule-strong);
+}
+.qe-sheet-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qe-space-1);
+}
+
+@media (forced-colors: active) {
+  /* The selected rows keep the user's own colours; a bar in Highlight marks them. */
+  .qe-sheet-grid tr[aria-selected='true'] > th {
+    border-inline-start: 4px solid Highlight;
+  }
+  .qe-sheet-active:focus-visible {
+    outline-color: CanvasText;
+  }
+  .qe-sheet-differs {
+    border-color: CanvasText;
+  }
+}

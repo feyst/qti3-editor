@@ -60,6 +60,45 @@ export function NumberField({
   );
 }
 
+/**
+ * The value that shows an own feedback (its identifier): written on Enter or when the field is
+ * left, so a half-typed name never renames it.
+ */
+function ValueField({
+  label,
+  value,
+  onCommit,
+}: {
+  label: string;
+  value: string;
+  onCommit: (v: string) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft !== null && draft.trim() !== value) onCommit(draft);
+    setDraft(null);
+  };
+  return (
+    <input
+      type="text"
+      className="qe-input qe-to-value"
+      aria-label={label}
+      value={draft ?? value}
+      data-feedback-field="value"
+      onChange={(e) => {
+        setDraft(e.target.value);
+      }}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commit();
+        }
+      }}
+    />
+  );
+}
+
 /** What every feedback row has, standard or own: when, where, show or hide, title. */
 interface Common {
   readonly identifier: string;
@@ -339,12 +378,19 @@ export function FeedbackTable({
                         )}
                       </td>
                       <td>
-                        <code
-                          className="qe-to-id"
-                          aria-label={tt('score.valueOf', { title: name })}
-                        >
-                          {row.identifier}
-                        </code>
+                        <ValueField
+                          label={tt('score.valueOf', { title: name })}
+                          value={row.identifier}
+                          onCommit={(to) => {
+                            test.apply(
+                              {
+                                ...testOutline.renameFeedback(state.doc, row.identifier, to),
+                                selected: at,
+                              },
+                              `fb-rename-${row.identifier}`,
+                            );
+                          }}
+                        />
                       </td>
                     </>
                   ) : (

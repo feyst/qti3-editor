@@ -28,6 +28,7 @@ import { i18n } from '../i18n';
 import { TRY_ENGINE_TEXTS, TRY_VIEW_TEXTS } from './preview/texts';
 import { SCORING_VIEW_TEXTS } from './scoring/texts';
 import { TEST_VIEW_TEXTS } from './test/texts'; // ---- 8 test ----
+import { SHARED_SHEET_TEXTS } from './shared/texts'; // ---- 9 shared ----
 import { CATALOG_VIEW_TEXTS } from './a11y/catalogTexts';
 import { CHECK_APP_TEXTS } from './a11y/texts';
 import { SPEECH_APP_TEXTS } from './a11y/speechTexts'; // ---- a11y speech ----
@@ -55,6 +56,7 @@ export const APP_TEXTS = {
   ...TRY_VIEW_TEXTS,
   ...TRY_ENGINE_TEXTS,
   ...TEST_VIEW_TEXTS, // ---- 8 test ----
+  ...SHARED_SHEET_TEXTS, // ---- 9 shared ----
   ...CATALOG_VIEW_TEXTS,
   // ---- 3c pci ----
   ...PCI_PROPS_TEXTS,

@@ -190,6 +190,12 @@ describe('test feedback', () => {
     expect(T.feedbackOf(doc, at(doc, 'p2'))[0]?.access).toBe('during');
     const warnings = validate(doc).filter((p) => p.ruleId === 'TEST-09');
     expect(warnings.map((w) => w.messageKey)).toContain('validation.TEST-09.during-feedback');
+    // Renamed: the text and the rule that sets the value follow; a clash or a bad name is refused.
+    const renamed = T.renameFeedback(doc, 'FB_1', 'GOOD');
+    expect(renamed.changed).toBe(true);
+    expect(T.allFeedback(renamed.doc).map((f) => f.identifier)).toEqual(['GOOD']);
+    expect(T.writeTestDocument(renamed.doc)).toContain('>GOOD</qti-base-value>');
+    expect(T.renameFeedback(doc, 'FB_1', '1 bad').message).toBe('feedbackRenameBad');
     const removed = T.removeFeedback(doc, 'FB_1');
     expect(removed.message).toBe('feedbackRemoved');
     expect(T.allFeedback(removed.doc)).toEqual([]);

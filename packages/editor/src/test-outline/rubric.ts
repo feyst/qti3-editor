@@ -210,6 +210,22 @@ export function removeFeedback(doc: TestDocument, identifier: string): EditResul
   };
 }
 
+/**
+ * Renames a test feedback (its identifier is the value that shows it); the text stays and the
+ * rules that set that value follow (`rp.renameTestFeedback`). Refused when the name is not an
+ * identifier or another feedback has it.
+ */
+export function renameFeedback(doc: TestDocument, from: string, to: string): EditResult {
+  const root = rp.renameTestFeedback(doc.root, from, to.trim());
+  return {
+    doc: { ...doc, root },
+    selected: [],
+    changed: root !== doc.root,
+    message: root !== doc.root || from === to.trim() ? 'changed' : 'feedbackRenameBad',
+    params: { name: to.trim() },
+  };
+}
+
 /** A feedback identifier not used yet in the test: FB_1, FB_2, … */
 export function newTestFeedbackIdentifier(doc: TestDocument): string {
   const used = new Set(allFeedback(doc).map((f) => f.identifier));

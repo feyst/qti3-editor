@@ -46,6 +46,7 @@ import { menuSpecs } from './menus';
 import { OtherViews } from './OtherViews';
 import { ScoringView } from './scoring/ScoringView';
 import { TestView } from './test/TestView'; // ---- 8 test ----
+import { SharedSheet } from './shared/SharedSheet'; // ---- 9 shared ----
 import { PackagePanel } from './PackagePanel';
 import { PageView } from './PageView';
 import { CitolabPreview } from './CitolabPreview';
@@ -819,6 +820,8 @@ function DocumentBody({ doc }: { doc: Doc }) {
       return <ScoringView doc={doc} />;
     case 'test': // ---- 8 test ----
       return <TestView doc={doc} />;
+    case 'shared': // ---- 9 shared ----
+      return <SharedSheet />;
     default:
       return <OtherViews doc={doc} />;
   }

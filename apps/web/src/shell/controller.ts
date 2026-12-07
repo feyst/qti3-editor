@@ -35,6 +35,9 @@ import {
   tryReadTest,
   TEST_FILE,
 } from './test/testDocs';
+// ---- 9 shared ----
+import { SHARED_SHEET_ID, resetSheet, stepSheet } from './shared/sheetDocs';
+import { st as sharedT } from './shared/texts';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { GALLERY } from './gallery';
 import { createMediaResolver, createMediaShelf, isMediaPath, packageDataWithMedia } from './media';
@@ -138,6 +141,12 @@ export function createController(deps: ControllerDeps) {
         }
       }
       if (current && current.view !== 'page' && services.cursor.restore(current.id)) return true;
+      // ---- 9 shared ---- the active cell of the package sheet
+      if (current?.view === 'shared') {
+        const cell = docPanel()?.querySelector<HTMLElement>('[data-sheet-grid] td[tabindex="0"]');
+        cell?.focus();
+        if (cell && document.activeElement === cell) return true;
+      }
       // ---- 8 test ---- the selected row of the outline
       if (current?.view === 'test') {
         const row = docPanel()?.querySelector<HTMLElement>('[data-test-row][tabindex="0"]');
@@ -187,6 +196,15 @@ export function createController(deps: ControllerDeps) {
       );
     } else if (view === 'xml') {
       focusSoon(() => docPanel()?.querySelector<HTMLElement>('[data-xml-view]') ?? null, fallback);
+    } else if (view === 'shared') {
+      // ---- 9 shared ----
+      focusSoon(
+        () =>
+          docPanel()?.querySelector<HTMLElement>('[data-sheet-grid] td[tabindex="0"]') ??
+          docPanel()?.querySelector<HTMLElement>('[data-shared-sheet]') ??
+          null,
+        fallback,
+      );
     } else if (view === 'test') {
       // ---- 8 test ----
       focusSoon(
@@ -267,7 +285,8 @@ export function createController(deps: ControllerDeps) {
       return result;
     }
     const current = doc();
-    if (!current || current.view === 'test') return null; // ---- 8 test ---- no page
+    // ---- 8 test, 9 shared ---- no page
+    if (!current || current.view === 'test' || current.view === 'shared') return null;
     if (current.view !== 'page') {
       state().update(current.id, (d) => {
         d.view = 'page';
@@ -291,6 +310,11 @@ export function createController(deps: ControllerDeps) {
 
   function undoRedo(direction: 'undo' | 'redo'): void {
     const current = doc();
+    // ---- 9 shared ---- the package sheet has its own history
+    if (current?.view === 'shared') {
+      if (stepSheet(direction, setPackageFiles, announce)) focusView('shared', current.id);
+      return;
+    }
     // ---- 8 test ---- the outline has its own history
     if (current?.view === 'test') {
       const done = useTestStore.getState().step(current.id, direction);
@@ -518,6 +542,42 @@ export function createController(deps: ControllerDeps) {
       () => document.querySelector<HTMLElement>('[data-region="package"] [role="treeitem"]'),
       focusDocument,
     );
+  }
+
+  // ---- 9 shared ---- the package sheet (ADR 0050)
+  /** The files of the open package as they are now (with the sheet's changes), or null. */
+  const packageData = (): PackageData | null => pkgData;
+  /**
+   * Writes files into the open package (`null` removes one) as one change of `docId`, the package
+   * sheet. The sheet does not change a question that is open in a tab.
+   */
+  function setPackageFiles(
+    files: ReadonlyMap<string, Uint8Array | null>,
+    docId: string,
+    changeKey: string,
+  ): void {
+    if (!pkgData) return;
+    const kept = pkgData.files.filter((f) => !files.has(f.path));
+    const written = [...files].flatMap(([path, bytes]) => (bytes ? [{ path, bytes }] : []));
+    pkgData = createPackageData([...kept, ...written]);
+    refreshPackageContext();
+    state().update(docId, () => undefined, changeKey);
+  }
+  /** View › *Package sheet* (Ctrl+Shift+K): one tab for the open package. */
+  function openSharedSheet(): void {
+    if (!pkgData) {
+      announce(sharedT('noPackage'));
+      return;
+    }
+    if (state().docs.some((d) => d.id === SHARED_SHEET_ID)) state().activate(SHARED_SHEET_ID);
+    else {
+      state().newItem({ id: SHARED_SHEET_ID, title: sharedT('title') });
+      state().update(SHARED_SHEET_ID, (d) => {
+        d.view = 'shared';
+      });
+      if (pkgStorage) attach(SHARED_SHEET_ID, pkgStorage);
+    }
+    focusView('shared', SHARED_SHEET_ID);
   }
 
   function openItem(item: PackageItemSummary): void {
@@ -769,6 +829,7 @@ export function createController(deps: ControllerDeps) {
     media.forget(docId); // ---- media ----
     useScoringStore.getState().forget(docId); // ---- 4 scoring ----
     useTestStore.getState().forget(docId); // ---- 8 test ----
+    if (docId === SHARED_SHEET_ID) resetSheet(); // ---- 9 shared ----
     state().closeDoc(docId);
     // Items of a package share its storage document, which stays open with the package.
     if (storage && storage !== pkgStorage)
@@ -927,6 +988,9 @@ export function createController(deps: ControllerDeps) {
     newTest, // ---- 8 test ----
     packageText, // ---- 8 test ----
     isTestTab, // ---- 8 test ----
+    packageData, // ---- 9 shared ----
+    setPackageFiles, // ---- 9 shared ----
+    openSharedSheet, // ---- 9 shared ----
     insertChoice,
     page,
     runPage,

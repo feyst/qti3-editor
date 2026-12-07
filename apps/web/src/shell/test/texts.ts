@@ -535,6 +535,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.edit.instructionsNeedView': 'Instructions are for at least one group.',
   'testView.edit.instructionsRemoved': 'Instructions removed. Ctrl+Z brings them back.',
   'testView.edit.feedbackRemoved': 'Feedback removed. Ctrl+Z brings it back.',
+  'testView.edit.feedbackRenameBad':
+    '{{name}} cannot be the value: use letters, digits, - and _, not the value of another feedback.',
   'testView.edit.feedbackOnScore':
     'Feedback is added, changed and removed on the Test score sheet.',
   'testView.edit.instructionsStay': 'Instructions stay at the top of their level.',

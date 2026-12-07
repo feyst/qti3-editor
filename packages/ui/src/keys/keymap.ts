@@ -63,6 +63,8 @@ export const KEYMAP: readonly KeymapEntry[] = [
   e('view.previewSecond', 'menu.view.preview', 'Ctrl+F2', 'Ctrl+F2', '', NONE),
   e('view.startAgain', 'preview.startAgain', 'Shift+F5', 'Shift+F5', '⇧F5', NONE),
   e('view.backToEditing', 'preview.backToEditing', 'Esc', 'Esc', 'Esc'),
+  // ---- 9 shared ---- the package sheet (ADR 0050)
+  e('view.sharedSheet', 'menu.view.sharedSheet', 'Ctrl+Shift+K', 'Ctrl+Shift+K', '⇧⌘K'),
   e('view.readAloud', 'menu.view.readAloud', 'Ctrl+Shift+9', 'Ctrl+Shift+9', '⌥⌘9'),
   e('view.nextRegion', 'menu.view.nextRegion', 'F6', 'F6', 'F6', { alsoMac: '⌥⌘6' }),
   e('view.previousRegion', 'menu.view.previousRegion', 'Shift+F6', 'Shift+F6', '⇧F6', {

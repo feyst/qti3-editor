@@ -86,6 +86,7 @@
       "xml": "XML",
       "scoring": "Scoring",
       "preview": "Try it",
+      "sharedSheet": "Package sheet",
       "panelsMenu": {
         "title": "Panels",
         "package": "Package",

@@ -71,7 +71,10 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   );
 
   // ---- 8 test ---- a test has only its outline (no page, item views or preview yet)
-  const hasItem = () => hasDoc() && doc()?.view !== 'test';
+  const hasItem = () => hasDoc() && doc()?.view !== 'test' && doc()?.view !== 'shared'; // ---- 9 shared ----
+  bind('view.sharedSheet', () => {
+    c.openSharedSheet();
+  }); // ---- 9 shared ----
   // Try it: the same key goes there and back (ADR 0052).
   for (const id of ['view.preview', 'view.previewSecond'])
     bind(
