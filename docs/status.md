@@ -45,7 +45,25 @@ Anonimisering: mapping ontwerp-n → variant staat alleen bij de lead (niet in d
 - Echte Word/Google Docs-klembordopnames.
 - Vraag 15 en 16 in `docs/specs/07-open-vragen.md`.
 
-## Stand bij de usage limit (2026-12-04, ±22:50)
-- Stap 9 besloten (ADR 0050); stap 10 en 11: spec-oordeel klaar, jury bezig met 10, daarna 11 (mapping lead: 10 1=c 2=d 3=b; 11 1=b 2=c 3=a).
-- Gecommit vandaag laatst: e3bf3d6 (scoring punten/marge). Ongecommit in de werkmap: model-dev (rp/read-as/conformance test-session), model-pakket (retargetReference/removeReferences, wacht op usedBy van model-validatie, samen committen), DECL-03-catalogus (samen met implementatie van model-validatie), toets-samensteller-WIP ontwerper-b (incl. TEST_VIEW_TEXTS-regels in editorTexts.ts), preview-ombouw ontwerper-c, fixes ontwerper-a.
-- Bouwers: frontend-editor (feedback #1/#5, 0034-punten), frontend-overig (glossary in interacties, Simulate PNP), ontwerper-a (gebruikerstest-fixes, plaatje als pakketbestand), ontwerper-b (ADR 0046 plak 1), ontwerper-c (Citolab als standaardpreview), ontwerper-d (ADR 0045 plak 1).
+## Stand bij de pauze (2026-12-07, tot vrijdag)
+Main: fac4927. Weeklimiet van de teamleden reset maandag 12:00; de opdrachtgever geeft vrijdag het sein.
+
+Patches en controles bewaard als lokale branches (niet gepusht) en in `.git/wip-patches/`:
+- `wip/ontwerper-b-0050-1-3c1b` (pakketblad + FB_n hernoemen, met klassefix `qe-pkgsheet`):
+  e2e 547/548 groen (test-outline.spec:134 WebKit, bekende flake); 17 vitest-fouten in
+  packages/editor, alle XSD-zware tests onder load. Herhalen op een rustige machine.
+- `wip/frontend-editor-7` (#7 Back to standard): 24/30 scoring-view e2e rood
+  (toContainText) — echt probleem, terug naar frontend-editor. 9 vitest-fouten (XSD, load).
+- `wip/model-pakket-gaps` (vier gaten ADR 0050 + `place`): 4 rood, waarvan
+  package-stimulus-gaps `place` mogelijk echt; xsd/rename/test-document/unknown-attributes = load.
+- model-validatie: TPL-04, INC-01, STIM-02, AUTH-20 en `expressionType` in de werkmap
+  (`.git/wip-patches/model-validatie-rules.tar`), `test/validation` groen; nog te controleren
+  en samen met de catalogus te committen.
+- frontend-editor-undo.patch (replaceItem één undo-stap): geparkeerd tot replaceItem
+  (ontwerper-c) en de template-loop (ontwerper-d) op main staan; omzetten van snapshot naar patch.
+
+Bezig bij de limiet: ontwerper-b (ADR 0050 stap 2, Make-dialoog), frontend-editor (#5),
+ontwerper-c (preview plak 2, eigen e2e), ontwerper-d (template plak 2, eigen controle),
+model-pakket (matrixgaten + ADR 0051-model), model-dev (ongeteste rp-rijen), frontend-overig
+(lijst en etiket ADR 0051).
+De werkmap loopt in packages/editor deels achter op main (o.a. itemChildren.ts ontbreekt).
