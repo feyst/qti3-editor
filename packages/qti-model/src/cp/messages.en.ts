@@ -109,5 +109,9 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.blocks-invalid': 'The selection of blocks in "{path}" is empty or does not exist.',
   'cp.shared-text-not-allowed':
     'A shared text cannot hold {element}: only text, tables, pictures, MathML, audio and video.',
+  'cp.shared-text-placement':
+    'A shared text cannot hold the place of another shared text ("{reference}"): leave that block in the item.',
+  'cp.shared-text-id-referenced':
+    'The element with id "{id}" is referenced from the other side of the selection: take the referencing element along or leave both in the item.',
   'cp.identifier-exists': 'The identifier "{identifier}" is already in use.',
 };

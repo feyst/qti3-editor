@@ -189,6 +189,12 @@ export interface MakeSharedTextOptions {
   readonly identifier?: string;
   /** Identifier of the `qti-assessment-stimulus-ref` in the item; default: the stimulus identifier. */
   readonly refIdentifier?: string;
+  /**
+   * Leave an empty placement element (`<div class="qti-shared-stimulus" data-stimulus-idref="<ref>"/>`,
+   * impl§3.7.7, ADR 0040) where the first moved block stood, so the text shows there. Without it the
+   * player decides where the text goes.
+   */
+  readonly place?: boolean;
 }
 
 export interface SharedTextResult {
@@ -252,6 +258,51 @@ function insertStimulusRef(item: XmlElement, ref: XmlElement): void {
   item.children.splice(at, 0, ref);
 }
 
+/** Attributes that hold an id or a list of ids (HTML/ARIA IDREF attributes). */
+const ID_REFERENCES = [
+  'aria-describedby',
+  'aria-labelledby',
+  'aria-controls',
+  'aria-owns',
+  'aria-flowto',
+  'aria-details',
+  'aria-activedescendant',
+  'headers',
+  'for',
+];
+
+const idsOf = (roots: readonly XmlElement[]): Set<string> => {
+  const out = new Set<string>();
+  for (const r of roots)
+    walk(r, (e) => {
+      const v = e.attributes['id'];
+      if (v !== undefined && v !== '') out.add(v);
+    });
+  return out;
+};
+
+const idReferencesOf = (roots: readonly XmlElement[]): Set<string> => {
+  const out = new Set<string>();
+  for (const r of roots)
+    walk(r, (e) => {
+      for (const a of ID_REFERENCES)
+        for (const t of (e.attributes[a] ?? '').split(/\s+/)) if (t !== '') out.add(t);
+      const href = e.attributes['href'];
+      if (e.name === 'a' && href?.startsWith('#') === true && href.length > 1)
+        out.add(decodeURIComponent(href.slice(1)));
+    });
+  return out;
+};
+
+/** An id defined on one side of the cut and referenced from the other (IDREF-01 per document). */
+function crossingId(moved: readonly XmlElement[], rest: readonly XmlElement[]): string | undefined {
+  const movedIds = idsOf(moved);
+  const restIds = idsOf(rest);
+  for (const r of idReferencesOf(rest)) if (movedIds.has(r)) return r;
+  for (const r of idReferencesOf(moved)) if (restIds.has(r)) return r;
+  return undefined;
+}
+
 /**
  * "Make shared text" (ADR 0050): blocks of an item become a stimulus. The blocks move; the stimulus
  * takes along the glossary entries (`qti-catalog` with the `id`s that the blocks use through
@@ -259,11 +310,13 @@ function insertStimulusRef(item: XmlElement, ref: XmlElement): void {
  * references (images, style sheets, catalog files) are rewritten for the new folder. The item gets a
  * `qti-assessment-stimulus-ref` and its resource a `dependency` on the new one (STIM-01, PKG-03);
  * the media move to the resources that use them. A catalog that the item no longer uses leaves it.
- * The language is copied from the item only when it has one (ADR 0038). Placement in the item
- * (`data-stimulus-idref`, ADR 0040) is the caller's.
+ * The language is copied from the item only when it has one (ADR 0038). With `place: true` an empty
+ * placement element (`data-stimulus-idref`, ADR 0040) takes the place of the first moved block.
  *
  * What `qti-stimulus-body` allows (ADR 0050 §7: HTML blocks, MathML, audio, video, `xi:include`);
  * blocks with interactions, feedback, template or rubric elements are refused: `cp.shared-text-not-allowed`.
+ * Also refused: a block with a placement (`data-stimulus-idref`, `cp.shared-text-placement`) and a block whose `id`
+ * is referenced from the part that stays, or the other way round (`cp.shared-text-id-referenced`, IDREF-01).
  * Other refusals: `cp.item-unreadable`, `cp.blocks-invalid`, `cp.file-exists`, `cp.unsafe-path`.
  * Nothing changes when `ok` is false.
  */
@@ -295,6 +348,21 @@ export function makeSharedText(
     if (bad !== undefined)
       return fail(msg('cp.shared-text-not-allowed', 'error', { element: bad }));
   }
+  // a placement (ADR 0040) means nothing in a stimulus, and ids must not be referenced across the cut
+  for (const b of moved) {
+    let placement: string | undefined;
+    walk(b, (e) => {
+      placement ??= e.attributes['data-stimulus-idref'];
+    });
+    if (placement !== undefined)
+      return fail(msg('cp.shared-text-placement', 'error', { reference: placement }));
+  }
+  const rest = [...doc.root.children.filter((c) => c !== body), ...body.children].filter(
+    (c): c is XmlElement => c.kind === 'element' && !moved.includes(c),
+  );
+  const crossing = crossingId(moved, rest);
+  if (crossing !== undefined)
+    return fail(msg('cp.shared-text-id-referenced', 'error', { id: crossing }));
   // identifiers
   const taken = stimulusIdentifiers(pkg);
   const identifier =
@@ -310,7 +378,14 @@ export function makeSharedText(
 
   // the blocks leave the item
   const movedSet = new Set<XmlNode>(moved);
-  body.children = body.children.filter((c) => !movedSet.has(c));
+  const placement = mkQ('div', {
+    class: 'qti-shared-stimulus',
+    'data-stimulus-idref': refIdentifier,
+  });
+  const first = moved[0];
+  body.children = body.children.flatMap((c) =>
+    c === first && options.place === true ? [placement] : movedSet.has(c) ? [] : [c],
+  );
   // glossary entries that the moved blocks use
   const idrefs = (roots: readonly XmlElement[]): Set<string> => {
     const out = new Set<string>();
@@ -441,6 +516,8 @@ export function copyStimulusForItem(
   const stimulus = parseStimulus(serializeXml(sdoc));
   const resource = addStimulus(pkg, stimulus, { path });
   ref.attributes['href'] = relativeReference(itemPath, path);
+  // the ref takes over the title of its stimulus (§4.3): a new title is the title of the ref too
+  if (options.title !== undefined) ref.attributes['title'] = options.title;
   writeDoc(pkg, itemPath, item);
   return { ok: true, stimulusPath: path, identifier, resource, messages: finalizePackage(pkg) };
 }

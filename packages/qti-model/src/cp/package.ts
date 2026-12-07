@@ -491,6 +491,8 @@ const MEDIA_ATTRIBUTES: ReadonlyArray<readonly [string, string]> = [
   ['video', 'src'],
   ['qti-stylesheet', 'href'],
   ['qti-file-href', ''],
+  // the icon of a catalog card file (info§5.80.4): text content like `qti-file-href`
+  ['qti-resource-icon', ''],
   ['video', 'poster'],
   ['a', 'href'],
   // Portable custom interaction modules (info§5.77, §7.17): the module files and the resolution files.
@@ -800,6 +802,9 @@ const REFERENCE_ATTRIBUTES: ReadonlySet<string> = new Set([
   'template-location',
 ]);
 
+/** Elements whose text content is a package path (`qti-file-href`, `qti-resource-icon`, info§5.80.4). */
+const TEXT_REFERENCES: ReadonlySet<string> = new Set(['qti-file-href', 'qti-resource-icon']);
+
 const isXmlPath = (p: string): boolean => /\.xml$/i.test(p);
 const dirOf = (p: string): string => (p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '');
 
@@ -864,7 +869,7 @@ function rewriteDocumentReferences(
           state.changed = true;
         }
       }
-      if (el.name === 'qti-file-href') {
+      if (TEXT_REFERENCES.has(el.name)) {
         const value = el.children
           .map((c) => (c.kind === 'text' ? c.value : ''))
           .join('')
@@ -1007,7 +1012,7 @@ function referenceTargets(
     const resolved = resolvePackagePath(documentPath, value);
     if (resolved !== undefined && resolved !== '') out.push({ attribute, value, resolved });
   }
-  if (el.name === 'qti-file-href') {
+  if (TEXT_REFERENCES.has(el.name)) {
     const value = el.children
       .map((c) => (c.kind === 'text' ? c.value : ''))
       .join('')
@@ -1107,7 +1112,7 @@ export function removeReferences(
         continue;
       }
       removed += hits.length;
-      if (c.name === 'qti-file-href') continue;
+      if (TEXT_REFERENCES.has(c.name)) continue;
       if (c.name === 'a' && hits.some((h) => h.attribute === 'href')) {
         kept.push(...c.children);
         continue;

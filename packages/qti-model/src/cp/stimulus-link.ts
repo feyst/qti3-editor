@@ -146,19 +146,24 @@ const ROW = /(^|\s)qti-layout-row(\s|$)/;
 const COL = /(^|\s)qti-layout-col\d+(\s|$)/;
 
 /** Removes the elements with `data-stimulus-idref="id"` under `parent`; returns how many. */
-function removePlacements(parent: XmlElement, id: string): number {
+function removePlacements(parent: XmlElement, id: string, rows: Set<XmlElement>): number {
   let n = 0;
   const kept: XmlNode[] = [];
   for (const c of parent.children) {
     if (c.kind === 'element' && c.attributes['data-stimulus-idref'] === id) {
       n++;
+      if (isDiv(parent, ROW)) rows.add(parent);
       continue;
     }
     if (c.kind === 'element') {
-      const inside = removePlacements(c, id);
+      const inside = removePlacements(c, id, rows);
       n += inside;
       // a layout column or row that held only the placement goes with it (ADR 0040)
-      if (inside > 0 && isDiv(c, COL) && !hasContent(c)) continue;
+      if (inside > 0 && isDiv(c, COL) && !hasContent(c)) {
+        // only the row of the removed placement is flattened (ADR 0050, repair 6)
+        if (isDiv(parent, ROW)) rows.add(parent);
+        continue;
+      }
     }
     kept.push(c);
   }
@@ -166,12 +171,15 @@ function removePlacements(parent: XmlElement, id: string): number {
   return n;
 }
 
-/** A layout row left with one column (or none) is plain content again (ADR 0040 §4). */
-function flattenRows(parent: XmlElement): void {
+/**
+ * A layout row left with one column (or none) is plain content again (ADR 0040 §4). Only the rows in
+ * `rows` (the ones a placement was removed from) are looked at; other rows stay as the author made them.
+ */
+function flattenRows(parent: XmlElement, rows: ReadonlySet<XmlElement>): void {
   const out: XmlNode[] = [];
   for (const c of parent.children) {
-    if (c.kind === 'element') flattenRows(c);
-    if (c.kind === 'element' && isDiv(c, ROW)) {
+    if (c.kind === 'element') flattenRows(c, rows);
+    if (c.kind === 'element' && isDiv(c, ROW) && rows.has(c)) {
       const cols = c.children.filter((k): k is XmlElement => k.kind === 'element');
       const rest = cols.length === 1 ? cols[0] : undefined;
       if (cols.length === 0) continue;
@@ -209,10 +217,11 @@ export function unlinkSharedText(
     };
   item.root.children = item.root.children.filter((c) => c !== ref);
   let removed = 0;
+  const rows = new Set<XmlElement>();
   for (const body of item.root.children)
     if (body.kind === 'element' && isQ(body, 'qti-item-body')) {
-      removed += removePlacements(body, refIdentifier);
-      if (removed > 0) flattenRows(body);
+      removed += removePlacements(body, refIdentifier, rows);
+      if (rows.size > 0) flattenRows(body, rows);
     }
   pkg.files.set(itemPath, textToBytes(serializeXml(item)));
   return { ok: true, placementsRemoved: removed, messages: finalizePackage(pkg) };
