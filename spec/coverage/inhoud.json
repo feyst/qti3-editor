@@ -1875,7 +1875,10 @@
       "specRef": "info§5.1.2#DataCharacteristic_A.Attr_type",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > a info§5.1: type is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -12769,7 +12772,10 @@
       "specRef": "info§5.9.2#DataCharacteristic_Audio.Attr_crossorigin",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > audio info§5.9: crossorigin is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -12800,7 +12806,10 @@
       "specRef": "info§5.9.3#DataCharacteristic_Audio.Attr_preload",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > audio info§5.9: preload is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -12831,7 +12840,10 @@
       "specRef": "info§5.9.4#DataCharacteristic_Audio.Attr_autoplay",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > audio info§5.9: autoplay is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -12857,7 +12869,10 @@
       "specRef": "info§5.9.5#DataCharacteristic_Audio.Attr_mediagroup",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > audio info§5.9: mediagroup is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -12919,7 +12934,10 @@
       "specRef": "info§5.9.7#DataCharacteristic_Audio.Attr_muted",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > audio info§5.9: muted is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -18434,7 +18452,10 @@
       "specRef": "info§5.11.1#DataCharacteristic_BDO.Attr_title",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > bdo info§5.11: title is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -22134,7 +22155,10 @@
       "specRef": "info§5.22.1#DataCharacteristic_BlockQuote.Attr_cite",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > blockquote info§5.22: cite is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -31115,7 +31139,10 @@
       "specRef": "info§5.31.1#DataCharacteristic_Col.Attr_span",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > col info§5.31: span is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -32817,7 +32844,10 @@
       "specRef": "info§5.32.1#DataCharacteristic_ColGroup.Attr_span",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > colgroup info§5.32: span is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -36436,7 +36466,10 @@
       "specRef": "info§5.42.1#DataCharacteristic_Details.Attr_open",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > details info§5.42: open is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -69029,7 +69062,10 @@
       "specRef": "info§5.69.3#DataCharacteristic_Img.Attr_longdesc",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/image-size.ts#readImageSizes; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > img info§5.69: longdesc is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -87711,7 +87747,10 @@
       "specRef": "info§5.111.1#DataCharacteristic_Q.Attr_cite",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > q info§5.111: cite is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -106029,7 +106068,10 @@
       "specRef": "info§5.135.4#DataCharacteristic_Source.Attr_media",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/qti-model/src/validation/rules/structure.ts#ARIA_01",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > source info§5.135: media is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -106055,7 +106097,10 @@
       "specRef": "info§5.135.5#DataCharacteristic_Source.Attr_sizes",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/qti-model/src/validation/rules/structure.ts#ARIA_01",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > source info§5.135: sizes is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -116966,7 +117011,10 @@
       "specRef": "info§5.142.1#DataCharacteristic_Table.Attr_summary",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > table info§5.142: summary is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -120474,7 +120522,10 @@
       "specRef": "info§5.140.2#DataCharacteristic_TDH.Attr_scope",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: scope is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -120500,7 +120551,10 @@
       "specRef": "info§5.140.3#DataCharacteristic_TDH.Attr_abbr",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: abbr is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -120526,7 +120580,10 @@
       "specRef": "info§5.140.4#DataCharacteristic_TDH.Attr_axis",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: axis is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -120554,7 +120611,9 @@
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > keeps rowspan and colspan on td and th and writes XSD-valid XML",
-        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML"
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: rowspan is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -120583,7 +120642,9 @@
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > keeps rowspan and colspan on td and th and writes XSD-valid XML",
-        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML"
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: colspan is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -120617,7 +120678,10 @@
       "specRef": "info§5.140.7#DataCharacteristic_TDH.Attr_align",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: align is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -120649,7 +120713,10 @@
       "specRef": "info§5.140.8#DataCharacteristic_TDH.Attr_valign",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: valign is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -124187,7 +124254,10 @@
       "specRef": "info§5.140.3#DataCharacteristic_TDH.Attr_abbr",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > th info§5.140: abbr is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -124213,7 +124283,10 @@
       "specRef": "info§5.140.4#DataCharacteristic_TDH.Attr_axis",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > th info§5.140: axis is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -124241,7 +124314,9 @@
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > keeps rowspan and colspan on td and th and writes XSD-valid XML",
-        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML"
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > th info§5.140: rowspan is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -124270,7 +124345,9 @@
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > keeps rowspan and colspan on td and th and writes XSD-valid XML",
-        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML"
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > th info§5.140: colspan is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -124304,7 +124381,10 @@
       "specRef": "info§5.140.7#DataCharacteristic_TDH.Attr_align",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > th info§5.140: align is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -124336,7 +124416,10 @@
       "specRef": "info§5.140.8#DataCharacteristic_TDH.Attr_valign",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > th info§5.140: valign is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -136742,7 +136825,10 @@
       "specRef": "info§5.166.2#DataCharacteristic_Video.Attr_crossorigin",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > video info§5.166: crossorigin is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -136773,7 +136859,10 @@
       "specRef": "info§5.166.3#DataCharacteristic_Video.Attr_preload",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > video info§5.166: preload is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -136804,7 +136893,10 @@
       "specRef": "info§5.166.4#DataCharacteristic_Video.Attr_autoplay",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > video info§5.166: autoplay is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -136830,7 +136922,10 @@
       "specRef": "info§5.166.5#DataCharacteristic_Video.Attr_mediagroup",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > video info§5.166: mediagroup is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -136892,7 +136987,10 @@
       "specRef": "info§5.166.7#DataCharacteristic_Video.Attr_muted",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > video info§5.166: muted is written as read",
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [

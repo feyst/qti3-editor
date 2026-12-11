@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 98.6% (7597/7705)**.
+Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 99.0% (7627/7705)**.
 
 ## Elements and attributes
 
@@ -18,7 +18,7 @@ Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 98.6% (7597/
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 75.0% (42/56) | 100.0% (59/59) |
 | Interacties en hun kind-elementen | 92.7% (38/41) | 100.0% (41/41) | 97.8% (1968/2012) | 98.3% (2016/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 97.2% (70/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 65.0% (52/80) | 100.0% (80/80) | 98.5% (4219/4282) | 98.6% (4304/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 65.0% (52/80) | 100.0% (80/80) | 98.5% (4219/4282) | 99.3% (4334/4363) |
 | Feedback (modal, block, inline, test) | 50.0% (4/8) | 100.0% (8/8) | 95.3% (182/191) | 100.0% (194/194) |
 | Templates (declaraties, processing, template-content) | 27.8% (5/18) | 100.0% (18/18) | 93.2% (232/249) | 100.0% (253/253) |
 | Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 89.7% (104/116) | 100.0% (119/119) |
@@ -33,7 +33,7 @@ Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 98.6% (7597/
 | Item (declaraties, item body, stylesheets) | 75.0% (42/56) | 100.0% (59/59) |
 | Interacties en hun kind-elementen | 6.9% (139/2012) | 11.9% (243/2050) |
 | Response processing en expressietaal | 97.2% (70/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.8% (34/4282) | 8.9% (387/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.8% (34/4282) | 9.6% (417/4363) |
 | Feedback (modal, block, inline, test) | 5.8% (11/191) | 21.1% (41/194) |
 | Templates (declaraties, processing, template-content) | 1.6% (4/249) | 19.4% (49/253) |
 | Toets (test, test part, sections, outcome processing) | 40.5% (47/116) | 57.1% (68/119) |
