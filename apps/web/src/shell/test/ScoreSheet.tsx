@@ -64,6 +64,7 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
                   name={`${ids}-kind`}
                   value={kind}
                   checked={!score.empty && score.kind === kind}
+                  data-control-id={`test.score.${kind}`}
                   onChange={() => {
                     if (base) write({ ...base, kind }, 'kind');
                   }}
@@ -103,6 +104,7 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
                 <td>
                   <NumberField
                     id={`${ids}-w-${w.identifier}`}
+                    controlId="test.score.weight"
                     label={tt('score.weightOf', { title })}
                     value={w.weight}
                     allowEmpty
@@ -151,6 +153,7 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
                   <input
                     type="checkbox"
                     checked={score.categories.includes(c)}
+                    data-control-id="test.score.category"
                     onChange={(e) => {
                       write(
                         {

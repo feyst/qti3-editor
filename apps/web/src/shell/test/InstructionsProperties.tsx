@@ -63,6 +63,7 @@ export function InstructionsProperties({
                   type="checkbox"
                   checked={on}
                   data-rubric-view={view}
+                  data-control-id="test.rubric.view"
                   onChange={(e) => {
                     const views = e.target.checked
                       ? testOutline.RUBRIC_VIEWS.filter((v) => v === view || info.views.includes(v))

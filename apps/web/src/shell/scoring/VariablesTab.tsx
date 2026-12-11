@@ -7,16 +7,21 @@ import {
   computedMaxScore,
   declProblems,
   gradeRefusal,
+  interpretationOf,
   maxScoreOf,
   newUid,
   readDeclarations,
   removeDeclaration,
+  setInterpretation,
   setMaxScore,
+  templateUses,
   writeDeclaration,
   type Declaration,
+  type ValuesHolder,
 } from '@qti3-editor/editor';
 import { useId, useState } from 'react';
 import { useShell } from '../context';
+import { CommitInput } from './CommitInput';
 import { ConversionTable } from './ConversionTable';
 import { RecordFields } from './RecordFields';
 import { s, type Scoring } from './useScoring';
@@ -73,6 +78,25 @@ export function VariablesTab({ sc }: { sc: Scoring }) {
     return n !== null && Number.isFinite(n) ? n : computedMaxScore(model.root);
   })();
   const refusal = gradeRefusal(model.root, highest);
+  /** The block is open when a box is ticked (ADR 0014 nr. 6: not on the usual path otherwise). */
+  const fillOpen = (d: Declaration): boolean => d.mathVariable === true || d.paramVariable === true;
+  /** The meanings this variable can have: of its start value, or of a response's two answers. */
+  const meanings = (
+    d: Declaration,
+  ): { what: string; holder: ValuesHolder | null; value: string }[] => {
+    if (d.kind !== 'response')
+      return d.defaultValues === null
+        ? []
+        : [{ what: 'meaningStart', holder: null, value: d.defaultInterpretation ?? '' }];
+    const out: { what: string; holder: ValuesHolder | null; value: string }[] = [];
+    const correct = interpretationOf(model.root, d.id, 'qti-correct-response');
+    if (correct !== null)
+      out.push({ what: 'meaningCorrect', holder: 'qti-correct-response', value: correct });
+    const prefilled = interpretationOf(model.root, d.id, 'qti-default-value');
+    if (prefilled !== null)
+      out.push({ what: 'meaningPrefilled', holder: 'qti-default-value', value: prefilled });
+    return out;
+  };
   const addTheGrade = () => {
     if (refusal !== null || highest === null) return;
     const own = model.form === 'custom' || sc.ui.editing;
@@ -316,6 +340,101 @@ export function VariablesTab({ sc }: { sc: Scoring }) {
               />
             </label>
           )}
+          {/* ---- 4 scoring variables ---- meanings (scoring.md section 4; info§5.35.1, §5.41.1) */}
+          {meanings(selected).map(({ what, holder, value }) => (
+            <label className="qe-field" key={`${selected.id}-${what}`}>
+              <span>{s(`vars.${what}`)}</span>
+              <CommitInput
+                className="qe-input"
+                data-control-id={`scoringview.variable.${what}`}
+                aria-describedby={`${ids}-meaning`}
+                value={value}
+                onCommit={(text) => {
+                  sc.edit(
+                    (item) =>
+                      withRoot(item, (root) => {
+                        if (holder) {
+                          setInterpretation(root, selected.id, holder, text);
+                          return;
+                        }
+                        const fresh = readDeclarations(root).find(
+                          (x) => x.kind === selected.kind && x.id === selected.id,
+                        );
+                        if (!fresh) return;
+                        if (text) fresh.defaultInterpretation = text;
+                        else delete fresh.defaultInterpretation;
+                        writeDeclaration(root, fresh);
+                      }),
+                    `scoring-var-${what}-${selected.id}`,
+                  );
+                  sc.announce(s('vars.meaningSet', { name: selected.id, what: s(`vars.${what}`) }));
+                }}
+              />
+            </label>
+          ))}
+          {meanings(selected).length > 0 ? (
+            <p className="qe-prop-hint" id={`${ids}-meaning`}>
+              {s('vars.meaningHint')}
+            </p>
+          ) : null}
+          {/* ---- 4 scoring variables ---- Fill in the value (ADR 0054 section 1) */}
+          {selected.kind === 'template' ? (
+            <details className="qe-sc-fill" data-scoring-fill open={fillOpen(selected)}>
+              <summary>{s('vars.fill.title')}</summary>
+              {(['mathVariable', 'paramVariable'] as const).map((flag) => {
+                const uses = templateUses(model.root, selected.id);
+                const n = flag === 'mathVariable' ? uses.formulas : uses.params;
+                const where = flag === 'mathVariable' ? 'formulas' : 'params';
+                return (
+                  <div className="qe-field" key={flag}>
+                    <label className="qe-check">
+                      <input
+                        type="checkbox"
+                        data-control-id={`scoringview.variable.${flag}`}
+                        aria-describedby={`${ids}-${flag}-hint ${ids}-${flag}-uses`}
+                        checked={selected[flag] === true}
+                        onChange={(e) => {
+                          const on = e.target.checked;
+                          change(
+                            selected,
+                            (x) => {
+                              // false is the default: the attribute goes (info§5.151.4-5).
+                              if (on) x[flag] = true;
+                              else if (flag === 'mathVariable') delete x.mathVariable;
+                              else delete x.paramVariable;
+                            },
+                            `scoring-var-${flag}-${selected.id}`,
+                          );
+                          sc.announce(
+                            s(on ? 'vars.fill.on' : 'vars.fill.off', {
+                              name: selected.id,
+                              what: s(`vars.fill.${flag}`),
+                            }),
+                          );
+                        }}
+                      />{' '}
+                      {s(`vars.fill.${flag}`)}
+                    </label>
+                    <span className="qe-prop-hint" id={`${ids}-${flag}-hint`}>
+                      {s(`vars.fill.${flag}.hint`, { name: selected.id })}
+                    </span>
+                    <span
+                      className="qe-prop-hint"
+                      id={`${ids}-${flag}-uses`}
+                      data-scoring-uses={flag}
+                    >
+                      {n === 0
+                        ? s(`vars.fill.${where}.none`, { name: selected.id })
+                        : s(`vars.fill.${where}.${n === 1 ? 'some_one' : 'some_other'}`, {
+                            name: selected.id,
+                            count: n,
+                          })}
+                    </span>
+                  </div>
+                );
+              })}
+            </details>
+          ) : null}
           {selected.kind === 'outcome' ? (
             <>
               <label className="qe-field">

@@ -333,6 +333,7 @@ export function VariablesPanel({ doc }: { doc: Doc }) {
                               inputMode="decimal"
                               className="qe-input qe-to-value"
                               aria-label={tt('vars.tableFromOf', { n })}
+                              data-control-id="test.var.tableSource"
                               defaultValue={entry.source}
                               onBlur={(e) => {
                                 if (e.target.value.trim() !== entry.source)
@@ -344,6 +345,7 @@ export function VariablesPanel({ doc }: { doc: Doc }) {
                             <input
                               type="checkbox"
                               aria-label={tt('vars.tableInclOf', { n })}
+                              data-control-id="test.var.tableBoundary"
                               checked={entry.includeBoundary !== 'false'}
                               onChange={(e) => {
                                 change({ includeBoundary: e.target.checked ? 'true' : 'false' });
@@ -355,6 +357,7 @@ export function VariablesPanel({ doc }: { doc: Doc }) {
                               type="text"
                               className="qe-input qe-to-value"
                               aria-label={tt('vars.tableToOf', { n })}
+                              data-control-id="test.var.tableTarget"
                               defaultValue={entry.target}
                               onBlur={(e) => {
                                 if (e.target.value.trim() !== entry.target)
@@ -457,6 +460,7 @@ export function VariablesPanel({ doc }: { doc: Doc }) {
         <label className="qe-field">
           <span className="qe-field-label">{tt('vars.kind')}</span>
           <select
+            data-control-id="test.var.newKind"
             className="qe-input"
             value={adding.kind}
             onChange={(e) => {
@@ -470,6 +474,7 @@ export function VariablesPanel({ doc }: { doc: Doc }) {
         <label className="qe-field">
           <span className="qe-field-label">{tt('vars.type')}</span>
           <select
+            data-control-id="test.var.newType"
             className="qe-input"
             value={adding.type}
             onChange={(e) => {
@@ -486,6 +491,7 @@ export function VariablesPanel({ doc }: { doc: Doc }) {
         <label className="qe-field">
           <span className="qe-field-label">{tt('vars.cardinality')}</span>
           <select
+            data-control-id="test.var.newCardinality"
             className="qe-input"
             value={adding.card}
             onChange={(e) => {

@@ -313,3 +313,106 @@ describe('Add a grade… (scoring.md section 4, ADR 0029 section 2.3, info§5.87
     expect(t.xml()).toBe(before);
   });
 });
+
+describe('meanings (scoring.md section 4; info§5.35.1 and info§5.41.1 interpretation)', () => {
+  it('a response: meaning of the correct answer and of the pre-filled answer; the key stays', () => {
+    const t = setup(
+      READ_ITEM.replace(
+        '<qti-correct-response>',
+        '<qti-default-value><qti-value>A</qti-value></qti-default-value>\n    <qti-correct-response>',
+      ),
+    );
+    t.select('RESPONSE');
+    typeIn(control('scoringview.variable.meaningCorrect'), 'The middle one');
+    t.rerender();
+    typeIn(control('scoringview.variable.meaningPrefilled'), 'Shown first');
+    t.rerender();
+    const decl = () => t.parsed().querySelector('qti-response-declaration');
+    expect(decl()?.querySelector('qti-correct-response')?.getAttribute('interpretation')).toBe(
+      'The middle one',
+    );
+    expect(decl()?.querySelector('qti-correct-response qti-value')?.textContent).toBe('B');
+    expect(decl()?.querySelector('qti-default-value')?.getAttribute('interpretation')).toBe(
+      'Shown first',
+    );
+    t.step('undo');
+    expect(decl()?.querySelector('qti-default-value')?.hasAttribute('interpretation')).toBe(false);
+    typeIn(control('scoringview.variable.meaningCorrect'), '');
+    t.rerender();
+    expect(decl()?.querySelector('qti-correct-response')?.hasAttribute('interpretation')).toBe(
+      false,
+    );
+  });
+
+  it('an outcome: meaning of the start value, only when it has one', () => {
+    const t = setup();
+    newVariable(t, 'BONUS');
+    expect(
+      document.querySelector('[data-control-id="scoringview.variable.meaningStart"]'),
+    ).toBeNull();
+    typeIn(document.querySelector('[data-scoring-start]') as HTMLInputElement, '2');
+    t.rerender();
+    typeIn(control('scoringview.variable.meaningStart'), 'Everyone starts with two');
+    t.rerender();
+    expect(
+      t
+        .parsed()
+        .querySelector('qti-outcome-declaration[identifier="BONUS"] qti-default-value')
+        ?.getAttribute('interpretation'),
+    ).toBe('Everyone starts with two');
+  });
+});
+
+/** A template value A, in one formula (as a letter) and one object setting. */
+const TEMPLATE_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="t" title="T" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="integer"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-template-declaration identifier="A" cardinality="single" base-type="integer"/>
+  <qti-template-processing>
+    <qti-set-template-value identifier="A"><qti-random-integer min="2" max="9"/></qti-set-template-value>
+  </qti-template-processing>
+  <qti-item-body>
+    <p>Work out <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi><mo>+</mo><mn>1</mn></math>.</p>
+    <p>And <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math>.</p>
+    <p><object data="tool.html" type="text/html"><param name="start" value="A" valuetype="DATA"/></object></p>
+    <p><qti-text-entry-interaction response-identifier="RESPONSE"/></p>
+  </qti-item-body>
+</qti-assessment-item>`;
+
+describe('Fill in the value (ADR 0054 section 1; info§5.151.4 param-variable, §5.151.5 math-variable, §2.3.3)', () => {
+  it('two boxes, closed until one is ticked, with where the value would go; false is written as no attribute', () => {
+    const t = setup(TEMPLATE_ITEM);
+    t.select('A');
+    const block = document.querySelector<HTMLDetailsElement>('[data-scoring-fill]');
+    expect(block?.open).toBe(false);
+    expect(document.querySelector('[data-scoring-uses="mathVariable"]')?.textContent).toBe(
+      'In 1 formula on the page.',
+    );
+    expect(document.querySelector('[data-scoring-uses="paramVariable"]')?.textContent).toBe(
+      'In 1 object setting on the page.',
+    );
+    const decl = () => t.parsed().querySelector('qti-template-declaration[identifier="A"]');
+    fireEvent.click(control('scoringview.variable.mathVariable'));
+    t.rerender();
+    expect(decl()?.getAttribute('math-variable')).toBe('true');
+    expect(decl()?.hasAttribute('param-variable')).toBe(false);
+    expect(document.querySelector<HTMLDetailsElement>('[data-scoring-fill]')?.open).toBe(true);
+    fireEvent.click(control('scoringview.variable.paramVariable'));
+    t.rerender();
+    expect(decl()?.getAttribute('param-variable')).toBe('true');
+    fireEvent.click(control('scoringview.variable.mathVariable'));
+    t.rerender();
+    expect(decl()?.hasAttribute('math-variable')).toBe(false);
+    t.step('undo');
+    expect(decl()?.getAttribute('math-variable')).toBe('true');
+  });
+
+  it('a name in no formula says so', () => {
+    const t = setup(TEMPLATE_ITEM.replace('<mi>A</mi>', '<mi>x</mi>'));
+    t.select('A');
+    expect(document.querySelector('[data-scoring-uses="mathVariable"]')?.textContent).toBe(
+      'No formula on the page has A.',
+    );
+  });
+});

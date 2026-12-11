@@ -97,9 +97,14 @@ export {
   lockedRules,
   moveOwnRule,
   newRule,
+  groupOwnRule,
+  moveIntoGroup,
+  moveOutOfGroup,
   ownRows,
   ownRuleAt,
   readOwnRules,
+  renameOwnGroup,
+  ungroupOwnRule,
   writeOwnRules,
 } from './ownRules';
 export type { OwnRow, OwnRuleMessage, OwnRulesEdit, RulePos } from './ownRules';
@@ -145,3 +150,10 @@ export {
   setInstructions,
 } from './rubric';
 export type { InstructionsInfo, TestFeedback } from './rubric';
+export {
+  setTemplateDefaults,
+  setVariableMappings,
+  templateDefaults,
+  variableMappings,
+} from './itemRefLinks';
+export type { TemplateDefault, VariableMapping } from './itemRefLinks';

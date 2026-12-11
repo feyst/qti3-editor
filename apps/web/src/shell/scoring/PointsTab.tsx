@@ -1,12 +1,17 @@
 import {
   computedMaxScore,
+  isFloat,
+  mappingTotals,
   maxOf,
   maxScoreOf,
   pointsOf,
   ruleKindOf,
   scoringOf,
   scoringOptions,
+  setMappingTotal,
   validTolerance,
+  type MappingAttr,
+  type MappingTotals,
   type MarginChoice,
   type ScoringMode,
 } from '@qti3-editor/editor';
@@ -15,7 +20,7 @@ import { useId, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { kindName } from '../plainNames';
-import type { Question } from './model';
+import { withRoot, type Question } from './model';
 import { CommitInput } from './CommitInput';
 import { s, useRevision, type Scoring } from './useScoring';
 
@@ -147,7 +152,9 @@ export function PointsTab({ sc }: { sc: Scoring }) {
             const { q, mode, state } = row;
             const external = mode === 'human' || mode === 'externalMachine';
             const margin = asMargin(state['margin']);
-            const hasDetails = mode === 'auto' && row.numeric && !custom;
+            const totals = mode === 'auto' ? mappingTotals(sc.model.root, q.id) : null;
+            const hasMargin = mode === 'auto' && row.numeric && !custom && totals === null;
+            const hasDetails = hasMargin || totals !== null;
             const expanded = hasDetails && open === q.id;
             const detailsId = `${ids}-${q.id}-details`;
             const highest = highestOf(row);
@@ -247,20 +254,48 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                 {expanded ? (
                   <tr id={detailsId} className="qe-sc-details">
                     <td colSpan={5}>
-                      <MarginDetails
-                        label={question(row)}
-                        margin={margin}
-                        onChange={(next) => {
-                          change(
-                            row,
-                            { margin: next },
-                            `scoring-points-margin-${q.id}`,
-                            next
-                              ? s('points.marginSet', { q: question(row), t: next.tolerance })
-                              : s('points.marginOff', { q: question(row) }),
-                          );
-                        }}
-                      />
+                      {totals ? (
+                        <MappingDetails
+                          label={question(row)}
+                          totals={totals}
+                          onChange={(attr, value) => {
+                            sc.edit(
+                              (item) =>
+                                withRoot(item, (root) => {
+                                  setMappingTotal(root, q.id, attr, value);
+                                }),
+                              `scoring-points-${attr}-${q.id}`,
+                            );
+                            sc.announce(
+                              value === ''
+                                ? s('points.totalOff', {
+                                    q: question(row),
+                                    what: s(`points.total.${attr}`),
+                                  })
+                                : s('points.totalSet', {
+                                    q: question(row),
+                                    what: s(`points.total.${attr}`),
+                                    n: value,
+                                  }),
+                            );
+                          }}
+                        />
+                      ) : (
+                        <MarginDetails
+                          label={question(row)}
+                          margin={margin}
+                          onChange={(next) => {
+                            change(
+                              row,
+                              { margin: next },
+                              `scoring-points-margin-${q.id}`,
+                              next
+                                ? s('points.marginSet', { q: question(row), t: next.tolerance })
+                                : s('points.marginOff', { q: question(row) }),
+                            );
+                          }}
+                        />
+                      )}
                     </td>
                   </tr>
                 ) : null}
@@ -408,6 +443,56 @@ function MarginDetails({
           ))}
         </>
       ) : null}
+    </fieldset>
+  );
+}
+
+const TOTALS: readonly MappingAttr[] = ['default-value', 'lower-bound', 'upper-bound'];
+
+/**
+ * The totals of points per answer or per area (scoring.md section 3: Any other answer, Total at
+ * least, Total at most; info§5.88.1–3, info§5.5.1–3). Empty removes the attribute; the bounds are
+ * offered for lists and areas, and whenever the item already has one.
+ */
+function MappingDetails({
+  label,
+  totals,
+  onChange,
+}: {
+  label: string;
+  totals: MappingTotals;
+  onChange: (attr: MappingAttr, value: string) => void;
+}) {
+  const ids = useId();
+  const value = (attr: MappingAttr): string =>
+    attr === 'default-value'
+      ? totals.defaultValue
+      : attr === 'lower-bound'
+        ? totals.lowerBound
+        : totals.upperBound;
+  return (
+    <fieldset className="qe-sc-margin" data-scoring-totals>
+      <legend>{s('points.totalsOf', { q: label })}</legend>
+      {TOTALS.filter((a) => a === 'default-value' || totals.boundsOffered).map((attr) => (
+        <label className="qe-field" key={attr}>
+          <span className="qe-field-label">{s(`points.total.${attr}`)}</span>
+          <CommitInput
+            inputMode="decimal"
+            className="qe-input"
+            data-control-id={`scoringview.points.${attr}`}
+            aria-describedby={`${ids}-${attr}`}
+            placeholder={attr === 'default-value' ? '0' : ''}
+            value={value(attr)}
+            problem={(t) => (t.trim() === '' || isFloat(t) ? null : s('vars.table.notNumber'))}
+            onCommit={(t) => {
+              onChange(attr, t);
+            }}
+          />
+          <span className="qe-prop-hint" id={`${ids}-${attr}`}>
+            {s(`points.total.${attr}.hint`)}
+          </span>
+        </label>
+      ))}
     </fieldset>
   );
 }

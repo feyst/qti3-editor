@@ -15,12 +15,15 @@ export function NumberField({
   allowEmpty,
   onCommit,
   id,
+  controlId,
 }: {
   label: string;
   value: number | null;
   allowEmpty: boolean;
   onCommit: (v: number | null) => void;
   id: string;
+  /** The id in the controls registry (`test/controls.ts`). */
+  controlId: string;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? (value === null ? '' : String(value));
@@ -42,6 +45,7 @@ export function NumberField({
         aria-describedby={bad ? `${id}-bad` : undefined}
         value={shown}
         data-score-field={id}
+        data-control-id={controlId}
         onChange={(e) => {
           setDraft(e.target.value);
           const n = parse(e.target.value);
@@ -85,6 +89,7 @@ function ValueField({
       aria-label={label}
       value={draft ?? value}
       data-feedback-field="value"
+      data-control-id="test.feedback.value"
       onChange={(e) => {
         setDraft(e.target.value);
       }}
@@ -288,7 +293,7 @@ export function FeedbackTable({
     value: string,
     options: readonly { value: string; label: string }[],
     onChange: (v: string) => void,
-    extra: { describedBy?: string | undefined; data?: string } = {},
+    extra: { describedBy?: string | undefined; data: string },
   ): ReactNode => (
     <select
       className="qe-input"
@@ -296,6 +301,7 @@ export function FeedbackTable({
       value={value}
       aria-describedby={extra.describedBy}
       data-feedback-field={extra.data}
+      data-control-id={`test.feedback.${extra.data}`}
       onChange={(e) => {
         onChange(e.target.value);
       }}
@@ -353,6 +359,7 @@ export function FeedbackTable({
                       type="text"
                       className="qe-input"
                       aria-label={tt('score.titleOf', { identifier: row.identifier })}
+                      data-control-id="test.feedback.title"
                       value={row.title}
                       onChange={(e) => {
                         change(row, { title: e.target.value });
@@ -397,6 +404,7 @@ export function FeedbackTable({
                     <td>
                       <NumberField
                         id={`${ids}-fb-${row.identifier}`}
+                        controlId="test.feedback.from"
                         label={tt('score.fromOf', { unit, title: name })}
                         value={row.threshold ?? 0}
                         allowEmpty={false}

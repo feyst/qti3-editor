@@ -119,3 +119,17 @@ export type {
 } from './run';
 // --- end of declarations, rules, paths and running ---
 export type { Branch as ScoringBranch, Rule as ScoringRule } from './ruleTypes';
+
+// --- response declarations: meanings and mapping totals (scoring.md sections 3 and 4) ---
+export {
+  interpretationOf,
+  isFloat,
+  mappingTotals,
+  setInterpretation,
+  setMappingTotal,
+} from './responseDecl';
+export type { MappingAttr, MappingKind, MappingTotals, ValuesHolder } from './responseDecl';
+
+// --- where a template value is filled in (ADR 0054 section 1) ---
+export { templateUses } from './templateUse';
+export type { TemplateUses } from './templateUse';

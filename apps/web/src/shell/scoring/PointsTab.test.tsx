@@ -192,3 +192,81 @@ describe('Points sheet in custom scoring (ADR 0034 decision 4)', () => {
     );
   });
 });
+
+/** Two of four answers, with points per answer (a mapping on a list). */
+const MAPPING_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="m" title="M" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="identifier">
+    <qti-correct-response><qti-value>A</qti-value><qti-value>C</qti-value></qti-correct-response>
+    <qti-mapping default-value="0">
+      <qti-map-entry map-key="A" mapped-value="1"/>
+      <qti-map-entry map-key="B" mapped-value="-1"/>
+      <qti-map-entry map-key="C" mapped-value="1"/>
+    </qti-mapping>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE" max-choices="0">
+      <qti-simple-choice identifier="A">a</qti-simple-choice>
+      <qti-simple-choice identifier="B">b</qti-simple-choice>
+      <qti-simple-choice identifier="C">c</qti-simple-choice>
+      <qti-simple-choice identifier="D">d</qti-simple-choice>
+    </qti-choice-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response.xml"/>
+</qti-assessment-item>`;
+
+describe('totals of points per answer (scoring.md section 3; info§5.88.1-3 lower-bound, upper-bound, default-value)', () => {
+  it('Any other answer, Total at least and Total at most are written on qti-mapping; empty removes; one step each', () => {
+    const t = setup(MAPPING_ITEM);
+    fireEvent.click(document.querySelector('[data-scoring-details="RESPONSE"]') as Element);
+    t.rerender();
+    const mapping = () => find(t.xml(), 'qti-mapping');
+    const typeTotal = (attr: string, value: string) => {
+      const el = control(`scoringview.points.${attr}`);
+      fireEvent.change(el, { target: { value } });
+      fireEvent.blur(el);
+      t.rerender();
+    };
+    typeTotal('lower-bound', '0');
+    expect(mapping()?.getAttribute('lower-bound')).toBe('0');
+    typeTotal('upper-bound', '1.5');
+    expect(mapping()?.getAttribute('upper-bound')).toBe('1.5');
+    // The highest score follows the upper bound (ADR 0029 section 3).
+    expect(document.querySelector('[data-scoring-row-highest="RESPONSE"]')?.textContent).toBe(
+      '1.5',
+    );
+    typeTotal('default-value', '-0.5');
+    expect(mapping()?.getAttribute('default-value')).toBe('-0.5');
+    // Not a number: said and not written.
+    const before = t.xml();
+    const lower = control('scoringview.points.lower-bound');
+    fireEvent.change(lower, { target: { value: 'none' } });
+    expect(lower.getAttribute('aria-invalid')).toBe('true');
+    fireEvent.blur(lower);
+    expect(t.xml()).toBe(before);
+    typeTotal('lower-bound', '');
+    expect(mapping()?.hasAttribute('lower-bound')).toBe(false);
+    // The entries and the template are untouched.
+    expect(t.xml()).toContain('map_response.xml');
+    expect(t.xml()).toMatch(/map-key="B"[^>]*mapped-value="-1"|mapped-value="-1"[^>]*map-key="B"/);
+    t.step('undo');
+    expect(mapping()?.getAttribute('lower-bound')).toBe('0');
+    t.step('undo');
+    expect(mapping()?.getAttribute('default-value')).toBe('0');
+  });
+
+  it('a single answer with points per accepted answer offers only Any other answer', () => {
+    const t = setup(
+      MAPPING_ITEM.replace('cardinality="multiple"', 'cardinality="single"')
+        .replace('<qti-value>A</qti-value><qti-value>C</qti-value>', '<qti-value>A</qti-value>')
+        .replace('max-choices="0"', 'max-choices="1"'),
+    );
+    fireEvent.click(document.querySelector('[data-scoring-details="RESPONSE"]') as Element);
+    t.rerender();
+    expect(
+      document.querySelector('[data-control-id="scoringview.points.default-value"]'),
+    ).not.toBeNull();
+    expect(document.querySelector('[data-control-id="scoringview.points.lower-bound"]')).toBeNull();
+  });
+});

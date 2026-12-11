@@ -352,7 +352,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.own.table': 'Test score rules',
   'testView.own.locked': 'kept up to date by the jumps',
   'testView.own.keys':
-    'Arrow keys move through the rules. Enter changes the rule, Insert adds one after it, Delete removes it, Alt+Shift+Up and Down move it.',
+    'Arrow keys move through the rules. Enter changes the rule, Insert adds one after it, Delete removes it, Alt+Shift+Up and Down move it, Alt+Shift+Right puts it in the group above, Alt+Shift+Left takes it out of its group.',
   'testView.own.rowLabel': '{{rule}}. {{formula}}',
   'testView.own.msg.ruleAdded': 'Rule added: {{rule}}.',
   'testView.own.msg.ruleChanged': 'Rule changed: {{rule}}.',
@@ -369,6 +369,18 @@ export const TEST_VIEW_TEXTS = {
   'testView.own.msg.branchNoMove':
     'The parts of a condition keep their order. Select a rule to move it.',
   'testView.own.msg.notFound': 'Select a rule first.',
+  'testView.own.msg.grouped': 'Put in a group of rules.',
+  'testView.own.msg.ungrouped': 'Group removed; its rules stay in place.',
+  'testView.own.msg.groupRenamed': 'Group renamed.',
+  'testView.own.msg.movedIntoGroup': 'Moved into the group above.',
+  'testView.own.msg.movedOutOfGroup': 'Moved out of the group.',
+  'testView.own.msg.noGroupAbove': 'There is no group of rules just above this rule.',
+  'testView.own.msg.notInGroup': 'This rule is not in a group.',
+  'testView.own.msg.notAGroup': 'Select a group of rules first.',
+  'testView.own.group': 'Group',
+  'testView.own.ungroup': 'Ungroup',
+  'testView.own.groupName': 'Group name',
+  'testView.own.groupDefault': 'Group {{n}}',
   'testView.own.dlg.addTitle': 'Add a rule',
   'testView.own.dlg.editTitle': 'Change the rule',
   'testView.own.dlg.elseIfTitle': 'Add “Otherwise if”',
@@ -592,6 +604,55 @@ export const TEST_VIEW_TEXTS = {
     'There is no variable with the base type identifier yet. Add one under Rules › Variables.',
   'testView.score.feedbackAddedOwn':
     'Feedback added. It shows when {{name}} has its value; set that in your rules.',
+
+  // ---- Variable names… and Template values… of an item (ADR 0054 section 2) ----
+  'testView.props.links': 'Links to the test',
+  'testView.props.linksNames': 'Variable names',
+  'testView.props.linksValues': 'Template values',
+  'testView.props.linksNone': 'None',
+  'testView.links.names.open': 'Variable names…',
+  'testView.links.values.open': 'Template values…',
+  'testView.links.ok': 'OK',
+  'testView.links.cancel': 'Cancel',
+  'testView.links.add': 'Add',
+  'testView.links.remove': 'Remove row {{n}}',
+  'testView.links.names.title': 'Variable names',
+  'testView.links.names.intro':
+    'A result of this question can count under another name in the rules of the test.',
+  'testView.links.names.inItem': 'In the question',
+  'testView.links.names.inTest': 'In the test',
+  'testView.links.names.inItemOf': 'In the question, row {{n}}',
+  'testView.links.names.inTestOf': 'In the test, row {{n}}',
+  'testView.links.names.sentence': 'The test reads {{source}} of this question as {{target}}.',
+  'testView.links.names.sentenceShort': '{{source}} counts as {{target}}',
+  'testView.links.values.short': '{{name}} from the test',
+  'testView.links.names.noSource': 'Choose a result of the question.',
+  'testView.links.names.badTarget':
+    'Type a name: letters, digits, _ . or -, not starting with a digit.',
+  'testView.links.names.twice': '{{name}} already has a name in the test.',
+  'testView.links.names.clash':
+    'The question also has a result called {{name}}: sums over the test read that name twice.',
+  'testView.links.names.noOutcomes': 'The question has no results to rename.',
+  'testView.links.names.effect':
+    'Sums over the test (TESTVARIABLES) use the new name for this question.',
+  'testView.links.values.title': 'Template values',
+  'testView.links.values.intro':
+    'A variable value of this question can start from a formula of the test, for example a result of an earlier question.',
+  'testView.links.values.variable': 'Variable',
+  'testView.links.values.value': 'Starts from',
+  'testView.links.values.variableOf': 'Variable, row {{n}}',
+  'testView.links.values.valueOf': 'Starts from, row {{n}}',
+  'testView.links.values.readsAs': 'Reads as: {{text}}',
+  'testView.links.values.noTemplate': 'Choose a variable value of the question.',
+  'testView.links.values.notRight': 'This formula is not right yet.',
+  'testView.links.values.wrongType': 'The formula does not give a value of the type of {{name}}.',
+  'testView.links.values.empty':
+    'This reads an answer that is not given yet when the formula is worked out: it is empty (NULL).',
+  'testView.links.values.noTemplates': 'The question has no variable values.',
+  'testView.links.values.whenLinear':
+    'Worked out just before the question starts, after its conditions.',
+  'testView.links.values.whenNonlinear':
+    'Worked out when the part starts: answers given in this part are not there yet.',
 } as const;
 
 export type TestTextKey = keyof typeof TEST_VIEW_TEXTS extends `testView.${infer K}` ? K : never;

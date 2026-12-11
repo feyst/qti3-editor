@@ -114,8 +114,10 @@ export function declaredKey(root: XmlElement, interaction: XmlElement): string[]
   if (decl.attributes['cardinality'] === 'record') return null;
   const correct = elementsOf(decl, 'qti-correct-response')[0];
   if (!correct) return [];
-  // An interpretation or other attributes mean there is more to it than a list of values.
-  if (Object.keys(correct.attributes).length > 0) return null;
+  // Other attributes mean there is more to it than a list of values. `interpretation` is only a
+  // text about the key (info§5.35.1, set in the scoring view): the key stays the editor's and the
+  // text is kept when the key changes.
+  if (Object.keys(correct.attributes).some((a) => a !== 'interpretation')) return null;
   return elementsOf(correct, 'qti-value').map((v) => textOf(v).trim());
 }
 
@@ -237,11 +239,13 @@ function syncDeclaration(
     next = { ...next, attributes };
   }
   if (key !== null && !sameList(key, declaredKey(root, placed.xml) ?? [])) {
+    const previous = next.children.find((c) => isEl(c, 'qti-correct-response'));
+    const meaning = previous && isEl(previous) ? previous.attributes['interpretation'] : undefined;
     const rest = next.children.filter((c) => !isEl(c, 'qti-correct-response'));
     const at = rest.findIndex((c) => !isEl(c, 'qti-default-value'));
     const correct = createElement(
       'qti-correct-response',
-      {},
+      meaning === undefined ? {} : { interpretation: meaning },
       key.map(valueElement) as QtiChild<'qti-correct-response'>[],
     );
     const withKey: XmlNode[] = [...rest];

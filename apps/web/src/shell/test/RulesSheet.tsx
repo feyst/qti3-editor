@@ -8,6 +8,7 @@ import { outcomeLabel, posKey, ruleHead, valueOf } from './format';
 import { headAt } from './OwnRuleDialog';
 import { tt, type TestTextKey } from './texts';
 import { useTestStore } from './state';
+import { CommitInput } from '../scoring/CommitInput';
 import { useTest } from './useTest';
 import { VariablesPanel } from './VariablesPanel';
 
@@ -225,6 +226,26 @@ function OwnRules({ doc }: { doc: Doc }) {
   const addElse = () => {
     if (at) commit(testOutline.addOwnBranch(state.doc, rules, at, 'else', null));
   };
+  // ---- groups of rules (ADR 0054 section 3; qti-outcome-processing-fragment, info§5.103) ----
+  const isGroup = selected?.kind === 'fragment';
+  const groups = rows.filter((r) => r.kind === 'fragment').length;
+  const group = () => {
+    if (at)
+      commit(
+        testOutline.groupOwnRule(state.doc, rules, at, tt('own.groupDefault', { n: groups + 1 })),
+      );
+  };
+  const ungroup = () => {
+    if (at) commit(testOutline.ungroupOwnRule(state.doc, rules, at));
+  };
+  const intoGroup = (into: boolean) => {
+    if (!at) return;
+    commit(
+      into
+        ? testOutline.moveIntoGroup(state.doc, rules, at)
+        : testOutline.moveOutOfGroup(state.doc, rules, at),
+    );
+  };
   const go = (index: number) => {
     const row = rows[Math.max(0, Math.min(rows.length - 1, index))];
     if (!row) return;
@@ -242,6 +263,10 @@ function OwnRules({ doc }: { doc: Doc }) {
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         handled();
         moveBy(e.key === 'ArrowUp' ? 'up' : 'down');
+      }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        handled();
+        intoGroup(e.key === 'ArrowRight');
       }
       return;
     }
@@ -337,6 +362,22 @@ function OwnRules({ doc }: { doc: Doc }) {
           !selected || isBranch,
         )}
         {button(tt('delete'), remove, !selected || selected.locked)}
+        <span className="qe-to-sep" aria-hidden="true" />
+        {button(tt('own.group'), group, !selected || selected.locked || isBranch)}
+        {button(tt('own.ungroup'), ungroup, !isGroup || selected.locked)}
+        {isGroup && at ? (
+          <label className="qe-to-inline">
+            <span>{tt('own.groupName')}</span>{' '}
+            <CommitInput
+              className="qe-input"
+              data-control-id="test.own.groupName"
+              value={selected.identifier ?? ''}
+              onCommit={(v) => {
+                commit(testOutline.renameOwnGroup(rules, at, v));
+              }}
+            />
+          </label>
+        ) : null}
       </div>
       {rows.length === 0 ? (
         <p>{tt('rules.none')}</p>
@@ -408,7 +449,13 @@ function OwnRules({ doc }: { doc: Doc }) {
                     scope="row"
                     style={{ paddingInlineStart: `calc(${String(row.depth)} * 1.25rem + 0.5rem)` }}
                   >
-                    {head}
+                    {row.kind === 'fragment' ? tt('rules.kind.fragment') : head}
+                    {row.kind === 'fragment' && row.identifier ? (
+                      <span className="qe-to-src" data-own-group-name>
+                        {' '}
+                        · {row.identifier}
+                      </span>
+                    ) : null}
                     {row.locked ? <span className="qe-to-src"> · {tt('own.locked')}</span> : null}
                   </th>
                   <td role="gridcell">

@@ -112,6 +112,7 @@ export function AddQuestionsDialog({
                     <input
                       type="checkbox"
                       checked={chosen.includes(c.path)}
+                      data-control-id="test.add.item"
                       onChange={(e) => {
                         setChosen(
                           e.target.checked

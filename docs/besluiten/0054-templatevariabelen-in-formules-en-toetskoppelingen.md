@@ -1,6 +1,6 @@
 # 0054 — Templatevariabelen in formules en objecten, koppelingen op de item-ref, groepen in de toetsscore
 
-Datum: 2026-12-11 · Status: besloten (lead, 2026-12-11)
+Datum: 2026-12-11 · Status: besloten (lead, 2026-12-11); aanvulling 2026-12-11 (fragment als groep)
 
 ## Context
 Spec-analist vond in de dekkingsmatrix (main abc1503) UI-gaten zonder ontwerpbesluit. Dit besluit
@@ -158,9 +158,8 @@ Een groep met een naam *in* de outcome processing gebruikt het fragment ook om r
 houden. Zo deed ADR 0034 het al in het item, en een groep uit een gelezen bestand moet hoe dan ook
 als groep getoond worden. Toets en item doen het dus hetzelfde.
 
-Of een nieuwe groep zonder `xi:include` binnen de bedoeling van de spec valt, is een vraag voor
-qti-spec-analist. Zegt die nee, dan wordt *Group of rules* bij een nieuwe groep een groep alleen in
-de editor (de label-comment zonder fragment). Wat gelezen wordt, blijft dan staan.
+Of een nieuwe groep zonder `xi:include` binnen de bedoeling van de spec valt, is beantwoord in de
+aanvulling hieronder.
 
 ## Gevolgen
 - **Bouw, Variables (frontend):**
@@ -186,3 +185,47 @@ de editor (de label-comment zonder fragment). Wat gelezen wordt, blijft dan staa
   - spec-gedragstests met de paragrafen hierboven;
   - XSD-geldigheid van een toets met mapping en template-default;
   - `createTestSession` met een template-default in linear en in nonlinear (tijdstip, info§5.152).
+
+## Aanvulling 2026-12-11: een fragment als groep is een bewuste afwijking van de best practice
+
+### Vraag
+*Group of rules* schrijft een `qti-response-processing-fragment` (ADR 0034, in het item) of een
+`qti-outcome-processing-fragment` (§3 hierboven, in de toets) inline in de processing, met de naam
+als `<!--qte-label: … -->`. De spec zegt over beide: "an outcomeProcessingFragment [responseProcessingFragment]
+is a simple group of outcomeRules [responseRules] which are grouped together in order to allow them
+to be managed as a separate resource. **It should not be used for any other purpose.**" (info§5.103,
+info§5.118; ook in de rijen info§6.32.2 en §6.39.3). Mag een inline fragment dat alleen groepeert?
+
+### Antwoord (spec-analist)
+- **Conformiteit:** ja.
+  - Het voorwoord van het informatiemodel koppelt RFC 2119 aan de woorden in hoofdletters. Over SHOULD
+    zegt het: "constitute a best practice; ignoring a best practice does not violate conformance".
+  - Hier staat het zelfs in kleine letters. Het is hooguit een best practice en geen eis.
+- **XSD:** beide fragmenten zijn een gewone keuze binnen de regels, op elke plek waar een regel mag
+  staan, ook genest. Inline is dus geldig.
+- **Uitvoering:** de regels van een fragment worden in volgorde uitgevoerd (info§5.103.1). Inline of
+  als aparte resource maakt voor de uitkomst geen verschil. Een engine moet fragmenten toch al
+  verwerken (info§5.118).
+
+### Besluit
+Voor beide fragmenten, in item en toets:
+- **Gelezen fragmenten** blijven staan zoals ze zijn.
+- **Nieuwe groepen** worden een inline fragment met de label-comment als eerste kind.
+- **Een gedeeld fragment** uit het pakket blijft `xi:include` (ADR 0019, aanvulling 2026-12-05). Dat
+  is het gebruik dat de spec bedoelt.
+
+Dit is een **bewuste afwijking van de best practice** van info§5.103 en §5.118. De reden: de groep
+moet een round trip overleven, ook door andere tools.
+- Alleen een label-comment met losse regels kan dat niet. Daaraan is het einde van de groep niet te
+  zien, en andere tools gooien comments vaak weg.
+- Een fragment houdt de regels bij elkaar, ook als de naam verloren gaat.
+
+### Gevolgen
+- **Matrix:** de rijen van beide fragmenten krijgen in de design-noot een verwijzing naar deze
+  aanvulling.
+- **Help-tekst:** de help van *Group of rules* zegt niets over "resource". De afwijking staat alleen
+  hier en in de matrix.
+- **Tests:** geen nieuwe gedragsregel. De bestaande round trip van een groep (ADR 0034) geldt ook voor
+  de toets: een `qti-outcome-processing-fragment` met label, XSD-geldig, en dezelfde uitkomst als
+  zonder fragment (info§5.103.1).
+

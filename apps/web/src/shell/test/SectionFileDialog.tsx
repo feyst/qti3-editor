@@ -108,6 +108,7 @@ export function SectionFileDialog({
                     name={`${ids}-file`}
                     value={f.path}
                     checked={chosen === f.path}
+                    data-control-id="test.sectionFile.pick"
                     data-autofocus={i === 0 ? true : undefined}
                     onChange={() => {
                       setChosen(f.path);

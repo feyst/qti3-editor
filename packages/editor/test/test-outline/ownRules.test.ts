@@ -282,6 +282,55 @@ describe('style sheets of the test', () => {
   });
 });
 
+describe('groups of rules (ADR 0054 section 3 and aanvulling; info§5.103, info§5.103.1)', () => {
+  it('Group, rename, Alt+Shift+Right and Left, Ungroup: an outcome-processing-fragment with its name, same result', () => {
+    let doc = standard(open());
+    doc = T.addVariable(doc, 'outcome', 'BONUS', 'float', 'single').doc;
+    let rules = T.readOwnRules(doc);
+    rules = T.insertOwnRule(doc, rules, [1], T.newRule('set', 'BONUS', f('1.0'))).rules;
+    const before = run(T.writeOwnRules(doc, rules)).outcomes;
+    // Group the Set of MAXSCORE (row 1).
+    let edit = T.groupOwnRule(doc, rules, [1], 'Group 1');
+    expect(edit.message).toBe('grouped');
+    rules = edit.rules;
+    let xml = expectValid(T.writeOwnRules(doc, rules));
+    expect(xml).toMatch(
+      /<qti-outcome-processing-fragment>\s*<!--qte-label: Group 1 -->\s*<qti-set-outcome-value identifier="MAXSCORE">/,
+    );
+    // The rules of a group run in order (info§5.103.1): the same outcomes.
+    expect(run(T.writeOwnRules(doc, rules)).outcomes).toEqual(before);
+    rules = T.renameOwnGroup(rules, [1], 'Maximum').rules;
+    // Alt+Shift+Right: the Set of BONUS (row 2) goes into the group above.
+    edit = T.moveIntoGroup(doc, rules, [2]);
+    expect(edit.pos).toEqual([1, 1]);
+    rules = edit.rules;
+    expect(T.ownRows(doc, rules).map((r) => [r.kind, r.depth])).toEqual([
+      ['set', 0],
+      ['fragment', 0],
+      ['set', 1],
+      ['set', 1],
+    ]);
+    xml = expectValid(T.writeOwnRules(doc, rules));
+    expect(xml).toContain('<!--qte-label: Maximum -->');
+    expect(T.moveIntoGroup(doc, rules, [0]).message).toBe('noGroupAbove');
+    // Alt+Shift+Left: out again, right after the group.
+    edit = T.moveOutOfGroup(doc, rules, [1, 1]);
+    expect(edit.pos).toEqual([2]);
+    rules = edit.rules;
+    expect(T.moveOutOfGroup(doc, rules, [2]).message).toBe('notInGroup');
+    // Ungroup: the rules stay in place.
+    rules = T.ungroupOwnRule(doc, rules, [1]).rules;
+    expect(rules.map((r) => r.t)).toEqual(['set', 'set', 'set']);
+    expect(run(T.writeOwnRules(doc, rules)).outcomes).toEqual(before);
+  });
+
+  it('Ungroup on a rule that is no group says so', () => {
+    const doc = standard(open());
+    const rules = T.readOwnRules(doc);
+    expect(T.ungroupOwnRule(doc, rules, [0]).message).toBe('notAGroup');
+  });
+});
+
 describe('XSD (ASI 3.0.1, libxml2)', () => {
   it('every test written above is valid', async () => {
     expect(Object.keys(written).length).toBeGreaterThan(5);

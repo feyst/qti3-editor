@@ -148,3 +148,73 @@ test.describe('Variables of the scoring view (scoring.md section 4)', () => {
     expectXsdValid(written);
   });
 });
+
+test.describe('meanings in Variables (scoring.md section 4; info§5.35.1 interpretation)', () => {
+  test.slow();
+
+  test('the meaning of the correct answer is written and stays when the key changes on the page', async ({
+    page,
+  }) => {
+    await scoringWithChoice(page);
+    await page.getByRole('tab', { name: /Variables/ }).click();
+    await page
+      .locator('[data-scoring-vars]')
+      .getByRole('button', { name: 'RESPONSE', exact: true })
+      .click();
+    const meaning = page.getByRole('textbox', { name: 'Meaning of the correct answer' });
+    await meaning.fill('The first one');
+    await press(page, 'Enter');
+    await expect(meaning).toBeFocused();
+    let written = await xml(page);
+    expect(written).toMatch(/<qti-correct-response interpretation="The first one">/);
+    expectXsdValid(written);
+    // On the page, B becomes the right answer instead: the meaning stays with the key.
+    await press(page, 'Control+Shift+1');
+    await expect(page.locator('[data-scoring-view]')).toBeHidden();
+    await page.getByRole('button', { name: 'Mark correct, answer B' }).first().click();
+    await page
+      .getByRole('group', { name: 'More than one correct answer' })
+      .getByRole('button', { name: 'No, replace the correct answer' })
+      .click();
+    await press(page, 'Control+Shift+4');
+    await expect(page.locator('[data-scoring-view]')).toBeVisible();
+    written = await xml(page);
+    expect(written).toMatch(
+      /<qti-correct-response interpretation="The first one">\s*<qti-value>ChoiceB<\/qti-value>/,
+    );
+    expectXsdValid(written);
+  });
+});
+
+test.describe('Fill in the value (ADR 0054 section 1; info§5.151.4-5)', () => {
+  test.slow();
+
+  test('a template value: In formulas writes math-variable, XSD-valid; the block passes axe', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await page.keyboard.type('Work out ');
+    await press(page, 'Control+F9');
+    await page.locator('[data-control-id="template.value.name"]').fill('n');
+    await press(page, 'Enter');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await press(page, 'Control+Shift+4');
+    await expect(page.locator('[data-scoring-view]')).toBeVisible();
+    await page.getByRole('tab', { name: /Variables/ }).click();
+    await page
+      .locator('[data-scoring-vars]')
+      .getByRole('button', { name: 'n', exact: true })
+      .click();
+    await page.locator('[data-scoring-fill] summary').click();
+    await expect(page.locator('[data-scoring-uses="mathVariable"]')).toHaveText(
+      'No formula on the page has n.',
+    );
+    await page.getByRole('checkbox', { name: 'In formulas' }).check();
+    await expectNoAxeViolations(page, 'Variables, Fill in the value');
+    const written = await xml(page);
+    expect(written).toMatch(/<qti-template-declaration [^>]*math-variable="true"/);
+    expect(written).not.toContain('param-variable');
+    expectXsdValid(written);
+  });
+});

@@ -40,7 +40,15 @@ export type OwnRuleMessage =
   | 'keepIf'
   | 'hasOtherwise'
   | 'branchNoMove'
-  | 'notFound';
+  | 'notFound'
+  | 'grouped'
+  | 'ungrouped'
+  | 'groupRenamed'
+  | 'movedIntoGroup'
+  | 'movedOutOfGroup'
+  | 'noGroupAbove'
+  | 'notInGroup'
+  | 'notAGroup';
 
 export interface OwnRulesEdit {
   readonly rules: Rule[];
@@ -369,4 +377,93 @@ export function addOwnBranch(
   const at = t === 'else' || !hasElse ? cond.br.length : cond.br.length - 1;
   cond.br.splice(at, 0, branch);
   return done(next, [...condPos, at], 'ruleAdded');
+}
+
+// ---- groups of rules: qti-outcome-processing-fragment (ADR 0054 section 3 and its aanvulling) ----
+
+/** The parent list of the rule at `pos` and where in it, when `pos` is a rule (not a branch). */
+function ruleSlot(rules: Rule[], pos: RulePos): { list: Rule[]; index: number; rule: Rule } | null {
+  const found = locate(rules, pos);
+  return found?.kind === 'rule' ? found : null;
+}
+
+/**
+ * Puts the selected rule in a new *Group of rules* named `label` (info§5.103: a group of outcome
+ * rules, kept in order). Not for a locked section score or a branch.
+ */
+export function groupOwnRule(
+  doc: TestDocument,
+  rules: readonly Rule[],
+  pos: RulePos,
+  label: string,
+): OwnRulesEdit {
+  const next = structuredClone(rules) as Rule[];
+  if (isLocked(doc, rules, pos)) return done(next, pos, 'locked', false);
+  const slot = ruleSlot(next, pos);
+  if (!slot) return done(next, pos, 'notFound', false);
+  const group: Rule = { u: newUid(), t: 'frag', rules: [slot.rule], label };
+  slot.list.splice(slot.index, 1, group);
+  return done(next, pos, 'grouped');
+}
+
+/** Takes the rules out of the selected group, in its place (the group itself goes). */
+export function ungroupOwnRule(
+  doc: TestDocument,
+  rules: readonly Rule[],
+  pos: RulePos,
+): OwnRulesEdit {
+  const next = structuredClone(rules) as Rule[];
+  if (isLocked(doc, rules, pos)) return done(next, pos, 'locked', false);
+  const slot = ruleSlot(next, pos);
+  if (!slot || slot.rule.t !== 'frag') return done(next, pos, 'notAGroup', false);
+  slot.list.splice(slot.index, 1, ...slot.rule.rules);
+  return done(next, pos, 'ungrouped');
+}
+
+/** Renames the selected group (its name is kept as `<!--qte-label: … -->`, ADR 0034). */
+export function renameOwnGroup(rules: readonly Rule[], pos: RulePos, label: string): OwnRulesEdit {
+  const next = structuredClone(rules) as Rule[];
+  const slot = ruleSlot(next, pos);
+  if (!slot || slot.rule.t !== 'frag') return done(next, pos, 'notAGroup', false);
+  if (label.trim()) slot.rule.label = label.trim();
+  else delete slot.rule.label;
+  return done(next, pos, 'groupRenamed');
+}
+
+/** Alt+Shift+→: the selected rule goes to the end of the group just above it. */
+export function moveIntoGroup(
+  doc: TestDocument,
+  rules: readonly Rule[],
+  pos: RulePos,
+): OwnRulesEdit {
+  const next = structuredClone(rules) as Rule[];
+  if (isLocked(doc, rules, pos)) return done(next, pos, 'locked', false);
+  const slot = ruleSlot(next, pos);
+  if (!slot) return done(next, pos, 'notFound', false);
+  const above = slot.list[slot.index - 1];
+  if (!above || above.t !== 'frag') return done(next, pos, 'noGroupAbove', false);
+  slot.list.splice(slot.index, 1);
+  above.rules.push(slot.rule);
+  return done(
+    next,
+    [...pos.slice(0, -1), slot.index - 1, above.rules.length - 1],
+    'movedIntoGroup',
+  );
+}
+
+/** Alt+Shift+←: the selected rule leaves its group and comes right after it. */
+export function moveOutOfGroup(
+  doc: TestDocument,
+  rules: readonly Rule[],
+  pos: RulePos,
+): OwnRulesEdit {
+  const next = structuredClone(rules) as Rule[];
+  if (isLocked(doc, rules, pos)) return done(next, pos, 'locked', false);
+  const slot = ruleSlot(next, pos);
+  const groupPos = pos.slice(0, -1);
+  const outer = groupPos.length ? ruleSlot(next, groupPos) : null;
+  if (!slot || !outer || outer.rule.t !== 'frag') return done(next, pos, 'notInGroup', false);
+  slot.list.splice(slot.index, 1);
+  outer.list.splice(outer.index + 1, 0, slot.rule);
+  return done(next, [...groupPos.slice(0, -1), outer.index + 1], 'movedOutOfGroup');
 }

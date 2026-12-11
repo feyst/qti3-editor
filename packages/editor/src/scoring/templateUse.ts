@@ -1,0 +1,43 @@
+import { MATHML_NAMESPACE, isElement, type XmlElement } from '@qti3-editor/qti-model';
+import { elementsOf } from './xmlUtil';
+
+/**
+ * Where the value of a template variable would be filled in (ADR 0054 section 1): MathML `mi`/`ci`
+ * whose text is its name (info§2.3.3, `math-variable`, info§5.151.5) and `param` elements whose
+ * `value` is its name (info§7.29.2, `param-variable`, info§5.151.4). Counted in the item body and
+ * everything under it, so the Variables tab can say what the box does before it is ticked.
+ */
+export interface TemplateUses {
+  /** Formulas (`math` elements) with at least one `mi`/`ci` named like the variable. */
+  formulas: number;
+  /** `param` elements whose value is the name. */
+  params: number;
+}
+
+const textOf = (el: XmlElement): string =>
+  el.children.map((c) => (c.kind === 'text' ? c.value : isElement(c) ? textOf(c) : '')).join('');
+
+const isMath = (el: XmlElement): boolean => el.ns === MATHML_NAMESPACE && el.name === 'math';
+
+function hasName(el: XmlElement, name: string): boolean {
+  if (el.ns === MATHML_NAMESPACE && (el.name === 'mi' || el.name === 'ci'))
+    return textOf(el).trim() === name;
+  return elementsOf(el).some((c) => hasName(c, name));
+}
+
+/** How often the value of template variable `name` would be filled in, if its box were ticked. */
+export function templateUses(root: XmlElement, name: string): TemplateUses {
+  const out = { formulas: 0, params: 0 };
+  const walk = (el: XmlElement) => {
+    if (isMath(el)) {
+      if (hasName(el, name)) out.formulas += 1;
+      return;
+    }
+    if (el.name === 'param' && el.attributes['value'] === name) out.params += 1;
+    for (const c of elementsOf(el)) walk(c);
+  };
+  const body = elementsOf(root).find((c) => c.name === 'qti-item-body');
+  if (body) walk(body);
+  for (const c of elementsOf(root)) if (c.name === 'qti-modal-feedback') walk(c);
+  return out;
+}

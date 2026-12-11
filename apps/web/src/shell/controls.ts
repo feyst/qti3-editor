@@ -3,6 +3,7 @@ import { CATALOG_CONTROLS } from './a11y/catalogControls';
 import { editorT, type AppTextKey } from './editorTexts';
 import { A11Y_CONTROLS } from './a11y/controls';
 import { TEMPLATE_CONTROLS } from './template/controls';
+import { TEST_CONTROLS } from './test/controls';
 import { SHARED_ATTRIBUTE_CONTROLS } from './attributes/controls';
 import { LABEL_CONTROLS } from './package/label/controls'; // ---- 10 label ----
 import { PACKAGE_CONTROLS } from './package/controls'; // ---- 10 package ----
@@ -18,7 +19,7 @@ export interface ControlInfo {
   /** A key of the shell's own texts, or (page controls) of the page's `editor` namespace. */
   readonly labelKey: I18nKey | AppTextKey | `editor.${string}`;
   /** Where it lives in the UI. */
-  readonly where: 'properties' | 'item' | 'page' | 'accessibility' | 'scoring' | 'package';
+  readonly where: 'properties' | 'item' | 'page' | 'accessibility' | 'scoring' | 'package' | 'test';
 }
 
 export const CONTROLS = {
@@ -825,6 +826,48 @@ export const CONTROLS = {
     labelKey: 'page.props.scoring.margin.upper',
     where: 'scoring',
   },
+  // ---- 4 scoring points ---- totals of points per answer or per area (also qti-area-mapping)
+  'scoringview.points.default-value': {
+    xsdPath: 'qti-mapping/@default-value',
+    labelKey: 'scoringView.points.total.default-value',
+    where: 'scoring',
+  },
+  'scoringview.points.lower-bound': {
+    xsdPath: 'qti-mapping/@lower-bound',
+    labelKey: 'scoringView.points.total.lower-bound',
+    where: 'scoring',
+  },
+  'scoringview.points.upper-bound': {
+    xsdPath: 'qti-mapping/@upper-bound',
+    labelKey: 'scoringView.points.total.upper-bound',
+    where: 'scoring',
+  },
+  // ---- 4 scoring variables ---- meanings of a start value and of the answers of a response
+  'scoringview.variable.mathVariable': {
+    xsdPath: 'qti-template-declaration/@math-variable',
+    labelKey: 'scoringView.vars.fill.mathVariable',
+    where: 'scoring',
+  },
+  'scoringview.variable.paramVariable': {
+    xsdPath: 'qti-template-declaration/@param-variable',
+    labelKey: 'scoringView.vars.fill.paramVariable',
+    where: 'scoring',
+  },
+  'scoringview.variable.meaningStart': {
+    xsdPath: 'qti-default-value/@interpretation',
+    labelKey: 'scoringView.vars.meaningStart',
+    where: 'scoring',
+  },
+  'scoringview.variable.meaningPrefilled': {
+    xsdPath: 'qti-response-declaration/qti-default-value/@interpretation',
+    labelKey: 'scoringView.vars.meaningPrefilled',
+    where: 'scoring',
+  },
+  'scoringview.variable.meaningCorrect': {
+    xsdPath: 'qti-correct-response/@interpretation',
+    labelKey: 'scoringView.vars.meaningCorrect',
+    where: 'scoring',
+  },
   // ---- 4 scoring variables ---- conversion table, record fields, Add a grade… (scoring.md section 4)
   'scoringview.variable.table.add': {
     xsdPath: 'qti-outcome-declaration/qti-interpolation-table',
@@ -1544,6 +1587,7 @@ export const CONTROLS = {
   },
   ...CATALOG_CONTROLS,
   ...TEMPLATE_CONTROLS, // ---- 6 template (ADR 0045) ----
+  ...TEST_CONTROLS, // ---- 8 test (ADR 0046) ----
   ...LABEL_CONTROLS, // ---- 10 label (ADR 0051) ----
   ...PACKAGE_CONTROLS, // ---- 10 package (ADR 0051) ----
 } as const satisfies Record<string, ControlInfo>;

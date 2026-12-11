@@ -93,7 +93,12 @@ describe('control ids of the scoring view (every control that sets QTI has one i
       // The margin is only there for a number answer, opened (PointsTab.test.tsx).
       .filter((key) => !/^scoringview\.points\.(margin|tolerance|lower|upper)$/.test(key))
       // A table's rows and a record's fields need such a variable (VariablesTab.test.tsx).
-      .filter((key) => !/^scoringview\.variable\.(table\.(?!add$)|record\.)/.test(key));
+      .filter((key) => !/^scoringview\.variable\.(table\.(?!add$)|record\.)/.test(key))
+      // Only with a mapping (totals) or a response with a key or pre-filled answer (meanings).
+      .filter((key) => !/^scoringview\.points\.(default-value|lower-bound|upper-bound)$/.test(key))
+      .filter((key) => !/^scoringview\.variable\.meaning(Prefilled|Correct|Start)$/.test(key))
+      // Only for a template value (VariablesTab.test.tsx).
+      .filter((key) => !/^scoringview\.variable\.(math|param)Variable$/.test(key));
     for (const key of need)
       expect(seen.has(key), `${key} (seen: ${[...seen].join(', ')})`).toBe(true);
   });

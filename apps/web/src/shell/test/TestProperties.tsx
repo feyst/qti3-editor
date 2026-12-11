@@ -625,6 +625,56 @@ function NodeProperties({ doc }: { doc: Doc }) {
     );
   }
 
+  // ---- links to the test: Variable names… and Template values… (ADR 0054 section 2) ----
+  if (kind === 'itemRef') {
+    const names = testOutline.variableMappings(state.doc, at);
+    const values = testOutline.templateDefaults(state.doc, at);
+    sections.push(
+      <PropertySection key="links" title={tt('props.links')}>
+        <p className="qe-to-line" data-props-links="names">
+          <span>
+            {tt('props.linksNames')}:{' '}
+            {names.length === 0
+              ? tt('props.linksNone')
+              : names
+                  .map((m) =>
+                    tt('links.names.sentenceShort', { source: m.source, target: m.target }),
+                  )
+                  .join('; ')}
+          </span>{' '}
+          <button
+            type="button"
+            className="qe-btn qe-to-linkbtn"
+            data-control-id="test.links.names"
+            onClick={() => {
+              test.patch({ itemLinks: 'names' });
+            }}
+          >
+            {tt('links.names.open')}
+          </button>
+        </p>
+        <p className="qe-to-line" data-props-links="values">
+          <span>
+            {tt('props.linksValues')}:{' '}
+            {values.length === 0
+              ? tt('props.linksNone')
+              : values.map((v) => tt('links.values.short', { name: v.identifier })).join('; ')}
+          </span>{' '}
+          <button
+            type="button"
+            className="qe-btn qe-to-linkbtn"
+            data-control-id="test.links.values"
+            onClick={() => {
+              test.patch({ itemLinks: 'values' });
+            }}
+          >
+            {tt('links.values.open')}
+          </button>
+        </p>
+      </PropertySection>,
+    );
+  }
+
   // ---- jumps and conditions ----
   if (kind === 'part' || kind === 'section' || kind === 'itemRef') {
     const rules = testOutline.rulesOf(state.doc, at);

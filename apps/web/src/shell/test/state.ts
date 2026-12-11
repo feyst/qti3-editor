@@ -41,6 +41,8 @@ export interface TestDocState {
   variableSelected: string;
   /** Test › *Style sheets…* is open. */
   stylesheetsOpen: boolean;
+  /** *Variable names…* or *Template values…* of the selected item is open (ADR 0054 section 2). */
+  itemLinks: 'names' | 'values' | null;
   /** Path key of a section switched to *Chosen by an adaptive engine* before its engine is set. */
   adaptivePending: string | null;
 }
@@ -110,6 +112,7 @@ export const useTestStore = create<Store>((set, get) => ({
           ownRuleDialog: null,
           variableSelected: '',
           stylesheetsOpen: false,
+          itemLinks: null,
           adaptivePending: null,
         },
       },

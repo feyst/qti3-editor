@@ -67,6 +67,18 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.points.marginOf': 'Margin of {{q}}',
   'scoringView.points.marginSet': '{{q}} now counts answers within {{t}}.',
   'scoringView.points.marginOff': '{{q}} now needs the exact answer.',
+  'scoringView.points.totalsOf': 'Totals of {{q}}',
+  'scoringView.points.total.default-value': 'Any other answer',
+  'scoringView.points.total.default-value.hint':
+    'Points for an answer that is not in the list (empty is 0).',
+  'scoringView.points.total.lower-bound': 'Total at least',
+  'scoringView.points.total.lower-bound.hint':
+    'The points of this question never go below this (empty: no limit).',
+  'scoringView.points.total.upper-bound': 'Total at most',
+  'scoringView.points.total.upper-bound.hint':
+    'The points of this question never go above this (empty: no limit).',
+  'scoringView.points.totalSet': '{{q}}: {{what}} is now {{n}}.',
+  'scoringView.points.totalOff': '{{q}}: {{what}} is now empty.',
   'scoringView.points.helpEdit':
     'Change how a question is scored here or in Properties of the question: both change the same setting. Points per answer are set on the question itself.',
   'scoringView.points.helpCustom':
@@ -117,6 +129,26 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.vars.detail': 'Details of {{name}}',
   'scoringView.vars.responseNote':
     'An answer. Its key belongs to the question; change it on the page.',
+  'scoringView.vars.meaningStart': 'Meaning of the start value',
+  'scoringView.vars.meaningPrefilled': 'Meaning of the pre-filled answer',
+  'scoringView.vars.meaningCorrect': 'Meaning of the correct answer',
+  'scoringView.vars.meaningHint': 'Free text for other people and systems; it changes no score.',
+  'scoringView.vars.meaningSet': '{{name}}: {{what}} saved.',
+  'scoringView.vars.fill.title': 'Fill in the value',
+  'scoringView.vars.fill.mathVariable': 'In formulas',
+  'scoringView.vars.fill.mathVariable.hint':
+    'Where a formula has the letter {{name}}, the student sees the drawn value.',
+  'scoringView.vars.fill.paramVariable': 'In object settings',
+  'scoringView.vars.fill.paramVariable.hint':
+    'Where an embedded object has a setting whose value is {{name}}, it gets the drawn value.',
+  'scoringView.vars.fill.formulas.none': 'No formula on the page has {{name}}.',
+  'scoringView.vars.fill.formulas.some_one': 'In {{count}} formula on the page.',
+  'scoringView.vars.fill.formulas.some_other': 'In {{count}} formulas on the page.',
+  'scoringView.vars.fill.params.none': 'No object setting on the page has the value {{name}}.',
+  'scoringView.vars.fill.params.some_one': 'In {{count}} object setting on the page.',
+  'scoringView.vars.fill.params.some_other': 'In {{count}} object settings on the page.',
+  'scoringView.vars.fill.on': '{{name}}: {{what}} is on.',
+  'scoringView.vars.fill.off': '{{name}}: {{what}} is off.',
   'scoringView.vars.normalMin': 'Normal minimum',
   'scoringView.vars.normalMax': 'Normal maximum',
   'scoringView.vars.mastery': 'Pass mark',

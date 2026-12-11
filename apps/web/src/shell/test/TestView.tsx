@@ -20,6 +20,7 @@ import { RuleDialog } from './RuleDialog';
 import { focusOwnRow, RulesSheet } from './RulesSheet';
 import { ScoreSheet } from './ScoreSheet';
 import { SectionFileDialog } from './SectionFileDialog';
+import { ItemLinksDialog } from './ItemLinksDialog';
 import { StylesheetsDialog } from './StylesheetsDialog';
 import type { TestSheet } from './state';
 import { useTestStore } from './state';
@@ -767,6 +768,7 @@ export function TestView({ doc }: { doc: Doc }) {
         />
       ) : null}
       {state.stylesheetsOpen ? <StylesheetsDialog doc={doc} onClose={() => undefined} /> : null}
+      {state.itemLinks ? <ItemLinksDialog doc={doc} mode={state.itemLinks} /> : null}
       {addingFile ? (
         <SectionFileDialog
           doc={doc}
