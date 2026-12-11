@@ -1,6 +1,6 @@
 import {
   cp,
-  groupPackageProblems,
+  createCheckupValidator,
   orderCheckup,
   problemKey,
   validation,
@@ -167,13 +167,27 @@ function fixesOf(
   return [];
 }
 
+/** One validator for the packing list: a recheck after an edit only validates the documents that changed. */
+const checkupValidator = createCheckupValidator();
+
+/** Forgets what the validator knows (a test that changes a package in place; the editor never does). */
+export const resetCheckup = (): void => {
+  checkupValidator.reset();
+};
+
+/** The paths the last `attentionOf` validated again (rules, XSD); for the test of the incremental recheck. */
+export const lastRecheck = (): { rules: readonly string[]; xsd: readonly string[] } => ({
+  rules: checkupValidator.lastValidated,
+  xsd: checkupValidator.lastChecked,
+});
+
 /**
  * Everything that is not right yet in the package, in plain words with its solutions. The
  * validation layer finds the problems; nothing here decides what is a problem, except the one
  * thing the layer cannot see: a foreign element in `file/metadata` that stays but cannot be checked.
  */
 export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex): AttentionList {
-  const checkup = groupPackageProblems({ package: index.info });
+  const checkup = checkupValidator.update(index.info);
   const counts = new Map<string, number>();
   const made = new Map<CheckupProblem, Attention>();
   const make = (e: CheckupProblem, place: string, kind: FileKind | undefined): Attention => {

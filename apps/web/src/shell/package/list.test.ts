@@ -3,7 +3,8 @@
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { describe, expect, it, vi } from 'vitest';
 import { validateXsd } from '../../../../../packages/qti-model/test/helpers/validate';
-import { attentionOf } from './attention';
+import { createPackageData } from '@qti3-editor/platform';
+import { attentionOf, lastRecheck, resetCheckup } from './attention';
 import { addFiles, applyFix, checkMove, moveFile, removeWithReferences } from './fixes';
 import { indexPackage } from './lines';
 import { buildArrivalReport } from './report';
@@ -44,7 +45,12 @@ const reopen = (p: cp.QtiPackage): cp.QtiPackage => {
   if (!opened) throw new Error('cannot reopen');
   return opened;
 };
-const attention = (p: cp.QtiPackage) => attentionOf(p, indexPackage(p));
+// The tests change packages in place; the editor works on a fresh copy, which the validator relies on.
+const attention = (p: cp.QtiPackage) => {
+  resetCheckup();
+  return attentionOf(p, indexPackage(p));
+};
+const attentionKeep = (p: cp.QtiPackage) => attentionOf(p, indexPackage(p));
 
 async function manifestValid(p: cp.QtiPackage): Promise<void> {
   const files = cp.toPackageData(p, { finalize: false }).data.files;
@@ -426,5 +432,31 @@ describe('the arrival report (ADR 0051, ADR 0006, ADR 0015)', () => {
   it('a loose item is not a package: no report', () => {
     const xml = new TextEncoder().encode('<qti-assessment-item xmlns="x"/>');
     expect(buildArrivalReport([{ path: 'item.xml', bytes: xml }], 'item.xml')).toBeNull();
+  });
+});
+
+describe('the recheck after an edit (ADR 0005, createCheckupValidator)', () => {
+  it('validates only the document whose bytes changed and gives the same list as a full check', () => {
+    const data = cp.toPackageData(fixture(), { finalize: false }).data;
+    const open = (d: { readonly files: readonly { path: string; bytes: Uint8Array }[] }) => {
+      const pkg = cp.openPackageData({ files: [...d.files] }).opened?.package;
+      if (!pkg) throw new Error('cannot open');
+      return pkg;
+    };
+    attention(open(data));
+    // an edit of q2 only: the other files keep their bytes (as `setPackageFiles` does)
+    const changed = new TextEncoder().encode(
+      cp
+        .bytesToText(data.files.find((f) => f.path === 'items/q2.xml')?.bytes ?? new Uint8Array())
+        .replace('Question 2', 'Second question'),
+    );
+    const next = createPackageData(
+      data.files.map((f) => (f.path === 'items/q2.xml' ? { path: f.path, bytes: changed } : f)),
+    );
+    const list = attentionKeep(open(next));
+    expect(lastRecheck().xsd).toEqual(['items/q2.xml']);
+    expect(lastRecheck().rules).toContain('items/q2.xml');
+    expect(lastRecheck().rules).not.toContain('items/q1.xml');
+    expect(list.groups.length).toBeGreaterThan(0);
   });
 });

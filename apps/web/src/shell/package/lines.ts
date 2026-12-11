@@ -142,12 +142,23 @@ const TYPE_KIND: Readonly<Record<string, LineKind>> = {
   css3: 'style',
 };
 
+/**
+ * A document is parsed once per byte array: a file that an edit did not touch keeps its bytes, so it
+ * keeps its document object, and the incremental Checkup (`createCheckupValidator`) validates only
+ * what changed.
+ */
+const parsed = new WeakMap<Uint8Array, XmlDocument | null>();
 const parse = (bytes: Uint8Array): XmlDocument | undefined => {
+  const known = parsed.get(bytes);
+  if (known !== undefined) return known ?? undefined;
+  let doc: XmlDocument | undefined;
   try {
-    return parseXml(cp.bytesToText(bytes));
+    doc = parseXml(cp.bytesToText(bytes));
   } catch {
-    return undefined;
+    doc = undefined;
   }
+  parsed.set(bytes, doc ?? null);
+  return doc;
 };
 
 /** What a QTI document points at, as package paths (documents and files). */
