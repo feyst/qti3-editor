@@ -129,3 +129,70 @@
   text-align: start;
   white-space: nowrap;
 }
+/* Shared texts above the question, grey like a header in Word (ADR 0050 step 3). */
+.qe-shared-heads {
+  display: grid;
+  gap: var(--qe-space-2);
+  max-width: 55.3846rem;
+  margin: var(--qe-space-6) auto 0;
+}
+.qe-shared-head {
+  padding: var(--qe-space-3) 3.6923rem;
+  background: var(--qe-page-bg);
+  color: var(--qe-page-muted);
+  box-shadow: var(--qe-page-shadow);
+  border-bottom: 1px dashed var(--qe-page-rule);
+  font: 1em/var(--qe-lh-page) var(--qe-font-page);
+  font-size: calc(16px * var(--qe-page-zoom, 1));
+}
+.qe-shared-head:focus-visible {
+  outline: var(--qe-focus-width) solid var(--qe-page-focus);
+  outline-offset: 2px;
+}
+.qe-shared-head[data-editing] {
+  color: var(--qe-page-text);
+  border-bottom-style: solid;
+}
+.qe-shared-head[data-missing] {
+  color: var(--qe-page-error);
+  border: 1px solid var(--qe-page-error);
+}
+.qe-shared-head-label,
+.qe-shared-head-hint,
+.qe-shared-head-bar {
+  margin: 0;
+  font-family: var(--qe-font-ui);
+  font-size: var(--qe-fs-s);
+}
+.qe-shared-head-label {
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-shared-head-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qe-space-2);
+  margin-block: var(--qe-space-1);
+}
+/* The head follows the page tokens, like the page (ADR 0005: light in the dark theme). */
+.qe-shared-head .qe-btn {
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+}
+.qe-shared-head .qe-btn:hover {
+  background: var(--qe-page-ok-weak);
+}
+/* The question while one of its shared texts is edited: inert and greyed out. */
+.qe-page[inert] {
+  color: var(--qe-page-muted);
+}
+@media (forced-colors: active) {
+  .qe-shared-head {
+    border: 1px dashed CanvasText;
+  }
+  .qe-shared-head[data-editing] {
+    border-style: solid;
+  }
+}

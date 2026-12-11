@@ -169,6 +169,27 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.item.makeOk': 'Make shared text',
   'sharedSheet.item.made':
     '“{{text}}” is now a shared text ({{path}}). {{question}} uses it; use it in more questions from the package sheet.',
+  'sharedSheet.head.label': 'Shared text · {{title}} · used by {{count}} questions',
+  'sharedSheet.head.labelOne': 'Shared text · {{title}} · only this question',
+  'sharedSheet.head.missing': 'Missing shared text · {{title}}',
+  'sharedSheet.head.missingHint':
+    'The file is not in the package (STIM-01). Repair it on the package sheet (Ctrl+Shift+K).',
+  'sharedSheet.head.hint': 'Enter or double-click edits it.',
+  'sharedSheet.head.placeHere': 'Shown where the question places it.',
+  'sharedSheet.head.placePlayer': 'The player decides where it shows.',
+  'sharedSheet.head.editing': 'Editing the shared text “{{title}}”, used by: {{questions}}.',
+  'sharedSheet.head.back': 'Back to the question',
+  'sharedSheet.head.help':
+    'The question is greyed out while you edit the shared text. Questions, feedback and printed variables cannot go in a shared text. Esc selects the block; Esc again goes back to the question.',
+  'sharedSheet.head.opened': 'Editing the shared text “{{title}}”. Esc twice goes back.',
+  'sharedSheet.head.closed': 'Back in the question.',
+  'sharedSheet.head.warnTitle': 'Change the text for all questions?',
+  'sharedSheet.head.warnBody':
+    'It is used by {{count}} questions: {{questions}}. The change appears in all of them.',
+  'sharedSheet.head.warnAll': 'Change it in all {{count}}',
+  'sharedSheet.head.warnCopy': 'Only in this item: make a copy',
+  'sharedSheet.head.copied': 'This question now has its own copy: {{path}}.',
+  'sharedSheet.head.copyFailed': 'The copy could not be made: {{reason}}',
 } as const;
 
 export type SharedTextKey = keyof typeof SHARED_SHEET_TEXTS extends `sharedSheet.${infer K}`

@@ -27,3 +27,5 @@ export type {
   SheetFoot,
   SheetRow,
 } from './sheet';
+export { setSharedTextBody, sharedTextsIn } from './inItem';
+export type { SharedTextHead } from './inItem';

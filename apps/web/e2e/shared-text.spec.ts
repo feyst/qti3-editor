@@ -274,8 +274,98 @@ test.describe('Package sheet', () => {
     expect(q5res).toContain('<dependency');
   });
 
+  test('the shared text above the question: step in, the warning, change it in all questions', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openPackage(page);
+    await page.getByRole('treeitem', { name: 'Q1' }).focus();
+    await press(page, 'Enter');
+    const head = page.locator('[data-shared-head="bees"]');
+    await expect(head).toHaveAccessibleName(
+      'Shared text · The life of a bee · used by 2 questions',
+    );
+    await expect(head).toContainText('Bees live in a hive.');
+    await expect(head).toContainText('The player decides where it shows.');
+    await expectNoAxeViolations(page, 'shared text head, light');
+    // Enter steps in: the text is editable, the question inert.
+    await head.focus();
+    await press(page, 'Enter');
+    const text = head.locator('[contenteditable="true"]');
+    await expect(text).toBeFocused();
+    await expect(page.locator('article.qe-page')).toHaveAttribute('inert', '');
+    await expect(head).toContainText('used by: q1, q2');
+    // The first key asks first (ADR 0050 beslispunt 1); Enter changes it in all questions.
+    await press(page, 'End');
+    await press(page, 'x');
+    const warn = page.getByRole('dialog', { name: 'Change the text for all questions?' });
+    await expect(warn).toBeVisible();
+    await expect(warn).toContainText('It is used by 2 questions: q1, q2.');
+    await expectNoAxeViolations(page, 'shared text warning, light');
+    await press(page, 'Enter');
+    await expect(warn).toBeHidden();
+    await expect(text).toBeFocused();
+    await page.keyboard.type(' They make honey.');
+    // Esc selects the block, Esc again goes back to the question.
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+    await expect(head).toBeFocused();
+    await expect(page.locator('article.qe-page')).not.toHaveAttribute('inert');
+    await expect(head).toContainText('Bees live in a hive. They make honey.');
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const bees = await savedItem(page, 'stimuli/bees.xml');
+    expect(bees).toContain('<p>Bees live in a hive. They make honey.</p>');
+    expectXsdValid(bees, 'bees.xml');
+
+    // q2 shows the new text; the same text does not ask again in this session.
+    await page.getByRole('treeitem', { name: 'Q2' }).focus();
+    await press(page, 'Enter');
+    const head2 = page.locator('[data-shared-head="bees"]');
+    await expect(head2).toContainText('They make honey.');
+  });
+
+  test('the shared text above the question: only in this item, make a copy', async ({ page }) => {
+    test.setTimeout(240_000);
+    await openPackage(page);
+    await page.getByRole('treeitem', { name: 'Q2' }).focus();
+    await press(page, 'Enter');
+    const head = page.locator('[data-shared-head="bees"]');
+    await head.focus();
+    await press(page, 'Enter');
+    const text = head.locator('[contenteditable="true"]');
+    await expect(text).toBeFocused();
+    await press(page, 'End');
+    await press(page, 'x');
+    const warn = page.getByRole('dialog', { name: 'Change the text for all questions?' });
+    await warn.getByRole('button', { name: 'Only in this item: make a copy' }).click();
+    await expect(warn).toBeHidden();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'This question now has its own copy' }),
+    ).toBeAttached();
+    await expect(text).toBeFocused();
+    await page.keyboard.type(' Only for q2.');
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+    await expect(head).toHaveAccessibleName('Shared text · The life of a bee · only this question');
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const q2 = await savedItem(page, 'items/q2.xml');
+    expect(q2).toContain('href="../stimuli/bees-copy.xml"');
+    expectXsdValid(q2, 'q2.xml');
+    const copy = await savedItem(page, 'stimuli/bees-copy.xml');
+    expect(copy).toContain('Bees live in a hive. Only for q2.');
+    expectXsdValid(copy, 'bees-copy.xml');
+    expect(await savedItem(page, 'stimuli/bees.xml')).not.toContain('Only for q2');
+    const manifest = await savedItem(page, 'imsmanifest.xml');
+    expect(manifest).toContain('href="stimuli/bees-copy.xml"');
+  });
+
   for (const scheme of ['dark', 'forced'] as const) {
     test(`axe is clean in ${scheme === 'dark' ? 'dark' : 'forced colours'}`, async ({ page }) => {
+      test.setTimeout(120_000);
       await page.emulateMedia(
         scheme === 'dark' ? { colorScheme: 'dark' } : { forcedColors: 'active' },
       );
@@ -287,6 +377,17 @@ test.describe('Package sheet', () => {
       await press(page, 'Enter');
       await expect(page.getByRole('dialog')).toBeVisible();
       await expectNoAxeViolations(page, `materials dialog ${scheme}`);
+      await press(page, 'Escape');
+      // The shared text above a question, read and being edited (ADR 0050 step 3).
+      await page.getByRole('treeitem', { name: 'Q1' }).focus();
+      await press(page, 'Enter');
+      const head = page.locator('[data-shared-head="bees"]');
+      await expect(head).toBeVisible();
+      await expectNoAxeViolations(page, `shared text head ${scheme}`);
+      await head.focus();
+      await press(page, 'Enter');
+      await expect(head.locator('[contenteditable="true"]')).toBeFocused();
+      await expectNoAxeViolations(page, `shared text head editing ${scheme}`);
     });
   }
 });
