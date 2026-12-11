@@ -1,6 +1,6 @@
 # 0054 — Templatevariabelen in formules en objecten, koppelingen op de item-ref, groepen in de toetsscore
 
-Datum: 2026-12-11 · Status: voorstel van ontwerper-a, ter controle bij de lead
+Datum: 2026-12-11 · Status: besloten (lead, 2026-12-11)
 
 ## Context
 Spec-analist vond in de dekkingsmatrix (main abc1503) UI-gaten zonder ontwerpbesluit. Dit besluit
