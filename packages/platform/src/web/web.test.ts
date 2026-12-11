@@ -392,4 +392,31 @@ describe('recovery in IndexedDB', () => {
     await second.platform.recovery.discard(entry!.id);
     expect(await second.platform.recovery.list()).toHaveLength(0);
   });
+
+  it('a second copy that cannot be stored leaves the first copy whole (one transaction for meta and data)', async () => {
+    const first = setup({ withFsAccess: false });
+    const doc = first.platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({
+      data: pkg('<v1/>'),
+      intermediates: [{ path: 'items/q1.xml', kind: 'xml-edit', text: '<half1' }],
+    }));
+    doc.recordChange();
+    await doc.flushRecovery();
+    await settle();
+    // the meta store is written first; a value IndexedDB cannot clone fails the data store after it
+    doc.setSnapshotSource(() => ({
+      data: pkg('<v2/>'),
+      intermediates: [{ path: 'items/q1.xml', kind: 'xml-edit', text: () => 'x' } as never],
+    }));
+    doc.recordChange();
+    await doc.flushRecovery().catch(() => undefined);
+    await settle();
+    first.shared.locks.held.clear();
+    const second = setup({ withFsAccess: false, shared: first.shared });
+    const [entry] = await second.platform.recovery.list();
+    const loaded = await second.platform.recovery.load(entry!.id);
+    expect(text(loaded?.data.files.find((f) => f.path === 'items/q1.xml')?.bytes)).toBe('<v1/>');
+    expect(loaded?.intermediates.map((x) => x.text)).toEqual(['<half1']);
+    expect(entry?.changesSinceDownload).toBe(1);
+  });
 });

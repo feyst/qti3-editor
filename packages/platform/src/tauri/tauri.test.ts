@@ -394,11 +394,10 @@ describe('Tauri recovery in the app-data folder', () => {
     const disk = new Disk();
     const doc = await unsaved(launch(disk));
     const own = disk.atomicWrites.filter((p) => p.includes(doc.id));
-    expect(own.map((p) => p.slice(p.lastIndexOf('/') + 1))).toEqual([
-      'package.zip',
-      'intermediates.json',
-      'meta.json',
-    ]);
+    // the set is written under a new generation name; meta.json, which names it, goes last
+    expect(
+      own.map((p) => p.slice(p.lastIndexOf('/') + 1).replace(/\..*~.*(\.\w+)$/, '$1')),
+    ).toEqual(['package.zip', 'intermediates.json', 'meta.json']);
     expect(own.every((p) => p.startsWith('/appdata/'))).toBe(true);
   });
 
@@ -453,6 +452,111 @@ describe('Tauri recovery in the app-data folder', () => {
     disk.picks.push('/home/me/Exam.zip');
     await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg());
     expect(disk.files.has(`/appdata/recovery/${doc.id}/meta.json`)).toBe(false);
+  });
+});
+
+describe('Tauri recovery copies are replaced as a whole (ADR 0051 §5)', () => {
+  const dataOf = async (p: ReturnType<typeof launch>) => {
+    const [entry] = await p.recovery.list();
+    const loaded = await p.recovery.load(entry!.id);
+    return {
+      summary: entry,
+      xml: text(loaded?.data.files.find((f) => f.path === 'items/q1.xml')?.bytes),
+      intermediates: loaded?.intermediates.map((i) => i.text),
+    };
+  };
+  const write = async (
+    doc: ReturnType<ReturnType<typeof launch>['storage']['create']>,
+    xml: string,
+    half: string,
+  ) => {
+    doc.setSnapshotSource(() => ({
+      data: pkg(xml),
+      intermediates: [{ path: 'items/q1.xml', kind: 'xml-edit', text: half }],
+    }));
+    doc.recordChange();
+    await doc.flushRecovery();
+  };
+  const crashed = async (failAt: number) => {
+    const disk = new Disk();
+    const first = launch(disk);
+    const doc = first.storage.create('Exam');
+    await write(doc, '<v1/>', '<half1');
+    disk.failAtomic = failAt;
+    doc.setSnapshotSource(() => ({
+      data: pkg('<v2/>'),
+      intermediates: [{ path: 'items/q1.xml', kind: 'xml-edit', text: '<half2' }],
+    }));
+    doc.recordChange();
+    await doc.flushRecovery().catch(() => undefined);
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    return { next: launch(disk) };
+  };
+
+  for (const failAt of [1, 2, 3]) {
+    it(`a crash at write ${String(failAt)} of the second copy leaves the first copy whole, never a mix`, async () => {
+      const { next } = await crashed(failAt);
+      const got = await dataOf(next);
+      expect(got.xml).toBe('<v1/>');
+      expect(got.intermediates).toEqual(['<half1']);
+    });
+  }
+
+  it('a completed second copy replaces the first and leaves no files of the first behind', async () => {
+    const disk = new Disk();
+    const doc = launch(disk).storage.create('Exam');
+    await write(doc, '<v1/>', '<half1');
+    await write(doc, '<v2/>', '<half2');
+    const inDir = [...disk.files.keys()].filter((p) => p.startsWith('/appdata/recovery/'));
+    expect(inDir.filter((p) => /package\.[^/]*\.zip$|package\.zip$/.test(p))).toHaveLength(1);
+    expect(inDir.filter((p) => /intermediates[^/]*\.json$/.test(p))).toHaveLength(1);
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    const got = await dataOf(launch(disk));
+    expect(got.xml).toBe('<v2/>');
+    expect(got.intermediates).toEqual(['<half2']);
+  });
+
+  it('opening the list sweeps what a crashed window left, and only that', async () => {
+    // a crash during the first copy of a document: files, no meta.json
+    const disk = new Disk();
+    const doc = launch(disk).storage.create('Exam');
+    disk.failAtomic = 3;
+    doc.setSnapshotSource(() => ({ data: pkg('<v1/>'), intermediates: [] }));
+    doc.recordChange();
+    await doc.flushRecovery().catch(() => undefined);
+    // a complete copy of another document with a leftover of an older generation, and a file of ours that is not a recovery file
+    const other = launch(disk).storage.create('Other');
+    await write(other, '<o/>', '<oh');
+    disk.files.set(`/appdata/recovery/${other.id}/notes.txt`, new Uint8Array([1]));
+    const orphan = [...disk.files.keys()].find((p) => p.includes(other.id) && p.endsWith('.zip'))!;
+    disk.files.set(
+      orphan.replace('.zip', 'x.zip').replace('package.', 'package.dead~1.'),
+      new Uint8Array([9]),
+    );
+    expect([...disk.files.keys()].some((p) => p.includes(doc.id))).toBe(true);
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    const next = launch(disk);
+    const list = await next.recovery.list();
+    expect(list.map((e) => e.title)).toEqual(['Other']);
+    expect([...disk.files.keys()].some((p) => p.includes(doc.id))).toBe(false);
+    const left = [...disk.files.keys()]
+      .filter((p) => p.includes(other.id))
+      .map((p) => p.slice(p.lastIndexOf('/') + 1));
+    expect(left.toSorted()).toEqual(expect.arrayContaining(['meta.json', 'notes.txt']));
+    expect(left.filter((n) => n.startsWith('package.'))).toHaveLength(1);
+  });
+
+  it('does not sweep the files of a window that is still alive', async () => {
+    const disk = new Disk();
+    const doc = launch(disk).storage.create('Exam');
+    disk.failAtomic = 3; // meta.json of the first copy not yet written
+    doc.setSnapshotSource(() => ({ data: pkg('<v1/>'), intermediates: [] }));
+    doc.recordChange();
+    await doc.flushRecovery().catch(() => undefined);
+    await Promise.resolve();
+    const second = launch(disk);
+    await second.recovery.list();
+    expect([...disk.files.keys()].some((p) => p.includes(doc.id))).toBe(true);
   });
 });
 

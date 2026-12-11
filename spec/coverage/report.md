@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 98.2% (7570/7705)**.
+Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 98.3% (7571/7705)**.
 
 ## Elements and attributes
 
@@ -24,7 +24,7 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 98.2% (7570/
 | Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 88.9% (104/117) | 100.0% (119/119) |
 | Stimulus | 0.0% (0/3) | 100.0% (3/3) | 82.1% (55/67) | 100.0% (67/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 71.4% (30/42) | 85.7% (18/21) | 85.7% (18/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 22.7% (20/88) | 91.5% (107/117) | 7.4% (6/81) | 93.8% (76/81) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 22.7% (20/88) | 92.3% (108/117) | 7.4% (6/81) | 93.8% (76/81) |
 
 ## Attributes without shared coverage (own coverage only)
 
@@ -58,8 +58,8 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 98.2% (7570/
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2221; linked to at least one matrix row: 1925.
-- References to a section without a matrix row, in tests that link to no row at all: 94.
+- Tests that name a spec reference: 2243; linked to at least one matrix row: 1941.
+- References to a section without a matrix row, in tests that link to no row at all: 96.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 50.
 - References that match no matrix row (typo or stale anchor): 0.
 - References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 46 test refs, 11 distinct anchors.
@@ -87,4 +87,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 7667, ontwerp: 411, gebouwd: 86, todo: 2
+getest: 7672, ontwerp: 408, gebouwd: 86

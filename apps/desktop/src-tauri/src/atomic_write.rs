@@ -16,6 +16,7 @@ use std::{
     io::{self, Write},
     path::{Component, Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
+    time::{Duration, SystemTime},
 };
 use tauri::{
     AppHandle, Manager, Runtime,
@@ -71,6 +72,58 @@ pub fn write_atomic(target: &Path, bytes: &[u8]) -> io::Result<()> {
         let _ = fs::remove_file(&tmp);
     }
     result
+}
+
+/// The process id in a name made by {@link temp_sibling}: `.<name>.<pid>-<counter>.tmp`.
+fn temp_owner(file_name: &str) -> Option<u32> {
+    let inner = file_name.strip_prefix('.')?.strip_suffix(".tmp")?;
+    let (name, tail) = inner.rsplit_once('.')?;
+    let (pid, counter) = tail.split_once('-')?;
+    if name.is_empty() || counter.is_empty() || !counter.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    pid.parse().ok()
+}
+
+/// How long a temporary file must have been there before it counts as left by a crash. A write
+/// takes seconds at most; another instance of the app may be writing at this moment.
+const STALE_AFTER: Duration = Duration::from_secs(60 * 60);
+
+/// Removes the temporary files of earlier runs under `dir` (recursively): only names that match
+/// the pattern of {@link temp_sibling}, of another process than this one, and older than
+/// `max_age`. Anything else is left alone. Returns how many files went.
+pub fn sweep_stale_temp(dir: &Path, own_pid: u32, max_age: Duration, now: SystemTime) -> usize {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return 0;
+    };
+    let mut removed = 0;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(kind) = entry.file_type() else { continue };
+        if kind.is_dir() {
+            removed += sweep_stale_temp(&path, own_pid, max_age, now);
+        } else if kind.is_file() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let Some(pid) = temp_owner(&name) else { continue };
+            let old = entry
+                .metadata()
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| now.duration_since(t).ok())
+                .is_some_and(|age| age >= max_age);
+            if pid != own_pid && old && fs::remove_file(&path).is_ok() {
+                removed += 1;
+            }
+        }
+    }
+    removed
+}
+
+/// Called at start: clears the temporary files that earlier crashes left in the app-data folder.
+pub fn sweep_app_data<R: Runtime>(app: &AppHandle<R>) {
+    if let Ok(dir) = app.path().app_data_dir() {
+        let _ = sweep_stale_temp(&dir, std::process::id(), STALE_AFTER, SystemTime::now());
+    }
 }
 
 /// Decodes `%XX` (as `encodeURIComponent` writes it); other bytes stay.
@@ -313,5 +366,57 @@ mod tests {
             percent_decode("C%3A%5CUsers%5Cme%5CMy%20Exam.zip").as_deref(),
             Some("C:\\Users\\me\\My Exam.zip")
         );
+    }
+
+    #[test]
+    fn reads_the_process_id_from_our_own_temporary_names_only() {
+        let made = temp_sibling(Path::new("/x/Exam é.zip"));
+        let name = made.file_name().unwrap().to_string_lossy().into_owned();
+        assert_eq!(temp_owner(&name), Some(std::process::id()));
+        assert_eq!(temp_owner(".recent.json.12-3.tmp"), Some(12));
+        for other in [
+            "recent.json",
+            "notes.tmp",
+            ".hidden",
+            ".a.tmp",
+            ".a.x-1.tmp",
+            ".a.12-.tmp",
+            "..12-1.tmp",
+            ".a.12-1x.tmp",
+            "granted-paths.json.tmp",
+        ] {
+            assert_eq!(temp_owner(other), None, "{other}");
+        }
+    }
+
+    #[test]
+    fn sweeps_old_temporary_files_of_other_processes_and_nothing_else() {
+        let dir = scratch("sweep");
+        let sub = dir.join("recovery").join("a b");
+        fs::create_dir_all(&sub).unwrap();
+        let old = SystemTime::now() - Duration::from_secs(3 * 3600);
+        let set_old = |p: &Path| {
+            let f = fs::OpenOptions::new().write(true).open(p).unwrap();
+            f.set_modified(old).unwrap();
+        };
+        let me = std::process::id();
+        let stale = sub.join(".meta.json.1-1.tmp");
+        let stale_top = dir.join(".recent.json.1-2.tmp");
+        let mine = dir.join(format!(".recent.json.{me}-3.tmp"));
+        let fresh = dir.join(".recent.json.1-4.tmp");
+        let user = dir.join("Exam.zip");
+        let unrelated_old = dir.join("notes.tmp");
+        for p in [&stale, &stale_top, &mine, &fresh, &user, &unrelated_old] {
+            fs::write(p, b"x").unwrap();
+        }
+        for p in [&stale, &stale_top, &mine, &user, &unrelated_old] {
+            set_old(p);
+        }
+        let removed = sweep_stale_temp(&dir, me, Duration::from_secs(3600), SystemTime::now());
+        assert_eq!(removed, 2);
+        assert!(!stale.exists() && !stale_top.exists());
+        assert!(mine.exists() && fresh.exists() && user.exists() && unrelated_old.exists());
+        assert_eq!(sweep_stale_temp(&dir.join("missing"), me, Duration::ZERO, SystemTime::now()), 0);
+        fs::remove_dir_all(dir).unwrap();
     }
 }

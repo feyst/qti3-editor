@@ -53,7 +53,11 @@ export function transaction<T>(
     tx.onabort = () => {
       reject(tx.error ?? new Error('IndexedDB transaction aborted'));
     };
-    Promise.resolve(work(tx)).then(
+    // `work` may throw before it returns a promise (a value that cannot be cloned): the
+    // transaction must be aborted then too, or what it already wrote would be committed.
+    new Promise<T>((done) => {
+      done(work(tx));
+    }).then(
       (value) => {
         result = value;
       },

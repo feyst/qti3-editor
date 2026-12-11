@@ -34,6 +34,12 @@ export interface RecoveryPersistence {
   listMeta(): Promise<readonly RecoveryMeta[]>;
   get(id: string): Promise<RecoveryRecord | null>;
   delete(id: string): Promise<void>;
+  /**
+   * Removes what a crashed window left behind: files of a copy that was never completed and of a
+   * copy that was replaced. Files of the windows in `liveOwners` are never touched. Optional:
+   * IndexedDB replaces a copy in one transaction and leaves nothing behind.
+   */
+  sweep?(liveOwners: ReadonlySet<string>): Promise<void>;
 }
 
 /**
@@ -116,12 +122,20 @@ export function createRecoveryService(
   ownerId: string,
 ): RecoveryService {
   const active = new Set<string>();
+  // The first list of a session (the Start tab) also sweeps what a crash left behind.
+  let swept = false;
   // One claim per window, however many documents are open.
   let claims = 0;
   let releaseClaim: (() => void) | null = null;
   const store: RecoveryStore = {
     async list() {
-      const [metas, live] = await Promise.all([persistence.listMeta(), liveness.liveOwners()]);
+      const live = await liveness.liveOwners();
+      if (!swept) {
+        swept = true;
+        // Our own session is alive too: nothing it is writing may be taken away.
+        await persistence.sweep?.(new Set([...live, ownerId])).catch(() => undefined);
+      }
+      const metas = await persistence.listMeta();
       return metas
         .filter((meta) => {
           if (active.has(meta.id)) return false;

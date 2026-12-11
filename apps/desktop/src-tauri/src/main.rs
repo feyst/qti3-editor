@@ -10,7 +10,11 @@ fn main() {
         // keeps the ones the app still needs across restarts (ADR 0004).
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
-        .setup(|app| granted_paths::init(app.handle()))
+        .setup(|app| {
+            // Temporary files of an atomic write that a crash cut off, in the app-data folder.
+            atomic_write::sweep_app_data(app.handle());
+            granted_paths::init(app.handle())
+        })
         .invoke_handler(tauri::generate_handler![
             granted_paths::release_granted_path,
             atomic_write::write_file_atomic
