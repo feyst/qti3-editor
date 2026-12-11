@@ -6,6 +6,15 @@ import type { ModelMessage } from '../messages';
  * (same pattern as `validationMessagesEn`). Codes of other engine parts fall back to the code.
  */
 export const testSessionMessagesEn: Readonly<Record<string, string>> = {
+  'rp.entered-text-bad-base': 'The number base "{base}" is not between 2 and 36; base 10 is used.',
+  'rp.entered-text-base-ignored':
+    'The response "{identifier}" is a float, which is always read in base 10.',
+  'rp.entered-text-base-type':
+    'The response "{identifier}" has base type {baseType}, which text cannot be read as.',
+  'rp.entered-text-not-a-number': 'The text is not a number in base {base} for "{identifier}".',
+  'rp.entered-text-string-identifier':
+    '"{identifier}" is not a single string response and does not receive the text.',
+  'rp.entered-text-undeclared': 'The response "{identifier}" is not declared.',
   'rp.item-missing': 'The item "{href}" was not supplied and is left out of the test.',
   'rp.section-ref-unresolved': 'The section reference "{href}" could not be resolved.',
   'rp.adaptive-selection-unsupported':

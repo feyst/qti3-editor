@@ -20,6 +20,15 @@ export function parseXml(source: string): XmlDocument {
   return new Parser(source).parseDocument();
 }
 
+/** The characters XML 1.0 allows (production Char): what is not in it can only be refused. */
+const INVALID_CHAR = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u;
+/**
+ * Deepest element nesting that is read. The tree is walked recursively elsewhere (writer,
+ * validation, paths); QTI documents are a few dozen levels deep, so a deeper one is refused
+ * with a code instead of overflowing the stack later.
+ */
+const MAX_DEPTH = 256;
+
 const NAME = /[\p{L}_:][\p{L}\p{N}_:.\-·]*/uy;
 const WS = /[ \t\n\r]*/y;
 const PREDEFINED: Readonly<Record<string, string>> = {
@@ -84,6 +93,14 @@ class Parser {
   }
 
   parseDocument(): XmlDocument {
+    const bad = INVALID_CHAR.exec(this.src);
+    if (bad) {
+      this.fail(
+        'xml.invalid-character',
+        { code: `U+${(bad[0].codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}` },
+        bad.index,
+      );
+    }
     let declaration: XmlDeclaration | null = null;
     if (this.startsWith('<?xml') && /[ \t\n]/.test(this.src.charAt(5))) {
       declaration = this.parseDeclaration();
@@ -267,8 +284,10 @@ class Parser {
       if (this.startsWith('<')) {
         const open = this.parseStartTag(parent?.scope ?? emptyScope);
         if (parent) parent.el.children.push(open.el);
-        if (!open.selfClosing) stack.push(open.open);
-        else if (stack.length === 0) return open.el;
+        if (!open.selfClosing) {
+          if (stack.length >= MAX_DEPTH) this.fail('xml.too-deep', { limit: MAX_DEPTH });
+          stack.push(open.open);
+        } else if (stack.length === 0) return open.el;
         continue;
       }
       // Character data up to the next markup.

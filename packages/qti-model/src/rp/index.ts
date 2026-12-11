@@ -248,6 +248,7 @@ export {
   type TestSessionOptions,
   type TimeLimit,
 } from './test-session';
+export { enteredTextResponses, type EnteredText } from './entered-text';
 export {
   checkResponses,
   responseMessagesEn,

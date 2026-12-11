@@ -1,7 +1,7 @@
 import type { XmlElement } from '../xml/nodes';
 import { readDeclarations } from './declarations';
 import { itemSessionClosed } from './feedback-visibility';
-import type { BaseType, Cardinality, Value } from './value';
+import { formatScalar, scalars, type BaseType, type Cardinality, type Value } from './value';
 
 /**
  * Which views of an item a candidate may enter, and what the solution view shows (ADR 0052 plak 3
@@ -82,6 +82,11 @@ export interface SolutionEntry {
   /** The correct value, `null` when none was declared (info§2.2.1: "or NULL if none was declared"). */
   readonly value: Value;
   readonly hasSolution: boolean;
+  /**
+   * The correct value in lexical form (QTI text, as in the XML): one string per value in document
+   * order, `[]` without a solution. A record gives `name=value` per field.
+   */
+  readonly lexical: readonly string[];
 }
 
 /**
@@ -103,6 +108,16 @@ export function solutionView(
       baseType: d.baseType,
       value,
       hasSolution: value !== null,
+      lexical:
+        value === null
+          ? []
+          : value.cardinality === 'record'
+            ? Object.entries(value.value).map(
+                ([n, f]) => `${n}=${formatScalar(f.baseType, f.value)}`,
+              )
+            : d.baseType === undefined
+              ? []
+              : scalars(value).map((s) => formatScalar(d.baseType as BaseType, s)),
     });
   }
   return out;

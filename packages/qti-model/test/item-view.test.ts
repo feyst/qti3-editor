@@ -105,6 +105,7 @@ describe('the solution state (info§2.2.1: responses are replaced by the correct
         baseType: 'identifier',
         value: rp.single('identifier', 'A'),
         hasSolution: true,
+        lexical: ['A'],
       },
       {
         identifier: 'FREE',
@@ -112,6 +113,7 @@ describe('the solution state (info§2.2.1: responses are replaced by the correct
         baseType: 'string',
         value: null,
         hasSolution: false,
+        lexical: [],
       },
     ]);
   });
@@ -134,5 +136,27 @@ describe('the solution state (info§2.2.1: responses are replaced by the correct
       hasSolution: true,
       value: rp.container('ordered', 'identifier', ['B', 'A']),
     });
+  });
+
+  it('[info§2.2.1] every entry also carries the correct value in lexical form, one string per value, empty without a solution', () => {
+    const decl = (id: string, card: string, base: string, values: string[]): string =>
+      `<qti-response-declaration identifier="${id}" cardinality="${card}" base-type="${base}"><qti-correct-response>${values.map((v) => `<qti-value>${v}</qti-value>`).join('')}</qti-correct-response></qti-response-declaration>`;
+    const item = parseItem(
+      xml(
+        decl('P', 'multiple', 'pair', ['A B', 'C D']) +
+          decl('F', 'single', 'float', ['0.5']) +
+          decl('O', 'ordered', 'identifier', ['b', 'a']) +
+          decl('X', 'single', 'point', ['3 4']) +
+          `<qti-response-declaration identifier="N" cardinality="single" base-type="string"/>`,
+      ),
+    ).root;
+    const view = rp.solutionView(item, rp.createItemSession(item).correctResponses);
+    expect(view.map((e) => [e.identifier, e.lexical])).toEqual([
+      ['P', ['A B', 'C D']],
+      ['F', ['0.5']],
+      ['O', ['b', 'a']],
+      ['X', ['3 4']],
+      ['N', []],
+    ]);
   });
 });

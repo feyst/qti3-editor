@@ -78,10 +78,14 @@ describe('parseXml', () => {
     expect(d.epilogue).toEqual([{ kind: 'comment', value: 'e' }]);
   });
 
-  it('handles deep nesting without recursion limits', () => {
-    const n = 20000;
+  it('reads deep nesting up to the limit without recursion, and refuses beyond it with a code', () => {
+    // The parser keeps its own stack; the writer and the other walkers recurse, so a nesting that
+    // they could not handle is refused here (xml-robustness.test.ts has the cases around it).
+    const n = 256;
     const d = parseXml('<a>'.repeat(n) + '</a>'.repeat(n));
     expect(d.root.name).toBe('a');
+    expect(serializeXml(d)).toContain('<a>'.repeat(n - 1) + '<a/>');
+    expect(code('<a>'.repeat(20000) + '</a>'.repeat(20000))).toBe('xml.too-deep');
   });
 
   it.each([
