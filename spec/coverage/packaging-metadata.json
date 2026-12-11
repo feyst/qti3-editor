@@ -37,13 +37,16 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest",
-      "tests": [],
-      "status": "todo",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "tests": [
+        "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
+        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -90,13 +93,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -143,13 +146,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -192,13 +195,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -246,13 +249,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -298,13 +301,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -351,13 +354,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -380,13 +383,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -425,13 +428,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -480,13 +483,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -525,13 +528,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -554,13 +557,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -583,13 +586,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -630,13 +633,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -659,13 +662,16 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
-      "status": "todo",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "tests": [
+        "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
+        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -688,13 +694,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -717,13 +723,13 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -746,13 +752,16 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
-      "status": "todo",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "tests": [
+        "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
+        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -774,13 +783,16 @@
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
-      "status": "todo",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "tests": [
+        "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
+        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
-        "reason": "AfA DRD zit in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). In een 3.0.1-manifest niet uit te drukken: lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI."
+        "reason": "AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI."
       }
     },
     {
@@ -6095,11 +6107,12 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "todo",
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "QTI-metadata (qtim:*) wordt bij export uit het item afgeleid en alleen-lezen getoond; alleen toolVendor en scoringMode zijn met de hand in te stellen (ADR 0051 rij 8, ADR 0015 punt 10). Lezen en bewaren blijft verplicht."
+      "status": "ontwerp",
+      "design": {
+        "adr": [
+          "0051"
+        ],
+        "stap": "10"
       }
     },
     {

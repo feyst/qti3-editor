@@ -1,6 +1,6 @@
 # 0051 — Pakketten en metadata (ontwerpstap 10)
 
-Datum: 2026-12-05 · Status: besloten (team, op advies van de jury); aanvulling CSM besloten door de lead 2026-12-05
+Datum: 2026-12-05 · Status: besloten (team, op advies van de jury); aanvulling CSM besloten door de lead 2026-12-05; aanvulling interactionKind besloten door de lead 2026-12-11
 
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
@@ -119,3 +119,36 @@ Open in de spec: de betekenis van `providerId`, `region` en `version` is alleen 
 beschreven ("originator of the GUID scheme", "geographical/socio-political/etc. region", "any
 relevant versioning information"). Er is geen vocabulaire. De editor biedt daarom vrije tekst, met
 de waarden die al in het pakket staan als suggestie.
+
+## Aanvulling 2026-12-11: `interactionKind` met de hand, `customTypeIdentifier` afgeleid
+
+Bron: notitie `docs/ontwerpen/matrix-todo-rijen.md` §D. Besluit van de lead: optie 1.
+
+**Wat de spec zegt.**
+- `qtim:portableCustomInteractionContext` [0..1] heeft twee velden, beide [0..1] (md§2.3.1.5, §2.4.1).
+- `customTypeIdentifier` dient "to disambiguate which class of PCI is in use" (md§2.4.1.1).
+- `interactionKind` geeft "insight into the nature of the PCI", bijvoorbeeld "authoring" voor een PCI
+  waarmee de kandidaat muziek op een notenbalk schrijft (md§2.4.1.2). Het is een vrije tekst
+  (normalizedString) voor psychometrici.
+
+**Besluit.**
+1. **`interactionKind`** is, naast toolVendor en scoringMode, met de hand in te stellen op het
+   etiket (§3, rubriek QTI-metadata).
+   - Het is één tekstveld, alleen zichtbaar als het item een `qti-portable-custom-interaction` bevat.
+   - Er is geen vocabulaire: de spec geeft er geen. De waarden die al in het pakket staan, komen als
+     suggestie.
+   - Een gelezen waarde blijft staan.
+   - Bevat het item geen PCI meer, dan blijft een gelezen waarde bewaard en geeft het etiket een
+     opmerking met Remove. De editor verwijdert het veld niet stil (ADR 0013).
+2. **`customTypeIdentifier`** blijft afgeleid. De waarde komt uit
+   `qti-portable-custom-interaction/@custom-interaction-type-identifier` (info§5.106.1: "identifies
+   the particular custom interaction type"). Dat is een lezing: md§2.4.1.1 noemt de bron niet
+   letterlijk, maar dit is de enige plek in het item die het PCI-type identificeert.
+   - Heeft het item meer dan één PCI, dan komt de waarde van de eerste. Daarover zegt de spec niets:
+     het element is [0..1].
+   - De afleiding leest nu een attribuut dat niet bestaat (`custom-type-identifier`). Dat herstelt
+     model-pakket.
+3. **Matrix.**
+   - `qtim:interactionKind` heeft geen UI-uitzondering meer, maar `design` ADR 0051.
+   - `customTypeIdentifier` en `portableCustomInteractionContext` houden de uitzondering (afgeleid,
+     alleen-lezen).

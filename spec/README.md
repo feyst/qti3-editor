@@ -34,6 +34,21 @@ docs/spec-inventaris.md).
 `generate-inventory.mjs` bewaart `uiLocation`, `modelPath`, `tests` en `status` per `id`
 bij opnieuw genereren en waarschuwt als rijen verdwijnen.
 
+### Status in de dekkingsmatrix
+
+| Status | Rij zonder uitzondering | Rij met een UI-uitzondering (`exception.scope = "ui"`) |
+|---|---|---|
+| `todo` | nog geen ontwerp | het model doet nog niet wat de uitzondering belooft |
+| `ontwerp` | er is een ontwerp (`design`), nog niet gebouwd | — |
+| `gebouwd` | `uiLocation` gezet, nog geen test | het model doet het (`modelPath`), maar geen test bewijst het |
+| `getest` | `uiLocation` en minstens één test | een test bewijst wat de uitzondering belooft |
+
+Wat de uitzondering belooft, staat in `exception.reason`. Meestal is dat lezen en verliesvrij
+bewaren, en dan is de test een round trip. Soms is het lezen en het verlies melden; bij AfA DRD
+(ADR 0015, aanvulling) is de test dan lezen plus de regel in het opslagverslag. Een rij met een
+UI-uitzondering heeft geen `uiLocation` nodig. Deze afspraak is van 2026-12-11 (lead, notitie
+`docs/ontwerpen/matrix-todo-rijen.md`).
+
 `validate-xerces.mjs` heeft dezelfde interface, schemakeuze, JSON-vorm en exitcodes als
 `validate.mjs`, maar gebruikt Xerces uit de JDK (`XercesValidate.java`, via de
 single-file launcher). Xerces controleert, anders dan libxml2, ook ID/IDREF-integriteit

@@ -1823,7 +1823,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -4358,7 +4358,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
-      "status": "todo",
+      "status": "gebouwd",
       "exception": {
         "adr": "0015",
         "scope": "ui",

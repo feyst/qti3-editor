@@ -1552,9 +1552,18 @@
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-exact-first-entry: source equals the first entry: its target-value is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-exact-later-entry: source equals a later entry",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-negative-source: a negative integer source matches an entry with a negative source-value",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-no-entry-uses-default: no entry matches: default-value is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-no-entry-no-default-null: no entry matches and no default-value: the outcome becomes NULL",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-is-exact-not-nearest: a source between two entries is not matched by proximity",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-first-of-duplicate-sources-wins: two entries with the same source-value: the first one listed is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-source-from-expression: the source can be any integer expression, not only a variable",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-null-source: NULL source expression for a match table"
       ],
-      "status": "todo",
+      "status": "getest",
       "exception": {
         "adr": "0014",
         "scope": "ui",
@@ -1578,8 +1587,11 @@
       "specRef": "info§5.90.1#DataCharacteristic_MatchTable.Attr_default-value",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
-      "status": "todo",
+      "tests": [
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-no-entry-uses-default: no entry matches: default-value is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-no-entry-no-default-null: no entry matches and no default-value: the outcome becomes NULL"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0014",
         "scope": "ui",
@@ -1606,9 +1618,18 @@
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-exact-first-entry: source equals the first entry: its target-value is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-exact-later-entry: source equals a later entry",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-negative-source: a negative integer source matches an entry with a negative source-value",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-no-entry-uses-default: no entry matches: default-value is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-no-entry-no-default-null: no entry matches and no default-value: the outcome becomes NULL",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-is-exact-not-nearest: a source between two entries is not matched by proximity",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-first-of-duplicate-sources-wins: two entries with the same source-value: the first one listed is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-source-from-expression: the source can be any integer expression, not only a variable",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-null-source: NULL source expression for a match table"
       ],
-      "status": "todo",
+      "status": "getest",
       "exception": {
         "adr": "0014",
         "scope": "ui",
@@ -1632,8 +1653,19 @@
       "specRef": "info§7.23.1#DerivedCharacteristic_MatchTableEntry.Attr_source-value",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
-      "tests": [],
-      "status": "todo",
+      "tests": [
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-exact-first-entry: source equals the first entry: its target-value is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-exact-later-entry: source equals a later entry",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-negative-source: a negative integer source matches an entry with a negative source-value",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-no-entry-uses-default: no entry matches: default-value is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-no-entry-no-default-null: no entry matches and no default-value: the outcome becomes NULL",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-is-exact-not-nearest: a source between two entries is not matched by proximity",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-first-of-duplicate-sources-wins: two entries with the same source-value: the first one listed is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-source-from-expression: the source can be any integer expression, not only a variable",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-null-source: NULL source expression for a match table",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0014",
         "scope": "ui",
@@ -1670,8 +1702,19 @@
       "specRef": "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
-      "tests": [],
-      "status": "todo",
+      "tests": [
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-exact-first-entry: source equals the first entry: its target-value is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-exact-later-entry: source equals a later entry",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-negative-source: a negative integer source matches an entry with a negative source-value",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-no-entry-uses-default: no entry matches: default-value is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-no-entry-no-default-null: no entry matches and no default-value: the outcome becomes NULL",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-is-exact-not-nearest: a source between two entries is not matched by proximity",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-first-of-duplicate-sources-wins: two entries with the same source-value: the first one listed is used",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-source-from-expression: the source can be any integer expression, not only a variable",
+        "packages/conformance/src/rp/rp.test.ts::response processing cases (@qti3-editor/qti-model) > qti-lookup-outcome-value > match-null-source: NULL source expression for a match table",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0014",
         "scope": "ui",

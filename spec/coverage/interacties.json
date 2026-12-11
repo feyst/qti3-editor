@@ -1323,8 +1323,12 @@
       "specRef": "info§7.1.44#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-keyshorts",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "todo",
+      "tests": [
+        "packages/qti-model/test/attributes.test.ts::shared attributes per element (info§5.2#Data_ARIABase, XSD base types) > [ADR 0011] empty elements have the typo aria-keyshorts: listed, never offered; shortcut goes to data-qti-aria-keyshortcuts",
+        "packages/editor/test/sharedAttributes.test.ts::attributeSection reads what the XSD says, with no table of its own > puts aria-keyshortcuts of an empty element in data-qti-aria-keyshortcuts (ADR 0011)",
+        "apps/web/src/shell/attributes/SharedAttributes.test.tsx::shared attributes: one section for every element, written into the XML > writes aria-keyshortcuts of an empty element as data-qti-aria-keyshortcuts (ADR 0011)"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0011",
         "scope": "ui",
@@ -10697,8 +10701,12 @@
       "specRef": "info§7.1.44#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-keyshorts",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "todo",
+      "tests": [
+        "packages/qti-model/test/attributes.test.ts::shared attributes per element (info§5.2#Data_ARIABase, XSD base types) > [ADR 0011] empty elements have the typo aria-keyshorts: listed, never offered; shortcut goes to data-qti-aria-keyshortcuts",
+        "packages/editor/test/sharedAttributes.test.ts::attributeSection reads what the XSD says, with no table of its own > puts aria-keyshortcuts of an empty element in data-qti-aria-keyshortcuts (ADR 0011)",
+        "apps/web/src/shell/attributes/SharedAttributes.test.tsx::shared attributes: one section for every element, written into the XML > writes aria-keyshortcuts of an empty element as data-qti-aria-keyshortcuts (ADR 0011)"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0011",
         "scope": "ui",
@@ -14532,8 +14540,12 @@
       "specRef": "info§7.1.44#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-keyshorts",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "todo",
+      "tests": [
+        "packages/qti-model/test/attributes.test.ts::shared attributes per element (info§5.2#Data_ARIABase, XSD base types) > [ADR 0011] empty elements have the typo aria-keyshorts: listed, never offered; shortcut goes to data-qti-aria-keyshortcuts",
+        "packages/editor/test/sharedAttributes.test.ts::attributeSection reads what the XSD says, with no table of its own > puts aria-keyshortcuts of an empty element in data-qti-aria-keyshortcuts (ADR 0011)",
+        "apps/web/src/shell/attributes/SharedAttributes.test.tsx::shared attributes: one section for every element, written into the XML > writes aria-keyshortcuts of an empty element as data-qti-aria-keyshortcuts (ADR 0011)"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0011",
         "scope": "ui",
@@ -27627,8 +27639,12 @@
       "specRef": "info§7.1.44#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-keyshorts",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "todo",
+      "tests": [
+        "packages/qti-model/test/attributes.test.ts::shared attributes per element (info§5.2#Data_ARIABase, XSD base types) > [ADR 0011] empty elements have the typo aria-keyshorts: listed, never offered; shortcut goes to data-qti-aria-keyshortcuts",
+        "packages/editor/test/sharedAttributes.test.ts::attributeSection reads what the XSD says, with no table of its own > puts aria-keyshortcuts of an empty element in data-qti-aria-keyshortcuts (ADR 0011)",
+        "apps/web/src/shell/attributes/SharedAttributes.test.tsx::shared attributes: one section for every element, written into the XML > writes aria-keyshortcuts of an empty element as data-qti-aria-keyshortcuts (ADR 0011)"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0011",
         "scope": "ui",
@@ -59874,8 +59890,12 @@
       "specRef": "info§7.1.44#DerivedCharacteristic_ARIABaseEmpty.Attr_aria-keyshorts",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "todo",
+      "tests": [
+        "packages/qti-model/test/attributes.test.ts::shared attributes per element (info§5.2#Data_ARIABase, XSD base types) > [ADR 0011] empty elements have the typo aria-keyshorts: listed, never offered; shortcut goes to data-qti-aria-keyshortcuts",
+        "packages/editor/test/sharedAttributes.test.ts::attributeSection reads what the XSD says, with no table of its own > puts aria-keyshortcuts of an empty element in data-qti-aria-keyshortcuts (ADR 0011)",
+        "apps/web/src/shell/attributes/SharedAttributes.test.tsx::shared attributes: one section for every element, written into the XML > writes aria-keyshortcuts of an empty element as data-qti-aria-keyshortcuts (ADR 0011)"
+      ],
+      "status": "getest",
       "exception": {
         "adr": "0011",
         "scope": "ui",
