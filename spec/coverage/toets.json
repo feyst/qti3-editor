@@ -322,8 +322,10 @@
       "specRef": "info§5.6.2#DataCharacteristic_AssessmentItemRef.Attr_required",
       "uiLocation": "Test › Properties › In section above › Required",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§5.6.2 qti-assessment-item-ref required"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -350,8 +352,10 @@
       "specRef": "info§5.6.3#DataCharacteristic_AssessmentItemRef.Attr_fixed",
       "uiLocation": "Test › Properties › In section above › Fixed",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§5.6.3 qti-assessment-item-ref fixed"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -444,8 +448,10 @@
       "specRef": "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category",
       "uiLocation": "Test › Properties › General › Category",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§5.6.6 qti-assessment-item-ref category"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -553,8 +559,10 @@
       "specRef": "info§4.2.1#RootCharacteristic_AssessmentSection.Attr_identifier",
       "uiLocation": "Test › Properties › General › Identifier",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§4.2.1 qti-assessment-section identifier"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -609,8 +617,10 @@
       "specRef": "info§4.2.3#RootCharacteristic_AssessmentSection.Attr_fixed",
       "uiLocation": "Test › Properties › In section above › Fixed",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§4.2.3 qti-assessment-section fixed"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -637,8 +647,10 @@
       "specRef": "info§4.2.4#RootCharacteristic_AssessmentSection.Attr_title",
       "uiLocation": "Test › Properties › General › Title",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§4.2.4 qti-assessment-section title"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -697,8 +709,10 @@
       "specRef": "info§4.2.6#RootCharacteristic_AssessmentSection.Attr_visible",
       "uiLocation": "Test › Properties › Selection › Visible",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§4.2.6 qti-assessment-section visible"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -725,8 +739,10 @@
       "specRef": "info§4.2.7#RootCharacteristic_AssessmentSection.Attr_keep-together",
       "uiLocation": "Test › Properties › Selection › Keep together (when not visible)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§4.2.7 qti-assessment-section keep-together"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1077,8 +1093,10 @@
       "specRef": "info§4.4.4#RootCharacteristic_AssessmentTest.Attr_tool-name",
       "uiLocation": "File › New test (automatic)",
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§4.4.4, info§4.4.5 qti-assessment-test tool-name and tool-version: a new test carries the tool"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1105,8 +1123,10 @@
       "specRef": "info§4.4.5#RootCharacteristic_AssessmentTest.Attr_tool-version",
       "uiLocation": "File › New test (automatic)",
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§4.4.4, info§4.4.5 qti-assessment-test tool-name and tool-version: a new test carries the tool"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1533,8 +1553,10 @@
       "specRef": "info§7.19.3#DerivedCharacteristic_ItemSessionControl.Attr_allow-review",
       "uiLocation": "Test › Properties › Per item › allow-review",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§7.19.3 qti-item-session-control allow-review"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1561,8 +1583,10 @@
       "specRef": "info§7.19.4#DerivedCharacteristic_ItemSessionControl.Attr_show-solution",
       "uiLocation": "Test › Properties › Per item › show-solution",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§7.19.4 qti-item-session-control show-solution"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1589,8 +1613,10 @@
       "specRef": "info§7.19.5#DerivedCharacteristic_ItemSessionControl.Attr_allow-comment",
       "uiLocation": "Test › Properties › Per item › allow-comment",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§7.19.5 qti-item-session-control allow-comment"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1645,8 +1671,10 @@
       "specRef": "info§7.19.7#DerivedCharacteristic_ItemSessionControl.Attr_validate-responses",
       "uiLocation": "Test › Properties › Per item › validate-responses",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§7.19.7 qti-item-session-control validate-respo…"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1706,8 +1734,10 @@
       "specRef": "info§7.3.1#DerivedCharacteristic_AdaptiveHref.Attr_identifier",
       "uiLocation": "Adaptive › Metadata › Identifier",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§7.3.1 qti-metadata-ref identifier"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1734,8 +1764,10 @@
       "specRef": "info§7.3.2#DerivedCharacteristic_AdaptiveHref.Attr_href",
       "uiLocation": "Adaptive › Metadata › File",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§7.3.2 qti-metadata-ref href"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1794,8 +1826,10 @@
       "specRef": "info§5.98.1#DataCharacteristic_Ordering.Attr_shuffle",
       "uiLocation": "Test › Properties › Selection › Shuffle",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§5.98.1 qti-ordering shuffle"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4306,8 +4340,10 @@
       "specRef": "info§5.129.1#DataCharacteristic_Selection.Attr_select",
       "uiLocation": "Test › Properties › Selection › Choose n",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§5.129.1 qti-selection select"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4334,8 +4370,10 @@
       "specRef": "info§5.129.2#DataCharacteristic_Selection.Attr_with-replacement",
       "uiLocation": "Test › Properties › Selection › With replacement",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§5.129.2 qti-selection with-replacement"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4434,8 +4472,10 @@
       "specRef": "info§5.159.1#DataCharacteristic_TestPart.Attr_identifier",
       "uiLocation": "Test › Properties › General › Identifier",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§5.159.1 qti-test-part identifier"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4462,8 +4502,10 @@
       "specRef": "info§5.159.2#DataCharacteristic_TestPart.Attr_title",
       "uiLocation": "Test › Properties › General › Title",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§5.159.2 qti-test-part title"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4526,8 +4568,10 @@
       "specRef": "info§5.159.4#DataCharacteristic_TestPart.Attr_navigation-mode",
       "uiLocation": "Test › Properties › General › Navigation",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1) > info§5.159.4 qti-test-part navigation-mode"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",

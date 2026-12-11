@@ -1817,8 +1817,12 @@
       "specRef": "info§4.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
       "uiLocation": "Scoring › Variables › New result › Cardinality",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/declarationsXml.test.ts::outcome declarations (info§4.5): what the variables panels write > info§4.5.2 qti-outcome-declaration cardinality single: New result in an item",
+        "packages/editor/test/declarationsXml.test.ts::outcome declarations (info§4.5): what the variables panels write > info§4.5.2 qti-outcome-declaration cardinality multiple: New result in an item",
+        "packages/editor/test/declarationsXml.test.ts::outcome declarations (info§4.5): what the variables panels write > info§4.5.2 qti-outcome-declaration cardinality ordered: New result in an item"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2020,8 +2024,10 @@
       "specRef": "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum",
       "uiLocation": "Scoring › Variables › Normal minimum",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/declarationsXml.test.ts::outcome declarations (info§4.5): what the variables panels write > info§4.5.8 qti-outcome-declaration normal-minimum: Scoring › Variables › Normal minimum"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2108,8 +2114,10 @@
       "specRef": "info§4.5.11#RootCharacteristic_OutcomeDeclaration.Attr_variable-identifier-ref",
       "uiLocation": "Test › Rules › Variables › Refers to (test outcomes)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/declarationsXml.test.ts::outcome declarations (info§4.5): what the variables panels write > info§4.5.11 qti-outcome-declaration variable-identifier-ref: Test › Rules › Variables › Refers to"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2206,8 +2214,10 @@
       "specRef": "info§5.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality",
       "uiLocation": "Insert › question (automatic); Properties › PCI › How many",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Portable custom question: Properties write the XML (ASI 3.0.1) > info§5.115.2 qti-response-declaration cardinality: Properties › PCI › How many"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",

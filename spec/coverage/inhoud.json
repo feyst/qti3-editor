@@ -87842,7 +87842,8 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type",
+        "apps/web/src/shell/pageContentXml.test.tsx::Rubric block: Insert writes the XML (info§5.120, info§5.121, ASI 3.0.1) > info§5.121 qti-content-body of a rubric block: Insert › Rubric block adds the content body itself"
       ],
       "status": "getest",
       "design": {
@@ -87963,8 +87964,11 @@
       "specRef": "info§7.30.1#DerivedCharacteristic_PrintedVariable.Attr_id",
       "uiLocation": "Properties › Attributes › id with the printed value selected on the page (shared attributes section; the field is an inline object kept as XML)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/flow/flow.test.ts::a printed variable keeps the shared attributes the author sets (info§7.30.1 id, info§7.30.2 class, info§7.30.4 label, info§7.30.8 xml:base) > Properties › Attributes on the printed value in testRubric: written inside a <p>, XSD-valid",
+        "packages/editor/test/flow/flow.test.ts::a printed variable keeps the shared attributes the author sets (info§7.30.1 id, info§7.30.2 class, info§7.30.4 label, info§7.30.8 xml:base) > Properties › Attributes on the printed value in testFeedback: written inside a <p>, XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019",
@@ -87994,8 +87998,11 @@
       "specRef": "info§7.30.2#DerivedCharacteristic_PrintedVariable.Attr_class",
       "uiLocation": "Properties › Attributes › class with the printed value selected on the page (shared attributes section; the field is an inline object kept as XML)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/flow/flow.test.ts::a printed variable keeps the shared attributes the author sets (info§7.30.1 id, info§7.30.2 class, info§7.30.4 label, info§7.30.8 xml:base) > Properties › Attributes on the printed value in testRubric: written inside a <p>, XSD-valid",
+        "packages/editor/test/flow/flow.test.ts::a printed variable keeps the shared attributes the author sets (info§7.30.1 id, info§7.30.2 class, info§7.30.4 label, info§7.30.8 xml:base) > Properties › Attributes on the printed value in testFeedback: written inside a <p>, XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019",
@@ -88059,8 +88066,11 @@
       "specRef": "info§7.30.4#DerivedCharacteristic_PrintedVariable.Attr_label",
       "uiLocation": "Properties › Attributes › label with the printed value selected on the page (shared attributes section; the field is an inline object kept as XML)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/flow/flow.test.ts::a printed variable keeps the shared attributes the author sets (info§7.30.1 id, info§7.30.2 class, info§7.30.4 label, info§7.30.8 xml:base) > Properties › Attributes on the printed value in testRubric: written inside a <p>, XSD-valid",
+        "packages/editor/test/flow/flow.test.ts::a printed variable keeps the shared attributes the author sets (info§7.30.1 id, info§7.30.2 class, info§7.30.4 label, info§7.30.8 xml:base) > Properties › Attributes on the printed value in testFeedback: written inside a <p>, XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019",
@@ -88086,8 +88096,11 @@
       "specRef": "info§7.30.8#DerivedCharacteristic_PrintedVariable.Attr_base",
       "uiLocation": "Properties › Attributes › xml:base with the printed value selected on the page (shared attributes section; the field is an inline object kept as XML)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/flow/flow.test.ts::a printed variable keeps the shared attributes the author sets (info§7.30.1 id, info§7.30.2 class, info§7.30.4 label, info§7.30.8 xml:base) > Properties › Attributes on the printed value in testRubric: written inside a <p>, XSD-valid",
+        "packages/editor/test/flow/flow.test.ts::a printed variable keeps the shared attributes the author sets (info§7.30.1 id, info§7.30.2 class, info§7.30.4 label, info§7.30.8 xml:base) > Properties › Attributes on the printed value in testFeedback: written inside a <p>, XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019",
@@ -90079,7 +90092,10 @@
       "specRef": "info§5.120.1#DataCharacteristic_RubricBlock.Attr_use",
       "uiLocation": "Properties › Use",
       "modelPath": "packages/qti-model/src/validation/rules/structure.ts#RUBRIC_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/pageContentXml.test.tsx::Rubric block: Insert writes the XML (info§5.120, info§5.121, ASI 3.0.1) > info§5.120.1 qti-rubric-block use is required: the block is XSD-valid as inserted",
+        "apps/web/src/shell/pageContentXml.test.tsx::Rubric block: Insert writes the XML (info§5.120, info§5.121, ASI 3.0.1) > info§5.120.1 qti-rubric-block use: with Use set the item is XSD-valid"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -120536,8 +120552,11 @@
       "specRef": "info§5.140.5#DataCharacteristic_TDH.Attr_rowspan",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > keeps rowspan and colspan on td and th and writes XSD-valid XML",
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -120562,8 +120581,11 @@
       "specRef": "info§5.140.6#DataCharacteristic_TDH.Attr_colspan",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > keeps rowspan and colspan on td and th and writes XSD-valid XML",
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -124217,8 +124239,11 @@
       "specRef": "info§5.140.5#DataCharacteristic_TDH.Attr_rowspan",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > keeps rowspan and colspan on td and th and writes XSD-valid XML",
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -124243,8 +124268,11 @@
       "specRef": "info§5.140.6#DataCharacteristic_TDH.Attr_colspan",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > keeps rowspan and colspan on td and th and writes XSD-valid XML",
+        "packages/editor/test/paste.test.ts::tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule) > writes only spans the XSD accepts: \"x\" and negative numbers do not reach the XML"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"

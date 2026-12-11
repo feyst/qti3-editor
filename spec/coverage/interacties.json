@@ -1723,8 +1723,10 @@
       "specRef": "info§5.7.2#DataCharacteristic_AssociableHotspot.Attr_template-identifier",
       "uiLocation": "Properties › This area › Show only when / Variable (graphic.area.showWhen, graphic.area.variable)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#HOT_01",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > info§5.7.2, info§5.7.3 qti-associable-hotspot template-identifier and show-hide: Show only when (graphic gap match area)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -1753,8 +1755,10 @@
       "specRef": "info§5.7.3#DataCharacteristic_AssociableHotspot.Attr_show-hide",
       "uiLocation": "Properties › This area › Show only when (graphic.area.showWhen)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#HOT_01",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > info§5.7.2, info§5.7.3 qti-associable-hotspot template-identifier and show-hide: Show only when (graphic gap match area)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -3768,8 +3772,10 @@
       "specRef": "info§5.8.3#DataCharacteristic_AssociateInteraction.Attr_min-associations",
       "uiLocation": "Properties › Pairs › At least (associate.minAssociations)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/associate.ts#associateKind",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Text questions: Properties write the XML (ASI 3.0.1) > info§5.8.3 qti-associate-interaction min-associations: Pairs › At least; info§5.131.1 the items get their identifier automatically"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -16773,8 +16779,10 @@
       "specRef": "info§5.56.1#DataCharacteristic_GapImg.Attr_identifier",
       "uiLocation": "Automatic on adding a picture piece",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#setPieceSrc",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > info§5.56.1 qti-gap-img identifier and info§5.18.6 response-identifier are automatic on insert"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -20727,8 +20735,10 @@
       "specRef": "info§5.58.2#DataCharacteristic_GapText.Attr_template-identifier",
       "uiLocation": "Graphic gap match only: Properties › Pictures and labels › Show only when / Variable for a text piece (graphic.gap.pieceShowWhen, graphic.gap.pieceVariable); not in text gap match",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > info§5.58.2, info§5.58.3, info§5.58.4 qti-gap-text template-identifier, show-hide and match-group: Pictures and labels"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -20757,8 +20767,10 @@
       "specRef": "info§5.58.3#DataCharacteristic_GapText.Attr_show-hide",
       "uiLocation": "Graphic gap match only: Properties › Pictures and labels › Show only when for a text piece (graphic.gap.pieceShowWhen); not in text gap match",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > info§5.58.2, info§5.58.3, info§5.58.4 qti-gap-text template-identifier, show-hide and match-group: Pictures and labels"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -20787,8 +20799,10 @@
       "specRef": "info§5.58.4#DataCharacteristic_GapText.Attr_match-group",
       "uiLocation": "Graphic gap match only: Properties › Pictures and labels › Only pairs with for a text piece (graphic.gap.pieceGroup); not in text gap match",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > info§5.58.2, info§5.58.3, info§5.58.4 qti-gap-text template-identifier, show-hide and match-group: Pictures and labels"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -24287,8 +24301,10 @@
       "specRef": "info§5.18.6#DataCharacteristic_BaseSequenceFull.Attr_response-identifier",
       "uiLocation": "Insert › Question › Graphic gap match (automatic)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#graphicGapMatchKind",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > info§5.56.1 qti-gap-img identifier and info§5.18.6 response-identifier are automatic on insert"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -26178,8 +26194,10 @@
       "specRef": "info§5.18.6#DataCharacteristic_BaseSequenceFull.Attr_response-identifier",
       "uiLocation": "Insert › Question › Graphic order (automatic)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicOrder.ts#graphicOrderKind",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Position object and graphic order: Properties write the XML (ASI 3.0.1) > info§5.18.6 response-identifier of graphic order is automatic on insert"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -28082,8 +28100,10 @@
       "specRef": "info§5.67.1#DataCharacteristic_HotspotChoice.Attr_identifier",
       "uiLocation": "Automatic on adding an area row",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > info§5.67.1 qti-hotspot-choice identifier: every area row gets its own identifier, automatically"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -33843,8 +33863,10 @@
       "specRef": "info§5.66.2#DataCharacteristic_HotTextInteraction.Attr_min-choices",
       "uiLocation": "Properties › Hottext › At least (hottext.minChoices, shown with \"up to\")",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/hottext.ts#hottextKind",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Text questions: Properties write the XML (ASI 3.0.1) > info§5.66.2 qti-hottext-interaction min-choices: At least (shown with \"up to\")"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -49028,8 +49050,10 @@
       "specRef": "info§5.107.1#DataCharacteristic_PositionObjectInteraction.Attr_center-point",
       "uiLocation": "Properties › This object › Holding / Hold X / Hold Y (graphic.position.holding, holdX, holdY)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Position object and graphic order: Properties write the XML (ASI 3.0.1) > info§5.107.1 qti-position-object-interaction center-point: Holding, Hold X, Hold Y"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -49177,8 +49201,10 @@
       "specRef": "info§5.108.1#DataCharacteristic_PositionObjectStage.Attr_id",
       "uiLocation": "Properties › Attributes › id (page.attr.id), generic shared-attributes section on the selected stage",
       "modelPath": "packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Position object and graphic order: Properties write the XML (ASI 3.0.1) > info§5.108.1, info§5.108.2 qti-position-object-stage id and data-*: Properties › Attributes on the stage"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -49206,8 +49232,10 @@
       "specRef": "info§5.108.2#DataCharacteristic_PositionObjectStage.Attr_dataExtension",
       "uiLocation": "Properties › Attributes › Data attributes: name + value, Add (page.attr.data-name, page.attr.data-value), generic section on the selected stage",
       "modelPath": "packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Position object and graphic order: Properties write the XML (ASI 3.0.1) > info§5.108.1, info§5.108.2 qti-position-object-stage id and data-*: Properties › Attributes on the stage"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -54519,8 +54547,10 @@
       "specRef": "info§5.131.1#DataCharacteristic_SimpleAssociableChoice.Attr_identifier",
       "uiLocation": "automatic when an item is added",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Text questions: Properties write the XML (ASI 3.0.1) > info§5.8.3 qti-associate-interaction min-associations: Pairs › At least; info§5.131.1 the items get their identifier automatically"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -64362,8 +64392,10 @@
       "specRef": "vocab§1.2.4.1#gap-choices-container-gap-positioning",
       "uiLocation": "Graphic gap match › Properties › Look › Where the labels are",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > vocab§1.2.4.1 qti-choices-top, -bottom, -left, -right: Look › Where the labels are"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64383,8 +64415,10 @@
       "specRef": "vocab§1.2.4.1#gap-choices-container-gap-positioning",
       "uiLocation": "Graphic gap match › Properties › Look › Where the labels are",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > vocab§1.2.4.1 qti-choices-top, -bottom, -left, -right: Look › Where the labels are"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64404,8 +64438,10 @@
       "specRef": "vocab§1.2.4.1#gap-choices-container-gap-positioning",
       "uiLocation": "Graphic gap match › Properties › Look › Where the labels are",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > vocab§1.2.4.1 qti-choices-top, -bottom, -left, -right: Look › Where the labels are"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64530,8 +64566,10 @@
       "specRef": "vocab§1.2.4.1#gap-choices-container-gap-positioning",
       "uiLocation": "Graphic gap match › Properties › Look › Where the labels are",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > vocab§1.2.4.1 qti-choices-top, -bottom, -left, -right: Look › Where the labels are"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64709,8 +64747,10 @@
       "specRef": "vocab§1.2.1.7#choice-with-no-input-control",
       "uiLocation": "Hottext › Properties › Look",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Text questions: Properties write the XML (ASI 3.0.1) > vocab§1.2.1.7 qti-input-control-hidden and vocab§1.2.5.1 qti-unselected-hidden: Hottext › Look"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65277,8 +65317,10 @@
       "specRef": "vocab§1.2.5.1#h.gemjjupalqe7",
       "uiLocation": "Graphic question › Properties › Look",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65298,8 +65340,10 @@
       "specRef": "vocab§1.2.5.1#h.gemjjupalqe7",
       "uiLocation": "Graphic question › Properties › Look",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65319,8 +65363,11 @@
       "specRef": "vocab§1.2.5.1#h.gemjjupalqe7",
       "uiLocation": "Hottext / graphic question › Properties › Look",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look",
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Text questions: Properties write the XML (ASI 3.0.1) > vocab§1.2.1.7 qti-input-control-hidden and vocab§1.2.5.1 qti-unselected-hidden: Hottext › Look"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023",

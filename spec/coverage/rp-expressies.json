@@ -343,8 +343,11 @@
       "specRef": "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
       "uiLocation": "Scoring › Rules › formula bar › ANYN() min:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.4.1, info§5.4.2 qti-any-n min, m…: test",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.4.1, info§5.4.2 qti-any-n min, m…: item"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -383,8 +386,11 @@
       "specRef": "info§5.4.2#DataCharacteristic_AnyN.Attr_max",
       "uiLocation": "Scoring › Rules › formula bar › ANYN() max:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.4.1, info§5.4.2 qti-any-n min, m…: test",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.4.1, info§5.4.2 qti-any-n min, m…: item"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1142,8 +1148,11 @@
       "specRef": "info§5.37.1#DataCharacteristic_CustomOperator.Attr_class",
       "uiLocation": "Scoring › Rules › formula bar › CUSTOM() class:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.37.1, info§5.37.2 qti-custom-ope…: test",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.37.1, info§5.37.2 qti-custom-ope…: item"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0049",
@@ -1169,8 +1178,11 @@
       "specRef": "info§5.37.2#DataCharacteristic_CustomOperator.Attr_definition",
       "uiLocation": "Scoring › Rules › formula bar › CUSTOM() definition:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.37.1, info§5.37.2 qti-custom-ope…: test",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.37.1, info§5.37.2 qti-custom-ope…: item"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0049",
@@ -2680,8 +2692,11 @@
       "specRef": "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
       "uiLocation": "Scoring › Rules › formula bar › FIELD() field-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.53.1 qti-field-value field-ident…: test",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.53.1 qti-field-value field-ident…: item"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -3342,8 +3357,11 @@
       "specRef": "info§5.72.1#DataCharacteristic_Index.Attr_n",
       "uiLocation": "Scoring › Rules › formula bar › INDEX() n:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.72.1 qti-index n: test",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.72.1 qti-index n: item"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -4484,8 +4502,10 @@
       "specRef": "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
       "uiLocation": "Scoring › Rules › formula bar target select; Test › Add rule › Variable",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.87.1 qti-lookup-outcome-value identifier: Look up writes the target outcome"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7770,8 +7790,10 @@
       "specRef": "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
       "uiLocation": "formula › OUTCOMEMAX() section-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-maximum outco…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7802,8 +7824,10 @@
       "specRef": "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
       "uiLocation": "formula › OUTCOMEMAX() include-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-maximum outco…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7834,8 +7858,10 @@
       "specRef": "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
       "uiLocation": "formula › OUTCOMEMAX() exclude-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-maximum outco…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7865,7 +7891,8 @@
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
-        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
+        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-maximum outco…: test"
       ],
       "status": "getest",
       "design": {
@@ -7897,7 +7924,8 @@
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
-        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that"
+        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-maximum outco…: test"
       ],
       "status": "getest",
       "design": {
@@ -8019,8 +8047,10 @@
       "specRef": "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
       "uiLocation": "formula › OUTCOMEMIN() section-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-minimum outco…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8051,8 +8081,10 @@
       "specRef": "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
       "uiLocation": "formula › OUTCOMEMIN() include-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-minimum outco…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8083,8 +8115,10 @@
       "specRef": "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
       "uiLocation": "formula › OUTCOMEMIN() exclude-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-minimum outco…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8112,8 +8146,10 @@
       "specRef": "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
       "uiLocation": "formula › OUTCOMEMIN(X)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-minimum outco…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8141,8 +8177,10 @@
       "specRef": "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
       "uiLocation": "formula › OUTCOMEMIN() weight-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-minimum outco…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8337,8 +8375,11 @@
       "specRef": "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern",
       "uiLocation": "Scoring › Rules › formula bar › PATTERNMATCH() pattern:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.104.1 qti-pattern-match pattern: test",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§5.104.1 qti-pattern-match pattern: item"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -11354,8 +11395,10 @@
       "specRef": "info§7.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
       "uiLocation": "formula › TESTVARIABLES() section-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.39.1, info§7.39.3-6 qti-test-var…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -11387,7 +11430,8 @@
       "uiLocation": "Test score › score per category (automatic); formula › include-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "packages/editor/test/test-outline/score.test.ts::a score per category, and own rules are recognised"
+        "packages/editor/test/test-outline/score.test.ts::a score per category, and own rules are recognised",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.39.1, info§7.39.3-6 qti-test-var…: test"
       ],
       "status": "getest",
       "design": {
@@ -11420,8 +11464,10 @@
       "specRef": "info§7.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
       "uiLocation": "formula › TESTVARIABLES() exclude-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.39.1, info§7.39.3-6 qti-test-var…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -11451,7 +11497,8 @@
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
-        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
+        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.39.1, info§7.39.3-6 qti-test-var…: test"
       ],
       "status": "getest",
       "design": {
@@ -11483,7 +11530,8 @@
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
-        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that"
+        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that",
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.39.1, info§7.39.3-6 qti-test-var…: test"
       ],
       "status": "getest",
       "design": {
@@ -11525,8 +11573,10 @@
       "specRef": "info§7.39.6#DerivedCharacteristic_TestVariables.Attr_base-type",
       "uiLocation": "formula › TESTVARIABLES() base-type:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.39.1, info§7.39.3-6 qti-test-var…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -11835,8 +11885,10 @@
       "specRef": "info§7.47.2#DerivedCharacteristic_Variable.Attr_weight-identifier",
       "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › VARIABLE(x, weight-identifier: W)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.47.2 qti-variable weight-identif…: test"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",

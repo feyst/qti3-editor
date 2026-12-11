@@ -5804,8 +5804,10 @@
       "specRef": "info§5.52.1#DataCharacteristic_FeedbackInline.Attr_outcome-identifier",
       "uiLocation": "Properties › Inline feedback › Outcome (existing/imported elements only; no insert command)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/pageContentXml.test.tsx::Inline feedback: Properties write the XML (info§5.52, ASI 3.0.1) > info§5.52.1, info§5.52.2, info§5.52.3 qti-feedback-inline outcome-identifier, identifier and show-hide"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0042"
@@ -5831,8 +5833,10 @@
       "specRef": "info§5.52.2#DataCharacteristic_FeedbackInline.Attr_identifier",
       "uiLocation": "Properties › Inline feedback › Condition (existing/imported elements only; no insert command)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/pageContentXml.test.tsx::Inline feedback: Properties write the XML (info§5.52, ASI 3.0.1) > info§5.52.1, info§5.52.2, info§5.52.3 qti-feedback-inline outcome-identifier, identifier and show-hide"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0042"
@@ -5861,8 +5865,10 @@
       "specRef": "info§5.52.3#DataCharacteristic_FeedbackInline.Attr_show-hide",
       "uiLocation": "Properties › Inline feedback › Show/hide (existing/imported elements only; no insert command)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/pageContentXml.test.tsx::Inline feedback: Properties write the XML (info§5.52, ASI 3.0.1) > info§5.52.1, info§5.52.2, info§5.52.3 qti-feedback-inline outcome-identifier, identifier and show-hide"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0042"
