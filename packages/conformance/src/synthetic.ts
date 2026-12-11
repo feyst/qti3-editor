@@ -60,6 +60,11 @@ export const OVERRIDES: Readonly<Record<string, Override>> = {
     value: 'spoken',
     specRef: 'info§5.26.1#DataCharacteristic_Card.Attr_support',
   },
+  // A rubric block must say what its content is for: one of the three words (or an extension string).
+  'qti-rubric-block@use': {
+    value: 'instructions',
+    specRef: 'info§5.120.1#DataCharacteristic_RubricBlock.Attr_use',
+  },
   // Text content (key `#element`): the XSD gives these elements a fixed vocabulary or a number.
   '#qti-calculator-type': {
     value: 'basic',
@@ -101,6 +106,11 @@ export interface SyntheticDocument {
   readonly element: string;
   /** Names from the root down to the element. */
   readonly path: readonly string[];
+  /**
+   * The XSD type of the element in this document when the name has several (`qti-content-body`
+   * is seven types, by the context it stands in); absent for the one document per name.
+   */
+  readonly type?: string;
   readonly xml: string;
 }
 
@@ -358,6 +368,38 @@ function paths(): Map<string, Array<{ name: string; type: string | undefined }>>
   return found;
 }
 
+/**
+ * The shortest path to every (element name, type) pair: the same element name has several XSD types
+ * where the schema declares it locally in more than one context (`qti-content-body` in feedback,
+ * in a rubric block, in a template block).
+ */
+function pathsByType(): Map<string, Array<{ name: string; type: string | undefined }>> {
+  type Step = { name: string; type: string | undefined };
+  const key = (s: Step): string => `${s.name}\u0000${s.type ?? ''}`;
+  const found = new Map<string, Step[]>();
+  const queue: Step[][] = [];
+  for (const r of ROOT_ELEMENTS) {
+    const step = [{ name: r, type: elementTypes[r]?.types[0] }];
+    found.set(key(step[0] as Step), step);
+    queue.push(step);
+  }
+  while (queue.length > 0) {
+    const path = queue.shift() as Step[];
+    const last = path[path.length - 1];
+    const content = last?.type ? contentOf(last.type) : undefined;
+    if (!last?.type || !content) continue;
+    for (const c of possible(content)) {
+      if (c.ns) continue;
+      const step = { name: c.name, type: childTypeName(last.type, c.name) };
+      if (found.has(key(step))) continue;
+      const next = [...path, step];
+      found.set(key(step), next);
+      queue.push(next);
+    }
+  }
+  return found;
+}
+
 const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -371,9 +413,52 @@ function render(spec: Spec, root: boolean, nsOfParent?: string): string {
     : `<${spec.name}${own}${attrs}>${inner}</${spec.name}>`;
 }
 
-/** Builds the synthetic documents for every element of the XSD. */
+/** One document for a path; `unbuilt` gets the elements whose IDREF has nothing to point at. */
+function documentFor(
+  element: string,
+  path: ReadonlyArray<{ name: string; type: string | undefined }>,
+  type: string | undefined,
+  unbuilt: Unbuilt[],
+): SyntheticDocument | undefined {
+  const ctx: Context = { counter: { n: 0 }, ids: [], refs: [] };
+  const [first, ...rest] = path;
+  if (!first) return undefined;
+  const root = build(first.name, first.type, undefined, [...rest], ctx);
+  // An IDREF points at an ID of the same file: the element's own `id` if it has one.
+  let ok = true;
+  for (const r of ctx.refs) {
+    const own = r.spec.type ? attributesOf(r.spec.type).get('id') : undefined;
+    const target = ctx.ids[0];
+    if (target)
+      r.spec.attrs = r.spec.attrs.map(([k, v]) => (k === r.name ? [k, target.value] : [k, v]));
+    else if (own?.integrity === 'id') {
+      r.spec.attrs = r.spec.attrs.map(([k, v]) => (k === r.name ? [k, 'target'] : [k, v]));
+      r.spec.attrs.push(['id', 'target']);
+      ctx.ids.push({ spec: r.spec, name: 'id', value: 'target' });
+    } else {
+      unbuilt.push({
+        element: type ? `${element} (${type})` : element,
+        reason: `IDREF "${r.name}" has no ID to point at`,
+      });
+      ok = false;
+    }
+  }
+  if (!ok) return undefined;
+  return {
+    element,
+    path: path.map((s) => s.name),
+    ...(type ? { type } : {}),
+    xml: render(root, true),
+  };
+}
+
+/**
+ * Builds the synthetic documents for every element of the XSD: one per element name, and one more
+ * for every further XSD type of a name that has several (same element, other context).
+ */
 export function buildSyntheticCorpus(): SyntheticCorpus {
   const reach = paths();
+  const byType = pathsByType();
   const documents: SyntheticDocument[] = [];
   const unbuilt: Unbuilt[] = [];
   for (const element of Object.keys(ELEMENTS)) {
@@ -382,24 +467,22 @@ export function buildSyntheticCorpus(): SyntheticCorpus {
       unbuilt.push({ element, reason: 'no path from a root element in the content models' });
       continue;
     }
-    const ctx: Context = { counter: { n: 0 }, ids: [], refs: [] };
-    const [first, ...rest] = path;
-    if (!first) continue;
-    const root = build(first.name, first.type, undefined, rest, ctx);
-    // An IDREF points at an ID of the same file: the element's own `id` if it has one.
-    for (const r of ctx.refs) {
-      const own = r.spec.type ? attributesOf(r.spec.type).get('id') : undefined;
-      const target = ctx.ids[0];
-      if (target)
-        r.spec.attrs = r.spec.attrs.map(([k, v]) => (k === r.name ? [k, target.value] : [k, v]));
-      else if (own?.integrity === 'id') {
-        r.spec.attrs = r.spec.attrs.map(([k, v]) => (k === r.name ? [k, 'target'] : [k, v]));
-        r.spec.attrs.push(['id', 'target']);
-        ctx.ids.push({ spec: r.spec, name: 'id', value: 'target' });
-      } else unbuilt.push({ element, reason: `IDREF "${r.name}" has no ID to point at` });
+    const doc = documentFor(element, path, undefined, unbuilt);
+    if (doc) documents.push(doc);
+    const reached = path[path.length - 1]?.type;
+    for (const type of elementTypes[element]?.types ?? []) {
+      if (type === reached || (elementTypes[element]?.types.length ?? 0) < 2) continue;
+      const variant = byType.get(`${element}\u0000${type}`);
+      if (!variant) {
+        unbuilt.push({
+          element: `${element} (${type})`,
+          reason: 'no path from a root element reaches this type',
+        });
+        continue;
+      }
+      const extra = documentFor(element, variant, type, unbuilt);
+      if (extra) documents.push(extra);
     }
-    if (unbuilt.some((u) => u.element === element)) continue;
-    documents.push({ element, path: path.map((s) => s.name), xml: render(root, true) });
   }
   return { documents, unbuilt };
 }

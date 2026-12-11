@@ -2,7 +2,7 @@ import { execFile, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseDocument, serializeXml } from '@qti3-editor/qti-model';
+import { ELEMENTS, parseDocument, serializeXml } from '@qti3-editor/qti-model';
 import { describe, expect } from 'vitest';
 import { loadFactor } from '../../qti-model/test/helpers/load-factor';
 import {
@@ -52,6 +52,32 @@ describe.skipIf(skipWithoutSpec('xsd'))(
         expect(documents.length).toBeGreaterThan(250);
         for (const [key, override] of Object.entries(OVERRIDES)) {
           expect(override.specRef, `override ${key} needs a spec paragraph`).toMatch(/§|xsd/i);
+        }
+      },
+    );
+
+    specTest(
+      [
+        'info§4.1#Root_AssessmentItem',
+        'info§4.2#Root_AssessmentSection',
+        'info§4.3#Root_AssessmentStimulus',
+        'info§4.4#Root_AssessmentTest',
+      ],
+      'an element name with several XSD types gets a document for each type',
+      () => {
+        const multi = Object.entries(
+          ELEMENTS as Record<string, { types: readonly string[] }>,
+        ).filter(([, e]) => e.types.length > 1);
+        expect(multi.length).toBeGreaterThan(0);
+        for (const [name, e] of multi) {
+          const mine = documents.filter((d) => d.element === name);
+          // The one document per name plus one for each other type.
+          expect(mine, name).toHaveLength(e.types.length);
+          expect(
+            new Set(mine.map((d) => d.path.join('/'))).size,
+            `${name}: distinct contexts`,
+          ).toBe(e.types.length);
+          expect(mine.filter((d) => d.type !== undefined).length, name).toBe(e.types.length - 1);
         }
       },
     );
