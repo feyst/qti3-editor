@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 37.9% (2919/7705)**.
+Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 38.1% (2934/7705)**.
 
 ## Elements and attributes
 
@@ -24,7 +24,7 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 37.9% (2919/
 | Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 88.9% (104/117) | 38.7% (46/119) |
 | Stimulus | 0.0% (0/3) | 100.0% (3/3) | 82.1% (55/67) | 28.4% (19/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 71.4% (30/42) | 85.7% (18/21) | 85.7% (18/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 22.7% (20/88) | 76.9% (90/117) | 7.4% (6/81) | 93.8% (76/81) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 22.7% (20/88) | 89.7% (105/117) | 7.4% (6/81) | 93.8% (76/81) |
 
 ## Attributes without shared coverage (own coverage only)
 
@@ -53,15 +53,19 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 37.9% (2919/
 | Templates (declaraties, processing, template-content) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Toets (test, test part, sections, outcome processing) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Stimulus | - (0/0) | - (0/0) | 0.0% (0/2) | 100.0% (2/2) |
-| Catalog, companion materials, SSML, toegankelijkheid | 100.0% (1/1) | 100.0% (1/1) | 60.0% (3/5) | 0.0% (0/5) |
+| Catalog, companion materials, SSML, toegankelijkheid | 100.0% (1/1) | 100.0% (1/1) | 60.0% (3/5) | 20.0% (1/5) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2121; linked to at least one matrix row: 1821.
+- Tests that name a spec reference: 2137; linked to at least one matrix row: 1837.
 - References to a section without a matrix row, in tests that link to no row at all: 97.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 52.
-- References that match no matrix row (typo or stale anchor): 3.
+- References that match no matrix row (typo or stale anchor): 7.
+  - `cp-3.0.1:lom:contribute[ContributeLifeCycle.Type  (packages/qti-model/test/package-matrix-rows.test.ts#| cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip)`
+  - `cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type  (packages/qti-model/test/package-matrix-rows.test.ts#| cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language)`
+  - `cp-3.0.1:lom:duration[Duration.Type  (packages/qti-model/test/package-matrix-rows.test.ts#| cp-3.0.1:lom:duration[CharacterString.Type]] md§2.7.4: format, size, location, remarks and duration round trip)`
+  - `cp-3.0.1:lom:source[LangString.Type  (packages/qti-model/test/package-matrix-rows.test.ts#| cp-3.0.1:lom:entry[LangString.Type]] md§2.7.9: a classification has a purpose and a taxon path with source, id and entry)`
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 negative: manifest LOM covers the union of the languages of all documents; empty xml:lang does not count)`
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 negative: resource LOM without language, and with only one of two languages used)`
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 positive: LOM lists every language the item uses (case-insensitive); no LOM record: no report)`
@@ -88,4 +92,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 1004, ontwerp: 7055, gebouwd: 105, todo: 2
+getest: 1139, ontwerp: 6936, gebouwd: 89, todo: 2

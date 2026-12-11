@@ -3148,8 +3148,10 @@
       "specRef": "vocab§1.1.1.5#data-attribute-data-qti-a11y-content-role",
       "uiLocation": "Properties › Accessibility › This text is",
       "modelPath": null,
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "apps/web/src/shell/a11y/check.test.tsx::ARIA rows and the general list: UI to XML (info§5.2, vocab§1.1.1.4, vocab§1.1.1.5) > live, hidden and content role write aria-live, aria-hidden and data-qti-a11y-content-role"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0043",
