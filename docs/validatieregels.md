@@ -44,6 +44,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [PV-01](#pv-01) | Printed variable toont een outcome- of templatevariabele | qti-printed-variable | spec | error | – |
 | [RP-01](#rp-01) | Geen toetsniveau-expressies in item-response-processing | qti-assessment-item/qti-response-processing (en alle nakomelingen). | spec | error | – |
 | [RUBRIC-01](#rubric-01) | Rubric blocks nesten niet | qti-rubric-block (item, sectie, toets). | spec | error | – |
+| [RUBRIC-02](#rubric-02) | Instructies zijn voor minstens één rol | qti-rubric-block (toets, test part, sectie, item) | spec | error | opmerking |
 | [OUTCOME-01](#outcome-01) | mastery-value ligt tussen normal-minimum en normal-maximum | qti-outcome-declaration | spec | error | opmerking |
 | [ARIA-01](#aria-01) | Geen role op source | source | spec | error | – |
 | [ARIA-02](#aria-02) | Beperkte role op h1 | h1 | spec | error | opmerking |
@@ -53,6 +54,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [DECL-01](#decl-01) | Variabele-identifiers zijn uniek en niet gereserveerd | qti-context-declaration, qti-response-declaration, qti-outcome-declaration, q… | spec | error | – |
 | [DECL-02](#decl-02) | Base-type hoort bij de cardinality | alle vier soorten declaraties | spec | error | – |
 | [DECL-03](#decl-03) | Expressies verwijzen naar een gedeclareerde variabele | qti-variable, qti-default, qti-correct, qti-map-response, qti-map-response-po… | spec | error | – |
+| [DECL-04](#decl-04) | Variabele wordt nergens gebruikt | qti-outcome-declaration en qti-template-declaration in qti-assessment-item | spec | warning | opmerking |
 | [VAL-01](#val-01) | Waarden passen bij de declaratie | qti-correct-response, qti-default-value (in alle declaraties) | spec | error | – |
 | [MAP-01](#map-01) | Mapping en area-mapping passen bij het base-type | qti-mapping, qti-area-mapping, qti-map-entry | spec | error | – |
 | [RP-02](#rp-02) | Regels schrijven naar een passende variabele | qti-set-outcome-value, qti-lookup-outcome-value | spec | error | – |
@@ -96,6 +98,13 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [TEST-08](#test-08) | Geen lege secties | qti-assessment-section | spec | error | – |
 | [TEST-09](#test-09) | Uitkomsten tijdens een simultaan test part | qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-asses… | spec | warning | – |
 | [LANG-01](#lang-01) | lang en xml:lang spreken elkaar niet tegen | de 117 elementen met zowel lang als xml:lang | spec | warning | – |
+| [LANG-02](#lang-02) | Taalcode is een BCP 47-tag | @lang, @xml:lang (alle elementen in item, stimulus, toets en sectie) en track… | spec | error | – |
+| [TABLE-01](#table-01) | Kolommen in een tabel | table, col, colgroup | spec | error | opmerking |
+| [TABLE-02](#table-02) | Kopcellen van een cel bestaan | td/@headers, th/@headers | spec | error | – |
+| [MEDIA-01](#media-01) | Mediabron is niet leeg | audio, video, source (in audio of video), track | spec | error | – |
+| [TRACK-01](#track-01) | Ondertiteling heeft een taal | track | spec | error | – |
+| [BDO-01](#bdo-01) | Tekstrichting van bdo is ltr of rtl | bdo | spec | error | opmerking |
+| [PAT-01](#pat-01) | Patroon is een geldige reguliere expressie | qti-text-entry-interaction/@pattern-mask, qti-extended-text-interaction/@patt… | spec | error | – |
 | [EXPR-04](#expr-04) | Verboden attribuutwaarden in expressies | qti-round-to, qti-equal-rounded, qti-index, qti-repeat, qti-pattern-match/@pa… | spec | error | – |
 | [INLINE-01](#inline-01) | required en min-choices bij inline choice | qti-inline-choice-interaction | spec | error | – |
 | [ALT-01](#alt-01) | Afbeelding nog niet beschreven | img (ook in picture, qti-gap-img en als achtergrond van grafische interacties) | authoring | error | – |
@@ -361,13 +370,13 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 
 ## SCOPE-01
 
-**Gaps en hottexts alleen in hun eigen interactie.** qti-gap mag alleen binnen een qti-gap-match-interaction staan en qti-hottext alleen binnen een qti-hottext-interaction. De XSD staat ze in gewone lopende tekst toe.
+**Gaps en hottexts alleen in hun eigen interactie.** qti-gap mag alleen binnen een qti-gap-match-interaction staan en qti-hottext alleen binnen een qti-hottext-interaction. De XSD staat ze in gewone lopende tekst toe. Een qti-hottext 'must not contain any nested interactions or other hottext areas' (info §6.15.3); ook genest via span is dat XSD-geldig (nagerekend met libxml2, 2026-12-11), dus deze regel vangt het, en NEST-01 vangt interacties.
 
 - Context: qti-gap, qti-hottext
 - Controle: `qti-gap ⇒ ancestor qti-gap-match-interaction; qti-hottext ⇒ ancestor qti-hottext-interaction; qti-hottext bevat geen qti-hottext.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§5.55#Data_Gap`, `info§5.65#Data_HotText`
+- specRef: `info§5.55#Data_Gap`, `info§5.65#Data_HotText`, `info§6.15.3#AbstractAttribute_FlowGroup_qti-hottext`
 - Bron: info-model
 
 ## ID-01
@@ -447,6 +456,18 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: error
 - specRef: `bind-3.0.1#SchematronRules`, `info§5.120#Data_RubricBlock`
 - Bron: schematron:RULE_SET_RUBRICBLOCK
+
+## RUBRIC-02
+
+**Instructies zijn voor minstens één rol.** Voor de rubric block van een toets en een test part: 'You must include at least one of the following actors in the view attribute: author, candidate, proctor, scorer, testConstructor, tutor' (info §4.4.11, §5.159.11). De XSD maakt view verplicht, maar als xs:list zonder minLength, dus view="" is XSD-geldig (nagerekend met libxml2). Voor de rubric block van een item en een sectie herhaalt de spec die zin niet; view heeft daar multipliciteit [1] en 'The views in which the rubric block's content are to be shown' (info §5.120.2). Een lege lijst betekent dat niemand de inhoud ziet. Daar is het een warning: de spec verbiedt het niet met zoveel woorden.
+
+- Context: qti-rubric-block (toets, test part, sectie, item)
+- Controle: `normalize-space(@view) = '' ⇒ onder qti-assessment-test of qti-test-part: error 'no-view'; onder qti-assessment-section of in een item: warning 'no-view-nested'.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§4.4.11#RootAttribute_AssessmentTest_qti-rubric-block`, `info§5.159.11#DataAttribute_TestPart_qti-rubric-block`, `info§5.160.1#DataCharacteristic_TestRubricBlock.Attr_view`, `info§5.120.2#DataCharacteristic_RubricBlock.Attr_view`
+- Bron: info-model
+- **Correctie (opmerking):** Fix: view = candidate (de gebruikelijke waarde). De editor schrijft view altijd met minstens één rol.
 
 ## OUTCOME-01
 
@@ -549,6 +570,18 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: error
 - specRef: `info§2.2.2#Variables`, `info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier`, `info§7.12.1#DerivedCharacteristic_Default.Attr_identifier`, `info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier`, `info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier`, `info§2.11.1.6#ExpMapResponsePoint`
 - Bron: info-model
+
+## DECL-04
+
+**Variabele wordt nergens gebruikt.** 'Outcome variables are only relevant within the parent Item and so every declared variable must be referenced in the corresponding outcomes processing' (info §4.1.12); hetzelfde voor templatevariabelen en template processing (info §4.1.13). In een item is 'outcomes processing' de response processing. De XSD dwingt dit niet af. Warning in plaats van error: een ongebruikte variabele houdt alleen haar default en breekt niets; in het officiële corpus hebben 120 outcome-declaraties in 314 items geen verwijzing in de response processing, waarvan 108 SCORE, MAXSCORE of FEEDBACK*. Uitgezonderd, om één oorzaak één melding te houden en om bekende praktijk niet te bestraffen: SCORE (AUTH-05 meldt SCORE zonder berekening), outcomes die elders in het item gelezen worden (feedback, printed variable, template-content: dan melden FB-01, AUTH-06 of SHOW-01 wat ontbreekt), outcomes met external-scored (de waarde komt van buiten, info §4.5.10) en MAXSCORE. Die laatste uitzondering is een eigen keuze: de spec noemt MAXSCORE nergens als uitzondering, maar de officiële voorbeelden declareren hem vaak zonder hem te zetten.
+
+- Context: qti-outcome-declaration en qti-template-declaration in qti-assessment-item
+- Controle: `outcome: identifier ∉ {SCORE, MAXSCORE}, geen @external-scored, en de identifier komt nergens in het item voor buiten de declaratie (geen qti-variable/@identifier, qti-set-outcome-value/@identifier, qti-lookup-outcome-value/@identifier, outcome-identifier, qti-printed-variable/@identifier, template-identifier, variabeleverwijzing in een attribuut of {X} in een patroon), ⇒ warning 'unused-outcome' (parameter: identifier). Verwijzen telt in de hele response processing, ook lezen (qti-variable) en niet alleen zetten. Bij qti-response-processing/@template tellen daarnaast de outcomes waarnaar het standaardtemplate verwijst als gebruikt: match_correct, map_response en map_response_point en CC2_match verwijzen naar SCORE; CC2_map_response naar SCORE, MAXSCORE en FEEDBACK; CC2_match_basic naar SCORE, MAXSCORE en FEEDBACKBASIC (spec/rptemplates). Een onbekend template (een andere URI) ⇒ geen 'unused-outcome' voor dat item, want wat het template leest is onbekend. template: identifier komt niet voor in qti-template-processing (zelfde soorten verwijzingen) ⇒ warning 'unused-template' (parameter: identifier). Ook als de variabele wel in de item body staat (template-block, template-inline, printed variable, template-identifier): info §4.1.13 eist een verwijzing in template processing, en zonder die verwijzing houdt de variabele altijd haar default. De melding zegt dat.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration`, `info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration`
+- Bron: info-model
+- **Correctie (opmerking):** Fix: Remove declaration, alleen als de identifier ook niet in een toets van het pakket voorkomt (ITEM.X of test-variables); anders alleen de melding. Een toets kan een outcome van het item lezen; het item kan dat niet zien.
 
 ## VAL-01
 
@@ -1029,6 +1062,85 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Categorie: spec
 - Ernst: warning
 - specRef: `info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang`, `info§5.20.4#DataCharacteristic_BaseSequenceXBase.Attr_language`
+- Bron: info-model
+
+## LANG-02
+
+**Taalcode is een BCP 47-tag.** lang en xml:lang: 'Its value must be a valid [BCP 47] language tag, or the empty string' (info §5.15.3/§5.15.4 en dezelfde zin bij elke klasse met lang). srclang op track: 'The value must be a valid [BCP 47] language tag' (info §5.163.3), hier zonder lege waarde. De XSD controleert lang en srclang niet (xs:normalizedString). xml:lang krijgt alleen xs:language of leeg; dat is ruimer dan BCP 47 (nagerekend: 'abcdefgh-x' is XSD-geldig, 'en_US' en 'en-' niet). Getoetst wordt alleen of de tag goed gevormd is volgens de syntaxis van BCP 47 (RFC 5646 §2.1, inclusief privégebruik x-… en de grandfathered tags). Of de subtags in het IANA-register staan ('valid' in BCP 47) controleert de regel niet: dat vraagt het register, en de spec zegt niet welke versie. Dat is een bewuste beperking, geen lezing van de spec.
+
+- Context: @lang, @xml:lang (alle elementen in item, stimulus, toets en sectie) en track/@srclang
+- Controle: `@lang of @xml:lang niet leeg en niet goed gevormd volgens RFC 5646 §2.1 ⇒ error 'not-bcp47' (parameters: attribute, value); niet melden als de XSD-validatie het al meldt (xml:lang buiten xs:language). track/@srclang leeg of niet goed gevormd ⇒ error 'not-bcp47'.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.15.3#DataCharacteristic_BasePromptInteraction.Attr_lang`, `info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang`, `info§5.163.3#DataCharacteristic_Track.Attr_srclang`
+- Bron: info-model
+
+## TABLE-01
+
+**Kolommen in een tabel.** 'If a table directly contains a col then it must not contain any colgroup elements' en omgekeerd (info §5.142.3, §5.142.4). col: 'The tag may have a span content attribute specified, whose value must be a valid non-negative integer greater than zero' (info §5.31). colgroup: 'If the colgroup element contains no col elements, then the element may have a span content attribute specified, whose value must be a valid non-negative integer greater than zero' (info §5.32), dus geen span naast col-kinderen. De XSD staat col* gevolgd door colgroup* toe en span is xs:int. Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.
+
+- Context: table, col, colgroup
+- Controle: `table met een kind col én een kind colgroup ⇒ error 'col-and-colgroup'; col/@span of colgroup/@span ≤ 0 ⇒ error 'span-not-positive' (parameter: span); colgroup met @span én een col-kind ⇒ error 'span-with-cols'.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.142.3#DataAttribute_Table_col`, `info§5.142.4#DataAttribute_Table_colgroup`, `info§5.31#Data_Col`, `info§5.32#Data_ColGroup`
+- Bron: info-model
+- **Correctie (opmerking):** Fix voor span: Remove span (dan 1). Voor col en colgroup samen kiest de auteur; geen automatische fix.
+
+## TABLE-02
+
+**Kopcellen van een cel bestaan.** td/th @headers: 'an unordered set of unique space-separated tokens that are case-sensitive, each of which must have the value of an ID of a 'th' tag taking part in the same table as the 'td' or 'th' tag' (info §5.140.1). In de XSD is headers een lijst van NCNames, geen IDREFS, dus IDREF-01 en Xerces zien het niet. Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.
+
+- Context: td/@headers, th/@headers
+- Controle: `voor elk token van @headers: geen th met @id = token waarvan de dichtstbijzijnde voorouder table dezelfde is als die van de cel ⇒ error 'no-header-cell' (parameter: token); dubbel token ⇒ error 'duplicate-token' (parameter: token).`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.140.1#DataCharacteristic_TDH.Attr_headers`
+- Bron: info-model
+
+## MEDIA-01
+
+**Mediabron is niet leeg.** audio/@src, video/@src: 'The attribute, if present, must contain a valid non-empty URL potentially surrounded by spaces' (info §5.9.1, §5.166.1); video/@poster idem (info §5.166.9); track/@src: 'must be a valid non-empty URL … This attribute must be present' (info §5.163.2); source/@src: 'must be a valid non-empty URL … This characteristic must be present' (info §5.135.1). De XSD (URLDType = xs:normalizedString) staat een lege waarde toe, en source/@src is daar optioneel. Tegenspraak in de spec: source in picture gebruikt srcset en heeft geen src (HTML), en de officiële voorbeelden doen dat ook (4 keer). De regel eist src daarom alleen bij source in audio of video. img/@src en object/@data vallen erbuiten: de spec eist daar geen niet-lege waarde (info §5.69.1, §5.96.1). Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.
+
+- Context: audio, video, source (in audio of video), track
+- Controle: `@src of @poster aanwezig met normalize-space = '' op audio, video, source, track ⇒ error 'empty-url' (parameter: attribute); source in audio/video zonder @src ⇒ error 'missing-src'.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.9.1#DataCharacteristic_Audio.Attr_src`, `info§5.166.1#DataCharacteristic_Video.Attr_src`, `info§5.166.9#DataCharacteristic_Video.Attr_poster`, `info§5.163.2#DataCharacteristic_Track.Attr_src`, `info§5.135.1#DataCharacteristic_Source.Attr_src`
+- Bron: info-model
+
+## TRACK-01
+
+**Ondertiteling heeft een taal.** srclang: 'This attribute must be present if the tag's kind attribute is in the subtitles state' (info §5.163.3). De XSD maakt srclang optioneel. Welke state een track zonder kind heeft, zegt de spec niet: de tabel waarnaar info §5.163.1 verwijst ontbreekt. In HTML is dat subtitles. Daarom bij een ontbrekende kind een warning en geen error. Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.
+
+- Context: track
+- Controle: `@kind = 'subtitles' en geen @srclang ⇒ error 'subtitles-without-srclang'; geen @kind en geen @srclang ⇒ warning 'default-kind-without-srclang'. Een lege of slecht gevormde srclang meldt LANG-02.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.163.3#DataCharacteristic_Track.Attr_srclang`, `info§5.163.1#DataCharacteristic_Track.Attr_kind`
+- Bron: info-model
+
+## BDO-01
+
+**Tekstrichting van bdo is ltr of rtl.** 'Authors must specify the dir attribute on this tag, with the value ltr to specify a left-to-right override and with the value rtl to specify a right-to-left override. The auto value must not be specified.' (info §5.11). De XSD laat dir weg toe met default auto en staat dir="auto" toe. Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.
+
+- Context: bdo
+- Controle: `bdo zonder @dir ⇒ error 'missing-dir'; @dir = 'auto' ⇒ error 'auto-dir'.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.11#Data_BDO`
+- Bron: info-model
+- **Correctie (opmerking):** Geen automatische fix: de richting kiest de auteur (ltr of rtl).
+
+## PAT-01
+
+**Patroon is een geldige reguliere expressie.** pattern-mask: 'The regular expression language used is defined in Appendix F of [XSCHEMA, 01]' (info §5.48.4, §5.162.5); qti-pattern-match/@pattern idem (info §5.104.1). De XSD geeft beide als string, dus een ongeldige expressie is XSD-geldig. Met een ongeldige expressie kan een player de geldigheid van een antwoord (pattern-mask) of de waarde van pattern-match niet bepalen. Toetsen tegen de XSD-regexsyntaxis, niet tegen die van JavaScript (^ en $ zijn letterlijk, \i \c, tekenklasse-aftrekking [a-z-[aeiou]]). EXPR-04 blijft gaan over ^ en $ als waarschuwing.
+
+- Context: qti-text-entry-interaction/@pattern-mask, qti-extended-text-interaction/@pattern-mask, qti-pattern-match/@pattern
+- Controle: `waarde is geen geldige reguliere expressie volgens XML Schema Part 2 Appendix F ⇒ error 'invalid-regex' (parameters: attribute, reason). qti-pattern-match/@pattern die als geheel één variabeleverwijzing is ({X}): niet toetsen (TPL-02).`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.48.4#DataCharacteristic_ExtendedTextInteraction.Attr_pattern-mask`, `info§5.162.5#DataCharacteristic_TextEntryInteraction.Attr_pattern-mask`, `info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern`
 - Bron: info-model
 
 ## EXPR-04

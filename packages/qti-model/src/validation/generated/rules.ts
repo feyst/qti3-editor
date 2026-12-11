@@ -142,7 +142,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'SCOPE-01': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§5.55#Data_Gap', 'info§5.65#Data_HotText'],
+    specRef: [
+      'info§5.55#Data_Gap',
+      'info§5.65#Data_HotText',
+      'info§6.15.3#AbstractAttribute_FlowGroup_qti-hottext',
+    ],
   },
   'ID-01': {
     severity: 'error',
@@ -183,6 +187,17 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     severity: 'error',
     category: 'spec',
     specRef: ['bind-3.0.1#SchematronRules', 'info§5.120#Data_RubricBlock'],
+  },
+  'RUBRIC-02': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§4.4.11#RootAttribute_AssessmentTest_qti-rubric-block',
+      'info§5.159.11#DataAttribute_TestPart_qti-rubric-block',
+      'info§5.160.1#DataCharacteristic_TestRubricBlock.Attr_view',
+      'info§5.120.2#DataCharacteristic_RubricBlock.Attr_view',
+    ],
+    correction: 'opmerking',
   },
   'OUTCOME-01': {
     severity: 'error',
@@ -252,6 +267,15 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier',
       'info§2.11.1.6#ExpMapResponsePoint',
     ],
+  },
+  'DECL-04': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: [
+      'info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration',
+      'info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration',
+    ],
+    correction: 'opmerking',
   },
   'VAL-01': {
     severity: 'error',
@@ -556,6 +580,65 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     specRef: [
       'info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang',
       'info§5.20.4#DataCharacteristic_BaseSequenceXBase.Attr_language',
+    ],
+  },
+  'LANG-02': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§5.15.3#DataCharacteristic_BasePromptInteraction.Attr_lang',
+      'info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang',
+      'info§5.163.3#DataCharacteristic_Track.Attr_srclang',
+    ],
+  },
+  'TABLE-01': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§5.142.3#DataAttribute_Table_col',
+      'info§5.142.4#DataAttribute_Table_colgroup',
+      'info§5.31#Data_Col',
+      'info§5.32#Data_ColGroup',
+    ],
+    correction: 'opmerking',
+  },
+  'TABLE-02': {
+    severity: 'error',
+    category: 'spec',
+    specRef: ['info§5.140.1#DataCharacteristic_TDH.Attr_headers'],
+  },
+  'MEDIA-01': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§5.9.1#DataCharacteristic_Audio.Attr_src',
+      'info§5.166.1#DataCharacteristic_Video.Attr_src',
+      'info§5.166.9#DataCharacteristic_Video.Attr_poster',
+      'info§5.163.2#DataCharacteristic_Track.Attr_src',
+      'info§5.135.1#DataCharacteristic_Source.Attr_src',
+    ],
+  },
+  'TRACK-01': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§5.163.3#DataCharacteristic_Track.Attr_srclang',
+      'info§5.163.1#DataCharacteristic_Track.Attr_kind',
+    ],
+  },
+  'BDO-01': {
+    severity: 'error',
+    category: 'spec',
+    specRef: ['info§5.11#Data_BDO'],
+    correction: 'opmerking',
+  },
+  'PAT-01': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§5.48.4#DataCharacteristic_ExtendedTextInteraction.Attr_pattern-mask',
+      'info§5.162.5#DataCharacteristic_TextEntryInteraction.Attr_pattern-mask',
+      'info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern',
     ],
   },
   'EXPR-04': {

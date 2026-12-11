@@ -24,16 +24,16 @@ describe('validation rules (catalog cases)', () => {
       'NEST-01 deviation: applies uniformly, also for pairs the typo-ridden source patterns miss (inline choice in order)',
     );
   });
-  it('[info§5.55#Data_Gap | info§5.65#Data_HotText] SCOPE-01 positive: gap inside gap match, hottext inside hottext interaction', () => {
+  it('[info§5.55#Data_Gap | info§5.65#Data_HotText | info§6.15.3#AbstractAttribute_FlowGroup_qti-hottext] SCOPE-01 positive: gap inside gap match, hottext inside hottext interaction', () => {
     runCase('SCOPE-01 positive: gap inside gap match, hottext inside hottext interaction');
   });
-  it('[info§5.55#Data_Gap | info§5.65#Data_HotText] SCOPE-01 negative: gap in plain text', () => {
+  it('[info§5.55#Data_Gap | info§5.65#Data_HotText | info§6.15.3#AbstractAttribute_FlowGroup_qti-hottext] SCOPE-01 negative: gap in plain text', () => {
     runCase('SCOPE-01 negative: gap in plain text');
   });
-  it('[info§5.55#Data_Gap | info§5.65#Data_HotText] SCOPE-01 negative: hottext in plain text', () => {
+  it('[info§5.55#Data_Gap | info§5.65#Data_HotText | info§6.15.3#AbstractAttribute_FlowGroup_qti-hottext] SCOPE-01 negative: hottext in plain text', () => {
     runCase('SCOPE-01 negative: hottext in plain text');
   });
-  it('[info§5.55#Data_Gap | info§5.65#Data_HotText] SCOPE-01 negative: hottext inside hottext', () => {
+  it('[info§5.55#Data_Gap | info§5.65#Data_HotText | info§6.15.3#AbstractAttribute_FlowGroup_qti-hottext] SCOPE-01 negative: hottext inside hottext', () => {
     runCase('SCOPE-01 negative: hottext inside hottext');
   });
   it('[bind-3.0.1#SchematronRules | info§5.120#Data_RubricBlock] RUBRIC-01 positive: one rubric block', () => {
@@ -1143,13 +1143,13 @@ describe('validation rules (catalog cases)', () => {
       'NEST-01 positive: near miss of "interaction inside the prompt of another": the defect repaired',
     );
   });
-  it('[info§5.55#Data_Gap | info§5.65#Data_HotText] SCOPE-01 positive: near miss of "gap in plain text": the defect repaired', () => {
+  it('[info§5.55#Data_Gap | info§5.65#Data_HotText | info§6.15.3#AbstractAttribute_FlowGroup_qti-hottext] SCOPE-01 positive: near miss of "gap in plain text": the defect repaired', () => {
     runCase('SCOPE-01 positive: near miss of "gap in plain text": the defect repaired');
   });
-  it('[info§5.55#Data_Gap | info§5.65#Data_HotText] SCOPE-01 positive: near miss of "hottext in plain text": the defect repaired', () => {
+  it('[info§5.55#Data_Gap | info§5.65#Data_HotText | info§6.15.3#AbstractAttribute_FlowGroup_qti-hottext] SCOPE-01 positive: near miss of "hottext in plain text": the defect repaired', () => {
     runCase('SCOPE-01 positive: near miss of "hottext in plain text": the defect repaired');
   });
-  it('[info§5.55#Data_Gap | info§5.65#Data_HotText] SCOPE-01 positive: near miss of "hottext inside hottext": the defect repaired', () => {
+  it('[info§5.55#Data_Gap | info§5.65#Data_HotText | info§6.15.3#AbstractAttribute_FlowGroup_qti-hottext] SCOPE-01 positive: near miss of "hottext inside hottext": the defect repaired', () => {
     runCase('SCOPE-01 positive: near miss of "hottext inside hottext": the defect repaired');
   });
   it('[info§5.69.2#DataCharacteristic_Img.Attr_alt | info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension] ALT-01 positive: near miss of "image inside a gap image": the defect repaired', () => {
@@ -1308,6 +1308,125 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.137#Data_StimulusBody | info§4.3#Root_AssessmentStimulus] AUTH-20 positive: near miss of "an interaction, a printed variable and a feedback block nested in a shared text": the defect repaired', () => {
     runCase(
       'AUTH-20 positive: near miss of "an interaction, a printed variable and a feedback block nested in a shared text": the defect repaired',
+    );
+  });
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 negative: col and colgroup directly in one table', () => {
+    runCase('TABLE-01 negative: col and colgroup directly in one table');
+  });
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 positive: only colgroup elements, or only col elements', () => {
+    runCase('TABLE-01 positive: only colgroup elements, or only col elements');
+  });
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 negative: a span of zero or less on col and colgroup', () => {
+    runCase('TABLE-01 negative: a span of zero or less on col and colgroup');
+  });
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 negative: a colgroup with a span and col elements', () => {
+    runCase('TABLE-01 negative: a colgroup with a span and col elements');
+  });
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 deviation: a colgroup with a span and no col elements is allowed (info§5.32)', () => {
+    runCase(
+      'TABLE-01 deviation: a colgroup with a span and no col elements is allowed (info§5.32)',
+    );
+  });
+  it('[info§5.140.1#DataCharacteristic_TDH.Attr_headers] TABLE-02 positive: headers that are th ids of the same table', () => {
+    runCase('TABLE-02 positive: headers that are th ids of the same table');
+  });
+  it('[info§5.140.1#DataCharacteristic_TDH.Attr_headers] TABLE-02 negative: a header that no th has, a th of another table, and a token twice', () => {
+    runCase('TABLE-02 negative: a header that no th has, a th of another table, and a token twice');
+  });
+  it('[info§5.140.1#DataCharacteristic_TDH.Attr_headers] TABLE-02 positive: a th may name itself as its header', () => {
+    runCase('TABLE-02 positive: a th may name itself as its header');
+  });
+  it('[info§5.9.1#DataCharacteristic_Audio.Attr_src | info§5.166.1#DataCharacteristic_Video.Attr_src | info§5.166.9#DataCharacteristic_Video.Attr_poster | info§5.163.2#DataCharacteristic_Track.Attr_src | info§5.135.1#DataCharacteristic_Source.Attr_src] MEDIA-01 negative: empty src or poster on audio, video, source and track', () => {
+    runCase('MEDIA-01 negative: empty src or poster on audio, video, source and track');
+  });
+  it('[info§5.9.1#DataCharacteristic_Audio.Attr_src | info§5.166.1#DataCharacteristic_Video.Attr_src | info§5.166.9#DataCharacteristic_Video.Attr_poster | info§5.163.2#DataCharacteristic_Track.Attr_src | info§5.135.1#DataCharacteristic_Source.Attr_src] MEDIA-01 negative: a source in audio without src', () => {
+    runCase('MEDIA-01 negative: a source in audio without src');
+  });
+  it('[info§5.9.1#DataCharacteristic_Audio.Attr_src | info§5.166.1#DataCharacteristic_Video.Attr_src | info§5.166.9#DataCharacteristic_Video.Attr_poster | info§5.163.2#DataCharacteristic_Track.Attr_src | info§5.135.1#DataCharacteristic_Source.Attr_src] MEDIA-01 positive: full addresses, no poster, and a source in a picture with srcset and no src', () => {
+    runCase(
+      'MEDIA-01 positive: full addresses, no poster, and a source in a picture with srcset and no src',
+    );
+  });
+  it('[info§5.163.3#DataCharacteristic_Track.Attr_srclang | info§5.163.1#DataCharacteristic_Track.Attr_kind] TRACK-01 negative: subtitles without srclang', () => {
+    runCase('TRACK-01 negative: subtitles without srclang');
+  });
+  it('[info§5.163.3#DataCharacteristic_Track.Attr_srclang | info§5.163.1#DataCharacteristic_Track.Attr_kind] TRACK-01 negative: no kind and no srclang: the default kind is subtitles in HTML, a warning', () => {
+    runCase(
+      'TRACK-01 negative: no kind and no srclang: the default kind is subtitles in HTML, a warning',
+    );
+  });
+  it('[info§5.163.3#DataCharacteristic_Track.Attr_srclang | info§5.163.1#DataCharacteristic_Track.Attr_kind] TRACK-01 positive: subtitles with srclang, and captions without', () => {
+    runCase('TRACK-01 positive: subtitles with srclang, and captions without');
+  });
+  it('[info§5.15.3#DataCharacteristic_BasePromptInteraction.Attr_lang | info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang | info§5.163.3#DataCharacteristic_Track.Attr_srclang] LANG-02 negative: a lang that is not BCP 47, an xml:lang with a lone singleton, and a bad or empty srclang', () => {
+    runCase(
+      'LANG-02 negative: a lang that is not BCP 47, an xml:lang with a lone singleton, and a bad or empty srclang',
+    );
+  });
+  it('[info§5.15.3#DataCharacteristic_BasePromptInteraction.Attr_lang | info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang | info§5.163.3#DataCharacteristic_Track.Attr_srclang] LANG-02 positive: well-formed tags, an empty lang, and an xml:lang that the XSD already rejects', () => {
+    runCase(
+      'LANG-02 positive: well-formed tags, an empty lang, and an xml:lang that the XSD already rejects',
+    );
+  });
+  it('[info§5.11#Data_BDO] BDO-01 negative: bdo without dir and with dir auto', () => {
+    runCase('BDO-01 negative: bdo without dir and with dir auto');
+  });
+  it('[info§5.11#Data_BDO] BDO-01 positive: bdo with ltr and rtl', () => {
+    runCase('BDO-01 positive: bdo with ltr and rtl');
+  });
+  it('[info§5.11#Data_BDO] BDO-01 deviation: a bdo without dir is XSD-valid (the default is auto) but the spec wants ltr or rtl', () => {
+    runCase(
+      'BDO-01 deviation: a bdo without dir is XSD-valid (the default is auto) but the spec wants ltr or rtl',
+    );
+  });
+  it('[info§5.48.4#DataCharacteristic_ExtendedTextInteraction.Attr_pattern-mask | info§5.162.5#DataCharacteristic_TextEntryInteraction.Attr_pattern-mask | info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern] PAT-01 negative: pattern-mask and pattern that are not XML Schema regular expressions', () => {
+    runCase(
+      'PAT-01 negative: pattern-mask and pattern that are not XML Schema regular expressions',
+    );
+  });
+  it('[info§5.48.4#DataCharacteristic_ExtendedTextInteraction.Attr_pattern-mask | info§5.162.5#DataCharacteristic_TextEntryInteraction.Attr_pattern-mask | info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern] PAT-01 negative: an unknown escape and a repeat of nothing', () => {
+    runCase('PAT-01 negative: an unknown escape and a repeat of nothing');
+  });
+  it('[info§5.48.4#DataCharacteristic_ExtendedTextInteraction.Attr_pattern-mask | info§5.162.5#DataCharacteristic_TextEntryInteraction.Attr_pattern-mask | info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern] PAT-01 positive: valid XML Schema expressions: class subtraction, ^ and $ as characters, \\i, categories, and variable references', () => {
+    runCase(
+      'PAT-01 positive: valid XML Schema expressions: class subtraction, ^ and $ as characters, \\i, categories, and variable references',
+    );
+  });
+  it('[info§4.4.11#RootAttribute_AssessmentTest_qti-rubric-block | info§5.159.11#DataAttribute_TestPart_qti-rubric-block | info§5.160.1#DataCharacteristic_TestRubricBlock.Attr_view | info§5.120.2#DataCharacteristic_RubricBlock.Attr_view] RUBRIC-02 negative: an empty view on a rubric block of a test and of a test part: error', () => {
+    runCase(
+      'RUBRIC-02 negative: an empty view on a rubric block of a test and of a test part: error',
+    );
+  });
+  it('[info§4.4.11#RootAttribute_AssessmentTest_qti-rubric-block | info§5.159.11#DataAttribute_TestPart_qti-rubric-block | info§5.160.1#DataCharacteristic_TestRubricBlock.Attr_view | info§5.120.2#DataCharacteristic_RubricBlock.Attr_view] RUBRIC-02 deviation: an empty view on a rubric block of a section: only a warning, the spec does not say it there', () => {
+    runCase(
+      'RUBRIC-02 deviation: an empty view on a rubric block of a section: only a warning, the spec does not say it there',
+    );
+  });
+  it('[info§4.4.11#RootAttribute_AssessmentTest_qti-rubric-block | info§5.159.11#DataAttribute_TestPart_qti-rubric-block | info§5.160.1#DataCharacteristic_TestRubricBlock.Attr_view | info§5.120.2#DataCharacteristic_RubricBlock.Attr_view] RUBRIC-02 positive: a rubric block with a role', () => {
+    runCase('RUBRIC-02 positive: a rubric block with a role');
+  });
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 negative: an outcome and a template variable that nothing uses', () => {
+    runCase('DECL-04 negative: an outcome and a template variable that nothing uses');
+  });
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 positive: near miss: the outcome is set, the template variable is set, SCORE and MAXSCORE stay unset, external-scored, and an outcome read by feedback', () => {
+    runCase(
+      'DECL-04 positive: near miss: the outcome is set, the template variable is set, SCORE and MAXSCORE stay unset, external-scored, and an outcome read by feedback',
+    );
+  });
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 deviation: a standard template sets the outcomes it names; others are reported; an unknown template is not judged', () => {
+    runCase(
+      'DECL-04 deviation: a standard template sets the outcomes it names; others are reported; an unknown template is not judged',
+    );
+  });
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 positive: near miss: a template we do not know is not judged', () => {
+    runCase('DECL-04 positive: near miss: a template we do not know is not judged');
+  });
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 positive: an outcome that response processing only reads counts as used', () => {
+    runCase('DECL-04 positive: an outcome that response processing only reads counts as used');
+  });
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 negative: a template variable used only in the body keeps its default: reported', () => {
+    runCase(
+      'DECL-04 negative: a template variable used only in the body keeps its default: reported',
     );
   });
 });

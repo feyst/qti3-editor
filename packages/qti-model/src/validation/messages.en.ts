@@ -299,6 +299,35 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.LANG-01.conflict':
     'The language "{lang}" (lang) differs from "{xmlLang}" (xml:lang); lang is used.',
 
+  'validation.TABLE-01.col-and-colgroup':
+    'A table has either col elements or colgroup elements, not both.',
+  'validation.TABLE-01.span-not-positive': 'The span ({span}) must be greater than zero.',
+  'validation.TABLE-01.span-with-cols':
+    'A colgroup with col elements has no span of its own: put the span on the col elements.',
+  'validation.TABLE-02.no-header-cell':
+    'The header "{token}" is not the id of a header cell (th) in the same table.',
+  'validation.TABLE-02.duplicate-token': 'The header "{token}" is listed more than once.',
+  'validation.MEDIA-01.empty-url': 'The {attribute} is empty: give the address of the file.',
+  'validation.MEDIA-01.missing-src': 'A source in audio or video needs a src.',
+  'validation.TRACK-01.subtitles-without-srclang':
+    'Subtitles need the language they are in (srclang).',
+  'validation.TRACK-01.default-kind-without-srclang':
+    'This track has no kind, so it counts as subtitles, and then it needs the language it is in (srclang).',
+  'validation.LANG-02.not-bcp47':
+    'The {attribute} "{value}" is not a well-formed language tag (BCP 47), for example "nl" or "en-GB".',
+  'validation.BDO-01.missing-dir':
+    'A bdo needs a direction: left-to-right (ltr) or right-to-left (rtl).',
+  'validation.BDO-01.auto-dir': 'The direction of a bdo is ltr or rtl, not auto.',
+  'validation.PAT-01.invalid-regex':
+    'The {attribute} is not a valid regular expression (XML Schema syntax): {reason}.',
+  'validation.RUBRIC-02.no-view': 'Choose at least one role that sees these instructions.',
+  'validation.RUBRIC-02.no-view-nested':
+    'No role is chosen for these instructions, so nobody sees them.',
+  'validation.DECL-04.unused-outcome':
+    'The outcome {identifier} is declared but nothing uses it: remove it, or use it.',
+  'validation.DECL-04.unused-template':
+    'The template variable {identifier} is declared but template processing does not use it, so it always keeps its default: remove it, or use it.',
+
   'validation.TTS-01.conflict':
     'The read-aloud setting "{value}" does not cover what an enclosing element already turns off ("{ancestor-value}"); the inner content looks as if it is read to that reader.',
   'validation.ALT-01.needs-description':

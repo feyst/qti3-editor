@@ -410,6 +410,16 @@
       "qti-examples/qtiv3-examples/packaging/items/Example04-feedbackBlock-templateBlock.xml"
     ]
   },
+  "DECL-04": {
+    "status": "example-violates-spec",
+    "documents": [
+      "qti-examples/QTI3_BPIG_Examples/items/Example04-feedbackBlock-templateBlock.xml",
+      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-1ccd6e04685f/ShortAnswer-extText-postcard.xml",
+      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-d599169403d2/Example04-feedbackBlock-templateBlock.xml",
+      "qti-examples/qtiv3-examples/packaging/items/Example04-feedbackBlock-templateBlock.xml"
+    ],
+    "note": "Confirmed by the spec-analist; Example04: seenHint, ASKHINT, oMult, oPower; postcard: FEEDBACK. info§4.1.12 says every declared variable must be referenced."
+  },
   "EXPR-01": {
     "status": "example-violates-spec",
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",

@@ -311,3 +311,73 @@ export const DECL_03 = defineRule({
     }
   },
 });
+
+// ---- DECL-04 -------------------------------------------------------------------------------------
+
+/** The names an element refers to: attribute values that are a name, and {X} in a pattern. */
+function mentions(el: XmlElement, into: Set<string>): void {
+  for (const [name, raw] of Object.entries(el.attributes)) {
+    const value = raw ?? '';
+    const v = value.trim();
+    if (v !== '') into.add(v);
+    if (name === 'pattern')
+      for (const m of value.matchAll(/\{([A-Za-z_][\w.-]*)\}/g)) into.add(m[1] ?? '');
+  }
+}
+
+function mentionedIn(roots: readonly XmlElement[], skip: (el: XmlElement) => boolean): Set<string> {
+  const out = new Set<string>();
+  const visit = (el: XmlElement): void => {
+    if (skip(el)) return;
+    mentions(el, out);
+    for (const c of el.children) if (c.kind === 'element') visit(c);
+  };
+  roots.forEach(visit);
+  return out;
+}
+
+/** The outcomes each standard response processing template reads or sets (spec/rptemplates). */
+const TEMPLATE_OUTCOMES: Readonly<Record<string, readonly string[] | undefined>> = {
+  match_correct: ['SCORE'],
+  map_response: ['SCORE'],
+  map_response_point: ['SCORE'],
+  CC2_match: ['SCORE'],
+  CC2_map_response: ['SCORE', 'MAXSCORE', 'FEEDBACK'],
+  CC2_match_basic: ['SCORE', 'MAXSCORE', 'FEEDBACKBASIC'],
+};
+
+export const DECL_04 = defineRule({
+  id: 'DECL-04',
+  scopes: ['item'],
+  messages: ['unused-outcome', 'unused-template'],
+  check(ctx, report) {
+    // info§4.1.12 and §4.1.13: every declared variable is referenced. A standard response
+    // processing template (spec/rptemplates) refers to the outcomes it names and to nothing else;
+    // for a template we do not know nothing is judged.
+    const rp = kids(ctx.root, 'qti-response-processing')[0];
+    const templateUri = rp === undefined ? undefined : attr(rp, 'template');
+    const templated = templateUri !== undefined;
+    const usedByTemplate = templated
+      ? TEMPLATE_OUTCOMES[templateUri.split('/').pop() ?? '']
+      : undefined;
+    const isDeclaration = (el: XmlElement): boolean => isQ(el) && el.name.endsWith('-declaration');
+    const whole = mentionedIn([ctx.root], isDeclaration);
+    const inTemplateProcessing = mentionedIn(
+      kids(ctx.root, 'qti-template-processing'),
+      () => false,
+    );
+    for (const d of ctx.variables.all) {
+      if (d.identifier === '') continue;
+      if (d.kind === 'outcome') {
+        if (templated && (usedByTemplate === undefined || usedByTemplate.includes(d.identifier)))
+          continue;
+        if (d.identifier === 'SCORE' || d.identifier === 'MAXSCORE') continue;
+        if (attr(d.el, 'external-scored') !== undefined) continue;
+        if (!whole.has(d.identifier))
+          report(d.el, 'unused-outcome', { identifier: d.identifier }, { attribute: 'identifier' });
+      } else if (d.kind === 'template' && !inTemplateProcessing.has(d.identifier)) {
+        report(d.el, 'unused-template', { identifier: d.identifier }, { attribute: 'identifier' });
+      }
+    }
+  },
+});
