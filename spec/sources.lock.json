@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T13:14:04.631Z",
+  "generatedAt": "2026-12-11T15:53:36.266Z",
   "files": {
     "docs/bind-asi-3.0.1.html": {
       "url": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.html",
@@ -18,6 +18,12 @@
       "size": 263260,
       "sha256": "e7c7473c1431a7dc4a072b74ef5053aeec7d6ed502b49595450a2ea5e1b0bc26",
       "lastModified": "Thu, 15 Aug 2024 13:00:30 GMT"
+    },
+    "docs/files/images/Fig2p2p1_ItemSessionLifecyclev1.png": {
+      "url": "https://www.imsglobal.org/sites/default/files/spec/qti/v3/info/files/images/Fig2p2p1_ItemSessionLifecyclev1.png",
+      "size": 35139,
+      "sha256": "6f55c83c1c30eefa28ee1abfc0be73567385bd63db1527c7af6923f60804f378",
+      "lastModified": "Tue, 15 Sep 2020 13:37:55 GMT"
     },
     "docs/guide.html": {
       "url": "https://www.imsglobal.org/spec/qti/v3p0/guide/",

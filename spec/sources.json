@@ -109,6 +109,14 @@
       "title": "Support for SSML using the data-ssml property (Info Model + JSON Binding)"
     }
   ],
+  "docImages": [
+    {
+      "url": "https://www.imsglobal.org/sites/default/files/spec/qti/v3/info/files/images/Fig2p2p1_ItemSessionLifecyclev1.png",
+      "file": "files/images/Fig2p2p1_ItemSessionLifecyclev1.png",
+      "doc": "info",
+      "title": "Figure 2.1 - The lifecycle of an Item session (info§2.2.1, ADR 0053)"
+    }
+  ],
   "rptemplates": [
     {
       "url": "https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml",

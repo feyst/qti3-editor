@@ -4,7 +4,7 @@
 // - XSDs are mirrored under spec/xsd/<host>/<path>, following xs:import/xs:include
 //   recursively, and an OASIS XML catalog (spec/xsd/catalog.xml) maps every remote
 //   schemaLocation to the local copy so validation works offline.
-// - Spec documents (HTML) go to spec/docs/.
+// - Spec documents (HTML) go to spec/docs/, the figures listed in docImages next to them.
 // - The standard response processing templates go to spec/rptemplates/.
 // - The example repository is downloaded at a pinned commit to spec/examples/.
 // - spec/sources.lock.json records size + sha256 of every file; `--verify` fails when
@@ -106,6 +106,10 @@ console.log(`xsd: ${catalog.size} files`);
 if (!skipDocs) {
   for (const d of sources.docs) await getFile(d.url, join(DOC_DIR, d.file));
   console.log(`docs: ${sources.docs.length} files`);
+  // Images the documents show (figures that carry normative content, such as a state diagram),
+  // next to the HTML at the relative path the document uses.
+  for (const i of sources.docImages ?? []) await getFile(i.url, join(DOC_DIR, i.file));
+  console.log(`docImages: ${(sources.docImages ?? []).length} files`);
 }
 
 // --- Standard response processing templates (normative, referenced by template URL) ---
