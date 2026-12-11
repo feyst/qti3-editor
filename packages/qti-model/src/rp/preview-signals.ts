@@ -29,7 +29,8 @@ import type { ModelMessage } from '../messages';
 import type { XmlElement } from '../xml/nodes';
 import { attr, qDescendants } from '../validation/context';
 import { RULE_META } from '../validation/generated/rules';
-import { buildPaths, pathToString } from '../validation/path';
+import { buildPaths, parsePath, pathToString } from '../validation/path';
+import type { Problem } from '../validation/types';
 import { createItemSession, type ItemSessionOptions } from './item-session';
 import { resolveItemIncludes } from '../xinclude';
 import { DEFAULT_POLICY } from './context';
@@ -329,8 +330,22 @@ export function previewSignals(
   const hasScore = [...qDescendants(item, 'qti-outcome-declaration')].some(
     (d) => attr(d, 'identifier') === 'SCORE',
   );
-  if (hasScore && (outcomes['SCORE'] ?? null) === null)
-    signals.push(signal('null-score', 'preview.null-score', {}, { value: null }));
+  if (hasScore && (outcomes['SCORE'] ?? null) === null) {
+    // The place to show (and to fix): the response processing that leaves SCORE empty; without
+    // one, the declaration.
+    const place =
+      qDescendants(item, 'qti-response-processing')[0] ??
+      qDescendants(item, 'qti-outcome-declaration').find((d) => attr(d, 'identifier') === 'SCORE');
+    signals.push(
+      signal(
+        'null-score',
+        'preview.null-score',
+        {},
+        { value: null },
+        place ? pathOf(place) : undefined,
+      ),
+    );
+  }
 
   // ---- feedback-not-shown ----
   const executed = new Set(events.filter((e) => e.kind === 'rule').map((e) => e.path));
@@ -416,4 +431,24 @@ function branchOf(
       return { branch: b, condition: cond };
   }
   return undefined;
+}
+
+/**
+ * A preview signal as a problem of the validation layer, so that the margin can offer its fixes
+ * (`fixesFor`/`applyFix`, ADR 0052 addition B) and jump to its place. Absent without a path.
+ */
+export function previewSignalProblem(sig: PreviewSignal): Problem | undefined {
+  const location = sig.path === undefined ? undefined : parsePath(sig.path);
+  if (sig.path === undefined || !location) return undefined;
+  return {
+    ruleId: sig.ruleId,
+    category: 'spec',
+    severity: sig.severity,
+    kind: 'incomplete',
+    path: sig.path,
+    location,
+    messageKey: sig.message.code,
+    params: sig.message.params ?? {},
+    specRef: sig.specRef,
+  };
 }

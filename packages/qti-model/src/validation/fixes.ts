@@ -6,7 +6,8 @@
  * user. `all` marks fixes that are safe to apply to every problem of the rule at once.
  *
  * Rules with fixes: ALT-01, MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01,
- * AUTH-16, BIND-03, PKG-07, INC-01, FB-01 (only `identifier-never-set`).
+ * AUTH-16, BIND-03, PKG-07, INC-01, FB-01 (only `identifier-never-set`), and PREV-02 (a preview
+ * signal: `previewSignalProblem` turns it into a problem to hand to `fixesFor`).
  */
 import type { ModelMessage } from '../messages';
 import type { XmlDocument, XmlElement } from '../xml/nodes';
@@ -296,6 +297,44 @@ const MAKERS: Readonly<Record<string, Maker>> = {
       makeMultiple,
     ];
   },
+  'PREV-02': (el, doc) => {
+    // ADR 0052 addition B: the shape `qti-is-null` -> 0 after the other rules, so SCORE is 0 with
+    // no answer, as other players give. A response processing with a template has no rules of its own.
+    if (!isQ(el, 'qti-response-processing') || attr(el, 'template') !== undefined) return [];
+    const decl = qDescendants(doc.root, 'qti-outcome-declaration').find(
+      (d) => attr(d, 'identifier') === 'SCORE',
+    );
+    const base = decl ? attr(decl, 'base-type') : undefined;
+    if (base !== 'float' && base !== 'integer') return [];
+    return [
+      def('zero-when-null', 'PREV-02', (e) => {
+        const ns = e.ns;
+        const make = (
+          name: string,
+          attributes: Record<string, string> = {},
+          children: XmlElement['children'] = [],
+        ): XmlElement => ({
+          kind: 'element',
+          name,
+          prefix: e.prefix,
+          ns,
+          namespaces: {},
+          attributes,
+          children,
+        });
+        const condition = make('qti-response-condition', {}, [
+          make('qti-response-if', {}, [
+            make('qti-is-null', {}, [make('qti-variable', { identifier: 'SCORE' })]),
+            make('qti-set-outcome-value', { identifier: 'SCORE' }, [
+              make('qti-base-value', { 'base-type': base }, [{ kind: 'text', value: '0' }]),
+            ]),
+          ]),
+        ]);
+        e.children.push(condition);
+        return undefined;
+      }),
+    ];
+  },
   'FB-01': (el, doc, problem) => {
     if (problem.messageKey !== 'validation.FB-01.identifier-never-set') return [];
     const outcome = attr(el, 'outcome-identifier') ?? '';
@@ -412,6 +451,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.AUTH-16.need-language': 'Choose a language first.',
   'fix.BIND-03.one-choice': 'Allow one choice only',
   'fix.BIND-03.make-multiple': 'Let the answer hold several choices',
+  'fix.PREV-02.zero-when-null': 'Give a score of 0 when it is empty',
 };
 
 /** Text of a fix (`fix.FB-01.show-when-*` has one pattern for every value). */

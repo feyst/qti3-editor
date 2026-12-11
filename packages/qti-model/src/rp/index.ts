@@ -296,6 +296,7 @@ export {
   PREVIEW_SIGNALS,
   previewMessagesEn,
   previewScenarios,
+  previewSignalProblem,
   previewSignals,
   type AssignmentTrace,
   type FeedbackReason,

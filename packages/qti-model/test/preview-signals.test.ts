@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from './helpers/examples';
-import { parseItem, QTI_ASI_NAMESPACE, rp } from '../src';
+import { parseDocument, parseItem, QTI_ASI_NAMESPACE, rp, serializeXml } from '../src';
+import { applyFix, fixesFor } from '../src/validation';
+import { validateXsd } from './helpers/validate';
 
 const NS = QTI_ASI_NAMESPACE;
 const item = (body: string, attrs = ''): string =>
@@ -132,6 +134,53 @@ describe('preview signals (layer 3)', () => {
         `<qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">1</qti-base-value></qti-set-outcome-value></qti-response-processing>`,
     );
     expect(ofKind(signals(assigned), 'null-score')).toEqual([]);
+  });
+
+  it('[info§2.2.2.3] null-score: the signal has the place of the response processing, and its fix gives 0 when SCORE is empty (ADR 0052 B)', async () => {
+    const rule = (
+      decl: string,
+      expr = '<qti-sum><qti-variable identifier="R"/></qti-sum>',
+    ): string =>
+      item(
+        RESP +
+          decl +
+          `<qti-item-body><p>x</p></qti-item-body><qti-response-processing><qti-set-outcome-value identifier="SCORE">${expr}</qti-set-outcome-value></qti-response-processing>`,
+      );
+    for (const base of ['float', 'integer']) {
+      const xml = rule(
+        `<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="${base}"/>`,
+      );
+      const sig = ofKind(signals(xml), 'null-score')[0] as rp.PreviewSignal;
+      expect(sig.path).toBe('/qti-assessment-item[1]/qti-response-processing[1]');
+      const problem = rp.previewSignalProblem(sig);
+      expect(problem?.ruleId).toBe('PREV-02');
+      const doc = parseDocument(xml);
+      expect(fixesFor(doc, problem as NonNullable<typeof problem>).map((f) => f.id)).toEqual([
+        'zero-when-null',
+      ]);
+      const fixed = applyFix(doc, problem as NonNullable<typeof problem>, 'zero-when-null');
+      expect(fixed.error).toBeUndefined();
+      const after = serializeXml(fixed.document);
+      expect(after).toContain(`<qti-base-value base-type="${base}">0</qti-base-value>`);
+      expect(ofKind(signals(after), 'null-score')).toEqual([]);
+      // The fix keeps the document as valid as it was.
+      const res = await validateXsd({ before: xml, after });
+      expect(res['after']?.valid, (res['after']?.errors ?? []).join('\n')).toBe(
+        res['before']?.valid,
+      );
+    }
+    // A response processing with a template has no rules of its own to extend; a SCORE that is
+    // not numeric has no 0 to give: no fix.
+    const templated = item(RESP + SCORE + `<qti-response-processing template="match_correct"/>`);
+    const odd = rule(
+      `<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="string"/>`,
+    );
+    for (const xml of [templated, odd]) {
+      const doc = parseDocument(xml);
+      const sig = ofKind(signals(xml), 'null-score')[0];
+      const problem = sig ? rp.previewSignalProblem(sig) : undefined;
+      if (problem) expect(fixesFor(doc, problem)).toEqual([]);
+    }
   });
 
   it('[info§5.37#Data_CustomOperator] not-previewable: custom operator', () => {
