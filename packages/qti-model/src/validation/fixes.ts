@@ -275,20 +275,27 @@ const MAKERS: Readonly<Record<string, Maker>> = {
           ),
         ]
       : [],
-  'BIND-03': () => [
-    def('one-choice', 'BIND-03', (e) => {
-      e.attributes['max-choices'] = '1';
-      return undefined;
-    }),
-    def('make-multiple', 'BIND-03', (e, d) => {
+  'BIND-03': (el, _doc, problem) => {
+    const makeMultiple = def('make-multiple', 'BIND-03', (e, d) => {
       const id = attr(e, 'response-identifier');
       const decl = allElements(d.root).find(
         (x) => isQ(x, 'qti-response-declaration') && attr(x, 'identifier') === id,
       );
       if (decl) decl.attributes['cardinality'] = 'multiple';
       return undefined;
-    }),
-  ],
+    });
+    // Several gaps need a container; there is no most-choices to lower on a gap match.
+    if (problem.messageKey === 'validation.BIND-03.gaps-need-multiple') return [makeMultiple];
+    // Association interactions limit with max-associations, choice interactions with max-choices.
+    const limit = attr(el, 'max-associations') !== undefined ? 'max-associations' : 'max-choices';
+    return [
+      def('one-choice', 'BIND-03', (e) => {
+        e.attributes[limit] = '1';
+        return undefined;
+      }),
+      makeMultiple,
+    ];
+  },
   'FB-01': (el, doc, problem) => {
     if (problem.messageKey !== 'validation.FB-01.identifier-never-set') return [];
     const outcome = attr(el, 'outcome-identifier') ?? '';

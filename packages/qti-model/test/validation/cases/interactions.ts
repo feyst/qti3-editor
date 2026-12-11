@@ -258,6 +258,18 @@ export const interactionCases: RuleCase[] = [
   {
     rule: 'BIND-03',
     polarity: 'negative',
+    name: 'max-associations 2 with single (an association interaction has max-associations)',
+    xml: item(
+      resp('RESPONSE', 'single', 'pair') +
+        body(
+          '<qti-associate-interaction response-identifier="RESPONSE" max-associations="2"><qti-simple-associable-choice identifier="A" match-max="1">A</qti-simple-associable-choice><qti-simple-associable-choice identifier="B" match-max="1">B</qti-simple-associable-choice></qti-associate-interaction>',
+        ),
+    ),
+    expect: ['needs-multiple'],
+  },
+  {
+    rule: 'BIND-03',
+    polarity: 'negative',
     name: 'two gaps with single',
     xml: item(
       resp('RESPONSE', 'single', 'directedPair') +

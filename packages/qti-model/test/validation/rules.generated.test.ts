@@ -252,6 +252,11 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.57#Data_GapMatchInteraction] BIND-03 negative: max-choices 0 with single', () => {
     runCase('BIND-03 negative: max-choices 0 with single');
   });
+  it('[info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.57#Data_GapMatchInteraction] BIND-03 negative: max-associations 2 with single (an association interaction has max-associations)', () => {
+    runCase(
+      'BIND-03 negative: max-associations 2 with single (an association interaction has max-associations)',
+    );
+  });
   it('[info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.57#Data_GapMatchInteraction] BIND-03 negative: two gaps with single', () => {
     runCase('BIND-03 negative: two gaps with single');
   });
@@ -1116,6 +1121,178 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.137#Data_StimulusBody | info§4.3#Root_AssessmentStimulus] AUTH-20 deviation: an element at the top level of the body is an XSD error and gets no second report', () => {
     runCase(
       'AUTH-20 deviation: an element at the top level of the body is an XSD error and gets no second report',
+    );
+  });
+  it('[bind-3.0.1#SchematronRules | info§5.132#Data_SimpleChoice] NEST-01 positive: near miss of "interaction inside the prompt of another": the defect repaired', () => {
+    runCase(
+      'NEST-01 positive: near miss of "interaction inside the prompt of another": the defect repaired',
+    );
+  });
+  it('[info§5.55#Data_Gap | info§5.65#Data_HotText] SCOPE-01 positive: near miss of "gap in plain text": the defect repaired', () => {
+    runCase('SCOPE-01 positive: near miss of "gap in plain text": the defect repaired');
+  });
+  it('[info§5.55#Data_Gap | info§5.65#Data_HotText] SCOPE-01 positive: near miss of "hottext in plain text": the defect repaired', () => {
+    runCase('SCOPE-01 positive: near miss of "hottext in plain text": the defect repaired');
+  });
+  it('[info§5.55#Data_Gap | info§5.65#Data_HotText] SCOPE-01 positive: near miss of "hottext inside hottext": the defect repaired', () => {
+    runCase('SCOPE-01 positive: near miss of "hottext inside hottext": the defect repaired');
+  });
+  it('[info§5.69.2#DataCharacteristic_Img.Attr_alt | info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension] ALT-01 positive: near miss of "image inside a gap image": the defect repaired', () => {
+    runCase('ALT-01 positive: near miss of "image inside a gap image": the defect repaired');
+  });
+  it('[info§5.20.9#DataCharacteristic_BaseSequenceXBase.Attr_data-qti-suppress-tts | info§8.34#Enumerated_SuppressTTSEnum] TTS-01 positive: near miss of "a value that does not cover an enclosing suppression: screen-reader under all, reader under another reader, and a middle all that does not save the innermost": the defect repaired', () => {
+    runCase(
+      'TTS-01 positive: near miss of "a value that does not cover an enclosing suppression: screen-reader under all, reader under another reader, and a middle all that does not save the innermost": the defect repaired',
+    );
+  });
+  it('[info§7.30#Derived_PrintedVariable] PV-01 positive: near miss of "printed variable of a response": the defect repaired', () => {
+    runCase('PV-01 positive: near miss of "printed variable of a response": the defect repaired');
+  });
+  it('[info§5.49.1#DataCharacteristic_FeedbackBlock.Attr_outcome-identifier | info§5.145.1#DataCharacteristic_TemplateBlock.Attr_template-identifier | info§5.132.3#DataCharacteristic_SimpleChoice.Attr_template-identifier] SHOW-01 positive: near miss of "feedback on an undeclared and on a float outcome": the defect repaired', () => {
+    runCase(
+      'SHOW-01 positive: near miss of "feedback on an undeclared and on a float outcome": the defect repaired',
+    );
+  });
+  it('[info§5.49#Data_FeedbackBlock | info§5.145#Data_TemplateBlock] SHOW-02 positive: near miss of "interaction in a template block, even when adaptive": the defect repaired', () => {
+    runCase(
+      'SHOW-02 positive: near miss of "interaction in a template block, even when adaptive": the defect repaired',
+    );
+  });
+  it('[info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.57#Data_GapMatchInteraction] BIND-03 positive: near miss of "two gaps with single": the defect repaired', () => {
+    runCase('BIND-03 positive: near miss of "two gaps with single": the defect repaired');
+  });
+  it('[info§5.68#Data_HotspotInteraction | info§5.60#Data_GraphicGapMatchInteraction] HOT-01 positive: near miss of "default hotspot in a graphic gap match": the defect repaired', () => {
+    runCase(
+      'HOT-01 positive: near miss of "default hotspot in a graphic gap match": the defect repaired',
+    );
+  });
+  it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum | info§5.67.5#DataCharacteristic_HotspotChoice.Attr_coords | info§5.7.6#DataCharacteristic_AssociableHotspot.Attr_coords | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords | info§5.75.2#DataCharacteristic_Inside.Attr_coords | info§5.92.5#DataCharacteristic_MediaInteraction.Attr_coords | info§5.67.4#DataCharacteristic_HotspotChoice.Attr_shape | info§5.7.5#DataCharacteristic_AssociableHotspot.Attr_shape | info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape | info§5.75.1#DataCharacteristic_Inside.Attr_shape] COORDS-01 positive: near miss of "a percentage in an area map entry is only a warning (ADR 0030)": the defect repaired', () => {
+    runCase(
+      'COORDS-01 positive: near miss of "a percentage in an area map entry is only a warning (ADR 0030)": the defect repaired',
+    );
+  });
+  it('[info§5.115.1#DataCharacteristic_ResponseDeclaration.Attr_identifier | info§5.34#Data_ContextDeclaration] DECL-01 positive: near miss of "duplicate across kinds, and a reserved name": the defect repaired', () => {
+    runCase(
+      'DECL-01 positive: near miss of "duplicate across kinds, and a reserved name": the defect repaired',
+    );
+  });
+  it('[info§7.46#Derived_Value | info§5.35#Data_CorrectResponse | info§8.13#Enumerated_BaseTypeEnum | info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type | info§7.46.2#DerivedCharacteristic_Value.Attr_base-type] VAL-01 positive: near miss of "record value without field-identifier; field attributes outside a record": the defect repaired', () => {
+    runCase(
+      'VAL-01 positive: near miss of "record value without field-identifier; field attributes outside a record": the defect repaired',
+    );
+  });
+  it('[info§5.88#Data_Mapping | info§5.115#Data_ResponseDeclaration] MAP-01 positive: near miss of "mapping on a file, area mapping on a string, duplicate key, bad key": the defect repaired', () => {
+    runCase(
+      'MAP-01 positive: near miss of "mapping on a file, area mapping on a string, duplicate key, bad key": the defect repaired',
+    );
+  });
+  it('[info§5.88#Data_Mapping | info§5.115#Data_ResponseDeclaration] MAP-01 positive: near miss of "mapping on a float is a warning": the defect repaired', () => {
+    runCase('MAP-01 positive: near miss of "mapping on a float is a warning": the defect repaired');
+  });
+  it('[info§2.2.2#Variables | info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier | info§7.12.1#DerivedCharacteristic_Default.Attr_identifier | info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier | info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier | info§2.11.1.6#ExpMapResponsePoint] DECL-03 positive: near miss of "in a test: an identifier without a dot must be a test declaration or built in": the defect repaired', () => {
+    runCase(
+      'DECL-03 positive: near miss of "in a test: an identifier without a dot must be a test declaration or built in": the defect repaired',
+    );
+  });
+  it('[info§2.5.1#RPTemplate | info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template] RPT-01 positive: near miss of "template without RESPONSE": the defect repaired', () => {
+    runCase('RPT-01 positive: near miss of "template without RESPONSE": the defect repaired');
+  });
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§5.152#Data_TemplateDefault | info§5.130#Data_SetValue] TPL-01 positive: near miss of "set-template-value on an outcome, on an undeclared variable, and with a wrong type": the defect repaired', () => {
+    runCase(
+      'TPL-01 positive: near miss of "set-template-value on an outcome, on an undeclared variable, and with a wrong type": the defect repaired',
+    );
+  });
+  it('[info§2.7#Main2p7 | info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures] TPL-02 positive: near miss of "undeclared variable, float variable for an integer attribute, container variable": the defect repaired', () => {
+    runCase(
+      'TPL-02 positive: near miss of "undeclared variable, float variable for an integer attribute, container variable": the defect repaired',
+    );
+  });
+  it('[info§5.129#Data_Selection | info§4.2.2#RootCharacteristic_AssessmentSection.Attr_required] TEST-03 positive: near miss of "select 3 of 2 children; two required with select 1": the defect repaired', () => {
+    runCase(
+      'TEST-03 positive: near miss of "select 3 of 2 children; two required with select 1": the defect repaired',
+    );
+  });
+  it('[info§7.19.6#DerivedCharacteristic_ItemSessionControl.Attr_allow-skipping | info§7.40.1#DerivedCharacteristic_TimeLimits.Attr_min-time] TEST-06 positive: near miss of "allow-skipping in a simultaneous part; min-time in a non-linear part": the defect repaired', () => {
+    runCase(
+      'TEST-06 positive: near miss of "allow-skipping in a simultaneous part; min-time in a non-linear part": the defect repaired',
+    );
+  });
+  it('[info§5.6.5#DataCharacteristic_AssessmentItemRef.Attr_href | info§7.5#Derived_AssessmentSectionRef | info§7.48#Derived_VariableMapping] TEST-07 positive: near miss of "weight that the item ref does not have": the defect repaired', () => {
+    runCase(
+      'TEST-07 positive: near miss of "weight that the item ref does not have": the defect repaired',
+    );
+  });
+  it('[info§7.6#Derived_AssessmentStimulusRef] STIM-01 positive: near miss of "duplicate stimulus ref identifier": the defect repaired', () => {
+    runCase(
+      'STIM-01 positive: near miss of "duplicate stimulus ref identifier": the defect repaired',
+    );
+  });
+  it('[info§2.8#Main2p8 | info§4.2#Root_AssessmentSection | info§5.6#Data_AssessmentItemRef | info§7.5#Derived_AssessmentSectionRef] TEST-08 positive: near miss of "section with only a rubric block": the defect repaired', () => {
+    runCase(
+      'TEST-08 positive: near miss of "section with only a rubric block": the defect repaired',
+    );
+  });
+  it('[policy] AUTH-04 positive: near miss of "choice interaction with one choice": the defect repaired', () => {
+    runCase(
+      'AUTH-04 positive: near miss of "choice interaction with one choice": the defect repaired',
+    );
+  });
+  it('[policy] AUTH-06 positive: near miss of "printed outcome that is never set": the defect repaired', () => {
+    runCase(
+      'AUTH-06 positive: near miss of "printed outcome that is never set": the defect repaired',
+    );
+  });
+  it('[info§5.79#Data_ItemBody] AUTH-07 positive: near miss of "empty stimulus body": the defect repaired', () => {
+    runCase('AUTH-07 positive: near miss of "empty stimulus body": the defect repaired');
+  });
+  it('[info§5.67.6#DataCharacteristic_HotspotChoice.Attr_hotspot-label | info§5.7.7#DataCharacteristic_AssociableHotspot.Attr_hotspot-label] AUTH-09 positive: near miss of "hotspot-choice and associable-hotspot without a label": the defect repaired', () => {
+    runCase(
+      'AUTH-09 positive: near miss of "hotspot-choice and associable-hotspot without a label": the defect repaired',
+    );
+  });
+  it('[info§5.61#Data_GraphicOrderInteraction | info§5.97.1#DataCharacteristic_OrderInteraction.Attr_shuffle | info§5.132.2#DataCharacteristic_SimpleChoice.Attr_fixed] AUTH-10 positive: near miss of "graphic order whose answer is the document order (prefix of two)": the defect repaired', () => {
+    runCase(
+      'AUTH-10 positive: near miss of "graphic order whose answer is the document order (prefix of two)": the defect repaired',
+    );
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 positive: near miss of "more values than max-choices (default 1), fewer than min-choices": the defect repaired', () => {
+    runCase(
+      'AUTH-11 positive: near miss of "more values than max-choices (default 1), fewer than min-choices": the defect repaired',
+    );
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 positive: near miss of "more pairs than max-associations": the defect repaired', () => {
+    runCase(
+      'AUTH-11 positive: near miss of "more pairs than max-associations": the defect repaired',
+    );
+  });
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 positive: near miss of "a choice is used in more pairs than its match-max": the defect repaired', () => {
+    runCase(
+      'AUTH-11 positive: near miss of "a choice is used in more pairs than its match-max": the defect repaired',
+    );
+  });
+  it('[info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension | info§7.9#Derived_Coords | info§5.67#Data_HotspotChoice | info§5.7#Data_AssociableHotspot | info§5.128#Data_SelectPointInteraction | info§5.107#Data_PositionObjectInteraction] AUTH-14 positive: near miss of "placeholder hotspot and select point with placeholder positions": the defect repaired', () => {
+    runCase(
+      'AUTH-14 positive: near miss of "placeholder hotspot and select point with placeholder positions": the defect repaired',
+    );
+  });
+  it('[info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language | info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language | info§5.27.1#DataCharacteristic_CardEntry.Attr_language] AUTH-16 positive: near miss of "keyword-translation entry without xml:lang; other supports and entries with a language are left alone": the defect repaired', () => {
+    runCase(
+      'AUTH-16 positive: near miss of "keyword-translation entry without xml:lang; other supports and entries with a language are left alone": the defect repaired',
+    );
+  });
+  it('[info§5.57#Data_GapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required] AUTH-15 positive: near miss of "a gap that no pair targets, by correct response or positive mapping": the defect repaired', () => {
+    runCase(
+      'AUTH-15 positive: near miss of "a gap that no pair targets, by correct response or positive mapping": the defect repaired',
+    );
+  });
+  it('[impl§3.7.7#shared-stimulus | info§7.6#Derived_AssessmentStimulusRef] STIM-02 positive: near miss of "a placement in a stimulus has no stimulus reference to point at": the defect repaired', () => {
+    runCase(
+      'STIM-02 positive: near miss of "a placement in a stimulus has no stimulus reference to point at": the defect repaired',
+    );
+  });
+  it('[info§5.137#Data_StimulusBody | info§4.3#Root_AssessmentStimulus] AUTH-20 positive: near miss of "an interaction, a printed variable and a feedback block nested in a shared text": the defect repaired', () => {
+    runCase(
+      'AUTH-20 positive: near miss of "an interaction, a printed variable and a feedback block nested in a shared text": the defect repaired',
     );
   });
 });

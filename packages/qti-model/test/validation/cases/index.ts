@@ -2,6 +2,7 @@ import type { RuleCase } from '../builders';
 import { authoringCases } from './authoring';
 import { contentCases } from './content';
 import { interactionCases } from './interactions';
+import { nearMissCases } from './near-misses';
 import { packageCases } from './package';
 import { processingCases } from './processing';
 import { testCases } from './tests';
@@ -13,6 +14,7 @@ export const allCases: readonly RuleCase[] = [
   ...testCases,
   ...packageCases,
   ...authoringCases,
+  ...nearMissCases,
 ];
 
 /** Stable key of a case: rule, polarity and name. */
