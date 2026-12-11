@@ -4,6 +4,9 @@ import { useMemo } from 'react';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
 import { MaterialDialog } from './MaterialDialog';
+import { MaterialsDialog } from './MaterialsDialog';
+import { MissingDialog } from './MissingDialog';
+import { UseInDialog } from './UseInDialog';
 import { SheetGrid, type SheetKey, type SheetPosition } from './SheetGrid';
 import { SHARED_SHEET_ID, sheetChangeKey, useSheetStore } from './state';
 import { st, type SharedTextKey } from './texts';
@@ -119,6 +122,22 @@ export function SharedSheet() {
   const itemsOf = (rowIdx: readonly number[]) =>
     rowIdx.flatMap((i) => (rows[i] ? [rows[i].path] : []));
 
+  const openUseIn = (column: Column, items: string[]) => {
+    if (column.kind !== 'stimulus') return;
+    if ((sheet.feet[column.key]?.filled ?? 0) >= total) {
+      controller.announce(st('useIn.all', { title: column.title }));
+      return;
+    }
+    useSheetStore.getState().patch({ dialog: { kind: 'useIn', path: column.path, items } });
+  };
+  const selectedRows = (): string[] => {
+    const { active, anchor } = sheetState;
+    const from = Math.min(anchor ?? active.row, active.row);
+    const to = Math.max(anchor ?? active.row, active.row);
+    return rows.slice(from, to + 1).map((r) => r.path);
+  };
+  const activeColumn = columns[sheetState.active.col];
+
   const onKey = (key: SheetKey, at: SheetPosition, selected: readonly number[]) => {
     const column = columns[at.col];
     if (!column) return;
@@ -126,11 +145,16 @@ export function SharedSheet() {
     const name = columnName(column);
     if (column.kind === 'stimulus') {
       if (key !== 'space' && key !== 'enter' && key !== 'delete') return;
-      if (column.missing) {
-        controller.announce(st('missingColumn', { path: column.path }));
+      const items = itemsOf(selected);
+      // Enter: the dialog of the column (repair a missing text, or use it in other questions).
+      if (column.missing && key !== 'delete') {
+        useSheetStore.getState().patch({ dialog: { kind: 'missing', path: column.path } });
         return;
       }
-      const items = itemsOf(selected);
+      if (key === 'enter') {
+        openUseIn(column, items);
+        return;
+      }
       // The first selected row decides: linked → all off, else all on (Delete: all off).
       const top = rows[selected[0] ?? at.row];
       const on = key !== 'delete' && (top?.cells[column.key] ?? '') === '';
@@ -153,7 +177,7 @@ export function SharedSheet() {
     if (!m) return;
     const items = itemsOf(selected);
     if (key === 'enter' || key === 'space') {
-      useSheetStore.getState().patch({ dialog: { column: m, items } });
+      useSheetStore.getState().patch({ dialog: { kind: 'material', column: m, items } });
       return;
     }
     if (key === 'delete') {
@@ -186,6 +210,40 @@ export function SharedSheet() {
     <div className="qe-pkgsheet" data-shared-sheet>
       <h2 className="qe-to-h">{st('heading')}</h2>
       <p className="qe-to-note">{st('intro')}</p>
+      {rows.length ? (
+        <div className="qe-sheet-tools" role="group" aria-label={st('tools')}>
+          <button
+            type="button"
+            className="qe-btn"
+            data-sheet-tool="materials"
+            onClick={() => {
+              useSheetStore
+                .getState()
+                .patch({ dialog: { kind: 'materials', items: selectedRows() } });
+            }}
+          >
+            {st('materials.open', { count: selectedRows().length })}
+          </button>
+          {activeColumn?.kind === 'stimulus' ? (
+            <button
+              type="button"
+              className="qe-btn"
+              data-sheet-tool={activeColumn.missing ? 'missing' : 'use-in'}
+              onClick={() => {
+                if (activeColumn.missing)
+                  useSheetStore
+                    .getState()
+                    .patch({ dialog: { kind: 'missing', path: activeColumn.path } });
+                else openUseIn(activeColumn, selectedRows());
+              }}
+            >
+              {activeColumn.missing
+                ? st('missing.open')
+                : st('useIn.open', { title: activeColumn.title })}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {rows.length === 0 ? (
         <p className="qe-to-note">{st('noItems')}</p>
       ) : (
@@ -273,7 +331,12 @@ export function SharedSheet() {
       <p className="qe-to-keys" id="qe-sheet-keys">
         {st('keys')}
       </p>
-      {sheetState.dialog ? <MaterialDialog sheet={sheet} /> : null}
+      {sheetState.dialog?.kind === 'material' ? <MaterialDialog sheet={sheet} /> : null}
+      {sheetState.dialog?.kind === 'materials' ? <MaterialsDialog sheet={sheet} /> : null}
+      {sheetState.dialog?.kind === 'useIn' ? <UseInDialog sheet={sheet} /> : null}
+      {sheetState.dialog?.kind === 'missing' && pkg ? (
+        <MissingDialog sheet={sheet} pkg={pkg} />
+      ) : null}
     </div>
   );
 }

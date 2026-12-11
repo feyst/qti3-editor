@@ -9,7 +9,8 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.grid': 'Questions, shared texts and materials',
   'sharedSheet.question': 'Question',
   'sharedSheet.keys':
-    'Arrow keys move; Shift+Up and Down take more questions along. Space shows or takes away a shared text. Enter sets a material, Delete clears it, Ctrl+D makes it the same as above (or the top of the selection). Ctrl+Z undoes.',
+    'Arrow keys move; Shift+Up and Down take more questions along. Space shows or takes away a shared text; Enter on a shared text uses it in other questions, or repairs a missing one. Enter sets a material, Delete clears it, Ctrl+D makes it the same as above (or the top of the selection). Ctrl+Z undoes.',
+  'sharedSheet.tools': 'Package sheet tools',
   'sharedSheet.noPackage': 'Open a package first: the sheet shows the questions of a package.',
   'sharedSheet.unreadable': 'The package cannot be read, so the sheet cannot show it.',
   'sharedSheet.noItems': 'The package has no questions.',
@@ -46,8 +47,6 @@ export const SHARED_SHEET_TEXTS = {
     '{{title}} taken out of 1 question. The shared text stays in the package.',
   'sharedSheet.linkRefused':
     '{{title}} could not be linked: the package does not know it as a shared text.',
-  'sharedSheet.missingColumn':
-    'The file {{path}} is not in the package (STIM-01). Repairing the link comes with the problems of the package.',
   'sharedSheet.openInTab':
     '{{title}} is open in a tab. Close it first, or change it there: the sheet does not change an open question.',
   'sharedSheet.set': '{{column}} set for {{count}} questions.',
@@ -72,6 +71,104 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.dialog.ok': 'Set for {{count}} questions',
   'sharedSheet.dialog.ok_one': 'Set',
   'sharedSheet.dialog.cancel': 'Cancel',
+
+  'sharedSheet.materials.open': 'Materials for {{count}} questions…',
+  'sharedSheet.materials.open_one': 'Materials for 1 question…',
+  'sharedSheet.materials.title': 'Materials for {{count}} questions',
+  'sharedSheet.materials.title_one': 'Materials for 1 question',
+  'sharedSheet.materials.note':
+    'QTI sets materials per question; this writes them into each question. Where the questions differ, the box says “Different — keep each”, as Word does for a selection with mixed fonts, and nothing is written for it.',
+  'sharedSheet.materials.perQuestion': 'Per question',
+  'sharedSheet.materials.action': 'Action',
+  'sharedSheet.materials.same': 'Make the same',
+  'sharedSheet.materials.sameLabel': 'Make the same for {{title}}: {{materials}}',
+  'sharedSheet.materials.isSame': 'same',
+  'sharedSheet.materials.noMost': 'no majority',
+  'sharedSheet.materials.madeSame':
+    '{{title}} gets the same materials as most. Press Apply to write it.',
+  'sharedSheet.materials.files':
+    'Files for students (such as a formula sheet) stay with each question: Accessibility › Materials of that question.',
+  'sharedSheet.materials.ok': 'Apply to {{count}} questions',
+  'sharedSheet.materials.ok_one': 'Apply',
+  'sharedSheet.materials.done': '{{count}} questions now have the same materials.',
+  'sharedSheet.materials.done_one': 'Materials saved for 1 question.',
+  'sharedSheet.materials.doneDiffer': 'Materials saved; the questions still differ.',
+
+  'sharedSheet.useIn.open': 'Use “{{title}}” in other questions…',
+  'sharedSheet.useIn.title': 'Use “{{title}}” in other questions',
+  'sharedSheet.useIn.usedBy': 'Used by {{count}} questions now.',
+  'sharedSheet.useIn.usedBy_one': 'Used by 1 question now.',
+  'sharedSheet.useIn.questions': 'Questions',
+  'sharedSheet.useIn.openInTab': 'open in a tab',
+  'sharedSheet.useIn.note':
+    'Each question gets a reference and the package a dependency; the text stays in one file. Until you place it in a question, the player decides where it shows.',
+  'sharedSheet.useIn.ok': 'Use it in {{count}} questions',
+  'sharedSheet.useIn.ok_one': 'Use it in 1 question',
+  'sharedSheet.useIn.done': '“{{title}}” is now used by {{count}} questions.',
+  'sharedSheet.useIn.done_one': '“{{title}}” is now used by 1 question.',
+  'sharedSheet.useIn.all': '“{{title}}” is used by every question already.',
+
+  'sharedSheet.missing.open': 'Repair the missing shared text…',
+  'sharedSheet.missing.title': 'Missing shared text',
+  'sharedSheet.missing.note':
+    'The file {{path}} is not in the package, but {{count}} questions point to it.',
+  'sharedSheet.missing.note_one':
+    'The file {{path}} is not in the package, but 1 question points to it.',
+  'sharedSheet.missing.legend': 'What to do',
+  'sharedSheet.missing.pointTo': 'Point to “{{title}}”',
+  'sharedSheet.missing.looksLike': 'looks like it',
+  'sharedSheet.missing.takeOutChoice': 'Take the reference out of {{count}} questions',
+  'sharedSheet.missing.takeOutChoice_one': 'Take the reference out of the question',
+  'sharedSheet.missing.dependency':
+    'Pointing also adds the dependency in the package (PKG-03). The question keeps its own text.',
+  'sharedSheet.missing.point': 'Point to “{{title}}”',
+  'sharedSheet.missing.takeOut': 'Take it out of {{count}} questions',
+  'sharedSheet.missing.takeOut_one': 'Take it out',
+  'sharedSheet.missing.pointed': '{{count}} questions now point to “{{title}}”.',
+  'sharedSheet.missing.pointed_one': '1 question now points to “{{title}}”.',
+  'sharedSheet.missing.takenOut': 'The reference to {{path}} is out of {{count}} questions.',
+  'sharedSheet.missing.takenOut_one': 'The reference to {{path}} is out of the question.',
+  'sharedSheet.missing.refused': 'Nothing changed: {{path}} could not be repaired.',
+
+  'sharedSheet.item.noPackage':
+    'Shared texts live in a package: open or save the question in a package first.',
+  'sharedSheet.item.notInPackage':
+    'This question is not part of the open package, so it cannot show a shared text of it.',
+  'sharedSheet.item.noTexts':
+    'The package has no shared texts yet. Select the text in a question and choose Make shared text.',
+  'sharedSheet.item.usesAll': 'This question already shows every shared text of the package.',
+  'sharedSheet.item.insertTitle': 'Insert a shared text in {{question}}',
+  'sharedSheet.item.insertLegend': 'Shared texts in the package',
+  'sharedSheet.item.usedBy': 'used by {{count}} questions',
+  'sharedSheet.item.usedBy_one': 'used by 1 question',
+  'sharedSheet.item.already':
+    '{{question}} already shows {{count}} shared texts; a question can show several.',
+  'sharedSheet.item.already_one':
+    '{{question}} already shows 1 shared text; a question can show several.',
+  'sharedSheet.item.insertNote':
+    'The question gets a reference and the package a dependency; the text stays in one file. Until you place it, the player decides where it shows.',
+  'sharedSheet.item.insertOk': 'Insert',
+  'sharedSheet.item.inserted':
+    '“{{text}}” inserted in {{question}}. It now shows {{count}} shared texts.',
+  'sharedSheet.item.inserted_one': '“{{text}}” inserted in {{question}}.',
+  'sharedSheet.item.selectFirst':
+    'Select the blocks of the text first (Shift+Down takes the next block along), then choose Make shared text.',
+  'sharedSheet.item.defaultTitle': 'Reading text',
+  'sharedSheet.item.makeTitle': 'Make a shared text',
+  'sharedSheet.item.makeNote':
+    '{{count}} blocks become a document of their own that other questions can use. Like Quick Parts in Word, but linked: one change shows everywhere.',
+  'sharedSheet.item.makeNote_one':
+    'The block becomes a document of its own that other questions can use. Like Quick Parts in Word, but linked: one change shows everywhere.',
+  'sharedSheet.item.makeTitleLabel': 'Title',
+  'sharedSheet.item.makeFile': 'Stored as {{path}} in the package.',
+  'sharedSheet.item.makeAlong':
+    'The glossary words of the text and the look (style sheet) go along: they work inside the shared text.',
+  'sharedSheet.item.makeStays': 'Questions and scoring stay in {{question}}.',
+  'sharedSheet.item.makePlace':
+    'Until you place it, the player decides where the text shows next to the question.',
+  'sharedSheet.item.makeOk': 'Make shared text',
+  'sharedSheet.item.made':
+    '“{{text}}” is now a shared text ({{path}}). {{question}} uses it; use it in more questions from the package sheet.',
 } as const;
 
 export type SharedTextKey = keyof typeof SHARED_SHEET_TEXTS extends `sharedSheet.${infer K}`

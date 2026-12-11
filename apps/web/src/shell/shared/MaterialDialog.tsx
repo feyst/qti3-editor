@@ -1,21 +1,13 @@
-import { CALCULATOR_KINDS, sharedText } from '@qti3-editor/editor';
+import { sharedText } from '@qti3-editor/editor';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useId, useState } from 'react';
 import { useShell } from '../context';
-import { focusSoon } from '../focus';
+import { choicesOf } from './MaterialsDialog';
 import { columnName, useSheetEdit, valueName } from './SharedSheet';
-import { sheetChangeKey, useSheetStore } from './state';
+import { closeSheetDialog, sheetChangeKey, useSheetStore } from './state';
 import { st } from './texts';
 
 const DIFFERENT = '\u0000different';
-
-/** The values a material column offers ("None" first); other material is a text field. */
-function choicesOf(column: sharedText.MaterialColumn): readonly string[] {
-  if (column === 'calculator') return ['', ...CALCULATOR_KINDS];
-  if (column === 'rule') return ['', 'si', 'us'];
-  if (column === 'protractor') return ['', 'us', 'si'];
-  return [];
-}
 
 /**
  * Enter on a material cell (ADR 0050, from variant D and C): the value for the selected questions.
@@ -25,7 +17,8 @@ function choicesOf(column: sharedText.MaterialColumn): readonly string[] {
 export function MaterialDialog({ sheet }: { sheet: sharedText.Sheet }) {
   const { env, controller } = useShell();
   const ids = useId();
-  const dialog = useSheetStore((s) => s.sheet.dialog);
+  const open = useSheetStore((s) => s.sheet.dialog);
+  const dialog = open?.kind === 'material' ? open : null;
   const edit = useSheetEdit();
   const column = dialog?.column ?? 'calculator';
   const key = `material:${column}`;
@@ -37,10 +30,7 @@ export function MaterialDialog({ sheet }: { sheet: sharedText.Sheet }) {
   const col = sheet.columns.find((c) => c.key === key);
   const name = col ? columnName(col) : '';
   const count = rows.length;
-  const close = () => {
-    useSheetStore.getState().patch({ dialog: null });
-    focusSoon(() => document.querySelector<HTMLElement>('[data-sheet-grid] td[tabindex="0"]'));
-  };
+  const close = closeSheetDialog;
   const ok = () => {
     if (choice === DIFFERENT) return;
     const changed = edit(

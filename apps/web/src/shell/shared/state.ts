@@ -1,5 +1,6 @@
 import { sharedText } from '@qti3-editor/editor';
 import { create } from 'zustand';
+import { focusSoon } from '../focus';
 import type { SheetPosition } from './SheetGrid';
 
 /** The id of the package sheet tab (one per window, ADR 0050). */
@@ -18,9 +19,20 @@ export interface SheetState {
   anchor: number | null;
   undo: SheetStep[];
   redo: SheetStep[];
-  /** Enter on a material cell: the dialog for that column and these items. */
-  dialog: { column: sharedText.MaterialColumn; items: string[] } | null;
+  /** The dialog that is open over the sheet. */
+  dialog: SheetDialog | null;
 }
+
+/** The dialogs of the sheet (ADR 0050 step 2: dialogs outside the page). */
+export type SheetDialog =
+  /** Enter on a material cell: that material for the selected questions. */
+  | { kind: 'material'; column: sharedText.MaterialColumn; items: string[] }
+  /** *Materials for n questions…*: every material, with the questions side by side. */
+  | { kind: 'materials'; items: string[] }
+  /** Enter on a shared text: *Use in other questions…*; `items` are ticked to start with. */
+  | { kind: 'useIn'; path: string; items: string[] }
+  /** Enter on a missing shared text (STIM-01): point to another one, or take it out. */
+  | { kind: 'missing'; path: string };
 
 interface SheetStore {
   sheet: SheetState;
@@ -50,6 +62,12 @@ export const useSheetStore = create<SheetStore>((set) => ({
     set({ sheet: initial() });
   },
 }));
+
+/** Closes the dialog of the sheet; the focus goes back to the active cell. */
+export function closeSheetDialog(): void {
+  useSheetStore.getState().patch({ dialog: null });
+  focusSoon(() => document.querySelector<HTMLElement>('[data-sheet-grid] td[tabindex="0"]'));
+}
 
 let changeCount = 0;
 /** A key for one change of the sheet (each edit is its own undo step). */

@@ -1,4 +1,11 @@
-import { cp, parseItem, parseXml, serializeItem, type ItemDocument } from '@qti3-editor/qti-model';
+import {
+  cp,
+  parseItem,
+  parseXml,
+  QtiParseError,
+  serializeItem,
+  type ItemDocument,
+} from '@qti3-editor/qti-model';
 import {
   CALCULATOR_KINDS,
   defaultDescription,
@@ -386,4 +393,72 @@ export function linkStimulus(
   }
   if (changed.length) changed.push(MANIFEST);
   return { changed, messages };
+}
+
+// ---- step 2: dialogs outside the page ------------------------------------------------------------
+
+const materialKey = (m: MaterialColumn): string => `material:${m}`;
+
+/** What a row gives along, all material columns in one string (to compare rows). */
+export const materialSignature = (row: SheetRow): string =>
+  MATERIAL_COLUMNS.map((m) => row.cells[materialKey(m)] ?? '').join('\u0001');
+
+/**
+ * The row whose materials most of these rows have (*Make the same*, ADR 0050 from variant B);
+ * `undefined` when there is no single majority (then nothing is "the same" to make).
+ */
+export function majorityRow(rows: readonly SheetRow[]): SheetRow | undefined {
+  const count = new Map<string, number>();
+  for (const r of rows) count.set(materialSignature(r), (count.get(materialSignature(r)) ?? 0) + 1);
+  const sorted = [...count].sort((a, b) => b[1] - a[1]);
+  const top = sorted[0];
+  const second = sorted[1];
+  if (!top || (second && second[1] === top[1])) return undefined;
+  return rows.find((r) => materialSignature(r) === top[0]);
+}
+
+/** *Make the same*: all materials of `from` (with their settings) go to the other items. */
+export function copyMaterials(pkg: cp.QtiPackage, from: string, to: readonly string[]): SheetEdit {
+  const changed = new Set<string>();
+  for (const m of MATERIAL_COLUMNS)
+    for (const path of copyMaterial(pkg, from, to, m).changed) changed.add(path);
+  return { changed: [...changed] };
+}
+
+/**
+ * A broken shared-text column (STIM-01): every reference to `from` points at the stimulus `to`
+ * instead, and the dependencies follow in the same step (PKG-03; `cp.pointReferences`, ADR 0050
+ * repair 3).
+ */
+export function pointStimulus(pkg: cp.QtiPackage, from: string, to: string): LinkEdit {
+  try {
+    const { documents, messages } = cp.pointReferences(pkg, from, to);
+    return { changed: documents.length ? [...documents, MANIFEST] : [], messages };
+  } catch (error) {
+    if (!(error instanceof QtiParseError)) throw error;
+    return {
+      changed: [],
+      messages: [{ code: error.code, severity: 'error', params: { ...error.params } }],
+    };
+  }
+}
+
+/** The stimuli that look most like a missing one (on name or title; `cp.suggestReplacement`). */
+export function stimulusSuggestions(pkg: cp.QtiPackage, missing: string): string[] {
+  return cp.suggestReplacement(pkg, missing, { kind: 'stimulus' }).map((s) => s.path);
+}
+
+/** A free package path for a new shared text with this title: `stimuli/the-life-of-a-bee.xml`. */
+export function sharedTextPath(pkg: cp.QtiPackage, title: string): string {
+  const stem =
+    title
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'shared-text';
+  let path = `stimuli/${stem}.xml`;
+  for (let i = 2; pkg.files.has(path); i++) path = `stimuli/${stem}-${String(i)}.xml`;
+  return path;
 }

@@ -28,7 +28,7 @@ const CALC = (kind: string) =>
   `<qti-companion-materials-info><qti-calculator><qti-calculator-type>${kind}</qti-calculator-type><qti-description>${kind[0]?.toUpperCase() ?? ''}${kind.slice(1)} calculator</qti-description></qti-calculator></qti-companion-materials-info>`;
 const REF = `<qti-assessment-stimulus-ref identifier="bees" href="../stimuli/bees.xml" title="The life of a bee"/>`;
 
-function packageBytes(): number[] {
+function packageBytes(missing = false): number[] {
   const p = cp.createPackage({ identifier: 'PKG-bees' });
   cp.addStimulus(
     p,
@@ -42,11 +42,14 @@ function packageBytes(): number[] {
   cp.addItem(p, item(2, `${REF}${CALC('scientific')}`), { path: 'items/q2.xml' });
   cp.addItem(p, item(3, CALC('basic')), { path: 'items/q3.xml' });
   cp.addItem(p, item(4), { path: 'items/q4.xml' });
+  // q5 points to a file that is not there (other capitals): STIM-01.
+  if (missing)
+    cp.addItem(p, item(5, REF.replace('bees.xml', 'Bees.xml')), { path: 'items/q5.xml' });
   const files = cp.toPackageData(p).data.files;
   return [...zipPackage(createPackageData(files))];
 }
 
-async function openPackage(page: Page): Promise<void> {
+async function openPackage(page: Page, missing = false): Promise<void> {
   await openApp(page);
   await page.evaluate(
     ([path, data]) => {
@@ -55,7 +58,7 @@ async function openPackage(page: Page): Promise<void> {
       hooks.controller.disk.set(path, new Uint8Array(data));
       hooks.controller.nextPick(path);
     },
-    [PKG, packageBytes()] as const,
+    [PKG, packageBytes(missing)] as const,
   );
   await page.getByRole('button', { name: /^Open/ }).click();
   await expect(page.getByRole('treeitem').first()).toBeVisible();
@@ -93,7 +96,7 @@ test.describe('Package sheet', () => {
   test('shows who uses what, sets and copies materials per question, undoes and saves valid', async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     await openPackage(page);
     await press(page, 'Control+Shift+K');
     await expect(grid(page)).toBeVisible();
@@ -188,6 +191,87 @@ test.describe('Package sheet', () => {
       page.getByRole('status').filter({ hasText: 'Question 3 is open in a tab' }),
     ).toBeAttached();
     await expect(cell(page, 'items/q3.xml', 'material:calculator')).toContainText('Basic');
+  });
+
+  test('dialogs: use in other questions, repair a missing text, materials for a selection', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openPackage(page, true);
+    await press(page, 'Control+Shift+K');
+    const bees = 'stimulus:stimuli/bees.xml';
+    const gone = 'stimulus:stimuli/Bees.xml';
+    await expect(grid(page).locator(`[data-foot="${bees}"]`)).toHaveText('2 of 5');
+
+    // Enter on a shared text: Use in other questions, the selected row ticked to start with.
+    await cell(page, 'items/q3.xml', bees).click();
+    await press(page, 'Enter');
+    const use = page.getByRole('dialog', { name: 'Use “The life of a bee” in other questions' });
+    await expect(use).toBeVisible();
+    await expect(use.getByRole('checkbox', { name: /Question 3/ })).toBeChecked();
+    await expect(use.getByRole('checkbox', { name: /Question 4/ })).not.toBeChecked();
+    await expect(use.getByRole('checkbox', { name: /Question 1/ })).toHaveCount(0);
+    await use.getByRole('checkbox', { name: /Question 4/ }).check();
+    await expectNoAxeViolations(page, 'use in other questions, light');
+    await use.getByRole('button', { name: 'Use it in 2 questions' }).click();
+    await expect(use).toBeHidden();
+    await expect(grid(page).locator(`[data-foot="${bees}"]`)).toHaveText('4 of 5');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'is now used by 4 questions' }),
+    ).toBeAttached();
+    await expect(grid(page).locator('td[tabindex="0"]')).toBeFocused();
+
+    // Enter on the red column (STIM-01): point to the text that looks like it; PKG-03 follows.
+    await cell(page, 'items/q5.xml', gone).click();
+    await press(page, 'Enter');
+    const missing = page.getByRole('dialog', { name: 'Missing shared text' });
+    await expect(missing).toBeVisible();
+    const point = missing.getByRole('radio', { name: /Point to “The life of a bee”/ });
+    await expect(point).toBeChecked();
+    await expect(missing).toContainText('looks like it');
+    await expectNoAxeViolations(page, 'missing shared text, light');
+    await press(page, 'Enter');
+    await expect(missing).toBeHidden();
+    await expect(grid(page).locator(`[data-foot="${gone}"]`)).toHaveCount(0);
+    await expect(grid(page).locator(`[data-foot="${bees}"]`)).toHaveText('5 of 5');
+    // Ctrl+Z brings the broken reference back, Ctrl+Y repairs it again.
+    await press(page, 'Control+z');
+    await expect(grid(page).locator(`[data-foot="${gone}"]`)).toHaveText('1 of 5');
+    await press(page, 'Control+y');
+    await expect(grid(page).locator(`[data-foot="${bees}"]`)).toHaveText('5 of 5');
+
+    // Materials for q1–q3: the calculator differs; Make the same gives q3 what most have.
+    const calc = 'material:calculator';
+    await cell(page, 'items/q1.xml', calc).click();
+    await press(page, 'Shift+ArrowDown');
+    await press(page, 'Shift+ArrowDown');
+    await page.getByRole('button', { name: 'Materials for 3 questions…' }).click();
+    const mats = page.getByRole('dialog', { name: 'Materials for 3 questions' });
+    await expect(mats).toBeVisible();
+    await expect(mats.getByRole('combobox', { name: 'Calculator' })).toHaveValue(/different/);
+    await expect(mats.getByRole('button', { name: 'Apply to 3 questions' })).toBeDisabled();
+    await expectNoAxeViolations(page, 'materials for 3 questions, light');
+    await mats.getByRole('button', { name: /Make the same for Question 3/ }).click();
+    await expect(mats.getByRole('combobox', { name: 'Calculator' })).toHaveValue('scientific');
+    await mats.getByRole('combobox', { name: 'Ruler' }).selectOption('si');
+    await mats.getByRole('button', { name: 'Apply to 3 questions' }).click();
+    await expect(mats).toBeHidden();
+    await expect(cell(page, 'items/q3.xml', calc)).toHaveText('Scientific');
+    await expect(grid(page).locator('[data-foot="material:rule"]')).toHaveText('3 × Metric');
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const q3 = await savedItem(page, 'items/q3.xml');
+    expect(q3).toContain('<qti-calculator-type>scientific</qti-calculator-type>');
+    expect(q3).toContain('href="../stimuli/bees.xml"');
+    expectXsdValid(q3, 'q3.xml');
+    const q5 = await savedItem(page, 'items/q5.xml');
+    expect(q5).toContain('href="../stimuli/bees.xml"');
+    expectXsdValid(q5, 'q5.xml');
+    const manifest = await savedItem(page, 'imsmanifest.xml');
+    const q5res =
+      /<resource [^>]*href="items\/q5\.xml"[\s\S]*?<\/resource>/.exec(manifest)?.[0] ?? '';
+    expect(q5res).toContain('<dependency');
   });
 
   for (const scheme of ['dark', 'forced'] as const) {

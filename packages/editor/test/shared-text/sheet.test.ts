@@ -3,7 +3,7 @@
 // (qti-companion-materials-info: calculator, rule, protractor, digital and physical material, in
 // that XSD order), STIM-01 (a stimulus-ref whose file is missing). Every written item is checked
 // against the ASI 3.0.1 XSD.
-import { cp, parseItem, parseStimulus, validate } from '@qti3-editor/qti-model';
+import { cp, parseItem, parseStimulus, validate, validation } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { sharedText as S } from '../../src';
 import { validateXsd } from '../helpers';
@@ -146,6 +146,62 @@ describe('linking shared texts (Space)', () => {
     );
     expect(p.files.has('stimuli/bees.xml')).toBe(true);
     expectValidItem(p, 'items/q1.xml');
+  });
+});
+
+const rulesOf = (p: cp.QtiPackage): string[] =>
+  [
+    ...validation
+      .validatePackage({
+        entries: [cp.MANIFEST_PATH, ...p.files.keys()],
+        manifest: p.manifest,
+        documents: cp.parsedDocuments(p),
+      })
+      .values(),
+  ]
+    .flat()
+    .map((x) => x.ruleId);
+
+describe('dialogs outside the page (step 2)', () => {
+  it('Make the same: the majority row and all its materials go to the odd question', () => {
+    const p = pkg();
+    const rows = S.readSheet(p).rows.slice(0, 3);
+    // q1 and q2 have a scientific calculator, q3 a basic one: q1 is the majority.
+    expect(S.majorityRow(rows)?.path).toBe('items/q1.xml');
+    expect(S.majorityRow(rows.slice(1, 3))).toBeUndefined();
+    const edit = S.copyMaterials(p, 'items/q1.xml', ['items/q3.xml']);
+    expect(edit.changed).toEqual(['items/q3.xml']);
+    const [first, , third] = S.readSheet(p).rows;
+    expect(third && S.materialSignature(third)).toBe(first && S.materialSignature(first));
+    expectValidItem(p, 'items/q3.xml');
+  });
+
+  it('a missing shared text (STIM-01): point to another one, the dependency follows (PKG-03)', () => {
+    const p = pkg();
+    expect(rulesOf(p)).toContain('STIM-01');
+    // "gone.xml" looks nothing like "bees.xml"; the title does not help either.
+    expect(S.stimulusSuggestions(p, 'stimuli/gone.xml')).toEqual([]);
+    expect(S.stimulusSuggestions(p, 'stimuli/Bees.xml')).toEqual(['stimuli/bees.xml']);
+    const edit = S.pointStimulus(p, 'stimuli/gone.xml', 'stimuli/bees.xml');
+    expect(edit.changed).toEqual(['items/q4.xml', S.MANIFEST]);
+    const sheet = S.readSheet(p);
+    expect(sheet.columns.some((c) => c.kind === 'stimulus' && c.missing)).toBe(false);
+    expect(sheet.feet['stimulus:stimuli/bees.xml']?.filled).toBe(3);
+    expect(rulesOf(p).filter((r) => r === 'STIM-01' || r === 'PKG-03')).toEqual([]);
+    expectValidItem(p, 'items/q4.xml');
+    // A target that is not in the package is refused, nothing changes.
+    expect(S.pointStimulus(p, 'stimuli/bees.xml', 'stimuli/none.xml')).toMatchObject({
+      changed: [],
+      messages: [{ code: 'cp.file-missing' }],
+    });
+  });
+
+  it('a missing shared text can also be taken out of its questions', () => {
+    const p = pkg();
+    const edit = S.linkStimulus(p, ['items/q4.xml'], 'stimuli/gone.xml', false);
+    expect(edit.changed).toEqual(['items/q4.xml', S.MANIFEST]);
+    expect(S.readSheet(p).columns.some((c) => c.kind === 'stimulus' && c.missing)).toBe(false);
+    expectValidItem(p, 'items/q4.xml');
   });
 });
 
