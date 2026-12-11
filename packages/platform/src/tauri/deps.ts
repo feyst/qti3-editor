@@ -7,6 +7,8 @@ export interface TauriFsEntry {
   readonly name: string;
   readonly isDirectory: boolean;
   readonly isFile: boolean;
+  /** A symbolic link (the plugin does not follow it: it is neither file nor folder). */
+  readonly isSymlink?: boolean;
 }
 
 export interface TauriFs {

@@ -1,5 +1,6 @@
 import type { DirIO, FileIO } from '../core/file-io';
 import { normalizePackagePath } from '../core/package-data';
+import { PlatformError } from '../types';
 import type { TauriDeps } from './deps';
 
 export function tauriFileIO(deps: TauriDeps, path: string): FileIO {
@@ -17,6 +18,13 @@ export function tauriDirIO(deps: TauriDeps, root: string): DirIO {
 
   const walk = async (dir: string, prefix: string, into: string[]): Promise<void> => {
     for (const entry of await deps.fs.readDir(dir)) {
+      // A link is neither followed (it may point outside the folder, or loop) nor skipped without a
+      // word (ADR 0013: the package would open with files missing).
+      if (entry.isSymlink === true)
+        throw new PlatformError(
+          'invalid-package',
+          `The folder contains a symbolic link, which the editor does not follow: ${await deps.join(dir, entry.name)}`,
+        );
       const rel = prefix === '' ? entry.name : `${prefix}/${entry.name}`;
       if (entry.isDirectory) await walk(await deps.join(dir, entry.name), rel, into);
       else if (entry.isFile) into.push(rel);

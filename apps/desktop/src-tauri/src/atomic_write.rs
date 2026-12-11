@@ -419,4 +419,21 @@ mod tests {
         assert_eq!(sweep_stale_temp(&dir.join("missing"), me, Duration::ZERO, SystemTime::now()), 0);
         fs::remove_dir_all(dir).unwrap();
     }
+
+    /// A link in a folder package is refused when the folder is opened (JS side); should one appear
+    /// afterwards, a save replaces the link itself and never writes through it to a file outside.
+    #[cfg(unix)]
+    #[test]
+    fn replaces_a_symbolic_link_without_writing_through_it() {
+        let dir = scratch("link");
+        let outside = dir.join("outside.txt");
+        fs::write(&outside, b"keep").unwrap();
+        let target = dir.join("linked.xml");
+        std::os::unix::fs::symlink(&outside, &target).unwrap();
+        write_atomic(&target, b"new").unwrap();
+        assert_eq!(fs::read(&outside).unwrap(), b"keep");
+        assert_eq!(fs::read(&target).unwrap(), b"new");
+        assert!(!fs::symlink_metadata(&target).unwrap().file_type().is_symlink());
+        fs::remove_dir_all(dir).unwrap();
+    }
 }

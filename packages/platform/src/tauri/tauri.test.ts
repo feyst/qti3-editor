@@ -19,6 +19,8 @@ class Disk {
   readonly files = new Map<string, Uint8Array>();
   readonly dirs = new Set<string>(['/appdata']);
   readonly atomicWrites: string[] = [];
+  /** Paths that are symbolic links: `readDir` lists them as neither file nor folder. */
+  readonly symlinks = new Set<string>();
   /** The n-th atomic write fails. */
   failAtomic = 0;
   readonly dialogCalls: { kind: string; options: Record<string, unknown> }[] = [];
@@ -81,10 +83,12 @@ class Disk {
             if (f.startsWith(`${p}/`)) {
               const rest = f.slice(p.length + 1);
               const [first, ...more] = rest.split('/');
+              const link = this.symlinks.has(`${p}/${first!}`);
               entries.set(first!, {
                 name: first!,
-                isDirectory: more.length > 0,
-                isFile: more.length === 0,
+                isDirectory: !link && more.length > 0,
+                isFile: !link && more.length === 0,
+                isSymlink: link,
               });
             }
           }
@@ -374,6 +378,32 @@ describe('Tauri paths with spaces, non-ASCII characters and Windows separators',
     expect(userWrites(disk).map((p) => p.slice('/pkgs/Mijn pakket/'.length))).toEqual([
       'items/één vraag.xml',
       'imsmanifest.xml',
+    ]);
+  });
+});
+
+describe('Tauri folder packages from outside', () => {
+  it('refuses a folder with a symbolic link and names it, instead of leaving files out', async () => {
+    const disk = new Disk();
+    disk.files.set('/pkgs/p/imsmanifest.xml', enc('<m/>'));
+    disk.files.set('/pkgs/p/media/a.png', enc('x'));
+    disk.symlinks.add('/pkgs/p/media');
+    disk.picks.push('/pkgs/p');
+    await expect(launch(disk).storage.openFolder()).rejects.toMatchObject({
+      code: 'invalid-package',
+      message: expect.stringContaining('/pkgs/p/media') as unknown,
+    });
+  });
+
+  it('a folder without links opens as before, also with spaces and non-ASCII names', async () => {
+    const disk = new Disk();
+    disk.files.set('/pkgs/Mijn pakket/imsmanifest.xml', enc('<m/>'));
+    disk.files.set('/pkgs/Mijn pakket/één/b c.png', enc('x'));
+    disk.picks.push('/pkgs/Mijn pakket');
+    const opened = (await launch(disk).storage.openFolder())!;
+    expect(opened.data.files.map((f) => f.path).toSorted()).toEqual([
+      'imsmanifest.xml',
+      'één/b c.png',
     ]);
   });
 });

@@ -164,6 +164,15 @@ export function readPackage(input: PackageEntries): {
       messages.push(error('cp.unsafe-path', { path: raw }));
       continue;
     }
+    // `IMSManifest.XML` is the manifest on Windows and macOS (case-insensitive file systems), and a
+    // package made there may carry it that way: read it under its proper name, and say so.
+    const slash = path.lastIndexOf('/') + 1;
+    const leaf = path.slice(slash);
+    if (leaf !== MANIFEST_PATH && leaf.toLowerCase() === MANIFEST_PATH) {
+      messages.push(warn('cp.manifest-name-case', { path }));
+      entries.push([`${path.slice(0, slash)}${MANIFEST_PATH}`, bytes]);
+      continue;
+    }
     entries.push([path, bytes]);
   }
   // A zip made with "compress folder" has everything in one folder: that folder is not part of the

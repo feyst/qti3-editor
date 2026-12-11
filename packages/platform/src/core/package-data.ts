@@ -1,4 +1,4 @@
-import { unzipSync, zipSync, type Zippable } from 'fflate';
+import { strFromU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { PlatformError, type PackageData, type PackageFile, type PackageFormat } from '../types';
 
 const encoder = new TextEncoder();
@@ -75,6 +75,65 @@ export function zipPackage(data: PackageData): Uint8Array {
   return zipSync(entries, { level: 6 });
 }
 
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+/** CRC-32 as a zip stores it. */
+export function crc32(bytes: Uint8Array): number {
+  let c = 0xffffffff;
+  for (const b of bytes) c = (CRC_TABLE[(c ^ b) & 0xff] as number) ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+interface DirectoryEntry {
+  readonly name: string;
+  readonly flags: number;
+  readonly crc: number;
+}
+
+/**
+ * The central directory of a zip: name, general purpose flags and the stored CRC-32 of every
+ * entry. `undefined` when the directory cannot be read this way (zip64 or damaged): fflate then
+ * decides alone.
+ */
+function readDirectory(zip: Uint8Array): DirectoryEntry[] | undefined {
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  let end = -1;
+  for (let i = zip.length - 22; i >= Math.max(0, zip.length - 22 - 65_535); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      end = i;
+      break;
+    }
+  }
+  if (end < 0) return undefined;
+  const count = view.getUint16(end + 10, true);
+  let at = view.getUint32(end + 16, true);
+  if (count === 0xffff || at === 0xffffffff) return undefined;
+  const out: DirectoryEntry[] = [];
+  for (let n = 0; n < count; n++) {
+    if (at + 46 > zip.length || view.getUint32(at, true) !== 0x02014b50) return undefined;
+    const flags = view.getUint16(at + 8, true);
+    const nameLength = view.getUint16(at + 28, true);
+    const extraLength = view.getUint16(at + 30, true);
+    const commentLength = view.getUint16(at + 32, true);
+    if (at + 46 + nameLength > zip.length) return undefined;
+    out.push({
+      name: strFromU8(zip.subarray(at + 46, at + 46 + nameLength), (flags & 2048) === 0),
+      flags,
+      crc: view.getUint32(at + 16, true),
+    });
+    at += 46 + nameLength + extraLength + commentLength;
+  }
+  return out;
+}
+
 export function unzipPackage(
   bytes: Uint8Array,
   limits: { -readonly [K in keyof typeof ZIP_LIMITS]?: number } = {},
@@ -84,6 +143,14 @@ export function unzipPackage(
   const names = new Set<string>();
   let count = 0;
   let total = 0;
+  const directory = readDirectory(bytes);
+  // fflate does not decrypt: it would hand back the encrypted bytes as if they were the file.
+  const locked = directory?.find((e) => (e.flags & 1) !== 0);
+  if (locked)
+    throw new PlatformError(
+      'invalid-package',
+      `The zip is encrypted ("${locked.name}"); open it with the password removed`,
+    );
   try {
     entries = unzipSync(bytes, {
       // Called for every entry before it is inflated: refuse on what the directory says.
@@ -110,6 +177,16 @@ export function unzipPackage(
   } catch (cause) {
     if (cause instanceof PlatformError) throw cause;
     throw new PlatformError('invalid-package', 'Not a readable zip file', { cause });
+  }
+  // The sizes in the directory are not trusted (a hostile zip understates them and fflate then
+  // cuts the file there): what came out must match the checksum the zip stores.
+  for (const e of directory ?? []) {
+    const got = entries[e.name];
+    if (got !== undefined && crc32(got) !== e.crc)
+      throw new PlatformError(
+        'invalid-package',
+        `The zip is damaged: "${e.name}" does not match its checksum`,
+      );
   }
   const files: PackageFile[] = [];
   for (const [path, fileBytes] of Object.entries(entries)) {

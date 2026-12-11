@@ -9,6 +9,7 @@ import {
   unzipPackage,
   zipPackage,
 } from './core/package-data';
+import { writeToTarget } from './core/file-io';
 import { PlatformError } from './types';
 
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
@@ -133,5 +134,115 @@ describe('downloadFileName', () => {
   it('cleans characters that a file system rejects', () => {
     expect(downloadFileName('a/b:c', new Date(2026, 0, 2, 3, 4))).toBe('a_b_c 2026-01-02 0304.zip');
     expect(downloadFileName('  ', new Date(2026, 0, 2, 3, 4))).toBe('package 2026-01-02 0304.zip');
+  });
+});
+
+/** A zip of one entry with the given bytes, as fflate writes it. */
+const oneEntryZip = (name: string, data: Uint8Array, level: 0 | 6 = 0): Uint8Array =>
+  zipSync({ [name]: [data, { level }] });
+
+/** Offsets of every central directory header (signature 0x02014b50) and local header (0x04034b50). */
+function headers(zip: Uint8Array, signature: number): number[] {
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  const out: number[] = [];
+  for (let i = 0; i + 4 <= zip.length; i++) if (view.getUint32(i, true) === signature) out.push(i);
+  return out;
+}
+
+describe('opening a zip from outside (robustness)', () => {
+  it.each([
+    ['an absolute path', '/etc/cron.d/evil'],
+    ['a drive letter', 'C:\\Windows\\evil.xml'],
+    ['a drive letter with forward slashes', 'c:/evil.xml'],
+    ['backslashes that climb out', 'a\\..\\..\\evil.xml'],
+    ['a parent folder', '../evil.xml'],
+    ['a parent folder in the middle', 'items/../../evil.xml'],
+    ['a UNC path', '\\\\server\\share\\evil.xml'],
+    ['a NUL character', 'a\0b.xml'],
+  ])('refuses an entry with %s and says which', (_what, name) => {
+    const bytes = zipSync({ 'imsmanifest.xml': new Uint8Array([1]), [name]: new Uint8Array([2]) });
+    let caught: unknown;
+    try {
+      unzipPackage(bytes);
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBeInstanceOf(PlatformError);
+    expect((caught as PlatformError).code).toBe('invalid-package');
+  });
+
+  it('refuses an encrypted zip with a message that says so', () => {
+    const zip = oneEntryZip('a.xml', new Uint8Array([1, 2, 3]));
+    for (const at of [...headers(zip, 0x04034b50), ...headers(zip, 0x02014b50)]) {
+      const flagsAt = at + (zip[at + 3] === 0x04 && zip[at + 2] === 0x03 ? 6 : 8);
+      zip[flagsAt] = (zip[flagsAt] ?? 0) | 1;
+    }
+    expect(() => unzipPackage(zip)).toThrow(/encrypted|password/i);
+  });
+
+  it('refuses a truncated zip and a zip whose data is damaged, never returns half a package', () => {
+    const zip = oneEntryZip('a.xml', new Uint8Array(2000).fill(65), 6);
+    expect(() => unzipPackage(zip.subarray(0, zip.length - 10))).toThrow(PlatformError);
+    expect(() => unzipPackage(zip.subarray(0, 40))).toThrow(PlatformError);
+    const damaged = zip.slice();
+    const local = headers(damaged, 0x04034b50)[0] as number;
+    for (let i = local + 40; i < local + 60; i++) damaged[i] = 0xff;
+    expect(() => unzipPackage(damaged)).toThrow(PlatformError);
+  });
+
+  it('does not trust a size that the zip directory understates', () => {
+    const big = new Uint8Array(3_000_000); // zeros: packs to a few KB
+    const zip = oneEntryZip('a.xml', big, 6);
+    const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+    for (const at of headers(zip, 0x02014b50)) view.setUint32(at + 24, 10, true);
+    for (const at of headers(zip, 0x04034b50)) view.setUint32(at + 22, 10, true);
+    let result: ReturnType<typeof unzipPackage> | undefined;
+    try {
+      result = unzipPackage(zip);
+    } catch (e) {
+      expect(e).toBeInstanceOf(PlatformError);
+    }
+    // either it refuses, or what it returns is the whole file: never a file cut at the false size
+    if (result) expect(result.files[0]?.bytes.length).toBe(big.length);
+  });
+});
+
+describe('writing a folder: names that differ only in capitals', () => {
+  const memoryDir = () => {
+    const written: string[] = [];
+    const io = {
+      list: () => Promise.resolve([] as string[]),
+      read: () => Promise.resolve(new Uint8Array()),
+      write: (path: string) => {
+        written.push(path);
+        return Promise.resolve();
+      },
+      remove: () => Promise.resolve(),
+    };
+    return { io, written };
+  };
+  const target = (io: ReturnType<typeof memoryDir>['io']) => ({
+    ref: 'folder:x',
+    fileName: 'x',
+    location: 'x',
+    format: 'folder' as const,
+    target: { kind: 'folder' as const, io },
+    knownPaths: new Set<string>(),
+  });
+
+  it('refuses before writing anything: on Windows and macOS the second file would replace the first', async () => {
+    const { io, written } = memoryDir();
+    const data = createPackageData([
+      textFile('imsmanifest.xml', '<m/>'),
+      textFile('Img/a.png', '1'),
+      textFile('img/A.png', '2'),
+    ]);
+    await expect(writeToTarget(target(io), data)).rejects.toThrow(/capitals/);
+    expect(written).toEqual([]);
+  });
+
+  it('a zip may hold such names: it keeps both', () => {
+    const data = createPackageData([textFile('Img/a.png', '1'), textFile('img/A.png', '2')]);
+    expect(unzipPackage(zipPackage(data)).files).toHaveLength(2);
   });
 });

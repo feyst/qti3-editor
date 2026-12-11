@@ -96,6 +96,19 @@ export async function writeToTarget(
     await io.io.write(bytes);
     return new Set();
   }
+  // Two names that differ only in capitals are two files in a zip and one file on Windows and
+  // macOS: the second would replace the first without a word (ADR 0013). Checked before anything is written.
+  const byLower = new Map<string, string>();
+  for (const file of data.files) {
+    const path = normalizePackagePath(file.path);
+    const other = byLower.get(path.toLowerCase());
+    if (other !== undefined && other !== path)
+      throw new PlatformError(
+        'invalid-package',
+        `"${other}" and "${path}" differ only in capitals; a folder on Windows or macOS cannot hold both. Rename one, or save as a zip.`,
+      );
+    byLower.set(path.toLowerCase(), path);
+  }
   const written = new Set<string>();
   // The manifest goes last: until it is written the old one still describes the old files, and a
   // crash in between does not leave a manifest that lists files that are not there yet.
