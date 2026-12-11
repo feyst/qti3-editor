@@ -1860,7 +1860,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -2229,13 +2229,15 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.103#Data_OutcomeProcessingFragment",
-      "uiLocation": null,
+      "uiLocation": "Test › Test score › Rules › Edit rules myself… › Group / Ungroup, Group name, Alt+Shift+Right and Left (control id test.own.groupName)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/test-item-links.spec.ts::groups of rules in the test score (ADR 0054 section 3; info§5.103) > Group, its name, Alt+Shift+Right and Left: an outcome-processing-fragment, XSD-valid",
+        "packages/editor/test/test-outline/ownRules.test.ts::groups of rules (ADR 0054 section 3 and aanvulling; info§5.103, info§5.103.1) > Group, rename, Alt+Shift+Right and Left, Ungroup: an outcome-processing-fragment with its name, same result"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -3976,7 +3978,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4404,7 +4406,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -4900,13 +4902,15 @@
       ],
       "attributeCount": 2,
       "specRef": "info§7.48#Derived_VariableMapping",
-      "uiLocation": null,
+      "uiLocation": "Test › select a question in the outline › Properties › Links to the test › Variable names… (control id test.links.names)",
       "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/test-item-links.spec.ts::links of an item in the test (ADR 0054 section 2) > Variable names… and Template values… write the item ref in XSD order; problems keep OK off",
+        "packages/editor/test/test-outline/itemRefLinks.test.ts::links of an item ref (ADR 0054 section 2) > variable names: written before the weight (info§5.6.12-13), read back, removed when empty"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4932,10 +4936,13 @@
       "default": null,
       "declaredIn": "VariableMappingDType",
       "specRef": "info§7.48.1#DerivedCharacteristic_VariableMapping.Attr_source-identifier",
-      "uiLocation": null,
+      "uiLocation": "Test › select a question in the outline › Properties › Links to the test › Variable names… › In the question (control id test.links.source)",
       "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/test-item-links.spec.ts::links of an item in the test (ADR 0054 section 2) > Variable names… and Template values… write the item ref in XSD order; problems keep OK off",
+        "packages/editor/test/test-outline/itemRefLinks.test.ts::links of an item ref (ADR 0054 section 2) > variable names: written before the weight (info§5.6.12-13), read back, removed when empty"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4961,10 +4968,13 @@
       "default": null,
       "declaredIn": "VariableMappingDType",
       "specRef": "info§7.48.2#DerivedCharacteristic_VariableMapping.Attr_target-identifier",
-      "uiLocation": null,
+      "uiLocation": "Test › select a question in the outline › Properties › Links to the test › Variable names… › In the test (control id test.links.target)",
       "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/test-item-links.spec.ts::links of an item in the test (ADR 0054 section 2) > Variable names… and Template values… write the item ref in XSD order; problems keep OK off",
+        "packages/editor/test/test-outline/itemRefLinks.test.ts::links of an item ref (ADR 0054 section 2) > variable names: written before the weight (info§5.6.12-13), read back, removed when empty"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",

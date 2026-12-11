@@ -3190,7 +3190,7 @@
       "uiLocation": "Properties › Accessibility › All ARIA attributes",
       "modelPath": null,
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0043",
@@ -3207,10 +3207,10 @@
       "token": "qti-keyword-emphasis",
       "section": "1.1.1.1 Class = qti-keyword-emphasis",
       "specRef": "vocab§1.1.1.1#class-qti-keyword-emphasis",
-      "uiLocation": null,
+      "uiLocation": "Properties › Look › Reading (curated class)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043",
@@ -3230,7 +3230,7 @@
       "uiLocation": "Properties › Look (curated class)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0043",

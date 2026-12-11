@@ -4492,10 +4492,12 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Needs this software › Alternative n › Highest version (label.line.requirement.maximumVersion)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > [cp-3.0.1:lom:orComposite] md§2.7 (requirement/orComposite): every alternative of a requirement is shown, one is added and removed, an empty one is not written"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4698,12 +4700,13 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Needs this software › Alternative n › Lowest version (label.line.requirement.minimumVersion)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > [cp-3.0.1:lom:orComposite] md§2.7 (requirement/orComposite): every alternative of a requirement is shown, one is added and removed, an empty one is not written"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4835,12 +4838,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Label › More lines › Add a line… › Needs this software › Kind of software, Which one (label.line.requirement.type, label.line.requirement.name); the first alternative, further ones are kept",
+      "uiLocation": "Label › More lines › Add a line… › Needs this software › Kind of software, Which one (label.line.requirement.type, label.line.requirement.name); every alternative, with Add an alternative / Remove this alternative (label.line.requirement.addPart, label.line.requirement.removePart)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Needs this software: kind and name of the first alternative",
-        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > keeps what a row does not show: a second taxon and a second alternative stay when the first is edited"
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > keeps what a row does not show: a second taxon and a second alternative stay when the first is edited",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > [cp-3.0.1:lom:orComposite] md§2.7 (requirement/orComposite): every alternative of a requirement is shown, one is added and removed, an empty one is not written"
       ],
       "status": "getest",
       "design": {

@@ -184,10 +184,12 @@
       "default": null,
       "declaredIn": "AreaMappingDType",
       "specRef": "info§5.5.1#DataCharacteristic_AreaMapping.Attr_lower-bound",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Points › Totals of <question> › Total at least, for a question with areas (control id scoringview.points.lower-bound)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/src/scoring/responseDecl.test.ts::meanings and totals of a response declaration (scoring.md sections 3 and 4) > bounds on qti-mapping (info§5.88.1-3) and qti-area-mapping (info§5.5.1-3), XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -774,10 +776,14 @@
       "default": null,
       "declaredIn": "CorrectResponseDType",
       "specRef": "info§5.35.1#DataCharacteristic_CorrectResponse.Attr_interpretation",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › <response> › Meaning of the correct answer (control id scoringview.variable.meaningCorrect)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/scoring/VariablesTab.test.tsx::meanings (scoring.md section 4; info§5.35.1 and info§5.41.1 interpretation) > a response: meaning of the correct answer and of the pre-filled answer; the key stays",
+        "apps/web/e2e/scoring-points-variables.spec.ts::meanings in Variables (scoring.md section 4; info§5.35.1 interpretation) > the meaning of the correct answer is written and stays when the key changes on the page",
+        "packages/editor/src/scoring/responseDecl.test.ts::meanings and totals of a response declaration (scoring.md sections 3 and 4) > interpretation on the correct answer (info§5.35.1); null without a pre-filled answer (info§5.41.1)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -840,10 +846,14 @@
       "default": null,
       "declaredIn": "DefaultValueDType",
       "specRef": "info§5.41.1#DataCharacteristic_DefaultValue.Attr_interpretation",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › <variable> › Meaning of the start value / Meaning of the pre-filled answer (control id scoringview.variable.meaningStart)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/scoring/VariablesTab.test.tsx::meanings (scoring.md section 4; info§5.35.1 and info§5.41.1 interpretation) > a response: meaning of the correct answer and of the pre-filled answer; the key stays",
+        "apps/web/src/shell/scoring/VariablesTab.test.tsx::meanings (scoring.md section 4; info§5.35.1 and info§5.41.1 interpretation) > an outcome: meaning of the start value, only when it has one",
+        "packages/editor/src/scoring/responseDecl.test.ts::meanings and totals of a response declaration (scoring.md sections 3 and 4) > interpretation on the correct answer (info§5.35.1); null without a pre-filled answer (info§5.41.1)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1462,10 +1472,13 @@
       "default": null,
       "declaredIn": "MappingDType",
       "specRef": "info§5.88.1#DataCharacteristic_Mapping.Attr_lower-bound",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Points › Totals of <question> › Total at least (control id scoringview.points.lower-bound)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/scoring/PointsTab.test.tsx::totals of points per answer (scoring.md section 3; info§5.88.1-3 lower-bound, upper-bound, default-value) > Any other answer, Total at least and Total at most are written on qti-mapping; empty removes; one step each",
+        "packages/editor/src/scoring/responseDecl.test.ts::meanings and totals of a response declaration (scoring.md sections 3 and 4) > bounds on qti-mapping (info§5.88.1-3) and qti-area-mapping (info§5.5.1-3), XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1489,10 +1502,13 @@
       "default": null,
       "declaredIn": "MappingDType",
       "specRef": "info§5.88.2#DataCharacteristic_Mapping.Attr_upper-bound",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Points › Totals of <question> › Total at most (control id scoringview.points.upper-bound)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/scoring/PointsTab.test.tsx::totals of points per answer (scoring.md section 3; info§5.88.1-3 lower-bound, upper-bound, default-value) > Any other answer, Total at least and Total at most are written on qti-mapping; empty removes; one step each",
+        "packages/editor/src/scoring/responseDecl.test.ts::meanings and totals of a response declaration (scoring.md sections 3 and 4) > bounds on qti-mapping (info§5.88.1-3) and qti-area-mapping (info§5.5.1-3), XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
