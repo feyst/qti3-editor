@@ -113,7 +113,10 @@
       "uiLocation": "Insert › Feedback › Feedback block (content body, automatic)",
       "modelPath": "packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [
-        "apps/web/e2e/page.spec.ts::heading, formula, pictures and feedback end up in the XML view and survive save and reopen"
+        "apps/web/e2e/page.spec.ts::heading, formula, pictures and feedback end up in the XML view and survive save and reopen",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
       ],
       "status": "getest",
       "design": {
@@ -315,7 +318,10 @@
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#testFeedbackContent",
       "tests": [
         "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
-        "packages/editor/test/flow/flow.test.ts::flow page for testFeedback > gives the nodes back, edited, and the body is XSD-valid in its place"
+        "packages/editor/test/flow/flow.test.ts::flow page for testFeedback > gives the nodes back, edited, and the body is XSD-valid in its place",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
       ],
       "status": "getest",
       "design": {
@@ -2187,7 +2193,11 @@
       "specRef": "info§5.148#Data_TemplateBlockFeedbackBlock",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [

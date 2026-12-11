@@ -1369,7 +1369,10 @@
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#rubricBlockContent",
       "tests": [
         "packages/editor/test/test-outline/rubric.test.ts::go on the selected level, for the candidate, before the children",
-        "packages/editor/test/flow/flow.test.ts::flow page for testRubric > gives the nodes back, edited, and the body is XSD-valid in its place"
+        "packages/editor/test/flow/flow.test.ts::flow page for testRubric > gives the nodes back, edited, and the body is XSD-valid in its place",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
       ],
       "status": "getest",
       "design": {

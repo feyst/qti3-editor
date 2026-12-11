@@ -87599,8 +87599,12 @@
       "specRef": "info§5.121#Data_RubricBlockContentBody",
       "uiLocation": "Insert › Rubric block (automatic)",
       "modelPath": "packages/editor/src/page/mapping.ts#itemBodyToDoc",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -88121,7 +88125,11 @@
       "specRef": "info§5.120#Data_RubricBlock",
       "uiLocation": "Insert › Rubric block",
       "modelPath": "packages/qti-model/src/validation/rules/structure.ts#RUBRIC_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
+      ],
       "status": "getest",
       "design": {
         "adr": [

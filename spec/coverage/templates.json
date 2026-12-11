@@ -90,7 +90,11 @@
       "specRef": "info§5.123#Data_RubricBlockTemplateBlockContentBody",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/mapping.ts#itemBodyToDoc",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -193,7 +197,11 @@
       "specRef": "info§5.147#Data_TemplateBlockContentBody",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/mapping.ts#itemBodyToDoc",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -650,7 +658,11 @@
       "specRef": "info§5.122#Data_RubricBlockTemplateBlock",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5162,7 +5174,11 @@
       "specRef": "info§5.124#Data_RubricBlockTemplateInline",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
