@@ -46,11 +46,11 @@ const callbacks: PageEditorCallbacks = {
   requestLeave: () => undefined,
 };
 
-function setup(select: (editor: PageEditor) => void) {
+function setup(select: (editor: PageEditor) => void, source = xml) {
   const mount = document.createElement('div');
   document.body.append(mount);
   const editor = createPageEditor(mount, {
-    item: parseItem(xml),
+    item: parseItem(source),
     t: editorT,
     itemLanguage: 'en',
     callbacks,
@@ -143,6 +143,16 @@ describe('page properties: UI to XML', () => {
     fireEvent.change(control('page.lang') as HTMLSelectElement, { target: { value: 'nl' } });
     expect(s.xmlOut()).toMatch(/<p lang="nl">Text<\/p>/);
     expect(s.xmlOut()).not.toContain('xml:lang="nl"');
+  });
+
+  it('[asi-3.0.1:p/@xml:lang | ADR 0016] a language set through Properties writes lang and the old xml:lang goes', () => {
+    const german = xml.replace('<p>Text</p>', '<p xml:lang="de">German</p>');
+    const s = setup(caretIn('paragraph'), german);
+    expect(s.xmlOut()).toContain('<p xml:lang="de">German</p>');
+    render(s.ui('props'), { wrapper: s.Wrapper });
+    fireEvent.change(control('page.lang') as HTMLSelectElement, { target: { value: 'nl' } });
+    expect(s.xmlOut()).toMatch(/<p lang="nl">German<\/p>/);
+    expect(s.xmlOut()).not.toContain('xml:lang="de"');
   });
 
   it('class checkboxes write class and exclude each other (alignment)', () => {
