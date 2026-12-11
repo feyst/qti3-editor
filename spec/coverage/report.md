@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 97.6% (7520/7705)**.
+Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 97.7% (7525/7705)**.
 
 ## Elements and attributes
 
@@ -18,7 +18,7 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 97.6% (7520/
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 75.0% (42/56) | 100.0% (59/59) |
 | Interacties en hun kind-elementen | 92.7% (38/41) | 100.0% (41/41) | 96.2% (1968/2045) | 96.0% (1968/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 97.2% (70/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 65.0% (52/80) | 98.8% (79/80) | 96.8% (4218/4357) | 98.3% (4291/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 65.0% (52/80) | 98.8% (79/80) | 96.8% (4218/4357) | 98.5% (4296/4363) |
 | Feedback (modal, block, inline, test) | 50.0% (4/8) | 100.0% (8/8) | 93.8% (182/194) | 100.0% (194/194) |
 | Templates (declaraties, processing, template-content) | 27.8% (5/18) | 100.0% (18/18) | 91.7% (232/253) | 100.0% (253/253) |
 | Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 88.9% (104/117) | 100.0% (119/119) |
@@ -31,9 +31,9 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 97.6% (7520/
 | Category | UI | Tests |
 |---|---:|---:|
 | Item (declaraties, item body, stylesheets) | 75.0% (42/56) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 6.8% (139/2045) | 8.8% (180/2050) |
+| Interacties en hun kind-elementen | 6.8% (139/2045) | 9.5% (195/2050) |
 | Response processing en expressietaal | 97.2% (70/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.8% (33/4357) | 8.6% (374/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.8% (33/4357) | 8.7% (379/4363) |
 | Feedback (modal, block, inline, test) | 5.7% (11/194) | 21.1% (41/194) |
 | Templates (declaraties, processing, template-content) | 1.6% (4/253) | 19.4% (49/253) |
 | Toets (test, test part, sections, outcome processing) | 40.2% (47/117) | 57.1% (68/119) |
@@ -58,14 +58,16 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 97.6% (7520/
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2178; linked to at least one matrix row: 1885.
+- Tests that name a spec reference: 2209; linked to at least one matrix row: 1910.
 - References to a section without a matrix row, in tests that link to no row at all: 97.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 50.
 - References that match no matrix row (typo or stale anchor): 0.
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 34 test refs, 9 distinct anchors.
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 46 test refs, 11 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (3 tests)
   - `info§2.11.1.2#Derived_Variable` (1 tests)
   - `info§2.12#Main2p12` (4 tests)
+  - `info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration` (6 tests)
+  - `info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration` (6 tests)
   - `info§5.88#Data_Img` (1 tests)
   - `info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response` (1 tests)
   - `info§6.50#Abstract_TemplateRuleGroup` (6 tests)
@@ -85,4 +87,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 1141, ontwerp: 6936, gebouwd: 87, todo: 2
+getest: 7666, ontwerp: 411, gebouwd: 87, todo: 2

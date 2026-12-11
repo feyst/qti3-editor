@@ -49,6 +49,11 @@ bewaren, en dan is de test een round trip. Soms is het lezen en het verlies meld
 UI-uitzondering heeft geen `uiLocation` nodig. Deze afspraak is van 2026-12-11 (lead, notitie
 `docs/ontwerpen/matrix-todo-rijen.md`).
 
+Een attribuutrij die via een shared-dekking (`shared` in `coverage/index.json`, ADR 0008) erft,
+telt de `uiLocation` en `tests` van die dekking mee voor haar status, net als de dekkingstest.
+Een erfrij zonder eigen velden staat dus op `getest` zodra de shared-dekking UI en een test heeft
+(lead, 2026-12-11).
+
 `validate-xerces.mjs` heeft dezelfde interface, schemakeuze, JSON-vorm en exitcodes als
 `validate.mjs`, maar gebruikt Xerces uit de JDK (`XercesValidate.java`, via de
 single-file launcher). Xerces controleert, anders dan libxml2, ook ID/IDREF-integriteit
