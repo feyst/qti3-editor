@@ -88,4 +88,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 7771, ontwerp: 274, gebouwd: 121
+getest: 7803, ontwerp: 274, gebouwd: 89
