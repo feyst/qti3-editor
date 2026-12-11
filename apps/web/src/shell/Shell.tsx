@@ -303,14 +303,21 @@ export function Shell() {
     void platform.recovery.list().then((entries) => {
       if (cancelled) return;
       store.getState().setRecovered([...entries]);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const el =
-            document.querySelector<HTMLElement>('[data-open-recovered]') ??
-            document.querySelector<HTMLElement>('[data-start-tile]');
-          if (el && document.activeElement === document.body) el.focus();
-        });
-      });
+      // Put the focus on Start (or the recovered entry) as soon as it is there. One attempt after two
+      // frames is not enough: a busy or background WebKit page may not have painted yet (and runs no
+      // frames at all), so keep trying until something has the focus, or the author has moved on.
+      let attempts = 0;
+      const place = () => {
+        if (cancelled) return;
+        if (document.activeElement !== document.body) return;
+        const el =
+          document.querySelector<HTMLElement>('[data-open-recovered]') ??
+          document.querySelector<HTMLElement>('[data-start-tile]');
+        el?.focus();
+        attempts += 1;
+        if (document.activeElement === document.body && attempts < 100) setTimeout(place, 50);
+      };
+      setTimeout(place, 30);
     });
     return () => {
       cancelled = true;

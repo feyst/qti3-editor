@@ -10,19 +10,28 @@ export function focusSoon(
   fallback?: () => boolean,
   tries = 30,
 ): void {
-  const attempt = (left: number) => {
+  // Bounded by time, not by frames: on a busy machine a frame takes long, and a background page runs
+  // none, so counting frames gave up before the view was there. `tries` frames at 16 ms is the budget.
+  const deadline = Date.now() + Math.max(tries * 16, 3000);
+  const attempt = () => {
     const el = find();
     if (el?.isConnected) {
       el.focus();
       if (document.activeElement === el) return;
     }
-    if (left > 0)
-      requestAnimationFrame(() => {
-        attempt(left - 1);
-      });
-    else fallback?.();
+    if (Date.now() < deadline) {
+      // The next frame, or 50 ms from now when no frame comes; whichever is first, once.
+      let done = false;
+      const next = () => {
+        if (done) return;
+        done = true;
+        attempt();
+      };
+      requestAnimationFrame(next);
+      setTimeout(next, 50);
+    } else fallback?.();
   };
-  attempt(tries);
+  attempt();
 }
 
 export const docPanel = () => document.getElementById('qe-doc-panel');

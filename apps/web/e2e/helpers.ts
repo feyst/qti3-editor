@@ -7,7 +7,9 @@ export async function expectFocusNotBody(page: Page, step: string): Promise<void
   await expect
     .poll(() => page.evaluate(() => document.activeElement?.tagName ?? 'NONE'), {
       message: `focus fell to body after: ${step}`,
-      timeout: 2000,
+      // The app keeps trying for a few seconds (focusSoon); a busy machine needs the room. A real
+      // failure still fails, only later.
+      timeout: 10_000,
     })
     .not.toMatch(/^(BODY|NONE|HTML)$/);
 }
@@ -37,6 +39,8 @@ export const active = (page: Page) =>
 export async function openApp(page: Page, env?: string): Promise<void> {
   await page.goto(env ? `/?env=${env}` : '/');
   await expect(page.getByRole('tablist', { name: 'Open documents' })).toBeVisible();
+  // Ready means a Start tile is there; from then on the app owes the focus (it keeps trying, Shell.tsx).
+  await expect(page.locator('[data-start-tile]').first()).toBeVisible();
   await expectFocusNotBody(page, 'start-up');
 }
 

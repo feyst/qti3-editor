@@ -7,6 +7,10 @@ const out = process.env['E2E_OUT'] ?? 'dist-e2e';
 // Chromium and WebKit: macOS and Linux run the app in a WebKit webview (ADR 0004).
 export default defineConfig({
   testDir: './e2e',
+  // Ten agents share one machine at load 40 and more: a key press can take 30 s there. Only failing
+  // tests get slower, passing ones are as fast as before.
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
