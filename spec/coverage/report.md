@@ -9,19 +9,19 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 98.3% (7571/7705)**.
+Elements and attributes together: **UI 94.9% (7157/7542)**, **tests 98.3% (7571/7705)**.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
 |---|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 75.0% (42/56) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 92.7% (38/41) | 100.0% (41/41) | 96.2% (1968/2045) | 98.1% (2012/2050) |
+| Interacties en hun kind-elementen | 92.7% (38/41) | 100.0% (41/41) | 97.8% (1968/2012) | 98.1% (2012/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 97.2% (70/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 65.0% (52/80) | 100.0% (80/80) | 96.8% (4218/4357) | 98.5% (4296/4363) |
-| Feedback (modal, block, inline, test) | 50.0% (4/8) | 100.0% (8/8) | 93.8% (182/194) | 100.0% (194/194) |
-| Templates (declaraties, processing, template-content) | 27.8% (5/18) | 100.0% (18/18) | 91.7% (232/253) | 100.0% (253/253) |
-| Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 88.9% (104/117) | 100.0% (119/119) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 65.0% (52/80) | 100.0% (80/80) | 98.5% (4218/4282) | 98.5% (4296/4363) |
+| Feedback (modal, block, inline, test) | 50.0% (4/8) | 100.0% (8/8) | 95.3% (182/191) | 100.0% (194/194) |
+| Templates (declaraties, processing, template-content) | 27.8% (5/18) | 100.0% (18/18) | 93.2% (232/249) | 100.0% (253/253) |
+| Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 89.7% (104/116) | 100.0% (119/119) |
 | Stimulus | 0.0% (0/3) | 100.0% (3/3) | 82.1% (55/67) | 100.0% (67/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 71.4% (30/42) | 85.7% (18/21) | 85.7% (18/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 22.7% (20/88) | 92.3% (108/117) | 7.4% (6/81) | 93.8% (76/81) |
@@ -31,12 +31,12 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 98.3% (7571/
 | Category | UI | Tests |
 |---|---:|---:|
 | Item (declaraties, item body, stylesheets) | 75.0% (42/56) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 6.8% (139/2045) | 11.7% (239/2050) |
+| Interacties en hun kind-elementen | 6.9% (139/2012) | 11.7% (239/2050) |
 | Response processing en expressietaal | 97.2% (70/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.8% (33/4357) | 8.7% (379/4363) |
-| Feedback (modal, block, inline, test) | 5.7% (11/194) | 21.1% (41/194) |
-| Templates (declaraties, processing, template-content) | 1.6% (4/253) | 19.4% (49/253) |
-| Toets (test, test part, sections, outcome processing) | 40.2% (47/117) | 57.1% (68/119) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.8% (33/4282) | 8.7% (379/4363) |
+| Feedback (modal, block, inline, test) | 5.8% (11/191) | 21.1% (41/194) |
+| Templates (declaraties, processing, template-content) | 1.6% (4/249) | 19.4% (49/253) |
+| Toets (test, test part, sections, outcome processing) | 40.5% (47/116) | 57.1% (68/119) |
 | Stimulus | 0.0% (0/67) | 19.4% (13/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 85.7% (18/21) | 85.7% (18/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 7.4% (6/81) | 93.8% (76/81) |
@@ -58,7 +58,7 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 98.3% (7571/
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2243; linked to at least one matrix row: 1941.
+- Tests that name a spec reference: 2245; linked to at least one matrix row: 1941.
 - References to a section without a matrix row, in tests that link to no row at all: 96.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 50.
 - References that match no matrix row (typo or stale anchor): 0.
@@ -83,8 +83,9 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 - ADR 0011, scope ui: 11 row(s). aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3.
 - ADR 0014, scope ui: 5 row(s). target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI.
 - ADR 0015, scope ui: 21 row(s). AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI.
+- ADR 0016, scope ui: 116 row(s). xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1).
 - ADR 0051, scope ui: 10 row(s). QTI-metadata (qtim:*) wordt bij export uit het item afgeleid en alleen-lezen getoond; alleen toolVendor en scoringMode zijn met de hand in te stellen (ADR 0051 rij 8, ADR 0015 punt 10). Lezen en bewaren blijft verplicht.
 
 ## Status (all rows)
 
-getest: 7672, ontwerp: 408, gebouwd: 86
+getest: 7672, ontwerp: 292, gebouwd: 202

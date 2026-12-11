@@ -1877,12 +1877,17 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0042"
         ],
         "stap": "5"
+      },
+      "exception": {
+        "adr": "0016",
+        "scope": "ui",
+        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
       }
     },
     {
@@ -3694,12 +3699,17 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0042"
         ],
         "stap": "5"
+      },
+      "exception": {
+        "adr": "0016",
+        "scope": "ui",
+        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
       }
     },
     {
@@ -5597,12 +5607,17 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
-      "status": "ontwerp",
+      "status": "gebouwd",
       "design": {
         "adr": [
           "0042"
         ],
         "stap": "5"
+      },
+      "exception": {
+        "adr": "0016",
+        "scope": "ui",
+        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
       }
     },
     {
